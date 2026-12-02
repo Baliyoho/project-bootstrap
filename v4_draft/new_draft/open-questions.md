@@ -13,7 +13,7 @@
 ## 還沒編號
 
 - **放棄的路線放哪**：現在放在[歷史紀錄](history.md)「放棄的路線」，論證與否決日期寫在一起。[Rust RFC](https://github.com/rust-lang/rfcs/blob/master/0000-template.md)、[PEP 1](https://peps.python.org/pep-0001/)、[Google 設計文件](https://www.industrialempathy.com/posts/design-docs-at-google/)、[MADR](https://adr.github.io/madr/) 都把沒選的方案跟理由放在一起。選項：(a) 論證搬到[理由與依據](rationale.md)，歷史紀錄只留哪天否決一行；(b) 維持現狀。
-- **條文附不附出處**：設計原則照原則 2，條文不再附待決事項編號或日期；v3 原本規定條文附 Q 編號或日期當出處。
+- **條文附不附出處**：設計原則照原則 4，條文不再附待決事項編號或日期；v3 原本規定條文附 Q 編號或日期當出處。
 - **第 2 期結果要不要在現行範本重跑**：第 2 期的 handoff-ab 結果跑在 2026-11-14 當時的範本。
 - **範本要不要也給每個專案一份進度檔**：本 repo 的期別進度已另開[進度](progress.md)；已部署的專案仍只有 `HANDOFF.md` 的「目前進度」欄（F2）。選項：(a) 部署包加一份進度檔，改 F2 與部署包；(b) 維持現狀，只有本 repo 另開。
 - **設計原則要不要部署到每個專案**：要的話，它的家搬到 `src/kit/`，這組文件只留連結。
