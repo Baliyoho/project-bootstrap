@@ -13,7 +13,7 @@
 - **待續分支**：`v4_draft`（已驗證的最新草稿提交 `1ce31ef`）。
 - **工作中**：`MacBook Pro` ／ `Claude Code` ／ `㊣　12.02.18｜全域skill紀錄｜工作中｜交棒0次`，2026-12-02 18:12 (+08) 開工
 - **骨架版本**：`2026-11-21.3`
-- 本機能力：Mac，git push 可用，驗證使用 Python 3.15.2。
+- 本機能力：Mac，git push 可用，驗證使用 Python 3.15.2。MacBook Pro：git push 可用，驗證使用 Python 3.13.7，沒有 `.venv`。
 
 ## 目前進度
 
@@ -31,11 +31,12 @@
 ## 地雷與注意事項
 
 - 編修需求用 `v4_draft/new_draft/requirements_v4.md`。規範變動須有使用者裁定，與草稿歷史同一個 commit。
-- 使用者暫緩審查第三節的驗法修訂（F2、F5、F16a、F19、F23、F44、F3、F42a、F42b、F43a、F43b）；待規則定案再統一跑 handoff-ab。全域 handoff skill 重裝亦暫緩。
+- 使用者暫緩審查第三節的驗法修訂（F2、F5、F16a、F19、F23、F44、F3、F42a、F42b、F43a、F43b）；待規則定案再統一跑 handoff-ab。上面那台 Mac 的全域 handoff skill（`2026-11-20.2`）重裝亦暫緩；MacBook Pro 已裝 `2026-11-21.3`。
 
 ## 服務查證與期望快照
 
-- 2026-12-02 macOS：`verify_bootstrap.py` 與 `--staged` 均通過 65 項，唯一提醒為全域 handoff skill 版本 2026-11-20.2 落後；腳本核對需求表 67 個項次連續。
+- 2026-12-02 macOS（Mac）：`verify_bootstrap.py` 與 `--staged` 均通過 65 項，唯一提醒為全域 handoff skill 版本 2026-11-20.2 落後；腳本核對需求表 67 個項次連續。
+- 2026-12-02 macOS（MacBook Pro）：`~/.claude/skills/handoff/` 與 `~/.codex/skills/handoff/` 原本都沒裝，已用部署包七個範本去掉 `.tmpl` 裝成 `2026-11-21.3`；驗證器「全域 handoff skill 跟部署包同版」為 ok，`verify_bootstrap.py` 與 `--staged` 均通過 65 項。pytest 沒跑。
 - 本輪只調整文件，部署、骨架跳版與 hook 接線驗收不適用。新列的驗法（F48、F51）待實跑；未另跑 handoff-ab、Windows 或已部署專案驗收。
 
 ## 懸置事項（AI 勿自行處理）
