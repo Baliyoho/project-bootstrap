@@ -11,7 +11,7 @@
 
 - Repo：public `Baliyoho/project-bootstrap`，權威分支 `main`。
 - **待續分支**：`v4_draft`（已驗證的最新草稿提交 `4c2802a`）。
-- **工作中**：無（已交棒）
+- **工作中**：Mac ／ Claude Code ／ 12.03.10｜待指派（開工 2026-12-03 10:16 +08）
 - **骨架版本**：`2026-11-21.3`
 - 本機能力：Mac，git push 可用，驗證使用 Python 3.15.2。MacBook Pro：git push 可用，驗證使用 Python 3.13.7，沒有 `.venv`。
 
