@@ -23,16 +23,16 @@
 
 ## 未完成／下一步
 
-1. 本 repo 的 v4 文件組已照 F53 整理（2026-12-03）：進度併進實施計畫；舊需求稿 `new_draft/requirements.md` 與 `new_draft/progress.md` 已無連結，刪不刪待使用者決定。
+1. 本 repo 的 v4 文件組已照 F53 整理（2026-12-03）：進度併進實施計畫；舊需求稿 `new_draft/requirements.md` 與 `new_draft/progress.md` 已無連結，使用者決定先留著，v4 定稿前對照查漏（已列進實施計畫）。
 2. 還空著的承擔：F28（已登記待決）、F49、F54。F45 的承擔待討論。F44 是否要求暫停相依工作、導言是否補充自主權界線，仍是提案。
-3. 第三節 11 條驗法審查進行中。
+3. 第三節 11 條驗法已照 AI 建議修訂（2026-12-03）。
 4. 使用者排定之後再做、不要主動開始的兩項整理：handoff skill 範本（`src/kit/files/.claude/skills/handoff/`）混有「某天從哪裡搬來」的經過敘述；[範本說明](src/kit/kit.md)尚未依「現況與歷史分開、一個事實一個家」整理。
 
 ## 地雷與注意事項
 
 - 編修需求用 `v4_draft/new_draft/requirements_v4.md`。規範變動須有使用者裁定，與草稿歷史同一個 commit。
 - 不在 v4 生效前改 `src/kit/`；F53 的範本改動已列進[實施計畫](v4_draft/new_draft/roadmap.md)「v4 生效時要一起做的事」，已部署專案照 Q60 在 v4 生效時由 `sync_project.py` 改名與搬檔，在那之前不同步到 2026-11-20 以後的版本。
-- 使用者暫緩審查第三節的驗法修訂（F2、F5、F16a、F19、F23、F44、F3、F42a、F42b、F43a、F43b）；待規則定案再統一跑 handoff-ab。Mac 的全域 handoff skill（`2026-11-20.2`）重裝亦暫緩；MacBook Pro 已裝 `2026-11-21.3`。
+- 新列與修訂的驗法待規則定案後統一跑 handoff-ab（Q61）。Mac 的全域 handoff skill（`2026-11-20.2`）重裝亦暫緩；MacBook Pro 已裝 `2026-11-21.3`。
 - 跟使用者報需求時，ID 與全文項次一起報（例如 46／F53）。
 
 ## 服務查證與期望快照

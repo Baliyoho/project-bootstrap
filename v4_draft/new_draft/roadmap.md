@@ -56,6 +56,7 @@
 
 整合時新增，待你確認。
 
+- **對照舊稿查漏**：`new_draft/requirements.md` 與 `new_draft/progress.md` 是舊稿，已無連結；v4 定稿前逐項對照，確認舊版記載的內容沒有遺漏，之後再決定去留。
 - **本檔接手期別進度**：生效前照實施計畫 v3 的分期表把本檔「各期進度」更新一次，之後期別狀態只改這一節；`HANDOFF.md` 只寫當下這一棒。
 - **CHANGELOG 只寫改了什麼**：本 repo 的 `CHANGELOG.md` 每版只留改了什麼，混在裡面的「為什麼」與經過，理由搬到理由檔、決定搬到歷史紀錄，照 F53 的分工。
 - **部署目標形狀併進範本說明**：拆出的安裝程式規格與部署檔案表（`v4_draft/target-shape.md`）跟 [src/kit/kit.md](../../src/kit/kit.md) 比對，缺的補進 kit.md；安裝程式的 Python 版本下限也一併寫進 kit.md。
