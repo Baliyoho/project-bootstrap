@@ -1,7 +1,7 @@
 # 理由與依據
 
 > 最後更新：2026-12-02
-> v4 重寫稿，不是約束文件。回答「[目標](goal_v4.md)、[需求](requirements.md)與[設計原則](principles_v4.md)為什麼這樣定、靠什麼證據、哪裡還站不穩」。E 開頭是證據編號，在本檔「證據」一節。
+> v4 重寫稿，不是約束文件。回答「[目標](goal_v4.md)、[需求](requirements_v4.md)與[設計原則](principles_v4.md)為什麼這樣定、靠什麼證據、哪裡還站不穩」。E 開頭是證據編號，在本檔「證據」一節。
 
 ## 為什麼放在 repo 裡
 
@@ -24,16 +24,16 @@
 
 | 對象 | 理由 |
 |---|---|
-| 原則 4（現況和歷史分開）、原則 3（依主題切分） | 一份文件把歷史、決策和理由放在一起，對人也許方便一次看懂，對 AI 卻會增加 token 成本和搞混的風險。 |
+| 原則 6（現況和歷史分開）、原則 5（依主題切分） | 一份文件把歷史、決策和理由放在一起，對人也許方便一次看懂，對 AI 卻會增加 token 成本和搞混的風險。 |
 | AGENTS 另訂寫作規範（D12，其餘細則生效時寫進維護手冊） | AGENTS 是唯一保證會被讀到的文件：每個 session 開場整份載入，之後每一輪都佔著上下文。它是原則 6、7 最極端的情況。 |
 | AGENTS 寫作規範：擋得住的錯仍留一句規則 | 有些工具不跑 hook。 |
 | D10：過期的規則馬上刪 | 過期比沒寫還糟。 |
 | 原則 1（只寫 AI 看不出來的事） | 實測顯示多餘的要求會讓 AI 表現變差、成本變高（[Evaluating AGENTS.md](https://arxiv.org/abs/2602.11988)）；但文件也是給人整理與溝通用的，所以以宗旨為前提。 |
-| 原則 5（規則不互相矛盾） | 新模型照字面執行指示（[OpenAI GPT-4.1 指南](https://developers.openai.com/api/docs/guides/gpt-4.1)），兩條規則衝突時結果無法預期。 |
-| 原則 8（寫目標與界線，不寫逐步劇本） | 寫太細會變成僵硬的 if-else，太粗又沒有指引；要寫在兩者之間（[Anthropic：context engineering](https://anthropic.com/engineering/effective-context-engineering-for-ai-agents)）。 |
-| 原則 9（標題與名詞寫清楚） | AI 常只讀到一節，例如搜尋命中的那段；標題單看看不懂、同一件事換了名字，它就會讀錯或找不到（[DigitalOcean](https://docs.digitalocean.com/style/pdocs/llm-friendly-content/)、[Sentry](https://docs.sentry.io/contributing/pages/llm-support)）。 |
-| 原則 10（規則附理由連結） | AI 知道規則的原因，比較會套用到規則沒寫到的情況（[Claude 提示詞最佳實踐](https://platform.claude.com/en/docs/build-with-claude/prompt-engineering/claude-prompting-best-practices)）；理由放連結而不放條文，是為了守原則 2、6。 |
-| 進度另開一份，不寫在 `HANDOFF.md` | `HANDOFF.md` 每個 session 開場都讀，交棒時整份重寫；期別狀態很少變，放在裡面每次交棒都得照抄，抄錯或漏抄就沒了（原則 6、7）。[Cline memory bank](https://docs.cline.bot/prompting/cline-memory-bank) 也把「目前焦點」與「進度」分成兩份。 |
+| 原則 3（規則不互相矛盾） | 新模型照字面執行指示（[OpenAI GPT-4.1 指南](https://developers.openai.com/api/docs/guides/gpt-4.1)），兩條規則衝突時結果無法預期。 |
+| 原則 2（寫目標與界線，不寫逐步劇本） | 寫太細會變成僵硬的 if-else，太粗又沒有指引；要寫在兩者之間（[Anthropic：context engineering](https://anthropic.com/engineering/effective-context-engineering-for-ai-agents)）。 |
+| 原則 7（標題與名詞寫清楚） | AI 常只讀到一節，例如搜尋命中的那段；標題單看看不懂、同一件事換了名字，它就會讀錯或找不到（[DigitalOcean](https://docs.digitalocean.com/style/pdocs/llm-friendly-content/)、[Sentry](https://docs.sentry.io/contributing/pages/llm-support)）。 |
+| 原則 8（規則附理由連結） | AI 知道規則的原因，比較會套用到規則沒寫到的情況（[Claude 提示詞最佳實踐](https://platform.claude.com/en/docs/build-with-claude/prompt-engineering/claude-prompting-best-practices)）；理由放連結而不放條文，是為了守原則 2、6。 |
+| 期別進度寫在[實施計畫](roadmap.md#各期進度)，不寫在 `HANDOFF.md` | `HANDOFF.md` 每個 session 開場都讀，交棒時整份重寫；期別狀態很少變，放在裡面每次交棒都得照抄，抄錯或漏抄就沒了（原則 6、7）。[Cline memory bank](https://docs.cline.bot/prompting/cline-memory-bank) 也把「目前焦點」與「進度」分成兩份。 |
 
 ## 方案約束的理由
 
@@ -112,11 +112,11 @@
 
 ### 依據會過期
 
-依據是取得當時的觀測。工具版本、訂閱條款、模型換代都會讓它過期；過期不自動改需求，但[需求](requirements.md)的 D10 要求換模型後重跑反例。
+依據是取得當時的觀測。工具版本、訂閱條款、模型換代都會讓它過期；過期不自動改需求，但[需求](requirements_v4.md)的 D10 要求換模型後重跑反例。
 
 ## 已知弱點
 
-- **核心依據 E1 只測了 Opus 5.5、單輪對話、macOS。** 這正好是第 1 期的範圍；Codex 與 Windows 排在第 2、3 期才驗。屆時明顯輸的話，依[需求](requirements.md)「驗收」只對那個工具或平台加東西，不推翻[範本說明的常態入口預算](../../src/kit/kit.md#常態入口預算)與內容限制（D12）。
+- **核心依據 E1 只測了 Opus 5.5、單輪對話、macOS。** 這正好是第 1 期的範圍；Codex 與 Windows 排在第 2、3 期才驗。屆時明顯輸的話，依[範本說明的常態入口預算](../../src/kit/kit.md#常態入口預算)只為那個工具或平台補按需讀取的參考檔或 hook，不推翻預算與內容限制（D12）。
 - **F50 沒有任何實測。** 它是必要需求裡唯一 handoff-ab 測不到的；v2 唯一一次遵循量測（2026-11-01，六個收尾 session）漏做的兩個也是它。
 - **多輪行為沒有證據。** 已交棒後續聊、使用者中途改主意、上下文壓縮之後還記不記得條件，v2 有不少規則為此而寫，v3 把它們移到參考檔，風險是真的需要時沒人去讀。准入條件適用：出事了、重現了，再加回來。
 - **阻擋全部取消是一個實質的保障下修。** 例如祕密外流從「阻擋」變成「提醒」。理由是 v2 的阻擋從來沒有達成過（E2），寫著阻擋而實際沒有，比照實寫偵測更糟；但使用者應該知道現在靠的是模型的判斷加 `.gitignore`。

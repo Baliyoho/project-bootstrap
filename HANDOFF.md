@@ -23,9 +23,9 @@
 
 ## 未完成／下一步
 
-1. 本 repo 自己的 v4 文件組（[history](v4_draft/new_draft/history.md)、[progress](v4_draft/new_draft/progress.md)、[roadmap](v4_draft/new_draft/roadmap.md)、[rationale](v4_draft/new_draft/rationale.md)）要不要照 F53 的四檔思路整理，使用者還沒表態；本 repo 的 CHANGELOG 混有「為什麼」，跟歷史紀錄重疊，也在這題裡。
+1. 本 repo 的 v4 文件組已照 F53 整理（2026-12-03）：進度併進實施計畫；舊需求稿 `new_draft/requirements.md` 與 `new_draft/progress.md` 已無連結，刪不刪待使用者決定。
 2. 還空著的承擔：F28（已登記待決）、F49、F54。F45 的承擔待討論。F44 是否要求暫停相依工作、導言是否補充自主權界線，仍是提案。
-3. 理由檔與實施計畫仍有設計原則重排前的舊編號，也仍連到舊的 `requirements.md`，待整理。
+3. 第三節 11 條驗法審查進行中。
 4. 使用者排定之後再做、不要主動開始的兩項整理：handoff skill 範本（`src/kit/files/.claude/skills/handoff/`）混有「某天從哪裡搬來」的經過敘述；[範本說明](src/kit/kit.md)尚未依「現況與歷史分開、一個事實一個家」整理。
 
 ## 地雷與注意事項
