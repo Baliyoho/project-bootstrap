@@ -1,6 +1,6 @@
 # 歷史紀錄
 
-> 最後更新：2026-12-02
+> 最後更新：2026-12-03
 > v4 重寫稿，不是約束文件。回答「這組文件的決策與修改是怎麼來的」。跟[目標](goal_v4.md)、[需求](requirements.md)、[設計原則](principles_v4.md)、[理由與依據](rationale.md)、[實施計畫](roadmap.md)、[進度](progress.md)、[待決事項](open-questions.md)成對；只增加，不改寫；到下一版時跟這組文件一起封存。v3 的經過在 [v3 需求歷史紀錄](../../docs/history/project-bootstrap-requirements-v3-history.md)與 [v3 計畫歷史紀錄](../../docs/history/project-bootstrap-implementation-v3-history.md)，不複製。
 
 ## 決策紀錄
@@ -53,6 +53,7 @@
 - **2026-12-02 需求合規審查**：AI 依[設計原則](principles_v4.md)逐條審查[需求](requirements_v4.md)，使用者在聊天中決定全部採用 AI 的建議。D14 只管對照實測結果的採信，准入回歸 D10；F54 寫明用於制度維護時另受 D15 限制；F42 依強度拆成 F42a（明文禁止的操作，阻擋）與 F42b（其餘不可逆或破壞性操作的授權範圍，只靠遵守）；D13 的機械手段納入依 D9 委託的工具權限與沙箱。F48、F51 補驗法。交接文件、條件式文件、對照實測統一用詞，「制度本身的成本」一節改名為「驗證結果的跨專案沿用」，F28、F45 的承擔改回空白。[名詞表](glossary.md)補上方案約束、對照實測、能力表等名詞及英文；F28、F53 的未決部分登記到[待決事項](open-questions.md)。F46 備註的去留與需求是否逐條附理由，另待使用者決定。
 - **2026-12-02 F46 備註只留連結**：本 repo 的正式例外與替代保障原本在 F46 備註與 `AGENTS.md` 專用規則 2 各寫一份，違反[設計原則](principles_v4.md)原則 4。選項：(a) 以備註為準，v4 生效時讓 `AGENTS.md` 連過來；(b) 備註只留連結。選 (b)：`AGENTS.md` 是入口也是現行權威。出處：使用者在聊天中決定。
 - **2026-12-02 F6 只管規則**：大多數需求在[理由與依據](rationale.md)沒有逐條理由，起因是 F6「每條規則的理由必須查得到」是否涵蓋需求不明。選項：(a) 只管 `AGENTS.md` 的共用規則與專用規則；(b) 也管需求，之後逐條補理由。選 (a)，F6 寫明需求表的條目不在此限。出處：使用者在聊天中決定。
+- **2026-12-03 F53 共用協作文件定案**：已部署專案的必備文件是 `HANDOFF.md`、`docs/roadmap.md`、`docs/rationale.md`、`docs/history.md` 四個，各自的功能定義在[部署目標形狀](../target-shape.md#共用協作文件f53)。起因：歷史紀錄、進度、roadmap 與 `HANDOFF.md` 缺乏權責定義，進度在三處都有，部署包 roadmap 的「決策記錄」表跟歷史紀錄搶家。AI 對照 Cline Memory Bank、Anthropic 長時間代理、ADR、Spec Kit、Kiro 與 Keep a Changelog 的做法後提案。考慮過的選項：(a) 六個檔，進度與理由各自獨立、CHANGELOG 必備；(b) 三個檔，進度併進 roadmap、理由併進歷史；(c) 四個檔，只把進度併進 roadmap。選 (c)：六個太繁雜；進度與 roadmap 講同一批項目，分開要維護兩份清單；理由常被查且隨規則數量有上限，歷史只會一直長，兩者用法不同所以分開。同時決定：roadmap 從 `docs/ai-notes/` 搬到 `docs/`，拿掉 `ai-notes`；部署包 roadmap 的「決策記錄」表併進歷史紀錄；`CHANGELOG.md` 不部署，專案有對外發版時自己加；設計原則不部署，只放連結；專案可自訂的範圍是可加不可搬，偏離即正式例外，寫在 `AGENTS.md`「專案專用」的「例外」小節（F34 的承擔）；做了新的選擇才記歷史，照既有決定執行的改動寫在 commit 訊息。本 repo 自己的 v4 文件組不受影響。出處：使用者 2026-12-02 至 12-03 在聊天中逐點決定；2026-12-02 原答「進度必備 `docs/progress.md`」由本筆取代。
 
 ## 修改紀錄
 
