@@ -123,20 +123,23 @@ F53 要求的「標準目錄樹、各路徑的用途、必備與條件式文件�
 
 | 路徑 | 用途 | 必備／條件式 | 擁有者 | 什麼時候寫 | 狀態 |
 |---|---|---|---|---|---|
-| `.claude/hooks/git-freshness.sh` | 開場 hook：fetch 一次，印出事實行（I5） | 必備 | core | 只由更新程式換 | 沿用 |
-| `.claude/hooks/pre-push-handoff.sh` | push 前 hook（I6） | 必備 | core | 只由更新程式換 | 沿用；要不要再加 git 原生 pre-push 待決 |
-| `.claude/hooks/codex-hook.cmd` | Codex 在 Windows 的啟動器 | 必備 | adapter | 只由更新程式換 | 沿用 |
-| `.claude/settings.json` | Claude Code 的 hook 接線與權限設定 | 必備 | adapter（接線部分） | 更新程式換接線；專案可加自己的設定 | 沿用 |
+| `.claude/hooks/git-freshness.sh` | 開場 hook：fetch 一次，印出事實行（I5） | 必備 | core | 只由更新程式換 | 沿用；不搬出 `.claude/`（已定 12-05） |
+| `.claude/hooks/pre-push-handoff.sh` | push 前 hook（I6） | 必備 | core | 只由更新程式換 | 沿用；不搬出 `.claude/`（已定 12-05）；要不要再加 git 原生 pre-push 待決 |
+| `.claude/hooks/codex-hook.cmd` | Codex 在 Windows 的啟動器 | 必備 | adapter | 只由更新程式換 | 沿用；不搬出 `.claude/`（已定 12-05） |
+| `.claude/settings.json` | Claude Code 的 hook 接線與權限規則（I12；權限規則是 v4 新增） | 必備 | 按鍵分：`hooks` 與權限的禁止清單由更新程式管，其他鍵 project | 更新程式換它管的鍵；專案可加其他鍵 | 已定 12-05 |
 | `.claude/settings.local.json` | 各機器本地設定 | 選用，不進 Git | — | 各機器自己 | 沿用 |
 | `.codex/hooks.json` | Codex 的 hook 接線，掛同樣的腳本 | 必備 | adapter | 只由更新程式換 | 沿用 |
+| `.codex/config.toml` | Codex 的沙箱與核准設定（I12，v4 新增） | 必備 | 按鍵分：沙箱與核准的鍵由更新程式管，其他鍵 project | 更新程式換它管的鍵；專案可加其他鍵 | 已定 12-05；放在專案層是否生效未驗證，第 2 期實測，生效前照 D2 標「未驗證」 |
 | `.claude/skills/handoff/`（七個檔） | 交接程序的參考檔，按需讀取，不是制度成立的前提 | 必備部署，選讀 | core | 只由更新程式換 | 沿用 |
 | `.agents/skills/handoff/SKILL.md` | 給 Codex 的指標，指向上一列 | 必備 | adapter | 只由更新程式換 | 沿用 |
 | `.claude/skills/<名稱>/`、`.agents/skills/<名稱>/` | 專案自己的操作食譜；後者只放指標 | 條件式：同一操作做過兩次以上而且踩過坑 | project | 建立或修正食譜時 | 沿用 |
 | `tools/verify_state.py` | 專案驗證程式：`HANDOFF.md` 指定的驗證指令（F20） | 必備 | project（安裝給骨架，專案填檢查項） | 驗證項目增減時 | 沿用 |
 | `tools/check_docs.py` | 文件與交接文件的機械檢查 | 必備 | core（專案可填區段） | 只由更新程式換 | 沿用；跟上一列要不要合併，屬待決「驗證程式管什麼」 |
-| `.bootstrap/answers.json` | 安裝訪談的答案，更新時用；不含祕密 | 條件式：用安裝程式裝的專案 | 安裝程式 | 安裝、更新時 | 沿用 |
-| `.gitignore` | 排除祕密樣式與本機檔（F43a） | 必備 | project（安裝時寫入祕密樣式） | 專案新增要排除的檔 | 沿用 |
-| `.gitattributes` | 換行規則 | 必備 | project | 很少改 | 沿用 |
+| `.bootstrap/answers.json` | 安裝訪談的答案，更新時用；不含祕密 | 條件式：用安裝程式裝的專案 | project（安裝與更新程式寫入） | 安裝、更新時 | 沿用 |
+| `.gitignore` | 排除祕密樣式與本機檔（F43a） | 必備 | 範本給的行是產生的區段（core），其餘 project | 更新程式換區段；專案新增要排除的檔寫在標記外 | 已定 12-05（比照通則 1） |
+| `.gitattributes` | 換行規則 | 必備 | 範本給的行是產生的區段（core），其餘 project | 更新程式換區段；專案自己的規則寫在標記外 | 已定 12-05（比照通則 1） |
+
+hook 腳本不搬出 `.claude/`：搬家會改到 `.codex/hooks.json` 的內容，Codex 依雜湊與絕對路徑記錄 hook 審核，每個已部署專案都得重審，兩個作業系統的實測也要重做；好處只有外觀。`.json` 與 `.toml` 不能加標記，按鍵分區，用 `sync_project.py` 既有的 `key` 更新方式。
 
 ### 不在共用結構裡的
 
