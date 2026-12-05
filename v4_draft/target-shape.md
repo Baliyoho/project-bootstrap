@@ -124,7 +124,7 @@ F53 要求的「標準目錄樹、各路徑的用途、必備與條件式文件�
 | 路徑 | 用途 | 必備／條件式 | 擁有者 | 什麼時候寫 | 狀態 |
 |---|---|---|---|---|---|
 | `.claude/hooks/git-freshness.sh` | 開場 hook（I5）：fetch 一次，印出時間、落後與領先、未提交檔數、origin 的「工作中」；只報事實，不下指示 | 必備 | core | 只由更新程式換 | 沿用；不搬出 `.claude/`（已定 12-05） |
-| `.claude/hooks/pre-push-handoff.sh` | push 前 hook（I6） | 必備 | core | 只由更新程式換 | 沿用；不搬出 `.claude/`（已定 12-05）；要不要再加 git 原生 pre-push 待決 |
+| `.claude/hooks/pre-push-handoff.sh` | push 前 hook（I6） | 必備 | core | 只由更新程式換 | 沿用；不搬出 `.claude/`（已定 12-05）；只用工具的指令前 hook，不加 git 原生 pre-push（已定 12-05） |
 | `.claude/hooks/codex-hook.cmd` | Codex 在 Windows 的啟動器 | 必備 | adapter | 只由更新程式換 | 沿用；不搬出 `.claude/`（已定 12-05） |
 | `.claude/settings.json` | Claude Code 的 hook 接線與權限規則（I12；權限規則是 v4 新增） | 必備 | 按鍵分：`hooks` 與權限的禁止清單由更新程式管，其他鍵 project | 更新程式換它管的鍵；專案可加其他鍵 | 已定 12-05 |
 | `.claude/settings.local.json` | 各機器本地設定 | 選用，不進 Git | — | 各機器自己 | 沿用 |
@@ -157,7 +157,7 @@ hook 腳本不搬出 `.claude/`：搬家會改到 `.codex/hooks.json` 的內容�
 
 ### 還沒定的
 
-文件部分的提案都已裁定，驗證程式與索引也已定（12-05）。push 前 hook 要不要再加 git 原生 pre-push 仍待決。
+無。文件部分、驗證程式、索引與 push 前 hook 的層級都已裁定（12-05）。
 
 ## 共用制度必須涵蓋
 
