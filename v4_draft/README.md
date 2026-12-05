@@ -1,6 +1,6 @@
 # v4 草稿區
 
-> 最後更新：2026-11-23
+> 最後更新：2026-12-05
 > 新版需求與計畫的草稿，在 `v4_draft` 分支上寫。這裡還不是約束文件：現行約束仍是[需求決策書 v3](../project-bootstrap-requirements-decision-v3.md)與[實施計畫 v3](../project-bootstrap-implementation-plan-v3.md)，改寫的標準是[協作系統原則草稿](../collaboration-system-principles-draft.md)。
 
 ## 重寫稿
@@ -14,6 +14,7 @@
 | [new_draft/glossary.md](new_draft/glossary.md) | 協作系統的名詞各指什麼、英文叫什麼。初稿，v4 生效時隨範本發到每個專案 |
 | [new_draft/principles_v4.md](new_draft/principles_v4.md) | 文件怎麼切、怎麼寫、維護到多仔細（標準 2 的原則）。已定稿 |
 | [new_draft/rationale.md](new_draft/rationale.md) | 為什麼這樣定、靠什麼證據、哪裡還站不穩 |
+| [new_draft/structure_v4.md](new_draft/structure_v4.md) | 每個部署專案有哪些共用的文件與機制、放在哪，以及每份文件寫什麼、怎麼寫、什麼時候誰能寫（F53 的結構表）。草稿 |
 | [new_draft/roadmap.md](new_draft/roadmap.md) | 選了哪條路線、各期怎麼收尾、各期走到哪、什麼先放著、v4 生效時要一起做的事 |
 | [new_draft/open-questions.md](new_draft/open-questions.md) | 現在等使用者決定的事 |
 | [new_draft/history.md](new_draft/history.md) | 這組文件的決策與修改經過 |
@@ -29,7 +30,7 @@
 | [requirements.md](requirements.md) | 要做到哪些事、做到多強（F 開頭） |
 | [rationale.md](rationale.md) | 約束、需求強度與設計原則為什麼這樣定 |
 | [evidence.md](evidence.md) | 這些決定靠什麼資料撐著（E 開頭） |
-| [target-shape.md](target-shape.md) | 交付到各專案的東西長什麼樣、每條需求由哪個部件承擔 |
+| [target-shape.md](target-shape.md) | 安裝程式長什麼樣、每條需求由哪個部件承擔；共用的文件與機制結構已搬到 new_draft/structure_v4.md |
 | [acceptance.md](acceptance.md) | 怎樣才算做到 |
 | [governance.md](governance.md) | 需求文件誰說了算、怎麼改、歷史放哪 |
 | [open-questions.md](open-questions.md) | 現在等使用者決定的事（Q 開頭） |
