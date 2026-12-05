@@ -1,6 +1,6 @@
 # 名詞表
 
-> 最後更新：2026-12-05
+> 最後更新：2026-12-06
 > 已定稿，v4 整套取代 v3 時一起生效。回答「這套協作系統的名詞各指什麼、英文叫什麼」。其他文件用到這些名詞時照這裡的意思，不另下定義。分兩部分：「共用名詞」是這套制度通用的，v4 生效時隨範本發到每個專案；「本 repo 專用名詞」只屬於這個 repo，各專案自己填。括號裡是對應的英文名稱（[設計原則](principles_v4.md)原則 9）；同一個概念全套文件用同一個名詞（原則 7）。
 
 ## 共用名詞
@@ -53,11 +53,11 @@
 - **約束文件**（governing document）：本 repo 裡規範需求與路線的文件，改它的規範要使用者在聊天中決定，並在成對的歷史紀錄同一個 commit 記一筆（需求 F51）；是哪幾份、各自約束到哪，寫在 `AGENTS.md` 專用規則 3。
 - **想要**（nice-to-have）：需求各節最後另列、不構成交付義務的項目。
 - **怎麼驗**（verification method）：需求表中說明違反時怎樣被看出來的欄位。
-- **對照實測**（A/B test）：用 handoff-ab 在相同情境比較有無某條規則的結果；做法在 [handoff-ab 說明](../../experiments/handoff-ab/README.md)。
+- **對照實測**（A/B test）：用 handoff-ab 在相同情境比較有無某條規則的結果；做法在 `experiments/handoff-ab/README.md`。
 - **評分器**（grader）：handoff-ab 中依機器可查核的結果判定每格 PASS 或 FAIL 的程式。
-- **關鍵檢查**（critical check）：handoff-ab 每個情境判定 PASS 時必須全過的檢查；情境的關鍵結果由它們核對，清單見 [handoff-ab 說明](../../experiments/handoff-ab/README.md)。
+- **關鍵檢查**（critical check）：handoff-ab 每個情境判定 PASS 時必須全過的檢查；情境的關鍵結果由它們核對，清單見 `experiments/handoff-ab/README.md`。
 - **反例**（negative test）：刻意違反規則、應該被檢查抓到的測試輸入。
-- **能力表**（capability matrix）：各工具具備與缺少哪些能力的對照，在[範本說明「跨工具與跨平台」](../../src/kit/kit.md#跨工具與跨平台)。
+- **能力表**（capability matrix）：各工具具備與缺少哪些能力的對照，現在在 `src/kit/kit.md`「跨工具與跨平台」。
 - **現況索引**（requirement status table）：本 repo 的 `docs/status.json`，記每項需求的判定；與「索引」無關，v4 生效時改名「需求狀態表」。
 - **專案清單**（project registry）：採用本制度的專案及其制度版本的清單。
 - **用量窗**（usage window）：訂閱額度計算用量的時段，例如五小時與每週。
