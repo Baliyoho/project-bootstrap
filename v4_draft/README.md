@@ -15,7 +15,7 @@
 | [new_draft/principles_v4.md](new_draft/principles_v4.md) | 文件怎麼切、怎麼寫、維護到多仔細（標準 2 的原則）。已定稿 |
 | [new_draft/rationale_v4.md](new_draft/rationale_v4.md) | 為什麼這樣定、靠什麼證據、哪裡還站不穩 |
 | [new_draft/structure_v4.md](new_draft/structure_v4.md) | 每個部署專案有哪些共用的文件與機制、放在哪，以及每份文件寫什麼、怎麼寫、什麼時候誰能寫（F53 的結構表）。草稿 |
-| [new_draft/roadmap.md](new_draft/roadmap.md) | 選了哪條路線、各期怎麼收尾、各期走到哪、什麼先放著、v4 生效時要一起做的事 |
+| `new_draft/roadmap.md`（2026-12-05 刪除） | 選了哪條路線、各期怎麼收尾、各期走到哪、什麼先放著、v4 生效時要一起做的事 |
 | [new_draft/open-questions_v4.md](new_draft/open-questions_v4.md) | 現在等使用者決定的事 |
 | [new_draft/history_v4.md](new_draft/history_v4.md) | 這組文件的決策與修改經過 |
 
