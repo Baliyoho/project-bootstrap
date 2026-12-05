@@ -7,15 +7,9 @@
 
 ## 已登記
 
-### Q63 `README.md` 的十欄規定
+目前沒有。
 
-- **登記**：2026-12-05
-- **起因**：[structure_v4.md](structure_v4.md) 逐份定部署文件的十欄規定，`AGENTS.md`、`HANDOFF.md` 已定，`README.md` 的草稿寫在該檔「`README.md`（提案，待裁定：Q63）」一節。
-- **選項**：(a) 整份照草稿；(b) 逐項調整。草稿裡要特別看的三點：目的、範圍與授權要使用者決定，其餘 AI 自行改；不設行數上限，細節移到 `docs/`；觸發索引的共用列加一列「要連線、建置、測試或確認成果時讀 `README.md`」。
-- **影響的 ID**：F36、F53、D12
-- **狀態**：待使用者決定
-
-Q62 已在 2026-12-05 決定，紀錄在[草稿歷史](history.md)；Q60、Q61 已在 2026-12-03 決定，紀錄在[需求決策書 v3 歷史紀錄](../../docs/history/project-bootstrap-requirements-v3-history.md)。
+Q62、Q63 已在 2026-12-05 決定，紀錄在[草稿歷史](history.md)；Q60、Q61 已在 2026-12-03 決定，紀錄在[需求決策書 v3 歷史紀錄](../../docs/history/project-bootstrap-requirements-v3-history.md)。
 
 ## 還沒編號
 
