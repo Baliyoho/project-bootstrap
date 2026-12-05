@@ -27,7 +27,7 @@
 
 ## 各期進度
 
-期別狀態變了才改這一節，只寫現況，經過進[歷史紀錄](history.md)。當下這一棒做到哪在 `HANDOFF.md`，逐條需求的實作狀態在[現況索引](../../docs/status.json)。v4 生效前，期別進度以[實施計畫 v3](../../project-bootstrap-implementation-plan-v3.md)為準；本節是 2026-11-23 照它整理、2026-12-03 依 Q61 更新的快照。
+期別狀態變了才改這一節，只寫現況，經過進[歷史紀錄](history_v4.md)。當下這一棒做到哪在 `HANDOFF.md`，逐條需求的實作狀態在[現況索引](../../docs/status.json)。v4 生效前，期別進度以[實施計畫 v3](../../project-bootstrap-implementation-plan-v3.md)為準；本節是 2026-11-23 照它整理、2026-12-03 依 Q61 更新的快照。
 
 | 期 | 狀態 | 證據 | 還差什麼 |
 |---|---|---|---|

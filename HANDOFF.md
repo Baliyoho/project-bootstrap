@@ -22,11 +22,11 @@
 - structure_v4 的「怎麼讀」定了文件規定的十欄框架；已寫入全部文件共用的「不能寫」與 `AGENTS.md` 的十欄（已定）、`HANDOFF.md` 的十欄（提案，待 Q62）。其餘文件尚未定。
 - implementation_v4 已跟定案結構一致（I4、I7、I8、I11、I12），67 項都還在；分期維持依相依關係排序；「待使用者決定」剩「本檔與 `roadmap.md` 的關係」，使用者說先不動。
 - 需求 46／F53 補了寫入面的條文、承擔與 handoff-ab 驗法。
-- 每項決定都記在[草稿歷史](v4_draft/new_draft/history.md)。
+- 每項決定都記在[草稿歷史](v4_draft/new_draft/history_v4.md)。
 
 ## 未完成／下一步
 
-1. 問使用者：`HANDOFF.md` 的十欄規定照草稿定嗎？草稿在 structure_v4 的 `HANDOFF.md` 一節，選項登記在 v4 [待決事項](v4_draft/new_draft/open-questions.md)。裁定後把那一節改成已定、記草稿歷史、從待決事項刪掉。
+1. 問使用者：`HANDOFF.md` 的十欄規定照草稿定嗎？草稿在 structure_v4 的 `HANDOFF.md` 一節，選項登記在 v4 [待決事項](v4_draft/new_draft/open-questions_v4.md)。裁定後把那一節改成已定、記草稿歷史、從待決事項刪掉。
 2. 接著照十欄逐份起草、交使用者裁定：`README.md`、`ARCHITECTURE.md`、`docs/glossary.md`、`CHANGELOG.md`、`CLAUDE.md`；roadmap、rationale、history 已有規定，補成十欄後拿掉「四份協作文件」那張表。
 3. 定 roadmap、rationale、history、名詞表時一併請使用者決定：檔頭產生的區段要放整套寫法（跟結構表同源的副本），還是只放一句連結。
 4. 文件規定都定案後走分期 0：現有程式逐一對照 I1–I14，照 D2 標通過／未達成／未驗證。

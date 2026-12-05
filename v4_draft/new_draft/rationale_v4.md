@@ -1,7 +1,7 @@
 # 理由與依據
 
 > 最後更新：2026-12-05
-> v4 重寫稿，不是約束文件。回答「[目標](goal_v4.md)、[需求](requirements_v4.md)、[設計原則](principles_v4.md)與[共用協作文件結構](structure_v4.md)為什麼這樣定、靠什麼證據、哪裡還站不穩」。E 開頭是證據編號，在本檔「證據」一節。
+> 已定稿，不是約束文件；v4 整套取代 v3 時一起生效。回答「[目標](goal_v4.md)、[需求](requirements_v4.md)、[設計原則](principles_v4.md)與[共用協作文件結構](structure_v4.md)為什麼這樣定、靠什麼證據、哪裡還站不穩」。E 開頭是證據編號，在本檔「證據」一節。
 
 ## 為什麼放在 repo 裡
 
@@ -33,7 +33,7 @@
 | 原則 2（寫目標與界線，不寫逐步劇本） | 寫太細會變成僵硬的 if-else，太粗又沒有指引；要寫在兩者之間（[Anthropic：context engineering](https://anthropic.com/engineering/effective-context-engineering-for-ai-agents)）。 |
 | 原則 7（標題與名詞寫清楚） | AI 常只讀到一節，例如搜尋命中的那段；標題單看看不懂、同一件事換了名字，它就會讀錯或找不到（[DigitalOcean](https://docs.digitalocean.com/style/pdocs/llm-friendly-content/)、[Sentry](https://docs.sentry.io/contributing/pages/llm-support)）。 |
 | 原則 8（規則附理由連結） | AI 知道規則的原因，比較會套用到規則沒寫到的情況（[Claude 提示詞最佳實踐](https://platform.claude.com/en/docs/build-with-claude/prompt-engineering/claude-prompting-best-practices)）；理由放連結而不放條文，是為了守原則 2、6。 |
-| 期別進度寫在[實施計畫](roadmap.md#各期進度)，不寫在 `HANDOFF.md` | `HANDOFF.md` 每個 session 開場都讀，交棒時整份重寫；期別狀態很少變，放在裡面每次交棒都得照抄，抄錯或漏抄就沒了（原則 6、7）。[Cline memory bank](https://docs.cline.bot/prompting/cline-memory-bank) 也把「目前焦點」與「進度」分成兩份。 |
+| 期別進度寫在[實施計畫](implementation_v4.md#各期進度)，不寫在 `HANDOFF.md` | `HANDOFF.md` 每個 session 開場都讀，交棒時整份重寫；期別狀態很少變，放在裡面每次交棒都得照抄，抄錯或漏抄就沒了（原則 6、7）。[Cline memory bank](https://docs.cline.bot/prompting/cline-memory-bank) 也把「目前焦點」與「進度」分成兩份。 |
 
 ## 方案約束的理由
 

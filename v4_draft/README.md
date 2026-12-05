@@ -13,11 +13,11 @@
 | [new_draft/requirements_v4.md](new_draft/requirements_v4.md) | 依定稿的目標與設計原則重寫的需求：每條寫成可檢驗的句子，附編號表格。初稿 |
 | [new_draft/glossary_v4.md](new_draft/glossary_v4.md) | 協作系統的名詞各指什麼、英文叫什麼。初稿，v4 生效時隨範本發到每個專案 |
 | [new_draft/principles_v4.md](new_draft/principles_v4.md) | 文件怎麼切、怎麼寫、維護到多仔細（標準 2 的原則）。已定稿 |
-| [new_draft/rationale.md](new_draft/rationale.md) | 為什麼這樣定、靠什麼證據、哪裡還站不穩 |
+| [new_draft/rationale_v4.md](new_draft/rationale_v4.md) | 為什麼這樣定、靠什麼證據、哪裡還站不穩 |
 | [new_draft/structure_v4.md](new_draft/structure_v4.md) | 每個部署專案有哪些共用的文件與機制、放在哪，以及每份文件寫什麼、怎麼寫、什麼時候誰能寫（F53 的結構表）。草稿 |
 | [new_draft/roadmap.md](new_draft/roadmap.md) | 選了哪條路線、各期怎麼收尾、各期走到哪、什麼先放著、v4 生效時要一起做的事 |
-| [new_draft/open-questions.md](new_draft/open-questions.md) | 現在等使用者決定的事 |
-| [new_draft/history.md](new_draft/history.md) | 這組文件的決策與修改經過 |
+| [new_draft/open-questions_v4.md](new_draft/open-questions_v4.md) | 現在等使用者決定的事 |
+| [new_draft/history_v4.md](new_draft/history_v4.md) | 這組文件的決策與修改經過 |
 
 ## 需求書 v3、實施計畫 v3 與原則草稿拆開後的各份
 
