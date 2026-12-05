@@ -11,7 +11,7 @@
 |---|---|
 | [new_draft/goal_v4.md](new_draft/goal_v4.md) | 這套系統是什麼、提供哪些標準、靠什麼落實、帶來什麼效用。已定稿，是 v4 最高層級的規範 |
 | [new_draft/requirements_v4.md](new_draft/requirements_v4.md) | 依定稿的目標與設計原則重寫的需求：每條寫成可檢驗的句子，附編號表格。初稿 |
-| [new_draft/glossary.md](new_draft/glossary.md) | 協作系統的名詞各指什麼、英文叫什麼。初稿，v4 生效時隨範本發到每個專案 |
+| [new_draft/glossary_v4.md](new_draft/glossary_v4.md) | 協作系統的名詞各指什麼、英文叫什麼。初稿，v4 生效時隨範本發到每個專案 |
 | [new_draft/principles_v4.md](new_draft/principles_v4.md) | 文件怎麼切、怎麼寫、維護到多仔細（標準 2 的原則）。已定稿 |
 | [new_draft/rationale.md](new_draft/rationale.md) | 為什麼這樣定、靠什麼證據、哪裡還站不穩 |
 | [new_draft/structure_v4.md](new_draft/structure_v4.md) | 每個部署專案有哪些共用的文件與機制、放在哪，以及每份文件寫什麼、怎麼寫、什麼時候誰能寫（F53 的結構表）。草稿 |
