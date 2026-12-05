@@ -7,15 +7,9 @@
 
 ## 已登記
 
-### Q62 `HANDOFF.md` 的十欄規定
+目前沒有。
 
-- **登記**：2026-12-05
-- **起因**：[structure_v4.md](structure_v4.md) 逐份定部署文件的十欄規定，`AGENTS.md` 已定，`HANDOFF.md` 的草稿寫在該檔「`HANDOFF.md`（提案，待裁定：Q62）」一節。
-- **選項**：(a) 整份照草稿；(b) 逐項調整。草稿裡要特別看的兩點：懸置事項要使用者決定才能移除；欄位「服務查證與期望快照」改名「專案驗證與期望快照」，「待續分支」改「工作分支」、「權威分支」改「預設分支」。
-- **影響的 ID**：F1、F2、F5、F9b、F10a、F13、F20、F44、F53
-- **狀態**：待使用者決定
-
-Q60、Q61 已在 2026-12-03 決定，紀錄在[需求決策書 v3 歷史紀錄](../../docs/history/project-bootstrap-requirements-v3-history.md)。
+Q62 已在 2026-12-05 決定，紀錄在[草稿歷史](history.md)；Q60、Q61 已在 2026-12-03 決定，紀錄在[需求決策書 v3 歷史紀錄](../../docs/history/project-bootstrap-requirements-v3-history.md)。
 
 ## 還沒編號
 
