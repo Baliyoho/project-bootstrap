@@ -7,15 +7,9 @@
 
 ## 已登記
 
-### Q64 `ARCHITECTURE.md` 的十欄規定
+目前沒有。
 
-- **登記**：2026-12-05
-- **起因**：[structure_v4.md](structure_v4.md) 逐份定部署文件的十欄規定，`AGENTS.md`、`HANDOFF.md`、`README.md` 已定，`ARCHITECTURE.md` 的草稿寫在該檔「`ARCHITECTURE.md`（提案，待裁定：Q64）」一節。
-- **選項**：(a) 整份照草稿；(b) 逐項調整。草稿裡要特別看的三點：某件事的權威版換到另一份要使用者決定，其餘 AI 自行改；制度檢查新增「專案本體表列的路徑都要存在」；現行範本的「全貌」樹狀圖與「跨工具的可靠度」一段拿掉。
-- **影響的 ID**：F8、F36、F53、D12
-- **狀態**：待使用者決定
-
-Q62、Q63 已在 2026-12-05 決定，紀錄在[草稿歷史](history.md)；Q60、Q61 已在 2026-12-03 決定，紀錄在[需求決策書 v3 歷史紀錄](../../docs/history/project-bootstrap-requirements-v3-history.md)。
+Q62–Q64 已在 2026-12-05 決定，紀錄在[草稿歷史](history.md)；Q60、Q61 已在 2026-12-03 決定，紀錄在[需求決策書 v3 歷史紀錄](../../docs/history/project-bootstrap-requirements-v3-history.md)。
 
 ## 還沒編號
 
