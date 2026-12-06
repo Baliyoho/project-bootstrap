@@ -2270,7 +2270,7 @@ def step_version_names(tmp):
         if current_version(a, read)[0] is not None:
             problems.append('版本來源反例沒被擋：' + label)
     # 過渡：AGENTS 改連草稿區的新版需求檔（沒有「決策版本」行），讀得出新版本號
-    draft_book = '%s_draft/new_draft/requirements_%s.md' % (v(4), v(4))
+    draft_book = '%s_draft/requirements_%s.md' % (v(4), v(4))
     if current_version('約束文件是[需求](%s)。' % draft_book, lambda rel: {draft_book: '# 需求\n'}[rel]) != (4, ''):
         problems.append('版本來源：連到草稿區新版需求檔的 AGENTS 讀不出 4')
     # 期 1 狀態：未開始與進行中算過渡，已退出才從嚴；沒有表或沒有期 1 那列不放寬
