@@ -47,3 +47,7 @@
 | [project-bootstrap-efficiency-plan.md](project-bootstrap-efficiency-plan.md) | 效率改進提案：接棒分流、驗證分層、必讀精簡、來源與產物分離 | 2026-11-17 由實施計畫 v3 取代 | 驗證分層與沿用結果在實施計畫 v3 第 4 節（F22、F24），還成立的非目標在第 5 節；「接棒 5 分鐘內」使用者不再要（F22 只照 D11） |
 | [project-bootstrap-implementation-plan.md](project-bootstrap-implementation-plan.md) | v2 時代的實現規劃：技術棧、51 項映射、P0–P5 | 2026-11-17 使用者判定 P0–P5 不算數 | 實施計畫 v3 第 2 節的否決路線 |
 | [handoff-ab-optimization-plan.md](handoff-ab-optimization-plan.md) | handoff-ab 的交接棒執行與量測改進計畫（原 `experiments/handoff-ab/OPTIMIZATION-PLAN.md`） | 2026-11-15 兩階段做完，結果在 `experiments/handoff-ab/PHASE2-RESULTS.md`；2026-11-17 封存 | 怎麼跑搬進 `experiments/handoff-ab/README.md`「純任務 A/B 與後續探針」；量測對應 F22、F24 |
+| [correct_for_v4.md](correct_for_v4.md) | v4 草稿三輪自我完備性檢查（r1–r3 的 Q 與 A）：Codex 提問、Opus 逐項複核與修法 | 2026-12-06 三輪處理完，期 1 開工後封存 | 修正與裁定記在 v4 的歷史紀錄（2026-12-06 各筆） |
+| [target-shape.md](target-shape.md) | v4 草稿零件「部署目標形狀」：安裝程式、共用協作文件與完整結構表的草稿，從需求決策書 v3 第 4、5 節拆出 | 2026-12-06 封存，內容已併進 v4 的共用協作文件結構 | v4 的共用協作文件結構；幾個標題是 v4 歷史紀錄的連結錨點 |
+| [governance.md](governance.md) | v4 草稿零件「文件權威與變更」，從需求決策書 v3 檔頭與第 7、8 節拆出 | 2026-12-06 封存，內容已併進 v4 文件組 | v4 的設計原則、需求與歷史紀錄（2026-11-23「設計原則整理時丟掉的內容」） |
+| [design-principles.md](design-principles.md) | v4 草稿零件「協作系統的設計原則」，從原則草稿拆出 | 2026-12-06 封存，由 v4 的設計原則取代 | v4 的設計原則 |

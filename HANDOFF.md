@@ -36,9 +36,9 @@
 - 驗證器靠 implementation_v4「各期進度」表裡以「1」開頭的那列判斷期 1 是否退出；改寫那張表時保留這一列。期 1 標「已退出」之前，要先清掉 18 處 v3 殘留（v3 兩份約束文件與歷史、`contradictions.py`、`run_tests.py`、三支測試、`verify_bootstrap.py` 寫死的 v3 路徑）。
 - v3 決策書 Q47 寫 AGENTS 改連新版就要清舊名；驗證器的過渡放寬只在連到的實施計畫有「各期進度」表時生效（只有 v4 有），已向使用者說明，使用者還沒表示意見。
 - new_draft 只引用 new_draft（2026-12-06 定）；repo 裡現存的程式、實驗與紀錄只寫純文字路徑、不當依據。例外：history_v4 指向當時位置的連結、rationale 證據表的外部網址。
-- v4_draft 根目錄的檔只拿來參考，不修、不列成缺口；`correct_for_v4.md` 例外，是現行的檢查與複核紀錄。
+- v4_draft 根目錄已清空，只剩 `new_draft/`：三輪檢查紀錄 `correct_for_v4.md` 與 history_v4 舊紀錄連到的 `target-shape.md`、`governance.md`、`design-principles.md` 2026-12-06 封存到 `archive/docs/`（history_v4 的連結已改指封存區，標題錨點保留），其餘草稿零件同日刪除（使用者指示）。封存區平常不讀。
 - implementation_v4 只能連到 goal、principles、requirements 三份；改完用程式核對對照表與細表雙向一致（目前 140 對）、項次連續。
-- target-shape 的「共用協作文件（F53）」「完整結構表（草稿，待裁定）」「部署文件裡的共用內容」三個標題是歷史紀錄的錨點，不改名、不刪。
+- 封存區 `target-shape.md` 的「共用協作文件（F53）」「完整結構表（草稿，待裁定）」「部署文件裡的共用內容」三個標題是歷史紀錄的錨點，不改名、不刪。
 - 草稿歷史只往後加，舊筆只能補狀態標記；規範變動須有使用者裁定，與草稿歷史同一個 commit。
 - `main` 上的 `src/kit/` 在 v4 合進前不動、不發布；v4 範本在 `v4_draft` 上做。
 - 跟使用者報需求時，ID 與全文項次一起報（例如 46／F53）。

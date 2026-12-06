@@ -9,7 +9,7 @@
 
 ## 現況與歷史
 
-本檔只寫現在要什麼：目標、約束、強度、驗收與待決事項。修改直接改寫成現況，條文只附 Q 編號或日期當出處；同一個 commit 在[歷史紀錄](../docs/history/project-bootstrap-requirements-v3-history.md)的「修改紀錄」加一筆（日期、改了哪裡、牽涉的 ID 或 Q、出處），被改掉的原文值得留就放它的「從條文移出的經過」。歷史紀錄到下一版時跟本檔一起封存。
+本檔只寫現在要什麼：目標、約束、強度、驗收與待決事項。修改直接改寫成現況，條文只附 Q 編號或日期當出處；同一個 commit 在[歷史紀錄](../../docs/history/project-bootstrap-requirements-v3-history.md)的「修改紀錄」加一筆（日期、改了哪裡、牽涉的 ID 或 Q、出處），被改掉的原文值得留就放它的「從條文移出的經過」。歷史紀錄到下一版時跟本檔一起封存。
 
 ## 歷史的冷熱兩區
 
@@ -25,16 +25,16 @@
 
 ## 進度不寫在這裡
 
-逐 ID 的實作狀態在[現況索引](../docs/status.json)，本檔不寫進度。定稿不等於實作完成。
+逐 ID 的實作狀態在[現況索引](../../docs/status.json)，本檔不寫進度。定稿不等於實作完成。
 
 ## 跟實施計畫的分工
 
-從現況走到本檔需求的路線、分期與暫緩項目在[實施計畫 v3](../project-bootstrap-implementation-plan-v3.md)；它只引用本檔的 ID，不重述需求。
+從現況走到本檔需求的路線、分期與暫緩項目在[實施計畫 v3](../../project-bootstrap-implementation-plan-v3.md)；它只引用本檔的 ID，不重述需求。
 
 ## 實施計畫怎麼改
 
-路線、分期或暫緩項目有變時改，直接改寫成現況，只附日期與使用者決定的出處；同一個 commit 在[計畫歷史紀錄](../docs/history/project-bootstrap-implementation-v3-history.md)的「修改紀錄」加一筆，被改掉的原文值得留就放它的「從內文移出的經過」。歷史紀錄到下一版時跟計畫一起封存。各期的實際進度不寫在計畫，寫 HANDOFF。〔計畫 §7〕
+路線、分期或暫緩項目有變時改，直接改寫成現況，只附日期與使用者決定的出處；同一個 commit 在[計畫歷史紀錄](../../docs/history/project-bootstrap-implementation-v3-history.md)的「修改紀錄」加一筆，被改掉的原文值得留就放它的「從內文移出的經過」。歷史紀錄到下一版時跟計畫一起封存。各期的實際進度不寫在計畫，寫 HANDOFF。〔計畫 §7〕
 
 ## 待決事項怎麼登記
 
-要使用者決定的事登記在[待決事項](open-questions.md)，格式照[歷史紀錄](../docs/history/project-bootstrap-requirements-v3-history.md)第 2 節：編號、登記日期、起因、選項、影響的 ID、狀態。決定之後，完整紀錄搬到歷史紀錄的「決策紀錄」，待決清單刪掉，條文改成現況並附 Q 編號。已決的 Q 被後來的 Q 撤銷或改掉一部分時，在舊的那筆標「被取代」或「部分被取代」並寫明是哪一個 Q。
+要使用者決定的事登記在[待決事項](open-questions.md)，格式照[歷史紀錄](../../docs/history/project-bootstrap-requirements-v3-history.md)第 2 節：編號、登記日期、起因、選項、影響的 ID、狀態。決定之後，完整紀錄搬到歷史紀錄的「決策紀錄」，待決清單刪掉，條文改成現況並附 Q 編號。已決的 Q 被後來的 Q 撤銷或改掉一部分時，在舊的那筆標「被取代」或「部分被取代」並寫明是哪一個 Q。
