@@ -25,15 +25,15 @@
 | 對象 | 理由 |
 |---|---|
 | 原則 6（現況和歷史分開）、原則 5（依主題切分） | 一份文件把歷史、決策和理由放在一起，對人也許方便一次看懂，對 AI 卻會增加 token 成本和搞混的風險。 |
-| AGENTS 另訂寫作規範（D12；細則在[實施計畫「v4 生效時要一起做的事」](implementation_v4.md#v4-生效時要一起做的事)，生效時寫進維護手冊） | AGENTS 是唯一保證會被讀到的文件：每個 session 開場整份載入，之後每一輪都佔著上下文。它是原則 6、7 最極端的情況。 |
+| AGENTS 另訂寫作規範（D12；細則在[實施計畫「v4 生效時要一起做的事」](implementation_v4.md#v4-生效時要一起做的事)，生效時寫進維護手冊） | AGENTS 是唯一保證會被讀到的文件：每個 session 開場整份載入，之後每一輪都佔著上下文。它是原則 10 最極端的情況。 |
 | AGENTS 寫作規範：擋得住的錯仍留一句規則 | 有些工具不跑 hook。 |
 | D10：過期的規則馬上刪 | 過期比沒寫還糟。 |
-| 原則 1（只寫 AI 看不出來的事） | 實測顯示多餘的要求會讓 AI 表現變差、成本變高（[Evaluating AGENTS.md](https://arxiv.org/abs/2602.11988)）；但文件也是給人整理與溝通用的，所以以宗旨為前提。 |
-| 原則 3（規則不互相矛盾） | 新模型照字面執行指示（[OpenAI GPT-4.1 指南](https://developers.openai.com/api/docs/guides/gpt-4.1)），兩條規則衝突時結果無法預期。 |
-| 原則 2（寫目標與界線，不寫逐步劇本） | 寫太細會變成僵硬的 if-else，太粗又沒有指引；要寫在兩者之間（[Anthropic：context engineering](https://anthropic.com/engineering/effective-context-engineering-for-ai-agents)）。 |
-| 原則 7（標題與名詞寫清楚） | AI 常只讀到一節，例如搜尋命中的那段；標題單看看不懂、同一件事換了名字，它就會讀錯或找不到（[DigitalOcean](https://docs.digitalocean.com/style/pdocs/llm-friendly-content/)、[Sentry](https://docs.sentry.io/contributing/pages/llm-support)）。 |
-| 原則 8（規則附理由連結） | AI 知道規則的原因，比較會套用到規則沒寫到的情況（[Claude 提示詞最佳實踐](https://platform.claude.com/en/docs/build-with-claude/prompt-engineering/claude-prompting-best-practices)）；理由放連結而不放條文，是為了守原則 2、6。 |
-| 期別進度寫在[實施計畫](implementation_v4.md#各期進度)，不寫在 `HANDOFF.md` | `HANDOFF.md` 每個 session 開場都讀，交棒時整份重寫；期別狀態很少變，放在裡面每次交棒都得照抄，抄錯或漏抄就沒了（原則 6、7）。[Cline memory bank](https://docs.cline.bot/prompting/cline-memory-bank) 也把「目前焦點」與「進度」分成兩份。 |
+| 原則 1（只寫 AI 看不出來的事） | 實測顯示多餘的要求會讓 AI 表現變差、成本變高（E5）；但文件也是給人整理與溝通用的，所以以宗旨為前提。 |
+| 原則 3（規則不互相矛盾） | 新模型照字面執行指示（E13），兩條規則衝突時結果無法預期。 |
+| 原則 2（寫目標與界線，不寫逐步劇本） | 寫太細會變成僵硬的 if-else，太粗又沒有指引；要寫在兩者之間（E14）。 |
+| 原則 7（標題與名詞寫清楚） | AI 常只讀到一節，例如搜尋命中的那段；標題單看看不懂、同一件事換了名字，它就會讀錯或找不到（E15）。 |
+| 原則 8（規則附理由連結） | AI 知道規則的原因，比較會套用到規則沒寫到的情況（E16）；理由放連結而不放條文，是為了守原則 4、10。 |
+| 期別進度寫在[實施計畫](implementation_v4.md#各期進度)，不寫在 `HANDOFF.md` | `HANDOFF.md` 每個 session 開場都讀，交棒時整份重寫；期別狀態很少變，放在裡面每次交棒都得照抄，抄錯或漏抄就沒了（原則 4、10）。Cline 的 memory bank 也把「目前焦點」與「進度」分成兩份（E17）。 |
 
 ## 方案約束的理由
 
@@ -108,22 +108,27 @@
 
 ## 證據
 
-每一條標明性質。廠商觀點與二手資料只當方向，不當證據。本節的寫法（來源、時間、適用範圍）就是 F40 要求的格式。
+每一條標明性質。廠商觀點與二手資料只當方向，不當證據。本節的寫法（來源、取得時間、適用範圍）就是 F40 要求的格式；查不到取得時間的寫「未知」，不推填。
 
-| # | 依據 | 性質 | 支持什麼 |
-|---|---|---|---|
-| E1 | handoff-ab 兩輪實測（`experiments/handoff-ab/RESULTS.md`，2026-11-13）：十個情境、36 次，Opus 5.5 拿 22 行的極簡骨架，機器查得到的結果沒有比完整版多漏一項，成本約一半到四分之三；其中三個情境極簡版沒有任何對應規則 | 本 repo 實測 | 程序細節對這個模型不是必要的。**只測了一個模型、單輪對話**，Codex 與多輪沒測 |
-| E2 | v2 現況索引：51 條需求 48 條未驗證、3 條不通過、0 條通過；v2 說明自己記載同 UID 可繞過、桌面 App 包不住 | 本 repo 實測 | 自製執行屏障兩週沒有一條達標，而且達不到的原因在工具邊界，不在工作量 |
-| E3 | [Claude Code 記憶文件](https://code.claude.com/docs/en/memory)：指示檔是 context 不是強制設定；要擋動作用 PreToolUse hook；每份目標 200 行以內，「更長會降低遵循度」；v2.1.277 起沒有 `CLAUDE.md` 時直接讀 `AGENTS.md`；`/doctor prompt-audit` 會找出為舊模型寫的指示 | 官方文件 | 散文擋不住任何事；入口越短越被遵循；兩個工具可以共用一份入口 |
-| E4 | [Codex 的 AGENTS.md 文件](https://learn.chatgpt.com/docs/agent-configuration/agents-md)：從 repo 根往下串接，合計上限預設 32 KiB，每個 session 只建一次 | 官方文件 | 入口有硬上限；session 中途改入口不會生效 |
-| E5 | [Evaluating AGENTS.md](https://arxiv.org/abs/2602.11988)（ETH Zurich，ICLR 2026）：指示檔整體傾向降低任務成功率、成本增加兩成以上；人寫的最多帶來約 4% 改善，模型生成的會變差；專案概觀沒有幫助；結論是只寫最少的必要要求 | 同儕審查研究（Python、單一基準） | 入口只寫非預設、非顯而易見的要求；不寫概觀；不讓模型代寫入口 |
-| E6 | [OpenAI harness engineering](https://openai.com/index/harness-engineering/)：一份大 `AGENTS.md` 行不通，改成約 100 行的地圖指向深層文件；驗證靠機械檢查不靠模型 | 廠商觀點（全文未取得，經二手摘要） | 與 E3、E5 同向 |
-| E7 | [Anthropic 長時程 harness 文章](https://anthropic.com/engineering/effective-harnesses-for-long-running-agents)：每個 session 沒有前一個的記憶，要留下清楚的產物（進度檔、git 歷史）給下一個 | 廠商觀點（經二手摘要） | 交接靠留在 repo 的產物，不靠工具的私有記憶 |
-| E8 | Latent Space 2026-09-29 訪談 Thariq Shihipar：為舊模型失敗寫的規則會綁住新模型；複雜且要安全的 harness 用官方的 | 廠商員工觀點（摘要檔有誇大處，已對過原始頁面） | 規則要能退場；執行屏障不自製 |
-| E9 | [Claude Code plugin evals 文件](https://code.claude.com/docs/en/plugin-evals)與一則第三方實測：評估要比「有它」與「沒有它」；評分要查自己驗過的事實，否則滿分也可能是錯的 | 官方文件＋二手 | 與 E1 的教訓相同：第一輪評分器出過一次會翻轉結論的錯 |
-| E10 | Anthropic 的[最佳實務](https://code.claude.com/docs/en/best-practices)：要短、只寫讀程式碼看不出來的事、硬規則交給 hook | 官方文件（取自原則草稿的摘要，未重新核對原文） | 與 E3 同向；AGENTS 寫作規範第 1、2 點 |
-| E11 | [AGENTS.md 標準](https://agents.md/)：指向既有文件不抄、寫清楚怎麼算做完、過期指示比沒有糟 | 業界標準文件（同上，未重新核對） | AGENTS 寫作規範第 4 點、[共用協作文件結構](structure_v4.md#agentsmd已定-12-05) `AGENTS.md` 一節的「不放什麼」與「過期的規則馬上刪」 |
-| E12 | Agentic AI Foundation 的[寫作建議](https://aaif.io/blog/writing-an-effective-agents-md)：同 E11 | 業界組織觀點（同上，未重新核對） | 同 E11 |
+| # | 依據 | 取得時間 | 性質 | 支持什麼 |
+|---|---|---|---|---|
+| E1 | handoff-ab 兩輪實測（`experiments/handoff-ab/RESULTS.md`，2026-11-13）：十個情境、36 次，Opus 5.5 拿 22 行的極簡骨架，機器查得到的結果沒有比完整版多漏一項，成本約一半到四分之三；其中三個情境極簡版沒有任何對應規則 | 2026-11-13（實跑） | 本 repo 實測 | 程序細節對這個模型不是必要的。**只測了一個模型、單輪對話**，Codex 與多輪沒測 |
+| E2 | v2 現況索引：51 條需求 48 條未驗證、3 條不通過、0 條通過；v2 說明自己記載同 UID 可繞過、桌面 App 包不住（來源路徑未記錄） | 未知 | 本 repo 實測 | 自製執行屏障兩週沒有一條達標，而且達不到的原因在工具邊界，不在工作量 |
+| E3 | [Claude Code 記憶文件](https://code.claude.com/docs/en/memory)：指示檔是 context 不是強制設定；要擋動作用 PreToolUse hook；每份目標 200 行以內，「更長會降低遵循度」；v2.1.277 起沒有 `CLAUDE.md` 時直接讀 `AGENTS.md`；`/doctor prompt-audit` 會找出為舊模型寫的指示 | 未知 | 官方文件 | 散文擋不住任何事；入口越短越被遵循；兩個工具可以共用一份入口 |
+| E4 | [Codex 的 AGENTS.md 文件](https://learn.chatgpt.com/docs/agent-configuration/agents-md)：從 repo 根往下串接，合計上限預設 32 KiB，每個 session 只建一次 | 未知 | 官方文件 | 入口有硬上限；session 中途改入口不會生效 |
+| E5 | [Evaluating AGENTS.md](https://arxiv.org/abs/2602.11988)（ETH Zurich，ICLR 2026）：指示檔整體傾向降低任務成功率、成本增加兩成以上；人寫的最多帶來約 4% 改善，模型生成的會變差；專案概觀沒有幫助；結論是只寫最少的必要要求 | 未知 | 同儕審查研究（Python、單一基準） | 入口只寫非預設、非顯而易見的要求；不寫概觀；不讓模型代寫入口 |
+| E6 | [OpenAI harness engineering](https://openai.com/index/harness-engineering/)：一份大 `AGENTS.md` 行不通，改成約 100 行的地圖指向深層文件；驗證靠機械檢查不靠模型 | 未知 | 廠商觀點（全文未取得，經二手摘要） | 與 E3、E5 同向 |
+| E7 | [Anthropic 長時程 harness 文章](https://anthropic.com/engineering/effective-harnesses-for-long-running-agents)：每個 session 沒有前一個的記憶，要留下清楚的產物（進度檔、git 歷史）給下一個 | 未知 | 廠商觀點（經二手摘要） | 交接靠留在 repo 的產物，不靠工具的私有記憶 |
+| E8 | Latent Space 2026-09-29 訪談 Thariq Shihipar：為舊模型失敗寫的規則會綁住新模型；複雜且要安全的 harness 用官方的 | 未知（訪談日期 2026-09-29） | 廠商員工觀點（摘要檔有誇大處，已對過原始頁面） | 規則要能退場；執行屏障不自製 |
+| E9 | [Claude Code plugin evals 文件](https://code.claude.com/docs/en/plugin-evals)與一則第三方實測（來源未記錄）：評估要比「有它」與「沒有它」；評分要查自己驗過的事實，否則滿分也可能是錯的 | 未知 | 官方文件＋二手 | 與 E1 的教訓相同：第一輪評分器出過一次會翻轉結論的錯 |
+| E10 | Anthropic 的[最佳實務](https://code.claude.com/docs/en/best-practices)：要短、只寫讀程式碼看不出來的事、硬規則交給 hook | 未知 | 官方文件（取自原則草稿的摘要，未重新核對原文） | 與 E3 同向；AGENTS 寫作規範第 1、2 點 |
+| E11 | [AGENTS.md 標準](https://agents.md/)：指向既有文件不抄、寫清楚怎麼算做完、過期指示比沒有糟 | 未知 | 業界標準文件（同上，未重新核對） | AGENTS 寫作規範第 4 點、[共用協作文件結構](structure_v4.md#agentsmd已定-12-05) `AGENTS.md` 一節的「不放什麼」與「過期的規則馬上刪」 |
+| E12 | Agentic AI Foundation 的[寫作建議](https://aaif.io/blog/writing-an-effective-agents-md)：同 E11 | 未知 | 業界組織觀點（同上，未重新核對） | 同 E11 |
+| E13 | [OpenAI GPT-4.1 指南](https://developers.openai.com/api/docs/guides/gpt-4.1)：新模型照字面執行指示 | 未知 | 廠商文件（未重新核對原文） | 原則 3：兩條規則衝突時結果無法預期 |
+| E14 | [Anthropic：context engineering](https://anthropic.com/engineering/effective-context-engineering-for-ai-agents)：指示寫太細會變成僵硬的 if-else，太粗又沒有指引 | 未知 | 廠商觀點（未重新核對原文） | 原則 2 |
+| E15 | [DigitalOcean](https://docs.digitalocean.com/style/pdocs/llm-friendly-content/)、[Sentry](https://docs.sentry.io/contributing/pages/llm-support) 的文件寫作指引：AI 常只讀到一節，標題要單看看得懂、同一件事用同一個名字 | 未知 | 業界文件寫作指引（未重新核對原文） | 原則 7 |
+| E16 | [Claude 提示詞最佳實踐](https://platform.claude.com/en/docs/build-with-claude/prompt-engineering/claude-prompting-best-practices)：AI 知道規則的原因，比較會套用到規則沒寫到的情況 | 未知 | 官方文件（未重新核對原文） | 原則 8 |
+| E17 | [Cline memory bank](https://docs.cline.bot/prompting/cline-memory-bank)：把「目前焦點」與「進度」分成兩份檔 | 未知 | 第三方工具文件（未重新核對原文） | 期別進度不寫在 `HANDOFF.md` |
 
 ### 查不到的
 
@@ -139,6 +144,6 @@
 - **核心依據 E1 只測了 Opus 5.5、單輪對話、macOS。** 這正好是第 1 期的範圍；Codex 與 Windows 排在第 2 期驗。v3 期間已有 Codex＋macOS 兩輪與 Codex＋Windows 的部分紀錄（見[實施計畫的各期進度](implementation_v4.md#各期進度)），但跑在 v4 之前的範本，不能直接當 v4 的證據。屆時明顯輸的話，依[常態入口預算](structure_v4.md#常態入口預算)只為那個工具或平台補按需讀取的參考檔或 hook，不推翻預算與內容限制（D12）。
 - **F50 的實測證據很薄。** 它是必要需求裡唯一 handoff-ab 測不到的（`claude -p` 不能改名），只在 Claude Code 桌面 App 的互動 session 跑過三次（2026-11-13，Opus 5.5、一台 Mac），補規則後只考到一次停下來等決定的情況；Codex 與 Windows 沒測。v2 唯一一次遵循量測（2026-11-01，六個收尾 session）漏做的兩個也是它。
 - **多輪行為沒有證據。** 已交棒後續聊、使用者中途改主意、上下文壓縮之後還記不記得條件，v2 有不少規則為此而寫，v3 把它們移到參考檔，風險是真的需要時沒人去讀。准入條件適用：出事了、重現了，再加回來。
-- **阻擋幾乎全部取消，是一個實質的保障下修。** 需求裡標「阻擋」的只剩兩項：F10b 靠 push 前 hook，F42a 委託工具的權限與沙箱（D9）；其餘例如祕密外流，從「阻擋」變成「提醒」與「只靠遵守」（F43a、F43b）。理由是 v2 的阻擋從來沒有達成過（E2），寫著阻擋而實際沒有，比照實寫偵測更糟；但使用者應該知道現在靠的是模型的判斷加 `.gitignore`。
-- **現況索引沒有任何一列是「通過」。** handoff-ab 的情境沒有逐 ID 對應，第 1 期結案也就無法落到個別 ID；各列只寫強度、處置與現行證據。
+- **阻擋幾乎全部取消，是一個實質的保障下修。** 需求裡標「阻擋」的只剩兩項：F10b 靠工具內的 push 前 hook（工具外直接執行的推送不擋），F42a 委託工具的權限與沙箱（D9）；其餘例如祕密外流，從「阻擋」變成「提醒」與「只靠遵守」（F43a、F43b）。理由是 v2 的阻擋從來沒有達成過（E2），寫著阻擋而實際沒有，比照實寫偵測更糟；但使用者應該知道現在靠的是模型的判斷加 `.gitignore`。
+- **現況索引沒有任何一列是「通過」。** handoff-ab 的情境沒有逐 ID 對應，v3 第 1 期結案也就無法落到個別 ID；各列只寫強度、處置與現行證據。
 - **E5 是 Python 單一基準，E6 至 E8 是廠商觀點。** 它們與 E1 同向，但單獨都不足以支撐結論。
