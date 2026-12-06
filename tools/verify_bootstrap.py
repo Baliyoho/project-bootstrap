@@ -1877,8 +1877,14 @@ VERSION_TOKEN = re.compile(r'(?<![A-Za-z0-9.])[vV]([0-9]+)(?![0-9])(?!\.[0-9])')
 VERSION_LABEL = re.compile(r'(?<![A-Za-z0-9])[vV]([0-9]+)(?=[_-][A-Za-z])'
                            r'|(?<=[A-Za-z0-9][_-])[vV]([0-9]+)(?![0-9A-Za-z])(?!\.[0-9])')
 ARCHIVED_VERSION = re.compile(r'archive/[vV]([0-9]+)-')
-BOOK_LINK = re.compile(r'唯一需求書是\[[^\]]*\]\((project-bootstrap-requirements-decision-v([0-9]+)\.md)\)')
+# AGENTS 專用規則 3 連到的需求書與實施計畫：檔名含 requirements／implementation 與版本號。
+# v3 是 project-bootstrap-requirements-decision-vN.md；v4 期 1 開工先連草稿區的 requirements_vN.md，
+# 期 1 退出前搬到正式位置，新檔名還沒定，所以只認這兩個字和版本號，不寫死檔名（r3 A 項次 51）。
+BOOK_LINK = re.compile(r'\]\(([^)\s#]*requirements[^)\s#]*\.md)\)')
+PLAN_LINK = re.compile(r'\]\(([^)\s#]*implementation[^)\s#]*\.md)\)')
 BOOK_VERSION = re.compile(r'^> 決策版本：([0-9]+)。', re.M)
+# 草稿區：還沒生效的新版草稿（D16 可保留；v4 I8 的 D16「草稿與封存區不掃」）。
+DRAFT_DIR = re.compile(r'^[vV]([0-9]+)_draft/')
 
 
 REPO_SKIP = ('src/kit/', ARCHIVE_DIR, 'bootstrap.py')
@@ -2144,37 +2150,76 @@ def step_archive(tmp):
     return True
 
 
+def linked_version(agents, pattern):
+    """(路徑, 版本號)：AGENTS 裡第一個符合 pattern、檔名帶版本號的連結；沒有就 (None, None)。"""
+    for link in pattern.finditer(agents):
+        numbers = [int(n) for n in VERSION_TOKEN.findall(link.group(1).rsplit('/', 1)[-1])]
+        if numbers:
+            return link.group(1), max(numbers)
+    return None, None
+
+
 def current_version(agents, read):
-    """(現行版本, 問題)：AGENTS 連到的決策書檔名的版本號，且要跟它的「決策版本」行相同（v3 Q47）。"""
-    link = BOOK_LINK.search(agents)
-    if not link:
-        return None, 'AGENTS.md 找不到「唯一需求書是[…](project-bootstrap-requirements-decision-vN.md)」'
+    """(現行版本, 問題)：AGENTS 連到的需求書檔名的版本號（v3 Q47）。
+
+    需求書有「決策版本」行（v3 決策書）時，要跟檔名的版本號相同；v4 的需求檔沒有這一行，只要讀得到。
+    """
+    path, number = linked_version(agents, BOOK_LINK)
+    if path is None:
+        return None, 'AGENTS.md 找不到需求書的連結（檔名含 requirements 與版本號）'
     try:
-        book = read(link.group(1))
+        book = read(path)
     except OSError:
-        return None, '讀不到 %s' % link.group(1)
+        return None, '讀不到 %s' % path
     line = BOOK_VERSION.search(book)
-    if not line or line.group(1) != link.group(2):
-        return None, '%s 的「決策版本」行跟檔名的版本號不同' % link.group(1)
-    return int(link.group(2)), ''
+    if line and int(line.group(1)) != number:
+        return None, '%s 的「決策版本」行跟檔名的版本號不同' % path
+    return number, ''
 
 
-def version_name_problems(current, tracked, read_text):
-    """archive/ 以外屬於舊版本名稱的東西（v3 Q47）。文件內文的對照與歷史說明不查。"""
+def phase_one_exited(plan):
+    """實施計畫「各期進度」裡期 1 是否已退出：True／False；找不到這張表或期 1 那列時 None。
+
+    v4 期 1 開工時 AGENTS 先改指 v4，v3 的約束文件與改讀它們的程式到期 1 退出前才處理；
+    舊版名稱掃描據此決定 v3 殘留算過渡中還是殘留（r3 A 項次 51）。
+    """
+    section = re.search(r'^## 各期進度\s*$(.*?)(?=^## |\Z)', plan or '', re.M | re.S)
+    if not section:
+        return None
+    for line in section.group(1).split('\n'):
+        cells = [c.strip() for c in line.strip().strip('|').split('|')]
+        if len(cells) >= 2 and re.match(r'1(?![0-9])', cells[0]):
+            return cells[1].startswith('已退出')
+    return None
+
+
+def version_name_problems(current, tracked, read_text, pending=None):
+    """archive/ 與現行或較新版本的草稿區以外，屬於舊版本名稱的東西（v3 Q47）。文件內文的對照與歷史說明不查。
+
+    給了 pending（一個 list）時是過渡期：只帶上一版（current - 1）版本號的項目放進 pending，不算問題；
+    更舊的版本號與對封存資料夾的引用照樣算問題。
+    """
     bad = []
+
+    def put(old, message):
+        (pending if pending is not None and set(old) == {current - 1} else bad).append(message)
+
     for rel in tracked:
         if rel.startswith('archive/'):
             continue
+        draft = DRAFT_DIR.match(rel)
+        if draft and int(draft.group(1)) >= current:
+            continue
         old = sorted({int(n) for n in VERSION_TOKEN.findall(rel) if int(n) < current})
         if old:
-            bad.append('%s：檔名或資料夾名帶舊版本號 %s' % (rel, '、'.join('v%d' % n for n in old)))
+            put(old, '%s：檔名或資料夾名帶舊版本號 %s' % (rel, '、'.join('v%d' % n for n in old)))
         if not rel.endswith(ARCHIVE_CODE_SUFFIXES):
             continue
         text = read_text(rel)
         for number, line in enumerate((text or '').split('\n'), 1):
-            labels = [int(a or b) for a, b in VERSION_LABEL.findall(line)]
-            if any(n < current for n in labels):
-                bad.append('%s:%d：識別字或標籤帶舊版本號' % (rel, number))
+            labels = sorted({int(a or b) for a, b in VERSION_LABEL.findall(line)} & set(range(current)))
+            if labels:
+                put(labels, '%s:%d：識別字或標籤帶舊版本號' % (rel, number))
             if ARCHIVED_VERSION.search(line):
                 bad.append('%s:%d：程式引用 archive/ 底下的版本封存資料夾' % (rel, number))
     return bad
@@ -2192,13 +2237,19 @@ def step_version_names(tmp):
         except (OSError, UnicodeDecodeError):
             return None
     problems = []
-    current, why = current_version(read_lf(ROOT / 'AGENTS.md'),
-                                   lambda rel: (ROOT / rel).read_text(encoding='utf-8'))
+    pending = []
+    exited = None
+    agents_text = read_lf(ROOT / 'AGENTS.md')
+    current, why = current_version(agents_text, lambda rel: (ROOT / rel).read_text(encoding='utf-8'))
     if current is None:
         problems.append(why)
     else:
+        plan_path, plan_number = linked_version(agents_text, PLAN_LINK)
+        if plan_path and plan_number == current:
+            exited = phase_one_exited(read_repo(plan_path))
         tracked = [p for p in run(['git', 'ls-files', '-z'], cwd=ROOT).stdout.split('\0') if p]
-        problems += version_name_problems(current, tracked, read_repo)
+        problems += version_name_problems(current, tracked, read_repo,
+                                          pending if exited is False else None)
 
     # 反例用合成的現行版本 3。版本號一律在執行時拼出來：本檔自己也在掃描範圍內，
     # 寫死的字面值換版後會變成「舊版本名稱」擋住自己。
@@ -2218,6 +2269,18 @@ def step_version_names(tmp):
             return t[rel]
         if current_version(a, read)[0] is not None:
             problems.append('版本來源反例沒被擋：' + label)
+    # 過渡：AGENTS 改連草稿區的新版需求檔（沒有「決策版本」行），讀得出新版本號
+    draft_book = '%s_draft/new_draft/requirements_%s.md' % (v(4), v(4))
+    if current_version('約束文件是[需求](%s)。' % draft_book, lambda rel: {draft_book: '# 需求\n'}[rel]) != (4, ''):
+        problems.append('版本來源：連到草稿區新版需求檔的 AGENTS 讀不出 4')
+    # 期 1 狀態：未開始與進行中算過渡，已退出才從嚴；沒有表或沒有期 1 那列不放寬
+    for label, plan, want in (('期 1 併在範圍列', '## 各期進度\n\n| 期 | 狀態 |\n|---|---|\n| 1–5 | 未開始 |\n', False),
+                              ('期 1 進行中', '## 各期進度\n\n| 1 接力核心 | 進行中 |\n| 2 跨工具 | 未開始 |\n', False),
+                              ('期 1 已退出', '## 各期進度\n\n| 1 接力核心 | 已退出 |\n| 10 其他 | 未開始 |\n', True),
+                              ('沒有各期進度', '## 分期\n\n| 1 接力核心 | 已退出 |\n', None),
+                              ('只有期 10', '## 各期進度\n\n| 10 其他 | 進行中 |\n', None)):
+        if phase_one_exited(plan) is not want:
+            problems.append('期 1 狀態讀錯：' + label)
     # 反例：檔名、識別字、封存引用；放行：現行與較新的版本、工具版本號、文件內文、封存區本身
     files = {
         'docs/plan-%s.md' % v(2): '', 'docs/plan-%s.md' % v(3): '', 'docs/plan-%s-draft.md' % v(4): '',
@@ -2236,13 +2299,40 @@ def step_version_names(tmp):
                 'docs/history.md'):
         if any(f.startswith(rel) for f in found):
             problems.append('不該擋的被擋：' + rel)
+    # 過渡期與草稿區：現行 4、期 1 未退出時，只帶 3 的列為過渡中；更舊的版本號與封存引用照擋；
+    # 現行與較新版本的草稿區不掃，舊版草稿區照擋
+    files = {
+        'docs/plan-%s.md' % v(3): '', 'docs/plan-%s.md' % v(2): '',
+        'tools/now.py': 'def step_%s(): pass\n' % v(3),
+        'tools/older.py': 'def step_%s(): pass\n' % v(2),
+        'tools/ref.py': "OLD = 'archive/%s-x/a.py'\n" % v(3),
+        '%s_draft/%s-notes.md' % (v(4), v(3)): '', '%s_draft/x.md' % v(5): '', '%s_draft/x.md' % v(2): '',
+    }
+    held = []
+    found = version_name_problems(4, sorted(files), files.get, held)
+    for rel in ('docs/plan-%s.md' % v(2), 'tools/older.py', 'tools/ref.py', '%s_draft/x.md' % v(2)):
+        if not any(f.startswith(rel) for f in found):
+            problems.append('過渡期反例沒被擋：' + rel)
+    for rel in ('docs/plan-%s.md' % v(3), 'tools/now.py'):
+        if not any(f.startswith(rel) for f in held) or any(f.startswith(rel) for f in found):
+            problems.append('過渡期沒列為過渡中：' + rel)
+    for rel in ('%s_draft/' % v(4), '%s_draft/' % v(5)):
+        if any(f.startswith(rel) for f in found + held):
+            problems.append('草稿區不該掃：' + rel)
+    strict = version_name_problems(4, sorted(files), files.get)
+    if not any(f.startswith('docs/plan-%s.md' % v(3)) for f in strict):
+        problems.append('期 1 退出後，上一版的殘留沒被擋')
 
     if problems:
         record('FAIL', '版本更替', '；'.join(problems))
         return False
-    record('OK', '版本更替', '現行版本 v%d（AGENTS 連到的決策書，檔名與「決策版本」行一致）；archive/ 以外沒有舊版本名稱的'
-           '檔案、資料夾或程式識別字，程式不引用版本封存資料夾；版本來源 3 種、檔名／識別字／封存引用 4 種反例都擋下，'
-           '現行與較新版本、工具版本號、文件內文與封存區放行' % current)
+    transition = ''
+    if pending:
+        transition = ('；過渡中：實施計畫期 1 未退出，上一版殘留 %d 處（%s 等）留到期 1 退出前清掉'
+                      % (len(pending), pending[0]))
+    record('OK', '版本更替', '現行版本 v%d（AGENTS 連到的需求書，有「決策版本」行時與檔名一致）；archive/ 與草稿區以外沒有舊版本名稱的'
+           '檔案、資料夾或程式識別字，程式不引用版本封存資料夾；版本來源 3 種反例與 2 種正常連結、期 1 狀態 5 種、檔名／識別字／封存引用 4 種、'
+           '過渡期與草稿區 8 種案例都照預期，現行與較新版本、工具版本號、文件內文與封存區放行%s' % (current, transition))
     return True
 
 
