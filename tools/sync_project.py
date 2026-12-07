@@ -642,24 +642,18 @@ def sync_wiring(project, gen, rels, plan):
 def sync_shared_section(project, gen, plan):
     """AGENTS.md 共用制度。排在 skill 之前寫：新 skill 指向這一節，不能先有指標後有內容。"""
     rel = 'AGENTS.md'
-    dst = project / rel
-    cur = read(dst)
+    cur = read(project / rel)
     if cur is None:
         plan.skip(rel, '不存在')
         return
-    new, note, err = merge_shared_section(read(gen / rel) or '', cur)
-    if err:
-        plan.fail(rel, err)
-        return
+    new = sync_region_file(project, gen, plan, rel)
     if new is None:
-        plan.ok(rel + '（共用制度已是權威版）')
-    else:
-        plan.update(dst, rel, new, note)
-    legacy = legacy_handoff_sections(new if new is not None else cur)
+        return
+    legacy = legacy_handoff_sections(new)
     if legacy:
         plan.msgs.append('  MIGRATE AGENTS.md：標記外還有舊交接段落 %s，可能跟共用制度重疊或矛盾；'
                          '同步不刪，要人工比對' % '、'.join('「%s」' % h for h in legacy))
-    rules = legacy_rule_sections(new if new is not None else cur)
+    rules = legacy_rule_sections(new)
     if rules:
         plan.msgs.append('  MIGRATE AGENTS.md：標記外還有 %s；專案自己的規則改放在結束標記後'
                          '「## 專案專用」的「### 專用規則」、從 1 編號（v3 Q58），同步不改寫，要人工搬並跟共用規則去重'
@@ -696,35 +690,46 @@ def sync_moves(project, plan):
         plan.move(old_path, new_path, old_rel, new_rel)
 
 
+def merge_all_regions(authority, current, rel):
+    """這個檔宣告的每個區段逐一換。回傳 (新內容, 說明清單, 錯誤)；新內容等於 current 表示不必寫。"""
+    text, notes = current, []
+    for name, insert in REGIONS.get(rel, ()):
+        new, note, err = merge_region(authority, text, rel, name, insert)
+        if err:
+            return None, notes, err
+        if new is not None:
+            text = new
+            notes.append(note)
+    return text, notes, None
+
+
+def sync_region_file(project, gen, plan, rel):
+    """一個有產生區段的部署文件。"""
+    cur = project_read(project, plan, rel)
+    if cur is None:
+        plan.skip(rel, '這個專案沒有這個檔')
+        return None
+    text, notes, err = merge_all_regions(read(gen / rel) or '', cur, rel)
+    if err:
+        plan.fail(rel, err)
+        return None
+    if text == cur:
+        plan.ok('%s（%s已是權威版）' % (rel, '、'.join('「%s」' % n for n, _ in REGIONS[rel])))
+        return cur
+    plan.update(project / rel, rel, text, '、'.join(notes))
+    return text
+
+
 def sync_regions(project, gen, plan):
     """AGENTS.md 以外、有產生區段的部署文件（owners.json 的 regions）。
 
     AGENTS.md 另有自己的一步（sync_shared_section）：它要排在 skill 入口之前寫，而且標記外
     還要列舊規則的 MIGRATE。其餘的檔沒有這些順序要求，一律照 owners.json 的宣告逐段換。
     """
-    for rel, regions in REGIONS.items():
+    for rel in REGIONS:
         if rel == 'AGENTS.md':
             continue
-        dst = project / rel
-        cur = project_read(project, plan, rel)
-        if cur is None:
-            plan.skip(rel, '這個專案沒有這個檔')
-            continue
-        auth, text, notes, failed = read(gen / rel) or '', cur, [], False
-        for name, insert in regions:
-            new_text, note, err = merge_region(auth, text, rel, name, insert)
-            if err:
-                plan.fail(rel, err)
-                failed = True
-                break
-            if new_text is not None:
-                text, _ = new_text, notes.append(note)
-        if failed:
-            continue
-        if text == cur:
-            plan.ok('%s（%s已是權威版）' % (rel, '、'.join('「%s」' % n for n, _ in regions)))
-        else:
-            plan.update(dst, rel, text, '、'.join(notes))
+        sync_region_file(project, gen, plan, rel)
 
 
 def sync(project, gen, codex_only=False):

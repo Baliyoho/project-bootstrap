@@ -4863,6 +4863,20 @@ def step_sync_shared_section(dest, tmp):
     block = block_src[a:b]
     head = '# AGENTS.md — 舊專案\n\n> 最後更新：2026-01-01\n\n'
     body = '## 專案是什麼\n\n專案自己的內容。\n\n## 跨模型／跨機器協作規範\n\n舊規則。\n'
+    # AGENTS.md 另外還有「按需讀取」那個產生的區段（insert=end）：舊專案沒有，同步會補在檔尾。
+    extra = [name for name, _ in syncer.REGIONS['AGENTS.md'] if name != syncer.SHARED_REGION]
+    tails = []
+    for name in extra:
+        start, end = syncer.region_marks('AGENTS.md', name)
+        a = block_src.rfind('\n', 0, block_src.index(start)) + 1
+        b = block_src.index(end) + len(end)
+        tails.append(block_src[a:b])
+
+    def whole(text):
+        """同步完該長成什麼：標記外原樣，再補上還沒有的區段。"""
+        for tail in tails:
+            text = text + '\n' + tail + '\n'
+        return text
 
     def project(name, agents):
         p = tmp / ('shared-' + name)
@@ -4883,7 +4897,7 @@ def step_sync_shared_section(dest, tmp):
     if new is None:
         bad.append('沒有共用制度的專案沒有補上')
     else:
-        if new != head + block + '\n\n' + body:
+        if new != whole(head + block + '\n\n' + body):
             bad.append('補上的位置不在第一個「## 」前，或動到標記外的內容')
         if 'AGENTS.md' in order and entry in order and order.index('AGENTS.md') > order.index(entry):
             bad.append('AGENTS.md 排在 skill 入口之後寫')
@@ -4892,18 +4906,18 @@ def step_sync_shared_section(dest, tmp):
 
     old_block = block.replace('### 協作目標', '### 舊目標', 1)
     _, writes, _, _ = run(project('stale', head + old_block + '\n\n' + body))
-    if writes.get('AGENTS.md') != head + block + '\n\n' + body:
+    if writes.get('AGENTS.md') != whole(head + block + '\n\n' + body):
         bad.append('舊版共用制度沒有整段換成權威版，或動到標記外')
 
-    _, writes, _, _ = run(project('same', head + block + '\n\n## 專案是什麼\n\nx\n'))
+    _, writes, _, _ = run(project('same', whole(head + block + '\n\n## 專案是什麼\n\nx\n')))
     if 'AGENTS.md' in writes:
         bad.append('已是權威版還是寫了 AGENTS.md')
 
     # 2026-11-21（v3 Q58）：專案規則放在「## 專案專用」的「### 專用規則」、從 1 編號；舊專案標記外的
     # 「## 鐵律」與 Q56 版接在結束標記後的編號清單都要列 MIGRATE、不改寫，新版的專用規則不列。
-    legacy_rules = head + block + '\n\n## 鐵律（違反會造成實際損害）\n\n1. 舊規則。\n'
-    continued = head + block + '\n8. 舊的接續編號規則。\n'
-    current = head + block + '\n\n## 專案專用\n\n### 專用規則\n\n1. 新規則。\n'
+    legacy_rules = whole(head + block + '\n\n## 鐵律（違反會造成實際損害）\n\n1. 舊規則。\n')
+    continued = whole(head + block + '\n8. 舊的接續編號規則。\n')
+    current = whole(head + block + '\n\n## 專案專用\n\n### 專用規則\n\n1. 新規則。\n')
     for name, text, label in (('legacy-rules', legacy_rules, '## 鐵律'),
                               ('continued-rules', continued, '結束標記後接著共用規則編號的清單')):
         _, writes, _, msgs = run(project(name, text))

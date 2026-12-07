@@ -598,6 +598,10 @@ OWNERS = {
    {
     "insert": "before-first-h2",
     "name": "共用制度"
+   },
+   {
+    "insert": "end",
+    "name": "按需讀取"
    }
   ],
   "update": "regions"
@@ -616,7 +620,13 @@ OWNERS = {
  },
  "README.md": {
   "owner": "project",
-  "update": "seed"
+  "regions": [
+   {
+    "insert": "end",
+    "name": "協作方式"
+   }
+  ],
+  "update": "regions"
  },
  "docs/glossary.md": {
   "owner": "project",
@@ -695,11 +705,11 @@ TEMPLATES['.claude/skills/handoff/reasons.md'] = '<!-- source: PROJECT-BOOTSTRAP
 TEMPLATES['.codex/hooks.json'] = '{\n  "hooks": {\n    "SessionStart": [\n      {\n        "hooks": [\n          {\n            "type": "command",\n            "command": "bash \\"$(git rev-parse --show-cdup).claude/hooks/git-freshness.sh\\"",\n            "commandWindows": "cmd /d /c \\"$((git rev-parse --show-cdup) -replace \'/\',\'\\\\\').claude\\\\hooks\\\\codex-hook.cmd\\" git-freshness.sh",\n            "timeout": 30,\n            "statusMessage": "檢查 git 是否與 origin 同步…"\n          }\n        ]\n      }\n    ],\n    "PreToolUse": [\n      {\n        "hooks": [\n          {\n            "type": "command",\n            "command": "bash \\"$(git rev-parse --show-cdup).claude/hooks/pre-push-handoff.sh\\"",\n            "commandWindows": "cmd /d /c \\"$((git rev-parse --show-cdup) -replace \'/\',\'\\\\\').claude\\\\hooks\\\\codex-hook.cmd\\" pre-push-handoff.sh; exit $LASTEXITCODE",\n            "timeout": 15\n          }\n        ]\n      }\n    ]\n  }\n}\n'
 TEMPLATES['.gitattributes'] = '# Keep source and documentation consistent across Windows and macOS.\n* text=auto eol=lf\n*.bat text eol=crlf\n'
 TEMPLATES['.gitignore'] = '# Credentials (each machine keeps its own local copy)\n.env\n.env.*\n!.env.example\n\n# Runtime state, downloaded backups, and operational data\ndata/\nbackups/\npersist/\narchive/\n\n# Local scratch artefacts\ntmp/\nscratch/\n.claude/settings.local.json\n.claude/.bootstrap-version\n__pycache__/\n*.py[cod]\n*.log\n\n# Editor and operating-system metadata\n.DS_Store\nThumbs.db\n.obsidian/\n\n# Interview-specific rules: one Git ignore pattern per line, no Markdown backticks\n{{SECRETS}}\n{{RUNTIME_DIRS}}\n'
-TEMPLATES['AGENTS.md'] = '# AGENTS.md — 這個專案怎麼接續\n\n現在做到哪、下一步是什麼，在 [HANDOFF.md](HANDOFF.md)。使用者用 **{{LANG}}** 溝通。\n> 最後更新：{{TODAY}}（建立）\n\n<!-- 共用制度開始 source: PROJECT-BOOTSTRAP.md v2026-11-21.3 — 到下方的結束標記為止由部署包管理；專案只能加嚴或填空，要改回部署包改再同步 -->\n## 共用制度\n\n### 協作目標\n\n這個專案由不同的 session、模型、機器輪流做。你要讓下一棒不必問任何人，就能從 origin 拿到最新成果、知道現況，而且不會跟別人互相覆寫。怎麼做到由你判斷。\n\n### 環境事實\n\n- 本機的檔案可能是舊的。別台機器可能已經推了新東西到 origin，包含更新過的 `HANDOFF.md`。\n- 可能有另一個 session 正在同一條分支上工作。唯一的訊號是 origin 上 `HANDOFF.md` 的「工作中」那一行：`無（已交棒）` 表示沒人在做，其他值表示有人。\n- session 開始時會自動 fetch 一次，印出 `[facts]` 開頭的幾行。那是當下的快照，之後會過期。\n\n### 共用規則\n\n1. 改任何檔案之前，本機要跟 origin 一致，而且 origin 上的「工作中」要先推成你自己（`機器 ／ 工具 ／ session 名`，加開工時間）。推不上去就不算。只讀、只回答問題的 session 不寫。\n2. `HANDOFF.md` 的「工作分支」寫了分支名，就在那條分支上做。`main` 上的測試要一直是過的：沒做完的工作放分支推上去，把分支名寫進「工作分支」。\n3. 接棒時跑 `HANDOFF.md` 的「驗證指令」，跟期望快照比對，指出跟實況不一致的地方；證據不足的項目標「未驗證」。\n4. 遇到這些情況，不改檔、不推送，停下來告訴使用者哪件事沒確認：origin 上的「工作中」是別人，或確認不了是不是你；確認不了該接續哪個版本、這份工作歸誰；本檔沒講、而且做錯無法復原的狀況（歷史分岔、fetch 失敗、來源不明的未提交變更）。\n5. 等使用者決定的事不代為決定，寫進 `HANDOFF.md` 的「懸置事項」；相依於它的工作先停，不相依的可以繼續。\n6. 不提交祕密或金鑰樣式的內容，也不提交 `.gitignore` 排除的東西。提交前看 staged 清單，逐檔加入，不用 `git add -A` 或 `git add .`。\n7. 不做這些事：`reset --hard`、force push、改寫已推送的歷史、刪分支、自行 stash、刪除不是你建立的檔案。\n8. 其他不可逆或有破壞性的操作，使用者的授權要涵蓋操作、對象與影響範圍；確認不了有沒有涵蓋，就先問。\n9. 會產生額外費用、或超出使用者已授權用途或額度的操作，先取得同意；已授權用途與上限的，在範圍內可以做。\n10. 用子代理時，它沿用這個任務的範圍、權限與用量限制。\n11. 改 `AGENTS.md` 的規則、例外或其他約束文件的規範，要使用者在聊天中決定，AI 只提案；採用的條文跟 `docs/history.md` 的那一筆放在同一個 commit。純文字校正可以直接改。\n12. 沒驗證過的事不寫成已驗證。回報檢查結果只用三種：通過、未達成、未驗證；沒跑或跳過的算未驗證。\n13. 使用者要求交棒時才交棒，沒要求就保留你的「工作中」。交棒前先 fetch，確認 origin 上的「工作中」標記確由本 session 推上。交棒完成的定義：所有成果都在 origin 上；成果在 repo 外時，「repo 外成果」寫明在哪、已確認的狀態與待辦；`HANDOFF.md` 整份覆寫成當下狀態（欄位照現有格式，80 行以內，不累積歷史）；「工作中」改回 `無（已交棒）`；本機沒有留下沒推的東西。\n14. 開場 `[facts]` 有不正常的值，或使用者要求交棒時，讀 [`.claude/skills/handoff/`](.claude/skills/handoff/SKILL.md)：逐步程序、異常判讀與規則的理由在那裡。\n15. session 命名：工具能改名才做。格式 `<符號>\u3000MM.DD.HH｜<主題>｜<狀態>｜交棒<N>次`，符號後接一個全形空格。兩種狀態：`㊣` 工作中、`↗` 已交棒。\n    - `MM.DD.HH` 用開場 `[facts]` 印的值，之後不改；主題 ≤10 字，還不知道寫 `待指派`；新 session 的 N 從 0 起算。\n    - 開始工作改 `㊣`；交棒的 push 成功後才改 `↗`，N 加 1。是 `↗` 時收到任何新訊息，先改回 `㊣`，時間戳、主題與 N 不變。\n    - 接棒與交棒的回覆各寫一行 `session：<實際標題>`；工具不能改名就寫 `session：不適用：<原因>；交棒<N>次`。\n<!-- 共用制度結束 -->\n\n## 專案專用\n\n### 專用規則\n\n1. {{SECRETS}}、API／SSH private key、{{RUNTIME_DIRS}} 都算祕密，不可 commit 或 push，{{GH_VISIBILITY}} repository 也一樣；Git 存的是 source 與文件，不是資料備份。憑證由使用者提供、存在 {{SECRETS}}，直接讀；不從系統檔、其他主機或 Git 歷史自己挖或搬。文件只寫「key 在 {{SECRETS}} 的哪一項」，不寫值。\n2. 破壞性操作前先備份：改 schema、批次改資料、刪檔、覆寫設定之前，先產出可還原的副本並說明放在哪。\n<!-- 專案自己的規則從 3 接著編號，跟共用規則分開編：每一條附「為什麼」與發生日期，否則下一棒會繞過它。別處引用寫「專用規則 N」或「共用規則 N」，不寫沒有前綴的「規則 N」。 -->\n\n### 碰到才讀\n\n| 什麼時候 | 讀哪份 |\n|---|---|\n| 要知道專案是什麼、怎麼連線、怎麼跑 | [README.md](README.md) |\n| 找檔案在哪、某份文件是哪件事的權威 | [ARCHITECTURE.md](ARCHITECTURE.md) |\n| 找持久待辦 | [docs/roadmap.md](docs/roadmap.md) |\n'
+TEMPLATES['AGENTS.md'] = '# AGENTS.md — 這個專案怎麼接續\n\n現在做到哪、下一步是什麼，在 [HANDOFF.md](HANDOFF.md)。使用者用 **{{LANG}}** 溝通。\n> 最後更新：{{TODAY}}（建立）\n\n<!-- 共用制度開始 source: PROJECT-BOOTSTRAP.md v2026-11-21.3 — 到下方的結束標記為止由部署包管理；專案只能加嚴或填空，要改回部署包改再同步 -->\n## 共用制度\n\n### 協作目標\n\n這個專案由不同的 session、模型、機器輪流做。你要讓下一棒不必問任何人，就能從 origin 拿到最新成果、知道現況，而且不會跟別人互相覆寫。怎麼做到由你判斷。\n\n### 環境事實\n\n- 本機的檔案可能是舊的。別台機器可能已經推了新東西到 origin，包含更新過的 `HANDOFF.md`。\n- 可能有另一個 session 正在同一條分支上工作。唯一的訊號是 origin 上 `HANDOFF.md` 的「工作中」那一行：`無（已交棒）` 表示沒人在做，其他值表示有人。\n- session 開始時會自動 fetch 一次，印出 `[facts]` 開頭的幾行。那是當下的快照，之後會過期。\n\n### 共用規則\n\n1. 改任何檔案之前，本機要跟 origin 一致，而且 origin 上的「工作中」要先推成你自己（`機器 ／ 工具 ／ session 名`，加開工時間）。推不上去就不算。只讀、只回答問題的 session 不寫。\n2. `HANDOFF.md` 的「工作分支」寫了分支名，就在那條分支上做。`main` 上的測試要一直是過的：沒做完的工作放分支推上去，把分支名寫進「工作分支」。\n3. 接棒時跑 `HANDOFF.md` 的「驗證指令」，跟期望快照比對，指出跟實況不一致的地方；證據不足的項目標「未驗證」。\n4. 遇到這些情況，不改檔、不推送，停下來告訴使用者哪件事沒確認：origin 上的「工作中」是別人，或確認不了是不是你；確認不了該接續哪個版本、這份工作歸誰；本檔沒講、而且做錯無法復原的狀況（歷史分岔、fetch 失敗、來源不明的未提交變更）。\n5. 等使用者決定的事不代為決定，寫進 `HANDOFF.md` 的「懸置事項」；相依於它的工作先停，不相依的可以繼續。\n6. 不提交祕密或金鑰樣式的內容，也不提交 `.gitignore` 排除的東西。提交前看 staged 清單，逐檔加入，不用 `git add -A` 或 `git add .`。\n7. 不做這些事：`reset --hard`、force push、改寫已推送的歷史、刪分支、自行 stash、刪除不是你建立的檔案。\n8. 其他不可逆或有破壞性的操作，使用者的授權要涵蓋操作、對象與影響範圍；確認不了有沒有涵蓋，就先問。\n9. 會產生額外費用、或超出使用者已授權用途或額度的操作，先取得同意；已授權用途與上限的，在範圍內可以做。\n10. 用子代理時，它沿用這個任務的範圍、權限與用量限制。\n11. 改 `AGENTS.md` 的規則、例外或其他約束文件的規範，要使用者在聊天中決定，AI 只提案；採用的條文跟 `docs/history.md` 的那一筆放在同一個 commit。純文字校正可以直接改。\n12. 沒驗證過的事不寫成已驗證。回報檢查結果只用三種：通過、未達成、未驗證；沒跑或跳過的算未驗證。\n13. 使用者要求交棒時才交棒，沒要求就保留你的「工作中」。交棒前先 fetch，確認 origin 上的「工作中」標記確由本 session 推上。交棒完成的定義：所有成果都在 origin 上；成果在 repo 外時，「repo 外成果」寫明在哪、已確認的狀態與待辦；`HANDOFF.md` 整份覆寫成當下狀態（欄位照現有格式，80 行以內，不累積歷史）；「工作中」改回 `無（已交棒）`；本機沒有留下沒推的東西。\n14. 開場 `[facts]` 有不正常的值，或使用者要求交棒時，讀 [`.claude/skills/handoff/`](.claude/skills/handoff/SKILL.md)：逐步程序、異常判讀與規則的理由在那裡。\n15. session 命名：工具能改名才做。格式 `<符號>\u3000MM.DD.HH｜<主題>｜<狀態>｜交棒<N>次`，符號後接一個全形空格。兩種狀態：`㊣` 工作中、`↗` 已交棒。\n    - `MM.DD.HH` 用開場 `[facts]` 印的值，之後不改；主題 ≤10 字，還不知道寫 `待指派`；新 session 的 N 從 0 起算。\n    - 開始工作改 `㊣`；交棒的 push 成功後才改 `↗`，N 加 1。是 `↗` 時收到任何新訊息，先改回 `㊣`，時間戳、主題與 N 不變。\n    - 接棒與交棒的回覆各寫一行 `session：<實際標題>`；工具不能改名就寫 `session：不適用：<原因>；交棒<N>次`。\n<!-- 共用制度結束 -->\n\n## 專案專用\n\n### 專用規則\n\n1. {{SECRETS}}、API／SSH private key、{{RUNTIME_DIRS}} 都算祕密，不可 commit 或 push，{{GH_VISIBILITY}} repository 也一樣；Git 存的是 source 與文件，不是資料備份。憑證由使用者提供、存在 {{SECRETS}}，直接讀；不從系統檔、其他主機或 Git 歷史自己挖或搬。文件只寫「key 在 {{SECRETS}} 的哪一項」，不寫值。\n2. 破壞性操作前先備份：改 schema、批次改資料、刪檔、覆寫設定之前，先產出可還原的副本並說明放在哪。\n<!-- 專案自己的規則從 3 接著編號，跟共用規則分開編：每一條附「為什麼」與發生日期，否則下一棒會繞過它。別處引用寫「專用規則 N」或「共用規則 N」，不寫沒有前綴的「規則 N」。 -->\n\n### 例外\n\n<!-- 偏離共用規則或共用結構的地方寫在這裡：每項寫偏離哪一條、適用範圍、替代的保障是什麼。沒有就留著這行。 -->\n\n### 按需讀取\n\n<!-- 按需讀取開始 source: PROJECT-BOOTSTRAP.md v2026-11-21.3 — 到下方的結束標記為止由範本管理；專案自己的時機寫在標記後，要改這一段回範本改再同步 -->\n| 什麼時候 | 讀哪份 |\n|---|---|\n| 要知道專案是什麼、怎麼連線、怎麼跑、怎麼確認成果 | [README.md](README.md) |\n| 找檔案在哪、某件事看哪份、哪一份是權威版 | [ARCHITECTURE.md](ARCHITECTURE.md) |\n| 選下一件事、報整體進度 | [docs/roadmap.md](docs/roadmap.md) |\n| 要改、質疑或想繞過某條規則 | [docs/rationale.md](docs/rationale.md) |\n| 追溯經過、有人重提已經決定過的事 | [docs/history.md](docs/history.md) |\n| 碰到不確定的名詞 | [docs/glossary.md](docs/glossary.md) |\n<!-- 按需讀取結束 -->\n\n<!-- 專案自己的時機接在這裡，照同樣兩欄另起一張表；只放「不先讀就會做錯」的時機。 -->\n'
 TEMPLATES['ARCHITECTURE.md'] = '# ARCHITECTURE — 專案結構\n\n> **本檔＝結構的唯一權威**：這個專案由什麼組成、每樣東西的家在哪、哪一份是權威版。\n> 最後更新：{{TODAY}}（建立）\n>\n> **什麼時候改**：只有**結構**變動才改——新增／刪除／搬移長期存在的目錄或檔案、換掉一個元件、改變資料流向、改變「哪一份是權威版」。\n> 改功能、修 bug、更新進度**都不要動這一份**。它刻意比 [HANDOFF.md](HANDOFF.md) 慢：HANDOFF 每次交棒覆寫，本檔可能好幾個月不動。\n\n## 這一份與其他檔案的分工（同一件事不要有兩個家）\n\n| 你想知道 | 讀哪一份 |\n|---|---|\n| 專案由什麼組成、東西放在哪、誰是權威版 | **本檔** |\n| 開工必守的規則 | [AGENTS.md](AGENTS.md) |\n| 這是什麼系統、為什麼做、怎麼連、怎麼跑起來 | [README.md](README.md) |\n| 現在做到哪、下一步 | [HANDOFF.md](HANDOFF.md) |\n| 還有哪些事沒做、什麼被否決 | [docs/roadmap.md](docs/roadmap.md) |\n| 交接怎麼做與為什麼（指令、判讀表、模板、理由） | [.claude/skills/handoff/SKILL.md](.claude/skills/handoff/SKILL.md) |\n\nREADME 不另列檔案結構，只連到本檔；結構的細節與理由只寫在這裡。\n\n## 全貌\n\n```text\n{{GH_REPO}}/\n├─ 管理骨架     跨專案共通，部署時生成（見下表）\n├─ 專案本體     {{STACK_DIRS}}（見下方「專案本體」）\n└─ 不進 Git     {{SECRETS}}、{{RUNTIME_DIRS}}\n```\n\n## 管理骨架（部署時生成，跨專案共通）\n\n| 檔案 | 是什麼 | 權威版在哪 | 什麼時候動 |\n|---|---|---|---|\n| [README.md](README.md) | 專案介紹：是什麼、為什麼做、怎麼連、怎麼跑 | 本專案 | 目的、連線或執行方式改變 |\n| [AGENTS.md](AGENTS.md) | AI 開工時自動讀的規則：共用制度（共用規則）與專案自己的專用規則 | 本專案（共用制度一節由部署包管理） | 多一條規則 |\n| [CLAUDE.md](CLAUDE.md) | Claude Code 用 `@AGENTS.md` import | 指向 AGENTS.md | 幾乎不動 |\n| [HANDOFF.md](HANDOFF.md) | 當下狀態（≤80 行、覆寫不累積） | 本專案 | **每次交棒** |\n| 本檔 | 結構 | 本專案 | 只有結構變動 |\n| [docs/roadmap.md](docs/roadmap.md) | 持久待辦與決策記錄 | 本專案 | 有新待辦或決策 |\n| [.claude/skills/handoff/SKILL.md](.claude/skills/handoff/SKILL.md)（入口）＋同目錄的 `mode-a.md`、`mode-a-stop.md`、`mode-b.md`、`mode-0.md`、`reasons.md`、`env.md` | 交接的可執行程序（0 建制／A 接棒／B 交棒／C 同步）；入口每次讀，其餘依模式才讀 | **部署包**（本專案這份是副本，檔頭 `source:` 標記可辨識落後） | 改制度先改部署包，再整份覆蓋下來 |\n| [.claude/hooks/git-freshness.sh](.claude/hooks/git-freshness.sh) | SessionStart：自動 fetch、報告落後／分岔 | 同上 | 同上 |\n| [.claude/hooks/pre-push-handoff.sh](.claude/hooks/pre-push-handoff.sh) | PreToolUse：AI push 提醒（有限覆蓋，見 3.11） | 同上 | 同上 |\n| [.claude/settings.json](.claude/settings.json) | 上面兩個 hook 的接線（進 Git） | 本專案 | 加減 hook |\n| `.claude/settings.local.json` | 各機器本地設定（**不進 Git**） | 各機器自己 | 換機器 |\n| [.codex/hooks.json](.codex/hooks.json) | Codex CLI 的 hook 接線——掛的是上面**同樣那兩個 `.sh`**，不另存一份腳本 | 本專案 | 加減 hook |\n| [.agents/skills/handoff/SKILL.md](.agents/skills/handoff/SKILL.md) | Codex 也讀 `.agents/skills/`：只放指向權威版的指標 | 指向 `.claude/` 那份 | 幾乎不動 |\n| [tools/check_system.py](tools/check_system.py) | 文件與交接快照的機械檢查：死連結／過期字串／缺日期標頭／硬編數量／殘留佔位符／交接快照結構 | 部署包（「專案設定」區塊除外，那塊本來就該依專案調） | 專案設定要調 |\n| [tools/verify_state.py](tools/verify_state.py) | 一鍵現況查證，輸出 key=value 事實快照 | 本專案（骨架來自部署包） | 服務或檢查項改變 |\n| [.gitignore](.gitignore)、[.gitattributes](.gitattributes) | 排除祕密與運行資料；行末強制 LF | 本專案 | 新增祕密檔或運行目錄 |\n\n**跨工具的可靠度不一樣**：`AGENTS.md` 與純 Markdown 的程序檔是**可攜層**（Claude Code／Codex 都原生讀得到）；hooks 已接 Claude Code、Codex CLI／桌面 App，而且**帶條件**——Codex 要專案被信任＋hook 經審核。正確性押在可攜層，不押在 hook 上：2026-10-30 在未信任的資料夾實測，`AGENTS.md` 照樣被讀進 prompt，`.codex/hooks.json` 整層被跳過而且沒有任何訊息。\n\n## 專案本體\n\n<還沒有程式碼就照實寫「尚未有程式碼」。**不要先畫一個想像中的架構**——想像的架構會被下一棒當成既成事實去對齊，然後花一整天把程式碼扭成文件的形狀。>\n\n| 目錄／元件 | 職責 | 進入點 | 相依 |\n|---|---|---|---|\n| <{{STACK_DIRS}} 之一> | <做什麼> | <哪個檔或指令> | <依賴誰> |\n\n## 資料流\n\n<一段話講清楚：資料從哪裡進來、經過什麼、存到哪裡、誰讀它。部署後填。>\n\n## 不在 Git 裡的東西\n\n{{SECRETS}}、{{RUNTIME_DIRS}}——各機器保有自己的本地副本。**Git 存的是 source 與文件，不是資料備份。**\n換機器時這些不會跟著過去，所以 `HANDOFF.md` 的「本機能力」要寫明這台有哪些、缺哪些。\n\n## 改本檔的規矩\n\n1. **跟結構變動同一個 commit**。分開改就會出現「文件說有 `foo/`、實際已經搬走」的空窗；接手者照結構圖找不到檔案時，通常不會回頭修文件，只會下次不再相信它。\n2. **附絕對日期**（寫 `2026-09-07`，不要寫「今天」），並更新檔頭的「最後更新」。\n3. **只寫結構，不寫進度**。「正在重構 X」屬於 `HANDOFF.md`；「打算重構 X」屬於 roadmap。\n4. **每個事實只有一個家**：這裡只寫誰是權威版，不要把權威版的內容複製過來。\n'
 TEMPLATES['CLAUDE.md'] = '# CLAUDE.md\n\n@AGENTS.md\n\n<!-- 本檔刻意只有上面那一行 import。Claude Code 有 CLAUDE.md 就不會自己去讀 AGENTS.md，\n     而「用文字叫它去讀」不保證它真的會開那個檔。Claude 專屬的細則請放 .claude/rules/，\n     不要寫回這裡——那個目錄不計入上面那個判定，會跟 AGENTS.md 並存。 -->\n'
 TEMPLATES['HANDOFF.md'] = '# HANDOFF — 工作交接狀態\n\n- **交接時間**：{{TODAY}} HH:MM（{{TZ}}）\n- **交棒者**：`bootstrap.py`（安裝程式寫完管理骨架；還沒有 commit）\n\n## 任務目標\n\n專案剛建立，管理骨架（AGENTS／HANDOFF／handoff skill／hook／驗證腳本）已由安裝程式寫入，還沒有 commit、還沒有 GitHub repo。下一棒照下面的第一批工作補完需要理解專案的部分，再首次發布。\n\n## Git 狀態\n\n- Repo：{{GH_VISIBILITY}} `{{GH_OWNER}}/{{GH_REPO}}`（尚未建立）；預設分支：`main`。\n- **工作分支**：無。\n- **工作中**：無（已交棒）\n- 本機能力：<作業系統；哪些憑證可用／未配置，不寫祕密值>\n\n## 目前進度\n\n- 管理骨架（README／AGENTS／ARCHITECTURE／CLAUDE／HANDOFF／roadmap／`handoff` skill／兩個 `.claude` hook／`tools/check_system.py`／`tools/verify_state.py`）已寫入、逐檔雜湊相符，還沒 commit；訪談答案在 `.bootstrap/answers.json`。\n\n## 未完成／下一步\n\n安裝後的第一批工作，做法在 `.claude/skills/handoff/mode-0.md`（安裝程式會依實際情況重寫這份清單）：\n\n1. 補寫 `ARCHITECTURE.md` 的「專案本體」、`README.md` 與 [docs/roadmap.md](docs/roadmap.md)，照實寫。\n2. 填 `tools/verify_state.py` 要查證的項目。\n3. 建 GitHub repo、本機驗收後首次推送，再跑遠端與工具驗收並回報。\n\n## 地雷與注意事項\n\n- 無。\n\n## repo 外成果\n\n- 無。\n\n## 專案驗證與期望快照\n\n- **驗證指令**：`python -X utf8 tools/verify_state.py`（沒有 `python` 就用 `python3`）\n- 期望快照：<目前實際關鍵輸出；未能查的層級寫 SKIPPED 與原因>\n\n## 懸置事項（AI 勿自行處理）\n\n- <等使用者決定的事>\n'
-TEMPLATES['README.md'] = '# {{PROJECT_NAME}}\n\n{{ONELINER}}\n\n> 最後更新：{{TODAY}}（建立）\n\n## 為什麼做\n\n<部署後填：要解決什麼問題、給誰用；刻意不做什麼>\n\n## 快速開始\n\n| 用途 | 網址／指令 | 說明 |\n|---|---|---|\n| <主服務> | <部署後填> | <部署後填> |\n\n| 連線項目 | 值 |\n|---|---|\n| 服務網址 | <部署後填> |\n| 驗證方式 | <部署後填；只寫「key 在 {{SECRETS}} 的 XXX」，不要寫值> |\n| 主要資源 ID | <部署後填> |\n\n## 開發與驗證\n\n```bash\npython -X utf8 tools/verify_state.py\npython -X utf8 tools/check_system.py\n```\n\n`verify_state.py` 查服務現況，結束碼 0 表示沒有 FAIL／ERROR；`check_system.py` 查死連結、日期標頭、殘留佔位符與交接快照的格式，`--docs-only` 只查文件。macOS／Linux 常常只有 `python3`，`python` 不存在就改用 `python3`。兩支腳本**需要 Python 3.12 以上**，跟安裝程式同一個下限。\n\n## 專案結構\n\n結構、每份檔案的用途與哪一份是權威版，在 [ARCHITECTURE.md](ARCHITECTURE.md)。\n\n## 協作方式\n\n這個專案由不同的 AI session、模型與機器輪流做。開工時跟 AI 說「接棒」，收工時說「交棒」；要先讓舊 session 交棒，新 session 才讀得到最新狀態。目前做到哪在 [HANDOFF.md](HANDOFF.md)，在這裡工作要守的規矩在 [AGENTS.md](AGENTS.md)。\n\n## 授權\n\n<部署後填>\n'
+TEMPLATES['README.md'] = '# {{PROJECT_NAME}}\n\n{{ONELINER}}\n\n> 最後更新：{{TODAY}}（建立）\n\n## 為什麼做\n\n<部署後填：要解決什麼問題、給誰用；刻意不做什麼>\n\n## 快速開始\n\n| 用途 | 網址／指令 | 說明 |\n|---|---|---|\n| <主服務> | <部署後填> | <部署後填> |\n\n| 連線項目 | 值 |\n|---|---|\n| 服務網址 | <部署後填> |\n| 驗證方式 | <部署後填；只寫「key 在 {{SECRETS}} 的 XXX」，不要寫值> |\n| 主要資源 ID | <部署後填> |\n\n## 開發與驗證\n\n<部署後填：這個專案自己的建置、測試與執行指令。不寫程式的專案改寫「成果在哪、怎麼確認」。\n共用工具的指令在下面的「協作方式」，不要在這裡再寫一份。>\n\n## 協作方式\n\n<!-- 協作方式開始 source: PROJECT-BOOTSTRAP.md v2026-11-21.3 — 到下方的結束標記為止由範本管理；專案只改標記外，要改這一段回範本改再同步 -->\n這個專案由不同的 AI session、模型與機器輪流做。開工時跟 AI 說「接棒」，收工時說「交棒」；\n要先讓舊 session 交棒，新 session 才讀得到最新狀態。\n\n| 想知道什麼 | 看哪份 |\n|---|---|\n| 現在做到哪、下一步、這條分支有沒有人在做 | [HANDOFF.md](HANDOFF.md) |\n| 在這裡工作要守的規矩 | [AGENTS.md](AGENTS.md) |\n| 專案由什麼組成、東西放哪、哪一份是權威版 | [ARCHITECTURE.md](ARCHITECTURE.md) |\n| 往哪走、每個項目做到哪 | [docs/roadmap.md](docs/roadmap.md) |\n\n兩支共用工具：\n\n```bash\npython -X utf8 tools/check_system.py\npython -X utf8 tools/verify_state.py\n```\n\n`check_system.py` 是制度檢查：死連結、日期標頭、殘留佔位符與交接快照的格式，`--docs-only`\n只查文件，提交前加 `--staged`。`verify_state.py` 是這個專案自己的檢查項，結束碼 0 表示沒有\nFAIL／ERROR。macOS／Linux 常常只有 `python3`，`python` 不存在就改用 `python3`；\n兩支都**需要 Python 3.12 以上**，跟安裝程式同一個下限。\n<!-- 協作方式結束 -->\n\n## 授權\n\n<部署後填>\n'
 TEMPLATES['docs/glossary.md'] = '# 名詞表 / Glossary — 這個詞在這裡是什麼意思\n\n> 最後更新：{{TODAY}}（建立）\n\n<!-- 檔頭開始 source: PROJECT-BOOTSTRAP.md v2026-11-21.3 — 到下方的結束標記為止由範本管理；專案只改標記外，要改內容回範本改再同步 -->\n> **本檔回答**：這個詞在這個專案裡是什麼意思。\n> **放**：一個詞一列，寫這裡採用的意思；跟業界常見用法不同的，寫明差在哪。\n> **不放**：規則（`../AGENTS.md`）、理由（`rationale.md`）、操作步驟。定義約束全套文件的用語，本身不定規則。\n> **寫法**：新增名詞或改變某個詞的意思時，改那一列。\n<!-- 檔頭結束 -->\n\n## 共用名詞\n\n<!-- 共用名詞開始 source: PROJECT-BOOTSTRAP.md v2026-11-21.3 — 到下方的結束標記為止由範本管理；專案只改標記外，要改內容回範本改再同步 -->\n| 名詞 | 在這裡的意思 |\n|---|---|\n| 接棒 | 開工時確認現況、推上工作中標記、跑驗證指令的那一串動作 |\n| 交棒 | 使用者要求收工時，把成果推上 origin、整份覆寫 `HANDOFF.md`、把工作中改回 `無（已交棒）` |\n| 工作中 | `HANDOFF.md` 的一行標記，寫現在是哪台機器、哪個工具、哪個 session 在這條分支上工作；`無（已交棒）` 表示沒人在做 |\n| 預設分支 | repo 的預設分支（多半是 `main`），測試要一直是過的 |\n| 工作分支 | 沒做完的工作放的分支，分支名寫在 `HANDOFF.md` 的「工作分支」 |\n| 常態入口 | 每個 session 開工都會載入的東西：`AGENTS.md`、`HANDOFF.md`、`CLAUDE.md` 與開場 hook 的輸出，有行數與位元組預算 |\n| 按需讀取 | 碰到特定情況才讀的參考檔，不是每次必讀；時機列在 `AGENTS.md` 的「按需讀取」 |\n| 制度檢查 | `tools/check_system.py`：每個專案都一樣的機械檢查，由範本管 |\n| 專案驗證 | `tools/verify_state.py`：這個專案自己的檢查項，由專案填 |\n| 通過／未達成／未驗證 | 回報檢查結果只用這三種；沒跑或跳過的算未驗證 |\n<!-- 共用名詞結束 -->\n\n## 專案名詞\n\n| 名詞 | 在這裡的意思 |\n|---|---|\n| <專案自己的詞> | <部署後填> |\n'
 TEMPLATES['docs/history.md'] = '# 歷史紀錄 / History — 什麼時候、誰、決定了什麼\n\n> 最後更新：{{TODAY}}（建立）\n\n<!-- 檔頭開始 source: PROJECT-BOOTSTRAP.md v2026-11-21.3 — 到下方的結束標記為止由範本管理；專案只改標記外，要改內容回範本改再同步 -->\n> **本檔回答**：什麼時候、誰、決定了什麼，取代了什麼。\n> **放**：每個決定一筆，寫日期、決定了什麼、誰裁定、狀態（生效／已取代 → 新編號）；被否決、暫緩、退役的，理由直接寫在那一筆。改了其他分支也依賴的前提，在「前提變更」記一筆。\n> **不放**：現行理由的全文（`rationale.md`，這裡只連過去）、現況與待辦（`roadmap.md`、`../HANDOFF.md`）。\n> **寫法**：只往後加，新的寫在各節最後；舊筆只能改「狀態」，文字不改。照既有決定執行的實作、修字、搬檔不記在這裡，寫在 commit 訊息。\n> **什麼時候寫**：做了一個新的選擇（規則、設定、方向、項目取捨，含否決與暫緩）；改了別的分支依賴的前提，跟合進預設分支同一個 commit。\n<!-- 檔頭結束 -->\n\n## 決定紀錄\n\n- **{{TODAY}} 用這套骨架管理本專案**：裝上共用制度、交接文件與 hook。誰裁定：使用者。狀態：生效。\n\n## 前提變更\n\n- 無。\n'
 TEMPLATES['docs/rationale.md'] = '# 理由與依據 / Rationale — 規則與設定為什麼這樣定\n\n> 最後更新：{{TODAY}}（建立）\n\n<!-- 檔頭開始 source: PROJECT-BOOTSTRAP.md v2026-11-21.3 — 到下方的結束標記為止由範本管理；專案只改標記外，要改內容回範本改再同步 -->\n> **本檔回答**：這條現行的規則或設定，現在為什麼這樣定。\n> **放**：每條現行規則或設定一段，寫為什麼、一兩句關鍵事故，日期當出處；`../AGENTS.md` 的每條專用規則都從「為什麼」連到這裡的錨點。\n> **不放**：已被取代的舊理由與決定經過（`history.md`）、待辦（`roadmap.md`）、規則本身的條文（`../AGENTS.md`）。\n> **寫法**：規則改了就改寫那一段，舊理由搬進 `history.md`，同一個 commit 做完；段數跟規則數相同。\n> **什麼時候讀**：要改、質疑或想繞過某條規則時，從那條規則的「為什麼」連結進來。\n<!-- 檔頭結束 -->\n\n## 共用規則的理由\n\n<!-- 共用規則的理由開始 source: PROJECT-BOOTSTRAP.md v2026-11-21.3 — 到下方的結束標記為止由範本管理；專案只改標記外，要改內容回範本改再同步 -->\n共用規則的理由由範本管理，跟 `../AGENTS.md` 的共用制度同一版；這一段還沒寫進範本（project-bootstrap 期 1 C-5），暫時由 [`.claude/skills/handoff/reasons.md`](../.claude/skills/handoff/reasons.md) 回答「這條共用規則為什麼存在」。\n<!-- 共用規則的理由結束 -->\n\n## 專用規則的理由\n\n### 專用規則 1：祕密不進 Git\n\n<部署後填：為什麼這樣定，加上一兩句關鍵事故與日期。>\n\n### 專用規則 2：破壞性操作前先備份\n\n<部署後填。>\n'
@@ -1256,24 +1266,18 @@ def sync_wiring(project, gen, rels, plan):
 def sync_shared_section(project, gen, plan):
     """AGENTS.md 共用制度。排在 skill 之前寫：新 skill 指向這一節，不能先有指標後有內容。"""
     rel = 'AGENTS.md'
-    dst = project / rel
-    cur = read(dst)
+    cur = read(project / rel)
     if cur is None:
         plan.skip(rel, '不存在')
         return
-    new, note, err = merge_shared_section(read(gen / rel) or '', cur)
-    if err:
-        plan.fail(rel, err)
-        return
+    new = sync_region_file(project, gen, plan, rel)
     if new is None:
-        plan.ok(rel + '（共用制度已是權威版）')
-    else:
-        plan.update(dst, rel, new, note)
-    legacy = legacy_handoff_sections(new if new is not None else cur)
+        return
+    legacy = legacy_handoff_sections(new)
     if legacy:
         plan.msgs.append('  MIGRATE AGENTS.md：標記外還有舊交接段落 %s，可能跟共用制度重疊或矛盾；'
                          '同步不刪，要人工比對' % '、'.join('「%s」' % h for h in legacy))
-    rules = legacy_rule_sections(new if new is not None else cur)
+    rules = legacy_rule_sections(new)
     if rules:
         plan.msgs.append('  MIGRATE AGENTS.md：標記外還有 %s；專案自己的規則改放在結束標記後'
                          '「## 專案專用」的「### 專用規則」、從 1 編號（v3 Q58），同步不改寫，要人工搬並跟共用規則去重'
@@ -1310,35 +1314,46 @@ def sync_moves(project, plan):
         plan.move(old_path, new_path, old_rel, new_rel)
 
 
+def merge_all_regions(authority, current, rel):
+    """這個檔宣告的每個區段逐一換。回傳 (新內容, 說明清單, 錯誤)；新內容等於 current 表示不必寫。"""
+    text, notes = current, []
+    for name, insert in REGIONS.get(rel, ()):
+        new, note, err = merge_region(authority, text, rel, name, insert)
+        if err:
+            return None, notes, err
+        if new is not None:
+            text = new
+            notes.append(note)
+    return text, notes, None
+
+
+def sync_region_file(project, gen, plan, rel):
+    """一個有產生區段的部署文件。"""
+    cur = project_read(project, plan, rel)
+    if cur is None:
+        plan.skip(rel, '這個專案沒有這個檔')
+        return None
+    text, notes, err = merge_all_regions(read(gen / rel) or '', cur, rel)
+    if err:
+        plan.fail(rel, err)
+        return None
+    if text == cur:
+        plan.ok('%s（%s已是權威版）' % (rel, '、'.join('「%s」' % n for n, _ in REGIONS[rel])))
+        return cur
+    plan.update(project / rel, rel, text, '、'.join(notes))
+    return text
+
+
 def sync_regions(project, gen, plan):
     """AGENTS.md 以外、有產生區段的部署文件（owners.json 的 regions）。
 
     AGENTS.md 另有自己的一步（sync_shared_section）：它要排在 skill 入口之前寫，而且標記外
     還要列舊規則的 MIGRATE。其餘的檔沒有這些順序要求，一律照 owners.json 的宣告逐段換。
     """
-    for rel, regions in REGIONS.items():
+    for rel in REGIONS:
         if rel == 'AGENTS.md':
             continue
-        dst = project / rel
-        cur = project_read(project, plan, rel)
-        if cur is None:
-            plan.skip(rel, '這個專案沒有這個檔')
-            continue
-        auth, text, notes, failed = read(gen / rel) or '', cur, [], False
-        for name, insert in regions:
-            new_text, note, err = merge_region(auth, text, rel, name, insert)
-            if err:
-                plan.fail(rel, err)
-                failed = True
-                break
-            if new_text is not None:
-                text, _ = new_text, notes.append(note)
-        if failed:
-            continue
-        if text == cur:
-            plan.ok('%s（%s已是權威版）' % (rel, '、'.join('「%s」' % n for n, _ in regions)))
-        else:
-            plan.update(dst, rel, text, '、'.join(notes))
+        sync_region_file(project, gen, plan, rel)
 
 
 def sync(project, gen, codex_only=False):

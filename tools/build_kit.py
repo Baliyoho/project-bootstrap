@@ -68,7 +68,8 @@ SHARED = (
     'merge_group', 'merge_wiring', 'ensure_busy_field', 'ensure_handoff_v4', 'ensure_progress_heading', 'ensure_gitignore', 'ensure_claude_import',
     'region_marks', 'region_span', 'merge_region', 'shared_block', 'merge_shared_section',
     'legacy_rule_sections', 'legacy_handoff_sections', 'Plan', 'apply_plan',
-    'project_read', 'sync_moves', 'sync_wiring', 'sync_shared_section', 'sync_regions', 'sync',
+    'project_read', 'sync_moves', 'sync_wiring', 'merge_all_regions', 'sync_region_file',
+    'sync_shared_section', 'sync_regions', 'sync',
 )
 SUFFIX = '.tmpl'
 DIRECTIVE_RE = re.compile(r'^<!-- kit-file: (\S+) -->$')
