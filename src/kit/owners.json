@@ -24,7 +24,16 @@
     "CLAUDE.md": {"owner": "project", "update": "lines"},
     "ARCHITECTURE.md": {"owner": "project", "update": "seed"},
     "README.md": {"owner": "project", "update": "seed"},
-    "docs/roadmap.md": {"owner": "project", "update": "seed"},
+    "docs/roadmap.md": {"owner": "project", "update": "regions",
+                        "regions": [{"name": "檔頭", "insert": "before-first-h2"}]},
+    "docs/rationale.md": {"owner": "project", "update": "regions",
+                          "regions": [{"name": "檔頭", "insert": "before-first-h2"},
+                                      {"name": "共用規則的理由", "insert": "end"}]},
+    "docs/history.md": {"owner": "project", "update": "regions",
+                        "regions": [{"name": "檔頭", "insert": "before-first-h2"}]},
+    "docs/glossary.md": {"owner": "project", "update": "regions",
+                         "regions": [{"name": "檔頭", "insert": "before-first-h2"},
+                                     {"name": "共用名詞", "insert": "end"}]},
     "tools/verify_state.py": {"owner": "project", "update": "seed"},
     ".gitattributes": {"owner": "project", "update": "seed"}
   }

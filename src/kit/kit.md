@@ -671,6 +671,30 @@ description: Pointer to the authoritative copy in .claude/skills/. <一句話說
 **請勿在此複製內容。** 兩份副本會各自演進並產生矛盾（曾發生：一份已更新成新網址、另一份停在舊位址，而入口文件指向舊的那份，照抄就失敗）。新知識一律寫進權威版。
 ````
 
+### 3.22 `docs/rationale.md`（規則為什麼這樣定）
+
+> 檔頭與「共用規則的理由」是產生的區段；專用規則的理由由專案自己寫，每條規則從 `AGENTS.md` 的「為什麼」連到這裡的錨點。
+
+````markdown
+<!-- kit-file: docs/rationale.md -->
+````
+
+### 3.23 `docs/history.md`（決定紀錄與前提變更）
+
+> 只往後加，舊筆只能改狀態。開場 hook 在非預設分支讀「前提變更」那一節。
+
+````markdown
+<!-- kit-file: docs/history.md -->
+````
+
+### 3.24 `docs/glossary.md`（名詞）
+
+> 檔頭與「共用名詞」是產生的區段，專案自己的詞寫在「專案名詞」。
+
+````markdown
+<!-- kit-file: docs/glossary.md -->
+````
+
 ---
 
 ## 4. 先本機驗收，再首次發布

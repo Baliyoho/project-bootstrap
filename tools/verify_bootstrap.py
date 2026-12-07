@@ -130,7 +130,7 @@ def kit_text():
 # 第 3 節應該產出的檔案。少一份就是有人刪了範本卻沒發現；多一份就把它加進來。
 EXPECTED = {
     'AGENTS.md', 'ARCHITECTURE.md', 'CLAUDE.md', 'HANDOFF.md', 'README.md',
-    'docs/roadmap.md',
+    'docs/roadmap.md', 'docs/rationale.md', 'docs/history.md', 'docs/glossary.md',
     '.claude/skills/handoff/SKILL.md', '.claude/skills/handoff/mode-a.md',
     '.claude/skills/handoff/mode-a-stop.md', '.claude/skills/handoff/mode-b.md',
     '.claude/skills/handoff/mode-0.md', '.claude/skills/handoff/reasons.md',
