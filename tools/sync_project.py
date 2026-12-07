@@ -151,7 +151,9 @@ VERIFY_FIELD = '- **驗證指令**：%s'
 DEFAULT_VERIFY = '`python -X utf8 tools/verify_state.py`（沒有 `python` 就用 `python3`）'
 OUTSIDE_SECTION = ['## repo 外成果', '',
                    '- <未填：有 repo 外的成果就寫位置、已確認的狀態、待辦；沒有就寫「無」>', '']
-GITIGNORE_LINES = ('.claude/.bootstrap-version', '.obsidian/')
+# .gitignore 2026-12-08 從「只補 .claude/.bootstrap-version 與 .obsidian/ 兩行」改成產生的
+# 區段（F43a）：範本給的排除規則整段發，專案自己要排除的檔寫在標記外。只補兩行的話，舊專案
+# 永遠拿不到其餘的排除規則，而且沒有徵兆。
 # CLAUDE.md 2026-10-30 從 INSTANCE 搬到 PARTIAL：Claude Code 有 CLAUDE.md 就不原生讀
 # AGENTS.md，所以舊版那句「去讀 AGENTS.md」的指標反而壓掉了保證載入的機制。補一行
 # import 是純加法（官方說留著 import 不會讓它讀兩次），專案自己加的內容原樣保留。
@@ -180,7 +182,7 @@ LEGACY_RULES_HEADING = '## 鐵律'
 
 # 有專屬處理程式的檔：owners.json 跟這裡對不上就是有檔沒人處理，或處理程式指向不存在的檔。
 HANDLED = {'region': {SURGICAL}, 'key': set(),
-           'lines': {'HANDOFF.md', '.gitignore', 'CLAUDE.md'},
+           'lines': {'HANDOFF.md', 'CLAUDE.md'},
            'regions': set(REGIONS),
            'wiring': {'.claude/settings.json', '.codex/hooks.json'}}
 for _kind, _expected in HANDLED.items():
@@ -440,14 +442,6 @@ def ensure_progress_heading(text):
     for k in old:
         lines[k] = '## 目前進度' + lines[k][len('## 已完成'):]
     return '\n'.join(lines)
-
-
-def ensure_gitignore(text):
-    missing = [l for l in GITIGNORE_LINES if l not in text.split('\n')]
-    if not missing:
-        return None
-    tail = '' if text.endswith('\n') else '\n'
-    return text + tail + '\n# Added by sync_project.py\n' + '\n'.join(missing) + '\n'
 
 
 def ensure_claude_import(text):
@@ -821,18 +815,6 @@ def sync(project, gen, codex_only=False):
                 plan.update(h, 'HANDOFF.md', new, '、'.join(notes))
             else:
                 plan.ok('HANDOFF.md（「工作中」「工作分支」「驗證指令」欄位與「目前進度」「repo 外成果」章節已在）')
-
-    gi = project / '.gitignore'
-    cur = read(gi)
-    if cur is None:
-        plan.skip('.gitignore', '不存在')
-    else:
-        new = ensure_gitignore(cur)
-        if new is None:
-            plan.ok('.gitignore')
-        else:
-            plan.update(gi, '.gitignore', new, '補 %s' % '、'.join(
-                l for l in GITIGNORE_LINES if l not in cur.split('\n')))
 
     cm = project / 'CLAUDE.md'
     cur = read(cm)

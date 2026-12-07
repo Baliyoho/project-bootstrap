@@ -69,6 +69,7 @@
 | 同步範圍與前置檢查 | 真 worktree、含 worktrees 普通目錄、已完結 inventory；fresh fetch／upstream 對齊／明確 owner、dirty／占用／整份檔與 check_system 共用程式區客製漂移拒絕且零寫入；批次僅預演，單專案 A5 writer 才能寫入 | 路徑字串不是 worktree 證據，批次同步不能悄悄擴大範圍（F13） |
 | 部署生命週期 | 訪談自訂 ignore、本機檢查→首 commit→local bare push→clone，clone 後開場 hook 印出 `[facts]`；`mode-0.md` 0-5 的驗收、提交、發布順序與不整批 `git add`（v3 Q49）；6 個負向測試 | 圍欄外追加規則及發布後才驗收無法保護首 commit |
 | 安裝程式由來源生成 | `bootstrap.py` 與 `src/kit`、`installer.py`、`sync_project.py` 的生成結果逐位元組相同；5 個負向測試（手改、改範本／installer／合併函式沒重生、少一個共用函式）。安裝、衝突、更新、CRLF 與兩支 hook 由 `tests/test_bootstrap_repo.py` 在暫存資料夾實跑 | 手改了安裝程式，或改了來源沒重生（v3 Q49） |
+| 範本裡的產生副本 | `ARCHITECTURE.md` 共用結構段等於 kit.md 第 2 節的副本（且沒有需求編號、範本說明章節號與範本自己的檔名）、Codex 指標檔的 description 取自權威版 frontmatter；3 個負向測試 | 手抄的副本抄完就各自演進：指標檔的版本標記曾停在 2026-11-13，結構表一旦有兩個家就會分岔（通則 1、4） |
 | 部署包由來源生成 | `src/kit` 組得出部署包全文、每個範本剛好用一次、範本集合等於 `EXPECTED`，而且 `PROJECT-BOOTSTRAP.md` 沒被放回來；7 個負向測試（放回來、多／少範本、指錯、重複、缺結尾換行、範本含收尾圍籬） | 部署包全文是範本的第二份副本；2026-11-18 起不提交（v3 Q50），放回來就又多一份會過期的家 |
 | 共用檔版本標記 | `src/kit/files` 每個範本的 `source:` 標記都等於 `VERSION`，制度擁有（core、adapter，JSON 接線除外）的檔與 `AGENTS.md` 都有標記；3 個負向測試（hook 標記落後、制度擁有的檔拿掉標記、專案擁有的檔帶舊標記）與 1 個放行對照（JSON 接線沒有標記） | 標記跟版本號不同時，接棒者報不出依循哪一版（F32），也看不出哪份副本落後；2026-12-07 起由 `tools/build_kit.py` 照 `VERSION` 寫入（專用規則 5） |
 | 開發骨架 | pyproject 依賴都在 `uv.lock`、外部套件都有 sha256 與授權、最低 Python 3.12、`package = false`；`tools/` 與 `src/project_bootstrap` 的程式除 `DEV_EXTRAS` 列的模組外不 import 鎖檔裡的套件，也不 import 那些模組；import 它們的測試缺套件時 SkipTest；10 個負向測試。不需要 uv，鎖檔是否最新要另跑 `uv lock --check` | 依賴沒鎖或沒審授權；A4 在沒裝 uv 的機器跑不起來 |
@@ -5018,6 +5019,7 @@ def _run_checks(dest, tmp, collect):
     step_tests(collect())
     step_dev_layout()
     step_kit_source()
+    step_generated_copies()
     step_global_skill()
 
 
@@ -5197,6 +5199,52 @@ def kit_source_problems(build_kit, prose, files, retired_exists):
         bad.append('src/kit/files 的範本與 EXPECTED 不同：缺 %s 多 %s'
                    % (sorted(EXPECTED - set(files)), sorted(set(files) - EXPECTED)))
     return bad
+
+
+def step_generated_copies():
+    """範本裡的兩份產生副本都還跟來源一致（通則 1、通則 4）。
+
+    `ARCHITECTURE.md` 的共用結構段是 kit.md 第 2 節的副本，Codex 指標檔的 description 是
+    權威版 frontmatter 的副本。兩份都曾經是手抄的，抄完就各自演進——指標檔的版本標記
+    2026-12-08 盤點時還停在 2026-11-13。這一項釘住「改了來源沒重生」會被看見。
+    """
+    sys.path.insert(0, str(ROOT / 'tools'))
+    try:
+        import build_kit
+        prose, files = build_kit.load_raw()
+    except Exception as exc:
+        record('FAIL', '範本裡的產生副本', '讀不到來源：%s' % exc)
+        return
+    finally:
+        sys.path.remove(str(ROOT / 'tools'))
+    bad = []
+    if build_kit.stamp_structure(files, prose) != files[build_kit.STRUCTURE_FILE]:
+        bad.append('%s 的共用結構段跟 kit.md 第 2 節不一致：跑 tools/build_kit.py' % build_kit.STRUCTURE_FILE)
+    if build_kit.stamp_pointer(files) != files[build_kit.POINTER]:
+        bad.append('%s 的 description 跟權威版不一致：跑 tools/build_kit.py' % build_kit.POINTER)
+    copy = build_kit.structure_copy(prose)
+    for token in ('owners.json', '見 3.'):
+        if token in copy:
+            bad.append('共用結構段還留著部署專案讀不到的「%s」' % token)
+    if '### 文件' not in copy or '### 機制' not in copy:
+        bad.append('共用結構段少了文件表或機制表')
+    # 負向：來源改了而副本沒跟上，兩項都要看得出來
+    stale_prose = prose.replace('### 放哪裡、怎麼命名', '### 放哪裡、怎麼命名（改過）', 1)
+    if build_kit.stamp_structure(files, stale_prose) == files[build_kit.STRUCTURE_FILE]:
+        bad.append('負向測試未重現：kit.md 第 2 節改了，共用結構段卻顯示一致')
+    stale = dict(files)
+    stale[build_kit.AUTHORITY] = stale[build_kit.AUTHORITY].replace('description: ', 'description: 改過的 ', 1)
+    if build_kit.stamp_pointer(stale) == files[build_kit.POINTER]:
+        bad.append('負向測試未重現：權威版 description 改了，指標檔卻顯示一致')
+    # 負向：第 2 節留著需求編號時，產生副本必須失敗而不是默默發出去
+    try:
+        build_kit.structure_copy(prose.replace('### 機制', '### 機制 照 F99 做', 1))
+        bad.append('負向測試未重現：第 2 節的句子裡多一個需求編號仍生得出副本')
+    except Exception:
+        pass
+    record('FAIL' if bad else 'OK', '範本裡的產生副本', '；'.join(bad) if bad else
+           'ARCHITECTURE 共用結構段是 kit.md 第 2 節的副本（%d 行，沒有需求編號、章節號與範本自己的檔名）、'
+           'Codex 指標檔的 description 取自權威版 frontmatter；3 個負向測試' % len(copy.split('\n')))
 
 
 def step_kit_source():

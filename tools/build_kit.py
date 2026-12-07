@@ -62,10 +62,10 @@ SHARED = (
     'read', 'write', 'by_update', 'INSERTS',
     'SKILL_DIR', 'SKILL_ENTRY', 'SKILL_PARTS', 'WHOLE', 'SURGICAL', 'SETTINGS_START', 'SETTINGS_END',
     'WIRING', 'OWNED_SCRIPTS', 'CODEX_WIRING', 'CODEX_LAUNCHER', 'PARTIAL', 'INSTANCE',
-    'BUSY_FIELD', 'HANDOFF_RENAMES', 'VERIFY_FIELD', 'DEFAULT_VERIFY', 'OUTSIDE_SECTION', 'GITIGNORE_LINES', 'CLAUDE_IMPORT', 'MOVES', 'REGIONS', 'SHARED_REGION', 'SHARED_START', 'SHARED_END',
+    'BUSY_FIELD', 'HANDOFF_RENAMES', 'VERIFY_FIELD', 'DEFAULT_VERIFY', 'OUTSIDE_SECTION', 'CLAUDE_IMPORT', 'MOVES', 'REGIONS', 'SHARED_REGION', 'SHARED_START', 'SHARED_END',
     'LEGACY_HANDOFF_HEADINGS', 'LEGACY_RULES_HEADING',
     'split_settings', 'merge_check_system', 'known_hook_commands', 'handler_scripts', 'scripts_in',
-    'merge_group', 'merge_wiring', 'ensure_busy_field', 'ensure_handoff_v4', 'ensure_progress_heading', 'ensure_gitignore', 'ensure_claude_import',
+    'merge_group', 'merge_wiring', 'ensure_busy_field', 'ensure_handoff_v4', 'ensure_progress_heading', 'ensure_claude_import',
     'region_marks', 'region_span', 'merge_region', 'shared_block', 'merge_shared_section',
     'legacy_rule_sections', 'legacy_handoff_sections', 'Plan', 'apply_plan',
     'project_read', 'sync_moves', 'sync_wiring', 'merge_all_regions', 'sync_region_file',
@@ -194,6 +194,34 @@ def stamp_structure(files, prose):
     head, rest = text.split(begin, 1)
     marker, body = rest.split('-->', 1)
     return head + begin + marker + '-->\n' + structure_copy(prose) + '\n' + close + body.split(close, 1)[1]
+
+
+# ── Codex 指標檔的 description：從權威版的 frontmatter 取（通則 1）──────────
+# 原本是手抄的，抄完就各自演進：2026-12-08 盤點時指標檔的版本標記還停在 2026-11-13。
+POINTER = '.agents/skills/handoff/SKILL.md'
+AUTHORITY = '.claude/skills/handoff/SKILL.md'
+POINTER_PREFIX = '指標檔，權威版在 .claude/skills/handoff/SKILL.md——'
+DESCRIPTION = re.compile(r'^description: (.*)$', re.M)
+
+
+def pointer_description(files):
+    """指標檔該有的 description 行。"""
+    for rel in (AUTHORITY, POINTER):
+        if rel not in files:
+            raise KitError('少了 %s 範本' % rel)
+    match = DESCRIPTION.search(files[AUTHORITY])
+    if not match:
+        raise KitError('%s 的 frontmatter 沒有 description' % AUTHORITY)
+    return 'description: ' + POINTER_PREFIX + match.group(1)
+
+
+def stamp_pointer(files):
+    """把指標檔的 description 換成權威版的；回傳新的範本內容（沒變就回原文）。"""
+    text = files[POINTER]
+    match = DESCRIPTION.search(text)
+    if not match:
+        raise KitError('%s 的 frontmatter 沒有 description' % POINTER)
+    return text[:match.start()] + pointer_description(files) + text[match.end():]
 
 
 def read_lf(path):
@@ -423,7 +451,17 @@ def main(argv=None):
             else:
                 write_lf(structure_path, structure)
                 print('build_kit: 已照 kit.md 第 2 節重生 %s 的共用結構段' % STRUCTURE_FILE)
-        structure_stale = 1 if args.check and structure != raw_files[STRUCTURE_FILE] else 0
+        pointer = stamp_pointer(raw_files)
+        if pointer != raw_files[POINTER]:
+            if args.check:
+                print('build_kit: %s 的 description 跟權威版不同；'
+                      '跑 python3 -X utf8 tools/build_kit.py 寫入' % POINTER)
+            else:
+                write_lf(FILES / (POINTER + SUFFIX), pointer)
+                print('build_kit: 已照權威版重生 %s 的 description' % POINTER)
+        structure_stale = sum(1 for changed in (structure != raw_files[STRUCTURE_FILE],
+                                                pointer != raw_files[POINTER])
+                              if args.check and changed)
         if not args.check:
             for rel in stamp_sources(version):
                 print('build_kit: 版本標記改成 v%s：%s' % (version, rel))

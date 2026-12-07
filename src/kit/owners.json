@@ -21,7 +21,8 @@
                   "regions": [{"name": "共用制度", "insert": "before-first-h2"},
                               {"name": "按需讀取", "insert": "end"}]},
     "HANDOFF.md": {"owner": "project", "update": "lines"},
-    ".gitignore": {"owner": "project", "update": "lines"},
+    ".gitignore": {"owner": "project", "update": "regions",
+                   "regions": [{"name": "祕密與本機檔", "insert": "end"}]},
     "CLAUDE.md": {"owner": "project", "update": "lines"},
     "ARCHITECTURE.md": {"owner": "project", "update": "regions",
                         "regions": [{"name": "共用結構", "insert": "end"}]},
@@ -38,6 +39,7 @@
                          "regions": [{"name": "檔頭", "insert": "before-first-h2"},
                                      {"name": "共用名詞", "insert": "end"}]},
     "tools/verify_state.py": {"owner": "project", "update": "seed"},
-    ".gitattributes": {"owner": "project", "update": "seed"}
+    ".gitattributes": {"owner": "project", "update": "regions",
+                       "regions": [{"name": "換行規則", "insert": "end"}]}
   }
 }
