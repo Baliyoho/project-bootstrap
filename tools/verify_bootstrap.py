@@ -3,7 +3,7 @@
 """驗證部署包（src/kit 與生成的 bootstrap.py）本身還能不能用，本 repo 唯一的驗證腳本。
 
 改完部署包要重生一次骨架來驗；以前那是一段要人手刻的敘述，常被跳過，所以固化成一個指令
-（AGENTS.md 專用規則 7）。本 repo 自己的交接快照、開場 hook 與文件也由它檢查，不另裝 check_docs.py。
+（AGENTS.md 專用規則 7）。本 repo 自己的交接快照、開場 hook 與文件也由它檢查，不另裝 check_system.py。
 
 用法（在本 repo 根目錄執行）：
   python -X utf8 tools/verify_bootstrap.py
@@ -17,15 +17,15 @@
 |---|---|---|
 | 重生骨架 | 範本清單與 `EXPECTED` 一致 | 有人刪了範本沒發現，或新增範本沒登記 |
 | 填佔位符 | 模擬部署後不該有殘留 | 範本用了訪談表沒有的佔位符 |
-| `check_docs` | 在填好的骨架跑要 exit 0 | 範本裡有死連結或缺日期標頭 |
+| `check_system` | 在填好的骨架跑要 exit 0 | 範本裡有死連結或缺日期標頭 |
 | 佔位符清單 | `PLACEHOLDER_NAMES` 涵蓋範本真正用到的名字 | 有個洞永遠不會被檢查到，而且沒有跡象 |
-| 真實部署形狀 | 專案裡有非 ASCII 檔名時 check_docs 仍 exit 0、不崩潰 | 崩潰看起來像環境問題，接手的人會跳過驗證 |
+| 真實部署形狀 | 專案裡有非 ASCII 檔名時 check_system 仍 exit 0、不崩潰 | 崩潰看起來像環境問題，接手的人會跳過驗證 |
 | 跨平台防呆 | 無絕對路徑、有 `python3` 退路 | 換一台機器會靜默失效 |
 | AI push 提醒情境 | staged／unstaged 不放行、已提交開工／交棒放行；命令選項、remote、refspec、GUI／script 的已知邊界；恢復舊捷徑的負向測試 | 未提交修改不會隨 push 上傳，不能拿來放行；有限提醒不能冒充發布保證（F06） |
 | 工作中標記 | 範本有欄位，且 git-freshness 讀 `origin` 那一份後照原文印出（v3 D12）：別台機器、主題含「無」原文完整、已交棒、欄位重複說有幾列、欄位不存在明講讀不到、工具環境變數不改變輸出；拿掉印出那一行的負向測試 | 下一棒看不到誰握著分支（F4 偵測） |
 | `VERSION` 檔 | 與部署包版本行一致 | 落後偵測會說謊，落後的專案以為自己最新 |
 | 版本落後偵測 | 共用制度版本取自 `AGENTS.md` 開始標記；餵**比本機新**的版本要講落後、餵**比本機舊**的要說「比上游新」、同版與 `BOOTSTRAP_VERSION_CHECK=off` 要閉嘴 | 專案不再自己回報落後（F18 提示） |
-| 本 repo 自己的文件 | 用部署後 `check_docs.py` 的同一份函式、換上本 repo 的設定查：`.md` 無死連結、`AGENTS.md`／`ARCHITECTURE.md`／`docs/ai-notes/` 有日期標頭、受管檔無已知部署佔位符；`src/kit/`、`bootstrap.py` 另有規則，`archive/docs/` 封存區不讀（v3 Q39）；`AGENTS.md` 的共用制度連到部署後的路徑，讀檔時塗白 | 改檔名或搬段落留下死連結，或把未填的部署欄位帶進公開來源。本 repo 不裝副本卻跑同一份程式，F46 的「保護不低於產物」在文件這一面是構造上成立 |
+| 本 repo 自己的文件 | 用部署後 `check_system.py` 的同一份函式、換上本 repo 的設定查：`.md` 無死連結、`AGENTS.md`／`ARCHITECTURE.md`／`docs/ai-notes/` 有日期標頭、受管檔無已知部署佔位符；`src/kit/`、`bootstrap.py` 另有規則，`archive/docs/` 封存區不讀（v3 Q39）；`AGENTS.md` 的共用制度連到部署後的路徑，讀檔時塗白 | 改檔名或搬段落留下死連結，或把未填的部署欄位帶進公開來源。本 repo 不裝副本卻跑同一份程式，F46 的「保護不低於產物」在文件這一面是構造上成立 |
 | 封存原件 | `archive/docs/` 的 v2 決策書 Git blob 不變（只看 index 記的 blob，不開檔）；程式、測試與設定檔不出現它的路徑（`ARCHIVE_READERS` 登記的除外，登記前要使用者同意）；文件檢查不讀封存區但不外溢。引用、改內容、搬走、略過外溢四種反例都要擋，已登記讀取者放行（v3 Q39） | 有程式又開始讀 v2，或封存原件被改、被搬走 |
 | 版本更替 | 現行版本取 AGENTS 連到的需求書的檔頭版本行或檔名（兩邊都有時要相同）；`archive/` 以外的檔名、資料夾名與程式識別字不得帶比它舊的版本號，程式不得引用 `archive/` 底下的版本封存資料夾。文件內文的對照與歷史說明、`v2.1.277` 這種工具版本號不算；本檔自己的反例在執行時拼出版本號，換版後不會擋到自己。版本來源 3 種、檔名／識別字／封存引用 4 種反例（v3 Q47） | 新版成為權威後，舊版本名稱的檔案或程式還留在現行區；也就是 v2 的程式留在 main 那種情形（v3 Q46） |
 | 本 repo push 前 hook | `repo-pre-push.sh` 跟部署包 3.11 逐位元組相同；兩份接線的 PreToolUse 都指向它；接線守門 7 個負向測試（沒接、指向別支、matcher 退回 `Bash`、接回 PostToolUse、SessionStart 指錯、腳本不存在）（v3 F10） | 改了 3.11 卻沒重貼，或接線被改掉，本 repo 推 `main` 時沒寫開工標記也不會被擋 |
@@ -36,11 +36,11 @@
 | 本 repo 交接狀態 | 必要欄位與章節、≤80 行、骨架版本符合 VERSION、禁止這次已知過期待辦與只改兩欄的入口規則；附負向測試 | 標記清了卻保留已完成待辦，下一棒被迫從聊天重建現況；不保證任意待辦的語意正確，仍需 B6 人工核對 |
 | 規則理由連結 | AGENTS.md 與 `docs/maintenance.md` 每節至少一個、專用規則／副本規則／hook 訊息每條各一個指向 `docs/rationale.md` 的連結（從各自的位置算相對路徑），連結的段落存在且非空；只有表格列的「碰到才讀」索引節免連結，夾帶規則句就照一般章節要求；AGENTS 照「## 大段／### 節」切，只放小節的大段標題不算一節（v3 Q58）；附負向測試 | 理由搬到別的檔之後被悄悄刪掉、新增規則沒有理由、連結指向不存在的段落。只查連結與段落存在，不判斷理由寫得對不對 |
 | 規則引用有前綴 | 現行文件、範本與程式註解引用 AGENTS 的規則編號時寫「共用規則 N」或「專用規則 N」（「副本規則 N」是維護手冊自己的清單，放行）；`CHANGELOG.md`、`docs/history.md`、`archive/`、`experiments/` 是經過，不查；3 個負向測試（v3 Q58） | 共用與專用分開編號後，沒有前綴的「規則 N」分不出指哪一份，舊編號也會躲在裡面不被發現 |
-| 來源例外可見性（F46 部分） | 每輪印出已宣告減項（handoff skill、check_docs.py 兩項）；確認來源缺、產物有，並對漏宣告／來源增項／產物缺項跑負向變異 | 減項從驗證輸出中靜默消失；這只驗可見性 |
-| 來源／產物交接快照同組情境（F46 部分） | 同一組 13 種合成快照在來源檢查與部署後 `check_docs.py` 各跑一次：有效、整份缺失、占用欄缺失／重複、章節缺失、超行數、機器／工具欄正反例、主題含「無」、已交棒前後有空白均須一致；來源檢查遇整份缺失須明確報錯 | 來源少了整份 `HANDOFF.md` 時只拋例外，或產物與來源對相同缺陷給出矛盾結論；實際接手流程仍待驗 |
-| 部署後文件檢查情境 | 部署後 `check_docs.py` 跑 20 種正反例：根目錄及巢狀文件的缺檔、死連結、程式碼、角括號加 title、片段、日期（含 `ARCHITECTURE.md`）及佔位符；本 repo 用同一份函式查自己，所以同時守來源 | 部署後的文件檢查漏擋或誤報；本 repo 的文件檢查也跟著壞 |
+| 來源例外可見性（F46 部分） | 每輪印出已宣告減項（handoff skill、check_system.py 兩項）；確認來源缺、產物有，並對漏宣告／來源增項／產物缺項跑負向變異 | 減項從驗證輸出中靜默消失；這只驗可見性 |
+| 來源／產物交接快照同組情境（F46 部分） | 同一組 13 種合成快照在來源檢查與部署後 `check_system.py` 各跑一次：有效、整份缺失、占用欄缺失／重複、章節缺失、超行數、機器／工具欄正反例、主題含「無」、已交棒前後有空白均須一致；來源檢查遇整份缺失須明確報錯 | 來源少了整份 `HANDOFF.md` 時只拋例外，或產物與來源對相同缺陷給出矛盾結論；實際接手流程仍待驗 |
+| 部署後文件檢查情境 | 部署後 `check_system.py` 跑 20 種正反例：根目錄及巢狀文件的缺檔、死連結、程式碼、角括號加 title、片段、日期（含 `ARCHITECTURE.md`）及佔位符；本 repo 用同一份函式查自己，所以同時守來源 | 部署後的文件檢查漏擋或誤報；本 repo 的文件檢查也跟著壞 |
 | 部署後文件設定情境 | 9 種專案設定情境：非 Markdown 已知佔位符、未知樣板、專案自訂過期字串、同列歷史文字與連結／佔位符／過期字串路徑豁免 | 專案改了「專案設定」區塊後檢查失準；任意專案設定與跨工具遵循仍待驗 |
-| 來源提交候選一致性（F46 部分） | 來源 `verify_bootstrap.py --staged` 拒絕未暫存或未追蹤檔；完整／部分 stage 與產物 `check_docs.py --staged` 跑同組 fixture，並對來源未追蹤檔作負向測試 | 用未提交的工作樹內容證明另一份 staged 內容；只驗提交候選形狀，不代表實際接手流程已驗收 |
+| 來源提交候選一致性（F46 部分） | 來源 `verify_bootstrap.py --staged` 拒絕未暫存或未追蹤檔；完整／部分 stage 與產物 `check_system.py --staged` 跑同組 fixture，並對來源未追蹤檔作負向測試 | 用未提交的工作樹內容證明另一份 staged 內容；只驗提交候選形狀，不代表實際接手流程已驗收 |
 | 部署後接手流程情境 | 在部署出去的專案上用本機 bare origin 實跑：遠端占用→陳舊接手阻擋→釋出→A2.5／A5 SHA 變更→本機開工→任務推送→交棒；把 hook 改讀本機快照的負向變異要重現錯誤放行。本 repo 的 hook 是逐字副本，不重跑 | hook 讀錯快照，別台機器的「工作中」被當成已交棒；hook 只提醒，模型遵循未驗 |
 | 本 repo 開場 hook | `repo-git-check.sh` 跟部署包 3.10 逐位元組相同；多一行與檔案不存在兩個負向測試 | 改了 3.10 卻沒重貼，本 repo 開場印的跟共用制度說的不一樣，或退回會下指示的判讀版 |
 | 同步清單涵蓋骨架 | `sync_project.py` 的四份清單加起來要等於 `EXPECTED` | 新增範本沒歸類＝那個檔沒人同步，而且沒有徵兆。2026-10-30 就是這樣查出兩份 hook 接線從來沒被發下去 |
@@ -64,8 +64,9 @@
 | skill 拆分 | 七個 skill 檔齊全、同版本、都在 `WHOLE`；入口＋`mode-a.md` ≤6,000 字元；入口 12 條、`mode-a.md` 12 條必備句；拆分前每一行逐字留存或列入已改寫清單（13 行） | 入口指向不存在的檔、同步只寫一半、濃縮時丟了停止條件或理由。不證明模型會去讀模式檔 |
 | AGENTS.md 共用制度 | 開始／結束標記成對、35 條必備條件（v3 第 5 節；每條共用規則至少一條，三個 ### 節與 ## 大段標題都在，v3 Q58）、共用 ≤40 行、全檔 ≤100 行（v3 D11）、開始標記的版本等於 `VERSION`；39 個負向測試 | 每個 session 都載入的那一層缺了條件、長過預算，或版本提示失準。只證明文字在，不證明模型照做 |
 | 同步補齊模式檔 | 只有單檔的舊專案會補上五個新檔、入口最後寫、不認得的檔列為 EXTRA；1 個負向測試 | 同步後新入口指向不存在的模式檔 |
+| 產生的區段與版本更替 | 標記裡被改過整段換回、標記外不動、已是權威版不寫、兩種插入位置、權威版四種壞法與專案壞標記報錯零寫入、同一檔兩個區段各自換、非 Markdown 用 `#` 註解、真的 `AGENTS.md` 共用制度同一條路；版本更替表搬檔保內容、新舊兩份都在列 MIGRATE 不刪、搬檔先於寫檔；2 個負向測試 | 共用內容手寫進專案擁有的部分就再也更新不到（F36、D6）；改名那一版把專案的舊檔留成孤兒，或搬檔把內容弄丟（D16） |
 | 同步共用制度 | `AGENTS.md` 沒有共用制度就插在第一個「## 」前、舊版整段換掉、標記外不動、已是權威版不寫、壞標記 FAIL 不寫、舊交接段落、「## 鐵律」與接在結束標記後的編號清單列 MIGRATE、新版「### 專用規則」不列（v3 Q58）、先於 skill 入口寫；2 個負向測試 | 新 skill 指向舊專案 `AGENTS.md` 裡不存在的共用制度（v3 Q34 前置） |
-| 同步範圍與前置檢查 | 真 worktree、含 worktrees 普通目錄、已完結 inventory；fresh fetch／upstream 對齊／明確 owner、dirty／占用／整份檔與 check_docs 共用程式區客製漂移拒絕且零寫入；批次僅預演，單專案 A5 writer 才能寫入 | 路徑字串不是 worktree 證據，批次同步不能悄悄擴大範圍（F13） |
+| 同步範圍與前置檢查 | 真 worktree、含 worktrees 普通目錄、已完結 inventory；fresh fetch／upstream 對齊／明確 owner、dirty／占用／整份檔與 check_system 共用程式區客製漂移拒絕且零寫入；批次僅預演，單專案 A5 writer 才能寫入 | 路徑字串不是 worktree 證據，批次同步不能悄悄擴大範圍（F13） |
 | 部署生命週期 | 訪談自訂 ignore、本機檢查→首 commit→local bare push→clone，clone 後開場 hook 印出 `[facts]`；`mode-0.md` 0-5 的驗收、提交、發布順序與不整批 `git add`（v3 Q49）；6 個負向測試 | 圍欄外追加規則及發布後才驗收無法保護首 commit |
 | 安裝程式由來源生成 | `bootstrap.py` 與 `src/kit`、`installer.py`、`sync_project.py` 的生成結果逐位元組相同；5 個負向測試（手改、改範本／installer／合併函式沒重生、少一個共用函式）。安裝、衝突、更新、CRLF 與兩支 hook 由 `tests/test_bootstrap_repo.py` 在暫存資料夾實跑 | 手改了安裝程式，或改了來源沒重生（v3 Q49） |
 | 部署包由來源生成 | `src/kit` 組得出部署包全文、每個範本剛好用一次、範本集合等於 `EXPECTED`，而且 `PROJECT-BOOTSTRAP.md` 沒被放回來；7 個負向測試（放回來、多／少範本、指錯、重複、缺結尾換行、範本含收尾圍籬） | 部署包全文是範本的第二份副本；2026-11-18 起不提交（v3 Q50），放回來就又多一份會過期的家 |
@@ -129,7 +130,7 @@ def kit_text():
 # 第 3 節應該產出的檔案。少一份就是有人刪了範本卻沒發現；多一份就把它加進來。
 EXPECTED = {
     'AGENTS.md', 'ARCHITECTURE.md', 'CLAUDE.md', 'HANDOFF.md', 'README.md',
-    'docs/ai-notes/roadmap.md',
+    'docs/roadmap.md',
     '.claude/skills/handoff/SKILL.md', '.claude/skills/handoff/mode-a.md',
     '.claude/skills/handoff/mode-a-stop.md', '.claude/skills/handoff/mode-b.md',
     '.claude/skills/handoff/mode-0.md', '.claude/skills/handoff/reasons.md',
@@ -139,10 +140,10 @@ EXPECTED = {
     '.codex/hooks.json', '.agents/skills/handoff/SKILL.md',
     '.claude/hooks/codex-hook.cmd',
     '.gitignore', '.gitattributes',
-    'tools/check_docs.py', 'tools/verify_state.py',
+    'tools/check_system.py', 'tools/verify_state.py',
 }
 
-# 模擬部署訪談的答案。值要「像真的」——URL 型佔位符填壞會誤觸 check_docs 的死連結檢查。
+# 模擬部署訪談的答案。值要「像真的」——URL 型佔位符填壞會誤觸 check_system 的死連結檢查。
 ANSWERS = {
     'PROJECT_NAME': '驗證用假專案',
     'ONELINER': '這是 verify_bootstrap.py 生成的測試骨架，不是真專案',
@@ -157,7 +158,7 @@ ANSWERS = {
     'STACK_DIRS': '`src/`',
     'VERIFY_TARGETS': '健康檢查 API',
 }
-# 與 check_docs.py 的佔位符檢查同一套語法：雙大括號＋全大寫底線。放寬會誤判 verify_state.py
+# 與 check_system.py 的佔位符檢查同一套語法：雙大括號＋全大寫底線。放寬會誤判 verify_state.py
 # 範本裡的 docker `--format '{{ .Names }}'`——那不是待填的洞。
 PLACEHOLDER_RE = re.compile(r'\{\{([A-Z][A-Z0-9_]{1,40})\}\}')
 HEAD_RE = re.compile(r'^### 3\.\d+ ')
@@ -387,15 +388,15 @@ def step_fill(dest, answers=None, report=True):
 
 
 def step_placeholder_list(dest, seen):
-    """check_docs.py 的 PLACEHOLDER_NAMES 必須蓋住範本裡真正出現的佔位符。
+    """check_system.py 的 PLACEHOLDER_NAMES 必須蓋住範本裡真正出現的佔位符。
 
     那份清單是封閉列舉（不是語法比對），漏掉一個名字就是那個洞永遠不會被檢查到，
     而且沒有任何跡象——所以在這裡對一次。
     """
-    src = (dest / 'tools' / 'check_docs.py').read_text(encoding='utf-8')
+    src = (dest / 'tools' / 'check_system.py').read_text(encoding='utf-8')
     m = re.search(r'PLACEHOLDER_NAMES\s*=\s*\(([^)]*)\)', src, re.S)
     if not m:
-        record('FAIL', '佔位符清單涵蓋範本', 'check_docs.py 裡找不到 PLACEHOLDER_NAMES')
+        record('FAIL', '佔位符清單涵蓋範本', 'check_system.py 裡找不到 PLACEHOLDER_NAMES')
         return False
     declared = set(re.findall(r"'([A-Z0-9_]+)'", m.group(1)))
     missing = seen - declared
@@ -411,15 +412,15 @@ def step_placeholder_list(dest, seen):
     return True
 
 
-# ── 3./4. check_docs ───────────────────────────────────────────
-def step_check_docs(dest):
+# ── 3./4. check_system ───────────────────────────────────────────
+def step_check_system(dest):
     git(['init', '-q', '-b', 'main'], dest)
     git(['add', '-A'], dest)
-    r = run([sys.executable, '-X', 'utf8', 'tools/check_docs.py'], cwd=dest)
+    r = run([sys.executable, '-X', 'utf8', 'tools/check_system.py'], cwd=dest)
     if r.returncode != 0:
-        record('FAIL', 'check_docs.py', f'exit {r.returncode}\n{r.stdout.strip()}\n{r.stderr.strip()}')
+        record('FAIL', 'check_system.py', f'exit {r.returncode}\n{r.stdout.strip()}\n{r.stderr.strip()}')
         return False
-    record('OK', 'check_docs.py', 'exit 0')
+    record('OK', 'check_system.py', 'exit 0')
     return True
 
 
@@ -500,26 +501,26 @@ def step_bash32_multibyte(dest):
 
 
 def step_deploy_shape(dest):
-    """專案裡有非 ASCII 檔名時，check_docs 要照常回報，不能崩潰。
+    """專案裡有非 ASCII 檔名時，check_system 要照常回報，不能崩潰。
 
     2026-08-05 實際部署踩到：`git ls-files` 預設把非 ASCII 檔名輸出成八進位跳脫，
-    check_docs 直接 traceback。崩潰看起來像環境問題，接手的人會跳過驗證。
+    check_system 直接 traceback。崩潰看起來像環境問題，接手的人會跳過驗證。
     """
     noise = dest / '讀我-先看這個.md'
     with open(noise, 'w', encoding='utf-8', newline='') as fh:
         fh.write('# 說明\n\n> 最後更新：2026-08-05\n')
     try:
         git(['add', '-A'], dest)
-        r = run([sys.executable, '-X', 'utf8', 'tools/check_docs.py'], cwd=dest)
+        r = run([sys.executable, '-X', 'utf8', 'tools/check_system.py'], cwd=dest)
         if 'Traceback' in r.stderr:
             tail = r.stderr.strip().splitlines()[-1][:120]
-            record('FAIL', '真實部署形狀', f'check_docs 崩潰而非回報問題：{tail}')
+            record('FAIL', '真實部署形狀', f'check_system 崩潰而非回報問題：{tail}')
             return False
         if r.returncode != 0:
             head = '\n           '.join(r.stdout.strip().splitlines()[:6])
             record('FAIL', '真實部署形狀', f'exit {r.returncode}\n           {head}')
             return False
-        record('OK', '真實部署形狀', '非 ASCII 檔名，check_docs 仍 exit 0')
+        record('OK', '真實部署形狀', '非 ASCII 檔名，check_system 仍 exit 0')
         return True
     finally:
         noise.unlink(missing_ok=True)
@@ -1069,7 +1070,7 @@ def repo_handoff_rule_problems(text):
 
 
 def repo_handoff_problems(text, version):
-    """本 repo 的交接快照：部署後 check_docs.py 的快照與「工作中」檢查（同一份函式，F46），
+    """本 repo 的交接快照：部署後 check_system.py 的快照與「工作中」檢查（同一份函式，F46），
     加上本 repo 才有的：骨架版本要等於 VERSION、章節不能是空的、已知已完成的待辦不得復活。
 
     2026-11-01：舊快照凍結三輪但全數驗證通過；後兩項只查已知回歸，不聲稱理解所有待辦。
@@ -1397,7 +1398,7 @@ def step_rule_refs():
 
 SOURCE_EXCEPTIONS = (
     ('handoff skill', '.claude/skills/handoff/SKILL.md'),
-    ('check_docs.py', 'tools/check_docs.py'),
+    ('check_system.py', 'tools/check_system.py'),
 )
 
 
@@ -1501,7 +1502,7 @@ def step_handoff_parity(dest):
             else:
                 write_lf(target, body)
                 git(['add', '--', 'HANDOFF.md'], dest)
-            result = run([sys.executable, '-X', 'utf8', 'tools/check_docs.py'], cwd=dest)
+            result = run([sys.executable, '-X', 'utf8', 'tools/check_system.py'], cwd=dest)
             product_ok = result.returncode == 0
             if source_ok != expected or product_ok != expected or \
                     result.returncode != (0 if expected else 2):
@@ -1516,7 +1517,7 @@ def step_handoff_parity(dest):
 
 
 def step_product_documents(dest):
-    """部署後 check_docs.py 的連結、日期與佔位符情境。
+    """部署後 check_system.py 的連結、日期與佔位符情境。
 
     本 repo 用同一份函式查自己（repo_document_problems），所以這些情境同時守住產物與來源（F46）。
     """
@@ -1538,8 +1539,8 @@ def step_product_documents(dest):
          control.replace('> 最後更新：2026-11-08\n', '\n'.join(['前言'] * 9)
                          + '\n> 最後更新：2026-11-08\n'), False),
     )
-    nested_rel = 'docs/ai-notes/roadmap.md'
-    nested_control = '# fixture\n\n> 最後更新：2026-11-08\n\n[x](../../README.md)\n'
+    nested_rel = 'docs/roadmap.md'
+    nested_control = '# fixture\n\n> 最後更新：2026-11-08\n\n[x](../README.md)\n'
     nested_cases = (
         ('巢狀文件有效日期與連結', nested_control, True),
         ('巢狀文件缺失', None, False),
@@ -1547,7 +1548,7 @@ def step_product_documents(dest):
         ('巢狀文件日期超出前八行',
          nested_control.replace('> 最後更新：2026-11-08\n',
                                 '\n'.join(['前言'] * 9) + '\n> 最後更新：2026-11-08\n'), False),
-        ('巢狀文件死連結', nested_control.replace('../../README.md', 'missing.md'), False),
+        ('巢狀文件死連結', nested_control.replace('../README.md', 'missing.md'), False),
         ('巢狀文件程式碼圍欄豁免',
          nested_control + '\n~~~markdown\n[x](missing.md)\n~~~\n', True),
         ('巢狀文件圍欄後死連結',
@@ -1568,7 +1569,7 @@ def step_product_documents(dest):
             else:
                 write_lf(target, body)
                 git(['add', '--', 'ARCHITECTURE.md'], dest)
-            result = run([sys.executable, '-X', 'utf8', 'tools/check_docs.py'], cwd=dest)
+            result = run([sys.executable, '-X', 'utf8', 'tools/check_system.py'], cwd=dest)
             if result.returncode != (0 if expected else 2):
                 problems.append('%s：exit %s（預期 %s）' % (name, result.returncode, expected))
         write_lf(target, original)
@@ -1578,11 +1579,11 @@ def step_product_documents(dest):
                 nested_target.unlink()
                 git(['rm', '-q', '--', nested_rel], dest)
             else:
-                # git rm 會把變空的目錄一起刪掉（docs/ai-notes/ 只有這一份）。
+                # git rm 會把變空的目錄一起刪掉（部署時 docs/ 只有這一份）。
                 nested_target.parent.mkdir(parents=True, exist_ok=True)
                 write_lf(nested_target, body)
                 git(['add', '--', nested_rel], dest)
-            result = run([sys.executable, '-X', 'utf8', 'tools/check_docs.py'], cwd=dest)
+            result = run([sys.executable, '-X', 'utf8', 'tools/check_system.py'], cwd=dest)
             if result.returncode != (0 if expected else 2):
                 problems.append('%s：exit %s（預期 %s）' % (name, result.returncode, expected))
     finally:
@@ -1598,8 +1599,8 @@ def step_product_documents(dest):
 
 
 def step_product_document_policy(dest):
-    """部署後 check_docs.py 的專案設定：過期字串、非 Markdown 佔位符、連結與佔位符豁免。"""
-    checker = dest / 'tools/check_docs.py'
+    """部署後 check_system.py 的專案設定：過期字串、非 Markdown 佔位符、連結與佔位符豁免。"""
+    checker = dest / 'tools/check_system.py'
     original_checker = checker.read_text(encoding='utf-8')
     readme = dest / 'README.md'
     original_readme = readme.read_text(encoding='utf-8')
@@ -1649,7 +1650,7 @@ def step_product_document_policy(dest):
                     "LINK_OK_PATHS = ('PROJECT-BOOTSTRAP.md',)",
                     "LINK_OK_PATHS = ('PROJECT-BOOTSTRAP.md', 'README.md')")
             write_lf(checker, configured)
-            result = run([sys.executable, '-X', 'utf8', 'tools/check_docs.py'], cwd=dest)
+            result = run([sys.executable, '-X', 'utf8', 'tools/check_system.py'], cwd=dest)
             if (result.returncode != (0 if expected else 2) or
                     (channel and channel not in result.stdout)):
                 problems.append('%s：exit %s（預期 %s／%s）' % (
@@ -1670,7 +1671,7 @@ def step_product_document_policy(dest):
 def source_staged_problems(root):
     """B7：來源驗證器檢查工作樹，不能拿它證明另一份 staged 內容。
 
-    來源沒有部署後的 check_docs.py；選用 --staged 時，整個提交候選須已 stage，
+    來源沒有部署後的 check_system.py；選用 --staged 時，整個提交候選須已 stage，
     且不能留下未暫存或未追蹤檔。未追蹤的連結目標若只在本機存在，
     也可能讓待提交 Markdown 的死連結檢查錯誤通過。
     """
@@ -1709,12 +1710,12 @@ def step_source_staged_parity(dest, tmp):
     git(['add', '--', 'README.md'], source)
     cases = []
     source_ok = not source_staged_problems(source)
-    product = run([sys.executable, '-X', 'utf8', 'tools/check_docs.py', '--staged'], cwd=source)
+    product = run([sys.executable, '-X', 'utf8', 'tools/check_system.py', '--staged'], cwd=source)
     cases.append(('完整 stage', source_ok, product.returncode, True))
     with readme.open('a', encoding='utf-8', newline='') as handle:
         handle.write('未暫存內容。\n')
     source_ok = not source_staged_problems(source)
-    product = run([sys.executable, '-X', 'utf8', 'tools/check_docs.py', '--staged'], cwd=source)
+    product = run([sys.executable, '-X', 'utf8', 'tools/check_system.py', '--staged'], cwd=source)
     cases.append(('部分 stage', source_ok, product.returncode, False))
     restored = git(['checkout', '--', 'README.md'], source)
     untracked_baseline_clean = restored.returncode == 0 and not source_staged_problems(source)
@@ -1897,7 +1898,7 @@ DRAFT_DIR = re.compile(r'^[vV]([0-9]+)_draft/')
 
 
 REPO_SKIP = ('src/kit/', ARCHIVE_DIR, 'bootstrap.py')
-PRODUCT_CHECKER = ROOT / 'src/kit/files/tools/check_docs.py.tmpl'
+PRODUCT_CHECKER = ROOT / 'src/kit/files/tools/check_system.py.tmpl'
 
 
 def repo_scanned_files(tracked_files):
@@ -1909,15 +1910,15 @@ def repo_scanned_files(tracked_files):
 
 
 def product_checker(path=PRODUCT_CHECKER):
-    """載入部署後的 check_docs.py，換上本 repo 的設定（F46）。
+    """載入部署後的 check_system.py，換上本 repo 的設定（F46）。
 
     範本沒有佔位符，原文就是部署出去的那支。本 repo 不裝副本，改在這裡用同一份程式查自己，
     跟部署專案改檔頭「專案設定」區塊是同一種做法；保護因此不會低於產物。
     """
-    loader = importlib.machinery.SourceFileLoader('check_docs_product', str(path))
+    loader = importlib.machinery.SourceFileLoader('check_system_product', str(path))
     module = importlib.util.module_from_spec(importlib.util.spec_from_loader(loader.name, loader))
     loader.exec_module(module)
-    module.DATED_DIRS = ('AGENTS.md', 'ARCHITECTURE.md', 'docs/ai-notes/')
+    module.DATED_DIRS = ('AGENTS.md', 'ARCHITECTURE.md', 'docs/roadmap.md')
     module.LINK_OK_PATHS = module.PLACEHOLDER_OK_PATHS = REPO_SKIP
     return module
 
@@ -1931,7 +1932,7 @@ class SharedBlanked(type(pathlib.Path())):
 
 @contextmanager
 def pushd(folder):
-    """check_docs.py 用相對路徑讀檔、在 cwd 跑 git，所以要在受查的 repo 裡呼叫。"""
+    """check_system.py 用相對路徑讀檔、在 cwd 跑 git，所以要在受查的 repo 裡呼叫。"""
     old = os.getcwd()
     os.chdir(folder)
     try:
@@ -1941,7 +1942,7 @@ def pushd(folder):
 
 
 def repo_document_problems(root, checker=None):
-    """本 repo 的文件檢查，用部署後 check_docs.py 的同一份函式。回傳 (缺檔, 死連結, 缺日期, 殘留佔位符)。"""
+    """本 repo 的文件檢查，用部署後 check_system.py 的同一份函式。回傳 (缺檔, 死連結, 缺日期, 殘留佔位符)。"""
     checker = checker or product_checker()
     with pushd(root):
         def keep(path):
@@ -2045,7 +2046,7 @@ def repo_wiring_problems(root):
 def step_self():
     """本 repo 自己的 .md 與設定檔：死連結、日期標頭、殘留佔位符、接線合法。
 
-    本 repo 刻意不裝 `check_docs.py`（裝了就成了要同步的副本），改用部署後那支的同一份函式
+    本 repo 刻意不裝 `check_system.py`（裝了就成了要同步的副本），改用部署後那支的同一份函式
     換上本 repo 的設定來查（repo_document_problems）。settings.json 壞掉的後果是 SessionStart
     hook 靜默不執行，所以一起查。
     """
@@ -2071,7 +2072,7 @@ def step_self():
     else:
         record('OK', '本 repo 自己的文件',
                '%d 個 .md 無死連結、受管非 Markdown 無殘留部署佔位符，日期標頭齊備'
-               '（用部署後 check_docs.py 的同一份函式）' % len(mds))
+               '（用部署後 check_system.py 的同一份函式）' % len(mds))
 
     problems, present = repo_wiring_problems(ROOT)
     if problems:
@@ -2663,7 +2664,7 @@ def step_wiring_cwd(dest, tmp):
     def check(name, ok, got):
         cases.append((name, ok, got))
 
-    for sub in ('.', 'tools', 'docs/ai-notes'):
+    for sub in ('.', 'tools', 'docs'):
         cwd = work if sub == '.' else work / sub
         r = run([bash, '-c', handler['SessionStart']['command']], cwd=cwd, stdin='{}', env=env)
         check('%s 開場檢查' % sub, r.returncode == 0 and '[facts]' in r.stdout,
@@ -3481,7 +3482,7 @@ print('[x](does-not-exist.md)')
 
 
 def step_snapshot_guard(dest):
-    """check_docs 交接快照與連結檢查裡「同組情境」沒涵蓋的部分（查核報告 F08）。
+    """check_system 交接快照與連結檢查裡「同組情境」沒涵蓋的部分（查核報告 F08）。
 
     刪檔、缺章節與工作中欄位的正反例在「來源／產物交接快照同組情境」。這裡守：
     超行與 `--docs-only` 開關、章節重複與欄位重複的訊息、R07 stage 集合、R08／R09 與
@@ -3495,25 +3496,25 @@ def step_snapshot_guard(dest):
 
     def check(args=()):
         git(['add', '-A'], dest)
-        return run([sys.executable, '-X', 'utf8', 'tools/check_docs.py', *args], cwd=dest)
+        return run([sys.executable, '-X', 'utf8', 'tools/check_system.py', *args], cwd=dest)
 
     bad = []
     try:
         # R07：未追蹤新文件先 stage 後才能進提交驗證集合。
         write_lf(probe, '[dead](missing-r07.md)\n')
         git(['add', '--', probe.name], dest)
-        r = run([sys.executable, '-X', 'utf8', 'tools/check_docs.py', '--staged'], cwd=dest)
+        r = run([sys.executable, '-X', 'utf8', 'tools/check_system.py', '--staged'], cwd=dest)
         if r.returncode != 2 or 'missing-r07.md' not in r.stdout:
             bad.append('R07 新增文件 stage 後沒抓到死連結')
         write_lf(probe, '[good](README.md)\n')
-        r = run([sys.executable, '-X', 'utf8', 'tools/check_docs.py', '--staged'], cwd=dest)
+        r = run([sys.executable, '-X', 'utf8', 'tools/check_system.py', '--staged'], cwd=dest)
         if r.returncode != 2 or '[index]' not in r.stdout:
             bad.append('R07 工作樹好內容遮住 index 壞內容')
         # 移除 index 門檻會錯誤通過；驗證新守門確實改變行為。
-        checker = dest / 'tools/check_docs.py'
+        checker = dest / 'tools/check_system.py'
         checker_original = read_lf(checker)
         write_lf(checker, checker_original.replace('if args.staged:', 'if False:'))
-        r = run([sys.executable, '-X', 'utf8', 'tools/check_docs.py', '--staged'], cwd=dest)
+        r = run([sys.executable, '-X', 'utf8', 'tools/check_system.py', '--staged'], cwd=dest)
         if r.returncode != 0:
             bad.append('R07 負向測試沒重現部分 stage 被錯放')
         write_lf(checker, checker_original)
@@ -3735,7 +3736,7 @@ def flow_contract_problems(skill):
         ('### B1 ', '無法確認歸屬就停下'),
         ('### B1 ', '使用者明確確認舊標記與工作屬於自己時，照 `mode-a-stop.md` A2.5 選項 2 接手'),
         ('### B7 ', 'B6 覆寫完成後'),
-        ('### B7 ', 'tools/check_docs.py'),
+        ('### B7 ', 'tools/check_system.py'),
         ('### B7 ', 'exit 0 才提交發布'),
         ('### B7 ', 'B3 後改過，連 B3 也重跑'),
         ('### B8 ', '比對 B1 的占用分支 SHA 與完整標記'),
@@ -3755,7 +3756,7 @@ def flow_contract_problems(skill):
             bad.append('入口缺：' + token)
     b7 = skill.split('### B7 ', 1)[-1].split('### B8 ', 1)[0]
     stage_pos = b7.find('git diff --cached --name-only')
-    verify_pos = b7.find('tools/check_docs.py --staged')
+    verify_pos = b7.find('tools/check_system.py --staged')
     if stage_pos < 0 or verify_pos < stage_pos:
         bad.append('R07 必須先檢視 stage 集合再執行 --staged 驗證')
     return bad
@@ -3772,7 +3773,7 @@ def step_flow_contract(dest, tmp):
                  'B3 後改過，連 B3 也重跑', 'fetch 失敗 → **停下**',
                  '保留本 session 的「工作中」標記', '不走 B6 的釋出標記與 B9 的交棒計數',
                  '使用者沒要求就不得自行交棒', 'A5 開工標記與 C 中途安全點都不宣稱交棒')
-    mutations += ('tools/check_docs.py --staged', 'git diff --cached --name-only',
+    mutations += ('tools/check_system.py --staged', 'git diff --cached --name-only',
                   '動任何檔案、提交或推送前先核對占用', '已確認推送的完整標記比對', '無法確認歸屬就停下',
                   '使用者明確確認舊標記與工作屬於自己時，照 `mode-a-stop.md` A2.5 選項 2 接手',
                   '比對 B1 的占用分支 SHA 與完整標記', '兩者任一對不上就停下，不推送')
@@ -3888,6 +3889,7 @@ def step_core_priority(dest, tmp):
         bad.append('反向優先序未擋')
     project = tmp / 'priority-project'
     shutil.copytree(dest, project)
+    (project / 'docs/ai-notes').mkdir(parents=True, exist_ok=True)
     write_lf(project / 'docs/ai-notes/handover-protocol.md', '舊協定，專案自訂規則保留\n')
     plan = syncer.sync(project, dest)
     if not any('MIGRATE' in m for m in plan.msgs) or not any('核心版本' in m for m in plan.msgs):
@@ -3988,7 +3990,7 @@ def sync_owner_cli_problems(cli, folder, gen, scenarios=None):
         # B7／B8：驗最終文件，明確 stage，發布清標記快照。
         write_lf(handoff, read_lf(handoff).replace(owner, '無（已交棒）'))
         must(['add', 'HANDOFF.md', '.codex/hooks.json'])
-        checked = run([sys.executable, '-X', 'utf8', 'tools/check_docs.py'], cwd=work)
+        checked = run([sys.executable, '-X', 'utf8', 'tools/check_system.py'], cwd=work)
         if checked.returncode:
             bad.append('R03 同步後 B7 文件檢查失敗：' + checked.stdout)
         must(['commit', '-qm', 'B7 final snapshot'])
@@ -4016,6 +4018,136 @@ def inventory_cli_problems(cli, folder, normal):
         if i == 0 and ('FAIL' not in r.stdout or '沒有完成' not in r.stdout):
             bad.append('R05 混合 active 失敗未列入彙總')
     return bad
+
+
+def step_sync_regions(dest, tmp):
+    """產生的區段與版本更替表（F36、D6、D16）。
+
+    共用內容在部署文件裡只以一對標記圍住的區段出現：改標記裡的內容，同步要整段換回權威版；
+    改標記外的內容，同步一個字都不能動。這一項餵合成的區段與真的 `AGENTS.md` 區段各跑一輪，
+    順便釘住舊檔名、舊位置會被搬到新的，而且新舊兩份都在時不搬也不刪。
+    """
+    import sync_project as syncer
+
+    name, insert = '共用結構', 'before-first-h2'
+    rel = 'ARCHITECTURE.md'
+    start, end = syncer.region_marks(rel, name)
+    block = '%s source: PROJECT-BOOTSTRAP.md v2026-01-01 -->\n共用的一段。\n%s' % (start, end)
+    auth = '# 權威版\n\n%s\n\n## 其他\n' % block
+    head, tail = '# 專案\n\n', '\n## 專案自己的段\n\n專案寫的內容。\n'
+    bad = []
+
+    def merge(authority, current, rel=rel, name=name, insert=insert):
+        return syncer.merge_region(authority, current, rel, name, insert)
+
+    # ① 標記裡被改過：整段換回，標記外原樣
+    changed = head + block.replace('共用的一段。', '專案偷改的一段。') + tail
+    new, note, err = merge(auth, changed)
+    if err or new != head + block + tail:
+        bad.append('標記裡被改過沒有整段換回，或動到標記外（%s）' % (err or note))
+    # ② 已是權威版：不寫
+    new, _, err = merge(auth, head + block + tail)
+    if err or new is not None:
+        bad.append('已是權威版還要寫（%s）' % (err or '有新內容'))
+    # ③ 沒有標記：insert 兩種位置
+    new, _, err = merge(auth, head + '## 第一個段\n\nx\n')
+    if err or new != head + block + '\n\n## 第一個段\n\nx\n':
+        bad.append('before-first-h2 沒有插在第一個「## 」前（%s）' % (err or new))
+    new, _, err = merge(auth, head + '## 第一個段\n\nx\n', insert='end')
+    if err or not new.endswith(block + '\n') or '## 第一個段' not in new:
+        bad.append('insert=end 沒有接在檔尾（%s）' % (err or new))
+    # ④ 權威版壞掉：報錯、不寫
+    for why, authority in (('沒有標記', '# 權威版\n\n沒有區段\n'),
+                           ('區段裡有佔位符', auth.replace('共用的一段。', '{{' + 'PROJECT_NAME' + '}}')),
+                           ('只有開始標記', auth.replace(end, '')),
+                           ('兩個開始標記', auth + block.split(chr(10))[0] + '\n')):
+        new, _, err = merge(authority, head + block + tail)
+        if not err or new is not None:
+            bad.append('權威版%s卻沒報錯或照樣寫入' % why)
+    # ⑤ 專案那份標記壞掉：報錯、不寫
+    new, _, err = merge(auth, head + block.replace(end, '') + tail)
+    if not err or new is not None:
+        bad.append('專案的標記壞掉卻沒報錯或照樣寫入')
+    # ⑥ 非 Markdown 的檔用 # 註解；同一個檔兩個區段各自換，中間的專案內容保留
+    gi_start, gi_end = syncer.region_marks('.gitignore', '祕密樣式')
+    if gi_start != '# 祕密樣式開始' or gi_end != '# 祕密樣式結束':
+        bad.append('非 Markdown 的檔沒有用 # 註解當標記：%s／%s' % (gi_start, gi_end))
+    two_auth = auth + '\n%s source: x -->\n第二段。\n%s\n' % syncer.region_marks(rel, '索引')
+    two_cur = (head + block.replace('共用的一段。', '舊的') + '\n中間是專案的話。\n'
+               + '%s source: x -->\n舊的第二段。\n%s\n' % syncer.region_marks(rel, '索引') + tail)
+    text, failed = two_cur, False
+    for region in (name, '索引'):
+        out, _, err = merge(two_auth, text, name=region)
+        if err:
+            failed = True
+            bad.append('同一個檔的第二個區段換不動：%s' % err)
+            break
+        if out is not None:
+            text = out
+    if not failed and ('中間是專案的話。' not in text or '舊的第二段。' in text
+                       or '專案寫的內容。' not in text):
+        bad.append('同一個檔兩個區段沒有各自換好，或動到區段之間的專案內容')
+
+    # ⑦ 真的 AGENTS.md 共用制度走同一條路
+    agents = read_lf(dest / 'AGENTS.md')
+    a = agents.index(SHARED_START)
+    b = agents.index(SHARED_END) + len(SHARED_END)
+    stale = agents[:a] + agents[a:b].replace('### 協作目標', '### 舊目標', 1) + agents[b:]
+    new, _, err = syncer.merge_region(agents, stale, 'AGENTS.md', syncer.SHARED_REGION, 'before-first-h2')
+    if err or new != agents:
+        bad.append('真的 AGENTS.md 共用制度沒有換回權威版（%s）' % (err or '無變更'))
+
+    # ⑧ 版本更替表：舊的搬到新的、兩份都在不搬、都沒有就跳過
+    def project(label, files):
+        root = tmp / ('moves-' + label)
+        for rel_path, body in files.items():
+            path = root / rel_path
+            path.parent.mkdir(parents=True, exist_ok=True)
+            write_lf(path, body)
+        return root
+
+    old_rel, new_rel = syncer.MOVES[0]
+    moved = project('one', {old_rel: '專案自己的內容\n'})
+    plan = syncer.Plan()
+    syncer.sync_moves(moved, plan)
+    done, err = syncer.apply_plan(plan)
+    if err or not (moved / new_rel).is_file() or (moved / old_rel).exists():
+        bad.append('%s 沒有搬成 %s（%s）' % (old_rel, new_rel, err))
+    elif read_lf(moved / new_rel) != '專案自己的內容\n':
+        bad.append('搬檔動到了內容')
+    both = project('both', {old_rel: '舊的\n', new_rel: '新的\n'})
+    plan = syncer.Plan()
+    syncer.sync_moves(both, plan)
+    if plan.moves or 'MIGRATE' not in '\n'.join(plan.msgs):
+        bad.append('新舊兩份都在卻照樣搬，或沒有列 MIGRATE')
+    if not (both / old_rel).exists():
+        bad.append('新舊兩份都在時刪掉了舊的')
+    plan = syncer.Plan()
+    syncer.sync_moves(project('none', {'README.md': 'x\n'}), plan)
+    if plan.moves:
+        bad.append('兩邊都沒有這個檔還是排了搬檔')
+    # 搬檔排在寫檔之前：搬過去那一輪，更新算在新路徑上
+    surgical_old, surgical_new = syncer.MOVES[-1]
+    one = project('order', {surgical_old: '舊位置的內容\n'})
+    plan = syncer.Plan()
+    syncer.sync_moves(one, plan)
+    if syncer.project_read(one, plan, surgical_new) != '舊位置的內容\n':
+        bad.append('還沒套用的搬檔沒有算進新路徑的現況')
+
+    # 負向：拿掉版本更替表的那一列，⑧ 的第一個情境必須看得出沒搬
+    with patch.object(syncer, 'MOVES', ()):
+        plan = syncer.Plan()
+        syncer.sync_moves(project('neg', {old_rel: 'x\n'}), plan)
+    if plan.moves:
+        bad.append('負向測試未重現：清空版本更替表後仍排了搬檔')
+    # 負向：區段比對只看字面，權威版改一個字就要看得出來
+    new, _, err = merge(auth.replace('共用的一段。', '權威版改過了。'), head + block + tail)
+    if err or new is None or '權威版改過了。' not in new:
+        bad.append('負向測試未重現：權威版改了內容卻沒換過去')
+    record('FAIL' if bad else 'OK', '產生的區段與版本更替', '；'.join(bad) if bad else
+           '標記裡被改過整段換回、標記外不動、已是權威版不寫、兩種插入位置、權威版四種壞法與專案壞標記'
+           '都報錯零寫入、同一檔兩個區段各自換、非 Markdown 用 # 註解、真的 AGENTS.md 共用制度同一條路；'
+           '版本更替表搬檔保內容、兩份都在列 MIGRATE 不刪、搬檔先於寫檔；2 個負向測試')
 
 
 def step_sync_scope(dest, tmp):
@@ -4136,7 +4268,7 @@ def deployment_order_problems(skill, readme):
     bad = []
     section = skill.split('### 0-5 ', 1)[-1].split('### 0-6 ', 1)[0] if '### 0-5 ' in skill else ''
     sequence = ('本機驗收後才首次發布', '`.gitignore` 必須先就位再 `git add`', 'git add <路徑>',
-                'git check-ignore', 'tools/check_docs.py', 'git commit -m', 'gh repo create')
+                'git check-ignore', 'tools/check_system.py', 'git commit -m', 'gh repo create')
     positions = [section.find(token) for token in sequence]
     if any(i < 0 for i in positions) or positions != sorted(positions):
         bad.append('本機驗收／首次提交／發布順序缺失或反轉')
@@ -4189,7 +4321,7 @@ def step_deployment_lifecycle(tmp):
             pass
         else:
             bad.append('反向納入祕密的 ignore 輸入未拒絕')
-    must([sys.executable, '-X', 'utf8', 'tools/check_docs.py'], work)
+    must([sys.executable, '-X', 'utf8', 'tools/check_system.py'], work)
     state = must([sys.executable, '-X', 'utf8', 'tools/verify_state.py'], work)
     if 'NOT_CONFIGURED' not in state.stdout:
         bad.append('未填服務狀態未明列')
@@ -4819,7 +4951,7 @@ def run_checks(dest, tmp):
 def _run_checks(dest, tmp, collect):
     work = None
     seen = step_regenerate(dest) and step_fill(dest)
-    if seen and step_check_docs(dest):
+    if seen and step_check_system(dest):
         step_placeholder_list(dest, seen)
         step_deploy_shape(dest)
         step_codex_windows(dest, tmp)
@@ -4860,6 +4992,7 @@ def _run_checks(dest, tmp, collect):
     step_skill_rule_map(dest)
     step_sync_skill_parts(dest, tmp)
     step_sync_shared_section(dest, tmp)
+    step_sync_regions(dest, tmp)
     step_sync_scope(dest, tmp)
     step_sync_mode(dest, tmp)
     step_architecture_summary(dest)

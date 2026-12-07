@@ -134,9 +134,9 @@ AGENTS.md 共用制度（開始與結束標記之間）
     ├─→ 各專案 .claude/hooks/*.sh  ← 只有這一份腳本，兩份接線都指向它
     └─→ 本 repo repo-git-check.sh、repo-pre-push.sh  ← 手貼，驗證器逐位元組比對
 
-check_docs.py
+check_system.py
   部署包 3.14（權威，「專案設定」區塊除外）
-    └─→ 各專案 tools/check_docs.py
+    └─→ 各專案 tools/check_system.py
 
 兩份 hook 接線（JSON）
   部署包 3.9／3.17（權威，只管指向骨架腳本的那幾組；專案自己加的設定原樣保留）
@@ -160,7 +160,7 @@ check_docs.py
 
 第一條的兩項是 F46 的正式例外，宣告在[理由檔](docs/rationale.md#what)「這個 repo 是什麼」一段（需求 v4 的 F46 指向那裡）。
 
-- **沒有 handoff skill、沒有 `check_docs.py`（2026-11-06 使用者宣告為例外）**：它是制度的來源，把這兩份套到自己身上，會出現權威版與副本互相同步的迴圈；接棒程序讀全域副本，`.md` 的檢查由 `verify_bootstrap.py` 做。[為什麼](docs/rationale.md#what)
+- **沒有 handoff skill、沒有 `check_system.py`（2026-11-06 使用者宣告為例外）**：它是制度的來源，把這兩份套到自己身上，會出現權威版與副本互相同步的迴圈；接棒程序讀全域副本，`.md` 的檢查由 `verify_bootstrap.py` 做。[為什麼](docs/rationale.md#what)
 - **但有 `HANDOFF.md` 與跨機器「工作中」標記（2026-10-30 起）**：多機維護時 `git fetch` 看不到別台機器未提交的變更，所以沿用範本 3.3 的載體與同一個欄位，不發明第二種標記。[為什麼](docs/rationale.md#what)
 - **push 前 hook 原本不裝，2026-11-14 使用者決定補裝**：F10 擋的是沒寫開工標記就推權威分支，來源少這一層就比產物少一層保護。[為什麼](docs/rationale.md#what)
 - **有自己的開場 hook（2026-11-14 起是 3.10 的逐字副本）**：只印 `[facts]`，不經 `sync_project.py` 同步。[為什麼](docs/rationale.md#copy-7)

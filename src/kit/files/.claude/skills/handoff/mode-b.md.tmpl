@@ -37,7 +37,7 @@
 | 類型 | 例 | 能不能自己併 `main` |
 |---|---|---|
 | 功能分支（需驗收） | `feature/<ID>-<slug>` | 不能，要使用者驗收通過才併 |
-| 文件／基建分支（不需驗收） | `docs/cleanup`、`chore/…` | 能，驗證通過（`check_docs.py`＋`verify_state.py`）即可併 |
+| 文件／基建分支（不需驗收） | `docs/cleanup`、`chore/…` | 能，驗證通過（`check_system.py`＋`verify_state.py`）即可併 |
 
 - 文件／基建變更不得被功能驗收阻塞：文件被關在某個功能的驗收閘門後面，接手者「先同步 `main`」就拿到過期文檔集。小型文件修正可直接在 `main`，成批整理才開分支。
 - 功能分支若已成為事實上的主幹（`main` 明顯落後），新分支從該分支開，不要從 `main` 開，否則是在過期基礎上工作，日後必定衝突；開之前先在回報裡說明。
@@ -49,7 +49,7 @@
 |---|---|
 | 一條「以後都要這樣做」的規則、一次踩坑 | `AGENTS.md` 的專用規則（重大，接著專用規則的編號）或 `docs/ai-notes/<主題>.md`（細節） |
 | 做過兩次以上、而且踩過坑的操作步驟 | `.claude/skills/<slug>/SKILL.md` |
-| 還有哪些事沒做、什麼被否決／暫緩及理由 | `docs/ai-notes/roadmap.md` |
+| 還有哪些事沒做、什麼被否決／暫緩及理由 | `docs/roadmap.md` |
 | **專案結構變了**：新增／搬移目錄、換掉一個元件、改變資料流或權威版位置 | `ARCHITECTURE.md`（只有結構變動才動它，而且跟該變動同一個 commit） |
 | 現在做到哪、下一步 | `HANDOFF.md`（B6 才寫） |
 
@@ -64,7 +64,7 @@ python -X utf8 tools/verify_state.py
 ### B4 文檔驗證（動過任何 `.md` 就必跑）
 
 ```bash
-python -X utf8 tools/check_docs.py
+python -X utf8 tools/check_system.py
 ```
 
 **exit 2 表示要修**（死連結／過期字串／缺日期標頭）。這些 `verify_state.py` 一項都查不到。
@@ -131,7 +131,7 @@ git diff --check && git status --porcelain
 git diff --cached --name-only && git diff --cached --stat
 ```
 
-清單確認後執行 `python -X utf8 tools/check_docs.py --staged`（無 `python` 用 `python3`；專案有替代入口依 AGENTS.md），exit 0 才提交發布。`--staged` 拒絕本次待提交文件或檢查器同時有未暫存變更，不允許部分 stage 驗證依據。其餘驗證用到的程式／設定也須確認 index 與工作樹一致；不能用工作樹結果證明不同的提交內容。之後若改文件內容或 stage 集合，必須重新驗證；缺工具明記不適用原因，不可引用 B4 的舊通過結果。服務程式、設定或驗證依據若在 B3 後改過，連 B3 也重跑；純粹填寫已取得的結果不必重新呼叫外部服務。2026-11-02／F11：先驗 B4 再寫 B6，舊結果不能證明最後那份快照合格。
+清單確認後執行 `python -X utf8 tools/check_system.py --staged`（無 `python` 用 `python3`；專案有替代入口依 AGENTS.md），exit 0 才提交發布。`--staged` 拒絕本次待提交文件或檢查器同時有未暫存變更，不允許部分 stage 驗證依據。其餘驗證用到的程式／設定也須確認 index 與工作樹一致；不能用工作樹結果證明不同的提交內容。之後若改文件內容或 stage 集合，必須重新驗證；缺工具明記不適用原因，不可引用 B4 的舊通過結果。服務程式、設定或驗證依據若在 B3 後改過，連 B3 也重跑；純粹填寫已取得的結果不必重新呼叫外部服務。2026-11-02／F11：先驗 B4 再寫 B6，舊結果不能證明最後那份快照合格。
 
 祕密掃描（有輸出就停下來逐條確認）：
 

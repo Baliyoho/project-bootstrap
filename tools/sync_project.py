@@ -112,7 +112,7 @@ SKILL_PARTS = tuple(rel for rel in by_update(UPDATES, 'whole')
 WHOLE = SKILL_PARTS + (SKILL_ENTRY,) + tuple(
     rel for rel in by_update(UPDATES, 'whole') if not rel.startswith(SKILL_DIR))
 # 手術式更新：這一份混了「共用程式」與「專案自己的設定」，整份蓋過去會把設定洗掉。
-SURGICAL = 'tools/check_docs.py'
+SURGICAL = 'tools/check_system.py'
 SETTINGS_START = '# ── 專案設定（部署後依實際情況調整）'
 SETTINGS_END = '# ── 專案設定結束'
 
@@ -137,6 +137,12 @@ PARTIAL = by_update(UPDATES, 'lines')
 # 卻忘了歸類，會在那裡 FAIL，而不是安靜地沒人同步（那正是 WIRING 兩個檔踩過的坑）。
 INSTANCE = by_update(UPDATES, 'seed')
 
+# 版本更替表（D16）：新穩定版生效時，已部署專案裡的舊檔名與舊位置改成新的。只搬檔，內容
+# 原樣保留；搬完才輪到區段與欄位的更新，所以更新算在新路徑上。新舊兩邊都有檔時不搬，列
+# MIGRATE 要人工合——哪一份才是真的只有人知道。v4 的三項由使用者 2026-12-03／12-05 定案。
+MOVES = (('ARCHITECT.md', 'ARCHITECTURE.md'),
+         ('docs/ai-notes/roadmap.md', 'docs/roadmap.md'),
+         ('tools/check_docs.py', 'tools/check_system.py'))
 BUSY_FIELD = '- **工作中**：無（已交棒）'
 # v4 的 HANDOFF 欄位名（2026-12-08，期 1 B-3）：舊名 → 新名。hook 只讀「工作中」，不受影響。
 HANDOFF_RENAMES = (('- **待續分支**', '- **工作分支**'), ('權威分支：', '預設分支：'),
@@ -212,7 +218,7 @@ def split_settings(text, require_end):
     return lines[:i + 1], lines[i + 1:j], lines[j:]
 
 
-def merge_check_docs(authority, current):
+def merge_check_system(authority, current):
     """權威版的程式 ＋ 專案自己的設定。任一邊切不開就不動它（寧可不改，不要默默洗掉設定）。"""
     a = split_settings(authority, require_end=True)
     c = split_settings(current, require_end=False)
@@ -424,7 +430,7 @@ def ensure_handoff_v4(text):
 def ensure_progress_heading(text):
     """「## 已完成」改名「## 目前進度」，標題後面的註記保留，內容不動。已經是新名就不動。
 
-    部署包的 check_docs.py 要求「目前進度」；不改名，已部署專案一同步就被擋。
+    部署包的 check_system.py 要求「目前進度」；不改名，已部署專案一同步就被擋。
     內容等該專案下次交棒時照 B6 整份重寫。
     """
     lines = text.split('\n')
@@ -558,6 +564,7 @@ class Plan:
         self.msgs = []
         self.errors = []
         self.writes = []                      # [(path, text, rel)]
+        self.moves = []                       # [(舊 path, 新 path, 說明)]
 
     def ok(self, rel):
         self.msgs.append('  ok     %s' % rel)
@@ -573,9 +580,13 @@ class Plan:
         self.msgs.append('  UPDATE %s%s' % (rel, ('（%s）' % note) if note else ''))
         self.writes.append((path, text, rel))
 
+    def move(self, old, new, rel, new_rel=None):
+        self.msgs.append('  MOVE   %s → %s（內容原樣搬過去）' % (rel, new_rel or new.name))
+        self.moves.append((old, new, rel))
+
     @property
     def changed(self):
-        return len(self.writes)
+        return len(self.writes) + len(self.moves)
 
 
 def apply_plan(plan):
@@ -586,6 +597,16 @@ def apply_plan(plan):
     必須講出來，否則人不知道這個專案現在是什麼狀態。
     """
     done = []
+    # 搬檔排在寫檔之前：區段與欄位的更新算在新路徑上，搬失敗就整個停住，不會在新舊兩個
+    # 位置各留一份。用 os.replace 搬，不呼叫 git：專案的工作樹可能有別人未提交的變更，
+    # 動 index 不是本工具的事（commit 歸交接程序的 B7）。
+    for old, new, rel in plan.moves:
+        try:
+            new.parent.mkdir(parents=True, exist_ok=True)
+            os.replace(old, new)
+            done.append('%s → %s' % (rel, new.name))
+        except OSError as e:
+            return done, (rel, str(e))
     for path, text, rel in plan.writes:
         try:
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -645,6 +666,36 @@ def sync_shared_section(project, gen, plan):
                          % '、'.join('「%s」' % h for h in rules))
 
 
+def project_read(project, plan, rel):
+    """讀專案的這一份，把同一輪還沒套用的搬檔算進去：舊位置的內容就是新路徑的現況。
+
+    不這樣做的話，改名那一輪的區段與設定區更新會因為「新路徑還不存在」而整批跳過，
+    要再跑一次同步才補上——而那一次沒有任何提示會說它漏了什麼。
+    """
+    target = project / rel
+    for old, new, _ in plan.moves:
+        if new == target:
+            return read(old)
+    return read(target)
+
+
+def sync_moves(project, plan):
+    """版本更替表：把舊檔名、舊位置搬到新的（D16）。排在所有更新之前。
+
+    新舊都有檔就不搬：那表示專案已經有一份新的，舊的是殘留還是另一份內容只有人分得出來。
+    兩邊都沒有就跳過——本工具不做補裝。
+    """
+    for old_rel, new_rel in MOVES:
+        old_path, new_path = project / old_rel, project / new_rel
+        if not old_path.is_file():
+            continue
+        if new_path.exists():
+            plan.msgs.append('  MIGRATE %s：已經有 %s，兩份都在，同步不搬也不刪；'
+                             '請人工合併後刪掉舊的' % (old_rel, new_rel))
+            continue
+        plan.move(old_path, new_path, old_rel, new_rel)
+
+
 def sync_regions(project, gen, plan):
     """AGENTS.md 以外、有產生區段的部署文件（owners.json 的 regions）。
 
@@ -655,7 +706,7 @@ def sync_regions(project, gen, plan):
         if rel == 'AGENTS.md':
             continue
         dst = project / rel
-        cur = read(dst)
+        cur = project_read(project, plan, rel)
         if cur is None:
             plan.skip(rel, '這個專案沒有這個檔')
             continue
@@ -680,6 +731,7 @@ def sync(project, gen, codex_only=False):
     """算出這個目標要改什麼，**不寫任何檔**。回傳 Plan；寫入是 apply_plan 的事。"""
     plan = Plan()
     if not codex_only:
+        sync_moves(project, plan)
         core = read(project / '.claude/skills/handoff/SKILL.md') or ''
         target = read(gen / '.claude/skills/handoff/SKILL.md') or ''
         def source(text):
@@ -728,11 +780,11 @@ def sync(project, gen, codex_only=False):
         return plan
 
     dst, src = project / SURGICAL, gen / SURGICAL
-    cur = read(dst)
+    cur = project_read(project, plan, SURGICAL)
     if cur is None:
         plan.skip(SURGICAL, '這個專案沒有這個檔')
     else:
-        merged, err = merge_check_docs(read(src), cur)
+        merged, err = merge_check_system(read(src), cur)
         if err:
             plan.fail(SURGICAL, err)
         elif merged == cur:
@@ -865,7 +917,7 @@ def shared_digest(rel, text):
     if rel == SURGICAL:
         parts = split_settings(text, require_end=False)
         if parts is None:
-            raise ValueError('check_docs.py 共用程式區無法辨識')
+            raise ValueError('check_system.py 共用程式區無法辨識')
         text = '\n'.join(parts[0] + parts[2])
     return hashlib.sha256(text.encode('utf-8')).hexdigest()
 
@@ -1110,7 +1162,7 @@ def main():
     if planned:
         if args.write:
             print('共套用 %d／%d 項。**還沒 commit**——到各專案照 skill 的 B 模式收尾：'
-                  '跑 check_docs.py、明確 stage 這幾個檔、看過 staged 清單再 commit。'
+                  '跑 check_system.py、明確 stage 這幾個檔、看過 staged 清單再 commit。'
                   % (applied, planned))
         else:
             print('預演：共 %d 項要改。加 --write 才寫入。' % planned)

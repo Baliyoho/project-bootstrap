@@ -8,7 +8,7 @@
 >
 > 它問完第 1 節的訪談，把第 3 節的每個檔寫進去（已存在的同名檔不覆寫，新內容寫成 `<路徑>.bootstrap-new`），逐檔比對雜湊，再把安裝後要由 agent 做的第一批工作寫進 `HANDOFF.md`。之後在那個資料夾開 Claude Code 或 Codex 說「接棒」即可。已部署的專案升級跑 `python3 bootstrap.py update --target <專案>`（先預演，加 `--write` 才寫入）。
 > 本檔（`src/kit/kit.md`）是部署包的說明，範本全文在 `src/kit/files/`。2026-11-18 起不再生成成 `PROJECT-BOOTSTRAP.md` 提交（需求決策書 v3 Q50）：驗證器與同步器需要全文時，由 `tools/build_kit.py` 在記憶體把兩者組起來；下面的「第 N 節」「3.x」指的就是組出來的全文。不複製進專案。
-> 版本：**2026-11-21.3**（`HANDOFF.md` 的「已完成」一節改名「目前進度」，只用現在式寫目前目標做到哪（決策書 v3 Q59，使用者選定）：「已完成」實際上都寫成上一棒的改動紀錄，跟「現況和歷史分開」衝突。範本、skill `mode-b.md` 的 B6 骨架與 `check_docs.py` 的必要章節跟著改，B6 寫明整份只寫現在（不寫 commit hash、改動前後的數字、「這一棒做了…」），「地雷與注意事項」只放現在的故障、未知與暫時的陷阱，長期做法寫進維護文件；`mode-0.md` 0-7 改成做完的第一批工作從下一步拿掉、狀態寫進「目前進度」。`sync_project.py` 與 `bootstrap.py update` 同步時把「## 已完成」改名「## 目前進度」，內容等各專案下次交棒照 B6 重寫。七個 skill 檔與共用制度標記同版。）
+> 版本：**2026-11-21.3**（`HANDOFF.md` 的「已完成」一節改名「目前進度」，只用現在式寫目前目標做到哪（決策書 v3 Q59，使用者選定）：「已完成」實際上都寫成上一棒的改動紀錄，跟「現況和歷史分開」衝突。範本、skill `mode-b.md` 的 B6 骨架與 `check_system.py` 的必要章節跟著改，B6 寫明整份只寫現在（不寫 commit hash、改動前後的數字、「這一棒做了…」），「地雷與注意事項」只放現在的故障、未知與暫時的陷阱，長期做法寫進維護文件；`mode-0.md` 0-7 改成做完的第一批工作從下一步拿掉、狀態寫進「目前進度」。`sync_project.py` 與 `bootstrap.py update` 同步時把「## 已完成」改名「## 目前進度」，內容等各專案下次交棒照 B6 重寫。七個 skill 檔與共用制度標記同版。）
 > 更早的版本與每一版的理由在 project-bootstrap repo 的 `CHANGELOG.md`（2026-11-17 起從本檔開頭搬出，逐字不改；部署後用不到）。
 > 萃取自兩個實際運行的專案：一個是表單資料庫＋NAS＋custom widget 的案件審核工作流，一個是文本識別系統。兩個都是多模型、多機器協作。
 
@@ -124,7 +124,7 @@ Claude Code 與 Codex 都有 `SessionEnd`，Codex 的還會在**閒置 30 分鐘
 - 標記格式 `` `機器` ／ `工具` ／ `session 名`（可選） ``，由 skill **A5** 寫；工具名用慣用寫法（`Claude Code`／`Codex CLI`），因為 hook 比的是這個字串。
 - 判讀表在 **A2.5**：同機器同工具→往下走（但要核對 session 名／開工時間）、同機器別的工具→停、同機器沒有工具欄→**當成別的工具處理**。分不出來的時候不往放行的方向猜。
 - `git-freshness.sh`（3.10）的同機器分支依工具欄拆成 🟡／🔴。變數偵測只在「偵測到的工具跟標記不符」時加嚴，而且**兩家以上的簽章同時在場就不猜**——那正是被繼承的樣子。偵測一致或認不出來都只印 🟡，並把「你自己是不是 X」這一句明文丟給模型答：模型知道答案，hook 不知道。
-- `check_docs.py` 第 6 項擋「標記在工作中卻沒填工具欄」，判別子是 session 名裡的全形豎線（`｜`）——`機器` ／ `工具` 的第二欄不會有它，`機器` ／ `session 名` 的第二欄一定有。
+- `check_system.py` 第 6 項擋「標記在工作中卻沒填工具欄」，判別子是 session 名裡的全形豎線（`｜`）——`機器` ／ `工具` 的第二欄不會有它，`機器` ／ `session 名` 的第二欄一定有。
 
 ### 這張表的保鮮期（為什麼要用工具擋）
 
@@ -149,7 +149,7 @@ Claude Code 與 Codex 都有 `SessionEnd`，Codex 的還會在**閒置 30 分鐘
 | AI 對著**過期的本機快照**工作數小時，最後 commit 造成分岔 | `.claude/hooks/git-freshness.sh`：session 一開始自動 fetch 並把落後／分岔警告注入對話 |
 | 交接文件愈寫愈長，接手者要讀 20 分鐘才知道現在做到哪 | **三層分工**：持久知識→`docs/ai-notes/`；當下狀態→`HANDOFF.md`（≤80 行、不累積歷史）；歷史→Git |
 | 同一個事實散在三個檔案，各自演進到互相矛盾 | **每個事實只有一個家**：其他地方只放指標，不複製內容 |
-| 文件說 A、實際是 B，AI 照文件做就炸 | **以實況為準**＋`tools/verify_state.py` 一鍵查證＋`tools/check_docs.py` 查死連結／過期網址／缺日期 |
+| 文件說 A、實際是 B，AI 照文件做就炸 | **以實況為準**＋`tools/verify_state.py` 一鍵查證＋`tools/check_system.py` 查死連結／過期網址／缺日期 |
 | 純文件修正被「等功能驗收」擋住，接手者拿到過期文檔集 | **兩類分支**：功能分支需驗收才併；文件／基建分支驗證過就能併 `main` |
 | 連線失敗被誤判成「本機沒有憑證」，寫下錯誤結論 | **SKIPPED 判準**：先排除「設定沒帶到」才能標 SKIPPED；禁止自行挖憑證 |
 | 祕密／運行資料被推上 GitHub | 規則＋`.gitignore`＋提交前固定檢查 staged 清單 |
@@ -477,10 +477,10 @@ hook 腳本不搬出 `.claude/`。`.json` 與 `.toml` 不能加標記，按鍵�
 
 原本是 `docs/ai-notes/handover-protocol.md`（交接協定：規則、理由與專案 override）。需求決策書 v3 Q41 把它移出部署包：它大半在重述 handoff skill 與 `AGENTS.md` 共用制度，v3 第 5 節的目標形狀也沒有它。只有它才有的分支模型搬進 skill `mode-b.md` 的 B1，「漏交棒的補救」的理由搬進 `reasons.md`，「verify_state 一律跑」寫進 `mode-a-stop.md` 的 A4；專案自己的 override 改寫在 `AGENTS.md` 共用制度結束標記後、接著編號的規則。編號保留，免得舊紀錄裡的「3.6」指到別的東西。已部署專案裡的那一份不會被同步工具改寫或刪掉（同步時列 MIGRATE），裡面若有專案 override，搬進 `AGENTS.md` 之後刪不刪由使用者決定。
 
-### 3.7 `docs/ai-notes/roadmap.md`
+### 3.7 `docs/roadmap.md`
 
 ````markdown
-<!-- kit-file: docs/ai-notes/roadmap.md -->
+<!-- kit-file: docs/roadmap.md -->
 ````
 
 ### 3.8 `.claude/skills/handoff/SKILL.md`、`.claude/skills/handoff/mode-a.md`、`.claude/skills/handoff/mode-a-stop.md`、`.claude/skills/handoff/mode-b.md`、`.claude/skills/handoff/mode-0.md`、`.claude/skills/handoff/reasons.md`、`.claude/skills/handoff/env.md`（交接程序，本骨架的核心）
@@ -579,10 +579,10 @@ hook 腳本不搬出 `.claude/`。`.json` 與 `.toml` 不能加標記，按鍵�
 <!-- kit-file: .gitattributes -->
 ````
 
-### 3.14 `tools/check_docs.py`
+### 3.14 `tools/check_system.py`
 
 ````python
-<!-- kit-file: tools/check_docs.py -->
+<!-- kit-file: tools/check_system.py -->
 ````
 
 ### 3.15 `tools/verify_state.py`（骨架，部署後填 CHECKS）
@@ -675,7 +675,7 @@ description: Pointer to the authoritative copy in .claude/skills/. <一句話說
 
 ## 4. 先本機驗收，再首次發布
 
-2026-11-18 起（決策書 v3 Q49）這一步是安裝後 agent 的第一批工作，做法在 3.8 的 `mode-0.md`「0-5 本機驗收後才首次發布」：`.gitignore` 先就位再逐檔 `git add`、`git check-ignore` 逐一確認憑證與運行路徑、`check_docs.py` 與 `verify_state.py` 通過才第一個 commit，建 GitHub repo 前先問使用者。安裝程式本身不 add、不 commit、不碰網路。原本寫在這裡的指令搬進了 `mode-0.md`：部署包不在專案裡，專案裡讀得到的只有 skill。
+2026-11-18 起（決策書 v3 Q49）這一步是安裝後 agent 的第一批工作，做法在 3.8 的 `mode-0.md`「0-5 本機驗收後才首次發布」：`.gitignore` 先就位再逐檔 `git add`、`git check-ignore` 逐一確認憑證與運行路徑、`check_system.py` 與 `verify_state.py` 通過才第一個 commit，建 GitHub repo 前先問使用者。安裝程式本身不 add、不 commit、不碰網路。原本寫在這裡的指令搬進了 `mode-0.md`：部署包不在專案裡，專案裡讀得到的只有 skill。
 
 ---
 
@@ -713,6 +713,6 @@ description: Pointer to the authoritative copy in .claude/skills/. <一句話說
 | HANDOFF 超過 80 行 | 把持久內容搬進 ai-notes，只留當下狀態 |
 | 同一件事在兩份文件都寫了 | 留一份權威版，另一份改成指標並說明為什麼（避免下一棒又複製回去） |
 | `ARCHITECTURE.md` 開始出現「正在做 X」「預計改成 Y」 | 那是 HANDOFF 與 roadmap 的內容，搬走；本檔只寫現在的結構 |
-| 文件寫「共 N 份」「目前 12 個」 | `check_docs.py` 會提醒；改成不寫數字 |
-| 換了網址／改了名稱 | 把舊值加進 `check_docs.py` 的 `STALE_PATTERNS`，讓工具替你抓殘留 |
+| 文件寫「共 N 份」「目前 12 個」 | `check_system.py` 會提醒；改成不寫數字 |
+| 換了網址／改了名稱 | 把舊值加進 `check_system.py` 的 `STALE_PATTERNS`，讓工具替你抓殘留 |
 | 兩台機器同時動 main | 恢復 single writer；分岔了就先整合，**禁止 force push** |

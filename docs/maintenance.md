@@ -34,7 +34,7 @@ Codex 的 Windows 接線與 Git Bash 啟動器可用 `python -X utf8 tools/sync_
 
 `sync_project.py --all` 預設只掃 Desktop 下一層；可用 `--root <目錄>` 改掃描根目錄、`--exclude <目錄名>` 排除已完結專案。工具列出每個候選的納入／排除原因，透過 Git 的 git-dir／common-dir 排除 linked worktree，全域 skill 副本仍須另行同步。
 
-固定範圍建議使用私人 inventory：`--inventory <清單.json>`，內容如 `[{"path":"../project-a","status":"active"},{"path":"../project-b","status":"archived"}]`；相對路徑以清單所在目錄為準，清單不要提交到公開骨架。預演與寫入都檢查 dirty、工作中標記、整份覆蓋檔與 `check_docs.py` 共用程式區的客製漂移。已檢視的 dirty 僅能在單一專案加 `--allow-dirty`；未知共用內容須人工比對後逐檔加 `--accept-drift <路徑>`，占用不能略過。不 stash、不 commit；這些檢查也不是並行鎖（2026-11-02／F13）。
+固定範圍建議使用私人 inventory：`--inventory <清單.json>`，內容如 `[{"path":"../project-a","status":"active"},{"path":"../project-b","status":"archived"}]`；相對路徑以清單所在目錄為準，清單不要提交到公開骨架。預演與寫入都檢查 dirty、工作中標記、整份覆蓋檔與 `check_system.py` 共用程式區的客製漂移。已檢視的 dirty 僅能在單一專案加 `--allow-dirty`；未知共用內容須人工比對後逐檔加 `--accept-drift <路徑>`，占用不能略過。不 stash、不 commit；這些檢查也不是並行鎖（2026-11-02／F13）。
 
 **跨專案寫入先逐一 A1–A5 接棒**（2026-11-03／R03）：在目標專案推送本 session 的開工標記，再以 `--owner '<工作中欄位完整值>'` 聲明目前 writer。同步器會 fetch origin、確認 HEAD 與 `origin/<目前分支>` 完全一致，並核對本機與遠端的標記都精確等於 owner；套用前再查一次。離線、無 upstream、領先／落後／分岔、他人標記或本機標記漂移均拒絕，`--allow-dirty` 不豁免。owner 是呼叫者明確核對的協調證據，不是身分認證或原子鎖，仍須確認同工作樹只有一個 writer。
 
@@ -59,7 +59,7 @@ Codex 的 Windows 接線與 Git Bash 啟動器可用 `python -X utf8 tools/sync_
 
 - 改 handoff skill 的做法（規則見 [AGENTS.md](../AGENTS.md) 專用規則 4、5）：改 `src/kit/files/.claude/skills/handoff/*.tmpl`，AGENTS 範本的共用制度標記跟 skill 同版本，本 repo `AGENTS.md` 的共用制度副本要重貼。改到逐字搬來的行，「skill 拆分」會擋：要嘛還原，要嘛在 `tools/skill_split_baseline.json` 的 `rewritten` 寫明去處。改了模式檔的段落標題，「skill 規則對照表」會擋，要一起改 `reasons.md` 對照表。改完要重新覆蓋這台的兩個全域目錄。
 - 檔頭 `source: PROJECT-BOOTSTRAP.md v…` 的字樣不要改：已部署專案的開場 hook 用這串字面比對版本。
-- 本 repo 的文件與交接快照檢查跑的是部署後 `check_docs.py` 的同一份函式：改 `src/kit/files/tools/check_docs.py.tmpl` 等於同時改本 repo 的檢查。讀 `AGENTS.md` 時共用段靠 `SharedBlanked`（`Path` 子類別）塗白，要 Python 3.12。
+- 本 repo 的文件與交接快照檢查跑的是部署後 `check_system.py` 的同一份函式：改 `src/kit/files/tools/check_system.py.tmpl` 等於同時改本 repo 的檢查。讀 `AGENTS.md` 時共用段靠 `SharedBlanked`（`Path` 子類別）塗白，要 Python 3.12。
 - v2 的程式全部封存在 `archive/v2-*/`（v3 Q33、Q46），不執行、不維護；main 上的程式、測試與現況索引不能引用它們（`verify_bootstrap.py`「封存原件」擋）。要重新研究照各自的 README 在暫存目錄拼回。
 - 換版（v3 Q47）：新版決策書成為權威時，`AGENTS.md` 改連新版，驗證器的「版本更替」就開始擋舊版本名稱。現行區裡檔名、資料夾名或程式識別字帶舊版本號的東西，逐一刪除、`git mv` 到 `archive/`，或改成新版本的名稱，同時更新讀它們的程式與文件。舊版的約束文件搬進 `archive/docs/`，封存時檔名加上舊版本號（例如 `requirements-v4.md`），免得跟新版同名；歷史紀錄 `docs/history.md` 不封存，接著記。驗證器從 `AGENTS.md` 連到的需求書（檔名含 requirements）讀現行版本：檔頭「> 版本：N。」那一行，或檔名的版本號；換版時改那一行。v4 這一次照 v4 實施計畫分兩步：期 1 開工先改指向，v3 殘留在期 1 退出前清；`AGENTS.md` 連到的路線圖有「各期進度」表且期 1 未退出時，上一版殘留列為過渡中、不算未達成，期 1 已退出才擋。版本號不小於現行的草稿區（`vN_draft/`）不掃。
 - `test_contradictions_repo` 與 `test_trail_repo` 讀本 repo 真文件。HANDOFF 的「下一步」與懸置裡**不要把已有裁定的 Q 編號跟等待決定的字樣寫在一起**；等使用者決定的事一律先在決策書 v3 第 8 節開 Q，懸置只列 `Q` 編號與一句話（或 `- 無。`），不放進「下一步」（v3 Q59）。v3 第 3 節 D 表每列要有「決定」與「理由」；第 8 節已決項目底下子項格式是「採用理由／未選 (x) 名稱：／暫緩 名稱：」，選項名不能省，省了就報 `alternative-incomplete`（2026-11-17 封存 v2 時在 v3 踩到）。這兩個解析器與需求清單的解析器都按節名找節、不看節號（2026-11-17 起），改節名會讓它們讀不到東西，測試會失敗。

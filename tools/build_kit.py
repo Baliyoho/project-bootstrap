@@ -62,13 +62,13 @@ SHARED = (
     'read', 'write', 'by_update', 'INSERTS',
     'SKILL_DIR', 'SKILL_ENTRY', 'SKILL_PARTS', 'WHOLE', 'SURGICAL', 'SETTINGS_START', 'SETTINGS_END',
     'WIRING', 'OWNED_SCRIPTS', 'CODEX_WIRING', 'CODEX_LAUNCHER', 'PARTIAL', 'INSTANCE',
-    'BUSY_FIELD', 'HANDOFF_RENAMES', 'VERIFY_FIELD', 'DEFAULT_VERIFY', 'OUTSIDE_SECTION', 'GITIGNORE_LINES', 'CLAUDE_IMPORT', 'REGIONS', 'SHARED_REGION', 'SHARED_START', 'SHARED_END',
+    'BUSY_FIELD', 'HANDOFF_RENAMES', 'VERIFY_FIELD', 'DEFAULT_VERIFY', 'OUTSIDE_SECTION', 'GITIGNORE_LINES', 'CLAUDE_IMPORT', 'MOVES', 'REGIONS', 'SHARED_REGION', 'SHARED_START', 'SHARED_END',
     'LEGACY_HANDOFF_HEADINGS', 'LEGACY_RULES_HEADING',
-    'split_settings', 'merge_check_docs', 'known_hook_commands', 'handler_scripts', 'scripts_in',
+    'split_settings', 'merge_check_system', 'known_hook_commands', 'handler_scripts', 'scripts_in',
     'merge_group', 'merge_wiring', 'ensure_busy_field', 'ensure_handoff_v4', 'ensure_progress_heading', 'ensure_gitignore', 'ensure_claude_import',
     'region_marks', 'region_span', 'merge_region', 'shared_block', 'merge_shared_section',
     'legacy_rule_sections', 'legacy_handoff_sections', 'Plan', 'apply_plan',
-    'sync_wiring', 'sync_shared_section', 'sync_regions', 'sync',
+    'project_read', 'sync_moves', 'sync_wiring', 'sync_shared_section', 'sync_regions', 'sync',
 )
 SUFFIX = '.tmpl'
 DIRECTIVE_RE = re.compile(r'^<!-- kit-file: (\S+) -->$')
