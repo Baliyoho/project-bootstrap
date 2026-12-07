@@ -85,7 +85,7 @@ Codex 的 Windows 接線與 Git Bash 啟動器可用 `python -X utf8 tools/sync_
 
 ## 封存結案的文件
 
-文件的分工與權威規則見 [ARCHITECTURE.md](../ARCHITECTURE.md)「碰到才讀的文件」與 [AGENTS.md](../AGENTS.md) 專用規則 3；這裡只寫封存的做法。[為什麼](rationale.md#doc-roles)
+文件的分工與權威規則見 [ARCHITECTURE.md](../ARCHITECTURE.md)「找什麼看哪份」與 [AGENTS.md](../AGENTS.md) 專用規則 3；這裡只寫封存的做法。[為什麼](rationale.md#doc-roles)
 
 結案或被取代的需求與計畫類文件用 `git mv` 移到 `archive/docs/`，在它的[索引](../archive/docs/README.md)加一行；只把還有效的內容併進現行的約束文件。程式與測試不讀封存區（`verify_bootstrap.py`「封存原件」守）。
 

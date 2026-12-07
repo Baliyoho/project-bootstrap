@@ -1,13 +1,9 @@
 # ARCHITECTURE — 這個 repo 的結構
 
 > 最後更新：2026-12-07
-> 本檔回答「現在長怎樣」：鳥瞰、檔案地圖、看程式碼看不出來的副本關係，以及刻意沒有的東西。規則在 [AGENTS.md](AGENTS.md)，做法在 [AI 維護手冊](docs/maintenance.md)，理由在[理由檔](docs/rationale.md)，進度在 [HANDOFF.md](HANDOFF.md)。結構怎麼變成這樣看 Git 歷史；2026-11-17 前的逐次紀錄封存在 `archive/docs/architect-log.md`（冷區，回溯先經使用者同意）。
+> 本檔回答「這個 repo 由什麼組成、東西放哪、要找什麼看哪份、哪一份是權威版」，照部署結構的五段排（[共用協作文件結構](docs/structure-v4.md#文件)的 `ARCHITECTURE.md` 一節）。規則在 [AGENTS.md](AGENTS.md)，做法在 [AI 維護手冊](docs/maintenance.md)，理由在[理由檔](docs/rationale.md)，這一棒的狀態在 [HANDOFF.md](HANDOFF.md)。結構怎麼變成這樣看 Git 歷史；2026-11-17 前的逐次紀錄封存在 `archive/docs/architect-log.md`（冷區，回溯先經使用者同意）。
 
-## 一句話
-
-唯一的產出物是安裝程式 [bootstrap.py](bootstrap.py)：只用標準函式庫、內嵌所有範本的單一檔，新專案跑它就寫出整套制度。它由 [src/kit/](src/kit/kit.md) 生成，部署包的說明與範本都在那裡。其餘每個檔案都是它的來源、說明、指標或測試；例外是 `HANDOFF.md`，它是範本 3.3 的實例，放本 repo 的交接快照與「工作中」標記。
-
-## 碰到才讀的文件
+## 找什麼看哪份
 
 `AGENTS.md` 與 `HANDOFF.md` 每個 session 開工都讀；其他文件碰到那件事才讀。
 
@@ -22,14 +18,38 @@
 | 某條規則為什麼這樣 | [理由檔](docs/rationale.md)；被取代的理由在[理由檔歷史紀錄](docs/history/rationale-history.md) |
 | 改本 repo 自己的檢查 | 程式在 `src/project_bootstrap/`、測試在 `tests/`，入口 `tools/run_tests.py`；部署包的檢查是 `tools/verify_bootstrap.py` |
 | 部署包每一版改了什麼 | [CHANGELOG.md](CHANGELOG.md) |
-| 有哪些檔、副本在哪 | 本檔的檔案地圖與副本拓撲 |
+| 有哪些檔、副本在哪 | 本檔「專案本體」的檔案地圖與副本拓撲 |
+| 本 repo 跟部署結構差在哪 | 本檔「共用結構」 |
 | 回溯已封存的東西 | [封存索引](archive/docs/README.md)；**平常不讀，要回溯先經使用者同意** |
 
-## 檔案地圖
+## 共用結構
+
+部署專案的這一段由安裝與更新程式照範本產生；v4 範本還沒有這段的產生程式，本 repo 也不是部署出去的專案，所以這裡不放副本。共用結構的權威是[共用協作文件結構](docs/structure-v4.md#結構表)的結構表。本 repo 照它對齊的情形：
+
+| 部署結構的路徑 | 本 repo |
+|---|---|
+| `AGENTS.md`、`CLAUDE.md`、`HANDOFF.md`、`README.md`、`ARCHITECTURE.md` | 有；`AGENTS.md` 的專案專用段還是「專用規則」「碰到才讀」兩節，沒有「例外」「按需讀取」；`README.md` 的段落還是 v3 產品介紹的排法 |
+| `CHANGELOG.md`（條件式：有對外發版） | 有，是範本的逐版紀錄；還混著理由與決定 |
+| `docs/rationale.md` | 有，格式是 v3 的，沒有「共用規則的理由」段 |
+| `docs/history.md` | 沒有；歷史紀錄分在 `docs/history/` 的兩份 |
+| `docs/glossary.md` | 沒有；名詞表是 `docs/glossary-v4.md` |
+| `docs/roadmap.md` | 沒有；各期進度在[實施計畫](docs/implementation-v4.md#各期進度) |
+| `.claude/hooks/` 三支、`.claude/settings.json`、`.codex/hooks.json` | 接線有；hook 是本 repo 自己的兩支 `repo-*.sh`（專用規則 1），`codex-hook.cmd` 有 |
+| `.codex/config.toml` | 沒有 |
+| `.claude/skills/handoff/`、`.agents/skills/handoff/SKILL.md` | 沒有，讀全域副本（專用規則 2） |
+| `tools/check_system.py`、`tools/verify_state.py` | 沒有，由 `tools/verify_bootstrap.py` 做（專用規則 2、9） |
+| `.bootstrap/answers.json`（條件式） | 不適用：本 repo 不是用安裝程式裝的 |
+| `.gitignore`、`.gitattributes` | 有，沒有產生區段的標記 |
+
+## 專案本體
+
+唯一的產出物是安裝程式 [bootstrap.py](bootstrap.py)：只用標準函式庫、內嵌所有範本的單一檔，新專案跑它就寫出整套制度。它由 [src/kit/](src/kit/kit.md) 生成，部署包的說明與範本都在那裡。其餘每個檔案都是它的來源、說明、指標或測試；例外是 `HANDOFF.md`，它是範本 3.3 的實例，放本 repo 的交接快照與「工作中」標記。
+
+### 檔案地圖
 
 每一列只寫它是什麼；什麼時候改、怎麼改在 [AI 維護手冊](docs/maintenance.md)。
 
-### 產物與制度來源
+#### 產物與制度來源
 
 | 路徑 | 是什麼 |
 |---|---|
@@ -41,7 +61,7 @@
 | [VERSION](VERSION) | 一行版本號，等於部署包的版本行；各專案的開場 hook 抓它判斷自己落後沒有 |
 | [CHANGELOG.md](CHANGELOG.md) | 部署包的逐版變更與每一版的理由，新的在上面 |
 
-### 文件
+#### 文件
 
 | 路徑 | 是什麼 |
 |---|---|
@@ -58,7 +78,7 @@
 | [experiments/handoff-ab/](experiments/handoff-ab/README.md) | 完整版與極簡版骨架的對照實測，v3 的依據 E1；原始資料在 gitignored 的 `dist/` |
 | [LICENSE](LICENSE) | MIT |
 
-### 檢查與測試
+#### 檢查與測試
 
 | 路徑 | 是什麼 |
 |---|---|
@@ -69,7 +89,7 @@
 | [tests/](tests/test_layout.py) | 上面那些檢查的測試，加上開發骨架與驗證器自己的測試；讀本 repo 真文件的叫 `*_repo.py`，不放進變異組 |
 | [pyproject.toml](pyproject.toml)、[uv.lock](uv.lock) | **開發骨架**：依賴、最低 Python 3.12、pytest 設定與每個套件的授權；不是可安裝的套件 |
 
-### 本 repo 自己的接線
+#### 本 repo 自己的接線
 
 | 路徑 | 是什麼 |
 |---|---|
@@ -78,14 +98,14 @@
 | `.claude/hooks/repo-pre-push.sh` | push 前 hook，3.11 `pre-push-handoff.sh` 的手貼逐字副本 |
 | `.gitignore`、`.gitattributes` | `dist/`、`.venv/` 不進 Git；全檔強制 `eol=lf` |
 
-### 冷區
+#### 冷區
 
 | 路徑 | 是什麼 |
 |---|---|
 | [archive/docs/](archive/docs/README.md) | **封存區**：v2 決策書的凍結原件，與結案或被取代的需求、計畫、查核文件；每份一行說明在它的 `README.md`。程式與測試不得引用。**AI 平常不讀，要回溯先經使用者同意** |
 | [archive/v2-barrier/](archive/v2-barrier/README.md)、`archive/v2-channel/`、`archive/v2-prototypes/`、`archive/v2-experiments/` | 退休的 v2 程式、簽章發布通道、原型與實驗說明。不執行，程式與現況索引都不引用。**平常不讀，要回溯先經使用者同意** |
 
-## 副本拓撲
+### 副本拓撲
 
 同一份內容存在於多個地方的，只有下面這些。改權威的那一份，其餘照箭頭覆蓋；規則見 [AGENTS.md](AGENTS.md) 專用規則 6、7 與維護手冊「副本規則」。
 
@@ -130,7 +150,7 @@ check_docs.py
 
 **JSON 放不了 `source:` 標記**：兩份接線在落後偵測裡看不見，靠 `sync_project.py` 的 `WIRING` 清單與驗證器「同步清單涵蓋骨架」守。[為什麼](docs/rationale.md#copy-1)
 
-## 這個 repo 刻意沒有的東西
+### 這個 repo 刻意沒有的東西
 
 第一條的兩項是 F46 的正式例外，宣告在[理由檔](docs/rationale.md#what)「這個 repo 是什麼」一段（需求 v4 的 F46 指向那裡）。
 
@@ -139,3 +159,18 @@ check_docs.py
 - **push 前 hook 原本不裝，2026-11-14 使用者決定補裝**：F10 擋的是沒寫開工標記就推權威分支，來源少這一層就比產物少一層保護。[為什麼](docs/rationale.md#what)
 - **有自己的開場 hook（2026-11-14 起是 3.10 的逐字副本）**：只印 `[facts]`，不經 `sync_project.py` 同步。[為什麼](docs/rationale.md#copy-7)
 - **沒有 CI（2026-09-13 起）**：驗證是一個指令，跑它是專用規則 9 的義務；現在本 repo 沒有任何 workflow。[為什麼](docs/rationale.md#rule-4)
+
+## 資料流
+
+- **範本到專案**：`src/kit/` 的範本與 `owners.json` →（`tools/build_kit.py`）→ `bootstrap.py` →（安裝或 `update`）→ 各部署專案；已部署專案另可由 `tools/sync_project.py` 推最新內容。
+- **需求到判定**：[需求](docs/requirements-v4.md)的 F ID → `docs/status.json`（需求狀態表）→ `registry`、`schema_check` 與 `tools/run_tests.py` 讀它核對；`tools/verify_bootstrap.py` 每輪背景跑測試入口。
+- **交接**：開場 hook `repo-git-check.sh` fetch 後讀 origin 上 `HANDOFF.md` 的「工作中」；push 前 hook `repo-pre-push.sh` 讀同一行與這次推送的內容。
+- **實驗**：`experiments/handoff-ab/` 的程式跑出原始資料到 gitignored 的 `dist/`，整理後的結果寫回同目錄的 `.md`。
+
+## 不在 Git 的東西
+
+- `dist/`：`verify_bootstrap.py --zip` 的建置產物與 handoff-ab 的原始資料；換機器不會跟過去，要的話重跑。
+- `.venv/`：本機的開發環境，照 `pyproject.toml` 與 `uv.lock` 重建。
+- `.claude/settings.local.json`：各機器自己的 Claude Code 設定。
+- `.claude/.bootstrap-version`：開場 hook 的上游版本快取，hook 自己會重寫。
+- 全域 handoff skill（`~/.claude/skills/handoff/`、`~/.codex/skills/handoff/`）：裝在各機器的使用者目錄，不在本 repo；版本可能比範本舊。
