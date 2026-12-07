@@ -13,7 +13,7 @@ import unittest
 from project_bootstrap.registry import requirement_ids, validate
 
 ROOT = Path(__file__).resolve().parents[1]
-BOOK = 'docs/requirements-v4.md'
+BOOK = 'docs/requirements.md'
 
 
 class RepoRegistryTests(unittest.TestCase):

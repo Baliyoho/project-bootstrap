@@ -36,7 +36,7 @@ class RepoDocumentTests(unittest.TestCase):
     def test_v4_states_no_count_but_a_wrong_one_is_caught(self):
         # 2026-12-07 (v4 phase 1): v3 is archived; v4 does not restate the count, so
         # no document must carry it, and one that states a wrong count is still found.
-        book = 'docs/requirements-v4.md'
+        book = 'docs/requirements.md'
         docs = read_docs(ROOT, REPO_DOCS)
         self.assertEqual(check(docs, REPO_CONFIG)['unknown'], [])
         docs[book] += '\n\n## 注入\n\n本檔共 51 條需求。\n'

@@ -254,7 +254,7 @@ REPO_CONFIG = {
         # 2026-12-07（v4 期 1）：需求數的權威是需求 v4 的需求表（55 個 F ID，現況索引照它）。
         # v4 的文件不重述這個數，所以沒有必須寫的地方；寫了而寫錯照樣抓。
         'docs': ['README.md', 'AGENTS.md', 'ARCHITECTURE.md', 'HANDOFF.md',
-                 'docs/requirements-v4.md', 'docs/implementation-v4.md'],
+                 'docs/requirements.md', 'docs/implementation.md'],
     }, {
         # 2026-11-02／F12: the busy marker coordinates; it is not a mutual-exclusion lock.
         'id': 'busy-marker-not-lock',
@@ -299,7 +299,7 @@ REPO_CONFIG = {
         'required_in': ['AGENTS.md', KIT_DOC],
     }],
     # 2026-12-07（v4 期 1）：登記處是 v4 的待決事項檔「已登記」一節，每題一個標題。
-    'registry': {'doc': 'docs/open-questions-v4.md', 'heading': r'(^| > )已登記( > |$)',
+    'registry': {'doc': 'docs/open-questions.md', 'heading': r'(^| > )已登記( > |$)',
                  'entries': 'headings'},
     'pending_sections': [{'doc': 'HANDOFF.md', 'heading': r'懸置事項'}],
     # Dated log lines and the decisions record state what was true then.
@@ -308,7 +308,7 @@ REPO_CONFIG = {
 }
 REPO_DOCS = ('README.md', 'AGENTS.md', 'ARCHITECTURE.md', KIT_DOC, 'HANDOFF.md',
              # 2026-12-07（v4 期 1）：需求、實施計畫與待決登記處改讀 v4，v3 封存不讀。
-             'docs/requirements-v4.md', 'docs/implementation-v4.md', 'docs/open-questions-v4.md')
+             'docs/requirements.md', 'docs/implementation.md', 'docs/open-questions.md')
 
 
 def read_docs(root, names):

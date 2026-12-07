@@ -1,7 +1,7 @@
 # ARCHITECTURE — 這個 repo 的結構
 
 > 最後更新：2026-12-07
-> 本檔回答「這個 repo 由什麼組成、東西放哪、要找什麼看哪份、哪一份是權威版」，照部署結構的五段排（[共用協作文件結構](docs/structure-v4.md#文件)的 `ARCHITECTURE.md` 一節）。規則在 [AGENTS.md](AGENTS.md)，做法在 [AI 維護手冊](docs/maintenance.md)，理由在[理由檔](docs/rationale.md)，這一棒的狀態在 [HANDOFF.md](HANDOFF.md)。結構怎麼變成這樣看 Git 歷史；2026-11-17 前的逐次紀錄封存在 `archive/docs/architect-log.md`（冷區，回溯先經使用者同意）。
+> 本檔回答「這個 repo 由什麼組成、東西放哪、要找什麼看哪份、哪一份是權威版」，照部署結構的五段排（[共用協作文件結構](docs/structure.md#文件)的 `ARCHITECTURE.md` 一節）。規則在 [AGENTS.md](AGENTS.md)，做法在 [AI 維護手冊](docs/maintenance.md)，理由在[理由檔](docs/rationale.md)，這一棒的狀態在 [HANDOFF.md](HANDOFF.md)。結構怎麼變成這樣看 Git 歷史；2026-11-17 前的逐次紀錄封存在 `archive/docs/architect-log.md`（冷區，回溯先經使用者同意）。
 
 ## 找什麼看哪份
 
@@ -9,10 +9,10 @@
 
 | 想做的事或想知道的事 | 先讀 |
 |---|---|
-| 目標、需求、驗收或設計原則 | [目標](docs/goal-v4.md)、[需求](docs/requirements-v4.md)、[設計原則](docs/principles-v4.md)；各份約束到哪見 `AGENTS.md` 專用規則 3 |
-| 待決事項 | [待決事項](docs/open-questions-v4.md) |
+| 目標、需求、驗收或設計原則 | [目標](docs/goal.md)、[需求](docs/requirements.md)、[設計原則](docs/principles.md)；各份約束到哪見 `AGENTS.md` 專用規則 3 |
+| 待決事項 | [待決事項](docs/open-questions.md) |
 | 某個需求 ID 做到哪 | [現況索引](docs/status.json) |
-| 路線、分期、暫緩項目或各期做到哪 | [實施計畫](docs/implementation-v4.md)的「分期與退出條件」「各期進度」 |
+| 路線、分期、暫緩項目或各期做到哪 | [實施計畫](docs/implementation.md)的「分期與退出條件」「各期進度」 |
 | 什麼時候誰決定了什麼、v4 文件怎麼變成現在這樣、被取代的理由 | [歷史紀錄](docs/history.md)；熱歷史，碰到就讀，不用先問。v3 時期的決策書、計畫與兩份歷史已封存，見[封存索引](archive/docs/README.md) |
 | 改部署包、同步副本、改安裝程式、改 hook 訊息、寫本 repo 交接快照 | [AI 維護手冊](docs/maintenance.md) |
 | 某條規則為什麼這樣 | [理由檔](docs/rationale.md)；v4 以前被取代的理由已封存（見[封存索引](archive/docs/README.md)） |
@@ -24,7 +24,7 @@
 
 ## 共用結構
 
-部署專案的這一段由安裝與更新程式照範本產生；v4 範本還沒有這段的產生程式，本 repo 也不是部署出去的專案，所以這裡不放副本。共用結構的權威是[共用協作文件結構](docs/structure-v4.md#結構表)的結構表。本 repo 照它對齊的情形：
+部署專案的這一段由安裝與更新程式照範本產生；v4 範本還沒有這段的產生程式，本 repo 也不是部署出去的專案，所以這裡不放副本。共用結構的權威是[共用協作文件結構](docs/structure.md#結構表)的結構表。本 repo 照它對齊的情形：
 
 | 部署結構的路徑 | 本 repo |
 |---|---|
@@ -32,8 +32,8 @@
 | `CHANGELOG.md`（條件式：有對外發版） | 有，是範本的逐版紀錄；還混著理由與決定 |
 | `docs/rationale.md` | 有，格式是 v3 的，沒有「共用規則的理由」段 |
 | `docs/history.md` | 有；除了「決策紀錄」「前提變更」，還有 v4 文件組沿用的「修改紀錄」「退役的約束與需求」「放棄的路線」「整合時移出的內容」 |
-| `docs/glossary.md` | 沒有；名詞表是 `docs/glossary-v4.md` |
-| `docs/roadmap.md` | 沒有；各期進度在[實施計畫](docs/implementation-v4.md#各期進度) |
+| `docs/glossary.md` | 沒有；名詞表是 `docs/glossary.md` |
+| `docs/roadmap.md` | 沒有；各期進度在[實施計畫](docs/implementation.md#各期進度) |
 | `.claude/hooks/` 三支、`.claude/settings.json`、`.codex/hooks.json` | 接線有；hook 是本 repo 自己的兩支 `repo-*.sh`（專用規則 1），`codex-hook.cmd` 有 |
 | `.codex/config.toml` | 沒有 |
 | `.claude/skills/handoff/`、`.agents/skills/handoff/SKILL.md` | 沒有，讀全域副本（專用規則 2） |
@@ -72,8 +72,8 @@
 | 本檔 | 結構 |
 | [docs/maintenance.md](docs/maintenance.md) | **AI 維護手冊**：改這個 repo 時的步驟、指令與坑 |
 | [docs/rationale.md](docs/rationale.md) | **理由檔**：AGENTS 與維護手冊每條規則的現行理由；被取代的理由記進 v4 歷史紀錄 |
-| [docs/goal-v4.md](docs/goal-v4.md)、[docs/principles-v4.md](docs/principles-v4.md)、[docs/requirements-v4.md](docs/requirements-v4.md)、[docs/implementation-v4.md](docs/implementation-v4.md)、[docs/structure-v4.md](docs/structure-v4.md)、[docs/glossary-v4.md](docs/glossary-v4.md) | **v4 約束文件**：目標、設計原則、需求、實施計畫、共用協作文件結構、名詞表；各自約束到哪見 `AGENTS.md` 專用規則 3 |
-| [docs/spec-rationale-v4.md](docs/spec-rationale-v4.md)、[docs/open-questions-v4.md](docs/open-questions-v4.md)、[docs/history.md](docs/history.md) | v4 的理由與依據、待決事項，與本 repo 的歷史紀錄；不是約束文件 |
+| [docs/goal.md](docs/goal.md)、[docs/principles.md](docs/principles.md)、[docs/requirements.md](docs/requirements.md)、[docs/implementation.md](docs/implementation.md)、[docs/structure.md](docs/structure.md)、[docs/glossary.md](docs/glossary.md) | **v4 約束文件**：目標、設計原則、需求、實施計畫、共用協作文件結構、名詞表；各自約束到哪見 `AGENTS.md` 專用規則 3 |
+| [docs/spec-rationale.md](docs/spec-rationale.md)、[docs/open-questions.md](docs/open-questions.md)、[docs/history.md](docs/history.md) | v4 的理由與依據、待決事項，與本 repo 的歷史紀錄；不是約束文件 |
 | [docs/status.json](docs/status.json) | **現況索引**：逐 ID 的實作狀態與現行證據。`registry.validate`、`schema_check`、`tools/run_tests.py` 與 `test_registry_repo` 讀它 |
 | [experiments/handoff-ab/](experiments/handoff-ab/README.md) | 完整版與極簡版骨架的對照實測，v3 的依據 E1；原始資料在 gitignored 的 `dist/` |
 | [LICENSE](LICENSE) | MIT |
@@ -163,7 +163,7 @@ check_docs.py
 ## 資料流
 
 - **範本到專案**：`src/kit/` 的範本與 `owners.json` →（`tools/build_kit.py`）→ `bootstrap.py` →（安裝或 `update`）→ 各部署專案；已部署專案另可由 `tools/sync_project.py` 推最新內容。
-- **需求到判定**：[需求](docs/requirements-v4.md)的 F ID → `docs/status.json`（需求狀態表）→ `registry`、`schema_check` 與 `tools/run_tests.py` 讀它核對；`tools/verify_bootstrap.py` 每輪背景跑測試入口。
+- **需求到判定**：[需求](docs/requirements.md)的 F ID → `docs/status.json`（需求狀態表）→ `registry`、`schema_check` 與 `tools/run_tests.py` 讀它核對；`tools/verify_bootstrap.py` 每輪背景跑測試入口。
 - **交接**：開場 hook `repo-git-check.sh` fetch 後讀 origin 上 `HANDOFF.md` 的「工作中」；push 前 hook `repo-pre-push.sh` 讀同一行與這次推送的內容。
 - **實驗**：`experiments/handoff-ab/` 的程式跑出原始資料到 gitignored 的 `dist/`，整理後的結果寫回同目錄的 `.md`。
 

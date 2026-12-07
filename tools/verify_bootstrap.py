@@ -27,7 +27,7 @@
 | 版本落後偵測 | 共用制度版本取自 `AGENTS.md` 開始標記；餵**比本機新**的版本要講落後、餵**比本機舊**的要說「比上游新」、同版與 `BOOTSTRAP_VERSION_CHECK=off` 要閉嘴 | 專案不再自己回報落後（F18 提示） |
 | 本 repo 自己的文件 | 用部署後 `check_docs.py` 的同一份函式、換上本 repo 的設定查：`.md` 無死連結、`AGENTS.md`／`ARCHITECTURE.md`／`docs/ai-notes/` 有日期標頭、受管檔無已知部署佔位符；`src/kit/`、`bootstrap.py` 另有規則，`archive/docs/` 封存區不讀（v3 Q39）；`AGENTS.md` 的共用制度連到部署後的路徑，讀檔時塗白 | 改檔名或搬段落留下死連結，或把未填的部署欄位帶進公開來源。本 repo 不裝副本卻跑同一份程式，F46 的「保護不低於產物」在文件這一面是構造上成立 |
 | 封存原件 | `archive/docs/` 的 v2 決策書 Git blob 不變（只看 index 記的 blob，不開檔）；程式、測試與設定檔不出現它的路徑（`ARCHIVE_READERS` 登記的除外，登記前要使用者同意）；文件檢查不讀封存區但不外溢。引用、改內容、搬走、略過外溢四種反例都要擋，已登記讀取者放行（v3 Q39） | 有程式又開始讀 v2，或封存原件被改、被搬走 |
-| 版本更替 | 現行版本取 AGENTS 連到的決策書（檔名的版本號要跟「決策版本」行相同）；`archive/` 以外的檔名、資料夾名與程式識別字不得帶比它舊的版本號，程式不得引用 `archive/` 底下的版本封存資料夾。文件內文的對照與歷史說明、`v2.1.277` 這種工具版本號不算；本檔自己的反例在執行時拼出版本號，換版後不會擋到自己。版本來源 3 種、檔名／識別字／封存引用 4 種反例（v3 Q47） | 新版成為權威後，舊版本名稱的檔案或程式還留在現行區；也就是 v2 的程式留在 main 那種情形（v3 Q46） |
+| 版本更替 | 現行版本取 AGENTS 連到的需求書的檔頭版本行或檔名（兩邊都有時要相同）；`archive/` 以外的檔名、資料夾名與程式識別字不得帶比它舊的版本號，程式不得引用 `archive/` 底下的版本封存資料夾。文件內文的對照與歷史說明、`v2.1.277` 這種工具版本號不算；本檔自己的反例在執行時拼出版本號，換版後不會擋到自己。版本來源 3 種、檔名／識別字／封存引用 4 種反例（v3 Q47） | 新版成為權威後，舊版本名稱的檔案或程式還留在現行區；也就是 v2 的程式留在 main 那種情形（v3 Q46） |
 | 本 repo push 前 hook | `repo-pre-push.sh` 跟部署包 3.11 逐位元組相同；兩份接線的 PreToolUse 都指向它；接線守門 7 個負向測試（沒接、指向別支、matcher 退回 `Bash`、接回 PostToolUse、SessionStart 指錯、腳本不存在）（v3 F10） | 改了 3.11 卻沒重貼，或接線被改掉，本 repo 推 `main` 時沒寫開工標記也不會被擋 |
 | 本 repo 兩份接線 | `.claude/settings.json` 與 `.codex/hooks.json` 都是合法 JSON、`SessionStart` 都指向 `repo-git-check.sh`、`PreToolUse` 都指向 `repo-pre-push.sh`，其他事件一律拒絕，而且沒被改成指向 `git-freshness.sh`／`pre-push-handoff.sh` | 開場檢查靜默不執行——看起來有防護、實際上沒有。這兩個檔是 JSON、塞不進 `source:` 標記，落後偵測看不到它們，這一項是唯一的守門人 |
 | sync 拒絕本 repo | `sync_project.py <本 repo 路徑>` 要印出拒絕，**而且預演輸出裡零 `UPDATE`** | 一次手打路徑就把兩份接線改成指向這裡不存在的腳本。只檢查「有印拒絕」的話，一個印了話卻照樣改檔的版本會通過，比沒有這項更糟 |
@@ -1878,12 +1878,12 @@ VERSION_TOKEN = re.compile(r'(?<![A-Za-z0-9.])[vV]([0-9]+)(?![0-9])(?!\.[0-9])')
 VERSION_LABEL = re.compile(r'(?<![A-Za-z0-9])[vV]([0-9]+)(?=[_-][A-Za-z])'
                            r'|(?<=[A-Za-z0-9][_-])[vV]([0-9]+)(?![0-9A-Za-z])(?!\.[0-9])')
 ARCHIVED_VERSION = re.compile(r'archive/[vV]([0-9]+)-')
-# AGENTS 專用規則 3 連到的需求書與實施計畫：檔名含 requirements／implementation 與版本號。
-# v3 是 project-bootstrap-requirements-decision-vN.md；v4 期 1 開工先連草稿區的 requirements_vN.md，
-# 期 1 退出前搬到正式位置，新檔名還沒定，所以只認這兩個字和版本號，不寫死檔名（r3 A 項次 51）。
+# AGENTS 專用規則 3 連到的需求書與實施計畫：檔名含 requirements／implementation，不寫死檔名。
+# 版本號來自檔名（v3 是 project-bootstrap-requirements-decision-vN.md）或檔頭的版本行；
+# 2026-12-07 起 v4 的檔名不帶版本號（docs/requirements.md），版本只在檔頭「> 版本：N。」。
 BOOK_LINK = re.compile(r'\]\(([^)\s#]*requirements[^)\s#]*\.md)\)')
 PLAN_LINK = re.compile(r'\]\(([^)\s#]*implementation[^)\s#]*\.md)\)')
-BOOK_VERSION = re.compile(r'^> 決策版本：([0-9]+)。', re.M)
+BOOK_VERSION = re.compile(r'^> (?:決策)?版本：([0-9]+)。', re.M)
 # 草稿區：還沒生效的新版草稿（D16 可保留；v4 I8 的 D16「草稿與封存區不掃」）。
 DRAFT_DIR = re.compile(r'^[vV]([0-9]+)_draft/')
 
@@ -2152,29 +2152,33 @@ def step_archive(tmp):
 
 
 def linked_version(agents, pattern):
-    """(路徑, 版本號)：AGENTS 裡第一個符合 pattern、檔名帶版本號的連結；沒有就 (None, None)。"""
+    """(路徑, 版本號)：AGENTS 裡第一個符合 pattern 的連結；檔名不帶版本號時版本號是 None，沒有連結就 (None, None)。"""
     for link in pattern.finditer(agents):
         numbers = [int(n) for n in VERSION_TOKEN.findall(link.group(1).rsplit('/', 1)[-1])]
-        if numbers:
-            return link.group(1), max(numbers)
+        return link.group(1), (max(numbers) if numbers else None)
     return None, None
 
 
 def current_version(agents, read):
-    """(現行版本, 問題)：AGENTS 連到的需求書檔名的版本號（v3 Q47）。
+    """(現行版本, 問題)：AGENTS 連到的需求書的版本號（v3 Q47）。
 
-    需求書有「決策版本」行（v3 決策書）時，要跟檔名的版本號相同；v4 的需求檔沒有這一行，只要讀得到。
+    版本號取檔名或檔頭的版本行（「> 版本：N。」，v3 決策書是「> 決策版本：N。」）；兩邊都有時要相同，
+    兩邊都沒有就讀不出版本。2026-12-07 起 v4 的需求檔名不帶版本號，靠檔頭那一行。
     """
     path, number = linked_version(agents, BOOK_LINK)
     if path is None:
-        return None, 'AGENTS.md 找不到需求書的連結（檔名含 requirements 與版本號）'
+        return None, 'AGENTS.md 找不到需求書的連結（檔名含 requirements）'
     try:
         book = read(path)
     except OSError:
         return None, '讀不到 %s' % path
     line = BOOK_VERSION.search(book)
-    if line and int(line.group(1)) != number:
-        return None, '%s 的「決策版本」行跟檔名的版本號不同' % path
+    if line and number is not None and int(line.group(1)) != number:
+        return None, '%s 的版本行跟檔名的版本號不同' % path
+    if line:
+        return int(line.group(1)), ''
+    if number is None:
+        return None, '%s 的檔名與檔頭都沒有版本號' % path
     return number, ''
 
 
@@ -2246,7 +2250,7 @@ def step_version_names(tmp):
         problems.append(why)
     else:
         plan_path, plan_number = linked_version(agents_text, PLAN_LINK)
-        if plan_path and plan_number == current:
+        if plan_path and plan_number in (current, None):
             exited = phase_one_exited(read_repo(plan_path))
         tracked = [p for p in run(['git', 'ls-files', '-z'], cwd=ROOT).stdout.split('\0') if p]
         problems += version_name_problems(current, tracked, read_repo,
@@ -2274,6 +2278,12 @@ def step_version_names(tmp):
     draft_book = '%s_draft/requirements_%s.md' % (v(4), v(4))
     if current_version('約束文件是[需求](%s)。' % draft_book, lambda rel: {draft_book: '# 需求\n'}[rel]) != (4, ''):
         problems.append('版本來源：連到草稿區新版需求檔的 AGENTS 讀不出 4')
+    # 檔名不帶版本號：版本只在檔頭「> 版本：N。」；沒有那一行就讀不出版本
+    plain = '約束文件是[需求](docs/requirements.md)。'
+    if current_version(plain, lambda rel: {'docs/requirements.md': '# 需求\n\n> 版本：4。\n'}[rel]) != (4, ''):
+        problems.append('版本來源：檔名不帶版本號、檔頭有版本行，讀不出 4')
+    if current_version(plain, lambda rel: {'docs/requirements.md': '# 需求\n'}[rel])[0] is not None:
+        problems.append('版本來源反例沒被擋：檔名與檔頭都沒有版本號')
     # 期 1 狀態：未開始與進行中算過渡，已退出才從嚴；沒有表或沒有期 1 那列不放寬
     for label, plan, want in (('期 1 併在範圍列', '## 各期進度\n\n| 期 | 狀態 |\n|---|---|\n| 1–5 | 未開始 |\n', False),
                               ('期 1 進行中', '## 各期進度\n\n| 1 接力核心 | 進行中 |\n| 2 跨工具 | 未開始 |\n', False),
@@ -2331,8 +2341,8 @@ def step_version_names(tmp):
     if pending:
         transition = ('；過渡中：實施計畫期 1 未退出，上一版殘留 %d 處（%s 等）留到期 1 退出前清掉'
                       % (len(pending), pending[0]))
-    record('OK', '版本更替', '現行版本 v%d（AGENTS 連到的需求書，有「決策版本」行時與檔名一致）；archive/ 與草稿區以外沒有舊版本名稱的'
-           '檔案、資料夾或程式識別字，程式不引用版本封存資料夾；版本來源 3 種反例與 2 種正常連結、期 1 狀態 5 種、檔名／識別字／封存引用 4 種、'
+    record('OK', '版本更替', '現行版本 v%d（AGENTS 連到的需求書的檔頭版本行或檔名，兩邊都有時一致）；archive/ 與草稿區以外沒有舊版本名稱的'
+           '檔案、資料夾或程式識別字，程式不引用版本封存資料夾；版本來源 4 種反例與 3 種正常連結、期 1 狀態 5 種、檔名／識別字／封存引用 4 種、'
            '過渡期與草稿區 8 種案例都照預期，現行與較新版本、工具版本號、文件內文與封存區放行%s' % (current, transition))
     return True
 

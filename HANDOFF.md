@@ -5,7 +5,7 @@
 
 ## 任務目標
 
-依[目標](docs/goal-v4.md)、[設計原則](docs/principles-v4.md)與[需求](docs/requirements-v4.md)，照[實施計畫](docs/implementation-v4.md)的分期把 repo 遷移到 v4；部署專案的共用結構與每份文件的寫法定在[共用協作文件結構](docs/structure-v4.md)。`v4_draft` 分支從期 1 起以 v4 為約束（`AGENTS.md` 專用規則 3）；v4 分支合進 `main` 並發布時才對外生效，`main` 上仍是 v3。
+依[目標](docs/goal.md)、[設計原則](docs/principles.md)與[需求](docs/requirements.md)，照[實施計畫](docs/implementation.md)的分期把 repo 遷移到 v4；部署專案的共用結構與每份文件的寫法定在[共用協作文件結構](docs/structure.md)。`v4_draft` 分支從期 1 起以 v4 為約束（`AGENTS.md` 專用規則 3）；v4 分支合進 `main` 並發布時才對外生效，`main` 上仍是 v3。
 
 ## Git 狀態
 
@@ -18,14 +18,14 @@
 ## 目前進度
 
 - 期 0 已退出（2026-12-06）：實施計畫「各期進度」下的「期 0 盤點結果」列出 I1–I14 的判定、證據與缺什麼。
-- 期 1 進行中（2026-12-06 開工）。已做：`AGENTS.md` 專用規則 3 改指 v4 約束文件並寫明效力；九份文件搬到正式位置（`docs/` 下帶 `-v4` 的八份與歷史紀錄，使用者選方案 A；歷史紀錄 12-07 改成 `docs/history.md`）；v3 決策書、計畫與兩份歷史封存到 `archive/docs/`；程式改讀 v4（現況索引遷成 55 個 F ID、`registry`、矛盾檢查、決策軌跡、F46 例外宣告改到 `docs/rationale.md#what`）；驗證器的 v3 殘留清零。
+- 期 1 進行中（2026-12-06 開工）。已做：`AGENTS.md` 專用規則 3 改指 v4 約束文件並寫明效力；九份文件搬到正式位置（`docs/` 下八份與歷史紀錄 `docs/history.md`；12-07 拿掉檔名的 `-v4`，照部署結構命名）；v3 決策書、計畫與兩份歷史封存到 `archive/docs/`；程式改讀 v4（現況索引遷成 55 個 F ID、`registry`、矛盾檢查、決策軌跡、F46 例外宣告改到 `docs/rationale.md#what`）；驗證器的 v3 殘留清零。
 - 清理（2026-12-06～07，使用者指示）：`v4_draft/` 資料夾已移除；草稿零件 15 份刪除；`correct_for_v4.md`、`target-shape.md`、`governance.md`、`design-principles.md` 與根目錄的原則草稿封存到 `archive/docs/`。
 - 期 2–5 未開始。
 
 ## 未完成／下一步
 
 1. 期 1 的其餘工作照「期 0 盤點結果」裡 I1–I8、I11 的「缺什麼」排；期 1 退出條件見實施計畫「分期與退出條件」。
-2. Q65 的六份文件十欄提案須在期 3 開跑前由使用者裁定（[待決事項](docs/open-questions-v4.md)）；同檔「還沒編號」的名詞、I2 標題格式與 I7 沿用規格不擋工作。
+2. Q65 的六份文件十欄提案須在期 3 開跑前由使用者裁定（[待決事項](docs/open-questions.md)）；同檔「還沒編號」的名詞、I2 標題格式與 I7 沿用規格不擋工作。
 3. handoff skill（七檔與 Codex 指標）及專案操作食譜 skill 的十欄提案尚待起草；九份文件沒有把它們列為期 1 前提。
 4. 使用者 2026-11-21 排定「之後再辦」的兩項整理：handoff skill 七個範本裡混在現況中的搬遷經過；`src/kit/kit.md` 照設計原則把現況與經過分開。沒要求就不動。
 5. 五份 v4 文件（實施計畫、需求、共用協作文件結構、名詞表、理由與依據）的檔頭仍寫「不是現行約束文件」或「v4 整套取代 v3 時一起生效」，在本分支已過時；改檔頭措辭前先問使用者。

@@ -17,7 +17,7 @@ from project_bootstrap.trail_sources import (absences_from_architect, decisions_
                                           routes_from_history, rules_from_agents)
 
 ROOT = Path(__file__).resolve().parents[1]
-PLAN = 'docs/implementation-v4.md'
+PLAN = 'docs/implementation.md'
 HISTORY = 'docs/history.md'
 
 

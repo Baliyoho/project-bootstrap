@@ -10,7 +10,7 @@
 ### Q65 其餘六份部署文件的十欄規定
 
 - **登記**：2026-12-05
-- **起因**：使用者裁定 Q64 時說「剩下幾份你也都直接寫上去，我有空再一一看」。[structure_v4.md](structure-v4.md) 已寫入 `CLAUDE.md`、`docs/roadmap.md`、`docs/rationale.md`、`docs/history.md`、`docs/glossary.md`、`CHANGELOG.md` 六節，都標「提案，待裁定：Q65」。
+- **起因**：使用者裁定 Q64 時說「剩下幾份你也都直接寫上去，我有空再一一看」。[structure_v4.md](structure.md) 已寫入 `CLAUDE.md`、`docs/roadmap.md`、`docs/rationale.md`、`docs/history.md`、`docs/glossary.md`、`CHANGELOG.md` 六節，都標「提案，待裁定：Q65」。
 - **選項**：每份 (a) 照草稿；(b) 逐項調整。草稿裡要特別看的幾點：
   1. roadmap、rationale、history、名詞表的檔頭產生的區段只放一句回答什麼加連結，連到 `ARCHITECTURE.md` 共用結構段那一節（history 另放每筆的格式）；不放整套寫法的副本。採用的話，「部署文件裡的共用內容」表裡 rationale、history 那一列的「檔頭寫回答什麼、放什麼不放什麼、寫法」要一起改。
   2. 誰能寫：roadmap 的目標、分期、取消項目與改優先要使用者決定，項目狀態與新增項目 AI 自行；名詞表改既有名詞的意思或改名要使用者決定，新增 AI 自行；history 只記使用者的決定，AI 的提案在決定前不記。
@@ -26,4 +26,4 @@ Q62–Q64 已在 2026-12-05 決定，紀錄在[草稿歷史](history.md)；Q60�
 
 ## 還沒編號
 
-- **待過目，不擋工作**（登記 2026-12-06）：名詞表 2026-12-05 補寫的定義（懸置事項、安裝程式與更新程式、開場 hook、push 前 hook、可加不可搬、約束文件）與 2026-12-06 新增的 handoff-ab；implementation-v4 I2 寫進的 session 標題格式（沿用 v3）；implementation-v4 I7 下沿用 v3 的安裝程式規格（照「沿用」，沒異議就照舊）。使用者有空時看，有異議再改。
+- **待過目，不擋工作**（登記 2026-12-06）：名詞表 2026-12-05 補寫的定義（懸置事項、安裝程式與更新程式、開場 hook、push 前 hook、可加不可搬、約束文件）與 2026-12-06 新增的 handoff-ab；[實施計畫](implementation.md) I2 寫進的 session 標題格式（沿用 v3）；implementation-v4 I7 下沿用 v3 的安裝程式規格（照「沿用」，沒異議就照舊）。使用者有空時看，有異議再改。
