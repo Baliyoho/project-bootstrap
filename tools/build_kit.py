@@ -122,6 +122,80 @@ def stamp_sources(version, folder=FILES):
     return changed
 
 
+# ── 共用結構段：ARCHITECTURE.md 範本裡的副本由 kit.md 第 2 節產生 ──────────
+# 結構表的家只有一個：kit.md 第 2 節。部署文件讀不到 kit.md，所以範本帶一份副本，
+# 由本程式從第 2 節抽出來寫進 ARCHITECTURE.md 範本的「共用結構」區段（--check 會報不一致）。
+# 抽的時候照共用協作文件結構的通則 2 去掉部署專案讀不到的東西：第 2 節自己的開場（提到
+# 本 repo 的路線圖）、需求與決策編號、範本說明的章節號。
+STRUCTURE_SECTION = '## 2. 檔案結構與文件規定'
+STRUCTURE_MARK = '<!-- kit-structure -->'
+STRUCTURE_FILE = 'ARCHITECTURE.md'
+STRUCTURE_REGION = ('<!-- 共用結構開始', '<!-- 共用結構結束 -->')
+# 編號只出現在括號裡的，整段或那幾個 token 去掉；散在句子裡的少數幾句逐句改寫，每句都要
+# 命中剛好一次——kit.md 第 2 節改到這些句子時，build_kit 會失敗而不是默默發出帶編號的副本。
+IDS = re.compile(r'(?:如\s*)?(?:需求|決策書|查核報告)?\s*v?\d*\s*[FDIQR]\d+[ab]?(?:\s*[、，,；;]\s*)?')
+PAREN_IDS = re.compile(r'[（(]\s*[）)]')
+SECTION_REF = re.compile(r'[（(]?如?「?見\s*3\.\d+」?[）)]?')
+STRUCTURE_REWRITES = (
+    ('；找不找得到照 F53 的怎麼驗，從指定入口循指引核對。', '。'),
+    ('- **判定與結束碼照 D2**：', '- **判定與結束碼**：'),
+    ('只靠遵守：內容是否當下狀態；有沒有混進歷史由 F53 的 handoff-ab 情境驗。',
+     '只靠遵守：內容是否當下狀態，有沒有混進歷史。'),
+    ('；設計原則照 12-03 只放連結', '；設計原則只放連結'),
+    # 部署專案讀不到範本自己的檔：擁有者的分類照樣寫，檔名拿掉
+    ('- **擁有者**照 `owners.json`：core', '- **擁有者**分三種：core'),
+    ('- **`owners.json`**：留在範本裡、由安裝程式內嵌，不部署到專案。\n', ''),
+)
+
+
+def structure_copy(prose):
+    """kit.md 第 2 節，去掉部署專案讀不到的引用。"""
+    lines = prose.split('\n')
+    try:
+        start = next(i for i, line in enumerate(lines) if line.startswith(STRUCTURE_SECTION))
+    except StopIteration:
+        raise KitError('kit.md 找不到「%s」' % STRUCTURE_SECTION)
+    end = next((i for i in range(start + 1, len(lines))
+                if lines[i].startswith('## ') and not lines[i].startswith(STRUCTURE_SECTION)), len(lines))
+    body = lines[start + 1:end]
+    while body and (not body[0].strip() or not body[0].startswith(('-', '#', '|'))):
+        body.pop(0)          # 第 2 節的開場段只對本 repo 有意義（提到路線圖 I7、I11 的進度）
+    while body and (not body[-1].strip() or body[-1].strip() == '---'):
+        body.pop()
+    text = '\n'.join(body)
+    for before, after in STRUCTURE_REWRITES:
+        if text.count(before) != 1:
+            raise KitError('共用結構段的改寫規則在 kit.md 第 2 節命中 %d 次，不是 1 次：%s'
+                           % (text.count(before), before[:24]))
+        text = text.replace(before, after)
+    text = SECTION_REF.sub('', text)
+    # 括號裡只有編號的整組去掉，其餘括號只去掉編號 token
+    text = re.sub(r'[（(]([^（）()]*)[）)]',
+                  lambda m: '（%s）' % IDS.sub('', m.group(1)) if IDS.search(m.group(1)) else m.group(0),
+                  text)
+    text = PAREN_IDS.sub('', text).replace('  ', ' ')
+    text = re.sub(r'[、，,；;]\s*(?=[）)])', '', text)   # 去掉編號後剩下的連接符號
+    text = '\n'.join(line.rstrip() for line in text.split('\n'))
+    left = re.findall(r'[FDIQR]\d+[ab]?', text) + re.findall(r'owners\.json', text)
+    if left:
+        raise KitError('共用結構段還留著部署專案讀不到的編號 %s：在 kit.md 第 2 節改寫那一句，'
+                       '或把它加進 build_kit 的 STRUCTURE_REWRITES' % '、'.join(sorted(set(left))))
+    return text
+
+
+def stamp_structure(files, prose):
+    """把共用結構段的副本寫進 ARCHITECTURE.md 範本；回傳新的範本內容（沒變就回原文）。"""
+    text = files.get(STRUCTURE_FILE)
+    if text is None:
+        raise KitError('少了 %s 範本' % STRUCTURE_FILE)
+    begin, close = STRUCTURE_REGION
+    if text.count(begin) != 1 or text.count(close) != 1:
+        raise KitError('%s 範本的共用結構標記不是剛好一對' % STRUCTURE_FILE)
+    head, rest = text.split(begin, 1)
+    marker, body = rest.split('-->', 1)
+    return head + begin + marker + '-->\n' + structure_copy(prose) + '\n' + close + body.split(close, 1)[1]
+
+
 def read_lf(path):
     with open(path, encoding='utf-8', newline='') as handle:
         return handle.read().replace('\r\n', '\n')
@@ -339,6 +413,17 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         version = read_lf(VERSION_FILE).strip()
+        raw_prose, raw_files = load_raw()
+        structure = stamp_structure(raw_files, raw_prose)
+        structure_path = FILES / (STRUCTURE_FILE + SUFFIX)
+        if structure != raw_files[STRUCTURE_FILE]:
+            if args.check:
+                print('build_kit: %s 的共用結構段與 kit.md 第 2 節不一致；'
+                      '跑 python3 -X utf8 tools/build_kit.py 寫入' % STRUCTURE_FILE)
+            else:
+                write_lf(structure_path, structure)
+                print('build_kit: 已照 kit.md 第 2 節重生 %s 的共用結構段' % STRUCTURE_FILE)
+        structure_stale = 1 if args.check and structure != raw_files[STRUCTURE_FILE] else 0
         if not args.check:
             for rel in stamp_sources(version):
                 print('build_kit: 版本標記改成 v%s：%s' % (version, rel))
@@ -354,7 +439,7 @@ def main(argv=None):
         print('build_kit: ' + problem + ('；跑 python3 -X utf8 tools/build_kit.py 寫入' if args.check else ''))
     if markers and not args.check:
         return 2  # 寫入後還有問題只剩缺標記，要人補
-    stale = 1 if markers else 0
+    stale = (1 if markers else 0) + structure_stale
     for path, built in outputs:
         current = read_lf(path) if path.exists() else None
         if args.check:

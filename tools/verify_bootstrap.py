@@ -4444,20 +4444,24 @@ def step_sync_mode(dest, tmp):
 
 
 def step_architecture_summary(dest):
+    # CLAUDE.md 那一列要寫出「它只是一行 import」：寫成別的（例如「指向 AGENTS.md」）就會有人
+    # 把它當成第二份規則來維護，而 Claude Code 有 CLAUDE.md 就不原生讀 AGENTS.md。
     def problems(docs):
         bad = []
         for name, text in docs.items():
-            rows = [line for line in text.splitlines() if line.startswith('|')]
-            pointers = [line for line in rows
-                        if line.startswith('| [CLAUDE.md](CLAUDE.md)') or line.startswith('| 3.2 |')]
-            if not pointers or any('import' not in line for line in pointers):
+            pointers = [line for line in text.splitlines()
+                        if line.startswith('|') and 'CLAUDE.md' in line
+                        and ('| 3.2 |' in line or line.startswith('| [CLAUDE.md](CLAUDE.md)')
+                             or line.startswith('| `CLAUDE.md`'))]
+            if not pointers or any('import' not in line and '@AGENTS.md' not in line
+                                   for line in pointers):
                 bad.append(name + ' 沒寫 CLAUDE.md 用 import')
         return bad
     docs = {'repo': read_lf(ROOT / 'ARCHITECTURE.md'), 'generated': read_lf(dest / 'ARCHITECTURE.md')}
     bad = problems(docs)
     for name in docs:
         mutant = dict(docs)
-        mutant[name] = docs[name].replace('import', '只有標題不同')
+        mutant[name] = docs[name].replace('import', '只有標題不同').replace('@AGENTS.md', '指向規則')
         if not problems(mutant):
             bad.append('負向測試未抓到指標摘要退化：' + name)
     record('FAIL' if bad else 'OK', '結構摘要一致性', '；'.join(bad) if bad else
