@@ -33,19 +33,26 @@ class RepoDocumentTests(unittest.TestCase):
                 self.assertIn((rule, doc, 'reverse-rule'),
                               {(f['rule'], f.get('doc'), f['code']) for f in found})
 
-    def test_v3_is_where_the_requirement_count_must_be_stated(self):
-        # 2026-11-17 v3 Q39: v2 is archived and unread, so v3 carries the count.
-        book = 'project-bootstrap-requirements-decision-v3.md'
+    def test_v4_states_no_count_but_a_wrong_one_is_caught(self):
+        # 2026-12-07 (v4 phase 1): v3 is archived; v4 does not restate the count, so
+        # no document must carry it, and one that states a wrong count is still found.
+        book = 'docs/requirements-v4.md'
         docs = read_docs(ROOT, REPO_DOCS)
-        self.assertIn('51 條需求', docs[book])
-        docs[book] = docs[book].replace('51 條需求', '這些需求')
-        unknown = check(docs, REPO_CONFIG)['unknown']
-        self.assertIn((book, 'rule-absent:requirement-count'), unknown)
-        docs = read_docs(ROOT, REPO_DOCS)
-        docs[book] += '\n\n## 注入\n\n本檔共 50 條需求。\n'
+        self.assertEqual(check(docs, REPO_CONFIG)['unknown'], [])
+        docs[book] += '\n\n## 注入\n\n本檔共 51 條需求。\n'
         found = check(docs, REPO_CONFIG)['findings']
         self.assertIn(('requirement-count', book, 'reverse-rule'),
                       {(f['rule'], f.get('doc'), f['code']) for f in found})
+
+    def test_v4_registry_reads_heading_entries(self):
+        # The open-questions file lists each question under its own heading.
+        docs = read_docs(ROOT, REPO_DOCS)
+        docs['HANDOFF.md'] = docs['HANDOFF.md'].replace('## 懸置事項（AI 勿自行處理）\n\n- 無。',
+                                                        '## 懸置事項（AI 勿自行處理）\n\n- Q65：等使用者看。')
+        self.assertIn('- Q65：等使用者看。', docs['HANDOFF.md'])
+        self.assertEqual(check(docs, REPO_CONFIG)['findings'], [])
+        docs['HANDOFF.md'] = docs['HANDOFF.md'].replace('- Q65：等使用者看。', '- Q99：沒登記。')
+        self.assertIn('pending-unregistered', {f['code'] for f in check(docs, REPO_CONFIG)['findings']})
 
 if __name__ == '__main__':
     unittest.main()

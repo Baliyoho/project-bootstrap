@@ -1,13 +1,13 @@
 # project-bootstrap 實施計畫 v3
 
-> 最後更新：2026-11-21。歷次修改與從內文移出的經過在[實施計畫 v3 歷史紀錄](docs/history/project-bootstrap-implementation-v3-history.md)。
-> 回答「從現況怎麼走到 v3 的需求」：路線、分期、取捨與暫緩的事。需求、強度、驗收與待決事項只在決策書，本檔只引用它的 ID 與節號，不重述。現況看 [ARCHITECTURE.md](ARCHITECTURE.md)，進度看 [HANDOFF.md](HANDOFF.md)，逐 ID 的實作狀態看[現況索引](docs/status.json)。
+> 最後更新：2026-11-21。歷次修改與從內文移出的經過在[實施計畫 v3 歷史紀錄](project-bootstrap-implementation-v3-history.md)。
+> 回答「從現況怎麼走到 v3 的需求」：路線、分期、取捨與暫緩的事。需求、強度、驗收與待決事項只在決策書，本檔只引用它的 ID 與節號，不重述。現況看 [ARCHITECTURE.md](../../ARCHITECTURE.md)，進度看 [HANDOFF.md](../../HANDOFF.md)，逐 ID 的實作狀態看[現況索引](../../docs/status.json)。
 
 ## 1. 起點
 
-- 部署包的入口、hook 與參考檔是 v3 第 5 節的形狀（v3 Q34、Q40、Q41），不含 `GEMINI.md`（本專案明確不支援 Gemini）；第 5 節沒列的 `ARCHITECTURE.md`、`docs/ai-notes/roadmap.md` 與兩支檢查腳本則可歸在第 5 節的「參考檔」「檢查腳本」兩列。版本與檔案清單看 [VERSION](VERSION) 與 ARCHITECTURE。
+- 部署包的入口、hook 與參考檔是 v3 第 5 節的形狀（v3 Q34、Q40、Q41），不含 `GEMINI.md`（本專案明確不支援 Gemini）；第 5 節沒列的 `ARCHITECTURE.md`、`docs/ai-notes/roadmap.md` 與兩支檢查腳本則可歸在第 5 節的「參考檔」「檢查腳本」兩列。版本與檔案清單看 [VERSION](../../VERSION) 與 ARCHITECTURE。
 - main 上沒有 v2 的程式（v3 Q46）。執行屏障類模組封存在 `archive/v2-barrier/`（v3 Q33），簽章發布通道封存在 `archive/v2-channel/`（已發出的 tag 不撤回），其餘 v2 原型封存在 `archive/v2-prototypes/`。還在用的檢查與工具都是 v3 的，測試入口是 `tools/run_tests.py`。
-- 驗收依據是 handoff-ab（v3 第 2 節 E1、第 6 節），結果在 [experiments/handoff-ab/](experiments/handoff-ab/README.md)。
+- 驗收依據是 handoff-ab（v3 第 2 節 E1、第 6 節），結果在 [experiments/handoff-ab/](../../experiments/handoff-ab/README.md)。
 
 ## 2. 路線選擇
 
@@ -24,8 +24,8 @@
 
 | 期 | 範圍 | 退出條件 | 證據與還差什麼 |
 |---|---|---|---|
-| 第 1 期 | Claude Code＋macOS；F50 | v3 第 6 節 | handoff-ab 兩輪見 [RESULTS](experiments/handoff-ab/RESULTS.md)「v3 第 1 期」，F50 見 [F50.md](experiments/handoff-ab/F50.md)，都跑在部署包 `2026-11-13`。**已結案**（2026-11-17 使用者判定），以這兩份證據為準，不整期重跑；之後改制度照 D10、D14 逐條對照 |
-| 第 2 期 | Codex＋macOS；F14 | v3 第 6 節 | handoff-ab 兩輪見 [CODEX-RESULTS](experiments/handoff-ab/CODEX-RESULTS.md)（2026-11-14）。**進行中**。還差：Codex 桌面 App 的 F50 標題項判定；這批結果跑在當時的部署包，要不要在現行版重跑待使用者決定 |
+| 第 1 期 | Claude Code＋macOS；F50 | v3 第 6 節 | handoff-ab 兩輪見 [RESULTS](../../experiments/handoff-ab/RESULTS.md)「v3 第 1 期」，F50 見 [F50.md](../../experiments/handoff-ab/F50.md)，都跑在部署包 `2026-11-13`。**已結案**（2026-11-17 使用者判定），以這兩份證據為準，不整期重跑；之後改制度照 D10、D14 逐條對照 |
+| 第 2 期 | Codex＋macOS；F14 | v3 第 6 節 | handoff-ab 兩輪見 [CODEX-RESULTS](../../experiments/handoff-ab/CODEX-RESULTS.md)（2026-11-14）。**進行中**。還差：Codex 桌面 App 的 F50 標題項判定；這批結果跑在當時的部署包，要不要在現行版重跑待使用者決定 |
 | 第 3 期 | 兩個工具＋Windows；F15 | v3 第 6 節 | Codex＋原生 Windows 有部分紀錄（CODEX-RESULTS 的 Windows 各節，2026-11-16），`midway` 斷線情境的失敗在 v3 Q36 改了 B1 之後還沒重跑。Claude Code＋Windows 沒跑。Windows 開發人員模式與桌面 App 的 F50 暫緩 |
 
 安裝程式（決策書 Q49，2026-11-18）照上表的期別分攤，不另開一期：
@@ -52,9 +52,9 @@
 
 ## 6. 已知缺口
 
-- [現況索引](docs/status.json)用 v3 的強度與處置，但沒有任何一列是「通過」：handoff-ab 的情境沒有逐 ID 對應，第 1 期結案也就無法落到個別 ID。各列只寫 v3 的強度、處置與現行證據；v2 時期的觀察與指向封存程式的證據 2026-11-18 拿掉了（v3 Q46）。
+- [現況索引](../../docs/status.json)用 v3 的強度與處置，但沒有任何一列是「通過」：handoff-ab 的情境沒有逐 ID 對應，第 1 期結案也就無法落到個別 ID。各列只寫 v3 的強度、處置與現行證據；v2 時期的觀察與指向封存程式的證據 2026-11-18 拿掉了（v3 Q46）。
 - 第 3 期的 `midway` 失敗在第 3 節，不重複。
 
 ## 7. 改本檔的時機
 
-路線、分期或暫緩項目有變時改，直接改寫成現況，只附日期與使用者決定的出處；同一個 commit 在[歷史紀錄](docs/history/project-bootstrap-implementation-v3-history.md)的「修改紀錄」加一筆，被改掉的原文值得留就放它的「從內文移出的經過」。歷史紀錄到 v4 時跟本檔一起封存（決策書 Q42）。各期的實際進度不寫在這裡，寫 HANDOFF；本檔與決策書是約束文件，偏離或修改的前提照[決策書](project-bootstrap-requirements-decision-v3.md)第 7 節（Q43）。文件之間的分工在 [AI 維護手冊](docs/maintenance.md)「需求與計畫文件的分工」。
+路線、分期或暫緩項目有變時改，直接改寫成現況，只附日期與使用者決定的出處；同一個 commit 在[歷史紀錄](project-bootstrap-implementation-v3-history.md)的「修改紀錄」加一筆，被改掉的原文值得留就放它的「從內文移出的經過」。歷史紀錄到 v4 時跟本檔一起封存（決策書 Q42）。各期的實際進度不寫在這裡，寫 HANDOFF；本檔與決策書是約束文件，偏離或修改的前提照[決策書](project-bootstrap-requirements-decision-v3.md)第 7 節（Q43）。文件之間的分工在 [AI 維護手冊](../../docs/maintenance.md)「需求與計畫文件的分工」。

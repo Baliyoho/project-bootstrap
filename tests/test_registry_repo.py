@@ -1,8 +1,8 @@
 """registry and the test-entry report check on this repo's real files.
 
 Kept apart from test_registry so mutation runs, which copy only src/ and tests/,
-never depend on the repo's documents (2026-11-17, v3 Q39). The decision book read
-here is v3.
+never depend on the repo's documents (2026-11-17, v3 Q39). The requirements read
+here are v4 (2026-12-07, v4 phase 1).
 """
 import copy
 import importlib.util
@@ -13,7 +13,7 @@ import unittest
 from project_bootstrap.registry import requirement_ids, validate
 
 ROOT = Path(__file__).resolve().parents[1]
-BOOK = 'project-bootstrap-requirements-decision-v3.md'
+BOOK = 'docs/requirements-v4.md'
 
 
 class RepoRegistryTests(unittest.TestCase):
@@ -23,7 +23,7 @@ class RepoRegistryTests(unittest.TestCase):
         cls.data = json.loads((ROOT / 'docs/status.json').read_text(encoding='utf-8'))
 
     def test_decision_and_registry_cover_same_stable_ids(self):
-        self.assertEqual(len(requirement_ids(self.decision)), 51)
+        self.assertEqual(len(requirement_ids(self.decision)), 55)
         self.assertEqual(validate(self.data, self.decision, ROOT), [])
 
     def test_real_registry_still_rejects_a_missing_row(self):

@@ -1,7 +1,7 @@
 # 歷史紀錄
 
 > 最後更新：2026-12-06
-> v4 文件組的一份，不是約束文件。回答「這組文件的決策與修改是怎麼來的」。跟[目標](../goal-v4.md)、[需求](../requirements-v4.md)、[設計原則](../principles-v4.md)、[理由與依據](../spec-rationale-v4.md)、[實施計畫](../implementation-v4.md)、[待決事項](../open-questions-v4.md)、[名詞表](../glossary-v4.md)、[共用協作文件結構](../structure-v4.md)成對；只往後加，舊筆只能補狀態標記（被取代、部分被取代、更正）並寫明是哪一筆，內容不改；到下一版時跟這組文件一起封存。v3 的經過在 [v3 需求歷史紀錄](../../docs/history/project-bootstrap-requirements-v3-history.md)與 [v3 計畫歷史紀錄](../../docs/history/project-bootstrap-implementation-v3-history.md)，不複製。
+> v4 文件組的一份，不是約束文件。回答「這組文件的決策與修改是怎麼來的」。跟[目標](../goal-v4.md)、[需求](../requirements-v4.md)、[設計原則](../principles-v4.md)、[理由與依據](../spec-rationale-v4.md)、[實施計畫](../implementation-v4.md)、[待決事項](../open-questions-v4.md)、[名詞表](../glossary-v4.md)、[共用協作文件結構](../structure-v4.md)成對；只往後加，舊筆只能補狀態標記（被取代、部分被取代、更正）並寫明是哪一筆，內容不改；到下一版時跟這組文件一起封存。v3 的經過已封存在 [v3 需求歷史紀錄](../../archive/docs/project-bootstrap-requirements-v3-history.md)與 [v3 計畫歷史紀錄](../../archive/docs/project-bootstrap-implementation-v3-history.md)，不複製。
 
 ## 決策紀錄
 
@@ -103,6 +103,7 @@
 - **2026-12-06 v4_draft 只放九份文件**：使用者要求清掉草稿零件、去掉 `new_draft/` 這層。(1) 三輪自我完備性檢查紀錄 `correct_for_v4.md`，以及本檔舊紀錄連到的 `target-shape.md`、`governance.md`、`design-principles.md` 封存到 `archive/docs/`，本檔指向它們的連結改指封存區、錨點不變；其餘 15 個沒有任何引用的草稿零件刪除。(2) 九份文件從 `v4_draft/new_draft/` 搬到 `v4_draft/`，彼此的連結不變，指向 repo 其他位置的連結少一層 `../`，`AGENTS.md` 專用規則 3 跟著改。本檔較早各筆寫的 `new_draft`、`v4_draft/correct_for_v4.md` 是當時的位置，不改。內容沒有規範變動。出處：使用者在聊天中指示。
 - **2026-12-07 v4 文件組的正式位置與檔名**：照實施計畫「切換約束文件」把文件組搬到正式位置。起因：正式檔名原本未定。選項：(a) 放 `docs/`、檔名帶版本號、小寫連字號：`goal-v4.md`、`principles-v4.md`、`requirements-v4.md`、`implementation-v4.md`、`structure-v4.md`、`glossary-v4.md`、`open-questions-v4.md`，理由與依據取名 `spec-rationale-v4.md`（避開現有的 `docs/rationale.md`，名字也不含 requirements，免得驗證器當成需求檔），本檔是 `docs/history/v4-history.md`；(b) 放 `docs/v4/`、檔名不帶版本，驗證器改從資料夾名讀版本。AI 建議 (a)：照共用協作文件結構「放哪裡、怎麼命名」，驗證器從需求檔名讀版本不必改，下一版照 D16 封存帶 `-v4` 的檔。選 (a)。`AGENTS.md` 專用規則 3、`HANDOFF.md`、`ARCHITECTURE.md`、`README.md` 與封存檔的連結跟著改，`v4_draft/` 移除；本檔較早各筆寫的 `v4_draft`、`new_draft` 與 `_v4` 檔名是當時的位置，只改連結目標、不改文字。影響的 ID：D16。出處：使用者在聊天中說「照方案 A 搬」。
 - **2026-12-07 根目錄的原則草稿封存**：`collaboration-system-principles-draft.md` 已整合進[目標](../goal-v4.md)與[設計原則](../principles-v4.md)，封存到 `archive/docs/`，`ARCHITECTURE.md` 拿掉那一列。v3 兩份約束文件與它們的歷史紀錄還被 `contradictions.py`、`run_tests.py`、三支測試與驗證器讀著，留到「改讀 v3 結構的程式」同一批封存。出處：使用者在聊天中要求清理過期的東西。
+- **2026-12-07 v3 封存，程式改讀 v4**：照實施計畫「v4 生效時要一起做的事」的「改讀 v3 結構的程式」與「切換約束文件」後半做完。(1) 現況索引 `docs/status.json` 從 v3 的 51 列遷成需求 v4 的 55 個 F ID：F9、F10、F18、F42、F43、F44 拆成 a、b，F21、F31、F33、F37、F38、F39、F41 不列，F51–F55 加列；「想要」的 F16b、F26、F27、F45 標不適用，其餘一律未驗證，v3 的判定不沿用，證據保留為重跑入口、照 D2 另判；F11、F13、F43 的子項拿掉（v4 沒有子項）。(2) 測試入口與 `registry` 讀 `docs/requirements-v4.md` 的需求表；矛盾檢查的待決登記處改讀[待決事項](../open-questions-v4.md)「已登記」、每題一個標題，需求數改成 55 且不再要求哪份文件寫出；決策軌跡改讀 v4：放棄的路線讀本檔「放棄的路線」，分期與「暫緩與另案」讀[實施計畫](../implementation-v4.md)，決策紀錄讀本檔「決策紀錄」。逐條方案約束要附理由與日期的檢查退役：F6 寫明需求表的條目不在此限。(3) F46 的正式例外宣告從需求決策書 v3 搬到 `docs/rationale.md`「這個 repo 是什麼」一段（需求 F46 的備註指向那裡），驗證器「來源例外可見性」改讀它。(4) v3 的需求決策書、實施計畫與兩份歷史紀錄照 D16 封存到 `archive/docs/`，各處連結跟著改。驗證器 65 項通過，突變檢查的 registry、trail_sources、contradictions 三組全數擋下（拿掉 29 個指向已刪程式碼的突變，補 20 個新的）。影響的 ID：D16、F6、F7、F8、F45、F46。出處：使用者在聊天中說「接著做」。
 
 ## 修改紀錄
 

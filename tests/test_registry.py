@@ -1,35 +1,46 @@
 """registry on synthetic documents only (mutation group tests.test_registry).
 
-2026-11-17 (v3 Q39): the real decision book and status index moved to
+2026-11-17 (v3 Q39): the real requirements and status index moved to
 test_registry_repo.py. Mutation runs copy only src/ and tests/, so a test that
 read the repo's documents errored in every run and counted each mutant as
-killed whether or not it was caught.
+killed whether or not it was caught. 2026-12-07 (v4 phase 1): the fixture is in
+the v4 shape, requirement rows ``| 項次 | ID | …`` spread over sections.
 """
 import copy
 from pathlib import Path
 import tempfile
 import unittest
+from unittest import mock
 
+from project_bootstrap import registry
 from project_bootstrap.registry import requirement_ids, validate
 
-BOOK = '''# 決策書
+SUBITEMS_REAL = dict(registry.SUBITEMS)
 
-## 3. 方案約束
+BOOK = '''# 需求
 
-| ID | 決定 |
+## 範圍
+
+| ID | 說明 |
 |---|---|
-| F98 | 不是需求列：別節的表 |
+| F98 | 不是需求列：沒有項次 |
 
-## 4. 需求清單
+## 標準一
 
-| ID | 功能 | 強度 |
-|---|---|---|
-| F1 | 目標 | 留痕 |
-| F11 | 標記 | 偵測 |
+| 項次 | ID | 條文 | 強度 |
+|---|---|---|---|
+| 1 | F1 | 目標 | 留痕 |
+| 2 | D3 | 方案約束，不是 F 需求 |
 
-## 5. 之後
+## 標準二
 
-| F99 | 不屬於需求清單 |
+| 項次 | ID | 條文 | 強度 |
+|---|---|---|---|
+| 3 | F11 | 標記 | 偵測 |
+
+## 待決
+
+- | 4 | F99 | 不在表格列首
 '''
 
 
@@ -51,21 +62,21 @@ class RegistryTests(unittest.TestCase):
         (self.root / 'evidence.txt').write_text('x', encoding='utf-8')
         (Path(self.tmp.name) / 'outside.txt').write_text('x', encoding='utf-8')
         self.data = {'requirements': [row('F1'), row('F11')]}
+        patcher = mock.patch.dict(registry.SUBITEMS, {'F11': ('a', 'b')}, clear=True)
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
-    def test_ids_come_from_the_named_section_only(self):
+    def test_ids_come_from_numbered_requirement_rows_only(self):
         self.assertEqual(requirement_ids(BOOK), ['F1', 'F11'])
-        self.assertEqual(requirement_ids(BOOK.replace('## 4. 需求清單', '## 9. 需求清單')),
-                         ['F1', 'F11'])
         self.assertEqual(validate(self.data, BOOK, self.root), [])
 
-    def test_missing_section_is_a_mismatch_not_a_pass(self):
-        book = BOOK.replace('需求清單', '別的東西')
+    def test_no_requirement_rows_is_a_mismatch_not_a_pass(self):
+        book = BOOK.replace('| 1 | F1 |', '| F1 |').replace('| 3 | F11 |', '| F11 |')
         self.assertEqual(requirement_ids(book), [])
         self.assertTrue(validate(self.data, book, self.root))
 
-    def test_section_stops_at_the_next_heading(self):
-        book = BOOK.replace('## 5. 之後\n\n| F99 |', '## 5. 之後\n\n| F1 |')
-        self.assertEqual(requirement_ids(book), ['F1', 'F11'])
+    def test_v4_has_no_sub_items(self):
+        self.assertEqual(SUBITEMS_REAL, {})
 
     def test_each_broken_record_is_rejected(self):
         def mutate(change):

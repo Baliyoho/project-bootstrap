@@ -17,7 +17,7 @@
 | 待決事項 | [待決事項](docs/open-questions-v4.md) |
 | 某個需求 ID 做到哪 | [現況索引](docs/status.json) |
 | 路線、分期、暫緩項目或各期做到哪 | [實施計畫](docs/implementation-v4.md)的「分期與退出條件」「各期進度」 |
-| v4 文件怎麼變成現在這樣、已決的事 | [v4 歷史紀錄](docs/history/v4-history.md)；v3 時期的在[決策書歷史紀錄](docs/history/project-bootstrap-requirements-v3-history.md)、[計畫歷史紀錄](docs/history/project-bootstrap-implementation-v3-history.md)；熱歷史，碰到就讀，不用先問 |
+| v4 文件怎麼變成現在這樣、已決的事 | [v4 歷史紀錄](docs/history/v4-history.md)；熱歷史，碰到就讀，不用先問。v3 時期的決策書、計畫與兩份歷史已封存，見[封存索引](archive/docs/README.md) |
 | 改部署包、同步副本、改安裝程式、改 hook 訊息、寫本 repo 交接快照 | [AI 維護手冊](docs/maintenance.md) |
 | 某條規則為什麼這樣 | [理由檔](docs/rationale.md)；被取代的理由在[理由檔歷史紀錄](docs/history/rationale-history.md) |
 | 改本 repo 自己的檢查 | 程式在 `src/project_bootstrap/`、測試在 `tests/`，入口 `tools/run_tests.py`；部署包的檢查是 `tools/verify_bootstrap.py` |
@@ -54,8 +54,6 @@
 | [docs/rationale.md](docs/rationale.md)、[docs/history/rationale-history.md](docs/history/rationale-history.md) | **理由檔**：AGENTS 與維護手冊每條規則的現行理由；它的歷史紀錄放被取代的理由與拆分前的原文 |
 | [docs/goal-v4.md](docs/goal-v4.md)、[docs/principles-v4.md](docs/principles-v4.md)、[docs/requirements-v4.md](docs/requirements-v4.md)、[docs/implementation-v4.md](docs/implementation-v4.md)、[docs/structure-v4.md](docs/structure-v4.md)、[docs/glossary-v4.md](docs/glossary-v4.md) | **v4 約束文件**：目標、設計原則、需求、實施計畫、共用協作文件結構、名詞表；各自約束到哪見 `AGENTS.md` 專用規則 3 |
 | [docs/spec-rationale-v4.md](docs/spec-rationale-v4.md)、[docs/open-questions-v4.md](docs/open-questions-v4.md)、[docs/history/v4-history.md](docs/history/v4-history.md) | v4 的理由與依據、待決事項、歷史紀錄；不是約束文件 |
-| [project-bootstrap-requirements-decision-v3.md](project-bootstrap-requirements-decision-v3.md)、[docs/history/project-bootstrap-requirements-v3-history.md](docs/history/project-bootstrap-requirements-v3-history.md) | v3 需求決策書與它的歷史紀錄；v4 期 1 退出前封存（修改紀錄、已決的 Q）。`tests/test_trail_repo.py` 讀歷史紀錄的「決策紀錄」 |
-| [project-bootstrap-implementation-plan-v3.md](project-bootstrap-implementation-plan-v3.md)、[docs/history/project-bootstrap-implementation-v3-history.md](docs/history/project-bootstrap-implementation-v3-history.md) | v3 實施計畫與它的歷史紀錄；v4 期 1 退出前封存。`tests/test_trail_repo.py` 讀計畫的「路線選擇」「分期」「非目標」 |
 | [docs/status.json](docs/status.json) | **現況索引**：逐 ID 的實作狀態與現行證據。`registry.validate`、`schema_check`、`tools/run_tests.py` 與 `test_registry_repo` 讀它 |
 | [experiments/handoff-ab/](experiments/handoff-ab/README.md) | 完整版與極簡版骨架的對照實測，v3 的依據 E1；原始資料在 gitignored 的 `dist/` |
 | [LICENSE](LICENSE) | MIT |
@@ -66,7 +64,7 @@
 |---|---|
 | [tools/verify_bootstrap.py](tools/verify_bootstrap.py) | **部署包的測試**，也守本 repo 的文件與接線；每一項守什麼、失敗代表什麼列在它的檔頭 |
 | [tools/skill_split_baseline.json](tools/skill_split_baseline.json) | 拆分前單檔 `SKILL.md` 每一行的雜湊，加上刻意改寫的行與去處；「skill 拆分」用它確認沒有行被弄丟 |
-| [tools/run_tests.py](tools/run_tests.py) | **測試入口**：核對現況索引與決策書的 ID，跑全套 unittest；驗證器每輪背景跑它 |
+| [tools/run_tests.py](tools/run_tests.py) | **測試入口**：核對現況索引與需求 v4 的 F ID，跑全套 unittest；驗證器每輪背景跑它 |
 | [src/project_bootstrap/](src/project_bootstrap/__init__.py) | **本 repo 自己的檢查**：`mdlinks`、`trail`／`trail_sources`、`surfaces`、`resume`、`capabilities`、`contradictions`、`registry`／`schema_check` 與 `mutants.py`／`mutants.json`（變異測試） |
 | [tests/](tests/test_layout.py) | 上面那些檢查的測試，加上開發骨架與驗證器自己的測試；讀本 repo 真文件的叫 `*_repo.py`，不放進變異組 |
 | [pyproject.toml](pyproject.toml)、[uv.lock](uv.lock) | **開發骨架**：依賴、最低 Python 3.12、pytest 設定與每個套件的授權；不是可安裝的套件 |
@@ -134,7 +132,7 @@ check_docs.py
 
 ## 這個 repo 刻意沒有的東西
 
-第一條的兩項是 F46 的正式例外，宣告在[需求決策書 v3](project-bootstrap-requirements-decision-v3.md) 第 4 節 F46 底下。
+第一條的兩項是 F46 的正式例外，宣告在[理由檔](docs/rationale.md#what)「這個 repo 是什麼」一段（需求 v4 的 F46 指向那裡）。
 
 - **沒有 handoff skill、沒有 `check_docs.py`（2026-11-06 使用者宣告為例外）**：它是制度的來源，把這兩份套到自己身上，會出現權威版與副本互相同步的迴圈；接棒程序讀全域副本，`.md` 的檢查由 `verify_bootstrap.py` 做。[為什麼](docs/rationale.md#what)
 - **但有 `HANDOFF.md` 與跨機器「工作中」標記（2026-10-30 起）**：多機維護時 `git fetch` 看不到別台機器未提交的變更，所以沿用範本 3.3 的載體與同一個欄位，不發明第二種標記。[為什麼](docs/rationale.md#what)

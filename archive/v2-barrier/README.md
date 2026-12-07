@@ -2,7 +2,7 @@
 
 > 最後更新：2026-11-14（建立：需求決策書 v3 Q33，使用者決定封存）
 
-這裡是 v2 為了「自己造執行屏障」寫的原型程式與它們的測試。需求決策書 v3 的 D9 把執行屏障交給工具原生的權限與沙箱，這些模組從 2026-11-13 起凍結；2026-11-14 依 [Q33](../../project-bootstrap-requirements-decision-v3.md) 從 `src/` 與 `tests/` 搬來這裡，內容一個字沒改。
+這裡是 v2 為了「自己造執行屏障」寫的原型程式與它們的測試。需求決策書 v3 的 D9 把執行屏障交給工具原生的權限與沙箱，這些模組從 2026-11-13 起凍結；2026-11-14 依 [Q33](../docs/project-bootstrap-requirements-decision-v3.md) 從 `src/` 與 `tests/` 搬來這裡，內容一個字沒改。
 
 **不再執行**：`pytest` 只收 `tests/`，`tools/verify_v2.py` 不再跑這裡的探針與同 UID 反例，`verify_bootstrap.py` 的「v2 P0 原型回歸」也不算這裡的測試。git 歷史完整保留（用 `git mv` 搬的）。
 

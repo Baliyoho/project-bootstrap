@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """This repo's test entry: the status index check and the whole unittest suite.
 
-Exit 0 means the status index (docs/status.json) matches the decision book's
-requirement IDs and every test passed. verify_bootstrap.py runs it on every
+Exit 0 means the status index (docs/status.json) matches the requirements'
+F IDs (docs/requirements-v4.md since 2026-12-07, v4 phase 1) and every test passed. verify_bootstrap.py runs it on every
 round (A4), so it needs plain Python only: test files that need a locked
 third-party package start with NEEDS_UV_MARKER, are left out here and listed in
 the report; ``uv run pytest`` runs them.
@@ -27,7 +27,7 @@ sys.path.insert(0, str(ROOT / 'src'))
 from project_bootstrap.registry import validate  # noqa: E402
 
 NEEDS_UV_MARKER = "raise unittest.SkipTest('needs "
-BOOK = 'project-bootstrap-requirements-decision-v3.md'
+BOOK = 'docs/requirements-v4.md'
 INDEX = 'docs/status.json'
 
 

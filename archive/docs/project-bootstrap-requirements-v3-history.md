@@ -51,7 +51,7 @@ Q37、Q38 是 2026-11-16 登記並決定的，當時的「最後更新」沒有�
 - **Q33**（2026-11-13 登記）：凍結的 v2 執行屏障模組與它們的測試要留在 `src/`，還是搬到封存目錄？留著的話每次驗證都要跑它們的測試。影響 D9、F24。狀態：已決（2026-11-14，使用者在聊天中說「Q33 封存」，範圍選「封存乾淨部分，broker 留著」）。
   - 採用理由：當時沒有記錄理由（使用者只回答選項）
   - 暫緩 連 `broker` 一起封存：凍結中的簽章發布鏈（`approvals` → `release` → `package`，接到現役的 `build_package.py`、`migrate_project.py`、`install_package.py`）還 import 它；要封存得先把 `Broker.unique_keys` 搬走、連 `approvals` 一起處理（出處：本條選項說明）
-  - 結果：14 個模組、3 支 VM 腳本與 14 支測試用 `git mv` 搬到 [archive/v2-barrier/](../../archive/v2-barrier/README.md)，內容不改；十組變異移到封存目錄的 `mutants.json`；重跑測試清單有變的兩組，`session.py` 19 個全擋，`broker.py` 有 2 個只靠封存測試擋的變異也移過去。`verify_v2.py` 不再跑探針與三個同 UID 反例，「v2 P0 原型回歸」改成要求報告寫明封存位置；`experiments/v2/status.json` 的證據路徑改指封存位置。`approvals.py` 留在 `src/`（`release` 用它的 `VERIFIER`），但它的測試靠 `launcher` 才跑得起來，一起封存，所以它現在沒有測試。
+  - 結果：14 個模組、3 支 VM 腳本與 14 支測試用 `git mv` 搬到 [archive/v2-barrier/](../v2-barrier/README.md)，內容不改；十組變異移到封存目錄的 `mutants.json`；重跑測試清單有變的兩組，`session.py` 19 個全擋，`broker.py` 有 2 個只靠封存測試擋的變異也移過去。`verify_v2.py` 不再跑探針與三個同 UID 反例，「v2 P0 原型回歸」改成要求報告寫明封存位置；`experiments/v2/status.json` 的證據路徑改指封存位置。`approvals.py` 留在 `src/`（`release` 用它的 `VERIFIER`），但它的測試靠 `launcher` 才跑得起來，一起封存，所以它現在沒有測試。
 - **Q34**（2026-11-13 登記）：各專案現行的 22 檔骨架何時換成第 5 節的形狀？同步各專案一向要另行授權。影響 F18、F30。狀態：已決（2026-11-14，使用者在聊天中說「Q34 登記為已決」；換骨架的動作同日稍早已由使用者逐步授權做完）。
   - 採用理由：當時沒有記錄理由（使用者授權的是做法，見下）
   - 做法：先補 `sync_project.py`，讓它同步 `AGENTS.md` 標記之間的共用制度（沒有就插在第一個「## 」前，標記外不動，舊交接段落列成要人工比對）；再逐個專案開工、寫入、檢查、push、清標記。標記外的舊段落沒有矛盾就保留不動（使用者定的原則）。

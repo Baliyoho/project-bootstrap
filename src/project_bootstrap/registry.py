@@ -1,35 +1,31 @@
-"""Validate complete stable-ID coverage; the decision document stays authority."""
+"""Validate complete stable-ID coverage; the requirements document stays authority."""
 import re
 
 
-SUBITEMS = {'F11': ('a', 'b'), 'F13': ('normal', 'interrupted', 'device-lost'),
-            'F43': ('a', 'b')}
+# Sub-items a row must carry in ``parts``. v4 has none: F11 (b) retired, F43 split into
+# F43a／F43b, F13 is one requirement (2026-12-07, v4 phase 1: the index reads v4).
+SUBITEMS = {}
 STATES = {'通過', '不通過', '未驗證', '不適用'}
 
 
 def requirement_ids(text):
-    """IDs of the requirement table, found by its heading name, not its number.
+    """F IDs of the requirement tables: rows that open with an item number and an F ID.
 
-    2026-11-17 (v3 Q39): v2 put the list in section 3 and v3 in section 4; the
-    section ends at the next level-2 heading. No such section yields no IDs,
-    which ``validate`` then reports as a mismatch instead of passing.
+    2026-12-07 (v4 phase 1): v4 spreads its requirements over several sections, each
+    row ``| 項次 | ID | …``; the D rows and tables without an item number are not F
+    requirements. No such row yields no IDs, which ``validate`` then reports as a
+    mismatch instead of passing.
     """
-    match = re.search(r'^## \d+\. 需求清單.*$', text, re.MULTILINE)
-    if not match:
-        return []
-    rest = text[match.end():]
-    end = re.search(r'^## ', rest, re.MULTILINE)
-    section = rest[:end.start()] if end else rest
-    return re.findall(r'^\| (F\d+[ab]?) \|', section, re.MULTILINE)
+    return re.findall(r'^\| \d+ \| (F\d+[ab]?) \|', text, re.MULTILINE)
 
 
-def validate(data, decision, root):
+def validate(data, requirements, root):
     errors = []
-    ids = requirement_ids(decision)
+    ids = requirement_ids(requirements)
     rows = data.get('requirements', [])
     observed = [row.get('id') for row in rows]
     if len(ids) != len(set(ids)) or set(observed) != set(ids) or len(observed) != len(ids):
-        errors.append('需求 ID 缺漏、重複或多出；以決策書「需求清單」節為準')
+        errors.append('需求 ID 缺漏、重複或多出；以需求文件的需求表為準')
     for row in rows:
         for key in ('scope', 'origin', 'unknown', 'next'):
             if not row.get(key):
@@ -43,8 +39,8 @@ def validate(data, decision, root):
         for item in checks:
             if item.get('result') not in STATES or not item.get('scope'):
                 errors.append(f'{row.get("id")} 子項結果／範圍無效')
-            # The index takes no "通過": handoff-ab has no per-ID mapping (plan v3
-            # section 6). A future promotion must add independently checked
+            # The index takes no "通過": handoff-ab has no per-ID mapping yet (v4 phase 0
+            # inventory). A future promotion must add independently checked
             # evidence, not just flip the result string.
             if item.get('result') == '通過':
                 errors.append(f'{row.get("id")} 索引不接受「通過」宣稱')

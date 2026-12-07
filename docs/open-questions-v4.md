@@ -22,7 +22,7 @@
 - **影響的 ID**：F2、F6、F7、F8、F28、F36、F53、D12
 - **狀態**：待使用者決定（使用者說有空再看）；須在實施計畫期 3 開跑前決定（2026-12-06 定），期 3 考的範本含裁定後的規定
 
-Q62–Q64 已在 2026-12-05 決定，紀錄在[草稿歷史](history/v4-history.md)；Q60、Q61 已在 2026-12-03 決定，紀錄在需求決策書 v3 的歷史紀錄（`docs/history/project-bootstrap-requirements-v3-history.md`）。
+Q62–Q64 已在 2026-12-05 決定，紀錄在[草稿歷史](history/v4-history.md)；Q60、Q61 已在 2026-12-03 決定，紀錄在需求決策書 v3 的歷史紀錄（已封存：`archive/docs/project-bootstrap-requirements-v3-history.md`）。
 
 ## 還沒編號
 

@@ -192,5 +192,58 @@ class ContradictionTests(unittest.TestCase):
                 result = check({'P.md': base + line + '\n'}, config)
                 self.assertIn('reverse-rule', codes(result))
 
+
+HEADED = '''# 待決事項
+
+## 已登記
+
+### Q1 崩潰後解除
+
+- **起因**：說明。
+- **狀態**：待使用者決定
+
+### Q2 舊問題
+
+- **狀態**：已決（2026-11-02）
+
+## 還沒編號
+
+- Q2 早已定案。
+'''
+HEADED_CONFIG = {
+    'rules': [RULE],
+    'registry': {'doc': 'open.md', 'heading': r'(^| > )已登記( > |$)', 'entries': 'headings'},
+    'pending_sections': [{'doc': 'HANDOFF.md', 'heading': r'懸置事項'}],
+}
+
+
+class HeadedRegistryTests(unittest.TestCase):
+    """2026-12-07 (v4 phase 1): the registry lists each question under its own heading."""
+
+    def headed(self, **changes):
+        base = docs(**{'open.md': HEADED})
+        base.pop('decision.md')
+        base.update(changes)
+        return base
+
+    def test_heading_entries_give_pending_and_decided(self):
+        result = check(self.headed(), HEADED_CONFIG)
+        self.assertEqual((result['findings'], result['unknown']), ([], []))
+        stale = self.headed(**{'HANDOFF.md': HANDOFF.replace('Q1', 'Q2')})
+        self.assertEqual(codes(check(stale, HEADED_CONFIG)), ['decided-still-pending'])
+        unregistered = self.headed(**{'HANDOFF.md': HANDOFF.replace('Q1', 'Q9')})
+        self.assertEqual(codes(check(unregistered, HEADED_CONFIG)), ['pending-unregistered'])
+
+    def test_entry_without_status_or_duplicated_is_reported(self):
+        no_status = HEADED.replace('- **狀態**：已決（2026-11-02）', '- **起因**：沒寫狀態。')
+        self.assertIn('registry-entry-malformed',
+                      codes(check(self.headed(**{'open.md': no_status}), HEADED_CONFIG)))
+        dup = HEADED.replace('### Q2 舊問題', '### Q1 又一題')
+        self.assertIn('registry-duplicate-id', codes(check(self.headed(**{'open.md': dup}), HEADED_CONFIG)))
+        gone = HEADED.replace('## 已登記', '## 別的')
+        self.assertIn(('open.md', 'registry-section-missing'),
+                      check(self.headed(**{'open.md': gone}), HEADED_CONFIG)['unknown'])
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -109,6 +109,42 @@ def check_rules(lines, rules):
 _ENTRY = re.compile(r'^\s*[-*]\s+\*\*(?P<id>[A-Z][A-Za-z]*\d+)\*\*.*?狀態：(?P<status>待決|已決)')
 
 
+_HEADED_ID = re.compile(r'(?:^| > )(?P<id>[A-Z][A-Za-z]*\d+)\b[^>]*$')
+_HEADED_STATUS = re.compile(r'^\s*[-*]\s+\*\*狀態\*\*：(?P<status>.*)$')
+
+
+def parse_headed_registry(lines, doc, heading):
+    """Entries written as headings (2026-12-07, v4 phase 1: the open-questions file).
+
+    Each subsection of the registry section whose heading starts with an ID is one
+    entry; its ``- **狀態**：`` line says pending (starts with 待) or decided. A
+    subsection without that line is malformed, and the same ID under two
+    headings is a duplicate; both are reported, not dropped.
+    """
+    entries, findings, found, seen = {}, [], False, {}
+    for section, number, line in lines.get(doc, ()):
+        if not re.search(heading, section):
+            continue
+        found = True
+        head = _HEADED_ID.search(section)
+        if not head:
+            continue
+        eid = head.group('id')
+        if seen.setdefault(eid, section) != section:
+            if (eid, 'dup') not in seen:
+                seen[(eid, 'dup')] = True
+                findings.append({'doc': doc, 'line': number, 'code': 'registry-duplicate-id', 'id': eid})
+            continue
+        status = _HEADED_STATUS.match(line)
+        if status:
+            entries[eid] = 'pending' if status.group('status').startswith('待') else 'decided'
+    for eid, section in list(seen.items()):
+        if isinstance(eid, str) and eid not in entries:
+            first = min(n for s_, n, _ in lines.get(doc, ()) if s_ == section)
+            findings.append({'doc': doc, 'line': first, 'code': 'registry-entry-malformed'})
+    return entries, findings, found
+
+
 def parse_registry(lines, doc, heading):
     """Entries of the registry section; a malformed entry is reported, not dropped.
 
@@ -133,8 +169,9 @@ def parse_registry(lines, doc, heading):
     return entries, findings, found
 
 
-def check_pending(lines, registry_doc, registry_heading, pending_sections):
-    entries, findings, found = parse_registry(lines, registry_doc, registry_heading)
+def check_pending(lines, registry_doc, registry_heading, pending_sections, headed=False):
+    parse = parse_headed_registry if headed else parse_registry
+    entries, findings, found = parse(lines, registry_doc, registry_heading)
     unknown = [] if found else [(registry_doc, 'registry-section-missing')]
     ids = re.compile(r'\b(' + '|'.join(map(re.escape, entries)) + r')\b') if entries else None
     for place in pending_sections:
@@ -180,7 +217,8 @@ def check(docs, config):
     registry = config.get('registry')
     if registry:
         found, more = check_pending(lines, registry['doc'], registry['heading'],
-                                    config.get('pending_sections', ()))
+                                    config.get('pending_sections', ()),
+                                    registry.get('entries') == 'headings')
         findings += found
         unknown += more
     overall = '矛盾' if findings else '未知' if unknown else '未發現'
@@ -208,17 +246,15 @@ REPO_CONFIG = {
         'required_in': ['README.md', KIT_DOC],
     }, {
         'id': 'requirement-count',
-        'canonical': '51',
+        'canonical': '55',
         'variants': {
-            '51': [r'(?<!\d)51 ?(個穩定需求 ?ID|條需求|個需求|項需求)'],
-            'other': [r'(?<!\d)(?!51)\d{2} ?(個穩定需求 ?ID|條需求|個需求|項需求)'],
+            '55': [r'(?<!\d)55 ?(個穩定需求 ?ID|條需求|個需求|項需求|個 F ?ID)'],
+            'other': [r'(?<!\d)(?!55)\d{2} ?(個穩定需求 ?ID|條需求|個需求|項需求|個 F ?ID)'],
         },
-        # 2026-11-17（v3 Q39）：v2 封存、不再被程式讀取，需求數的權威改看 v3。
+        # 2026-12-07（v4 期 1）：需求數的權威是需求 v4 的需求表（55 個 F ID，現況索引照它）。
+        # v4 的文件不重述這個數，所以沒有必須寫的地方；寫了而寫錯照樣抓。
         'docs': ['README.md', 'AGENTS.md', 'ARCHITECTURE.md', 'HANDOFF.md',
-                 'project-bootstrap-requirements-decision-v3.md',
-                 'project-bootstrap-implementation-plan-v3.md'],
-        # 2026-11-21（v3 Q57）：AGENTS 不再重述需求數，只有決策書必須寫；其他文件寫錯照樣抓。
-        'required_in': ['project-bootstrap-requirements-decision-v3.md'],
+                 'docs/requirements-v4.md', 'docs/implementation-v4.md'],
     }, {
         # 2026-11-02／F12: the busy marker coordinates; it is not a mutual-exclusion lock.
         'id': 'busy-marker-not-lock',
@@ -262,21 +298,17 @@ REPO_CONFIG = {
         'docs': ['README.md', 'AGENTS.md', 'ARCHITECTURE.md', KIT_DOC],
         'required_in': ['AGENTS.md', KIT_DOC],
     }],
-    # 2026-11-16（v3 Q37 的連帶）：登記處改指 v3 第 8 節。v3 Q32 (b) 讓兩本並存時
-    # 寫著「工具認得的仍是 v2 第 6 節」，但新編號從 Q32 起就只發在 v3，HANDOFF 的
-    # 懸置要引用的也只會是 v3 的編號；指著 v2 等於這條規則永遠無法滿足。
-    'registry': {'doc': 'project-bootstrap-requirements-decision-v3.md',
-                 'heading': r'(^| > )8\. 待決事項$'},
+    # 2026-12-07（v4 期 1）：登記處是 v4 的待決事項檔「已登記」一節，每題一個標題。
+    'registry': {'doc': 'docs/open-questions-v4.md', 'heading': r'(^| > )已登記( > |$)',
+                 'entries': 'headings'},
     'pending_sections': [{'doc': 'HANDOFF.md', 'heading': r'懸置事項'}],
     # Dated log lines and the decisions record state what was true then.
     'history': [{'doc': 'ARCHITECTURE.md', 'line': r'^> (最後更新：)?\d{4}-\d{2}-\d{2}'}],
     'scan_fences': [KIT_DOC],
 }
 REPO_DOCS = ('README.md', 'AGENTS.md', 'ARCHITECTURE.md', KIT_DOC, 'HANDOFF.md',
-             # 唯一需求書，也是待決登記處（2026-11-16；2026-11-17 v3 Q39 起 v2 封存不讀）。
-             'project-bootstrap-requirements-decision-v3.md',
-             # 2026-11-17：實施權威改成實施計畫 v3，舊實現規劃封存不讀。
-             'project-bootstrap-implementation-plan-v3.md')
+             # 2026-12-07（v4 期 1）：需求、實施計畫與待決登記處改讀 v4，v3 封存不讀。
+             'docs/requirements-v4.md', 'docs/implementation-v4.md', 'docs/open-questions-v4.md')
 
 
 def read_docs(root, names):

@@ -1,7 +1,7 @@
 # 封存索引
 
 > 最後更新：2026-11-18（資料夾從 `docs/archive/` 搬到根目錄冷區 `archive/docs/`，需求決策書 v3 Q45）；前次同日（資料夾從 `docs/history/` 改名 `docs/archive/`，需求決策書 v3 Q44；`docs/history/` 改放可以自由查的熱歷史）；前次 2026-11-17（加 handoff-ab 的改進計畫與 ARCHITECT 的結構變更紀錄）；前次同日（建立：根目錄 19 份結案或被取代的需求與計畫類文件封存到這裡）
-> **平常不讀，要回溯歷史先經使用者同意**（需求決策書 v3 Q39）。程式與測試不得引用這裡任何檔，`verify_bootstrap.py`「封存原件」會擋。現行權威是[需求決策書 v3](../../project-bootstrap-requirements-decision-v3.md)（要什麼）與[實施計畫 v3](../../project-bootstrap-implementation-plan-v3.md)（怎麼走過去）。
+> **平常不讀，要回溯歷史先經使用者同意**（需求決策書 v3 Q39）。程式與測試不得引用這裡任何檔，`verify_bootstrap.py`「封存原件」會擋。現行的約束文件是 v4 那組，見 [AGENTS.md](../../AGENTS.md) 專用規則 3（2026-12-07 起；v3 的決策書與計畫也已封存在這裡）。
 > 除了 v2 決策書逐位元組凍結，其餘檔搬來時只把連到根目錄的相對連結改成 `../../`，內文不改；檔內的「權威版」「待決」「未採納」都是當時的狀態。
 
 ## 決策書與需求定義
@@ -10,6 +10,8 @@
 |---|---|---|---|
 | [requirements-decision-v2.md](requirements-decision-v2.md) | 需求決策書決策版本 2，含 Q1–Q31 與逐條否決理由 | 2026-11-17 退休，凍結原件（v3 Q39） | 51 個需求 ID 沿用到 v3 第 4 節 |
 | [project-bootstrap-requirements-history.md](project-bootstrap-requirements-history.md) | 需求定義 v1 到 v3.10 的全文與修訂理由 | 2026-11-06 封存，由決策版本 2 取代 | 需求 ID 到 v3.10 為止的來歷；現行條文在 v3 第 4 節 |
+| [project-bootstrap-requirements-decision-v3.md](project-bootstrap-requirements-decision-v3.md)、[project-bootstrap-requirements-v3-history.md](project-bootstrap-requirements-v3-history.md) | 需求決策書 v3 與它的歷史紀錄（修改紀錄、已決的 Q32–Q61） | 2026-12-07 v4 期 1 封存，由 v4 的目標、需求與設計原則取代 | 需求 ID 拆分與退役見 v4 的需求與歷史紀錄；現況索引 2026-12-07 遷到 v4 |
+| [project-bootstrap-implementation-plan-v3.md](project-bootstrap-implementation-plan-v3.md)、[project-bootstrap-implementation-v3-history.md](project-bootstrap-implementation-v3-history.md) | 實施計畫 v3 與它的歷史紀錄：路線選擇、三期、非目標 | 2026-12-07 v4 期 1 封存，由 v4 的實施計畫取代 | v4 實施計畫的分期與「暫緩與另案」；放棄的路線在 v4 歷史紀錄 |
 
 ## 需求來回討論（2026-11-04 到 11-06）
 

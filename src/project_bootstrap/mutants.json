@@ -145,6 +145,31 @@
      "file": "src/project_bootstrap/contradictions.py",
      "old": "        if not re.match(r'^[-*]\\s+', line):\n            continue\n        entry = _ENTRY.match(line)",
      "new": "        if not re.match(r'^\\s*[-*]\\s+', line):\n            continue\n        entry = _ENTRY.match(line)"
+    },
+    {
+     "file": "src/project_bootstrap/contradictions.py",
+     "old": "            entries[eid] = 'pending' if status.group('status').startswith('待') else 'decided'\n",
+     "new": "            entries[eid] = 'pending'\n"
+    },
+    {
+     "file": "src/project_bootstrap/contradictions.py",
+     "old": "        if seen.setdefault(eid, section) != section:\n",
+     "new": "        if False:\n"
+    },
+    {
+     "file": "src/project_bootstrap/contradictions.py",
+     "old": "        if isinstance(eid, str) and eid not in entries:\n",
+     "new": "        if False:\n"
+    },
+    {
+     "file": "src/project_bootstrap/contradictions.py",
+     "old": "        if not head:\n            continue\n        eid = head.group('id')\n",
+     "new": "        if not head:\n            head = re.search(r'(?P<id>.+)', section)\n        eid = head.group('id')\n"
+    },
+    {
+     "file": "src/project_bootstrap/contradictions.py",
+     "old": "    parse = parse_headed_registry if headed else parse_registry\n",
+     "new": "    parse = parse_registry\n"
     }
    ]
   },
@@ -317,138 +342,73 @@
     },
     {
      "file": "src/project_bootstrap/trail_sources.py",
-     "old": "        if len(row) < 3 or not re.fullmatch(r'D\\d+', row[0].strip('*')):\n            continue\n",
-     "new": "        if len(row) < 3:\n            continue\n"
-    },
-    {
-     "file": "src/project_bootstrap/trail_sources.py",
-     "old": "    baseline = f'決策書決策版本 {version.group(1)}' if version else ''",
-     "new": "    baseline = '決策書'"
-    },
-    {
-     "file": "src/project_bootstrap/trail_sources.py",
-     "old": "    date = version.group(2) if version and version.group(2) else ''\n",
-     "new": "    date = '2026-11-13'\n"
-    },
-    {
-     "file": "src/project_bootstrap/trail_sources.py",
-     "old": "                          'rationale': row[2]})\n",
-     "new": "                          'rationale': row[1]})\n"
-    },
-    {
-     "file": "src/project_bootstrap/trail_sources.py",
-     "old": "    if len(chosen) != 1:",
-     "new": "    if not chosen:"
-    },
-    {
-     "file": "src/project_bootstrap/trail_sources.py",
-     "old": "    rows = [r for r in _rows(body) if len(r) == 4]",
-     "new": "    rows = _rows(body)"
-    },
-    {
-     "file": "src/project_bootstrap/trail_sources.py",
-     "old": "                              for r in rows if r is not chosen[0]]}]",
-     "new": "                              for r in rows]}]"
-    },
-    {
-     "file": "src/project_bootstrap/trail_sources.py",
-     "old": "            milestones.append({'id': 'phase-' + phase.group(1), 'goal': row[1], 'exit': row[2],\n                               'status': status.get('phase-' + phase.group(1), 'planned')})",
-     "new": "            milestones.append({'id': 'phase-' + phase.group(1), 'goal': row[1], 'exit': row[2],\n                               'status': 'planned'})"
-    },
-    {
-     "file": "src/project_bootstrap/trail_sources.py",
-     "old": "        phase = re.fullmatch(r'第 ?(\\d+) ?期', row[0])",
-     "new": "        phase = re.match(r'(\\S+)', row[0])"
-    },
-    {
-     "file": "src/project_bootstrap/trail_sources.py",
-     "old": "        if not status.startswith('已決'):\n            continue\n",
-     "new": "        if False:\n            continue\n"
-    },
-    {
-     "file": "src/project_bootstrap/trail_sources.py",
-     "old": "    body, heading = _section(text, r'\\d+\\. (?:待決事項|決策紀錄)')\n",
-     "new": "    body, heading = _section(text, r'\\d+\\. ')\n"
-    },
-    {
-     "file": "src/project_bootstrap/trail_sources.py",
-     "old": "    body, heading = _section(text, r'\\d+\\. (?:待決事項|決策紀錄)')\n",
-     "new": "    body, heading = _section(text, r'\\d+\\. (?:待決事項)')\n"
-    },
-    {
-     "file": "src/project_bootstrap/trail_sources.py",
-     "old": "    baseline = f'{number.group(2)}第 {number.group(1)} 節' if number else ''\n",
-     "new": "    baseline = '待決事項第 6 節'\n"
-    },
-    {
-     "file": "src/project_bootstrap/trail_sources.py",
-     "old": "        elif items and line.startswith('  - '):",
-     "new": "        elif items and line.startswith('- '):"
-    },
-    {
-     "file": "src/project_bootstrap/trail_sources.py",
-     "old": "            if kind.group(1) == '採用理由':\n                rationale = kind.group(3)\n",
-     "new": "            if kind.group(1) == '採用理由':\n                pass\n"
-    },
-    {
-     "file": "src/project_bootstrap/trail_sources.py",
-     "old": "                                     'outcome': 'rejected' if kind.group(1) == '未選' else 'deferred',",
-     "new": "                                     'outcome': 'rejected',"
-    },
-    {
-     "file": "src/project_bootstrap/trail_sources.py",
-     "old": "        for letter in sorted(set(_LETTER.findall(listed)) - set(_CHOSEN.findall(status)) - named):",
-     "new": "        for letter in []:"
-    },
-    {
-     "file": "src/project_bootstrap/trail_sources.py",
-     "old": "        for letter in sorted(set(_LETTER.findall(listed)) - set(_CHOSEN.findall(status)) - named):",
-     "new": "        for letter in sorted(set(_LETTER.findall(listed)) - named):"
-    },
-    {
-     "file": "src/project_bootstrap/trail_sources.py",
-     "old": "_CHOSEN = re.compile(r'[採選](?: AI 建議)? \\(([a-z])\\)')",
-     "new": "_CHOSEN = re.compile(r'[採選] \\(([a-z])\\)')"
-    },
-    {
-     "file": "src/project_bootstrap/trail_sources.py",
-     "old": "        day = _DAY.search(status)\n",
-     "new": "        day = _DAY.search(head)\n"
-    },
-    {
-     "file": "src/project_bootstrap/trail_sources.py",
-     "old": "        rationale, alternatives = status.partition('理由：')[2].rstrip('）'), []\n",
-     "new": "        rationale, alternatives = '', []\n"
-    },
-    {
-     "file": "src/project_bootstrap/trail_sources.py",
-     "old": "        title, _, rationale = item.partition('理由：')\n        decisions.append({'id': 'plan-nongoal-%d'",
-     "new": "        title, rationale = item, ''\n        decisions.append({'id': 'plan-nongoal-%d'"
-    },
-    {
-     "file": "src/project_bootstrap/trail_sources.py",
-     "old": "                          'title': title.strip(), 'status': 'rejected', 'date': date,",
-     "new": "                          'title': title.strip(), 'status': 'accepted', 'date': date,"
-    },
-    {
-     "file": "src/project_bootstrap/trail_sources.py",
-     "old": "    body, _ = _section(text, r'[\\d.]*\\s*非目標')\n",
-     "new": "    body = text\n"
-    },
-    {
-     "file": "src/project_bootstrap/trail_sources.py",
-     "old": "                if replaced.group(1):",
-     "new": "                if False:"
-    },
-    {
-     "file": "src/project_bootstrap/trail_sources.py",
-     "old": "            decision.update(status='superseded', superseded_by=superseded_by)",
-     "new": "            pass"
-    },
-    {
-     "file": "src/project_bootstrap/trail_sources.py",
      "old": "            newer['supersedes'] = d['id']",
      "new": "            pass"
+    },
+    {
+     "file": "src/project_bootstrap/trail_sources.py",
+     "old": "        phase = re.fullmatch(r'(\\d+) \\S.*', row[0])\n",
+     "new": "        phase = re.fullmatch(r'(\\d+).*', row[0])\n"
+    },
+    {
+     "file": "src/project_bootstrap/trail_sources.py",
+     "old": "            milestones.append({'id': 'phase-' + phase.group(1), 'goal': row[1], 'exit': row[3],\n",
+     "new": "            milestones.append({'id': 'phase-' + phase.group(1), 'goal': row[1], 'exit': row[2],\n"
+    },
+    {
+     "file": "src/project_bootstrap/trail_sources.py",
+     "old": "    body, _ = _section(text, r'放棄的路線')\n",
+     "new": "    body, _ = _section(text, r'決策紀錄')\n"
+    },
+    {
+     "file": "src/project_bootstrap/trail_sources.py",
+     "old": "                          'status': 'rejected', 'date': days[-1] if days else '',\n",
+     "new": "                          'status': 'rejected', 'date': days[0] if days else '',\n"
+    },
+    {
+     "file": "src/project_bootstrap/trail_sources.py",
+     "old": "                          'rationale': rest.lstrip('：:').strip()})\n",
+     "new": "                          'rationale': rest})\n"
+    },
+    {
+     "file": "src/project_bootstrap/trail_sources.py",
+     "old": "        if len(row) != 3:\n",
+     "new": "        if len(row) < 2:\n"
+    },
+    {
+     "file": "src/project_bootstrap/trail_sources.py",
+     "old": "                          'baseline': '實施計畫「暫緩與另案」', 'rationale': row[2]})\n",
+     "new": "                          'baseline': '實施計畫「暫緩與另案」', 'rationale': row[1]})\n"
+    },
+    {
+     "file": "src/project_bootstrap/trail_sources.py",
+     "old": "    body, _ = _section(text, r'暫緩與另案')\n",
+     "new": "    body, _ = _section(text, r'分期')\n"
+    },
+    {
+     "file": "src/project_bootstrap/trail_sources.py",
+     "old": "_LEAD = re.compile(r'^- \\*\\*(\\d{4}-\\d{2}-\\d{2}) ([^*]+)\\*\\*(.*)$')\n",
+     "new": "_LEAD = re.compile(r'^\\s*- \\*\\*(\\d{4}-\\d{2}-\\d{2}) ([^*]+)\\*\\*(.*)$')\n"
+    },
+    {
+     "file": "src/project_bootstrap/trail_sources.py",
+     "old": "            decision.update(status='superseded', superseded_by='history:' + replaced.group(1).strip())\n",
+     "new": "            decision.update(status='superseded')\n"
+    },
+    {
+     "file": "src/project_bootstrap/trail_sources.py",
+     "old": "        if newer is not None and 'supersedes' not in newer:\n            newer['supersedes'] = d['id']\n    return decisions\n",
+     "new": "        pass\n    return decisions\n"
+    },
+    {
+     "file": "src/project_bootstrap/trail_sources.py",
+     "old": "        decision['rationale'] = re.sub(r'^（[^）]*）', '', rest).lstrip('：:').strip()\n",
+     "new": "        decision['rationale'] = rest.lstrip('：:').strip()\n"
+    },
+    {
+     "file": "src/project_bootstrap/trail_sources.py",
+     "old": "    body, _ = _section(text, r'決策紀錄')\n    decisions = []\n    for line in body.splitlines():\n",
+     "new": "    body = text\n    decisions = []\n    for line in body.splitlines():\n"
     }
    ]
   },
@@ -581,13 +541,13 @@
     },
     {
      "file": "src/project_bootstrap/registry.py",
-     "old": "    section = rest[:end.start()] if end else rest\n",
-     "new": "    section = rest\n"
+     "old": "    return re.findall(r'^\\| \\d+ \\| (F\\d+[ab]?) \\|', text, re.MULTILINE)\n",
+     "new": "    return re.findall(r'^\\|(?: \\d+ \\|)? (F\\d+[ab]?) \\|', text, re.MULTILINE)\n"
     },
     {
      "file": "src/project_bootstrap/registry.py",
-     "old": "    if not match:\n        return []\n    rest = text[match.end():]\n",
-     "new": "    if not match:\n        return ['F1', 'F11']\n    rest = text[match.end():]\n"
+     "old": "    return re.findall(r'^\\| \\d+ \\| (F\\d+[ab]?) \\|', text, re.MULTILINE)\n",
+     "new": "    return re.findall(r'\\| \\d+ \\| (F\\d+[ab]?) \\|', text, re.MULTILINE)\n"
     }
    ]
   },
@@ -620,11 +580,6 @@
      "file": "src/project_bootstrap/trail_sources.py",
      "old": "                          'rationale': rest.strip()})\n",
      "new": "                          'rationale': item.strip()})\n"
-    },
-    {
-     "file": "src/project_bootstrap/trail_sources.py",
-     "old": "    for item in re.findall(r'^- \\*\\*(.+)$', body, re.MULTILINE):\n",
-     "new": "    for item in re.findall(r'^\\s*- \\*\\*(.+)$', body, re.MULTILINE):\n"
     },
     {
      "file": "src/project_bootstrap/trail_sources.py",

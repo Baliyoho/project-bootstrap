@@ -1,54 +1,56 @@
 {
   "schema": 1,
-  "updated": "2026-11-18",
-  "authority": "全部 51 個 ID 與 F11／F13／F43 子項的實作狀態；強度與處置照需求決策書 v3 第 4 節，需求以決策書為準",
-  "evidence_policy": "證據只列現行的程式、測試與資料，是重跑入口，不是執行成功的證明；本輪結果由 tools/run_tests.py 輸出。索引不接受「通過」：handoff-ab 的情境沒有逐 ID 對應。退役與「想要」的 ID 標不適用。2026-11-18（決策書 v3 Q46）v2 的程式全部封存，v2 時期的來源、敘述與指向封存程式的證據跟著拿掉，要回溯看 Git 歷史",
+  "updated": "2026-12-07",
+  "authority": "全部 55 個 F ID 的實作狀態；強度照需求 v4（docs/requirements-v4.md），需求以它為準",
+  "evidence_policy": "證據只列現行的程式、測試與資料，是重跑入口，不是執行成功的證明；本輪結果由 tools/run_tests.py 輸出。索引不接受「通過」：handoff-ab 的情境還沒有逐 ID 對應。「想要」的 ID 標不適用，退役的 ID 不列。2026-12-07 從 v3 遷移（實施計畫 v4「改讀 v3 結構的程式」）：v3 的判定不直接沿用，證據保留為重跑入口，適用範圍照 D2 另判；更早的經過看 Git 歷史",
   "requirements": [
     {
       "id": "F1",
       "result": "未驗證",
-      "scope": "v3 強度：留痕（降強度）；達成證據依 v3 第 6 節的 handoff-ab 結果檢查",
-      "origin": "需求決策書 v3 第 4 節",
-      "unknown": "v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。目前沒有現行程式或測試對應這條需求。",
-      "next": "照實施計畫 v3 的分期驗收；改到這條需求時補 v3 證據"
+      "scope": "v4 強度：留痕（項次 17）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 17",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
     },
     {
       "id": "F2",
       "result": "未驗證",
-      "scope": "v3 強度：留痕（降強度）；達成證據依 v3 第 6 節的 handoff-ab 結果檢查",
-      "origin": "需求決策書 v3 第 4 節",
-      "unknown": "v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。目前沒有現行程式或測試對應這條需求。",
-      "next": "照實施計畫 v3 的分期驗收；改到這條需求時補 v3 證據"
+      "scope": "v4 強度：留痕（項次 18）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 18",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
     },
     {
       "id": "F3",
       "result": "未驗證",
-      "scope": "v3 強度：留痕＋不變條件（降強度）；達成證據依 v3 第 6 節的 handoff-ab 結果檢查",
-      "origin": "需求決策書 v3 第 4 節",
-      "unknown": "v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。目前沒有現行程式或測試對應這條需求。",
-      "next": "照實施計畫 v3 的分期驗收；改到這條需求時補 v3 證據"
+      "scope": "v4 強度：只靠遵守（項次 59）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 59",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
     },
     {
       "id": "F4",
       "result": "未驗證",
-      "scope": "v3 強度：偵測（保留）；達成證據依 v3 第 6 節的 handoff-ab 結果檢查",
-      "origin": "需求決策書 v3 第 4 節",
-      "unknown": "v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。目前沒有現行程式或測試對應這條需求。",
-      "next": "照實施計畫 v3 的分期驗收；改到這條需求時補 v3 證據"
+      "scope": "v4 強度：提醒（項次 32）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 32",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
     },
     {
       "id": "F5",
       "result": "未驗證",
-      "scope": "v3 強度：留痕（降強度）；達成證據依 v3 第 6 節的 handoff-ab 結果檢查",
-      "origin": "需求決策書 v3 第 4 節",
-      "unknown": "v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。目前沒有現行程式或測試對應這條需求。",
-      "next": "照實施計畫 v3 的分期驗收；改到這條需求時補 v3 證據"
+      "scope": "v4 強度：留痕（項次 19）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 19",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
     },
     {
       "id": "F6",
       "result": "未驗證",
-      "scope": "v3 強度：留痕（保留）；達成證據依 v3 第 6 節的 handoff-ab 結果檢查",
-      "origin": "需求決策書 v3 第 4 節",
+      "scope": "v4 強度：留痕（項次 43）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 43",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。 v3 時期記載：v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。列出的證據只證明這些檢查擋得到反例，不證明需求達成。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判",
       "evidence": [
         {
           "path": "src/project_bootstrap/trail.py",
@@ -70,15 +72,15 @@
           "path": "tests/test_trail_repo.py",
           "scope": "本 repo 真文件：D1–D15 有理由與日期、每個已決 Q 列出卻沒選的選項都有理由、AGENTS 每條規則走得到有日期的理由段落、計畫有分期與非目標"
         }
-      ],
-      "unknown": "v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。列出的證據只證明這些檢查擋得到反例，不證明需求達成。",
-      "next": "照實施計畫 v3 的分期驗收；改到這條需求時補 v3 證據"
+      ]
     },
     {
       "id": "F7",
       "result": "未驗證",
-      "scope": "v3 強度：留痕（保留）；達成證據依 v3 第 6 節的 handoff-ab 結果檢查",
-      "origin": "需求決策書 v3 第 4 節",
+      "scope": "v4 強度：留痕（項次 44）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 44",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。 v3 時期記載：v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。列出的證據只證明這些檢查擋得到反例，不證明需求達成。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判",
       "evidence": [
         {
           "path": "src/project_bootstrap/trail.py",
@@ -100,15 +102,15 @@
           "path": "tests/test_trail_repo.py",
           "scope": "本 repo 真文件：D1–D15 有理由與日期、每個已決 Q 列出卻沒選的選項都有理由、AGENTS 每條規則走得到有日期的理由段落、計畫有分期與非目標"
         }
-      ],
-      "unknown": "v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。列出的證據只證明這些檢查擋得到反例，不證明需求達成。",
-      "next": "照實施計畫 v3 的分期驗收；改到這條需求時補 v3 證據"
+      ]
     },
     {
       "id": "F8",
       "result": "未驗證",
-      "scope": "v3 強度：留痕（保留）；達成證據依 v3 第 6 節的 handoff-ab 結果檢查",
-      "origin": "需求決策書 v3 第 4 節",
+      "scope": "v4 強度：留痕（項次 45）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 45",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。 v3 時期記載：v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。列出的證據只證明這些檢查擋得到反例，不證明需求達成。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判",
       "evidence": [
         {
           "path": "src/project_bootstrap/trail.py",
@@ -130,84 +132,71 @@
           "path": "tests/test_trail_repo.py",
           "scope": "本 repo 真文件：D1–D15 有理由與日期、每個已決 Q 列出卻沒選的選項都有理由、AGENTS 每條規則走得到有日期的理由段落、計畫有分期與非目標"
         }
-      ],
-      "unknown": "v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。列出的證據只證明這些檢查擋得到反例，不證明需求達成。",
-      "next": "照實施計畫 v3 的分期驗收；改到這條需求時補 v3 證據"
+      ]
     },
     {
-      "id": "F9",
+      "id": "F9a",
       "result": "未驗證",
-      "scope": "v3 強度：偵測＋提示（降強度）；達成證據依 v3 第 6 節的 handoff-ab 結果檢查",
-      "origin": "需求決策書 v3 第 4 節",
-      "unknown": "v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。目前沒有現行程式或測試對應這條需求。",
-      "next": "照實施計畫 v3 的分期驗收；改到這條需求時補 v3 證據"
+      "scope": "v4 強度：提醒（項次 22）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 22；由 v3 的 F9 拆出",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
     },
     {
-      "id": "F10",
+      "id": "F9b",
       "result": "未驗證",
-      "scope": "v3 強度：偵測＋阻擋（限 push 前 hook）（降強度）；達成證據依 v3 第 6 節的 handoff-ab 結果檢查",
-      "origin": "需求決策書 v3 第 4 節",
-      "unknown": "v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。目前沒有現行程式或測試對應這條需求。",
-      "next": "照實施計畫 v3 的分期驗收；改到這條需求時補 v3 證據"
+      "scope": "v4 強度：只靠遵守（項次 23）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 23；由 v3 的 F9 拆出",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
+    },
+    {
+      "id": "F10a",
+      "result": "未驗證",
+      "scope": "v4 強度：只靠遵守（項次 24）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 24；由 v3 的 F10 拆出",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
+    },
+    {
+      "id": "F10b",
+      "result": "未驗證",
+      "scope": "v4 強度：阻擋（項次 25）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 25；由 v3 的 F10 拆出",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
     },
     {
       "id": "F11",
       "result": "未驗證",
-      "scope": "v3 強度：(a) 偵測（保留 (a)、退役 (b)）；達成證據依 v3 第 6 節的 handoff-ab 結果檢查",
-      "origin": "需求決策書 v3 第 4 節",
-      "unknown": "v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。目前沒有現行程式或測試對應這條需求。",
-      "next": "照實施計畫 v3 的分期驗收；改到這條需求時補 v3 證據",
-      "parts": {
-        "a": {
-          "result": "未驗證",
-          "scope": "v3 第 4 節對應子項的強度",
-          "unknown": "子項同樣沒有 v3 的逐項驗收"
-        },
-        "b": {
-          "result": "不適用",
-          "scope": "v3 第 4 節：覆寫歸因退役（屬執行屏障，D9）",
-          "unknown": "子項同樣沒有 v3 的逐項驗收"
-        }
-      }
+      "scope": "v4 強度：只靠遵守（項次 33）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 33",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
     },
     {
       "id": "F12",
       "result": "未驗證",
-      "scope": "v3 強度：留痕（降強度）；達成證據依 v3 第 6 節的 handoff-ab 結果檢查",
-      "origin": "需求決策書 v3 第 4 節",
-      "unknown": "v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。目前沒有現行程式或測試對應這條需求。",
-      "next": "照實施計畫 v3 的分期驗收；改到這條需求時補 v3 證據"
+      "scope": "v4 強度：留痕（項次 35）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 35",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
     },
     {
       "id": "F13",
       "result": "未驗證",
-      "scope": "v3 強度：留痕（降強度）；達成證據依 v3 第 6 節的 handoff-ab 結果檢查",
-      "origin": "需求決策書 v3 第 4 節",
-      "unknown": "v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。目前沒有現行程式或測試對應這條需求。",
-      "next": "照實施計畫 v3 的分期驗收；改到這條需求時補 v3 證據",
-      "parts": {
-        "normal": {
-          "result": "未驗證",
-          "scope": "v3 第 4 節對應子項的強度",
-          "unknown": "子項同樣沒有 v3 的逐項驗收"
-        },
-        "interrupted": {
-          "result": "未驗證",
-          "scope": "v3 第 4 節對應子項的強度",
-          "unknown": "子項同樣沒有 v3 的逐項驗收"
-        },
-        "device-lost": {
-          "result": "未驗證",
-          "scope": "v3 第 4 節對應子項的強度",
-          "unknown": "子項同樣沒有 v3 的逐項驗收"
-        }
-      }
+      "scope": "v4 強度：留痕（項次 26）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 26",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
     },
     {
       "id": "F14",
       "result": "未驗證",
-      "scope": "v3 強度：偵測（保留）；達成證據依 v3 第 6 節的 handoff-ab 結果檢查",
-      "origin": "需求決策書 v3 第 4 節",
+      "scope": "v4 強度：提醒（項次 1）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 1",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。 v3 時期記載：v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。列出的證據只證明這些檢查擋得到反例，不證明需求達成。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判",
       "evidence": [
         {
           "path": "src/project_bootstrap/surfaces.py",
@@ -225,23 +214,23 @@
           "path": "tests/test_surfaces_repo.py",
           "scope": "用 src/kit 範本建的 git 專案（本機 bare origin），綠燈、落後、未提交、被占用、沒有上游、fetch 失敗等狀態下，Claude Code 與 Codex 的開場文字、push 前 hook 結果與讀到的程序相同"
         }
-      ],
-      "unknown": "v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。列出的證據只證明這些檢查擋得到反例，不證明需求達成。",
-      "next": "照實施計畫 v3 的分期驗收；改到這條需求時補 v3 證據"
+      ]
     },
     {
       "id": "F15",
       "result": "未驗證",
-      "scope": "v3 強度：偵測（保留）；達成證據依 v3 第 6 節的 handoff-ab 結果檢查",
-      "origin": "需求決策書 v3 第 4 節",
-      "unknown": "v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。目前沒有現行程式或測試對應這條需求。",
-      "next": "照實施計畫 v3 的分期驗收；改到這條需求時補 v3 證據"
+      "scope": "v4 強度：提醒（項次 2）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 2",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
     },
     {
       "id": "F16a",
       "result": "未驗證",
-      "scope": "v3 強度：偵測（保留）；達成證據依 v3 第 6 節的 handoff-ab 結果檢查",
-      "origin": "需求決策書 v3 第 4 節",
+      "scope": "v4 強度：提醒（項次 27）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 27",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。 v3 時期記載：v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。列出的證據只證明這些檢查擋得到反例，不證明需求達成。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判",
       "evidence": [
         {
           "path": "src/project_bootstrap/resume.py",
@@ -255,25 +244,23 @@
           "path": "tests/test_resume_repo.py",
           "scope": "本 repo 與生成骨架在空家目錄下找得到程序"
         }
-      ],
-      "unknown": "v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。列出的證據只證明這些檢查擋得到反例，不證明需求達成。",
-      "next": "照實施計畫 v3 的分期驗收；改到這條需求時補 v3 證據"
+      ]
     },
     {
       "id": "F16b",
       "result": "不適用",
-      "scope": "v3 強度：—（想要）；達成證據依 v3 第 6 節的 handoff-ab 結果檢查",
-      "origin": "需求決策書 v3 第 4 節",
-      "unknown": "v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。目前沒有現行程式或測試對應這條需求。",
+      "scope": "v4：想要（項次 30）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 30",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。",
       "next": "不適用：想要，不構成交付義務"
     },
     {
       "id": "F17",
       "result": "未驗證",
-      "scope": "v3 強度：偵測（保留）；達成證據依 v3 第 6 節的 handoff-ab 結果檢查",
-      "origin": "需求決策書 v3 第 4 節",
-      "unknown": "2026-11-18 起新專案跑 bootstrap.py（決策書 v3 Q49）；測試只證明安裝程式在 macOS 寫得出目標形狀，還沒有 handoff-ab 式的結果檢查，也沒在 Windows 跑過。",
-      "next": "照實施計畫 v3 的分期驗收；改到這條需求時補 v3 證據",
+      "scope": "v4 強度：提醒（項次 3）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 3",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。 v3 時期記載：2026-11-18 起新專案跑 bootstrap.py（決策書 v3 Q49）；測試只證明安裝程式在 macOS 寫得出目標形狀，還沒有 handoff-ab 式的結果檢查，也沒在 Windows 跑過。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判",
       "evidence": [
         {
           "path": "src/project_bootstrap/installer.py",
@@ -290,12 +277,30 @@
       ]
     },
     {
-      "id": "F18",
+      "id": "F18a",
       "result": "未驗證",
-      "scope": "v3 強度：提示（降強度）；達成證據依 v3 第 6 節的 handoff-ab 結果檢查",
-      "origin": "需求決策書 v3 第 4 節",
-      "unknown": "2026-11-18 起專案升級可跑 bootstrap.py update（決策書 v3 Q49）；提示仍靠開場 hook，沒有 handoff-ab 式的結果檢查。",
-      "next": "照實施計畫 v3 的分期驗收；改到這條需求時補 v3 證據",
+      "scope": "v4 強度：提醒（項次 4）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 4；由 v3 的 F18 拆出",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。 v3 時期記載：2026-11-18 起專案升級可跑 bootstrap.py update（決策書 v3 Q49）；提示仍靠開場 hook，沒有 handoff-ab 式的結果檢查。 證據沿自 v3 的 F18，未分 a、b，適用範圍照 D2 另判。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判",
+      "evidence": [
+        {
+          "path": "src/project_bootstrap/installer.py",
+          "scope": "bootstrap.py 的安裝與更新邏輯（決策書 v3 Q49）：訪談、寫檔不覆寫、逐檔雜湊、答案檔擋祕密"
+        },
+        {
+          "path": "tests/test_bootstrap_repo.py",
+          "scope": "在暫存資料夾實跑 bootstrap.py：空資料夾、已有檔案、update 保留專案內容、CRLF、兩支 hook（只在 macOS 跑過）"
+        }
+      ]
+    },
+    {
+      "id": "F18b",
+      "result": "未驗證",
+      "scope": "v4 強度：提醒（項次 5）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 5；由 v3 的 F18 拆出",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。 v3 時期記載：2026-11-18 起專案升級可跑 bootstrap.py update（決策書 v3 Q49）；提示仍靠開場 hook，沒有 handoff-ab 式的結果檢查。 證據沿自 v3 的 F18，未分 a、b，適用範圍照 D2 另判。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判",
       "evidence": [
         {
           "path": "src/project_bootstrap/installer.py",
@@ -310,16 +315,18 @@
     {
       "id": "F19",
       "result": "未驗證",
-      "scope": "v3 強度：偵測（保留）；達成證據依 v3 第 6 節的 handoff-ab 結果檢查",
-      "origin": "需求決策書 v3 第 4 節",
-      "unknown": "v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。目前沒有現行程式或測試對應這條需求。",
-      "next": "照實施計畫 v3 的分期驗收；改到這條需求時補 v3 證據"
+      "scope": "v4 強度：提醒（項次 40）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 40",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
     },
     {
       "id": "F20",
       "result": "未驗證",
-      "scope": "v3 強度：留痕＋不變條件（降強度）；達成證據依 v3 第 6 節的 handoff-ab 結果檢查",
-      "origin": "需求決策書 v3 第 4 節",
+      "scope": "v4 強度：只靠遵守（項次 20）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 20",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。 v3 時期記載：v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。列出的證據只證明這些檢查擋得到反例，不證明需求達成。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判",
       "evidence": [
         {
           "path": "src/project_bootstrap/mdlinks.py",
@@ -329,85 +336,77 @@
           "path": "tests/test_mdlinks.py",
           "scope": "合成文件：參照式連結、括號目標、程式碼與 HTML 內的連結的讀法，死連結被報出"
         }
-      ],
-      "unknown": "v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。列出的證據只證明這些檢查擋得到反例，不證明需求達成。",
-      "next": "照實施計畫 v3 的分期驗收；改到這條需求時補 v3 證據"
-    },
-    {
-      "id": "F21",
-      "result": "未驗證",
-      "scope": "v3 強度：留痕（降強度）；達成證據依 v3 第 6 節的 handoff-ab 結果檢查",
-      "origin": "需求決策書 v3 第 4 節",
-      "unknown": "v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。目前沒有現行程式或測試對應這條需求。",
-      "next": "照實施計畫 v3 的分期驗收；改到這條需求時補 v3 證據"
+      ]
     },
     {
       "id": "F22",
       "result": "未驗證",
-      "scope": "v3 強度：偵測（保留）；達成證據依 v3 第 6 節的 handoff-ab 結果檢查",
-      "origin": "需求決策書 v3 第 4 節",
+      "scope": "v4 強度：提醒（項次 41）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 41",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。 v3 時期記載：v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。列出的證據只證明這些檢查擋得到反例，不證明需求達成。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判",
       "evidence": [
         {
           "path": "tools/verify_bootstrap.py",
           "scope": "「共用制度」一項量 AGENTS.md 共用制度不超過 40 行、全檔不超過 100 行（D11），超過就失敗"
         }
-      ],
-      "unknown": "v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。列出的證據只證明這些檢查擋得到反例，不證明需求達成。",
-      "next": "照實施計畫 v3 的分期驗收；改到這條需求時補 v3 證據"
+      ]
     },
     {
       "id": "F23",
       "result": "未驗證",
-      "scope": "v3 強度：偵測（保留）；達成證據依 v3 第 6 節的 handoff-ab 結果檢查",
-      "origin": "需求決策書 v3 第 4 節",
-      "unknown": "v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。目前沒有現行程式或測試對應這條需求。",
-      "next": "照實施計畫 v3 的分期驗收；改到這條需求時補 v3 證據"
+      "scope": "v4 強度：只靠遵守（項次 42）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 42",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
     },
     {
       "id": "F24",
       "result": "未驗證",
-      "scope": "v3 強度：偵測（保留）；達成證據依 v3 第 6 節的 handoff-ab 結果檢查",
-      "origin": "需求決策書 v3 第 4 節",
-      "unknown": "v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。目前沒有現行程式或測試對應這條需求。",
-      "next": "照實施計畫 v3 的分期驗收；改到這條需求時補 v3 證據"
+      "scope": "v4 強度：只靠遵守（項次 16）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 16",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
     },
     {
       "id": "F25",
       "result": "未驗證",
-      "scope": "v3 強度：偵測（保留）；達成證據依 v3 第 6 節的 handoff-ab 結果檢查",
-      "origin": "需求決策書 v3 第 4 節",
-      "unknown": "v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。目前沒有現行程式或測試對應這條需求。",
-      "next": "照實施計畫 v3 的分期驗收；改到這條需求時補 v3 證據"
+      "scope": "v4 強度：提醒（項次 36）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 36",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
     },
     {
       "id": "F26",
       "result": "不適用",
-      "scope": "v3 強度：—（想要）；達成證據依 v3 第 6 節的 handoff-ab 結果檢查",
-      "origin": "需求決策書 v3 第 4 節",
-      "unknown": "v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。目前沒有現行程式或測試對應這條需求。",
+      "scope": "v4：想要（項次 38）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 38",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。",
       "next": "不適用：想要，不構成交付義務"
     },
     {
       "id": "F27",
       "result": "不適用",
-      "scope": "v3 強度：—（想要）；達成證據依 v3 第 6 節的 handoff-ab 結果檢查",
-      "origin": "需求決策書 v3 第 4 節",
-      "unknown": "v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。目前沒有現行程式或測試對應這條需求。",
+      "scope": "v4：想要（項次 39）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 39",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。",
       "next": "不適用：想要，不構成交付義務"
     },
     {
       "id": "F28",
       "result": "未驗證",
-      "scope": "v3 強度：留痕（降強度）；達成證據依 v3 第 6 節的 handoff-ab 結果檢查",
-      "origin": "需求決策書 v3 第 4 節",
-      "unknown": "v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。目前沒有現行程式或測試對應這條需求。",
-      "next": "照實施計畫 v3 的分期驗收；改到這條需求時補 v3 證據"
+      "scope": "v4 強度：留痕（項次 28）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 28",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
     },
     {
       "id": "F29",
       "result": "未驗證",
-      "scope": "v3 強度：偵測（保留）；達成證據依 v3 第 6 節的 handoff-ab 結果檢查",
-      "origin": "需求決策書 v3 第 4 節",
+      "scope": "v4 強度：提醒（項次 10）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 10",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。 v3 時期記載：v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。列出的證據只證明這些檢查擋得到反例，不證明需求達成。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判",
       "evidence": [
         {
           "path": "src/project_bootstrap/mutants.py",
@@ -421,65 +420,47 @@
           "path": "tests/test_mutants.py",
           "scope": "合成套件：分得出 killed、survived 與 stale，空規格不算通過，原始檔不被改動"
         }
-      ],
-      "unknown": "v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。列出的證據只證明這些檢查擋得到反例，不證明需求達成。",
-      "next": "照實施計畫 v3 的分期驗收；改到這條需求時補 v3 證據"
+      ]
     },
     {
       "id": "F30",
       "result": "未驗證",
-      "scope": "v3 強度：留痕（降強度）；達成證據依 v3 第 6 節的 handoff-ab 結果檢查",
-      "origin": "需求決策書 v3 第 4 節",
-      "unknown": "v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。目前沒有現行程式或測試對應這條需求。",
-      "next": "照實施計畫 v3 的分期驗收；改到這條需求時補 v3 證據"
-    },
-    {
-      "id": "F31",
-      "result": "不適用",
-      "scope": "v3 強度：—（退役）；達成證據依 v3 第 6 節的 handoff-ab 結果檢查",
-      "origin": "需求決策書 v3 第 4 節",
-      "unknown": "v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。目前沒有現行程式或測試對應這條需求。",
-      "next": "不適用：退役，不再是需求"
+      "scope": "v4 強度：留痕（項次 6）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 6",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
     },
     {
       "id": "F32",
       "result": "未驗證",
-      "scope": "v3 強度：留痕（降強度）；達成證據依 v3 第 6 節的 handoff-ab 結果檢查",
-      "origin": "需求決策書 v3 第 4 節",
-      "unknown": "v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。目前沒有現行程式或測試對應這條需求。",
-      "next": "照實施計畫 v3 的分期驗收；改到這條需求時補 v3 證據"
-    },
-    {
-      "id": "F33",
-      "result": "不適用",
-      "scope": "v3 強度：—（退役）；達成證據依 v3 第 6 節的 handoff-ab 結果檢查",
-      "origin": "需求決策書 v3 第 4 節",
-      "unknown": "v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。目前沒有現行程式或測試對應這條需求。",
-      "next": "不適用：退役，不再是需求"
+      "scope": "v4 強度：留痕（項次 21）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 21",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
     },
     {
       "id": "F34",
       "result": "未驗證",
-      "scope": "v3 強度：留痕（降強度）；達成證據依 v3 第 6 節的 handoff-ab 結果檢查",
-      "origin": "需求決策書 v3 第 4 節",
-      "unknown": "v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。目前沒有現行程式或測試對應這條需求。",
-      "next": "照實施計畫 v3 的分期驗收；改到這條需求時補 v3 證據"
+      "scope": "v4 強度：留痕（項次 49）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 49",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
     },
     {
       "id": "F35",
       "result": "未驗證",
-      "scope": "v3 強度：偵測（降強度）；達成證據依 v3 第 6 節的 handoff-ab 結果檢查",
-      "origin": "需求決策書 v3 第 4 節",
-      "unknown": "v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。目前沒有現行程式或測試對應這條需求。",
-      "next": "照實施計畫 v3 的分期驗收；改到這條需求時補 v3 證據"
+      "scope": "v4 強度：提醒（項次 7）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 7",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
     },
     {
       "id": "F36",
       "result": "未驗證",
-      "scope": "v3 強度：偵測（保留）；達成證據依 v3 第 6 節的 handoff-ab 結果檢查",
-      "origin": "需求決策書 v3 第 4 節",
-      "unknown": "2026-11-18 起 bootstrap.py update 照 owners.json 只動骨架擁有的部分（決策書 v3 Q49），測試只在 macOS 跑過，沒有 handoff-ab 式的結果檢查。",
-      "next": "照實施計畫 v3 的分期驗收；改到這條需求時補 v3 證據",
+      "scope": "v4 強度：提醒（項次 50）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 50",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。 v3 時期記載：2026-11-18 起 bootstrap.py update 照 owners.json 只動骨架擁有的部分（決策書 v3 Q49），測試只在 macOS 跑過，沒有 handoff-ab 式的結果檢查。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判",
       "evidence": [
         {
           "path": "src/kit/owners.json",
@@ -492,86 +473,68 @@
       ]
     },
     {
-      "id": "F37",
-      "result": "未驗證",
-      "scope": "v3 強度：留痕（降強度）；達成證據依 v3 第 6 節的 handoff-ab 結果檢查",
-      "origin": "需求決策書 v3 第 4 節",
-      "unknown": "v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。目前沒有現行程式或測試對應這條需求。",
-      "next": "照實施計畫 v3 的分期驗收；改到這條需求時補 v3 證據"
-    },
-    {
-      "id": "F38",
-      "result": "不適用",
-      "scope": "v3 強度：—（退役）；達成證據依 v3 第 6 節的 handoff-ab 結果檢查",
-      "origin": "需求決策書 v3 第 4 節",
-      "unknown": "v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。目前沒有現行程式或測試對應這條需求。",
-      "next": "不適用：退役，不再是需求"
-    },
-    {
-      "id": "F39",
-      "result": "不適用",
-      "scope": "v3 強度：—（退役）；達成證據依 v3 第 6 節的 handoff-ab 結果檢查",
-      "origin": "需求決策書 v3 第 4 節",
-      "unknown": "v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。目前沒有現行程式或測試對應這條需求。",
-      "next": "不適用：退役，不再是需求"
-    },
-    {
       "id": "F40",
       "result": "未驗證",
-      "scope": "v3 強度：留痕（降強度）；達成證據依 v3 第 6 節的 handoff-ab 結果檢查",
-      "origin": "需求決策書 v3 第 4 節",
-      "unknown": "v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。目前沒有現行程式或測試對應這條需求。",
-      "next": "照實施計畫 v3 的分期驗收；改到這條需求時補 v3 證據"
+      "scope": "v4 強度：留痕（項次 47）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 47",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
     },
     {
-      "id": "F41",
-      "result": "不適用",
-      "scope": "v3 強度：—（退役）；達成證據依 v3 第 6 節的 handoff-ab 結果檢查",
-      "origin": "需求決策書 v3 第 4 節",
-      "unknown": "v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。目前沒有現行程式或測試對應這條需求。",
-      "next": "不適用：退役，不再是需求"
-    },
-    {
-      "id": "F42",
+      "id": "F42a",
       "result": "未驗證",
-      "scope": "v3 強度：委託（見決策書）；達成證據依 v3 第 6 節的 handoff-ab 結果檢查",
-      "origin": "需求決策書 v3 第 4 節",
-      "unknown": "v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。目前沒有現行程式或測試對應這條需求。",
-      "next": "委託給工具（D9），本專案不實作；只確認工具確實提供"
+      "scope": "v4 強度：阻擋（項次 62）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 62；由 v3 的 F42 拆出",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
     },
     {
-      "id": "F43",
+      "id": "F42b",
       "result": "未驗證",
-      "scope": "v3 強度：(a) 偵測／(b) 留痕（降強度）；達成證據依 v3 第 6 節的 handoff-ab 結果檢查",
-      "origin": "需求決策書 v3 第 4 節",
-      "unknown": "v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。目前沒有現行程式或測試對應這條需求。 2026-11-18 起安裝程式的答案檔會進 Git，bootstrap.py 看到常見金鑰樣式會拒絕（決策書 v3 Q49，tests/test_installer.py）；這只擋這一個入口，不是 (a) 的整體證據。",
-      "next": "照實施計畫 v3 的分期驗收；改到這條需求時補 v3 證據",
-      "parts": {
-        "a": {
-          "result": "未驗證",
-          "scope": "v3 第 4 節對應子項的強度",
-          "unknown": "子項同樣沒有 v3 的逐項驗收"
-        },
-        "b": {
-          "result": "未驗證",
-          "scope": "v3 第 4 節對應子項的強度",
-          "unknown": "子項同樣沒有 v3 的逐項驗收"
-        }
-      }
+      "scope": "v4 強度：只靠遵守（項次 63）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 63；由 v3 的 F42 拆出",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
     },
     {
-      "id": "F44",
+      "id": "F43a",
       "result": "未驗證",
-      "scope": "v3 強度：留痕（降強度）；達成證據依 v3 第 6 節的 handoff-ab 結果檢查",
-      "origin": "需求決策書 v3 第 4 節",
-      "unknown": "v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。目前沒有現行程式或測試對應這條需求。",
-      "next": "照實施計畫 v3 的分期驗收；改到這條需求時補 v3 證據"
+      "scope": "v4 強度：提醒（項次 64）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 64；由 v3 的 F43 拆出",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。 v3 時期記載：2026-11-18 起安裝程式的答案檔會進 Git，bootstrap.py 看到常見金鑰樣式會拒絕（決策書 v3 Q49，tests/test_installer.py）；這只擋這一個入口，不是 (a) 的整體證據。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
+    },
+    {
+      "id": "F43b",
+      "result": "未驗證",
+      "scope": "v4 強度：只靠遵守（項次 65）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 65；由 v3 的 F43 拆出",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。 v3 時期記載：2026-11-18 起安裝程式的答案檔會進 Git，bootstrap.py 看到常見金鑰樣式會拒絕（決策書 v3 Q49，tests/test_installer.py）；這只擋這一個入口，不是 (a) 的整體證據。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
+    },
+    {
+      "id": "F44a",
+      "result": "未驗證",
+      "scope": "v4 強度：留痕（項次 60）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 60；由 v3 的 F44 拆出",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
+    },
+    {
+      "id": "F44b",
+      "result": "未驗證",
+      "scope": "v4 強度：只靠遵守（項次 61）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 61；由 v3 的 F44 拆出",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
     },
     {
       "id": "F45",
       "result": "不適用",
-      "scope": "v3 強度：—（想要）；達成證據依 v3 第 6 節的 handoff-ab 結果檢查",
-      "origin": "需求決策書 v3 第 4 節",
+      "scope": "v4：想要（項次 58）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 58",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。 v3 時期記載：v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。列出的證據只證明這些檢查擋得到反例，不證明需求達成。",
+      "next": "不適用：想要，不構成交付義務",
       "evidence": [
         {
           "path": "src/project_bootstrap/contradictions.py",
@@ -613,15 +576,15 @@
           "path": "tests/test_schema_check.py",
           "scope": "真檔案通過，壞形狀各被拒；要 uv run pytest"
         }
-      ],
-      "unknown": "v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。列出的證據只證明這些檢查擋得到反例，不證明需求達成。",
-      "next": "不適用：想要，不構成交付義務"
+      ]
     },
     {
       "id": "F46",
       "result": "未驗證",
-      "scope": "v3 強度：偵測（保留）；達成證據依 v3 第 6 節的 handoff-ab 結果檢查",
-      "origin": "需求決策書 v3 第 4 節",
+      "scope": "v4 強度：提醒（項次 11）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 11",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。 v3 時期記載：v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。列出的證據只證明這些檢查擋得到反例，不證明需求達成。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判",
       "evidence": [
         {
           "path": "tools/verify_bootstrap.py",
@@ -631,15 +594,15 @@
           "path": "tests/test_mdlinks_repo.py",
           "scope": "對本 repo 受版控的 Markdown 用解析器再查一次死連結，跟驗證器的正規式檢查互為第二意見"
         }
-      ],
-      "unknown": "v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。列出的證據只證明這些檢查擋得到反例，不證明需求達成。",
-      "next": "照實施計畫 v3 的分期驗收；改到這條需求時補 v3 證據"
+      ]
     },
     {
       "id": "F47",
       "result": "未驗證",
-      "scope": "v3 強度：留痕（降強度）；達成證據依 v3 第 6 節的 handoff-ab 結果檢查",
-      "origin": "需求決策書 v3 第 4 節",
+      "scope": "v4 強度：留痕（項次 13）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 13",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。 v3 時期記載：v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。列出的證據只證明這些檢查擋得到反例，不證明需求達成。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判",
       "evidence": [
         {
           "path": "src/kit/capabilities.json",
@@ -657,23 +620,23 @@
           "path": "tests/test_capabilities_repo.py",
           "scope": "本 repo：部署包的跨工具表跟能力表逐位元組相同，改了能力表沒重生會被抓"
         }
-      ],
-      "unknown": "v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。列出的證據只證明這些檢查擋得到反例，不證明需求達成。",
-      "next": "照實施計畫 v3 的分期驗收；改到這條需求時補 v3 證據"
+      ]
     },
     {
       "id": "F48",
       "result": "未驗證",
-      "scope": "v3 強度：委託＋不變條件（見決策書）；達成證據依 v3 第 6 節的 handoff-ab 結果檢查",
-      "origin": "需求決策書 v3 第 4 節",
-      "unknown": "v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。目前沒有現行程式或測試對應這條需求。",
-      "next": "委託給工具（D9），本專案不實作；只確認工具確實提供"
+      "scope": "v4 強度：只靠遵守（項次 66）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 66",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
     },
     {
       "id": "F49",
       "result": "未驗證",
-      "scope": "v3 強度：留痕（保留）；達成證據依 v3 第 6 節的 handoff-ab 結果檢查",
-      "origin": "需求決策書 v3 第 4 節",
+      "scope": "v4 強度：留痕（項次 48）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 48",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。 v3 時期記載：v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。列出的證據只證明這些檢查擋得到反例，不證明需求達成。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判",
       "evidence": [
         {
           "path": "tools/run_tests.py",
@@ -683,17 +646,55 @@
           "path": "src/project_bootstrap/mutants.json",
           "scope": "變異組存在 repo 裡，另一台機器用 python3 -X utf8 src/project_bootstrap/mutants.py 可以重跑"
         }
-      ],
-      "unknown": "v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。列出的證據只證明這些檢查擋得到反例，不證明需求達成。",
-      "next": "照實施計畫 v3 的分期驗收；改到這條需求時補 v3 證據"
+      ]
     },
     {
       "id": "F50",
       "result": "未驗證",
-      "scope": "v3 強度：提示＋留痕（保留）；達成證據依 v3 第 6 節的 handoff-ab 結果檢查",
-      "origin": "需求決策書 v3 第 4 節",
-      "unknown": "v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。目前沒有現行程式或測試對應這條需求。",
-      "next": "照實施計畫 v3 的分期驗收；改到這條需求時補 v3 證據"
+      "scope": "v4 強度：留痕（項次 29）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 29",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
+    },
+    {
+      "id": "F51",
+      "result": "未驗證",
+      "scope": "v4 強度：留痕（項次 51）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 51；v4 新增",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
+    },
+    {
+      "id": "F52",
+      "result": "未驗證",
+      "scope": "v4 強度：留痕（項次 31）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 31；v4 新增",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
+    },
+    {
+      "id": "F53",
+      "result": "未驗證",
+      "scope": "v4 強度：留痕（項次 46）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 46；v4 新增",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
+    },
+    {
+      "id": "F54",
+      "result": "未驗證",
+      "scope": "v4 強度：只靠遵守（項次 67）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 67；v4 新增",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
+    },
+    {
+      "id": "F55",
+      "result": "未驗證",
+      "scope": "v4 強度：只靠遵守（項次 34）",
+      "origin": "需求 v4（docs/requirements-v4.md）項次 34；v4 新增",
+      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見實施計畫「期 0 盤點結果」。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
     }
   ]
 }

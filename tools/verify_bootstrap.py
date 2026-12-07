@@ -1415,8 +1415,9 @@ def source_exception_problems(architecture, source, generated):
 
 
 def step_source_exceptions(dest, tmp):
-    # 2026-11-20（v3 Q53）：宣告從 ARCHITECTURE 搬到決策書第 4 節 F46 底下。
-    architecture = (ROOT / 'project-bootstrap-requirements-decision-v3.md').read_text(encoding='utf-8')
+    # 2026-11-20（v3 Q53）：宣告從 ARCHITECTURE 搬到決策書第 4 節 F46 底下；2026-12-07（v4 期 1）
+    # 決策書封存，宣告搬到理由檔「這個 repo 是什麼」一段，需求 v4 的 F46 指向那裡。
+    architecture = (ROOT / 'docs/rationale.md').read_text(encoding='utf-8')
     problems = source_exception_problems(architecture, ROOT, dest)
     with tempfile.TemporaryDirectory(prefix='source-exception-', dir=str(tmp)) as name:
         source, generated = pathlib.Path(name) / 'source', pathlib.Path(name) / 'generated'
@@ -4344,7 +4345,7 @@ def step_tests(result=None):
         problem = tests_report_problem(report)
         valid = result.returncode == 0 and not problem
         needs_uv = report['tests'].get('needs_uv', [])
-        detail = problem or ('%s 個測試通過、現況索引與決策書一致%s' % (
+        detail = problem or ('%s 個測試通過、現況索引與需求文件一致%s' % (
             report['tests']['run'],
             '（另有 %d 個測試檔要外部套件，A4 不跑、要 uv run pytest：%s）' % (
                 len(needs_uv), '、'.join(needs_uv)) if needs_uv else ''))
