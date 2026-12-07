@@ -14,7 +14,7 @@
 
 **共用規則與專用規則分開編號**（v3 Q58）：共用制度歸部署包管，條數一變，接在後面編號的專案規則就得跟著改號；Q56 改成接續編號後，隔天 Q57 去重就讓範本、理由檔與維護手冊的引用全部翻一輪。分開編號後，共用規則增減不再牽動專用規則。代價是同一個數字在兩份清單都有，所以引用一律寫「共用規則 N」或「專用規則 N」，沒有前綴的寫法由驗證器「規則引用有前綴」擋。
 
-共用制度裡各條規則本身的理由在部署包 handoff skill 的 `reasons.md`（本機讀全域 `~/.claude/skills/handoff/reasons.md`；沒有全域副本時看範本 [src/kit/files/.claude/skills/handoff/](../src/kit/files/.claude/skills/handoff/reasons.md.tmpl)）與需求決策書 v3，這裡不重抄。
+共用規則本身的理由 12-08 起寫在部署文件裡：範本 [src/kit/files/docs/rationale.md.tmpl](../src/kit/files/docs/rationale.md.tmpl) 的「共用規則的理由」段，每條一節，部署後出現在各專案的 `docs/rationale.md`。事故原文、反例清單、session 命名細則與漏交棒的補救程序仍在 handoff skill 的 `reasons.md`（本機讀全域 `~/.claude/skills/handoff/reasons.md`；沒有全域副本時看範本 [src/kit/files/.claude/skills/handoff/](../src/kit/files/.claude/skills/handoff/reasons.md.tmpl)）。這裡都不重抄。
 
 <a id="start"></a>
 

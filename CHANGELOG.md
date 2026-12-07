@@ -3,6 +3,8 @@
 > 最後更新：2026-12-08
 > 新的在上面。目前版本與它的說明在 [src/kit/kit.md](src/kit/kit.md) 開頭的「版本」行（2026-11-18 以前在生成的 `PROJECT-BOOTSTRAP.md`，v3 Q50）；發布新一版時，把舊的版本行改寫成「前一版」移到本檔最上面。每一版都寫做了什麼與為什麼，不刪舊事故。
 
+> 2026-12-08：共用規則 1–15 的理由寫進 `docs/rationale.md` 範本的「共用規則的理由」段（產生的區段，每條規則一節）；handoff skill 的 `reasons.md` 只留事故、反例、session 命名細則與漏交棒的補救，對照表右欄改指 `docs/rationale.md` 的那些段落，驗證程式「skill 規則對照表」跟著核對部署後的 `docs/rationale.md`（新增兩個負向測試）。理由原本只在碰到才讀的 skill 參考檔裡，部署專案要質疑一條共用規則得先去翻 skill；現在它跟專用規則的理由同一個家。沒跳版。
+
 > 2026-12-08：handoff skill 的 `mode-b.md` B2 刪掉自己那張「寫入去處」表，改連 `ARCHITECTURE.md` 的「共用結構」段：哪一份寫什麼、什麼時候寫只有一個家，兩張表遲早分岔（舊表還指著已經搬走的 `docs/ai-notes/`）。沒跳版。
 
 > 2026-12-08：`.gitignore` 範本給的排除規則與 `.gitattributes` 的換行規則改成產生的區段，專案自己的排除與規則寫在標記外；`.gitignore` 原本只補兩行，舊專案因此拿不到其餘的排除規則。Codex 指標檔 `.agents/skills/handoff/SKILL.md` 的 description 改由 `tools/build_kit.py` 從權威版的 frontmatter 取，不再手抄。沒跳版。

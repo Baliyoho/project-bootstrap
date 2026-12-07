@@ -4715,6 +4715,7 @@ def step_skill_split(dest):
 RULE_MAP_HEAD = '## 規則 → 理由在哪（對照表）'
 RULE_MAP_SOURCES = ('SKILL.md', 'mode-a.md', 'mode-a-stop.md', 'mode-b.md', 'mode-0.md', 'env.md')
 RULE_MAP_WORDS = ('本段內文', '沒有寫下理由', '分節標題')
+RULE_MAP_OUTSIDE = ('docs/rationale.md',)  # 共用規則的理由搬到部署文件，右欄指得到它的段落
 
 
 def skill_headings(text):
@@ -4736,14 +4737,16 @@ def skill_headings(text):
 def rule_map_problems(files):
     """reasons.md 的對照表要涵蓋入口與四個模式檔的每個段落（決策書 Q17 (b)）。
 
-    只查涵蓋與指向：左欄每個段落都在、沒有多出不存在的段落；右欄指到的段落真的存在，
-    或是三個固定字樣之一。理由寫得對不對，這裡看不出來。
+    只查涵蓋與指向：左欄每個段落都在、沒有多出不存在的段落；右欄指到的段落真的存在
+    （skill 自己的檔，或 `docs/rationale.md` 的「共用規則 N」段），或是三個固定字樣之一。
+    理由寫得對不對，這裡看不出來。
     """
     reasons = files.get('reasons.md', '')
     if RULE_MAP_HEAD not in reasons:
         return ['reasons.md 沒有「規則 → 理由在哪」對照表']
     section = reasons.split(RULE_MAP_HEAD, 1)[1].split('\n## ', 1)[0]
-    heads = {name: skill_headings(files.get(name, '')) for name in RULE_MAP_SOURCES + ('reasons.md',)}
+    heads = {name: skill_headings(files.get(name, ''))
+             for name in RULE_MAP_SOURCES + ('reasons.md',) + RULE_MAP_OUTSIDE}
     rows, bad = {}, []
     for line in section.split('\n'):
         if not line.startswith('| ') or line.startswith('| 規則（'):
@@ -4778,6 +4781,7 @@ def rule_map_problems(files):
 def step_skill_rule_map(dest):
     files = {name: read_lf(dest / (SKILL_DIR + name)) for name in SKILL_FILES
              if (dest / (SKILL_DIR + name)).is_file()}
+    files.update({rel: read_lf(dest / rel) for rel in RULE_MAP_OUTSIDE if (dest / rel).is_file()})
     bad = rule_map_problems(files)
     rows = sum(len(skill_headings(files.get(name, ''))) for name in RULE_MAP_SOURCES)
 
@@ -4800,12 +4804,16 @@ def step_skill_rule_map(dest):
             ('右欄指到對照表自己', mutated('reasons.md', a2_row, a2_row.replace(
                 'mode-a-stop.md § A2 站對分支 |', 'reasons.md § 規則 → 理由在哪（對照表） |'))),
             ('沒有對照表', mutated('reasons.md', RULE_MAP_HEAD, '## 別的標題')),
+            ('理由檔的段落改名', mutated('docs/rationale.md', '### 共用規則 13：',
+                                   '### 共用規則十三：')),
+            ('理由檔不在', {k: v for k, v in files.items() if k not in RULE_MAP_OUTSIDE}),
         ]
         for name, copy in cases:
             if copy is None or not rule_map_problems(copy):
                 bad.append('負向測試未擋：' + name)
     record('FAIL' if bad else 'OK', 'skill 規則對照表', '；'.join(bad) if bad else
-           'reasons.md 對照表涵蓋入口與四個模式檔共 %d 個段落，右欄都指到存在的段落；%d 個負向測試'
+           'reasons.md 對照表涵蓋入口與四個模式檔共 %d 個段落，右欄都指到存在的段落（含 '
+           '`docs/rationale.md` 的共用規則段）；%d 個負向測試'
            '（只查涵蓋與指向，不判斷理由寫得對不對）' % (rows, len(cases)))
 
 
