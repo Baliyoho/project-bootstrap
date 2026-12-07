@@ -10,7 +10,7 @@
 | 想做的事或想知道的事 | 先讀 |
 |---|---|
 | 目標、需求、驗收或設計原則 | [目標](docs/design/goal.md)、[需求](docs/design/requirements.md)、[設計原則](docs/design/principles.md)；各份約束到哪見 `AGENTS.md` 專用規則 1 |
-| 待決事項 | [待決事項](docs/open-questions.md) |
+| 待決事項 | [待決事項](docs/design/open-questions.md) |
 | 某個需求 ID 做到哪 | [現況索引](docs/status.json) |
 | 分期、各期做到哪、每個實作項目的狀態 | [路線圖](docs/roadmap.md) |
 | 每項需求靠什麼實作、暫緩項目 | [實施計畫](docs/design/implementation.md) |
@@ -75,8 +75,9 @@
 | [docs/maintenance.md](docs/maintenance.md) | **AI 維護手冊**：改這個 repo 時的步驟、指令與坑 |
 | [docs/rationale.md](docs/rationale.md) | **理由檔**：AGENTS 與維護手冊每條規則的現行理由；被取代的理由記進 v4 歷史紀錄 |
 | `docs/design/`：[goal.md](docs/design/goal.md)、[principles.md](docs/design/principles.md)、[requirements.md](docs/design/requirements.md)、[implementation.md](docs/design/implementation.md) | **設計文件**（v4 約束文件）：目標、設計原則、需求、實施計畫；現行版本寫在需求檔頭，資料夾與檔名不帶版本號 |
+| `docs/design/`：[spec-rationale.md](docs/design/spec-rationale.md)、[open-questions.md](docs/design/open-questions.md) | 設計文件的理由與依據、待決事項；不是約束文件 |
 | [docs/structure.md](docs/structure.md)、[docs/glossary.md](docs/glossary.md) | **v4 約束文件**：共用協作文件結構、名詞表；各份約束到哪見 `AGENTS.md` 專用規則 1 |
-| [docs/spec-rationale.md](docs/spec-rationale.md)、[docs/open-questions.md](docs/open-questions.md)、[docs/history.md](docs/history.md) | v4 的理由與依據、待決事項，與本 repo 的歷史紀錄；不是約束文件 |
+| [docs/history.md](docs/history.md) | 本 repo 的歷史紀錄；不是約束文件 |
 | [docs/status.json](docs/status.json) | **現況索引**：逐 ID 的實作狀態與現行證據。`registry.validate`、`schema_check`、`tools/run_tests.py` 與 `test_registry_repo` 讀它 |
 | [experiments/handoff-ab/](experiments/handoff-ab/README.md) | 完整版與極簡版骨架的對照實測，v3 的依據 E1；原始資料在 gitignored 的 `dist/` |
 | [LICENSE](LICENSE) | MIT |
