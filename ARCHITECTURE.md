@@ -1,6 +1,6 @@
 # ARCHITECTURE — 這個 repo 的結構
 
-> 最後更新：2026-11-21
+> 最後更新：2026-12-07
 > 本檔回答「現在長怎樣」：鳥瞰、檔案地圖、看程式碼看不出來的副本關係，以及刻意沒有的東西。規則在 [AGENTS.md](AGENTS.md)，做法在 [AI 維護手冊](docs/maintenance.md)，理由在[理由檔](docs/rationale.md)，進度在 [HANDOFF.md](HANDOFF.md)。結構怎麼變成這樣看 Git 歷史；2026-11-17 前的逐次紀錄封存在 `archive/docs/architect-log.md`（冷區，回溯先經使用者同意）。
 
 ## 一句話
@@ -13,10 +13,11 @@
 
 | 想做的事或想知道的事 | 先讀 |
 |---|---|
-| 需求、驗收、待決事項或替代工具 | [需求決策書 v3](project-bootstrap-requirements-decision-v3.md)：唯一需求書，新的待決登記在第 8 節 |
+| 目標、需求、驗收或設計原則 | [目標](docs/goal-v4.md)、[需求](docs/requirements-v4.md)、[設計原則](docs/principles-v4.md)；各份約束到哪見 `AGENTS.md` 專用規則 3 |
+| 待決事項 | [待決事項](docs/open-questions-v4.md) |
 | 某個需求 ID 做到哪 | [現況索引](docs/status.json) |
-| 路線、分期或暫緩項目 | [實施計畫 v3](project-bootstrap-implementation-plan-v3.md) |
-| 決策書或計畫怎麼變成現在這樣、已決的 Q | [決策書歷史紀錄](docs/history/project-bootstrap-requirements-v3-history.md)、[計畫歷史紀錄](docs/history/project-bootstrap-implementation-v3-history.md)；熱歷史，碰到就讀，不用先問 |
+| 路線、分期、暫緩項目或各期做到哪 | [實施計畫](docs/implementation-v4.md)的「分期與退出條件」「各期進度」 |
+| v4 文件怎麼變成現在這樣、已決的事 | [v4 歷史紀錄](docs/history/v4-history.md)；v3 時期的在[決策書歷史紀錄](docs/history/project-bootstrap-requirements-v3-history.md)、[計畫歷史紀錄](docs/history/project-bootstrap-implementation-v3-history.md)；熱歷史，碰到就讀，不用先問 |
 | 改部署包、同步副本、改安裝程式、改 hook 訊息、寫本 repo 交接快照 | [AI 維護手冊](docs/maintenance.md) |
 | 某條規則為什麼這樣 | [理由檔](docs/rationale.md)；被取代的理由在[理由檔歷史紀錄](docs/history/rationale-history.md) |
 | 改本 repo 自己的檢查 | 程式在 `src/project_bootstrap/`、測試在 `tests/`，入口 `tools/run_tests.py`；部署包的檢查是 `tools/verify_bootstrap.py` |
@@ -51,8 +52,10 @@
 | 本檔 | 結構 |
 | [docs/maintenance.md](docs/maintenance.md) | **AI 維護手冊**：改這個 repo 時的步驟、指令與坑 |
 | [docs/rationale.md](docs/rationale.md)、[docs/history/rationale-history.md](docs/history/rationale-history.md) | **理由檔**：AGENTS 與維護手冊每條規則的現行理由；它的歷史紀錄放被取代的理由與拆分前的原文 |
-| [project-bootstrap-requirements-decision-v3.md](project-bootstrap-requirements-decision-v3.md)、[docs/history/project-bootstrap-requirements-v3-history.md](docs/history/project-bootstrap-requirements-v3-history.md) | **現行需求權威**與它的歷史紀錄（修改紀錄、已決的 Q）。`tests/test_trail_repo.py` 讀歷史紀錄的「決策紀錄」 |
-| [project-bootstrap-implementation-plan-v3.md](project-bootstrap-implementation-plan-v3.md)、[docs/history/project-bootstrap-implementation-v3-history.md](docs/history/project-bootstrap-implementation-v3-history.md) | **現行實施權威**與它的歷史紀錄。`tests/test_trail_repo.py` 讀計畫的「路線選擇」「分期」「非目標」 |
+| [docs/goal-v4.md](docs/goal-v4.md)、[docs/principles-v4.md](docs/principles-v4.md)、[docs/requirements-v4.md](docs/requirements-v4.md)、[docs/implementation-v4.md](docs/implementation-v4.md)、[docs/structure-v4.md](docs/structure-v4.md)、[docs/glossary-v4.md](docs/glossary-v4.md) | **v4 約束文件**：目標、設計原則、需求、實施計畫、共用協作文件結構、名詞表；各自約束到哪見 `AGENTS.md` 專用規則 3 |
+| [docs/spec-rationale-v4.md](docs/spec-rationale-v4.md)、[docs/open-questions-v4.md](docs/open-questions-v4.md)、[docs/history/v4-history.md](docs/history/v4-history.md) | v4 的理由與依據、待決事項、歷史紀錄；不是約束文件 |
+| [project-bootstrap-requirements-decision-v3.md](project-bootstrap-requirements-decision-v3.md)、[docs/history/project-bootstrap-requirements-v3-history.md](docs/history/project-bootstrap-requirements-v3-history.md) | v3 需求決策書與它的歷史紀錄；v4 期 1 退出前封存（修改紀錄、已決的 Q）。`tests/test_trail_repo.py` 讀歷史紀錄的「決策紀錄」 |
+| [project-bootstrap-implementation-plan-v3.md](project-bootstrap-implementation-plan-v3.md)、[docs/history/project-bootstrap-implementation-v3-history.md](docs/history/project-bootstrap-implementation-v3-history.md) | v3 實施計畫與它的歷史紀錄；v4 期 1 退出前封存。`tests/test_trail_repo.py` 讀計畫的「路線選擇」「分期」「非目標」 |
 | [collaboration-system-principles-draft.md](collaboration-system-principles-draft.md) | 協作系統的前提、效用與設計原則（共識草稿）：還不是約束文件，最終要跟決策書與計畫整合成一份新文件 |
 | [docs/status.json](docs/status.json) | **現況索引**：逐 ID 的實作狀態與現行證據。`registry.validate`、`schema_check`、`tools/run_tests.py` 與 `test_registry_repo` 讀它 |
 | [experiments/handoff-ab/](experiments/handoff-ab/README.md) | 完整版與極簡版骨架的對照實測，v3 的依據 E1；原始資料在 gitignored 的 `dist/` |
