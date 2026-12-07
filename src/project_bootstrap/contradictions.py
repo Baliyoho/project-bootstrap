@@ -254,7 +254,7 @@ REPO_CONFIG = {
         # 2026-12-07（v4 期 1）：需求數的權威是需求 v4 的需求表（55 個 F ID，現況索引照它）。
         # v4 的文件不重述這個數，所以沒有必須寫的地方；寫了而寫錯照樣抓。
         'docs': ['README.md', 'AGENTS.md', 'ARCHITECTURE.md', 'HANDOFF.md',
-                 'docs/requirements.md', 'docs/implementation.md'],
+                 'docs/design/requirements.md', 'docs/design/implementation.md'],
     }, {
         # 2026-11-02／F12: the busy marker coordinates; it is not a mutual-exclusion lock.
         'id': 'busy-marker-not-lock',
@@ -308,7 +308,7 @@ REPO_CONFIG = {
 }
 REPO_DOCS = ('README.md', 'AGENTS.md', 'ARCHITECTURE.md', KIT_DOC, 'HANDOFF.md',
              # 2026-12-07（v4 期 1）：需求、實施計畫與待決登記處改讀 v4，v3 封存不讀。
-             'docs/requirements.md', 'docs/implementation.md', 'docs/open-questions.md')
+             'docs/design/requirements.md', 'docs/design/implementation.md', 'docs/open-questions.md')
 
 
 def read_docs(root, names):

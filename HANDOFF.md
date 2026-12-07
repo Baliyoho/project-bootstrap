@@ -5,13 +5,13 @@
 
 ## 任務目標
 
-依[目標](docs/goal.md)、[設計原則](docs/principles.md)與[需求](docs/requirements.md)，照[路線圖](docs/roadmap.md)的分期把 repo 遷移到 v4，各實作怎麼做在[實施計畫](docs/implementation.md)；部署專案的共用結構與每份文件的寫法定在[共用協作文件結構](docs/structure.md)。`v4_draft` 分支從期 1 起以 v4 為約束（`AGENTS.md` 專用規則 1）；v4 分支合進 `main` 並發布時才對外生效，`main` 上仍是 v3。
+依[目標](docs/design/goal.md)、[設計原則](docs/design/principles.md)與[需求](docs/design/requirements.md)，照[路線圖](docs/roadmap.md)的分期把 repo 遷移到 v4，各實作怎麼做在[實施計畫](docs/design/implementation.md)；部署專案的共用結構與每份文件的寫法定在[共用協作文件結構](docs/structure.md)。`v4_draft` 分支從期 1 起以 v4 為約束（`AGENTS.md` 專用規則 1）；v4 分支合進 `main` 並發布時才對外生效，`main` 上仍是 v3。
 
 ## Git 狀態
 
 - Repo：public `Baliyoho/project-bootstrap`，權威分支 `main`。
 - **待續分支**：`v4_draft`
-- **工作中**：Mac ／ Claude Code ／ ㊣　12.07.22｜待指派｜工作中｜交棒0次（2026-12-07 22:41 +08 開工）
+- **工作中**：Mac ／ Claude Code ／ ㊣　12.07.22｜設計文件歸入資料夾｜工作中｜交棒0次（2026-12-07 22:41 +08 開工）
 - **骨架版本**：`2026-11-21.3`
 - 本機能力：Mac，git push 可用，Python 3.15.2，有 `uv` 與 `.venv`（要外部套件的三支測試可用 `uv run --offline pytest` 跑）。MacBook Pro：git push 可用，Python 3.13.7，沒有 `.venv`。
 

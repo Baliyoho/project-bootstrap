@@ -1883,7 +1883,7 @@ VERSION_LABEL = re.compile(r'(?<![A-Za-z0-9])[vV]([0-9]+)(?=[_-][A-Za-z])'
 ARCHIVED_VERSION = re.compile(r'archive/[vV]([0-9]+)-')
 # AGENTS 專用規則 1 連到的需求書與實施計畫：檔名含 requirements／implementation，不寫死檔名。
 # 版本號來自檔名（v3 是 project-bootstrap-requirements-decision-vN.md）或檔頭的版本行；
-# 2026-12-07 起 v4 的檔名不帶版本號（docs/requirements.md），版本只在檔頭「> 版本：N。」。
+# 2026-12-07 起 v4 的檔名不帶版本號（docs/design/requirements.md），版本只在檔頭「> 版本：N。」。
 BOOK_LINK = re.compile(r'\]\(([^)\s#]*requirements[^)\s#]*\.md)\)')
 PLAN_LINK = re.compile(r'\]\(([^)\s#]*implementation[^)\s#]*\.md)\)')
 # 2026-12-07 起「各期進度」在 AGENTS 連到的路線圖；沒有路線圖連結時退回讀實施計畫。

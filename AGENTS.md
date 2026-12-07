@@ -37,7 +37,7 @@
 
 ### 專用規則
 
-1. 本 repo 的約束文件是 v4 這組，各自約束到哪：[目標](docs/goal.md)最高，其他文件不得與它牴觸；[需求](docs/requirements.md)與[設計原則](docs/principles.md)全文約束；[實施計畫](docs/implementation.md)只約束路線、暫緩與取捨，不約束每一步的做法；[路線圖](docs/roadmap.md)只有「分期與退出條件」約束，進度不約束；[共用協作文件結構](docs/structure.md)標「已定」的條目約束，效力是需求承擔的細則，低於目標、設計原則與需求，「沿用」沒異議就照舊、「提案」不約束，跟目標、設計原則或需求衝突時停下來問使用者；[名詞表](docs/glossary.md)的定義約束全套文件的用語，本身不定規則。理由與依據、待決事項、歷史紀錄不是約束文件。要偏離先改它們：要有使用者在聊天中的決定，並在[歷史紀錄](docs/history.md)同一個 commit 記一筆，AI 只能提案。會新增或改變需求就先問；跟本檔衝突時停下來回報。
+1. 本 repo 的約束文件是 v4 這組，各自約束到哪：[目標](docs/design/goal.md)最高，其他文件不得與它牴觸；[需求](docs/design/requirements.md)與[設計原則](docs/design/principles.md)全文約束；[實施計畫](docs/design/implementation.md)只約束路線、暫緩與取捨，不約束每一步的做法；[路線圖](docs/roadmap.md)只有「分期與退出條件」約束，進度不約束；[共用協作文件結構](docs/structure.md)標「已定」的條目約束，效力是需求承擔的細則，低於目標、設計原則與需求，「沿用」沒異議就照舊、「提案」不約束，跟目標、設計原則或需求衝突時停下來問使用者；[名詞表](docs/glossary.md)的定義約束全套文件的用語，本身不定規則。理由與依據、待決事項、歷史紀錄不是約束文件。要偏離先改它們：要有使用者在聊天中的決定，並在[歷史紀錄](docs/history.md)同一個 commit 記一筆，AI 只能提案。會新增或改變需求就先問；跟本檔衝突時停下來回報。
     - 擋不到：改了約束文件卻沒記歷史。[為什麼](docs/rationale.md#rule-7)
 2. 根目錄 `archive/` 是冷區：平常不讀，要回溯先經使用者同意。
     - 擋不到：AI 自己開檔讀封存區。[為什麼](docs/rationale.md#doc-roles)

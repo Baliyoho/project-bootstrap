@@ -101,7 +101,7 @@ Codex 桌面 App 放 `~/.codex/skills/handoff/`，同樣那七個檔（2026-11-1
 
 - 規則在 [AGENTS.md](AGENTS.md)，AI 工具開工時會自動讀到；每條規則的理由在[理由檔](docs/rationale.md)。
 - 改部署包的流程、同步到已部署專案的用法與其他做法在 [AI 維護手冊](docs/maintenance.md)。
-- 目前做到哪在 [HANDOFF.md](HANDOFF.md)；需求的權威是[需求](docs/requirements.md)（v4，各份約束文件見 `AGENTS.md` 專用規則 1）；部署包的逐版變更在 [CHANGELOG.md](CHANGELOG.md)。
+- 目前做到哪在 [HANDOFF.md](HANDOFF.md)；需求的權威是[需求](docs/design/requirements.md)（v4，各份約束文件見 `AGENTS.md` 專用規則 1）；部署包的逐版變更在 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 來源
 
