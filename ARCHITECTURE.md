@@ -9,10 +9,11 @@
 
 | 想做的事或想知道的事 | 先讀 |
 |---|---|
-| 目標、需求、驗收或設計原則 | [目標](docs/goal.md)、[需求](docs/requirements.md)、[設計原則](docs/principles.md)；各份約束到哪見 `AGENTS.md` 專用規則 3 |
+| 目標、需求、驗收或設計原則 | [目標](docs/goal.md)、[需求](docs/requirements.md)、[設計原則](docs/principles.md)；各份約束到哪見 `AGENTS.md` 專用規則 1 |
 | 待決事項 | [待決事項](docs/open-questions.md) |
 | 某個需求 ID 做到哪 | [現況索引](docs/status.json) |
-| 路線、分期、暫緩項目或各期做到哪 | [實施計畫](docs/implementation.md)的「分期與退出條件」「各期進度」 |
+| 分期、各期做到哪、每個實作項目的狀態 | [路線圖](docs/roadmap.md) |
+| 每項需求靠什麼實作、暫緩項目 | [實施計畫](docs/implementation.md) |
 | 什麼時候誰決定了什麼、v4 文件怎麼變成現在這樣、被取代的理由 | [歷史紀錄](docs/history.md)；熱歷史，碰到就讀，不用先問。v3 時期的決策書、計畫與兩份歷史已封存，見[封存索引](archive/docs/README.md) |
 | 改部署包、同步副本、改安裝程式、改 hook 訊息、寫本 repo 交接快照 | [AI 維護手冊](docs/maintenance.md) |
 | 某條規則為什麼這樣 | [理由檔](docs/rationale.md)；v4 以前被取代的理由已封存（見[封存索引](archive/docs/README.md)） |
@@ -28,16 +29,16 @@
 
 | 部署結構的路徑 | 本 repo |
 |---|---|
-| `AGENTS.md`、`CLAUDE.md`、`HANDOFF.md`、`README.md`、`ARCHITECTURE.md` | 有；`AGENTS.md` 的專案專用段還是「專用規則」「碰到才讀」兩節，沒有「例外」「按需讀取」；`README.md` 的段落還是 v3 產品介紹的排法 |
+| `AGENTS.md`、`CLAUDE.md`、`HANDOFF.md`、`README.md`、`ARCHITECTURE.md` | 有；`README.md` 的段落還是 v3 產品介紹的排法 |
 | `CHANGELOG.md`（條件式：有對外發版） | 有，是範本的逐版紀錄；還混著理由與決定 |
 | `docs/rationale.md` | 有，格式是 v3 的，沒有「共用規則的理由」段 |
 | `docs/history.md` | 有；除了「決策紀錄」「前提變更」，還有 v4 文件組沿用的「修改紀錄」「退役的約束與需求」「放棄的路線」「整合時移出的內容」 |
 | `docs/glossary.md` | 沒有；名詞表是 `docs/glossary.md` |
-| `docs/roadmap.md` | 沒有；各期進度在[實施計畫](docs/implementation.md#各期進度) |
-| `.claude/hooks/` 三支、`.claude/settings.json`、`.codex/hooks.json` | 接線有；hook 是本 repo 自己的兩支 `repo-*.sh`（專用規則 1），`codex-hook.cmd` 有 |
+| `docs/roadmap.md` | 有；上半「目標與分期」，下半「項目」是實施計畫的 I1–I14 |
+| `.claude/hooks/` 三支、`.claude/settings.json`、`.codex/hooks.json` | 接線有；hook 是本 repo 自己的兩支 `repo-*.sh`（例外 1），`codex-hook.cmd` 有 |
 | `.codex/config.toml` | 沒有 |
-| `.claude/skills/handoff/`、`.agents/skills/handoff/SKILL.md` | 沒有，讀全域副本（專用規則 2） |
-| `tools/check_system.py`、`tools/verify_state.py` | 沒有，由 `tools/verify_bootstrap.py` 做（專用規則 2、9） |
+| `.claude/skills/handoff/`、`.agents/skills/handoff/SKILL.md` | 沒有，讀全域副本（例外 2） |
+| `tools/check_system.py`、`tools/verify_state.py` | 沒有，由 `tools/verify_bootstrap.py` 做（例外 2、專用規則 7） |
 | `.bootstrap/answers.json`（條件式） | 不適用：本 repo 不是用安裝程式裝的 |
 | `.gitignore`、`.gitattributes` | 有，沒有產生區段的標記 |
 
@@ -66,13 +67,14 @@
 | 路徑 | 是什麼 |
 |---|---|
 | [README.md](README.md) | 標準 README：解決什麼、怎麼用、部署後長什麼樣、跨工具相容性、參與開發、授權 |
-| [AGENTS.md](AGENTS.md) | AI 開工時自動讀：「共用制度」是部署包的逐字副本（協作目標、環境事實、共用規則 1–9）；「專案專用」是本 repo 自己的專用規則 1–9（各附會擋／擋不到）與碰到才讀的索引表 |
+| [AGENTS.md](AGENTS.md) | AI 開工時自動讀：「共用制度」是部署包的逐字副本（協作目標、環境事實、共用規則 1–9）；「專案專用」是本 repo 自己的專用規則 1–7、例外 1–2（各附擋不到）與按需讀取的索引表 |
 | [CLAUDE.md](CLAUDE.md) | Claude Code 用 `@AGENTS.md` import |
 | [HANDOFF.md](HANDOFF.md) | **當下交接快照與跨機器工作標記**：範本 3.3 的實例，不是副本；≤80 行、覆寫不累積 |
 | 本檔 | 結構 |
+| [docs/roadmap.md](docs/roadmap.md) | **路線圖**：目標與分期、各期進度，以及實施計畫 I1–I14 的項目表；分期與退出條件是約束 |
 | [docs/maintenance.md](docs/maintenance.md) | **AI 維護手冊**：改這個 repo 時的步驟、指令與坑 |
 | [docs/rationale.md](docs/rationale.md) | **理由檔**：AGENTS 與維護手冊每條規則的現行理由；被取代的理由記進 v4 歷史紀錄 |
-| [docs/goal.md](docs/goal.md)、[docs/principles.md](docs/principles.md)、[docs/requirements.md](docs/requirements.md)、[docs/implementation.md](docs/implementation.md)、[docs/structure.md](docs/structure.md)、[docs/glossary.md](docs/glossary.md) | **v4 約束文件**：目標、設計原則、需求、實施計畫、共用協作文件結構、名詞表；各自約束到哪見 `AGENTS.md` 專用規則 3 |
+| [docs/goal.md](docs/goal.md)、[docs/principles.md](docs/principles.md)、[docs/requirements.md](docs/requirements.md)、[docs/implementation.md](docs/implementation.md)、[docs/structure.md](docs/structure.md)、[docs/glossary.md](docs/glossary.md) | **v4 約束文件**：目標、設計原則、需求、實施計畫、共用協作文件結構、名詞表；各自約束到哪見 `AGENTS.md` 專用規則 1 |
 | [docs/spec-rationale.md](docs/spec-rationale.md)、[docs/open-questions.md](docs/open-questions.md)、[docs/history.md](docs/history.md) | v4 的理由與依據、待決事項，與本 repo 的歷史紀錄；不是約束文件 |
 | [docs/status.json](docs/status.json) | **現況索引**：逐 ID 的實作狀態與現行證據。`registry.validate`、`schema_check`、`tools/run_tests.py` 與 `test_registry_repo` 讀它 |
 | [experiments/handoff-ab/](experiments/handoff-ab/README.md) | 完整版與極簡版骨架的對照實測，v3 的依據 E1；原始資料在 gitignored 的 `dist/` |
@@ -107,7 +109,7 @@
 
 ### 副本拓撲
 
-同一份內容存在於多個地方的，只有下面這些。改權威的那一份，其餘照箭頭覆蓋；規則見 [AGENTS.md](AGENTS.md) 專用規則 6、7 與維護手冊「副本規則」。
+同一份內容存在於多個地方的，只有下面這些。改權威的那一份，其餘照箭頭覆蓋；規則見 [AGENTS.md](AGENTS.md) 專用規則 4、5 與維護手冊「副本規則」。
 
 ```text
 handoff skill 目錄（七個檔，同版本，整個目錄一起覆蓋）
@@ -158,7 +160,7 @@ check_docs.py
 - **但有 `HANDOFF.md` 與跨機器「工作中」標記（2026-10-30 起）**：多機維護時 `git fetch` 看不到別台機器未提交的變更，所以沿用範本 3.3 的載體與同一個欄位，不發明第二種標記。[為什麼](docs/rationale.md#what)
 - **push 前 hook 原本不裝，2026-11-14 使用者決定補裝**：F10 擋的是沒寫開工標記就推權威分支，來源少這一層就比產物少一層保護。[為什麼](docs/rationale.md#what)
 - **有自己的開場 hook（2026-11-14 起是 3.10 的逐字副本）**：只印 `[facts]`，不經 `sync_project.py` 同步。[為什麼](docs/rationale.md#copy-7)
-- **沒有 CI（2026-09-13 起）**：驗證是一個指令，跑它是專用規則 9 的義務；現在本 repo 沒有任何 workflow。[為什麼](docs/rationale.md#rule-4)
+- **沒有 CI（2026-09-13 起）**：驗證是一個指令，跑它是專用規則 7 的義務；現在本 repo 沒有任何 workflow。[為什麼](docs/rationale.md#rule-4)
 
 ## 資料流
 

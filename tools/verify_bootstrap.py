@@ -3,7 +3,7 @@
 """驗證部署包（src/kit 與生成的 bootstrap.py）本身還能不能用，本 repo 唯一的驗證腳本。
 
 改完部署包要重生一次骨架來驗；以前那是一段要人手刻的敘述，常被跳過，所以固化成一個指令
-（AGENTS.md 專用規則 9）。本 repo 自己的交接快照、開場 hook 與文件也由它檢查，不另裝 check_docs.py。
+（AGENTS.md 專用規則 7）。本 repo 自己的交接快照、開場 hook 與文件也由它檢查，不另裝 check_docs.py。
 
 用法（在本 repo 根目錄執行）：
   python -X utf8 tools/verify_bootstrap.py
@@ -57,7 +57,7 @@
 | verify_state 失敗訊號 | 命令非零退出、HTTP 500、連不上、200 但回應內容不對都要讓結束碼非零；缺憑證是 SKIP，`--strict` 才非零、`OPTIONAL` 放行；未填仍回 0；祕密要遮罩。十個情境全部實跑 | 舊版每一種情況都 return 0，畫面印著 `rc7` 而下游拿 exit 0 當服務驗收（F04） |
 | 交接快照檢查 | 超過 80 行、章節重複或欄位重複都要 exit 2（刪檔與缺章節在交接快照同組情境）；`--docs-only` 要真的關得掉；程式碼範例、帶 title 與角括號連結不得誤報，但真的死連結仍要抓到 | 第 6 項只在 HANDOFF 出現在輸入清單時才驗，整份刪掉反而回報乾淨；而連結誤報會教人「這支腳本的 FAIL 可以無視」（F08） |
 | Python 版本下限 | 兩支維護工具與安裝程式的 `MIN_PY` 存在、在檔頭擋下舊版，跟 `pyproject.toml` 的 `requires-python` 同號；README 範本寫出同一個下限；4 個負向測試（2026-11-21 使用者選定全部對齊 3.12） | 下限各處說法不一，有人照比較低的那個去裝，跑到用了新 API 的那一行才炸（F14） |
-| 已修正的主張沒復活 | 能力表 ✅ 的工具不得被散文說成沒有 skill、交接 prompt 不得有自己的 A／B 編號且要寫出模式、`verify_state` 不得以憑證為前提、版本序號只有一種定義、可攜層不得寫成「到哪都成立」；附九個負向測試 | 事實在部署包被改對，範本、操作卡與入口文件裡的舊說法照樣部署出去。綁結構不綁禁句，「」裡的引用不算主張（專用規則 8 要留為什麼）；守不了一整段敘述的準確度（F15） |
+| 已修正的主張沒復活 | 能力表 ✅ 的工具不得被散文說成沒有 skill、交接 prompt 不得有自己的 A／B 編號且要寫出模式、`verify_state` 不得以憑證為前提、版本序號只有一種定義、可攜層不得寫成「到哪都成立」；附九個負向測試 | 事實在部署包被改對，範本、操作卡與入口文件裡的舊說法照樣部署出去。綁結構不綁禁句，「」裡的引用不算主張（規則的理由不能刪，要留為什麼）；守不了一整段敘述的準確度（F15） |
 | 協作狀態契約／Git 異常提示 | 六狀態與步驟契約、21 個負向測試，含 R07 先 stage 再驗證。Git 異常：部署 hook 實跑領先／分岔／fetch 失敗要照實報出、不得建議 rebase，`AGENTS.md` 共用制度要有停止條件；本 repo hook 照舊要求停止；2 個負向測試 | 程序順序矛盾或工具提示教人自行 rebase |
 | 核心與實例優先序 | skill／README 宣告一致、override 範圍明確、7 個負向測試；同步對舊實例列版本與 MIGRATE，不改寫 | 不同步的舊協定會推翻新程序（F10） |
 | 接力協調邊界 | A2.5／A5 明列協調訊號非鎖、SHA 比對與禁止自動奪權，4 個文字負向測試 | 不宣稱並行互斥；原子 claim 留待另案（F12） |
@@ -1157,10 +1157,12 @@ def reason_link_re(target):
 REASON_LINK = reason_link_re(REASON_FILE)
 # 2026-11-21（v3 Q58）：AGENTS 分成共用與專用兩大段，規則各自編號；共用規則在標記之間、塗白不查，
 # 要逐條連理由的是「### 專用規則」。
-REASON_ITEM_SECTIONS = ('專用規則', '副本規則', '改兩支 hook 的訊息時')
+# 2026-12-07 起本 repo 的偏離放在「### 例外」，每項同樣要連理由。
+REASON_ITEM_SECTIONS = ('專用規則', '例外', '副本規則', '改兩支 hook 的訊息時')
 # 「碰到才讀」是「什麼時候 → 讀哪份」的索引表（原則草稿第 4 節），不要求理由連結；但這一節只能有表格列，
 # 夾帶一句規則就照一般章節要求理由連結，免得規則躲進索引逃掉理由連結。
-REASON_INDEX_SECTIONS = ('碰到才讀',)
+# 2026-12-07 起本 repo 叫「按需讀取」（11-24 定的名稱）；範本改名前仍叫「碰到才讀」，兩個都認。
+REASON_INDEX_SECTIONS = ('按需讀取', '碰到才讀')
 REASON_MIN_BODY = 40
 CONTRIB_FILE = 'docs/maintenance.md'
 CONTRIB_REASON = 'rationale.md'
@@ -1313,7 +1315,8 @@ def step_reason_links():
         ('錨點重複', agents, reasons + '\n' + anchor + '\n\n## 重複\n' + '字' * REASON_MIN_BODY),
         ('整節沒有理由連結', agents + '\n## 新的一節\n\n只有規則，沒有理由。\n', reasons),
         ('新增規則沒有理由', append_to_section(agents, '### 專用規則', '99. 新規則。'), reasons),
-        ('索引節夾帶規則', agents + '\n### 碰到才讀\n\n| 什麼時候 | 讀哪份 |\n|---|---|\n\n不要改 X。\n',
+        ('新增例外沒有理由', append_to_section(agents, '### 例外', '99. 新例外。'), reasons),
+        ('索引節夾帶規則', agents + '\n### 按需讀取\n\n| 什麼時候 | 讀哪份 |\n|---|---|\n\n不要改 X。\n',
          reasons),
         # v3 Q58：空的大段標題只有後面接小節時才算容器；沒有小節的空標題照樣要理由連結。
         ('空的大段標題後面沒有小節', agents + '\n## 空的大段\n\n## 另一個大段\n\n內文。[為什麼](%s#%s)\n'
@@ -1878,11 +1881,13 @@ VERSION_TOKEN = re.compile(r'(?<![A-Za-z0-9.])[vV]([0-9]+)(?![0-9])(?!\.[0-9])')
 VERSION_LABEL = re.compile(r'(?<![A-Za-z0-9])[vV]([0-9]+)(?=[_-][A-Za-z])'
                            r'|(?<=[A-Za-z0-9][_-])[vV]([0-9]+)(?![0-9A-Za-z])(?!\.[0-9])')
 ARCHIVED_VERSION = re.compile(r'archive/[vV]([0-9]+)-')
-# AGENTS 專用規則 3 連到的需求書與實施計畫：檔名含 requirements／implementation，不寫死檔名。
+# AGENTS 專用規則 1 連到的需求書與實施計畫：檔名含 requirements／implementation，不寫死檔名。
 # 版本號來自檔名（v3 是 project-bootstrap-requirements-decision-vN.md）或檔頭的版本行；
 # 2026-12-07 起 v4 的檔名不帶版本號（docs/requirements.md），版本只在檔頭「> 版本：N。」。
 BOOK_LINK = re.compile(r'\]\(([^)\s#]*requirements[^)\s#]*\.md)\)')
 PLAN_LINK = re.compile(r'\]\(([^)\s#]*implementation[^)\s#]*\.md)\)')
+# 2026-12-07 起「各期進度」在 AGENTS 連到的路線圖；沒有路線圖連結時退回讀實施計畫。
+ROADMAP_LINK = re.compile(r'\]\(([^)\s#]*roadmap[^)\s#]*\.md)\)')
 BOOK_VERSION = re.compile(r'^> (?:決策)?版本：([0-9]+)。', re.M)
 # 草稿區：還沒生效的新版草稿（D16 可保留；v4 I8 的 D16「草稿與封存區不掃」）。
 DRAFT_DIR = re.compile(r'^[vV]([0-9]+)_draft/')
@@ -2183,12 +2188,12 @@ def current_version(agents, read):
 
 
 def phase_one_exited(plan):
-    """實施計畫「各期進度」裡期 1 是否已退出：True／False；找不到這張表或期 1 那列時 None。
+    """路線圖（2026-12-07 前是實施計畫）「各期進度」裡期 1 是否已退出：True／False；找不到這張表或期 1 那列時 None。
 
     v4 期 1 開工時 AGENTS 先改指 v4，v3 的約束文件與改讀它們的程式到期 1 退出前才處理；
     舊版名稱掃描據此決定 v3 殘留算過渡中還是殘留（r3 A 項次 51）。
     """
-    section = re.search(r'^## 各期進度\s*$(.*?)(?=^## |\Z)', plan or '', re.M | re.S)
+    section = re.search(r'^#{2,3} 各期進度\s*$(.*?)(?=^#{1,3} |\Z)', plan or '', re.M | re.S)
     if not section:
         return None
     for line in section.group(1).split('\n'):
@@ -2249,9 +2254,11 @@ def step_version_names(tmp):
     if current is None:
         problems.append(why)
     else:
-        plan_path, plan_number = linked_version(agents_text, PLAN_LINK)
-        if plan_path and plan_number in (current, None):
-            exited = phase_one_exited(read_repo(plan_path))
+        road_path, road_number = linked_version(agents_text, ROADMAP_LINK)
+        if road_path is None:
+            road_path, road_number = linked_version(agents_text, PLAN_LINK)
+        if road_path and road_number in (current, None):
+            exited = phase_one_exited(read_repo(road_path))
         tracked = [p for p in run(['git', 'ls-files', '-z'], cwd=ROOT).stdout.split('\0') if p]
         problems += version_name_problems(current, tracked, read_repo,
                                           pending if exited is False else None)
@@ -2289,7 +2296,8 @@ def step_version_names(tmp):
                               ('期 1 進行中', '## 各期進度\n\n| 1 接力核心 | 進行中 |\n| 2 跨工具 | 未開始 |\n', False),
                               ('期 1 已退出', '## 各期進度\n\n| 1 接力核心 | 已退出 |\n| 10 其他 | 未開始 |\n', True),
                               ('沒有各期進度', '## 分期\n\n| 1 接力核心 | 已退出 |\n', None),
-                              ('只有期 10', '## 各期進度\n\n| 10 其他 | 進行中 |\n', None)):
+                              ('只有期 10', '## 各期進度\n\n| 10 其他 | 進行中 |\n', None),
+                              ('路線圖的三級標題', '## 目標與分期\n\n### 各期進度\n\n| 1 接力核心 | 進行中 |\n\n## 項目\n\n| 1 接力核心 | 已退出 |\n', False)):
         if phase_one_exited(plan) is not want:
             problems.append('期 1 狀態讀錯：' + label)
     # 反例：檔名、識別字、封存引用；放行：現行與較新的版本、工具版本號、文件內文、封存區本身
@@ -2342,7 +2350,7 @@ def step_version_names(tmp):
         transition = ('；過渡中：實施計畫期 1 未退出，上一版殘留 %d 處（%s 等）留到期 1 退出前清掉'
                       % (len(pending), pending[0]))
     record('OK', '版本更替', '現行版本 v%d（AGENTS 連到的需求書的檔頭版本行或檔名，兩邊都有時一致）；archive/ 與草稿區以外沒有舊版本名稱的'
-           '檔案、資料夾或程式識別字，程式不引用版本封存資料夾；版本來源 4 種反例與 3 種正常連結、期 1 狀態 5 種、檔名／識別字／封存引用 4 種、'
+           '檔案、資料夾或程式識別字，程式不引用版本封存資料夾；版本來源 4 種反例與 3 種正常連結、期 1 狀態 6 種、檔名／識別字／封存引用 4 種、'
            '過渡期與草稿區 8 種案例都照預期，現行與較新版本、工具版本號、文件內文與封存區放行%s' % (current, transition))
     return True
 

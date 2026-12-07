@@ -18,6 +18,7 @@ from project_bootstrap.trail_sources import (absences_from_architect, decisions_
 
 ROOT = Path(__file__).resolve().parents[1]
 PLAN = 'docs/implementation.md'
+ROADMAP = 'docs/roadmap.md'
 HISTORY = 'docs/history.md'
 
 
@@ -35,8 +36,8 @@ class RepoTrailTests(unittest.TestCase):
         self.assertEqual(len(rejected_routes(by_id)), len(routes))
 
     def test_roadmap_has_the_six_phases_and_an_open_one(self):
-        # v4 F8: phases 0–5 in the plan; phase 0 exited 2026-12-06, phase 1 is open.
-        milestones = roadmap_from_plan(read(PLAN), {'phase-0': 'done', 'phase-1': 'active'})
+        # v4 F8: phases 0–5 (in the roadmap since 2026-12-07); phase 0 exited 2026-12-06, phase 1 is open.
+        milestones = roadmap_from_plan(read(ROADMAP), {'phase-0': 'done', 'phase-1': 'active'})
         self.assertEqual([m['id'] for m in milestones], ['phase-%d' % n for n in range(6)])
         self.assertEqual(check_roadmap(milestones, []), [])
 

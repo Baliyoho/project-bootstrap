@@ -33,28 +33,31 @@
 
 ## 專案專用
 
-上面兩個標記之間是部署包共用制度的副本；下面是本 repo 加的規則，驗證器擋不到、要自己守的部分寫在各條底下。[為什麼](docs/rationale.md#shared)
+上面兩個標記之間是部署包共用制度的副本；下面是本 repo 的專用規則、例外與按需讀取，驗證器擋不到、要自己守的部分寫在各條底下。[為什麼](docs/rationale.md#shared)
 
 ### 專用規則
 
-1. 本 repo 沒有部署出去的開場 hook `git-freshness.sh`，改用 `.claude/hooks/repo-git-check.sh`：要重查開場事實就重跑它。
-    - 擋不到：照部署專案的習慣去跑不存在的 `git-freshness.sh`。[為什麼](docs/rationale.md#start)
-2. 本 repo 沒有專案層 handoff skill 與 `check_docs.py`，要補裝由使用者決定。共用規則 8 的 skill 連結是部署後的路徑；本 repo 改讀全域 `~/.claude/skills/handoff/`（Codex 是 `~/.codex/skills/handoff/`），這台機器沒有就讀 [src/kit/files/.claude/skills/handoff/](src/kit/files/.claude/skills/handoff/SKILL.md.tmpl)，不要搬檔或憑記憶重刻。
-    - 擋不到：全域副本比部署包舊（驗證器只印提醒）、憑記憶重刻程序。[為什麼](docs/rationale.md#what)
-3. 本 repo 的約束文件是 v4 這組，各自約束到哪：[目標](docs/goal.md)最高，其他文件不得與它牴觸；[需求](docs/requirements.md)與[設計原則](docs/principles.md)全文約束；[實施計畫](docs/implementation.md)只約束路線、分期、暫緩與取捨，不約束每一步的做法；[共用協作文件結構](docs/structure.md)標「已定」的條目約束，效力是需求承擔的細則，低於目標、設計原則與需求，「沿用」沒異議就照舊、「提案」不約束，跟目標、設計原則或需求衝突時停下來問使用者；[名詞表](docs/glossary.md)的定義約束全套文件的用語，本身不定規則。理由與依據、待決事項、歷史紀錄不是約束文件。要偏離先改它們：要有使用者在聊天中的決定，並在[歷史紀錄](docs/history.md)同一個 commit 記一筆，AI 只能提案。會新增或改變需求就先問；跟本檔衝突時停下來回報。
+1. 本 repo 的約束文件是 v4 這組，各自約束到哪：[目標](docs/goal.md)最高，其他文件不得與它牴觸；[需求](docs/requirements.md)與[設計原則](docs/principles.md)全文約束；[實施計畫](docs/implementation.md)只約束路線、暫緩與取捨，不約束每一步的做法；[路線圖](docs/roadmap.md)只有「分期與退出條件」約束，進度不約束；[共用協作文件結構](docs/structure.md)標「已定」的條目約束，效力是需求承擔的細則，低於目標、設計原則與需求，「沿用」沒異議就照舊、「提案」不約束，跟目標、設計原則或需求衝突時停下來問使用者；[名詞表](docs/glossary.md)的定義約束全套文件的用語，本身不定規則。理由與依據、待決事項、歷史紀錄不是約束文件。要偏離先改它們：要有使用者在聊天中的決定，並在[歷史紀錄](docs/history.md)同一個 commit 記一筆，AI 只能提案。會新增或改變需求就先問；跟本檔衝突時停下來回報。
     - 擋不到：改了約束文件卻沒記歷史。[為什麼](docs/rationale.md#rule-7)
-4. 根目錄 `archive/` 是冷區：平常不讀，要回溯先經使用者同意。
+2. 根目錄 `archive/` 是冷區：平常不讀，要回溯先經使用者同意。
     - 擋不到：AI 自己開檔讀封存區。[為什麼](docs/rationale.md#doc-roles)
-5. 這是公開 repo（MIT）：不寫客戶／單位名稱、內部代號、本機絕對路徑。部署包會發到每個專案，只放通用制度與佔位符，不放專案專屬內容（網址、docId、憑證檔名、業務規則）。
+3. 這是公開 repo（MIT）：不寫客戶／單位名稱、內部代號、本機絕對路徑。部署包會發到每個專案，只放通用制度與佔位符，不放專案專屬內容（網址、docId、憑證檔名、業務規則）。
     - 擋不到：部署包內容是不是專案專屬；本 repo 自己文件裡的絕對路徑、名稱與代號。提交前自己看 staged 內容。[為什麼](docs/rationale.md#rule-6)
-6. 部署包的權威是 `src/kit/`。本檔共用制度標記之間是 `src/kit/files/AGENTS.md.tmpl` 的逐字副本，改範本後手動重貼，不要就地改。改 `src/kit/` 的來源、`src/project_bootstrap/installer.py` 或 `tools/sync_project.py` 的合併函式後，跑 `python3 -X utf8 tools/build_kit.py` 重生 `bootstrap.py`，來源與產物同一個 commit；不要手改 `bootstrap.py`，不要把 `PROJECT-BOOTSTRAP.md` 放回來。[為什麼](docs/rationale.md#rule-1)
-7. 共用制度或 `.claude/skills/handoff/` 的內容改了才跳 `VERSION`，共用制度與 skill 各檔的 `source:` 標記一起換成新版本；hook 的標記跟 `VERSION` 不保證同號。標記寫法見[維護手冊](docs/maintenance.md)。
+4. 部署包的權威是 `src/kit/`。本檔共用制度標記之間是 `src/kit/files/AGENTS.md.tmpl` 的逐字副本，改範本後手動重貼，不要就地改。改 `src/kit/` 的來源、`src/project_bootstrap/installer.py` 或 `tools/sync_project.py` 的合併函式後，跑 `python3 -X utf8 tools/build_kit.py` 重生 `bootstrap.py`，來源與產物同一個 commit；不要手改 `bootstrap.py`，不要把 `PROJECT-BOOTSTRAP.md` 放回來。[為什麼](docs/rationale.md#rule-1)
+5. 共用制度或 `.claude/skills/handoff/` 的內容改了才跳 `VERSION`，共用制度與 skill 各檔的 `source:` 標記一起換成新版本；hook 的標記跟 `VERSION` 不保證同號。標記寫法見[維護手冊](docs/maintenance.md)。
     - 擋不到：內容改了卻沒跳版或沒更新標記。[為什麼](docs/rationale.md#rule-2)
-8. 別處引用規則一律寫「共用規則 N」或「專用規則 N」。[為什麼](docs/rationale.md#shared)
-9. 驗證入口是 `python3 -X utf8 tools/verify_bootstrap.py`，不是部署出去的 `verify_state.py`。改完跑它，exit 0 才算改完（有項目印 `skip` 時是 1）；提交前加 `--staged` 再跑一次，它遇到未暫存或未追蹤的檔回 exit 2。
+6. 別處引用規則一律寫「共用規則 N」或「專用規則 N」，例外寫「例外 N」。[為什麼](docs/rationale.md#shared)
+7. 驗證入口是 `python3 -X utf8 tools/verify_bootstrap.py`，不是部署出去的 `verify_state.py`。改完跑它，exit 0 才算改完（有項目印 `skip` 時是 1）；提交前加 `--staged` 再跑一次，它遇到未暫存或未追蹤的檔回 exit 2。
     - 擋不到：忘了跑。[為什麼](docs/rationale.md#rule-4)
 
-### 碰到才讀
+### 例外
+
+1. 開場與 push 前 hook：偏離部署結構的 `.claude/hooks/git-freshness.sh` 與 `pre-push-handoff.sh`。本 repo 用 `.claude/hooks/repo-git-check.sh`、`repo-pre-push.sh`，內容是兩支範本的逐字副本；要重查開場事實就重跑 `repo-git-check.sh`。
+    - 擋不到：照部署專案的習慣去跑不存在的 `git-freshness.sh`。[為什麼](docs/rationale.md#start)
+2. handoff skill 與文件檢查：偏離共用規則 8 的 skill 位置，以及部署結構必備的 `.claude/skills/handoff/` 與文件檢查程式。本 repo 改讀全域 `~/.claude/skills/handoff/`（Codex 是 `~/.codex/skills/handoff/`），這台機器沒有就讀 [src/kit/files/.claude/skills/handoff/](src/kit/files/.claude/skills/handoff/SKILL.md.tmpl)，不要搬檔或憑記憶重刻；文件檢查由專用規則 7 的驗證入口做。要補裝由使用者決定。
+    - 擋不到：全域副本比部署包舊（驗證器只印提醒）、憑記憶重刻程序。[為什麼](docs/rationale.md#what)
+
+### 按需讀取
 
 | 什麼時候 | 讀哪份 |
 |---|---|

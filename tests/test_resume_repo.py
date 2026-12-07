@@ -15,8 +15,9 @@ class ResumeRepoTests(unittest.TestCase):
     def test_empty_home_finds_the_procedure_in_the_package(self):
         with tempfile.TemporaryDirectory(prefix='bootstrap-resume-home-') as home:
             # 2026-11-21 (decision v3 Q58): what differs from a deployed project is now
-            # written as this repo's own rules ("本 repo 沒有 X，改用 Y").
-            result = check(ROOT, home, heading='專用規則')
+            # written as this repo's own rules ("本 repo 沒有 X，改用 Y"); since 2026-12-07
+            # those deviations sit under AGENTS「例外」.
+            result = check(ROOT, home, heading='例外')
         self.assertEqual((result['result'], result['reasons'], result['missing']),
                          ('通過', [], []))
         # 2026-11-18 (decision v3 Q50): the fallback is the skill template in src/kit, not the retired package.

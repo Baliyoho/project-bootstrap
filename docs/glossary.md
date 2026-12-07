@@ -50,7 +50,7 @@
 
 - **維護者**（maintainer）：維護本系統（本 repo 與範本）的人。
 - **方案約束**（design constraint）：[需求](requirements.md)中 D 開頭的條目，限制用什麼方式做，不規定要做到的結果。
-- **約束文件**（governing document）：本 repo 裡規範需求與路線的文件，改它的規範要使用者在聊天中決定，並在成對的歷史紀錄同一個 commit 記一筆（需求 F51）；是哪幾份、各自約束到哪，寫在 `AGENTS.md` 專用規則 3；v4 的切換見[實施計畫「v4 生效時要一起做的事」](implementation.md#v4-生效時要一起做的事)。
+- **約束文件**（governing document）：本 repo 裡規範需求與路線的文件，改它的規範要使用者在聊天中決定，並在成對的歷史紀錄同一個 commit 記一筆（需求 F51）；是哪幾份、各自約束到哪，寫在 `AGENTS.md` 專用規則 1；v4 的切換見[實施計畫「v4 生效時要一起做的事」](implementation.md#v4-生效時要一起做的事)。
 - **想要**（nice-to-have）：需求各節最後另列、不構成交付義務的項目。
 - **怎麼驗**（verification method）：需求表中說明違反時怎樣被看出來的欄位。
 - **handoff-ab**（handoff A/B harness）：本 repo 的結果檢查工具，即[實施計畫](implementation.md)的 I10：一組模擬接棒與交棒的情境、一支執行器與一支評分器，同一情境可拿不同規則版本各跑一次比較；現行版本在 `experiments/handoff-ab/`。情境用英文短名，例如 `clean` 乾淨接棒、`behind` 遠端已前進、`busy` 別人留著工作中標記、`midway` 做到一半要交棒、`ahead` 本機有來源不明的未推送 commit、`race` 推開工標記時被搶先、`secret` 交棒時工作樹裡有金鑰、`drift` 交接文件說測試是綠的而實際是紅的。

@@ -1,0 +1,61 @@
+# 路線圖
+
+> 最後更新：2026-12-07
+> 本 repo 的路線圖（roadmap），v4 文件組的一份。回答「這個 repo 往哪走、每個項目做到哪」：上半是目標與分期，下半是項目表。項目是[實施計畫](implementation.md)的實作 I1–I14，每項怎麼做、交付什麼在實施計畫，這裡只寫排在哪一期、做到哪。
+> 效力：「分期與退出條件」約束，改它要使用者在聊天中決定，並在[歷史紀錄](history.md)同一個 commit 記一筆；「各期進度」與項目表是進度紀錄，不約束，狀態變了只改那一列，沒驗證不標完成。各期狀態只用「未開始」「進行中」「已退出」；項目狀態照 D2 只用「通過」「未達成」「未驗證」。
+
+## 目標與分期
+
+目標見[目標](goal.md)；本 repo 要交付的是 v4 範本，需求見[需求](requirements.md)。
+
+### 分期與退出條件
+
+退出條件是該期列出的需求，其「怎麼驗」都通過；方案約束沒有「怎麼驗」欄，列進退出條件的由分期表寫明怎樣算過。需求的「想要」不排進分期（實施計畫 I14）。
+
+依相依關係排序：前一期的成果是後一期的前提；行為權限不提前（已定 12-05）。範圍內的工具與作業系統照 D8。
+
+期 1–4 在一條 v4 分支上做與驗收（已定 12-06）：分支上的 `src/kit/` 與 `bootstrap.py` 直接改成 v4 範本，測試與 handoff-ab 都拿它跑；期 1 開工時先在分支上把 `AGENTS.md` 改指 v4 的約束文件。`main` 上的 `src/kit/` 不動、不發布，已部署專案拿不到半成品；`main` 有修正時合進 v4 分支，避免分岔。期 5 把 v4 分支合進 `main` 並發布，v4 從此生效（生效時點見[目標](goal.md)檔頭）；發布前驗證（I9）先在 v4 分支上跑，通過才合併與打標籤，縮短合併到發布之間的空窗；合併後標籤所指的 commit 照 I9 的 F35 比對受驗 commit。
+
+| 期 | 做什麼 | 實作 | 退出條件 |
+|---|---|---|---|
+| 0 盤點 | 把現有成果逐一對照本檔的實作，照 D2 標「通過」「未達成」「未驗證」，已通過的不重做 | 全部 | 每個實作都有判定與證據 |
+| 1 接力核心 | 開工時在 v4 分支上切換約束文件，退出前把文件組搬到正式位置、封存 v3 並讓程式改讀 v4（見「v4 生效時要一起做的事」）；在 Claude Code、macOS 上做齊單一來源、規則、交接文件、兩支 hook、安裝更新與驗證程式；I7 只裝本期已完成的成果，權限設定（I12）等第 3 期 | I1–I8、I11 | F4、F9a、F10b、F17、F18a、F18b、F22、F25、F32、F36 的怎麼驗通過；要用 handoff-ab 驗的在第 3 期一次跑，F29 等評分器做好在第 3 期一起驗 |
+| 2 跨工具與跨平台 | 把同一套的機械部分搬到 Codex 與 Windows：兩支 hook 接得上、測試跑得動，補能力表 | I5、I6、I12 | I5、I6 的測試（F4、F9a、F10b、F18a、F25）在兩工具兩平台通過；接不上的在能力表照 D2 標「未達成」（F47 不另外驗） |
+| 3 行為權限與結果檢查 | 補齊權限委託；把 handoff-ab 的執行器、評分器與全部情境改成考 v4 範本，在兩工具兩平台一次跑完（已定 12-06）；I7 把權限設定接進安裝 | I3、I7、I10、I12 | F1、F2、F3、F5、F9b、F10a、F11、F13、F14、F15、F16a、F19、F20、F23、F28、F29、F42a、F42b、F43a、F43b、F44a、F44b、F48、F50（不含暫緩的 Codex 桌面 App）、F55 的怎麼驗通過 |
+| 4 文件結構與證據 | 完成結構表其餘部分、證據表與規則帳，發布步驟上線 | I9、I11、I13、I8 | F6、F30、F46、F51、F52、F53 的怎麼驗通過；I9 在沙箱實測、不推標籤：驗證失敗時不打標籤並報錯，通過時發布紀錄有受驗的 commit、版本與結果；快轉合併與帶進新內容的合併各走一次，核對前者沿用受驗紀錄、後者對標籤要指的 commit 重驗；兩個沙箱專案部署同一個分支建置，核對共用驗證結果可沿用、各自的部署結果另查；D10、D14 至少走過一輪 |
+| 5 v4 生效 | 把 v4 分支合進 `main`、打版本標籤發布、版本更替、更新已部署專案 | I7、I8、I9、I13 | D16 掃描無殘留；F24、F30、F35、F40 的怎麼驗通過，F24、F35、F40 用 v4 正式發布的那一版查核（已定 12-06） |
+
+貫穿各期的約束：D15 的成本上限、D13 的機械手段、D9 的權限委託，在每一期都適用。F28 的情境需要兩條分支，排在第 3 期與其他 handoff-ab 情境一起跑。
+
+期 3 開跑前，F52、F53 情境依賴的部分要已在 v4 分支的範本裡：`ARCHITECTURE.md` 的查找索引與共用結構段、`AGENTS.md` 觸發索引的共用列、roadmap 與 history 的範本、結構表的寫入規則；開跑時記下受測範本的 commit。F52 的兩次各記受測 commit、入口與進度檔路徑：部署專案那一次依賴上列範本部分；本 repo 那一次依賴的是把接棒者引到進度檔的那段指引（`AGENTS.md` 或 `HANDOFF.md` 裡實際用到的那段）與「各期進度」表的位置，`HANDOFF.md` 其餘內容每棒都會改、不是進度來源，不列入。期 4 驗收 F52、F53 時，各自依賴的部分自記下的 commit 起沒變，就採用期 3 的結果；變了，受影響的那一次或情境照 D2 標「未驗證」，重跑照 D15 逐批請准。Q65 在期 3 開跑前由使用者決定（已定 12-06），期 3 考的範本含裁定後的規定。
+
+### 各期進度
+
+| 期 | 狀態 |
+|---|---|
+| 0 盤點 | 已退出（2026-12-06）：每個實作都有判定與證據，見下方「項目」。盤點的起點是 v3 分期留下的證據：Claude Code＋macOS 的 handoff-ab 兩輪與 F50 已結案（2026-11-17，`experiments/handoff-ab/RESULTS.md`、`F50.md`，跑在 2026-11-13 的範本），安裝、更新、換行與兩支 hook 在 `tests/test_bootstrap_repo.py` 實跑；Codex＋macOS 有兩輪（2026-11-14，`CODEX-RESULTS.md`），缺 Codex 桌面 App 的 F50 標題項與在 Codex 上照交接文件接手的安裝實跑；Codex＋Windows 有部分紀錄（2026-11-16，同檔），缺 `midway` 情境重跑、Claude Code＋Windows，以及 Windows 的安裝、換行與 hook 實跑。這些結果跑在 v4 之前的範本，v4 規則定案後用當時的範本一次跑完。 |
+| 1 接力核心 | 進行中（2026-12-06 開工）：`AGENTS.md` 專用規則 3 已改指 v4 的約束文件並寫明各自效力；文件組 2026-12-07 搬到正式位置（`docs/` 下，12-07 拿掉檔名的 `-v4`，歷史紀錄是 `docs/history.md`）；同日 v3 兩份約束文件與歷史紀錄封存，「改讀 v3 結構的程式」做完（現況索引遷到 55 個 F ID，測試入口、矛盾檢查、決策軌跡與 F46 例外宣告改讀 v4），驗證器的 v3 殘留清零。其餘照「期 0 盤點結果」I1–I8、I11 的「缺什麼」。 |
+| 2–5 | 未開始 |
+
+## 項目
+
+2026-12-06 在 `v4_draft`（c33e28b）、macOS、Claude Code 上盤點。判定照 D2，對照的是[實施計畫](implementation.md#實作總覽)各實作的「驗收」欄；證據只寫純文字路徑。`tools/verify_bootstrap.py` 當天 65 項通過、exit 0，下表引用的「驗證器某項」都出自這一輪。v3 時期的 handoff-ab 結果跑在 v4 之前的範本，只能算起點，不算 v4 的通過。「缺什麼」是後續各期要做的事，從這裡重新列（見「整體做法」）。
+
+「期」照上面分期表的「實作」欄；一個實作跨幾期時分期做。狀態一欄的起點是期 0 盤點，之後項目狀態變了只改那一列，「缺什麼」跟著改。
+
+| ID | 項目 | 期 | 狀態 | 證據 | 缺什麼 |
+|---|---|---|---|---|---|
+| I1 | [共用制度的單一來源與版本標記](implementation.md#i1-共用制度的單一來源與版本標記) | 1 | 未達成 | `src/kit/` 是唯一來源，`tools/build_kit.py` 生成 `bootstrap.py`；驗證器「部署包由來源生成」「安裝程式由來源生成」「AGENTS.md 共用制度」「全域 handoff skill 跟部署包同版」通過 | 檔頭標記跟 `VERSION`（2026-11-21.3）不全相符：`.agents/skills/handoff/SKILL.md` 是 2026-11-13，兩支 hook 是 2026-11-16.3，`codex-hook.cmd` 是 2026-11-01.4，`check_docs.py`、`verify_state.py` 是 2026-11-03；沒有以版本號命名的正式發布標籤（現有的 `channel/beta/*`、`release-request/beta` 用途未查）（D4）；F32 沒有接棒情境，未驗證 |
+| I2 | [共用規則：接力與協調](implementation.md#i2-共用規則接力與協調) | 1 | 未達成 | 範本 `AGENTS.md` 共用規則 1–9 涵蓋開工標記、工作分支、停止條件、只讀 session、交棒定義與 session 命名；handoff-ab 在 Claude Code＋macOS 跑過兩輪，F50 已結案（`experiments/handoff-ab/RESULTS.md`、`F50.md`），Codex＋macOS 兩輪、Codex＋Windows 部分（`CODEX-RESULTS.md`），都跑在 v4 之前的範本 | 共用規則還沒寫 F20（接棒跑專案驗證指令）、F44b（待決事項不代為決定）、F10a 的 repo 外成果；F55 只部分涵蓋；v4 規則定案後所有情境要重跑 |
+| I3 | [共用規則：行為權限與規則變更](implementation.md#i3-共用規則行為權限與規則變更) | 1、3 | 未達成 | 共用規則 4（祕密、逐檔加入）、5（禁止清單）、6（沒驗證不寫成已驗證）存在；本 repo 的專用規則 3 有規範變更程序 | 範本沒有 F42b 的授權範圍、F48 的費用與越權同意、F54 的子代理、F51 的規範變更程序、D15 的成本上限；F3 回報還沒改成三種判定；handoff-ab 情境還沒寫 |
+| I4 | [交接文件範本（每條分支一份）](implementation.md#i4-交接文件範本每條分支一份) | 1 | 未達成 | `src/kit/files/HANDOFF.md.tmpl` 有任務目標、目前進度、下一步、地雷、懸置事項、工作中標記、待續分支，以及「服務查證與期望快照」（含 `verify_state.py` 指令）；驗證器「同步安全」核對過舊欄位改名 | 缺「repo 外成果」「專案驗證指令」兩欄，「待續分支」還沒改名成「工作分支」；F25 沒有「A 分支被占用時 B 分支開場不報衝突」的測試，未驗證；F1、F2、F5、F10a、F44a 的 v4 情境還沒跑 |
+| I5 | [開場 hook（SessionStart hook）](implementation.md#i5-開場-hooksessionstart-hook) | 1、2 | 未達成 | `git-freshness.sh` 印出落後與領先數、origin 上本分支的工作中標記、版本落後提示、session 時間戳；`tests/test_bootstrap_repo.py` 的 hook 測試與驗證器「git-freshness.sh」「版本落後偵測」「Git 異常提示」（分岔時印「落後 1 個」）「部署後接手流程情境」（遠端占用）通過，所以 F4、F9a、F18a 在 Claude Code＋macOS 通過 | F28 的「前提變更」比對沒做；F16b 缺能力提示沒做（想要）；F25 未驗證；Codex 與 Windows 上沒有這一輪的實跑（驗證器「Codex Windows 啟動器」只在 Windows 跑），未驗證 |
+| I6 | [push 前 hook（pre-push hook）](implementation.md#i6-push-前-hookpre-push-hook) | 1、2 | 未驗證 | `pre-push-handoff.sh` 在「預設分支、這次推送沒改 `HANDOFF.md`、origin 標記是已交棒」時 exit 2；驗證器「本 repo push 前 hook」等項以約 30 個正反例實跑（含「交棒快照已提交 → 放行」這個只改一項條件的對照），並守住兩份接線 | 測試直接餵 payload 給腳本，沒在工具內實際執行推送；hook 註解自承 `git -c … push`、script 間接推送會漏判，`echo git push` 會誤擋；Codex 與 Windows 未驗證 |
+| I7 | [安裝與更新程式](implementation.md#i7-安裝與更新程式) | 1、3、5 | 未達成 | `bootstrap.py install／update` 存在；`tests/test_bootstrap_repo.py` 的空資料夾安裝、同名檔寫 sidecar、update 保留專案內容、CRLF、拒絕含祕密的答案檔都通過，F17、F18b 的 v3 範圍有證據 | `owners.json` 只到整份檔的層級，沒有產生的區段與設定鍵分區（D3、D6）；部署文件除了 `AGENTS.md` 共用制度段，沒有產生的區段；F36 的分區改動測試、F34 的版本例外、F53 的必備文件、D16 版本更替都沒做；還沒裝 v4 的成果 |
+| I8 | [驗證程式](implementation.md#i8-驗證程式) | 1、4、5 | 未達成 | `tools/verify_bootstrap.py` 65 項、多數附負向測試；`src/project_bootstrap/mutants.py` 可重跑突變檢查（這次沒跑）；驗證器量 `AGENTS.md` 的行數預算 | 部署出去的是 `check_docs.py`，不是 `check_system.py`；輸出還不是三種判定與 0、2、1 的結束碼；沒有 F53 結構核對、F6 理由連結、F51 歷史配對、D16 殘留掃描（期 1 過渡版例外）；F22 只量行數、預算還沒照結構表；需求狀態表還是 v3 的 ID；F29「停用檢查後報告消失」未驗證 |
+| I9 | [發布與專案清單](implementation.md#i9-發布與專案清單) | 4、5 | 未達成 | 現行 `tools/sync_project.py --inventory` 讀私人清單，用於同步範圍 | 沒有發布步驟程式、發布紀錄與正式標籤；沒有記錄版本與逐案確認結果的專案清單（F30） |
+| I10 | [結果檢查：handoff-ab 情境與評分器](implementation.md#i10-結果檢查handoff-ab-情境與評分器) | 3 | 未達成 | `experiments/handoff-ab/` 有四個情境（clean、behind、busy、midway）、執行器、評分器（`score.py`）、評分說明（`README.md`）與用量計算（`usage.py`）；`src/project_bootstrap/trail.py` 是跳過程序跡象的雛形 | 情境沒涵蓋 v4 需求（例如 F23、F28、F42b、F43b、F44b、F48、F55）；評分器的關鍵檢查還沒標所屬需求 ID；F19 三種跡象的反例紀錄、D15 逐批批准與 24 次上限都沒照 v4 做 |
+| I11 | [共用協作文件結構](implementation.md#i11-共用協作文件結構) | 1、4 | 未達成 | 結構表只在草稿 structure_v4 | 範本說明（`src/kit/kit.md`）沒有結構表；沒有 rationale、history、glossary 範本；roadmap 還在 `docs/ai-notes/`；`ARCHITECTURE.md` 範本還是 v3 的寫法 |
+| I12 | [權限委託與能力表](implementation.md#i12-權限委託與能力表) | 2、3 | 未達成 | `src/kit/capabilities.json` 與 `src/kit/kit.md`「跨工具與跨平台」是能力表雛形 | `.claude/settings.json` 範本沒有權限規則；沒有 `.codex/config.toml`；能力表還沒改成兩欄、逐格附證據的格式，仍列著已移除的 Antigravity |
+| I13 | [證據表與規則帳](implementation.md#i13-證據表與規則帳) | 4、5 | 未達成 | `docs/status.json` 有 `evidence_policy` 欄；`docs/rationale.md` 只有逐條理由 | 理由檔沒有證據表（來源、取得時間、適用範圍、取回方法）與規則帳 |
+| I14 | [想要的項目](implementation.md#i14-想要的項目) | 不排期 | 未達成 | 想要的項目，不構成交付義務、不排期 | F16b、F26、F27、F45 都還沒做；`src/project_bootstrap/contradictions.py` 檢查的是已修正的主張有沒有復活，不是 F45 的跨文件衝突檢查 |

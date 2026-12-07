@@ -5,7 +5,7 @@
 
 ## 改部署包的流程
 
-規則見 [AGENTS.md](../AGENTS.md) 的專用規則 6、7、9；這裡只寫操作細節。[為什麼](rationale.md#rule-1)
+規則見 [AGENTS.md](../AGENTS.md) 的專用規則 4、5、7；這裡只寫操作細節。[為什麼](rationale.md#rule-1)
 
 - 動到結構（根目錄增刪檔案、部署包增刪一節範本、驗證項增減、副本拓撲改變）就更新 [ARCHITECTURE.md](../ARCHITECTURE.md)，跟該變動同一個 commit，並更新它檔頭的「最後更新」；增刪範本時同步 `EXPECTED`。
 - 新增範本：在 `src/kit/owners.json` 登記歸屬；歸 `region`／`key`／`lines`／`wiring` 四種的，要先在 `sync_project.py` 寫處理程式並更新 `HANDLED`，否則同步器拒絕啟動。改跨工具表改 `src/kit/capabilities.json`，不改 `kit.md`。
@@ -42,11 +42,11 @@ Codex 的 Windows 接線與 Git Bash 啟動器可用 `python -X utf8 tools/sync_
 
 不要在單一專案就地改 skill 或 hook，改部署包後用 `tools/sync_project.py` 覆蓋過去；驗證器看不到其他專案裡就地改的檔。[為什麼](rationale.md#rule-1)
 
-副本存在哪些地方見 [ARCHITECTURE.md](../ARCHITECTURE.md) 的副本拓撲；改 skill 的規則見 [AGENTS.md](../AGENTS.md) 專用規則 6、7。
+副本存在哪些地方見 [ARCHITECTURE.md](../ARCHITECTURE.md) 的副本拓撲；改 skill 的規則見 [AGENTS.md](../AGENTS.md) 專用規則 4、5。
 
 ## 改安裝程式
 
-規則見 [AGENTS.md](../AGENTS.md) 的專用規則 6；這裡只寫操作細節。[為什麼](rationale.md#rule-1)
+規則見 [AGENTS.md](../AGENTS.md) 的專用規則 4；這裡只寫操作細節。[為什麼](rationale.md#rule-1)
 
 - `bootstrap.py` 是產物：安裝與更新邏輯在 `src/project_bootstrap/installer.py`，範本與 `owners.json` 在 `src/kit/`，`update` 用的合併函式是 `tools/sync_project.py` 裡 `build_kit.SHARED` 列的那些，原樣搬進去。改任何一邊都跑 `python3 -X utf8 tools/build_kit.py`，同一個 commit 提交。
 - 新增一個要搬進 `bootstrap.py` 的同步函式，名字要加進 `build_kit.SHARED`；少了會在重生時報 `sync_project.py has no …`。
@@ -57,11 +57,11 @@ Codex 的 Windows 接線與 Git Bash 啟動器可用 `python -X utf8 tools/sync_
 
 改這個 repo 時容易踩的地方，碰到對應的檔才需要讀。[為什麼](rationale.md#dev-notes)
 
-- 改 handoff skill 的做法（規則見 [AGENTS.md](../AGENTS.md) 專用規則 6、7）：改 `src/kit/files/.claude/skills/handoff/*.tmpl`，AGENTS 範本的共用制度標記跟 skill 同版本，本 repo `AGENTS.md` 的共用制度副本要重貼。改到逐字搬來的行，「skill 拆分」會擋：要嘛還原，要嘛在 `tools/skill_split_baseline.json` 的 `rewritten` 寫明去處。改了模式檔的段落標題，「skill 規則對照表」會擋，要一起改 `reasons.md` 對照表。改完要重新覆蓋這台的兩個全域目錄。
+- 改 handoff skill 的做法（規則見 [AGENTS.md](../AGENTS.md) 專用規則 4、5）：改 `src/kit/files/.claude/skills/handoff/*.tmpl`，AGENTS 範本的共用制度標記跟 skill 同版本，本 repo `AGENTS.md` 的共用制度副本要重貼。改到逐字搬來的行，「skill 拆分」會擋：要嘛還原，要嘛在 `tools/skill_split_baseline.json` 的 `rewritten` 寫明去處。改了模式檔的段落標題，「skill 規則對照表」會擋，要一起改 `reasons.md` 對照表。改完要重新覆蓋這台的兩個全域目錄。
 - 檔頭 `source: PROJECT-BOOTSTRAP.md v…` 的字樣不要改：已部署專案的開場 hook 用這串字面比對版本。
 - 本 repo 的文件與交接快照檢查跑的是部署後 `check_docs.py` 的同一份函式：改 `src/kit/files/tools/check_docs.py.tmpl` 等於同時改本 repo 的檢查。讀 `AGENTS.md` 時共用段靠 `SharedBlanked`（`Path` 子類別）塗白，要 Python 3.12。
 - v2 的程式全部封存在 `archive/v2-*/`（v3 Q33、Q46），不執行、不維護；main 上的程式、測試與現況索引不能引用它們（`verify_bootstrap.py`「封存原件」擋）。要重新研究照各自的 README 在暫存目錄拼回。
-- 換版（v3 Q47）：新版決策書成為權威時，`AGENTS.md` 改連新版，驗證器的「版本更替」就開始擋舊版本名稱。現行區裡檔名、資料夾名或程式識別字帶舊版本號的東西，逐一刪除、`git mv` 到 `archive/`，或改成新版本的名稱，同時更新讀它們的程式與文件。舊版的約束文件搬進 `archive/docs/`，封存時檔名加上舊版本號（例如 `requirements-v4.md`），免得跟新版同名；歷史紀錄 `docs/history.md` 不封存，接著記。驗證器從 `AGENTS.md` 連到的需求書（檔名含 requirements）讀現行版本：檔頭「> 版本：N。」那一行，或檔名的版本號；換版時改那一行。v4 這一次照 v4 實施計畫分兩步：期 1 開工先改指向，v3 殘留在期 1 退出前清；連到的實施計畫有「各期進度」表且期 1 未退出時，上一版殘留列為過渡中、不算未達成，期 1 已退出才擋。版本號不小於現行的草稿區（`vN_draft/`）不掃。
+- 換版（v3 Q47）：新版決策書成為權威時，`AGENTS.md` 改連新版，驗證器的「版本更替」就開始擋舊版本名稱。現行區裡檔名、資料夾名或程式識別字帶舊版本號的東西，逐一刪除、`git mv` 到 `archive/`，或改成新版本的名稱，同時更新讀它們的程式與文件。舊版的約束文件搬進 `archive/docs/`，封存時檔名加上舊版本號（例如 `requirements-v4.md`），免得跟新版同名；歷史紀錄 `docs/history.md` 不封存，接著記。驗證器從 `AGENTS.md` 連到的需求書（檔名含 requirements）讀現行版本：檔頭「> 版本：N。」那一行，或檔名的版本號；換版時改那一行。v4 這一次照 v4 實施計畫分兩步：期 1 開工先改指向，v3 殘留在期 1 退出前清；`AGENTS.md` 連到的路線圖有「各期進度」表且期 1 未退出時，上一版殘留列為過渡中、不算未達成，期 1 已退出才擋。版本號不小於現行的草稿區（`vN_draft/`）不掃。
 - `test_contradictions_repo` 與 `test_trail_repo` 讀本 repo 真文件。HANDOFF 的「下一步」與懸置裡**不要把已有裁定的 Q 編號跟等待決定的字樣寫在一起**；等使用者決定的事一律先在決策書 v3 第 8 節開 Q，懸置只列 `Q` 編號與一句話（或 `- 無。`），不放進「下一步」（v3 Q59）。v3 第 3 節 D 表每列要有「決定」與「理由」；第 8 節已決項目底下子項格式是「採用理由／未選 (x) 名稱：／暫緩 名稱：」，選項名不能省，省了就報 `alternative-incomplete`（2026-11-17 封存 v2 時在 v3 踩到）。這兩個解析器與需求清單的解析器都按節名找節、不看節號（2026-11-17 起），改節名會讓它們讀不到東西，測試會失敗。
 - 提交指令要用 `&&` 綁住 verify 的結束碼。macOS 上 zsh 跟 bash 不同的三種寫法（管線結束碼、`echo =====`、未加引號的 `$變數`）2026-11-18 起寫在部署包 handoff skill 的 `env.md`「macOS」一節，本 repo 讀全域那份或 `src/kit/files/.claude/skills/handoff/env.md.tmpl`。
 - 新增或改規則：每個 session 都要守的寫進 `AGENTS.md`，只有做那件事時才用得到的做法寫進本檔對應的一節；兩邊的「為什麼」都連到[理由檔](rationale.md)的錨點。理由改了就改寫理由檔那一節，舊理由記進[歷史紀錄](history.md)，寫明是理由檔哪個錨點。每條規則的「為什麼」可以搬到理由檔，不能刪；驗證器擋規則沒有理由連結、連結指不到段落、段落是空的，擋不到理由本身寫錯或過期。[為什麼](rationale.md#rule-3)
@@ -85,7 +85,7 @@ Codex 的 Windows 接線與 Git Bash 啟動器可用 `python -X utf8 tools/sync_
 
 ## 封存結案的文件
 
-文件的分工與權威規則見 [ARCHITECTURE.md](../ARCHITECTURE.md)「找什麼看哪份」與 [AGENTS.md](../AGENTS.md) 專用規則 3；這裡只寫封存的做法。[為什麼](rationale.md#doc-roles)
+文件的分工與權威規則見 [ARCHITECTURE.md](../ARCHITECTURE.md)「找什麼看哪份」與 [AGENTS.md](../AGENTS.md) 專用規則 1；這裡只寫封存的做法。[為什麼](rationale.md#doc-roles)
 
 結案或被取代的需求與計畫類文件用 `git mv` 移到 `archive/docs/`，在它的[索引](../archive/docs/README.md)加一行；只把還有效的內容併進現行的約束文件。程式與測試不讀封存區（`verify_bootstrap.py`「封存原件」守）。
 
