@@ -26,7 +26,7 @@
 2. 本 repo 跟部署結構還差的（`ARCHITECTURE.md`「共用結構」段）：README 段落、`CHANGELOG.md` 只寫改了什麼、理由檔「共用規則的理由」段、`.gitignore`／`.gitattributes` 的產生區段、`.codex/config.toml`，都等 v4 範本寫好再對齊；skill、hook、文件檢查是「例外」，刻意不對齊。
 3. 五份 v4 文件（實施計畫、需求、共用協作文件結構、名詞表、理由與依據）的檔頭仍寫「不是現行約束文件」或「v4 整套取代 v3 時一起生效」，在本分支已過時；改檔頭措辭前先問使用者。
 4. Q65 的六份文件十欄提案須在期 3 開跑前由使用者裁定（[待決事項](docs/design/open-questions.md)）；同檔「還沒編號」的名詞、I2 標題格式與 I7 沿用規格不擋工作。
-5. handoff skill（七檔與 Codex 指標）及專案操作食譜 skill 的十欄提案尚待起草；不是期 1 前提。
+5. handoff skill（七檔與 Codex 指標）及專案操作食譜 skill 的十欄提案尚待起草；不是期 1 前提。食譜寫法定了之後把 `docs/maintenance.md` 拆成本 repo 的食譜 skill（使用者 12-07 決定），拆之前先問「AGENTS 寫作規範」改放哪裡。
 6. 使用者 2026-11-21 排定「之後再辦」的兩項整理：handoff skill 七個範本裡混在現況中的搬遷經過；`src/kit/kit.md` 照設計原則把現況與經過分開。沒要求就不動。
 
 ## 地雷與注意事項
