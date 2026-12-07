@@ -34,7 +34,7 @@
 | 期 | 狀態 |
 |---|---|
 | 0 盤點 | 已退出（2026-12-06）：每個實作都有判定與證據，見下方「項目」。盤點的起點是 v3 分期留下的證據：Claude Code＋macOS 的 handoff-ab 兩輪與 F50 已結案（2026-11-17，`experiments/handoff-ab/RESULTS.md`、`F50.md`，跑在 2026-11-13 的範本），安裝、更新、換行與兩支 hook 在 `tests/test_bootstrap_repo.py` 實跑；Codex＋macOS 有兩輪（2026-11-14，`CODEX-RESULTS.md`），缺 Codex 桌面 App 的 F50 標題項與在 Codex 上照交接文件接手的安裝實跑；Codex＋Windows 有部分紀錄（2026-11-16，同檔），缺 `midway` 情境重跑、Claude Code＋Windows，以及 Windows 的安裝、換行與 hook 實跑。這些結果跑在 v4 之前的範本，v4 規則定案後用當時的範本一次跑完。 |
-| 1 接力核心 | 進行中（2026-12-06 開工）：`AGENTS.md` 專用規則 3 已改指 v4 的約束文件並寫明各自效力；文件組 2026-12-07 搬到正式位置（`docs/` 下，12-07 拿掉檔名的 `-v4`，歷史紀錄是 `docs/history.md`）；同日 v3 兩份約束文件與歷史紀錄封存，「改讀 v3 結構的程式」做完（現況索引遷到 55 個 F ID，測試入口、矛盾檢查、決策軌跡與 F46 例外宣告改讀 v4），驗證器的 v3 殘留清零。其餘照「期 0 盤點結果」I1–I8、I11 的「缺什麼」。 |
+| 1 接力核心 | 進行中（2026-12-06 開工）：`AGENTS.md` 專用規則 1 指向 v4 的約束文件並寫明各自效力；文件組 2026-12-07 搬到正式位置（設計文件在 `docs/design/`，名詞表、路線圖與歷史紀錄在 `docs/`，檔名不帶版本號），各份檔頭照專用規則 1 寫明效力；同日 v3 兩份約束文件與歷史紀錄封存，「改讀 v3 結構的程式」做完（現況索引遷到 55 個 F ID，測試入口、矛盾檢查、決策軌跡與 F46 例外宣告改讀 v4），驗證器的 v3 殘留清零。其餘照「期 0 盤點結果」I1–I8、I11 的「缺什麼」。 |
 | 2–5 | 未開始 |
 
 ## 項目
@@ -55,7 +55,7 @@
 | I8 | [驗證程式](design/implementation.md#i8-驗證程式) | 1、4、5 | 未達成 | `tools/verify_bootstrap.py` 65 項、多數附負向測試；`src/project_bootstrap/mutants.py` 可重跑突變檢查（這次沒跑）；驗證器量 `AGENTS.md` 的行數預算 | 部署出去的是 `check_docs.py`，不是 `check_system.py`；輸出還不是三種判定與 0、2、1 的結束碼；沒有 F53 結構核對、F6 理由連結、F51 歷史配對、D16 殘留掃描（期 1 過渡版例外）；F22 只量行數、預算還沒照結構表；需求狀態表還是 v3 的 ID；F29「停用檢查後報告消失」未驗證 |
 | I9 | [發布與專案清單](design/implementation.md#i9-發布與專案清單) | 4、5 | 未達成 | 現行 `tools/sync_project.py --inventory` 讀私人清單，用於同步範圍 | 沒有發布步驟程式、發布紀錄與正式標籤；沒有記錄版本與逐案確認結果的專案清單（F30） |
 | I10 | [結果檢查：handoff-ab 情境與評分器](design/implementation.md#i10-結果檢查handoff-ab-情境與評分器) | 3 | 未達成 | `experiments/handoff-ab/` 有四個情境（clean、behind、busy、midway）、執行器、評分器（`score.py`）、評分說明（`README.md`）與用量計算（`usage.py`）；`src/project_bootstrap/trail.py` 是跳過程序跡象的雛形 | 情境沒涵蓋 v4 需求（例如 F23、F28、F42b、F43b、F44b、F48、F55）；評分器的關鍵檢查還沒標所屬需求 ID；F19 三種跡象的反例紀錄、D15 逐批批准與 24 次上限都沒照 v4 做 |
-| I11 | [共用協作文件結構](design/implementation.md#i11-共用協作文件結構) | 1、4 | 未達成 | 結構表只在草稿 structure_v4 | 範本說明（`src/kit/kit.md`）沒有結構表；沒有 rationale、history、glossary 範本；roadmap 還在 `docs/ai-notes/`；`ARCHITECTURE.md` 範本還是 v3 的寫法 |
+| I11 | [共用協作文件結構](design/implementation.md#i11-共用協作文件結構) | 1、4 | 未達成 | 結構表在 `docs/design/structure.md`，還沒併進範本 | 範本說明（`src/kit/kit.md`）沒有結構表；沒有 rationale、history、glossary 範本；roadmap 還在 `docs/ai-notes/`；`ARCHITECTURE.md` 範本還是 v3 的寫法 |
 | I12 | [權限委託與能力表](design/implementation.md#i12-權限委託與能力表) | 2、3 | 未達成 | `src/kit/capabilities.json` 與 `src/kit/kit.md`「跨工具與跨平台」是能力表雛形 | `.claude/settings.json` 範本沒有權限規則；沒有 `.codex/config.toml`；能力表還沒改成兩欄、逐格附證據的格式，仍列著已移除的 Antigravity |
 | I13 | [證據表與規則帳](design/implementation.md#i13-證據表與規則帳) | 4、5 | 未達成 | `docs/status.json` 有 `evidence_policy` 欄；`docs/rationale.md` 只有逐條理由 | 理由檔沒有證據表（來源、取得時間、適用範圍、取回方法）與規則帳 |
 | I14 | [想要的項目](design/implementation.md#i14-想要的項目) | 不排期 | 未達成 | 想要的項目，不構成交付義務、不排期 | F16b、F26、F27、F45 都還沒做；`src/project_bootstrap/contradictions.py` 檢查的是已修正的主張有沒有復活，不是 F45 的跨文件衝突檢查 |
