@@ -18,7 +18,7 @@ from project_bootstrap.trail_sources import (absences_from_architect, decisions_
 
 ROOT = Path(__file__).resolve().parents[1]
 PLAN = 'docs/implementation-v4.md'
-HISTORY = 'docs/history/v4-history.md'
+HISTORY = 'docs/history.md'
 
 
 def read(name):

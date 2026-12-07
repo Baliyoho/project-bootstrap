@@ -35,7 +35,7 @@
 | 續聊狀態與計數 | `AGENTS.md` 共用制度有「`↗` 時收到新訊息先改回 `㊣`」（v3 第 5 節、Q54）；skill 參考檔保留時間與計數、只讀不寫 Git、改檔重跑 A、成功交棒才累加；附 17 個負向測試 | 已交棒後續聊沒恢復工作中，或計數被重算 |
 | 本 repo 交接狀態 | 必要欄位與章節、≤80 行、骨架版本符合 VERSION、禁止這次已知過期待辦與只改兩欄的入口規則；附負向測試 | 標記清了卻保留已完成待辦，下一棒被迫從聊天重建現況；不保證任意待辦的語意正確，仍需 B6 人工核對 |
 | 規則理由連結 | AGENTS.md 與 `docs/maintenance.md` 每節至少一個、專用規則／副本規則／hook 訊息每條各一個指向 `docs/rationale.md` 的連結（從各自的位置算相對路徑），連結的段落存在且非空；只有表格列的「碰到才讀」索引節免連結，夾帶規則句就照一般章節要求；AGENTS 照「## 大段／### 節」切，只放小節的大段標題不算一節（v3 Q58）；附負向測試 | 理由搬到別的檔之後被悄悄刪掉、新增規則沒有理由、連結指向不存在的段落。只查連結與段落存在，不判斷理由寫得對不對 |
-| 規則引用有前綴 | 現行文件、範本與程式註解引用 AGENTS 的規則編號時寫「共用規則 N」或「專用規則 N」（「副本規則 N」是維護手冊自己的清單，放行）；`CHANGELOG.md`、`docs/history/`、`archive/`、`experiments/` 是經過，不查；3 個負向測試（v3 Q58） | 共用與專用分開編號後，沒有前綴的「規則 N」分不出指哪一份，舊編號也會躲在裡面不被發現 |
+| 規則引用有前綴 | 現行文件、範本與程式註解引用 AGENTS 的規則編號時寫「共用規則 N」或「專用規則 N」（「副本規則 N」是維護手冊自己的清單，放行）；`CHANGELOG.md`、`docs/history.md`、`archive/`、`experiments/` 是經過，不查；3 個負向測試（v3 Q58） | 共用與專用分開編號後，沒有前綴的「規則 N」分不出指哪一份，舊編號也會躲在裡面不被發現 |
 | 來源例外可見性（F46 部分） | 每輪印出已宣告減項（handoff skill、check_docs.py 兩項）；確認來源缺、產物有，並對漏宣告／來源增項／產物缺項跑負向變異 | 減項從驗證輸出中靜默消失；這只驗可見性 |
 | 來源／產物交接快照同組情境（F46 部分） | 同一組 13 種合成快照在來源檢查與部署後 `check_docs.py` 各跑一次：有效、整份缺失、占用欄缺失／重複、章節缺失、超行數、機器／工具欄正反例、主題含「無」、已交棒前後有空白均須一致；來源檢查遇整份缺失須明確報錯 | 來源少了整份 `HANDOFF.md` 時只拋例外，或產物與來源對相同缺陷給出矛盾結論；實際接手流程仍待驗 |
 | 部署後文件檢查情境 | 部署後 `check_docs.py` 跑 20 種正反例：根目錄及巢狀文件的缺檔、死連結、程式碼、角括號加 title、片段、日期（含 `ARCHITECTURE.md`）及佔位符；本 repo 用同一份函式查自己，所以同時守來源 | 部署後的文件檢查漏擋或誤報；本 repo 的文件檢查也跟著壞 |
@@ -1355,7 +1355,7 @@ def step_reason_links():
 # 舊的接續編號也會躲在裡面不被發現。「副本規則 N」是維護手冊自己的清單，放行。
 # 經過類的檔寫的是當時的編號，不查：變更紀錄、熱歷史、冷區、實驗紀錄；bootstrap.py 是生成物。
 BARE_RULE_REF = re.compile(r'(?<!共用)(?<!專用)(?<!副本)規則 ?[0-9]+|規則第 ?[0-9]+ ?條')
-BARE_RULE_SKIP = ('CHANGELOG.md', 'docs/history/', 'archive/', 'experiments/', 'bootstrap.py')
+BARE_RULE_SKIP = ('CHANGELOG.md', 'docs/history.md', 'archive/', 'experiments/', 'bootstrap.py')
 BARE_RULE_SUFFIXES = ('.md', '.py', '.tmpl', '.json', '.sh')
 
 
@@ -2126,7 +2126,7 @@ def step_archive(tmp):
         if not archive_problems(root, [], lookup, frozen, ()):
             problems.append('封存原件%s沒被擋' % label)
 
-    # 文件檢查只略過 archive/docs/，不能連帶略過別處的死連結：熱歷史 docs/history/ 與
+    # 文件檢查只略過 archive/docs/，不能連帶略過別處的死連結：熱歷史（現在是 docs/history.md）與
     # archive/ 底下其他資料夾的說明檔照常檢查（v3 Q44、Q45）。
     (root / 'docs/history').mkdir(parents=True)
     (root / 'archive/other').mkdir(parents=True)
@@ -4358,7 +4358,7 @@ def step_tests(result=None):
 
 SPLIT_BASELINE = ROOT / 'tools/skill_split_baseline.json'
 # skill 入口必須自己帶著的句子：停止條件與禁令。每個 session 都要守的句子在 AGENTS.md 共用制度
-# （SHARED_MUST），這裡不重複（v3 第 5 節；取捨在理由檔歷史紀錄的「#rule-4」）。
+# （SHARED_MUST），這裡不重複（v3 第 5 節；取捨經過看 Git 歷史）。
 ENTRY_MUST = (
     '不要憑空建立交接檔案', '`reset --hard`', '`push --force`', '自行 `stash`',
     '接棒時 ahead-only', 'fetch 失敗',
