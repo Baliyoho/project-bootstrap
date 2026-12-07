@@ -148,7 +148,7 @@ check_docs.py
 
 版本
   VERSION ＝ src/kit/kit.md 的「版本」行      ← 驗證器擋不一致
-  七個 skill 檔與 AGENTS 共用制度開始標記的 source: 版本相同，等於 VERSION
+  src/kit/files 每個範本的 source: 標記等於 VERSION   ← build_kit.py 寫入，驗證器擋不一致
 ```
 
 **本 repo 的兩份接線不是副本**：路徑跟 3.9／3.17 同名，掛的卻是本 repo 自己的兩支腳本，沒有同步義務。路徑同名的風險由 `sync_project.py` 拒絕本 repo 擋下。[為什麼](docs/rationale.md#copy-7)

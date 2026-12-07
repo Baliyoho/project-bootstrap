@@ -22,8 +22,8 @@ class RepoDocumentTests(unittest.TestCase):
         reverse = {'core-priority': ('README.md', '兩者衝突以協定為準。'),
                    'requirement-count': ('AGENTS.md', '決策書列出 50 個穩定需求 ID。'),
                    'busy-marker-not-lock': ('README.md', '「工作中」標記是一把互斥鎖。'),
-                   'serial-vs-version-line': ('AGENTS.md', '序號跟版本行同一個號。'),
-                   'version-follows-skill': ('src/kit/', '改到範本就要跳 VERSION。')}
+                   'marker-equals-version': ('AGENTS.md', '標記跟版本行不保證同號。'),
+                   'version-is-release': ('src/kit/', '改到範本就要跳 VERSION。')}
         self.assertEqual(set(reverse), {rule['id'] for rule in REPO_CONFIG['rules']})
         for rule, (doc, sentence) in reverse.items():
             docs = read_docs(ROOT, REPO_DOCS)

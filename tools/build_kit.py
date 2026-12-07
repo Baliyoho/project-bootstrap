@@ -28,8 +28,11 @@ for sync_project.py's list of published versions.
 
 Edit the source and rerun:
 
-    python3 -X utf8 tools/build_kit.py            # write bootstrap.py
-    python3 -X utf8 tools/build_kit.py --check    # exit 1 if it is out of date
+    python3 -X utf8 tools/build_kit.py            # stamp version markers, write bootstrap.py
+    python3 -X utf8 tools/build_kit.py --check    # exit 1 if a marker or bootstrap.py is out of date
+
+Every template's ``source: PROJECT-BOOTSTRAP.md v<version>`` marker equals VERSION
+(AGENTS.md rule 5 since 2026-12-07): the write run rewrites them from VERSION, nobody types them.
 
 Standard library only (Python 3.12+), like verify_bootstrap.py.
 """
@@ -74,6 +77,46 @@ FENCE_RE = re.compile(r'^(`{3,})(\w*)\s*$')
 
 class KitError(Exception):
     pass
+
+
+# 共用檔檔頭的版本標記（2026-12-07 專用規則 5）：一律等於 VERSION，由本程式照 VERSION 寫入，不手寫。
+# 字樣不改：已部署專案的開場 hook 照這串字面比對版本。hook 裡寫成 PROJECT-BOOTSTRAP\.md 的 sed 式子不會被比到。
+VERSION_FILE = ROOT / 'VERSION'
+MARKER = re.compile(r'(source: PROJECT-BOOTSTRAP\.md v)([0-9][0-9.-]*[0-9])')
+
+
+def needs_marker(rel, entry):
+    """制度擁有、整份或分區更新的檔要帶標記；JSON 接線塞不進註解，AGENTS.md 是共用制度段的開始標記。"""
+    return rel == 'AGENTS.md' or (entry.get('owner') in ('core', 'adapter') and entry.get('update') != 'wiring')
+
+
+def marker_problems(files, owners, version):
+    """回報缺標記、或標記跟 VERSION 不同的範本。"""
+    bad = []
+    for rel in sorted(files):
+        found = [m.group(2) for m in MARKER.finditer(files[rel])]
+        if not found and needs_marker(rel, owners.get(rel, {})):
+            bad.append('%s 沒有 source 版本標記' % rel)
+        bad.extend('%s 的版本標記 v%s 與 VERSION %s 不同' % (rel, v, version) for v in found if v != version)
+    return bad
+
+
+def stamp(text, version):
+    return MARKER.sub(lambda m: m.group(1) + version, text)
+
+
+def stamp_sources(version, folder=FILES):
+    """把 src/kit/files 每個範本的標記改成 VERSION；回傳改過的範本。"""
+    changed = []
+    for path in sorted(folder.rglob('*' + SUFFIX)):
+        with open(path, encoding='utf-8', newline='') as handle:
+            text = handle.read()
+        new = stamp(text, version)
+        if new != text:
+            with open(path, 'w', encoding='utf-8', newline='') as handle:
+                handle.write(new)
+            changed.append(path.relative_to(folder).as_posix())
+    return changed
 
 
 def read_lf(path):
@@ -292,13 +335,23 @@ def main(argv=None):
     parser.add_argument('--check', action='store_true', help='exit 1 if either output is out of date')
     args = parser.parse_args(argv)
     try:
+        version = read_lf(VERSION_FILE).strip()
+        if not args.check:
+            for rel in stamp_sources(version):
+                print('build_kit: 版本標記改成 v%s：%s' % (version, rel))
         prose, files = load_source()
         build(prose, files)  # the package text must still assemble
+        owners = json.loads(read_lf(SOURCE / 'owners.json'))['files']
+        markers = marker_problems(files, owners, version)
         outputs = ((BOOTSTRAP, load_bootstrap(files)),)
     except (KitError, OSError, SyntaxError) as exc:
         print('build_kit: ' + str(exc))
         return 2
-    stale = 0
+    for problem in markers:
+        print('build_kit: ' + problem + ('；跑 python3 -X utf8 tools/build_kit.py 寫入' if args.check else ''))
+    if markers and not args.check:
+        return 2  # 寫入後還有問題只剩缺標記，要人補
+    stale = 1 if markers else 0
     for path, built in outputs:
         current = read_lf(path) if path.exists() else None
         if args.check:

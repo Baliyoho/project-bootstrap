@@ -57,7 +57,7 @@
 | verify_state 失敗訊號 | 命令非零退出、HTTP 500、連不上、200 但回應內容不對都要讓結束碼非零；缺憑證是 SKIP，`--strict` 才非零、`OPTIONAL` 放行；未填仍回 0；祕密要遮罩。十個情境全部實跑 | 舊版每一種情況都 return 0，畫面印著 `rc7` 而下游拿 exit 0 當服務驗收（F04） |
 | 交接快照檢查 | 超過 80 行、章節重複或欄位重複都要 exit 2（刪檔與缺章節在交接快照同組情境）；`--docs-only` 要真的關得掉；程式碼範例、帶 title 與角括號連結不得誤報，但真的死連結仍要抓到 | 第 6 項只在 HANDOFF 出現在輸入清單時才驗，整份刪掉反而回報乾淨；而連結誤報會教人「這支腳本的 FAIL 可以無視」（F08） |
 | Python 版本下限 | 兩支維護工具與安裝程式的 `MIN_PY` 存在、在檔頭擋下舊版，跟 `pyproject.toml` 的 `requires-python` 同號；README 範本寫出同一個下限；4 個負向測試（2026-11-21 使用者選定全部對齊 3.12） | 下限各處說法不一，有人照比較低的那個去裝，跑到用了新 API 的那一行才炸（F14） |
-| 已修正的主張沒復活 | 能力表 ✅ 的工具不得被散文說成沒有 skill、交接 prompt 不得有自己的 A／B 編號且要寫出模式、`verify_state` 不得以憑證為前提、版本序號只有一種定義、可攜層不得寫成「到哪都成立」；附九個負向測試 | 事實在部署包被改對，範本、操作卡與入口文件裡的舊說法照樣部署出去。綁結構不綁禁句，「」裡的引用不算主張（規則的理由不能刪，要留為什麼）；守不了一整段敘述的準確度（F15） |
+| 已修正的主張沒復活 | 能力表 ✅ 的工具不得被散文說成沒有 skill、交接 prompt 不得有自己的 A／B 編號且要寫出模式、`verify_state` 不得以憑證為前提、版本標記只有一種定義（一律等於 `VERSION`）、可攜層不得寫成「到哪都成立」；附九個負向測試 | 事實在部署包被改對，範本、操作卡與入口文件裡的舊說法照樣部署出去。綁結構不綁禁句，「」裡的引用不算主張（規則的理由不能刪，要留為什麼）；守不了一整段敘述的準確度（F15） |
 | 協作狀態契約／Git 異常提示 | 六狀態與步驟契約、21 個負向測試，含 R07 先 stage 再驗證。Git 異常：部署 hook 實跑領先／分岔／fetch 失敗要照實報出、不得建議 rebase，`AGENTS.md` 共用制度要有停止條件；本 repo hook 照舊要求停止；2 個負向測試 | 程序順序矛盾或工具提示教人自行 rebase |
 | 核心與實例優先序 | skill／README 宣告一致、override 範圍明確、7 個負向測試；同步對舊實例列版本與 MIGRATE，不改寫 | 不同步的舊協定會推翻新程序（F10） |
 | 接力協調邊界 | A2.5／A5 明列協調訊號非鎖、SHA 比對與禁止自動奪權，4 個文字負向測試 | 不宣稱並行互斥；原子 claim 留待另案（F12） |
@@ -69,6 +69,7 @@
 | 部署生命週期 | 訪談自訂 ignore、本機檢查→首 commit→local bare push→clone，clone 後開場 hook 印出 `[facts]`；`mode-0.md` 0-5 的驗收、提交、發布順序與不整批 `git add`（v3 Q49）；6 個負向測試 | 圍欄外追加規則及發布後才驗收無法保護首 commit |
 | 安裝程式由來源生成 | `bootstrap.py` 與 `src/kit`、`installer.py`、`sync_project.py` 的生成結果逐位元組相同；5 個負向測試（手改、改範本／installer／合併函式沒重生、少一個共用函式）。安裝、衝突、更新、CRLF 與兩支 hook 由 `tests/test_bootstrap_repo.py` 在暫存資料夾實跑 | 手改了安裝程式，或改了來源沒重生（v3 Q49） |
 | 部署包由來源生成 | `src/kit` 組得出部署包全文、每個範本剛好用一次、範本集合等於 `EXPECTED`，而且 `PROJECT-BOOTSTRAP.md` 沒被放回來；7 個負向測試（放回來、多／少範本、指錯、重複、缺結尾換行、範本含收尾圍籬） | 部署包全文是範本的第二份副本；2026-11-18 起不提交（v3 Q50），放回來就又多一份會過期的家 |
+| 共用檔版本標記 | `src/kit/files` 每個範本的 `source:` 標記都等於 `VERSION`，制度擁有（core、adapter，JSON 接線除外）的檔與 `AGENTS.md` 都有標記；3 個負向測試（hook 標記落後、制度擁有的檔拿掉標記、專案擁有的檔帶舊標記）與 1 個放行對照（JSON 接線沒有標記） | 標記跟版本號不同時，接棒者報不出依循哪一版（F32），也看不出哪份副本落後；2026-12-07 起由 `tools/build_kit.py` 照 `VERSION` 寫入（專用規則 5） |
 | 開發骨架 | pyproject 依賴都在 `uv.lock`、外部套件都有 sha256 與授權、最低 Python 3.12、`package = false`；`tools/` 與 `src/project_bootstrap` 的程式除 `DEV_EXTRAS` 列的模組外不 import 鎖檔裡的套件，也不 import 那些模組；import 它們的測試缺套件時 SkipTest；10 個負向測試。不需要 uv，鎖檔是否最新要另跑 `uv lock --check` | 依賴沒鎖或沒審授權；A4 在沒裝 uv 的機器跑不起來 |
 | 全域 handoff skill 跟部署包同版 | 家目錄 `~/.claude/skills/handoff/`、`~/.codex/skills/handoff/` 的七個檔跟 `src/kit` 範本逐字相同（不只比 `source:` 版本號）；不同只印「提醒」、不影響結束碼，兩份都沒裝印 skip；4 個負向測試 | 改了部署包卻忘了重裝全域副本，沒有專案層 skill 的 session 讀到舊程序（2026-11-18 使用者指定） |
 | 行末與雜項 | 全 LF、JSON 合法、腳本可執行 | Windows 寫出 CRLF、設定檔打錯字 |
@@ -3182,8 +3183,9 @@ def step_python_floor(dest):
 # 這裡刻意**不是**一張「禁句表」：查核報告 F15 的改善建議明寫「不要只增加特定舊句的禁止
 # regex，因為新的措辭會再次繞過」。所以每一項都綁在一個**結構**上——能力表的那一格、
 # skill 的字母對應、同一條規則的單一定義——句子怎麼改寫都還是得跟那個結構對得起來。
-CLAIM_SERIAL = '當天第幾個帶 `source:` 標記的改動'
-CLAIM_STALE_SERIAL = '部署包當天的第幾次修改'
+# 2026-12-07 專用規則 5：標記一律等於 VERSION。日期加序號的兩種算法與「跟版本行不保證同號」都退役了。
+CLAIM_MARKER = '標記一律等於 `VERSION`'
+RETIRED_MARKER_CLAIMS = ('不保證同號', '當天第幾個帶 `source:` 標記的改動', '部署包當天的第幾次修改')
 # 否認句要**跟工具名相鄰**才算在講那個工具：`AGENTS.md` 有一行同時提到 Codex 與「沒有全域
 # 副本、或工具不會自動載入 skill」，那是在講這個 repo 少一個檔，不是在講 Codex 少一層機制。
 # 兩件事同形，只靠「同一行」分不開（加這一項的當下就誤判到）。
@@ -3248,19 +3250,16 @@ def claim_problems(docs):
     if '**一律跑**' not in docs['dep_skill']:
         problems.append('handoff skill 的一鍵驗證沒有寫「一律跑」')
 
-    # ④ 版本序號只有一種算法，而且要講明它跟版本行不保證同號。算法的細節是步驟，
-    #    本 repo 寫在維護手冊；AGENTS 只留「不保證同號」那一句（原則草稿第 4 節）。
-    for name in ('kit', 'maintenance'):
-        if CLAIM_SERIAL not in docs[name]:
-            problems.append('%s 沒有把序號規則寫成「%s」' % (name, CLAIM_SERIAL))
+    # ④ 版本標記只有一種定義：一律等於 VERSION（2026-12-07 專用規則 5）。範本說明與 AGENTS 要寫出來；
+    #    退役的日期序號算法與「不保證同號」只能出現在引用裡。標記本身是否一致由「共用檔版本標記」查。
     for name in ('kit', 'agents'):
-        if '不保證同號' not in docs[name]:
-            problems.append('%s 沒有講明序號跟版本行不保證同號' % name)
+        if CLAIM_MARKER not in docs[name]:
+            problems.append('%s 沒有寫「%s」' % (name, CLAIM_MARKER))
     for name in sorted(docs):
         for line in docs[name].split('\n'):
-            if CLAIM_STALE_SERIAL in claim_text(line):
-                problems.append('%s 還在用舊的序號算法（只有引用舊版時才能出現）：%s'
-                                % (name, line.strip()[:50]))
+            for claim in RETIRED_MARKER_CLAIMS:
+                if claim in claim_text(line):
+                    problems.append('%s 還在用退役的標記規則「%s」：%s' % (name, claim, line.strip()[:50]))
 
     # ⑤ 可攜層不得被寫成「到哪都成立」——載入、遵循、執行是三種不同的證據。
     if '載入、遵循、執行是三種不同的證據' not in docs['kit']:
@@ -3307,9 +3306,9 @@ def step_claims(dest):
         ('verify_state 又變成有憑證才跑', 'dep_skill',
          lambda t: t.replace('**一律跑**，不是「有憑證才跑」', '`verify_state` 有憑證才跑')),
         ('skill 不寫一律跑', 'dep_skill', lambda t: t.replace('**一律跑**', '跑')),
-        ('序號算法退回舊版', 'maintenance',
-         lambda t: t.replace(CLAIM_SERIAL, CLAIM_STALE_SERIAL)),
-        ('不再講明跟版本行同不同號', 'kit', lambda t: t.replace('不保證同號', '一樣')),
+        ('標記規則退回日期序號', 'maintenance',
+         lambda t: t + '\n- 標記寫改動當天的日期，序號算當天第幾個帶 `source:` 標記的改動。\n'),
+        ('不再寫標記等於 VERSION', 'agents', lambda t: t.replace(CLAIM_MARKER, '標記照改動日期寫')),
         ('可攜層又寫成到哪都成立', 'kit',
          lambda t: t.replace('- **可攜層——不需要任何設定就讀得到**',
                              '- **可攜層——到哪都成立**')),
@@ -3331,7 +3330,7 @@ def step_claims(dest):
 
     record('OK', '已修正的主張沒復活',
            '能力表與散文一致、字母只剩 skill 那一套、verify_state 不以憑證為前提、'
-           '序號規則單一定義、可攜層不過度保證；%d 個負向測試通過' % len(cases))
+           '版本標記單一定義（等於 VERSION）、可攜層不過度保證；%d 個負向測試通過' % len(cases))
     return True
 
 
@@ -5082,6 +5081,29 @@ def step_kit_source():
     record('FAIL' if bad else 'OK', '安裝程式由來源生成', '；'.join(bad) if bad else
            'bootstrap.py 與 src/kit、installer.py、sync_project.py 的生成結果逐位元組相同；%d 個負向測試'
            '（安裝、更新與換行的行為由 tests/test_bootstrap_repo.py 實跑）' % len(cases))
+    # 2026-12-07 專用規則 5：每個共用檔的 source 標記都等於 VERSION（I1、F32），由 build_kit 照 VERSION 寫入。
+    version = read_lf(ROOT / 'VERSION').strip()
+    owners = json.loads(read_lf(ROOT / 'src/kit/owners.json'))['files']
+    bad = build_kit.marker_problems(files, owners, version)
+    cases = []
+    if not bad:
+        hook = '.claude/hooks/git-freshness.sh'
+        cases = [
+            ('hook 標記落後', build_kit.marker_problems(
+                dict(files, **{hook: files[hook].replace('v' + version, 'v2000-01-01', 1)}), owners, version)),
+            ('制度擁有的檔拿掉標記', build_kit.marker_problems(
+                dict(files, **{hook: files[hook].replace('source: PROJECT-BOOTSTRAP.md v', 'from v', 1)}), owners, version)),
+            ('專案擁有的檔帶了舊標記', build_kit.marker_problems(
+                dict(files, **{'README.md': files['README.md'] + '<!-- source: PROJECT-BOOTSTRAP.md v2000-01-01 -->\n'}),
+                owners, version)),
+        ]
+        bad = ['負向測試未擋：' + label for label, problems in cases if not problems]
+        if build_kit.marker_problems(dict(files, **{'.claude/settings.json': '{}\n'}), owners, version):
+            bad.append('誤報：JSON 接線沒有標記也該放行')
+    marked = sum(1 for text in files.values() if build_kit.MARKER.search(text))
+    record('FAIL' if bad else 'OK', '共用檔版本標記', '；'.join(bad) if bad else
+           '%d 個範本的 source 標記都等於 VERSION %s，制度擁有的檔都有標記；%d 個負向測試、1 個放行對照'
+           '（只證明標記一致，接棒者會不會報出版本由期 3 的情境驗）' % (marked, version, len(cases)))
 
 
 GLOBAL_SKILL_DIRS = ('.claude/skills/handoff', '.codex/skills/handoff')

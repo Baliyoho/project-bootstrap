@@ -1,5 +1,5 @@
 @echo off
-rem source: PROJECT-BOOTSTRAP.md v2026-11-01.4 - authority is the kit; edit it first, then sync.
+rem source: PROJECT-BOOTSTRAP.md v2026-11-21.3 - authority is the kit; edit it first, then sync.
 rem Codex Windows launcher. Plumbing only; rules stay in the existing .sh files.
 rem ASCII-only, LF-only, no labels or multiline parenthesised blocks. See section 3.17.
 setlocal

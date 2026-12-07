@@ -9,7 +9,7 @@
 
 - 動到結構（根目錄增刪檔案、部署包增刪一節範本、驗證項增減、副本拓撲改變）就更新 [ARCHITECTURE.md](../ARCHITECTURE.md)，跟該變動同一個 commit，並更新它檔頭的「最後更新」；增刪範本時同步 `EXPECTED`。
 - 新增範本：在 `src/kit/owners.json` 登記歸屬；歸 `region`／`key`／`lines`／`wiring` 四種的，要先在 `sync_project.py` 寫處理程式並更新 `HANDLED`，否則同步器拒絕啟動。改跨工具表改 `src/kit/capabilities.json`，不改 `kit.md`。
-- `source:` 標記寫改動當天的日期，同一天第二次起加 `.2`、`.3`；序號算的是當天第幾個帶 `source:` 標記的改動。改 hook 只更新它自己的標記，不跳 `VERSION`。[為什麼](rationale.md#rule-2)
+- `source:` 標記不手寫：跑 `tools/build_kit.py` 會照 `VERSION` 改寫每個範本的標記；本 repo 的逐字副本（`AGENTS.md` 共用制度、`.claude/hooks/` 的三支）照專用規則 4 手動重貼。[為什麼](rationale.md#rule-2)
 - 部署包跳版時 `VERSION` 跟版本行一起改；`src/kit/kit.md` 開頭只留新的「版本」行；舊的那一行改寫成「前一版」，移到 [CHANGELOG.md](../CHANGELOG.md) 最上面。不跳版的修改也在 CHANGELOG 最上面記一條。
 - 驗證印「提醒」的項目不影響結束碼，但要轉告使用者。加 `--quiet` 只隱藏成功的明細，FAIL、`skip`、提醒與結束碼照常。
 - 全套驗證在 macOS 約 35 秒，在原生 Windows 約 3–4 分鐘，超過指令工具預設的 120 秒上限，逾時不等於失敗。Windows 上 `python3` 是 WindowsApps 別名，要用 `python`。[為什麼](rationale.md#rule-4)

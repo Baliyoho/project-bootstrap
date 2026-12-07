@@ -265,24 +265,24 @@ REPO_CONFIG = {
         },
         'required_in': [KIT_DOC],
     }, {
-        # 2026-11-02／F15: the source marker's serial can run ahead of the version line.
-        'id': 'serial-vs-version-line',
-        'canonical': 'not-same',
+        # 2026-12-07 AGENTS 專用規則 5: every shared file's source marker equals VERSION. It replaces
+        # 2026-11-02／F15 "the marker's serial can run ahead of the version line", now a stale claim.
+        'id': 'marker-equals-version',
+        'canonical': 'equal',
         'variants': {
+            'equal': [r'標記一律等於 ?`?VERSION'],
             'not-same': [r'不保證同號'],
-            # One clause, no quote or bracket in between: quoting the old wording is not a claim.
-            'same': [r'序號[^。\n「」（）]{0,12}(跟|與)[^。\n「」（）]{0,10}版本」?行'
-                     r'[^。\n「」（）]{0,4}(?<!不保證)同(一個)?號'],
         },
         'docs': ['README.md', 'AGENTS.md', 'ARCHITECTURE.md', KIT_DOC],
         'required_in': ['AGENTS.md', KIT_DOC],
     }, {
-        # AGENTS 專用規則 5: only a real change to the shared block or the handoff skill directory
-        # bumps VERSION and the version line. 2026-11-21 (v3 Q57): the opening hook compares the
-        # shared block's marker, so the older "skill only" wording became a stale claim.
-        'id': 'version-follows-skill',
-        'canonical': 'shared-and-skill',
+        # AGENTS 專用規則 5 (2026-12-07): VERSION is the release number; it jumps when shared changes
+        # are published. The v3 rule (a change to the shared block or the handoff skill jumps it) and
+        # the older "skill only" wording are stale claims now.
+        'id': 'version-is-release',
+        'canonical': 'release',
         'variants': {
+            'release': [r'`?VERSION`? ?是發布的版本號'],
             'shared-and-skill': [r'共用制度或 ?`?\.claude/skills/handoff/`? ?的內容改了才跳 ?`?VERSION',
                                  r'VERSION`? ?只跟著 ?共用制度與 ?handoff skill 目錄'],
             'skill-only': [r'VERSION`? ?只跟著 ?`?SKILL\.md',
