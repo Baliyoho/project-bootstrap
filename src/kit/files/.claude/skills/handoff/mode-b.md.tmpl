@@ -88,8 +88,8 @@ python -X utf8 tools/check_docs.py
 <還在進行的目標；不寫上一棒做了什麼>
 
 ## Git 狀態
-- Repo：`<owner>/<repo>`
-- **待續分支**：<無，或 feature/... @ 已知安全 commit>；若 main 落後主幹要註明
+- Repo：`<owner>/<repo>`；預設分支：`main`
+- **工作分支**：<無，或 feature/... @ 已知安全 commit>；若 main 落後主幹要註明
 - **工作中**：無（已交棒）　← 交棒時必須是這個值；開工時由 A5 改成 `機器` ／ `工具` ／ `session 名`
 - 本機能力：<機器；哪些憑證可用／未配置，不寫祕密值>
 
@@ -102,9 +102,12 @@ python -X utf8 tools/check_docs.py
 ## 地雷與注意事項
 - <現在壞掉的、還不清楚的、暫時的陷阱；長期的做法寫進維護文件，不放這裡>
 
-## 服務查證與期望快照
-`python -X utf8 tools/verify_state.py`
-<目前實際關鍵輸出；未能查的層級寫 SKIPPED 與原因>
+## repo 外成果
+- <無；有就寫位置、已確認的狀態、待辦>
+
+## 專案驗證與期望快照
+- **驗證指令**：`python -X utf8 tools/verify_state.py`
+- 期望快照：<目前實際關鍵輸出；未能查的層級寫 SKIPPED 與原因>
 
 ## 懸置事項（AI 勿自行處理）
 - <等使用者決定的事>

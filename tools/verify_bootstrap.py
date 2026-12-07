@@ -1051,7 +1051,7 @@ def step_session_resume(dest):
 
 
 REPO_HANDOFF_HEADINGS = ('任務目標', 'Git 狀態', '目前進度', '未完成／下一步',
-                         '地雷與注意事項', '服務查證與期望快照', '懸置事項（AI 勿自行處理）')
+                         '地雷與注意事項', 'repo 外成果', '專案驗證與期望快照', '懸置事項（AI 勿自行處理）')
 REPO_HANDOFF_STALE = (
     r'Codex\s*接線從來沒真的跑過',
     r'Codex\s*這一面還沒有\s*bash\s*解析的解法',
@@ -1106,7 +1106,8 @@ def step_repo_handoff():
     # 固定的有效基線讓負向測試不依賴實際快照的待辦內容或工作中／已交棒狀態。
     control = '\n'.join('- **%s**：%s' % (label, value) for label, value in (
         ('交接時間', '2026-11-01 23:18（+08）'), ('交棒者', 'Codex'),
-        ('待續分支', '無。'), ('工作中', '無（已交棒）'), ('骨架版本', '`' + version + '`')))
+        ('工作分支', '無。'), ('工作中', '無（已交棒）'), ('驗證指令', '`python3 tools/verify_state.py`'),
+        ('骨架版本', '`' + version + '`')))
     control += '\n' + '\n'.join('## ' + h + '\n無。\n' for h in REPO_HANDOFF_HEADINGS)
     cases = (
         ('整份缺失', None),
@@ -1464,7 +1465,8 @@ def step_handoff_parity(dest):
     version = (ROOT / 'VERSION').read_text(encoding='utf-8').strip()
     control = '\n'.join('- **%s**：%s' % (label, value) for label, value in (
         ('交接時間', '2026-11-08 12:00（+08）'), ('交棒者', 'synthetic'),
-        ('待續分支', '無'), ('工作中', '無（已交棒）'), ('骨架版本', '`' + version + '`')))
+        ('工作分支', '無'), ('工作中', '無（已交棒）'), ('驗證指令', '`python3 tools/verify_state.py`'),
+        ('骨架版本', '`' + version + '`')))
     control += '\n' + '\n'.join('## ' + h + '\n無。\n' for h in REPO_HANDOFF_HEADINGS)
     occupied = control.replace('- **工作中**：無（已交棒）',
                                '- **工作中**：`fixture` ／ `Codex CLI` ／ '
@@ -2864,6 +2866,23 @@ def step_sync_safety(tmp):
         if sp.ensure_progress_heading(before) != after:
             bad.append('「## 已完成」改名結果不對：%r' % before[:24])
 
+    # ⑦ v4 交接欄位（2026-12-08 期 1 B-3）：舊欄位名改名、補「驗證指令」與「## repo 外成果」，內容不動
+    old = ('## Git 狀態\n\n- Repo：`o/r`；權威分支：`main`。\n- **待續分支**：無。\n- **工作中**：無（已交棒）\n\n'
+           '## 地雷與注意事項\n\n- 無。\n\n## 服務查證與期望快照\n\n`python3 tools/verify_state.py --strict`\nok=1\n\n'
+           '## 懸置事項（AI 勿自行處理）\n\n- 無。\n')
+    got, notes = sp.ensure_handoff_v4(old)
+    want = ('## Git 狀態\n\n- Repo：`o/r`；預設分支：`main`。\n- **工作分支**：無。\n- **工作中**：無（已交棒）\n\n'
+            '## 地雷與注意事項\n\n- 無。\n\n' + '\n'.join(sp.OUTSIDE_SECTION) + '\n## 專案驗證與期望快照\n\n'
+            '- **驗證指令**：`python3 tools/verify_state.py --strict`\n`python3 tools/verify_state.py --strict`\nok=1\n\n'
+            '## 懸置事項（AI 勿自行處理）\n\n- 無。\n')
+    if got != want or len(notes) != 5:
+        bad.append('v4 交接欄位遷移結果不對（%d 則註記）' % len(notes))
+    if sp.ensure_handoff_v4(want) != (None, []):
+        bad.append('已是 v4 欄位的交接文件又被改了')
+    bare, _ = sp.ensure_handoff_v4('## 專案驗證與期望快照\n\n<輸出>\n')
+    if sp.VERIFY_FIELD % sp.DEFAULT_VERIFY not in (bare or ''):
+        bad.append('那一節沒有指令時沒補上預設的驗證指令')
+
     # ── F03：拿一個最小假專案跑真的 CLI
     proj = tmp / 'sync-safety' / 'proj'
     (proj / '.claude' / 'skills' / 'handoff').mkdir(parents=True)
@@ -3706,7 +3725,7 @@ def flow_contract_problems(skill):
         ('### A1 ', 'ahead-only（ahead > 0、behind = 0） | **停**'),
         ('### A1 ', 'fetch 失敗（非零退出） | **停**'),
         ('### A1 ', 'HEAD...@{upstream}'),
-        ('### A2 ', '切換到待續分支後重跑 A1'),
+        ('### A2 ', '切換到工作分支後重跑 A1'),
         ('### A4 ', '此步只記錄差異與結束碼、不修改專案檔案'),
         ('### A4 ', '開工標記 push 成功後'),
         ('### A5 ', '這是開工 push 例外'),
@@ -3748,7 +3767,7 @@ def step_flow_contract(dest, tmp):
     # 每種契約都故意拿掉一次，避免檢查器永遠回成功。
     mutations = ('| 待接棒 |', '| 已定位 |', '| 開工中 |', '| 工作中 |', '| 待交棒 |', '| 已交棒 |',
                  'ahead-only（ahead > 0、behind = 0）', 'fetch 失敗（非零退出）',
-                 '切換到待續分支後重跑 A1', '此步只記錄差異與結束碼、不修改專案檔案',
+                 '切換到工作分支後重跑 A1', '此步只記錄差異與結束碼、不修改專案檔案',
                  '這是開工 push 例外', 'push 成功後重讀 origin', 'B6 覆寫完成後',
                  'B3 後改過，連 B3 也重跑', 'fetch 失敗 → **停下**',
                  '保留本 session 的「工作中」標記', '不走 B6 的釋出標記與 B9 的交棒計數',
@@ -4390,7 +4409,7 @@ SHARED_MUST = (
     '`[facts]`', '開場 `[facts]` 有不正常的值，或使用者要求交棒時', '.claude/skills/handoff/',
     'session 命名：工具能改名才做',
     '要先推成你自己', '推不上去就不算', '只讀、只回答問題的 session 不寫',
-    '「待續分支」寫了分支名，就在那條分支上做', '`main` 上的測試要一直是過的',
+    '「工作分支」寫了分支名，就在那條分支上做', '`main` 上的測試要一直是過的',
     '不改檔、不推送，停下來告訴使用者', 'origin 上的「工作中」是別人，或確認不了是不是你',
     '歷史分岔、fetch 失敗、來源不明的未提交變更',
     '不提交祕密或金鑰樣式的內容', '`.gitignore` 排除的東西', '不用 `git add -A` 或 `git add .`',

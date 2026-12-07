@@ -9,8 +9,8 @@
 
 ## Git 狀態
 
-- Repo：public `Baliyoho/project-bootstrap`，權威分支 `main`。
-- **待續分支**：`v4_draft`
+- Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
+- **工作分支**：`v4_draft`
 - **工作中**：Mac ／ Claude Code ／ ㊣　12.07.22｜設計文件歸入資料夾｜工作中｜交棒0次（2026-12-07 22:41 +08 開工）
 - **骨架版本**：`2026-11-21.3`
 - 本機能力：Mac，git push 可用，Python 3.15.2，有 `uv` 與 `.venv`（要外部套件的三支測試可用 `uv run --offline pytest` 跑）。MacBook Pro：git push 可用，Python 3.13.7，沒有 `.venv`。
@@ -22,7 +22,7 @@
 
 ## 未完成／下一步
 
-1. 期 1 照[路線圖](docs/roadmap.md)「各期進度」期 1 那列的順序做（12-07 定）：A-1（版本標記）、A-2（結構表已定部分與安裝程式規格併進範本說明第 1、2 節）做完；下一步是 B-3：I4 交接文件範本（加「repo 外成果」「專案驗證指令」，「待續分支」改名「工作分支」）；各項缺什麼見路線圖「項目」；退出條件見「分期與退出條件」。
+1. 期 1 照[路線圖](docs/roadmap.md)「各期進度」期 1 那列的順序做（12-07 定）：A-1（版本標記）、A-2（結構表已定部分與安裝程式規格併進範本說明第 1、2 節）做完；B-3（交接文件範本：加「repo 外成果」一節與「驗證指令」欄，改名「工作分支」「預設分支」「專案驗證與期望快照」）做完；下一步是 B-4：I2、I3 共用規則補齊，每條字句先請使用者決定；各項缺什麼見路線圖「項目」；退出條件見「分期與退出條件」。
 2. 本 repo 跟部署結構還差的（`ARCHITECTURE.md`「共用結構」段）：README 段落、`CHANGELOG.md` 只寫改了什麼、理由檔「共用規則的理由」段、`.gitignore`／`.gitattributes` 的產生區段、`.codex/config.toml`，都等 v4 範本寫好再對齊；skill、hook、文件檢查是「例外」，刻意不對齊。
 3. Q65 的六份文件十欄提案須在期 3 開跑前由使用者裁定（[待決事項](docs/design/open-questions.md)）；同檔「還沒編號」的名詞、I2 標題格式與 I7 沿用規格不擋工作。
 4. handoff skill（七檔與 Codex 指標）及專案操作食譜 skill 的十欄提案尚待起草；不是期 1 前提。食譜寫法定了之後把 `docs/maintenance.md` 拆成本 repo 的食譜 skill（使用者 12-07 決定），拆之前先問「AGENTS 寫作規範」改放哪裡。
@@ -40,8 +40,13 @@
 - `main` 上的 `src/kit/` 在 v4 合進前不動、不發布；v4 範本在 `v4_draft` 分支上做。
 - 跟使用者報需求時，ID 與全文項次一起報（例如 46／F53）。
 
-## 服務查證與期望快照
+## repo 外成果
 
+- 無。
+
+## 專案驗證與期望快照
+
+- **驗證指令**：`python3 -X utf8 tools/verify_bootstrap.py`（提交前加 `--staged`）
 - 2026-12-07 macOS（Mac）：`python3 -X utf8 tools/verify_bootstrap.py` 65 項（64 通過、1 提醒：全域 handoff skill 是 2026-11-20.2，比範本舊），exit 0；提交前 `--staged` 也通過。`tools/run_tests.py` 157 個測試通過；`uv run --offline pytest` 跑三支外部套件測試 7 項通過。
 - 突變檢查這一輪重跑 `tests.test_contradictions`，33 個全數擋下；`registry`、`trail_sources` 的程式這輪沒動，沒重跑。
 - 沒跑 handoff-ab、Windows 或發布驗收；本輪部署、骨架跳版及 hook 接線驗收不適用。

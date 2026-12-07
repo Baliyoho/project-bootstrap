@@ -6,7 +6,7 @@
   python -X utf8 tools/verify_state.py
   python -X utf8 tools/verify_state.py --strict   # 連 SKIP 都算不通過（驗收／CI 用）
 
-輸出＝緊湊 key=value 事實快照 ＋ 最後的彙總行；與 HANDOFF.md「服務查證與期望快照」比對
+輸出＝緊湊 key=value 事實快照 ＋ 最後的彙總行；與 HANDOFF.md「專案驗證與期望快照」比對
 即完成查證。腳本不判斷**期望值**（那放 HANDOFF，會隨進度變，避免兩處維護）——但
 **「這一項失敗了」本身就是事實**，所以它一定會反映在結束碼上。
 

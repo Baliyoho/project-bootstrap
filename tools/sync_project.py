@@ -122,6 +122,13 @@ PARTIAL = by_update(UPDATES, 'lines')
 INSTANCE = by_update(UPDATES, 'seed')
 
 BUSY_FIELD = '- **工作中**：無（已交棒）'
+# v4 的 HANDOFF 欄位名（2026-12-08，期 1 B-3）：舊名 → 新名。hook 只讀「工作中」，不受影響。
+HANDOFF_RENAMES = (('- **待續分支**', '- **工作分支**'), ('權威分支：', '預設分支：'),
+                   ('## 服務查證與期望快照', '## 專案驗證與期望快照'))
+VERIFY_FIELD = '- **驗證指令**：%s'
+DEFAULT_VERIFY = '`python -X utf8 tools/verify_state.py`（沒有 `python` 就用 `python3`）'
+OUTSIDE_SECTION = ['## repo 外成果', '',
+                   '- <未填：有 repo 外的成果就寫位置、已確認的狀態、待辦；沒有就寫「無」>', '']
 GITIGNORE_LINES = ('.claude/.bootstrap-version', '.obsidian/')
 # CLAUDE.md 2026-10-30 從 INSTANCE 搬到 PARTIAL：Claude Code 有 CLAUDE.md 就不原生讀
 # AGENTS.md，所以舊版那句「去讀 AGENTS.md」的指標反而壓掉了保證載入的機制。補一行
@@ -351,13 +358,43 @@ def ensure_busy_field(text):
     if '**工作中**' in text:
         return None
     lines = text.split('\n')
-    at = next((k for k, l in enumerate(lines) if l.startswith('- **待續分支**')), None)
+    at = next((k for k, l in enumerate(lines) if l.startswith(('- **工作分支**', '- **待續分支**'))), None)
     if at is None:
         at = next((k for k, l in enumerate(lines) if l.strip() == '## Git 狀態'), None)
     if at is None:
         return None
     lines.insert(at + 1, BUSY_FIELD)
     return '\n'.join(lines)
+
+
+def ensure_handoff_v4(text):
+    """v4 的交接欄位：改舊欄位名，補「驗證指令」欄位與「## repo 外成果」一節。內容不動。
+
+    回傳 (新內容或 None, 註記)。驗證指令沿用那一節裡第一個以反引號開頭的指令，沒有才用預設；
+    repo 外成果補的是「未填」，不替專案說「無」——有沒有要下一棒交棒時照實寫。
+    """
+    notes = []
+    for old, new in HANDOFF_RENAMES:
+        if old in text:
+            text = text.replace(old, new)
+            notes.append('「%s」改名「%s」' % (old.strip('-*# ：'), new.strip('-*# ：')))
+    lines = text.split('\n')
+    head = next((k for k, l in enumerate(lines) if l.startswith('## 專案驗證與期望快照')), None)
+    if '**驗證指令**' not in text and head is not None:
+        end = next((k for k in range(head + 1, len(lines)) if lines[k].startswith('## ')), len(lines))
+        found = next((l.split('`')[1] for l in lines[head + 1:end] if l.startswith('`') and l.count('`') >= 2), None)
+        field = VERIFY_FIELD % ('`%s`' % found if found else DEFAULT_VERIFY)
+        at = head + 2 if head + 1 < len(lines) and lines[head + 1] == '' else head + 1
+        lines.insert(at, field)
+        notes.append('補上「驗證指令」欄位')
+    if not any(l.startswith('## repo 外成果') for l in lines):
+        before = next((k for k, l in enumerate(lines) if l.startswith('## 專案驗證與期望快照')), None)
+        if before is None:
+            before = next((k for k, l in enumerate(lines) if l.startswith('## 懸置事項')), None)
+        if before is not None:
+            lines[before:before] = OUTSIDE_SECTION
+            notes.append('補上「## repo 外成果」一節')
+    return ('\n'.join(lines) if notes else None), notes
 
 
 def ensure_progress_heading(text):
@@ -631,17 +668,21 @@ def sync(project, gen, codex_only=False):
     else:
         new = ensure_busy_field(cur)
         if new is None and '**工作中**' not in cur:
-            plan.fail('HANDOFF.md', '找不到「待續分支」或「## Git 狀態」，無法插入欄位')
+            plan.fail('HANDOFF.md', '找不到「工作分支」或「## Git 狀態」，無法插入欄位')
         else:
             notes = [] if new is None else ['補上「工作中」欄位']
             renamed = ensure_progress_heading(cur if new is None else new)
             if renamed is not None:
                 new = renamed
                 notes.append('「## 已完成」改名「## 目前進度」')
+            v4, v4_notes = ensure_handoff_v4(cur if new is None else new)
+            if v4 is not None:
+                new = v4
+                notes.extend(v4_notes)
             if notes:
                 plan.update(h, 'HANDOFF.md', new, '、'.join(notes))
             else:
-                plan.ok('HANDOFF.md（「工作中」欄位與「目前進度」章節已在）')
+                plan.ok('HANDOFF.md（「工作中」「工作分支」「驗證指令」欄位與「目前進度」「repo 外成果」章節已在）')
 
     gi = project / '.gitignore'
     cur = read(gi)

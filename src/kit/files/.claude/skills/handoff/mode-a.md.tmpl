@@ -16,7 +16,7 @@
 
 ## A2 站對分支
 
-讀 `HANDOFF.md` 的「待續分支」。寫「無」就待在權威分支；指向別條分支就 `git switch <branch>`（切換失敗就停，禁止自動 stash），**切換後重做 A1**。要開新分支，從現在的主幹開，不是從 `main` 開。
+讀 `HANDOFF.md` 的「工作分支」。寫「無」就待在預設分支；指向別條分支就 `git switch <branch>`（切換失敗就停，禁止自動 stash），**切換後重做 A1**。要開新分支，從現在的主幹開，不是從 `main` 開。
 
 ## A3 最小讀取
 
@@ -28,12 +28,12 @@
 python -X utf8 tools/verify_state.py
 ```
 
-`python` 不存在就用 `python3`；`AGENTS.md` 指定別的驗證入口就照它；沒有工具就在回報寫明。與 HANDOFF 的「服務查證與期望快照」比對，以實況為準，差異留到開工標記推上去之後才修。FAIL／ERROR 是待修問題，SKIP／NOT_CONFIGURED 是未驗證，都不能寫成通過。要把連線失敗標成 SKIPPED 之前，先讀 `mode-a-stop.md` 的 A4。
+`python` 不存在就用 `python3`；`AGENTS.md` 指定別的驗證入口就照它；沒有工具就在回報寫明。與 HANDOFF 的「專案驗證與期望快照」比對，以實況為準，差異留到開工標記推上去之後才修。FAIL／ERROR 是待修問題，SKIP／NOT_CONFIGURED 是未驗證，都不能寫成通過。要把連線失敗標成 SKIPPED 之前，先讀 `mode-a-stop.md` 的 A4。
 
 ## A5 回報後才動手
 
 ```text
-Git：<分支>、<與 origin 關係>、<待續分支>
+Git：<分支>、<與 origin 關係>、<工作分支>
 驗證：<verify_state 關鍵值／SKIPPED 與原因>
 現況：<用自己的話講一句現在做到哪>
 下一步：<我打算做的第一件事>
