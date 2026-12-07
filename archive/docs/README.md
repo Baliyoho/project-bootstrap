@@ -51,3 +51,4 @@
 | [target-shape.md](target-shape.md) | v4 草稿零件「部署目標形狀」：安裝程式、共用協作文件與完整結構表的草稿，從需求決策書 v3 第 4、5 節拆出 | 2026-12-06 封存，內容已併進 v4 的共用協作文件結構 | v4 的共用協作文件結構；幾個標題是 v4 歷史紀錄的連結錨點 |
 | [governance.md](governance.md) | v4 草稿零件「文件權威與變更」，從需求決策書 v3 檔頭與第 7、8 節拆出 | 2026-12-06 封存，內容已併進 v4 文件組 | v4 的設計原則、需求與歷史紀錄（2026-11-23「設計原則整理時丟掉的內容」） |
 | [design-principles.md](design-principles.md) | v4 草稿零件「協作系統的設計原則」，從原則草稿拆出 | 2026-12-06 封存，由 v4 的設計原則取代 | v4 的設計原則 |
+| [collaboration-system-principles-draft.md](collaboration-system-principles-draft.md) | 協作系統的前提、效用與設計原則（共識草稿），原放根目錄 | 2026-12-07 封存，已整合進 v4 | v4 的目標與設計原則；整合時丟掉的內容記在 v4 歷史紀錄「整合時移出的內容」 |

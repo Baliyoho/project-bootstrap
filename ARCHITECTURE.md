@@ -56,7 +56,6 @@
 | [docs/spec-rationale-v4.md](docs/spec-rationale-v4.md)、[docs/open-questions-v4.md](docs/open-questions-v4.md)、[docs/history/v4-history.md](docs/history/v4-history.md) | v4 的理由與依據、待決事項、歷史紀錄；不是約束文件 |
 | [project-bootstrap-requirements-decision-v3.md](project-bootstrap-requirements-decision-v3.md)、[docs/history/project-bootstrap-requirements-v3-history.md](docs/history/project-bootstrap-requirements-v3-history.md) | v3 需求決策書與它的歷史紀錄；v4 期 1 退出前封存（修改紀錄、已決的 Q）。`tests/test_trail_repo.py` 讀歷史紀錄的「決策紀錄」 |
 | [project-bootstrap-implementation-plan-v3.md](project-bootstrap-implementation-plan-v3.md)、[docs/history/project-bootstrap-implementation-v3-history.md](docs/history/project-bootstrap-implementation-v3-history.md) | v3 實施計畫與它的歷史紀錄；v4 期 1 退出前封存。`tests/test_trail_repo.py` 讀計畫的「路線選擇」「分期」「非目標」 |
-| [collaboration-system-principles-draft.md](collaboration-system-principles-draft.md) | 協作系統的前提、效用與設計原則（共識草稿）：還不是約束文件，最終要跟決策書與計畫整合成一份新文件 |
 | [docs/status.json](docs/status.json) | **現況索引**：逐 ID 的實作狀態與現行證據。`registry.validate`、`schema_check`、`tools/run_tests.py` 與 `test_registry_repo` 讀它 |
 | [experiments/handoff-ab/](experiments/handoff-ab/README.md) | 完整版與極簡版骨架的對照實測，v3 的依據 E1；原始資料在 gitignored 的 `dist/` |
 | [LICENSE](LICENSE) | MIT |
