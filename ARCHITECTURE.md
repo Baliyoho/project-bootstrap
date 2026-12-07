@@ -15,7 +15,7 @@
 | 路線、分期、暫緩項目或各期做到哪 | [實施計畫](docs/implementation-v4.md)的「分期與退出條件」「各期進度」 |
 | v4 文件怎麼變成現在這樣、已決的事 | [v4 歷史紀錄](docs/history/v4-history.md)；熱歷史，碰到就讀，不用先問。v3 時期的決策書、計畫與兩份歷史已封存，見[封存索引](archive/docs/README.md) |
 | 改部署包、同步副本、改安裝程式、改 hook 訊息、寫本 repo 交接快照 | [AI 維護手冊](docs/maintenance.md) |
-| 某條規則為什麼這樣 | [理由檔](docs/rationale.md)；被取代的理由在[理由檔歷史紀錄](docs/history/rationale-history.md) |
+| 某條規則為什麼這樣 | [理由檔](docs/rationale.md)；v4 以前被取代的理由已封存（見[封存索引](archive/docs/README.md)） |
 | 改本 repo 自己的檢查 | 程式在 `src/project_bootstrap/`、測試在 `tests/`，入口 `tools/run_tests.py`；部署包的檢查是 `tools/verify_bootstrap.py` |
 | 部署包每一版改了什麼 | [CHANGELOG.md](CHANGELOG.md) |
 | 有哪些檔、副本在哪 | 本檔「專案本體」的檔案地圖與副本拓撲 |
@@ -31,7 +31,7 @@
 | `AGENTS.md`、`CLAUDE.md`、`HANDOFF.md`、`README.md`、`ARCHITECTURE.md` | 有；`AGENTS.md` 的專案專用段還是「專用規則」「碰到才讀」兩節，沒有「例外」「按需讀取」；`README.md` 的段落還是 v3 產品介紹的排法 |
 | `CHANGELOG.md`（條件式：有對外發版） | 有，是範本的逐版紀錄；還混著理由與決定 |
 | `docs/rationale.md` | 有，格式是 v3 的，沒有「共用規則的理由」段 |
-| `docs/history.md` | 沒有；歷史紀錄分在 `docs/history/` 的兩份 |
+| `docs/history.md` | 沒有；歷史紀錄是 `docs/history/v4-history.md` |
 | `docs/glossary.md` | 沒有；名詞表是 `docs/glossary-v4.md` |
 | `docs/roadmap.md` | 沒有；各期進度在[實施計畫](docs/implementation-v4.md#各期進度) |
 | `.claude/hooks/` 三支、`.claude/settings.json`、`.codex/hooks.json` | 接線有；hook 是本 repo 自己的兩支 `repo-*.sh`（專用規則 1），`codex-hook.cmd` 有 |
@@ -71,7 +71,7 @@
 | [HANDOFF.md](HANDOFF.md) | **當下交接快照與跨機器工作標記**：範本 3.3 的實例，不是副本；≤80 行、覆寫不累積 |
 | 本檔 | 結構 |
 | [docs/maintenance.md](docs/maintenance.md) | **AI 維護手冊**：改這個 repo 時的步驟、指令與坑 |
-| [docs/rationale.md](docs/rationale.md)、[docs/history/rationale-history.md](docs/history/rationale-history.md) | **理由檔**：AGENTS 與維護手冊每條規則的現行理由；它的歷史紀錄放被取代的理由與拆分前的原文 |
+| [docs/rationale.md](docs/rationale.md) | **理由檔**：AGENTS 與維護手冊每條規則的現行理由；被取代的理由記進 v4 歷史紀錄 |
 | [docs/goal-v4.md](docs/goal-v4.md)、[docs/principles-v4.md](docs/principles-v4.md)、[docs/requirements-v4.md](docs/requirements-v4.md)、[docs/implementation-v4.md](docs/implementation-v4.md)、[docs/structure-v4.md](docs/structure-v4.md)、[docs/glossary-v4.md](docs/glossary-v4.md) | **v4 約束文件**：目標、設計原則、需求、實施計畫、共用協作文件結構、名詞表；各自約束到哪見 `AGENTS.md` 專用規則 3 |
 | [docs/spec-rationale-v4.md](docs/spec-rationale-v4.md)、[docs/open-questions-v4.md](docs/open-questions-v4.md)、[docs/history/v4-history.md](docs/history/v4-history.md) | v4 的理由與依據、待決事項、歷史紀錄；不是約束文件 |
 | [docs/status.json](docs/status.json) | **現況索引**：逐 ID 的實作狀態與現行證據。`registry.validate`、`schema_check`、`tools/run_tests.py` 與 `test_registry_repo` 讀它 |

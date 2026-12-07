@@ -10,8 +10,8 @@
   python -X utf8 tools/verify_bootstrap.py --staged  # B7：驗提交候選與工作樹一致
   python -X utf8 tools/verify_bootstrap.py --keep   # 保留產生的骨架供人工檢查
 
-檢查項一覽（守什麼、失敗代表什麼；這是唯一的一份清單，增減檢查項時改這裡。
-驗證項的取捨經過在 docs/history/rationale-history.md 的「#rule-4」那組）：
+檢查項一覽（守什麼、失敗代表什麼；這是唯一的一份清單，增減檢查項時改這裡；
+取捨經過看 Git 歷史）：
 
 | 檢查 | 守什麼 | 失敗代表 |
 |---|---|---|

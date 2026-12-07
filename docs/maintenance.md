@@ -1,7 +1,7 @@
 # AI 維護手冊
 
-> 最後更新：2026-11-21
-> 這個 repo 由維護者與 AI session 維護。本檔是改這個 repo 時的做法：步驟、指令與踩過的坑，做到那件事才讀。規則在 [AGENTS.md](../AGENTS.md)，每個 session 開場自動載入；本檔提到規則時連回去，不重述。每條的現行理由在[理由檔](rationale.md)，被取代的理由與經過在[理由檔歷史紀錄](history/rationale-history.md)。**要改、質疑或想繞過某條規則之前，先讀它的理由。**
+> 最後更新：2026-12-07
+> 這個 repo 由維護者與 AI session 維護。本檔是改這個 repo 時的做法：步驟、指令與踩過的坑，做到那件事才讀。規則在 [AGENTS.md](../AGENTS.md)，每個 session 開場自動載入；本檔提到規則時連回去，不重述。每條的現行理由在[理由檔](rationale.md)，被取代的理由與經過在[歷史紀錄](history/v4-history.md)。**要改、質疑或想繞過某條規則之前，先讀它的理由。**
 
 ## 改部署包的流程
 
@@ -64,7 +64,7 @@ Codex 的 Windows 接線與 Git Bash 啟動器可用 `python -X utf8 tools/sync_
 - 換版（v3 Q47）：新版決策書成為權威時，`AGENTS.md` 改連新版，驗證器的「版本更替」就開始擋舊版本名稱。現行區裡檔名、資料夾名或程式識別字帶舊版本號的東西，逐一刪除、`git mv` 到 `archive/`，或改成新版本的名稱，同時更新讀它們的程式與文件。舊版的權威文件與它的熱歷史照決策書第 7 節搬進 `archive/docs/`。驗證器從 `AGENTS.md` 連到的需求檔名（含 requirements 與版本號）讀現行版本。v4 這一次照 v4 實施計畫分兩步：期 1 開工先改指向，v3 殘留在期 1 退出前清；連到的實施計畫有「各期進度」表且期 1 未退出時，上一版殘留列為過渡中、不算未達成，期 1 已退出才擋。版本號不小於現行的草稿區（`vN_draft/`）不掃。
 - `test_contradictions_repo` 與 `test_trail_repo` 讀本 repo 真文件。HANDOFF 的「下一步」與懸置裡**不要把已有裁定的 Q 編號跟等待決定的字樣寫在一起**；等使用者決定的事一律先在決策書 v3 第 8 節開 Q，懸置只列 `Q` 編號與一句話（或 `- 無。`），不放進「下一步」（v3 Q59）。v3 第 3 節 D 表每列要有「決定」與「理由」；第 8 節已決項目底下子項格式是「採用理由／未選 (x) 名稱：／暫緩 名稱：」，選項名不能省，省了就報 `alternative-incomplete`（2026-11-17 封存 v2 時在 v3 踩到）。這兩個解析器與需求清單的解析器都按節名找節、不看節號（2026-11-17 起），改節名會讓它們讀不到東西，測試會失敗。
 - 提交指令要用 `&&` 綁住 verify 的結束碼。macOS 上 zsh 跟 bash 不同的三種寫法（管線結束碼、`echo =====`、未加引號的 `$變數`）2026-11-18 起寫在部署包 handoff skill 的 `env.md`「macOS」一節，本 repo 讀全域那份或 `src/kit/files/.claude/skills/handoff/env.md.tmpl`。
-- 新增或改規則：每個 session 都要守的寫進 `AGENTS.md`，只有做那件事時才用得到的做法寫進本檔對應的一節；兩邊的「為什麼」都連到[理由檔](rationale.md)的錨點。理由改了就改寫理由檔那一節，舊理由加到[理由檔歷史紀錄](history/rationale-history.md)同一個錨點那組的最後。每條規則的「為什麼」可以搬到理由檔，不能刪；驗證器擋規則沒有理由連結、連結指不到段落、段落是空的，擋不到理由本身寫錯或過期。[為什麼](rationale.md#rule-3)
+- 新增或改規則：每個 session 都要守的寫進 `AGENTS.md`，只有做那件事時才用得到的做法寫進本檔對應的一節；兩邊的「為什麼」都連到[理由檔](rationale.md)的錨點。理由改了就改寫理由檔那一節，舊理由記進[歷史紀錄](history/v4-history.md)，寫明是理由檔哪個錨點。每條規則的「為什麼」可以搬到理由檔，不能刪；驗證器擋規則沒有理由連結、連結指不到段落、段落是空的，擋不到理由本身寫錯或過期。[為什麼](rationale.md#rule-3)
 - 讀 `tools/` 的測試不能放進 mutation 群組，所以拆成 `*_repo.py`。`mutants.py --only` 要給測試模組名（`tests.test_x`）。從 repo 根目錄跑模組要 `PYTHONPATH=src`；測試裡用 `-c` 起、要 import 本套件的子程序，`cwd` 要給 `src`。改了檢查模組就用 `mutants.py --only` 實跑對應的變異組。
 - 改 `src/project_bootstrap/` 的檢查時，同時更新 `mutants.json` 對應的變異組並實跑。
 - 刻意改寫或刪掉 handoff skill 拆分前的舊行時，在 `tools/skill_split_baseline.json` 的已改寫清單記一筆，寫明去處。
@@ -105,5 +105,5 @@ B6 核對並覆寫整份 `HANDOFF.md`（≤80 行）：移除已完成待辦；�
 
 - 雙引號裡不寫反引號，欄位名用「」。[為什麼](rationale.md#hook-1)
 - `$變數` 緊接中文或全形標點時寫成 `${變數}`。[為什麼](rationale.md#hook-2)
-- 用腳本改時不把 patch 從 heredoc 餵進 `python -`。[為什麼](rationale.md#hook-3)
+- 用腳本改時不把 patch 從 heredoc 餵進 `python -`；把 patch 寫成檔案再執行，或用 `chr(10)` 組字串。[為什麼](rationale.md#hook-3)
 - 用腳本改 `.md` 不手寫 `\u` 轉義；patch 加「命中數 ≠ 1 就 abort」。[為什麼](rationale.md#hook-4)

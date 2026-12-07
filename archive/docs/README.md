@@ -36,6 +36,7 @@
 
 | 檔案 | 是什麼 | 何時結案 | 結論落在哪裡 |
 |---|---|---|---|
+| [rationale-history.md](rationale-history.md) | 理由檔的歷史紀錄：被取代的理由、2026-11-18 拆分前的理由原文、v3 以前的帶日期經過 | 2026-12-07 v4 期 1 封存；還在用的理由早已在理由檔 | 現行理由在 `docs/rationale.md`；之後被取代的理由記進歷史紀錄 |
 | [architect-log.md](architect-log.md) | ARCHITECT.md 開頭原本的逐次結構變更紀錄（2026-08-05 到 2026-11-17） | 2026-11-17 搬出，ARCHITECT 改成只寫現況 | 現況在 ARCHITECT.md；之後的變更看 Git 歷史 |
 
 ## 查核、計畫與設計
