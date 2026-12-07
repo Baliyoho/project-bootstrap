@@ -64,26 +64,42 @@ ROOTS = (pathlib.Path.home() / 'Desktop',)
 OWNERS_FILE = ROOT / 'src' / 'kit' / 'owners.json'
 
 
-def load_updates(path=OWNERS_FILE):
-    """{範本路徑: 更新方式}，依 owners.json 的順序。"""
+INSERTS = ('before-first-h2', 'end')
+
+
+def load_owners(path=OWNERS_FILE):
+    """owners.json 的 files，驗過格式；依檔案裡的順序。"""
     data = json.loads(path.read_text(encoding='utf-8'))
     files = data.get('files') if isinstance(data, dict) and data.get('schema') == 1 else None
     if not isinstance(files, dict) or not files:
         raise ValueError('owners.json 格式不對')
-    out = {}
     for rel, entry in files.items():
         update = entry.get('update') if isinstance(entry, dict) else None
-        if update not in ('whole', 'region', 'wiring', 'key', 'lines', 'seed'):
+        if update not in ('whole', 'region', 'regions', 'wiring', 'key', 'lines', 'seed'):
             raise ValueError('owners.json 的 %s 更新方式不認得' % rel)
-        out[rel] = update
-    return out
+        regions = entry.get('regions', ())
+        if (update == 'regions') != bool(regions):
+            raise ValueError('owners.json 的 %s：update=regions 與 regions 清單要一起有' % rel)
+        for region in regions:
+            if not isinstance(region, dict) or not isinstance(region.get('name'), str) or not region['name']:
+                raise ValueError('owners.json 的 %s 區段要寫成 {"name": ..., "insert": ...}' % rel)
+            if region.get('insert') not in INSERTS:
+                raise ValueError('owners.json 的 %s 區段 %s 的 insert 不認得（只有 %s）'
+                                 % (rel, region['name'], '、'.join(INSERTS)))
+    return files
+
+
+def load_updates(path=OWNERS_FILE):
+    """{範本路徑: 更新方式}，依 owners.json 的順序。"""
+    return {rel: entry['update'] for rel, entry in load_owners(path).items()}
 
 
 def by_update(updates, kind):
     return tuple(rel for rel, update in updates.items() if update == kind)
 
 
-UPDATES = load_updates()
+OWNERS = load_owners()
+UPDATES = {rel: entry['update'] for rel, entry in OWNERS.items()}
 
 # 整份覆蓋就對的檔：純制度內容，沒有任何專案專屬的值。
 # handoff skill 2026-11-10 起是一個目錄（決策書 F22）：入口 SKILL.md 加模式／理由檔；2026-11-16.4 起多一個環境差異檔 env.md。
@@ -141,8 +157,15 @@ CLAUDE_IMPORT = '@AGENTS.md'
 # 有就整段換成權威版，沒有就插在第一個「## 」標題前面；標記外的內容一個字都不動。
 # 舊版的交接段落（開工第一件事、跨模型／跨機器協作規範）可能跟新條件重疊或矛盾，
 # 同步器不刪，只列出來要人工比對——刪專案自己寫的規則是使用者的決定。
-SHARED_START = '<!-- 共用制度開始'
-SHARED_END = '<!-- 共用制度結束 -->'
+# 產生的區段（共用協作文件結構的通則 1，D3、D6）：部署文件裡的共用內容只以一對標記圍住的
+# 區段出現，更新時整段換，標記外屬於專案、一個字都不動。哪個檔有哪些區段、沒有時插在哪，
+# 只寫在 owners.json；標記的字樣由檔名決定（Markdown 用 HTML 註解，其餘用 # 註解），
+# 所以範本與已部署專案不必各記一份標記字串。
+REGIONS = {rel: tuple((r['name'], r['insert']) for r in entry.get('regions', ()))
+           for rel, entry in OWNERS.items() if entry.get('regions')}
+SHARED_REGION = '共用制度'
+SHARED_START = '<!-- %s開始' % SHARED_REGION
+SHARED_END = '<!-- %s結束 -->' % SHARED_REGION
 LEGACY_HANDOFF_HEADINGS = ('## 開工第一件事', '## 跨模型／跨機器協作規範')
 # 2026-11-21（v3 Q58，取代 Q56 的接續編號）：專案規則放在結束標記後「## 專案專用」的「### 專用規則」，
 # 從 1 自己編號。舊專案標記外的「## 鐵律」、或 Q56 版緊接在結束標記後的編號清單，是專案自己的內容，
@@ -151,7 +174,8 @@ LEGACY_RULES_HEADING = '## 鐵律'
 
 # 有專屬處理程式的檔：owners.json 跟這裡對不上就是有檔沒人處理，或處理程式指向不存在的檔。
 HANDLED = {'region': {SURGICAL}, 'key': set(),
-           'lines': {'HANDOFF.md', '.gitignore', 'CLAUDE.md', 'AGENTS.md'},
+           'lines': {'HANDOFF.md', '.gitignore', 'CLAUDE.md'},
+           'regions': set(REGIONS),
            'wiring': {'.claude/settings.json', '.codex/hooks.json'}}
 for _kind, _expected in HANDLED.items():
     if set(by_update(UPDATES, _kind)) != _expected:
@@ -430,49 +454,74 @@ def ensure_claude_import(text):
     return '\n'.join(lines)
 
 
-def shared_block(text):
+def region_marks(rel, name):
+    """這個檔裡某個區段的 (開始標記前綴, 結束標記)。開始標記後面接 `source:` 版本標記。"""
+    if rel.endswith('.md'):
+        return '<!-- %s開始' % name, '<!-- %s結束 -->' % name
+    return '# %s開始' % name, '# %s結束' % name
+
+
+def region_span(text, start, end):
     """回傳 (起點, 終點) 或 None（沒有標記）；標記不成對、重複或順序反了就丟 ValueError。
 
     起點是開始標記那一行的行首，終點是結束標記那一行的行尾（不含換行）。
     """
-    starts, ends = text.count(SHARED_START), text.count(SHARED_END)
+    starts, ends = text.count(start), text.count(end)
     if starts == 0 and ends == 0:
         return None
     if starts != 1 or ends != 1:
-        raise ValueError('共用制度開始標記 %d 個、結束標記 %d 個，各要剛好 1 個' % (starts, ends))
-    a = text.rfind('\n', 0, text.index(SHARED_START)) + 1
-    b = text.index(SHARED_END) + len(SHARED_END)
+        raise ValueError('%s 開始標記 %d 個、結束標記 %d 個，各要剛好 1 個'
+                         % (start.split('開始')[0].lstrip('<!- #'), starts, ends))
+    a = text.rfind('\n', 0, text.index(start)) + 1
+    b = text.index(end) + len(end)
     if b <= a:
-        raise ValueError('共用制度結束標記在開始標記前面')
+        raise ValueError('%s 結束標記在開始標記前面' % start.split('開始')[0].lstrip('<!- #'))
     return a, b
 
 
-def merge_shared_section(authority, current):
-    """AGENTS.md 的共用制度：回傳 (新內容或 None, 說明, 錯誤)。標記外原樣保留。"""
+def merge_region(authority, current, rel, name, insert):
+    """一個產生的區段：回傳 (新內容或 None, 說明, 錯誤)。標記外原樣保留。
+
+    None 的新內容表示不必寫（已是權威版）。權威版沒有標記或裡面還有佔位符就是錯誤，
+    不是「跳過」：那表示範本壞了，整段發下去會把專案的內容換成半成品。
+    """
+    start, end = region_marks(rel, name)
     try:
-        span = shared_block(authority)
+        span = region_span(authority, start, end)
     except ValueError as e:
         return None, None, '權威版 ' + str(e)
     if span is None:
-        return None, None, '權威版 AGENTS.md 沒有共用制度標記'
+        return None, None, '權威版 %s 沒有「%s」的標記' % (rel, name)
     block = authority[span[0]:span[1]]
     if '{{' in block:
-        return None, None, '權威版共用制度裡有佔位符，不能原樣發出去'
+        return None, None, '權威版「%s」裡有佔位符，不能原樣發出去' % name
     try:
-        mine = shared_block(current)
+        mine = region_span(current, start, end)
     except ValueError as e:
         return None, None, str(e) + '；先人工修好標記再同步'
     if mine is not None:
         if current[mine[0]:mine[1]] == block:
             return None, None, None
-        return current[:mine[0]] + block + current[mine[1]:], '換成權威版共用制度，標記外原樣保留', None
+        return current[:mine[0]] + block + current[mine[1]:], '換成權威版「%s」，標記外原樣保留' % name, None
     lines = current.split('\n')
-    at = next((k for k, l in enumerate(lines) if l.startswith('## ')), None)
+    at = None if insert == 'end' else next(
+        (k for k, l in enumerate(lines) if l.startswith('## ')), None)
     if at is None:
         tail = '' if current.endswith('\n') else '\n'
-        return current + tail + '\n' + block + '\n', '補上共用制度（檔尾；找不到「## 」標題）', None
+        where = '檔尾' if insert == 'end' else '檔尾；找不到「## 」標題'
+        return current + tail + '\n' + block + '\n', '補上「%s」（%s）' % (name, where), None
     lines[at:at] = block.split('\n') + ['']
-    return '\n'.join(lines), '補上共用制度（插在第一個「## 」標題前）', None
+    return '\n'.join(lines), '補上「%s」（插在第一個「## 」標題前）' % name, None
+
+
+def shared_block(text):
+    """AGENTS.md 共用制度那一段的範圍；其他區段用 region_span。"""
+    return region_span(text, SHARED_START, SHARED_END)
+
+
+def merge_shared_section(authority, current):
+    """AGENTS.md 的共用制度：區段機制的其中一個，排在 skill 之前寫（見 sync_shared_section）。"""
+    return merge_region(authority, current, 'AGENTS.md', SHARED_REGION, 'before-first-h2')
 
 
 def legacy_rule_sections(text):
@@ -596,6 +645,37 @@ def sync_shared_section(project, gen, plan):
                          % '、'.join('「%s」' % h for h in rules))
 
 
+def sync_regions(project, gen, plan):
+    """AGENTS.md 以外、有產生區段的部署文件（owners.json 的 regions）。
+
+    AGENTS.md 另有自己的一步（sync_shared_section）：它要排在 skill 入口之前寫，而且標記外
+    還要列舊規則的 MIGRATE。其餘的檔沒有這些順序要求，一律照 owners.json 的宣告逐段換。
+    """
+    for rel, regions in REGIONS.items():
+        if rel == 'AGENTS.md':
+            continue
+        dst = project / rel
+        cur = read(dst)
+        if cur is None:
+            plan.skip(rel, '這個專案沒有這個檔')
+            continue
+        auth, text, notes, failed = read(gen / rel) or '', cur, [], False
+        for name, insert in regions:
+            new_text, note, err = merge_region(auth, text, rel, name, insert)
+            if err:
+                plan.fail(rel, err)
+                failed = True
+                break
+            if new_text is not None:
+                text, _ = new_text, notes.append(note)
+        if failed:
+            continue
+        if text == cur:
+            plan.ok('%s（%s已是權威版）' % (rel, '、'.join('「%s」' % n for n, _ in regions)))
+        else:
+            plan.update(dst, rel, text, '、'.join(notes))
+
+
 def sync(project, gen, codex_only=False):
     """算出這個目標要改什麼，**不寫任何檔**。回傳 Plan；寫入是 apply_plan 的事。"""
     plan = Plan()
@@ -615,6 +695,7 @@ def sync(project, gen, codex_only=False):
         if (project / 'GEMINI.md').exists():
             plan.msgs.append('  MIGRATE GEMINI.md：已不在部署包（本專案不支援 Gemini），不改寫也不刪；刪不刪由使用者決定')
         sync_shared_section(project, gen, plan)
+        sync_regions(project, gen, plan)
 
     for rel in WHOLE:
         if codex_only and rel != CODEX_LAUNCHER:

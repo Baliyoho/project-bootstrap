@@ -2954,7 +2954,7 @@ def step_sync_coverage(dest):
     import sync_project as sp
 
     declared = (set(sp.WHOLE) | {sp.SURGICAL} | set(sp.WIRING)
-                | set(sp.PARTIAL) | set(sp.INSTANCE))
+                | set(sp.PARTIAL) | set(sp.INSTANCE) | set(sp.REGIONS))
     missing, extra = EXPECTED - declared, declared - EXPECTED
     if missing or extra:
         bits = []
@@ -2966,9 +2966,9 @@ def step_sync_coverage(dest):
         record('FAIL', '同步清單涵蓋骨架', '；'.join(bits))
         return False
     record('OK', '同步清單涵蓋骨架',
-           '%d 個範本全部歸類（整份覆蓋 %d／手術 1／接線 %d＋AG 1／補欄位 %d／專案實例 %d）'
+           '%d 個範本全部歸類（整份覆蓋 %d／手術 1／接線 %d＋AG 1／補欄位 %d／產生的區段 %d／專案實例 %d）'
            % (len(EXPECTED), len(sp.WHOLE), len(sp.WIRING), len(sp.PARTIAL),
-              len(sp.INSTANCE)))
+              len(sp.REGIONS), len(sp.INSTANCE)))
 
     # 接線合併：拿真的範本當權威，餵一份「舊 matcher ＋ 專案自己加的東西」進去。
     auth = (dest / '.claude' / 'settings.json').read_text(encoding='utf-8')
