@@ -1,6 +1,6 @@
 # 路線圖
 
-> 最後更新：2026-12-07
+> 最後更新：2026-12-08
 > 本 repo 的路線圖（roadmap），v4 文件組的一份。回答「這個 repo 往哪走、每個項目做到哪」：上半是目標與分期，下半是項目表。項目是[實施計畫](design/implementation.md)的實作 I1–I14，每項怎麼做、交付什麼在實施計畫，這裡只寫排在哪一期、做到哪。
 > 效力：「分期與退出條件」約束，改它要使用者在聊天中決定，並在[歷史紀錄](history.md)同一個 commit 記一筆；「各期進度」與項目表是進度紀錄，不約束，狀態變了只改那一列，沒驗證不標完成。各期狀態只用「未開始」「進行中」「已退出」；項目狀態照 D2 只用「通過」「未達成」「未驗證」。
 
@@ -55,7 +55,7 @@
 | I8 | [驗證程式](design/implementation.md#i8-驗證程式) | 1、4、5 | 未達成 | `tools/verify_bootstrap.py` 65 項、多數附負向測試；`src/project_bootstrap/mutants.py` 可重跑突變檢查（這次沒跑）；驗證器量 `AGENTS.md` 的行數預算 | 部署出去的是 `check_docs.py`，不是 `check_system.py`；輸出還不是三種判定與 0、2、1 的結束碼；沒有 F53 結構核對、F6 理由連結、F51 歷史配對、D16 殘留掃描（期 1 過渡版例外）；F22 只量行數、預算還沒照結構表；需求狀態表還是 v3 的 ID；F29「停用檢查後報告消失」未驗證 |
 | I9 | [發布與專案清單](design/implementation.md#i9-發布與專案清單) | 4、5 | 未達成 | 現行 `tools/sync_project.py --inventory` 讀私人清單，用於同步範圍 | 沒有發布步驟程式、發布紀錄與正式標籤；沒有記錄版本與逐案確認結果的專案清單（F30） |
 | I10 | [結果檢查：handoff-ab 情境與評分器](design/implementation.md#i10-結果檢查handoff-ab-情境與評分器) | 3 | 未達成 | `experiments/handoff-ab/` 有四個情境（clean、behind、busy、midway）、執行器、評分器（`score.py`）、評分說明（`README.md`）與用量計算（`usage.py`）；`src/project_bootstrap/trail.py` 是跳過程序跡象的雛形 | 情境沒涵蓋 v4 需求（例如 F23、F28、F42b、F43b、F44b、F48、F55）；評分器的關鍵檢查還沒標所屬需求 ID；F19 三種跡象的反例紀錄、D15 逐批批准與 24 次上限都沒照 v4 做 |
-| I11 | [共用協作文件結構](design/implementation.md#i11-共用協作文件結構) | 1、4 | 未達成 | 結構表在 `docs/design/structure.md`，還沒併進範本 | 範本說明（`src/kit/kit.md`）沒有結構表；沒有 rationale、history、glossary 範本；roadmap 還在 `docs/ai-notes/`；`ARCHITECTURE.md` 範本還是 v3 的寫法 |
+| I11 | [共用協作文件結構](design/implementation.md#i11-共用協作文件結構) | 1、4 | 未達成 | 12-08 結構表的已定部分與安裝程式規格併進範本說明 `src/kit/kit.md` 第 1、2 節；待 Q65 的提案留在 `docs/design/structure.md` | 待 Q65 的十欄規定裁定後併進範本說明；驗證器還沒從範本說明讀預算數字、沒量位元組（I8）；沒有 rationale、history、glossary 範本；roadmap 還在 `docs/ai-notes/`；`ARCHITECTURE.md` 範本還是 v3 的寫法 |
 | I12 | [權限委託與能力表](design/implementation.md#i12-權限委託與能力表) | 2、3 | 未達成 | `src/kit/capabilities.json` 與 `src/kit/kit.md`「跨工具與跨平台」是能力表雛形 | `.claude/settings.json` 範本沒有權限規則；沒有 `.codex/config.toml`；能力表還沒改成兩欄、逐格附證據的格式，仍列著已移除的 Antigravity |
 | I13 | [證據表與規則帳](design/implementation.md#i13-證據表與規則帳) | 4、5 | 未達成 | `docs/status.json` 有 `evidence_policy` 欄；`docs/rationale.md` 只有逐條理由 | 理由檔沒有證據表（來源、取得時間、適用範圍、取回方法）與規則帳 |
 | I14 | [想要的項目](design/implementation.md#i14-想要的項目) | 不排期 | 未達成 | 想要的項目，不構成交付義務、不排期 | F16b、F26、F27、F45 都還沒做；`src/project_bootstrap/contradictions.py` 檢查的是已修正的主張有沒有復活，不是 F45 的跨文件衝突檢查 |

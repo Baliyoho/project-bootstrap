@@ -5,7 +5,7 @@
 
 ## 任務目標
 
-依[目標](docs/design/goal.md)、[設計原則](docs/design/principles.md)與[需求](docs/design/requirements.md)，照[路線圖](docs/roadmap.md)的分期把 repo 遷移到 v4，各實作怎麼做在[實施計畫](docs/design/implementation.md)；部署專案的共用結構與每份文件的寫法定在[共用協作文件結構](docs/design/structure.md)。`v4_draft` 分支從期 1 起以 v4 為約束（`AGENTS.md` 專用規則 1）；v4 分支合進 `main` 並發布時才對外生效，`main` 上仍是 v3。
+依[目標](docs/design/goal.md)、[設計原則](docs/design/principles.md)與[需求](docs/design/requirements.md)，照[路線圖](docs/roadmap.md)的分期把 repo 遷移到 v4，各實作怎麼做在[實施計畫](docs/design/implementation.md)；部署專案的共用結構與每份文件的寫法定在[範本說明](src/kit/kit.md)第 2 節。`v4_draft` 分支從期 1 起以 v4 為約束（`AGENTS.md` 專用規則 1）；v4 分支合進 `main` 並發布時才對外生效，`main` 上仍是 v3。
 
 ## Git 狀態
 
@@ -22,7 +22,7 @@
 
 ## 未完成／下一步
 
-1. 期 1 照[路線圖](docs/roadmap.md)「各期進度」期 1 那列的順序做（12-07 定）：A-1（版本標記，專用規則 5 已改）做完；下一步是 A-2：I11 前半，把結構表與常態入口預算併進範本說明 `src/kit/kit.md`；各項缺什麼見路線圖「項目」；退出條件見「分期與退出條件」。
+1. 期 1 照[路線圖](docs/roadmap.md)「各期進度」期 1 那列的順序做（12-07 定）：A-1（版本標記）、A-2（結構表已定部分與安裝程式規格併進範本說明第 1、2 節）做完；下一步是 B-3：I4 交接文件範本（加「repo 外成果」「專案驗證指令」，「待續分支」改名「工作分支」）；各項缺什麼見路線圖「項目」；退出條件見「分期與退出條件」。
 2. 本 repo 跟部署結構還差的（`ARCHITECTURE.md`「共用結構」段）：README 段落、`CHANGELOG.md` 只寫改了什麼、理由檔「共用規則的理由」段、`.gitignore`／`.gitattributes` 的產生區段、`.codex/config.toml`，都等 v4 範本寫好再對齊；skill、hook、文件檢查是「例外」，刻意不對齊。
 3. Q65 的六份文件十欄提案須在期 3 開跑前由使用者裁定（[待決事項](docs/design/open-questions.md)）；同檔「還沒編號」的名詞、I2 標題格式與 I7 沿用規格不擋工作。
 4. handoff skill（七檔與 Codex 指標）及專案操作食譜 skill 的十欄提案尚待起草；不是期 1 前提。食譜寫法定了之後把 `docs/maintenance.md` 拆成本 repo 的食譜 skill（使用者 12-07 決定），拆之前先問「AGENTS 寫作規範」改放哪裡。

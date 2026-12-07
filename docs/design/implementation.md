@@ -1,7 +1,7 @@
 # 實施計畫
 
-> 最後更新：2026-12-07
-> 是 v4 的約束文件，只約束路線、暫緩與取捨，不約束每一步的做法；生效條件見[目標](goal.md)檔頭。本檔回答「[需求](requirements.md)的每一項靠哪些實作做到」（implementation plan）；排在哪一期、各期做到哪在路線圖 `docs/roadmap.md`（2026-12-07 從本檔搬出）。唯一的需求標準是[目標](goal.md)、[設計原則](principles.md)與[需求](requirements.md)三份；本檔只連結這三份，以 ID 指向需求條文，不重述條文。I7、I8、I11 照共用協作文件結構標「已定」的條目做，那份是需求承擔的細則，本檔只寫名稱、不連結。
+> 最後更新：2026-12-08
+> 是 v4 的約束文件，只約束路線、暫緩與取捨，不約束每一步的做法；生效條件見[目標](goal.md)檔頭。本檔回答「[需求](requirements.md)的每一項靠哪些實作做到」（implementation plan）；排在哪一期、各期做到哪在路線圖 `docs/roadmap.md`（2026-12-07 從本檔搬出）。唯一的需求標準是[目標](goal.md)、[設計原則](principles.md)與[需求](requirements.md)三份；本檔只連結這三份，以 ID 指向需求條文，不重述條文。I7、I8、I11 照範本說明 `src/kit/kit.md` 第 2 節（共用協作文件結構）做，那一節是需求承擔的細則，本檔只寫路徑、不連結。
 
 ## 怎麼讀
 
@@ -130,15 +130,7 @@
 | F43a | `.gitignore` 裡範本給的祕密檔樣式是產生的區段，專案自己的排除寫在標記外；實際拒絕加入由 git 本身做。 |
 | D16 | 新穩定版生效時，依版本更替表把舊版檔名、目錄名與識別字改名或移除；有答案檔的專案由 `update` 做，沒有答案檔的已部署專案由 `sync_project.py` 做，兩者合併邏輯同一套。v4 這一次照 v3 已定（Q60，2026-12-03）：已部署專案的改名與搬檔都由 `sync_project.py` 處理，例如把 `ARCHITECT.md` 改名 `ARCHITECTURE.md`（Q60 的本題）、`docs/ai-notes/roadmap.md` 搬到 `docs/roadmap.md`、`tools/check_docs.py` 改名 `tools/check_system.py`。 |
 
-沿用 v3 的安裝程式規格，v4 還沒重新裁定，使用者還沒逐條看過；比照共用協作文件結構「怎麼讀」的「沿用」，沒異議就照舊，不擋動工。生效時跟結構表一起併進範本說明：
-
-- 只用 Python 標準函式庫、範本全部內嵌；只支援 macOS 與 Windows；最低 Python 3.12（`pyproject.toml` 的 `requires-python`）。
-- 訪談由程式問，也可以用答案檔或參數非互動執行；有判斷空間的題目（驗證項、絕對不能做的操作）與留空的題目，列進安裝後 agent 的第一批工作。答案存成 `.bootstrap/answers.json` 供更新使用，不得含祕密。
-- 已存在的同名檔一律不覆寫，新內容寫成 `<路徑>.bootstrap-new`；寫完逐檔比對雜湊，換行依 `.gitattributes`。
-- 不碰網路、不推送、不建 GitHub repo；不在任何 Git 工作樹裡時 `git init -b main`，不 add、不 commit。
-- 寫完的 `HANDOFF.md` 工作中標記是 `無（已交棒）`，下一步列第一批工作，agent 照平常接棒接手。
-- 安裝與更新是同一支程式，合併邏輯與 `sync_project.py` 同一套；不是用 `bootstrap.py` 裝的已部署專案（沒有答案檔）由 `sync_project.py` 升級。
-- `bootstrap.py` 由 `tools/build_kit.py` 從 `src/kit/` 生成，不手改。
+沿用 v3 的安裝程式規格（v4 還沒重新裁定，使用者還沒逐條看過；沒異議就照舊，不擋動工）寫在範本說明 `src/kit/kit.md` 第 1 節「部署前訪談」與「安裝與更新程式的規格」。
 
 ### I8 驗證程式
 
