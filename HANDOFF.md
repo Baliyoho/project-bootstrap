@@ -17,7 +17,7 @@
 
 ## 目前進度
 
-- 期 0 已退出（2026-12-06）；期 1 進行中，順序與各項狀態見[路線圖](docs/roadmap.md)「各期進度」期 1 那列與項目表。
+- 期 0 已退出（2026-12-06）；期 1 已退出（2026-12-08，使用者決定），依據見[路線圖](docs/roadmap.md)「各期進度」期 1 那列；期 2 還沒開工。
 - 期 1 的 A、B 段與 C-5 做完。A、B 段：設計文件在 `docs/design/`，共用檔 `source:` 標記一律等於 `VERSION`（I1），結構表已定部分與安裝程式規格在範本說明第 1、2 節（I11 前半），`HANDOFF.md` 範本用 v4 欄位（I4），共用規則 15 條（I2、I3）。
 - C-5（I7＋I11 後半，12-08 共九個 commit）：`owners.json` 從整份檔細分到區段（`regions`，含插入位置）與設定鍵（`keys`）；部署文件的共用內容改成程式產生的區段——`AGENTS.md` 按需讀取共用列與共用制度段、`README.md` 協作方式、`ARCHITECTURE.md` 共用結構段（由 `tools/build_kit.py` 從範本說明第 2 節產生）、`docs/rationale.md` 檔頭與「共用規則的理由」、`docs/glossary.md` 共用名詞、`.gitignore`／`.gitattributes`；新增 `docs/rationale.md`、`docs/history.md`、`docs/glossary.md` 範本並重寫 `docs/roadmap.md` 範本；`sync_project.py` 會替已部署專案搬檔改名（`ARCHITECT.md`→`ARCHITECTURE.md`、`docs/ai-notes/roadmap.md`→`docs/roadmap.md`、`check_docs.py`→`check_system.py`，兩邊都有時只印 MIGRATE 不刪）；Codex 指標檔的 description 改由產生程式從權威版取；共用規則 1–15 的理由寫進 `docs/rationale.md` 範本，skill `reasons.md` 只留事故、反例、命名細則與補救程序，七個 skill 範本不再引用本 repo 的決策編號。驗證器 68 項（新增「產生的區段與版本更替」F36／D6／D16、「範本裡的產生副本」）。
 - C-6（I8 驗證程式）與 D 段（F25、F10b 測試，用 v4 範本重跑 F4、F9a、F18a）還沒開始。
