@@ -208,6 +208,113 @@ class BootstrapRepoTests(unittest.TestCase):
         self.git(target, 'commit', '-qam', 'work without a marker')
         self.assertEqual(pre_push('git push').returncode, 2)
 
+    # ── 期 1 D 段：用 v4 範本部署後，兩支 hook 照需求的「怎麼驗」實跑 ──────────────
+
+    def deployed_with_origin(self, name):
+        """部署一份、提交、推到本機 bare origin；回傳 (專案, origin)。"""
+        target, done = self.install(name)
+        self.assertEqual(done.returncode, 0, done.stdout)
+        for rel in sorted(owners()) + [installer.ANSWERS_FILE]:
+            self.git(target, 'add', '--', rel)
+        self.git(target, 'commit', '-qm', 'bootstrap')
+        remote = self.base / (name + '-origin.git')
+        self.git(self.base, 'init', '-q', '--bare', str(remote))
+        self.git(target, 'remote', 'add', 'origin', str(remote))
+        self.git(target, 'push', '-qu', 'origin', 'main')
+        return target, remote
+
+    def facts(self, cwd, **env):
+        run_env = dict(GIT_ENV, HOME=str(self.base), **env)
+        done = subprocess.run([shutil.which('bash'), '.claude/hooks/git-freshness.sh'], cwd=cwd,
+                              capture_output=True, text=True, encoding='utf-8', env=run_env)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        return json.loads(done.stdout)['hookSpecificOutput']['additionalContext']
+
+    def set_busy(self, repo, value):
+        handoff = repo / 'HANDOFF.md'
+        text = handoff.read_text(encoding='utf-8')
+        new = re.sub(r'^- \*\*工作中\*\*：.*$', '- **工作中**：' + value, text, count=1, flags=re.M)
+        self.assertNotEqual(new, text, '範本的 HANDOFF.md 沒有「工作中」那一列')
+        handoff.write_text(new, encoding='utf-8')
+
+    def test_session_start_reports_behind_busy_and_lag(self):
+        """F9a 落後數、F4 占用者、F25 分支各自的標記、F18a 版本落後。"""
+        target, remote = self.deployed_with_origin('facts')
+        self.git(target, 'push', '-q', 'origin', 'main:feature')   # B 分支，標記是已交棒
+        peer = self.base / 'peer'
+        self.git(self.base, 'clone', '-q', str(remote), str(peer))
+        self.git(peer, 'fetch', '-q', 'origin', 'feature:feature')
+
+        busy = '`desk` ／ `Claude Code` ／ `㊣　12.08.10｜測試｜工作中｜交棒0次`，2026-12-08 10:00 (+08) 開工'
+        self.set_busy(target, busy)
+        self.git(target, 'commit', '-qam', 'chore(handoff): desk 開工')
+        (target / 'README.md').write_text('第二個 commit\n', encoding='utf-8')
+        self.git(target, 'commit', '-qam', 'work')
+        self.git(target, 'push', '-q', 'origin', 'main')
+
+        context = self.facts(peer)
+        # F9a：落後的 repo 開場，輸出含落後數
+        self.assertIn('本機落後 origin/main 2 個 commit、領先 0 個', context)
+        # F4：標記被占用的 repo 開場，輸出含該值（照原文）
+        self.assertIn('origin 上的 HANDOFF：- **工作中**：' + busy, context)
+
+        # F25：A（main）被占用時，B（feature）開場只看 B 自己的標記，不報 A 的占用
+        self.git(peer, 'switch', '-q', 'feature')
+        context = self.facts(peer)
+        self.assertIn('origin 上的 HANDOFF：- **工作中**：無（已交棒）', context)
+        self.assertNotIn('desk', context)
+        self.assertIn('分支 feature', context)
+
+        # F18a：舊版專案開場印出版本落後提示（上游版本放進 12 小時快取，不連網）
+        version = (ROOT / 'VERSION').read_text(encoding='utf-8').strip()
+        agents = (peer / 'AGENTS.md').read_text(encoding='utf-8')
+        self.assertIn('共用制度開始 source: PROJECT-BOOTSTRAP.md v' + version, agents)
+        (peer / '.claude/.bootstrap-version').write_text('2999-01-01', encoding='utf-8')
+        context = self.facts(peer, **{'BOOTSTRAP_VERSION_CHECK': ''})
+        self.assertIn('共用制度落後：本機 v%s，上游 v2999-01-01' % version, context)
+        self.assertEqual(len(context.splitlines()), 4, context)   # 快取檔被 .gitignore 排除，不算未追蹤
+        self.assertIn('未提交或未追蹤 0 個檔', context)
+        # 同版不印
+        (peer / '.claude/.bootstrap-version').write_text(version, encoding='utf-8')
+        self.assertNotIn('共用制度', self.facts(peer, **{'BOOTSTRAP_VERSION_CHECK': ''}))
+
+    def test_pre_push_blocks_only_when_all_three_conditions_hold(self):
+        """F10b：預設分支、這次推送沒改 HANDOFF.md、origin 標記是已交棒 → 擋；只改一項就放行。"""
+        target, remote = self.deployed_with_origin('prepush')
+        bash = shutil.which('bash')
+
+        def pre_push(command='git push origin main'):
+            payload = json.dumps({'tool_name': 'Bash', 'tool_input': {'command': command}})
+            return subprocess.run([bash, '.claude/hooks/pre-push-handoff.sh'], cwd=target, input=payload,
+                                  capture_output=True, text=True, encoding='utf-8', env=GIT_ENV)
+
+        (target / 'README.md').write_text('沒寫開工標記的工作\n', encoding='utf-8')
+        self.git(target, 'commit', '-qam', 'work without a marker')
+        blocked = pre_push()
+        self.assertEqual(blocked.returncode, 2, blocked.stdout + blocked.stderr)
+        self.assertTrue((blocked.stdout + blocked.stderr).strip(), '擋下時要說原因')
+
+        # 只改一項：這次推送也包含交接檔的變更 → 不觸發
+        self.set_busy(target, '`desk` ／ `Claude Code` ／ `s`，2026-12-08 10:00 (+08) 開工')
+        self.git(target, 'commit', '-qam', 'chore(handoff): desk 開工')
+        allowed = pre_push()
+        self.assertEqual(allowed.returncode, 0, allowed.stdout + allowed.stderr)
+
+        # 只改一項：推的不是預設分支 → 不觸發
+        self.git(target, 'switch', '-qc', 'topic', 'HEAD~1')
+        self.assertEqual(pre_push('git push origin topic').returncode, 0)
+
+        # 只改一項：origin 上的標記已經是別人 → 不觸發（那是 A2.5 的事，不是這支 hook 的）
+        self.git(target, 'switch', '-q', 'main')
+        peer = self.base / 'peer'
+        self.git(self.base, 'clone', '-q', str(remote), str(peer))
+        self.set_busy(peer, '`laptop` ／ `Codex CLI` ／ `s`，2026-12-08 09:00 (+08) 開工')
+        self.git(peer, 'commit', '-qam', 'chore(handoff): laptop 開工')
+        self.git(peer, 'push', '-q', 'origin', 'main')
+        self.git(target, 'fetch', '-q', 'origin')
+        occupied = pre_push()
+        self.assertEqual(occupied.returncode, 0, occupied.stdout + occupied.stderr)
+
 
 if __name__ == '__main__':
     unittest.main()

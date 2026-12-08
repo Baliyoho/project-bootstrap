@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-07",
+  "updated": "2026-12-08",
   "authority": "全部 55 個 F ID 的實作狀態；強度照需求 v4（docs/design/requirements.md），需求以它為準",
   "evidence_policy": "證據只列現行的程式、測試與資料，是重跑入口，不是執行成功的證明；本輪結果由 tools/run_tests.py 輸出。索引不接受「通過」：handoff-ab 的情境還沒有逐 ID 對應。「想要」的 ID 標不適用，退役的 ID 不列。2026-12-07 從 v3 遷移（實施計畫 v4「改讀 v3 結構的程式」）：v3 的判定不直接沿用，證據保留為重跑入口，適用範圍照 D2 另判；更早的經過看 Git 歷史",
   "requirements": [
@@ -33,8 +33,14 @@
       "result": "未驗證",
       "scope": "v4 強度：提醒（項次 32）",
       "origin": "需求 v4（docs/design/requirements.md）項次 32",
-      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見路線圖「項目」。",
-      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
+      "unknown": "2026-12-08 起有 v4 範本的自動測試（照「怎麼驗」）；索引不收「通過」，判定見路線圖「項目」I5。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判",
+      "evidence": [
+        {
+          "path": "tests/test_bootstrap_repo.py",
+          "scope": "test_session_start_reports_behind_busy_and_lag：用 v4 範本部署、另一份 clone 開場，輸出照原文含 origin 上被占用的「工作中」（只在 macOS 跑過）"
+        }
+      ]
     },
     {
       "id": "F5",
@@ -139,8 +145,14 @@
       "result": "未驗證",
       "scope": "v4 強度：提醒（項次 22）",
       "origin": "需求 v4（docs/design/requirements.md）項次 22；由 v3 的 F9 拆出",
-      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見路線圖「項目」。",
-      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
+      "unknown": "2026-12-08 起有 v4 範本的自動測試（照「怎麼驗」）；索引不收「通過」，判定見路線圖「項目」I5。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判",
+      "evidence": [
+        {
+          "path": "tests/test_bootstrap_repo.py",
+          "scope": "test_session_start_reports_behind_busy_and_lag：用 v4 範本部署、落後 origin 兩個 commit 的 clone 開場，輸出含「落後 origin/main 2 個 commit」（只在 macOS 跑過）"
+        }
+      ]
     },
     {
       "id": "F9b",
@@ -163,8 +175,14 @@
       "result": "未驗證",
       "scope": "v4 強度：阻擋（項次 25）",
       "origin": "需求 v4（docs/design/requirements.md）項次 25；由 v3 的 F10 拆出",
-      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見路線圖「項目」。",
-      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
+      "unknown": "2026-12-08 起有 v4 範本的自動測試；「在工具內執行推送」那一半還沒做，未驗證。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判",
+      "evidence": [
+        {
+          "path": "tests/test_bootstrap_repo.py",
+          "scope": "test_pre_push_blocks_only_when_all_three_conditions_hold：用 v4 範本部署，三個條件同時成立 exit 2，只改一項（推送含交接檔、非預設分支、origin 標記是別人）都放行；直接餵 payload 給 hook，不是在工具內實際推送（只在 macOS 跑過）"
+        }
+      ]
     },
     {
       "id": "F11",
@@ -281,7 +299,7 @@
       "result": "未驗證",
       "scope": "v4 強度：提醒（項次 4）",
       "origin": "需求 v4（docs/design/requirements.md）項次 4；由 v3 的 F18 拆出",
-      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見路線圖「項目」。 v3 時期記載：2026-11-18 起專案升級可跑 bootstrap.py update（決策書 v3 Q49）；提示仍靠開場 hook，沒有 handoff-ab 式的結果檢查。 證據沿自 v3 的 F18，未分 a、b，適用範圍照 D2 另判。",
+      "unknown": "2026-12-08 起有 v4 範本的自動測試（照「怎麼驗」）；索引不收「通過」，判定見路線圖「項目」I5。",
       "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判",
       "evidence": [
         {
@@ -290,7 +308,7 @@
         },
         {
           "path": "tests/test_bootstrap_repo.py",
-          "scope": "在暫存資料夾實跑 bootstrap.py：空資料夾、已有檔案、update 保留專案內容、CRLF、兩支 hook（只在 macOS 跑過）"
+          "scope": "test_session_start_reports_behind_busy_and_lag：用 v4 範本部署，上游版本放進快取比本機新時開場印出「共用制度落後」、同版不印（不連網，只在 macOS 跑過）"
         }
       ]
     },
@@ -373,8 +391,14 @@
       "result": "未驗證",
       "scope": "v4 強度：提醒（項次 36）",
       "origin": "需求 v4（docs/design/requirements.md）項次 36",
-      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見路線圖「項目」。",
-      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
+      "unknown": "2026-12-08 起有 v4 範本的自動測試（照「怎麼驗」）；索引不收「通過」，判定見路線圖「項目」I5。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判",
+      "evidence": [
+        {
+          "path": "tests/test_bootstrap_repo.py",
+          "scope": "test_session_start_reports_behind_busy_and_lag：main 的標記被占用時，切到 feature 開場只印 feature 自己的「無（已交棒）」、不出現占用者（只在 macOS 跑過）"
+        }
+      ]
     },
     {
       "id": "F26",
