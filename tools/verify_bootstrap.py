@@ -333,9 +333,21 @@ def extract(dest, text=None):
     return written
 
 
+def expected_gaps(written, expected=None):
+    """重生出來的檔跟 EXPECTED 比：回傳 (缺少的, 多出的)。"""
+    expected = EXPECTED if expected is None else expected
+    return expected - written, written - expected
+
+
 def step_regenerate(dest):
     written = extract(dest)
-    missing, extra = EXPECTED - written, written - EXPECTED
+    missing, extra = expected_gaps(written)
+    # 反例：少一個檔、多一個檔都要被看出來（F29：骨架完整時這項本來沒有東西可抓）。
+    sample = sorted(EXPECTED)[0]
+    if expected_gaps(EXPECTED - {sample}) != ({sample}, set()) or \
+            expected_gaps(EXPECTED | {'probe-extra.md'}) != (set(), {'probe-extra.md'}):
+        record('FAIL', '重生骨架', '反例沒被抓到：少一個檔或多一個檔都該報出來')
+        return False
     if missing or extra:
         detail = ''
         if missing:
@@ -358,8 +370,8 @@ def ignore_rules(answer):
     return '\n'.join(r.strip() for r in rules)
 
 
-def step_fill(dest, answers=None, report=True):
-    answers = ANSWERS if answers is None else answers
+def fill_tree(dest, answers):
+    """把 dest 底下的佔位符換成訪談答案。回傳 (訪談表沒有的名字, 見過的名字, 替換處數, 仍有殘留的檔)。"""
     unknown, seen, filled = set(), set(), 0
     for f in sorted(dest.rglob('*')):
         if not f.is_file():
@@ -386,6 +398,22 @@ def step_fill(dest, answers=None, report=True):
         for f in dest.rglob('*')
         if f.is_file() and PLACEHOLDER_RE.search(f.read_text(encoding='utf-8'))
     ]
+    return unknown, seen, filled, left
+
+
+def step_fill(dest, answers=None, report=True):
+    answers = ANSWERS if answers is None else answers
+    # 反例：訪談表沒有的佔位符要被報出來（F29：範本與訪談表一致時這項本來沒有東西可抓）。
+    probe = pathlib.Path(tempfile.mkdtemp(prefix='fill-probe-'))
+    try:
+        write_lf(probe / 'probe.md', '{{ZZZ_PROBE}}\n')
+        caught = fill_tree(probe, answers)[0] == {'ZZZ_PROBE'}
+    finally:
+        shutil.rmtree(probe, ignore_errors=True)
+    if not caught:
+        record('FAIL', '填佔位符', '反例沒被抓到：訪談表沒有的 {{ZZZ_PROBE}} 沒被報出來')
+        return False
+    unknown, seen, filled, left = fill_tree(dest, answers)
     if unknown:
         record('FAIL', '填佔位符', f'第 1 節訪談表沒有這些佔位符：{sorted(unknown)}（新增佔位符要同步 ANSWERS）')
         return False
@@ -397,6 +425,15 @@ def step_fill(dest, answers=None, report=True):
     return seen
 
 
+def placeholder_gaps(src, seen):
+    """check_system.py 原文裡的 PLACEHOLDER_NAMES 對範本用到的名字：(宣告的, 沒宣告的)；找不到清單回 None。"""
+    m = re.search(r'PLACEHOLDER_NAMES\s*=\s*\(([^)]*)\)', src, re.S)
+    if not m:
+        return None
+    declared = set(re.findall(r"'([A-Z0-9_]+)'", m.group(1)))
+    return declared, seen - declared
+
+
 def step_placeholder_list(dest, seen):
     """check_system.py 的 PLACEHOLDER_NAMES 必須蓋住範本裡真正出現的佔位符。
 
@@ -404,12 +441,15 @@ def step_placeholder_list(dest, seen):
     而且沒有任何跡象——所以在這裡對一次。
     """
     src = (dest / 'tools' / 'check_system.py').read_text(encoding='utf-8')
-    m = re.search(r'PLACEHOLDER_NAMES\s*=\s*\(([^)]*)\)', src, re.S)
-    if not m:
+    gaps = placeholder_gaps(src, seen)
+    if gaps is None:
         record('FAIL', '佔位符清單涵蓋範本', 'check_system.py 裡找不到 PLACEHOLDER_NAMES')
         return False
-    declared = set(re.findall(r"'([A-Z0-9_]+)'", m.group(1)))
-    missing = seen - declared
+    declared, missing = gaps
+    # 反例：範本多用一個清單沒列的名字，要被報出來（F29：清單完整時這項本來沒有東西可抓）。
+    if 'ZZZ_PROBE' not in placeholder_gaps(src, seen | {'ZZZ_PROBE'})[1]:
+        record('FAIL', '佔位符清單涵蓋範本', '反例沒被抓到：清單沒列的 ZZZ_PROBE 沒被報出來')
+        return False
     if missing:
         record('FAIL', '佔位符清單涵蓋範本',
                f'範本用了但清單沒列：{sorted(missing)}——這些洞不會被檢查到')
@@ -430,8 +470,34 @@ def step_check_system(dest):
     if r.returncode != 0:
         record('FAIL', 'check_system.py', f'exit {r.returncode}\n{r.stdout.strip()}\n{r.stderr.strip()}')
         return False
-    record('OK', 'check_system.py', 'exit 0')
+    # 反例：放一份有死連結的文件，要回 2；拿掉後回到原狀（F29：骨架乾淨時這項本來沒有東西可抓）。
+    probe = dest / 'probe-dead-link.md'
+    write_lf(probe, '# probe\n\n> 最後更新：2026-01-01\n\n[x](no-such-file.md)\n')
+    git(['add', '--', probe.name], dest)
+    caught = run([sys.executable, '-X', 'utf8', 'tools/check_system.py'], cwd=dest).returncode
+    git(['rm', '-q', '-f', '--', probe.name], dest)
+    if caught != 2:
+        record('FAIL', 'check_system.py', '反例沒被抓到：有死連結的文件卻 exit %d（要 2）' % caught)
+        return False
+    record('OK', 'check_system.py', 'exit 0；1 個反例（死連結文件 exit 2）')
     return True
+
+
+def portability_problems(files):
+    """files 是 (相對路徑, 內容) 清單；回傳「路徑:行號  問題  原文」清單。"""
+    abs_re = re.compile(r'[A-Za-z]:[\\/]Users[\\/]|/Users/[A-Za-z0-9._-]+/|/home/[A-Za-z0-9._-]+/')
+    py_re = re.compile(r'(?<![a-zA-Z0-9_./-])python(?!3)(?![a-zA-Z0-9_])')
+    bad = []
+    for rel, text in files:
+        # 判準是「整份檔案有沒有交代退路」，不是每一行都得重述——逐行要求會逼出
+        # 一堆複述噪音，而讀者是整份讀的。檔內任何一處提到 python3 就算交代過了。
+        told = 'python3' in text
+        for n, line in enumerate(text.split('\n'), 1):
+            if abs_re.search(line):
+                bad.append(f'{rel}:{n}  絕對路徑  {line.strip()[:60]}')
+            if not told and py_re.search(line):
+                bad.append(f'{rel}:{n}  用了 python 但整份沒交代 python3 退路  {line.strip()[:60]}')
+    return bad
 
 
 def step_portability(dest):
@@ -443,22 +509,14 @@ def step_portability(dest):
       - 硬寫 `python`：macOS／Linux 常常只有 python3，`python` 不存在。文件裡寫死
         `python xxx.py` 的那一行，換平台就是一句跑不動的指令。
     """
-    abs_re = re.compile(r'[A-Za-z]:[\\/]Users[\\/]|/Users/[A-Za-z0-9._-]+/|/home/[A-Za-z0-9._-]+/')
-    py_re = re.compile(r'(?<![a-zA-Z0-9_./-])python(?!3)(?![a-zA-Z0-9_])')
-    bad = []
-    for f in sorted(dest.rglob('*')):
-        if not f.is_file() or '.git' in f.parts:
-            continue
-        rel = f.relative_to(dest).as_posix()
-        text = f.read_text(encoding='utf-8')
-        # 判準是「整份檔案有沒有交代退路」，不是每一行都得重述——逐行要求會逼出
-        # 一堆複述噪音，而讀者是整份讀的。檔內任何一處提到 python3 就算交代過了。
-        told = 'python3' in text
-        for n, line in enumerate(text.split('\n'), 1):
-            if abs_re.search(line):
-                bad.append(f'{rel}:{n}  絕對路徑  {line.strip()[:60]}')
-            if not told and py_re.search(line):
-                bad.append(f'{rel}:{n}  用了 python 但整份沒交代 python3 退路  {line.strip()[:60]}')
+    files = [(f.relative_to(dest).as_posix(), f.read_text(encoding='utf-8'))
+             for f in sorted(dest.rglob('*')) if f.is_file() and '.git' not in f.parts]
+    bad = portability_problems(files)
+    # 反例：絕對路徑、沒交代退路的 python 都要抓到，交代過 python3 的不算（F29：骨架乾淨時這項本來沒有東西可抓）。
+    probes = [('a.md', 'C:\\Users\\someone\\proj\\x'), ('b.md', 'run: python x.py'),
+              ('c.md', 'python x.py（沒有就用 python3）')]
+    if [p.split(':')[0] for p in portability_problems(probes)] != ['a.md', 'b.md']:
+        bad.append('反例沒照預期：絕對路徑與沒交代退路的 python 要抓到，交代過 python3 的不算')
     if bad:
         record('FAIL', '跨平台防呆', f'{len(bad)} 處：\n           ' + '\n           '.join(bad[:8]))
         return False
@@ -821,13 +879,21 @@ def strip_clock(out):
     return re.sub(r'時間 \S+ \S+ \S+（session 名用 [0-9]{2}\.[0-9]{2}\.[0-9]{2}）', '時間 <t>', out)
 
 
+def busy_field_missing(text):
+    return not re.search(r'^- \*\*工作中\*\*：', text, re.M)
+
+
 def step_busy(dest, work):
     """「工作中」標記整條鏈：範本有欄位 → hook 讀得到 origin 那一份 → 照原文印出來。
 
     任何一環斷掉都沒有徵兆，下一棒只會看到一切正常然後接棒，所以要自動測試。
     """
     field = '**工作中**'
-    if field not in (dest / 'HANDOFF.md').read_text(encoding='utf-8'):
+    # 反例：拿掉欄位的快照要被看出來（F29：範本有欄位時這項本來沒有東西可抓）。
+    if not busy_field_missing('# HANDOFF\n\n- **工作分支**：無\n'):
+        record('FAIL', '工作中欄位在範本裡', '反例沒被抓到：沒有「工作中」欄位的快照被當成有')
+        return False
+    if busy_field_missing((dest / 'HANDOFF.md').read_text(encoding='utf-8')):
         record('FAIL', '工作中欄位在範本裡', 'HANDOFF.md 範本沒有「工作中」欄位，防呆沒有依據')
         return False
     record('OK', '工作中欄位在範本裡', 'HANDOFF.md 有「- **工作中**：無（已交棒）」')
@@ -2278,8 +2344,19 @@ def step_self():
     tracked_files = repo_scanned_files(tracked_files)
     mds = [p for p in tracked_files if p.endswith('.md')]
     missing, dead, undated, holes = repo_document_problems(ROOT)
-    if dead or undated or missing or holes:
-        detail = []
+    # 反例：暫存 repo 裡一份有死連結、沒有日期標頭的文件要被報出來（F29：repo 乾淨時這項本來沒有東西可抓）。
+    probe = pathlib.Path(tempfile.mkdtemp(prefix='self-doc-probe-'))
+    try:
+        run(['git', 'init', '-q'], cwd=probe)
+        (probe / 'docs').mkdir()
+        write_lf(probe / 'docs/roadmap.md', '# probe\n\n[x](no-such-file.md)\n')
+        run(['git', 'add', 'docs/roadmap.md'], cwd=probe)
+        _, probe_dead, probe_undated, _ = repo_document_problems(probe)
+    finally:
+        shutil.rmtree(probe, ignore_errors=True)
+    probe_bad = not probe_dead or not probe_undated
+    if dead or undated or missing or holes or probe_bad:
+        detail = ['反例沒被抓到：死連結或缺日期標頭的文件沒被報出來'] if probe_bad else []
         if missing:
             detail.append('缺檔：%s' % '、'.join(missing[:5]))
         if dead:
@@ -2293,9 +2370,23 @@ def step_self():
     else:
         record('OK', '本 repo 自己的文件',
                '%d 個 .md 無死連結、受管非 Markdown 無殘留部署佔位符，日期標頭齊備'
-               '（用部署後 check_system.py 的同一份函式）' % len(mds))
+               '（用部署後 check_system.py 的同一份函式）；1 個反例' % len(mds))
 
     problems, present = repo_wiring_problems(ROOT)
+    # 反例：接線被改成指向部署專案的 git-freshness.sh 要被報出來（F29：接線正確時這項本來沒有東西可抓）。
+    probe = pathlib.Path(tempfile.mkdtemp(prefix='self-wiring-probe-'))
+    try:
+        for rel in REPO_WIRING + (REPO_START_HOOK, REPO_PRE_PUSH_HOOK):
+            if (ROOT / rel).is_file():
+                text = read_lf(ROOT / rel)
+                if rel == REPO_WIRING[0]:
+                    text = text.replace('repo-git-check.sh', 'git-freshness.sh')
+                (probe / rel).parent.mkdir(parents=True, exist_ok=True)
+                write_lf(probe / rel, text)
+        if not repo_wiring_problems(probe)[0]:
+            problems = problems + ['反例沒被抓到：SessionStart 指向 git-freshness.sh 的接線被當成正確']
+    finally:
+        shutil.rmtree(probe, ignore_errors=True)
     if problems:
         record('FAIL', '本 repo 兩份接線', '；'.join(problems))
         ok = False
@@ -2999,6 +3090,19 @@ def step_codex_windows(dest, tmp):
     return True
 
 
+def cwd_wiring_problems(name, cfg):
+    """接線裡每個 command／commandWindows 都要先從 Git root 定位（rev-parse --show-cdup）。"""
+    bad = []
+    for groups in cfg.get('hooks', {}).values():
+        for group in groups:
+            for h in group.get('hooks', []):
+                for key in ('command', 'commandWindows'):
+                    cmd = h.get(key)
+                    if cmd and 'rev-parse --show-cdup' not in cmd:
+                        bad.append('%s 的 %s 沒從 Git root 定位：%s' % (name, key, cmd))
+    return bad
+
+
 def step_wiring_cwd(dest, tmp):
     """接線要從子目錄也找得到腳本（查核報告 F05）。
 
@@ -3017,14 +3121,11 @@ def step_wiring_cwd(dest, tmp):
         if not path.exists():
             bad.append('%s 不存在' % name)
             continue
-        cfg = json.loads(path.read_text(encoding='utf-8'))
-        for groups in cfg.get('hooks', {}).values():
-            for group in groups:
-                for h in group.get('hooks', []):
-                    for key in ('command', 'commandWindows'):
-                        cmd = h.get(key)
-                        if cmd and 'rev-parse --show-cdup' not in cmd:
-                            bad.append('%s 的 %s 沒從 Git root 定位：%s' % (name, key, cmd))
+        bad += cwd_wiring_problems(name, json.loads(path.read_text(encoding='utf-8')))
+    # 反例：直接用相對路徑叫腳本的接線要被報出來（F29：接線正確時這項本來沒有東西可抓）。
+    probe = {'hooks': {'SessionStart': [{'hooks': [{'type': 'command', 'command': 'bash .claude/hooks/x.sh'}]}]}}
+    if not cwd_wiring_problems('反例', probe):
+        bad.append('反例沒被抓到：用相對路徑叫腳本的接線被當成會從 Git root 定位')
     if bad:
         record('FAIL', '接線 cwd 定位', '；'.join(bad))
         return False
@@ -3340,6 +3441,12 @@ def step_sync_safety(tmp):
     return True
 
 
+def coverage_gaps(declared, expected=None):
+    """同步清單對骨架：回傳 (範本有、清單沒歸類的, 清單有、範本沒有的)。"""
+    expected = EXPECTED if expected is None else expected
+    return expected - declared, declared - expected
+
+
 def step_sync_coverage(dest):
     """同步清單要涵蓋骨架每一個檔，而且 hook 接線真的會被修好。
 
@@ -3351,9 +3458,13 @@ def step_sync_coverage(dest):
 
     declared = (set(sp.WHOLE) | {sp.SURGICAL} | set(sp.WIRING)
                 | set(sp.PARTIAL) | set(sp.INSTANCE) | set(sp.REGIONS))
-    missing, extra = EXPECTED - declared, declared - EXPECTED
-    if missing or extra:
-        bits = []
+    missing, extra = coverage_gaps(declared)
+    # 反例：清單少歸類一個範本、多一個不存在的，都要被看出來（F29：清單完整時這項本來沒有東西可抓）。
+    sample = sorted(EXPECTED)[0]
+    probe_bad = coverage_gaps(declared - {sample})[0] != {sample} or \
+        coverage_gaps(declared | {'probe-extra.md'})[1] != {'probe-extra.md'}
+    if missing or extra or probe_bad:
+        bits = ['反例沒被抓到：少歸類或多列的範本沒被報出來'] if probe_bad else []
         if missing:
             bits.append('範本有、清單沒歸類：%s（這些檔沒人同步，而且不會有徵兆）'
                         % sorted(missing))
@@ -3441,21 +3552,30 @@ def step_table_freshness():
     if os.environ.get('BOOTSTRAP_FRESHNESS') == 'off':
         record('SKIP', '跨工具表保鮮期', 'BOOTSTRAP_FRESHNESS=off')
         return True
-    m = re.search(r'查證日期：(\d{4})-(\d{2})-(\d{2})', kit_text())
-    if not m:
-        record('FAIL', '跨工具表保鮮期',
-               '「跨工具與跨平台」那節找不到「查證日期：YYYY-MM-DD」——這一項是靠它判斷的')
+    today = datetime.date.today()
+    problem, checked, age = freshness_problem(kit_text(), today)
+    # 反例：日期太舊、找不到日期，都要被報出來（F29：日期還新時這項本來沒有東西可抓）。
+    if not freshness_problem('查證日期：2000-01-01', today)[0] or not freshness_problem('沒有日期', today)[0]:
+        problem = problem or '反例沒被抓到：過期或缺查證日期被當成還新'
+    if problem:
+        record('FAIL', '跨工具表保鮮期', problem)
         return False
-    checked = datetime.date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
-    age = (datetime.date.today() - checked).days
-    if age > FRESHNESS_DAYS:
-        record('FAIL', '跨工具表保鮮期',
-               '查證日期 %s 已經 %d 天（上限 %d）。先真的重讀這幾頁再改日期：%s。'
-               '只是要跑別的驗證就 BOOTSTRAP_FRESHNESS=off'
-               % (checked, age, FRESHNESS_DAYS, '、'.join(FRESHNESS_PAGES)))
-        return False
-    record('OK', '跨工具表保鮮期', '查證日期 %s，%d 天內（上限 %d）' % (checked, age, FRESHNESS_DAYS))
+    record('OK', '跨工具表保鮮期', '查證日期 %s，%d 天內（上限 %d）；2 個反例' % (checked, age, FRESHNESS_DAYS))
     return True
+
+
+def freshness_problem(kit, today):
+    """回傳 (問題或空字串, 查證日期, 天數)。"""
+    m = re.search(r'查證日期：(\d{4})-(\d{2})-(\d{2})', kit)
+    if not m:
+        return '「跨工具與跨平台」那節找不到「查證日期：YYYY-MM-DD」——這一項是靠它判斷的', None, None
+    checked = datetime.date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+    age = (today - checked).days
+    if age > FRESHNESS_DAYS:
+        return ('查證日期 %s 已經 %d 天（上限 %d）。先真的重讀這幾頁再改日期：%s。'
+                '只是要跑別的驗證就 BOOTSTRAP_FRESHNESS=off'
+                % (checked, age, FRESHNESS_DAYS, '、'.join(FRESHNESS_PAGES))), checked, age
+    return '', checked, age
 
 
 TOOL_VERDICTS = '✅❌⬜🟡'
@@ -4335,34 +4455,55 @@ python() {
     return bad
 
 
+def json_problem(text):
+    """不是合法 JSON 就回錯誤訊息，合法回空字串。"""
+    try:
+        json.loads(text)
+    except ValueError as e:
+        return str(e) or 'JSON 無效'
+    return ''
+
+
+def version_file_problem(version, kit):
+    """VERSION 檔內容（None 表示不存在）對部署包開頭「> 版本：**…**」那一行；一致回空字串。"""
+    kit_ver = re.search(r'^> 版本：\*\*([^*]+)\*\*', kit, re.M)
+    if version is None:
+        return '不存在——落後偵測沒有依據'
+    if not kit_ver:
+        return '部署包找不到「> 版本：**…**」那一行'
+    if version.strip() != kit_ver.group(1).strip():
+        return 'VERSION=%s 但部署包版本行=%s' % (version.strip(), kit_ver.group(1).strip())
+    return ''
+
+
 def step_misc(dest, work=None):
     ok = True
     for label, rel in (('settings.json', '.claude/settings.json'),
                        ('.codex/hooks.json', '.codex/hooks.json')):
-        try:
-            json.loads((dest / rel).read_text(encoding='utf-8'))
-            record('OK', f'{label} 合法 JSON')
-        except Exception as e:
-            record('FAIL', f'{label} 合法 JSON', str(e))
+        problem = json_problem((dest / rel).read_text(encoding='utf-8'))
+        # 反例：壞掉的 JSON 要被報出來（F29：範本合法時這項本來沒有東西可抓）。
+        if not json_problem('{ "hooks": '):
+            problem = problem or '反例沒被抓到：壞掉的 JSON 被當成合法'
+        if problem:
+            record('FAIL', f'{label} 合法 JSON', problem)
             ok = False
+        else:
+            record('OK', f'{label} 合法 JSON', '1 個反例')
 
     # VERSION 檔是落後偵測的依據：各專案抓它跟自己的 source 標記比。它跟部署包開頭
     # 「版本：**…**」那一行必須一致——不一致的話偵測就會說謊，而那種謊沒有任何徵兆：
     # 落後的專案會以為自己是最新的，正好是這個機制要解決的問題本身。
-    kit_ver = re.search(r'^> 版本：\*\*([^*]+)\*\*', kit_text(), re.M)
     vfile = ROOT / 'VERSION'
-    if not vfile.exists():
-        record('FAIL', 'VERSION 檔', '不存在——落後偵測沒有依據')
-        ok = False
-    elif not kit_ver:
-        record('FAIL', 'VERSION 檔', '部署包找不到「> 版本：**…**」那一行')
-        ok = False
-    elif vfile.read_text(encoding='utf-8').strip() != kit_ver.group(1).strip():
-        record('FAIL', 'VERSION 檔', 'VERSION=%s 但部署包版本行=%s'
-               % (vfile.read_text(encoding='utf-8').strip(), kit_ver.group(1).strip()))
+    kit = kit_text()
+    problem = version_file_problem(vfile.read_text(encoding='utf-8') if vfile.exists() else None, kit)
+    # 反例：VERSION 跟部署包版本行不同、部署包沒有版本行，都要被報出來（F29：兩者一致時這項本來沒有東西可抓）。
+    if not version_file_problem('1999-01-01', kit) or not version_file_problem('1999-01-01', '# 沒有版本行\n'):
+        problem = problem or '反例沒被抓到：版本不一致或缺版本行被當成一致'
+    if problem:
+        record('FAIL', 'VERSION 檔', problem)
         ok = False
     else:
-        record('OK', 'VERSION 檔', '與部署包版本行一致（%s）' % kit_ver.group(1).strip())
+        record('OK', 'VERSION 檔', '與部署包版本行一致（%s）；2 個反例' % vfile.read_text(encoding='utf-8').strip())
 
     step_table_freshness()
     step_tool_prose(dest)
@@ -5239,6 +5380,19 @@ def step_tests(result=None):
                 len(needs_uv), '、'.join(needs_uv)) if needs_uv else ''))
     except (ValueError, KeyError, TypeError):
         valid, detail = False, '測試報告缺失或無效'
+    # 反例：測試失敗、有跳過、測試為空、報告缺欄位，都要被擋（F29：測試全過時這項本來沒有東西可抓）。
+    good = {'passed': True, 'registry_errors': [],
+            'tests': {'run': 3, 'failed': 0, 'errors': 0, 'skipped': 0, 'needs_uv': []}}
+    probes = [dict(good, passed=False), dict(good, registry_errors=['x']),
+              dict(good, tests=dict(good['tests'], failed=1)), dict(good, tests=dict(good['tests'], skipped=1)),
+              dict(good, tests=dict(good['tests'], run=0)), {'passed': True}]
+    missed = [i for i, report in enumerate(probes) if not tests_report_problem(report)]
+    if tests_report_problem(good) or missed:
+        valid = False
+        detail = '反例沒照預期：正常報告要放行、%d 個壞報告都要擋（漏掉第 %s 個）' % (
+            len(probes), '、'.join(str(i + 1) for i in missed) or '無')
+    elif valid:
+        detail += '；%d 個反例' % len(probes)
     if not valid and result.stderr:
         detail += '\n' + result.stderr[-12000:]
     record('OK' if valid else 'FAIL', '測試套件與需求狀態表', detail)
