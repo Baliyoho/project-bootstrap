@@ -88,7 +88,7 @@ def load_kit(source):
 
 def kit_version(templates):
     """骨架版本取自 AGENTS.md 共用制度開始標記；驗證器另外釘住它跟 VERSION 相同。"""
-    match = re.search(r'共用制度開始 source: PROJECT-BOOTSTRAP\.md v([0-9][0-9.-]*)', templates.get('AGENTS.md', ''))
+    match = re.search(r'共用制度開始 source: src/kit v([0-9][0-9.-]*)', templates.get('AGENTS.md', ''))
     if not match:
         raise InstallError('AGENTS.md 範本沒有共用制度的版本標記')
     return match.group(1)

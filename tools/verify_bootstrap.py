@@ -910,7 +910,8 @@ def step_repo_busy(dest):
 def step_version_check(work):
     """骨架版本落後偵測：用快取檔餵假版本，不打網路，驗的是比對邏輯本身。
 
-    五個情境：落後要講、領先不能說成落後、領先要勸退同步、同版要閉嘴、關掉開關要閉嘴（F09）。
+    六個情境：落後要講、領先不能說成落後、領先要勸退同步、同版要閉嘴、關掉開關要閉嘴（F09）、
+    改名前的舊字樣標記照樣讀得到版本。
     """
     bash = find_bash()
     if not bash or work is None:
@@ -929,13 +930,21 @@ def step_version_check(work):
     ahead = run([bash, hook], cwd=work).stdout
     write_lf(cache, (ROOT / 'VERSION').read_text(encoding='utf-8').strip())
     same = run([bash, hook], cwd=work).stdout
+    # 2026-12-08 標記從 PROJECT-BOOTSTRAP.md 改名 src/kit：還沒更新共用制度的專案仍是舊字樣，照樣要讀得到。
+    agents = work / 'AGENTS.md'
+    agents_text = read_lf(agents)
+    write_lf(agents, agents_text.replace('共用制度開始 source: src/kit v', '共用制度開始 source: PROJECT-BOOTSTRAP' + '.md v', 1))
+    write_lf(cache, '2099-01-01')
+    legacy = run([bash, hook], cwd=work).stdout
+    write_lf(agents, agents_text)
     cache.unlink(missing_ok=True)
 
     cases = [('落後→講', mark in lag),
              ('領先→不說落後', mark not in ahead),
              ('領先→說比上游新', '比上游新' in ahead),
              ('同版→閉嘴', mark not in same),
-             ('開關 off→閉嘴', mark not in off)]
+             ('開關 off→閉嘴', mark not in off),
+             ('舊字樣標記→落後照講', mark in legacy and agents_text.count('共用制度開始 source: src/kit v') == 1)]
     bad = [n for n, good in cases if not good]
     if bad:
         record('FAIL', '骨架版本落後偵測',
@@ -4507,7 +4516,7 @@ def step_sync_regions(dest, tmp):
     name, insert = '共用結構', 'before-first-h2'
     rel = 'ARCHITECTURE.md'
     start, end = syncer.region_marks(rel, name)
-    block = '%s source: PROJECT-BOOTSTRAP.md v2026-01-01 -->\n共用的一段。\n%s' % (start, end)
+    block = '%s source: src/kit v2026-01-01 -->\n共用的一段。\n%s' % (start, end)
     auth = '# 權威版\n\n%s\n\n## 其他\n' % block
     head, tail = '# 專案\n\n', '\n## 專案自己的段\n\n專案寫的內容。\n'
     bad = []
@@ -5055,7 +5064,7 @@ def shared_rules_problems(agents, version):
     if not shared:
         return ['AGENTS.md 找不到成對的共用制度開始／結束標記']
     bad = ['共用制度缺：' + token for token in SHARED_MUST if token not in shared]
-    mark = re.search(r'共用制度開始 source: PROJECT-BOOTSTRAP\.md v([0-9][0-9.-]*)', shared)
+    mark = re.search(r'共用制度開始 source: src/kit v([0-9][0-9.-]*)', shared)
     if not mark:
         bad.append('共用制度開始標記沒有 source 版本（開場 hook 靠它比對上游）')
     elif mark[1] != version:
@@ -5073,7 +5082,7 @@ def step_shared_rules(dest):
         for token in SHARED_MUST:
             cases.append(('拿掉 ' + token, agents.replace(token, '')))
         cases.append(('結束標記不見', agents.replace(SHARED_END, '')))
-        cases.append(('版本標記與 VERSION 不同', agents.replace('md v' + version, 'md v2000-01-01', 1)))
+        cases.append(('版本標記與 VERSION 不同', agents.replace('src/kit v' + version, 'src/kit v2000-01-01', 1)))
     for name, text in cases:
         if text == agents or not shared_rules_problems(text, version):
             bad.append('負向測試未擋：' + name)
@@ -5205,7 +5214,7 @@ def skill_split_problems(files, version, whole, baseline):
     for name in SKILL_FILES:
         if SKILL_DIR + name not in whole:
             bad.append(name + ' 不在 sync_project 的 WHOLE')
-        mark = re.search(r'source: PROJECT-BOOTSTRAP\.md v([0-9][0-9.-]*)', files[name])
+        mark = re.search(r'source: src/kit v([0-9][0-9.-]*)', files[name])
         if not mark:
             bad.append(name + ' 缺 source 版本標記')
         elif mark[1] != version:
@@ -5246,10 +5255,10 @@ def step_skill_split(dest):
         cases.append(('模式檔不在 WHOLE', files, version,
                       tuple(rel for rel in syncer.WHOLE if not rel.endswith('mode-a-stop.md')), baseline))
         cases.append(('只有一個檔的版本標記不同',
-                      mutated('mode-0.md', files['mode-0.md'].replace('md v' + version, 'md v2000-01-01', 1)),
+                      mutated('mode-0.md', files['mode-0.md'].replace('src/kit v' + version, 'src/kit v2000-01-01', 1)),
                       version, syncer.WHOLE, baseline))
         cases.append(('模式檔沒有版本標記',
-                      mutated('reasons.md', files['reasons.md'].replace('source: PROJECT-BOOTSTRAP.md v', 'from v', 1)),
+                      mutated('reasons.md', files['reasons.md'].replace('source: src/kit v', 'from v', 1)),
                       version, syncer.WHOLE, baseline))
         cases.append(('入口灌到超過上限', mutated('SKILL.md', files['SKILL.md'] + '字' * (SKILL_ROUTINE_LIMIT - size + 1)),
                       version, syncer.WHOLE, baseline))
@@ -5894,9 +5903,9 @@ def step_kit_source():
             ('hook 標記落後', build_kit.marker_problems(
                 dict(files, **{hook: files[hook].replace('v' + version, 'v2000-01-01', 1)}), owners, version)),
             ('制度擁有的檔拿掉標記', build_kit.marker_problems(
-                dict(files, **{hook: files[hook].replace('source: PROJECT-BOOTSTRAP.md v', 'from v', 1)}), owners, version)),
+                dict(files, **{hook: files[hook].replace('source: src/kit v', 'from v', 1)}), owners, version)),
             ('專案擁有的檔帶了舊標記', build_kit.marker_problems(
-                dict(files, **{'README.md': files['README.md'] + '<!-- source: PROJECT-BOOTSTRAP.md v2000-01-01 -->\n'}),
+                dict(files, **{'README.md': files['README.md'] + '<!-- source: src/kit v2000-01-01 -->\n'}),
                 owners, version)),
         ]
         bad = ['負向測試未擋：' + label for label, problems in cases if not problems]
@@ -5933,7 +5942,8 @@ def global_skill_problems(home, templates):
             if not same:
                 stale.append(name)
         if stale:
-            found = re.search(r'source: PROJECT-BOOTSTRAP\.md v([0-9][0-9.-]*)',
+            # 全域副本可能還是 2026-12-08 改名前的標記，兩種都認。
+            found = re.search(r'source: (?:src/kit|PROJECT-BOOTSTRAP\.md) v([0-9][0-9.-]*)',
                               (folder / 'SKILL.md').read_text(encoding='utf-8', errors='replace')
                               if (folder / 'SKILL.md').is_file() else '')
             problems.append('~/%s 是 %s，跟部署包不同的檔：%s' % (

@@ -58,7 +58,7 @@ Codex 的 Windows 接線與 Git Bash 啟動器可用 `python -X utf8 tools/sync_
 改這個 repo 時容易踩的地方，碰到對應的檔才需要讀。[為什麼](rationale.md#dev-notes)
 
 - 改 handoff skill 的做法（規則見 [AGENTS.md](../AGENTS.md) 專用規則 4、5）：改 `src/kit/files/.claude/skills/handoff/*.tmpl`，AGENTS 範本的共用制度標記跟 skill 同版本，本 repo `AGENTS.md` 的共用制度副本要重貼。改到逐字搬來的行，「skill 拆分」會擋：要嘛還原，要嘛在 `tools/skill_split_baseline.json` 的 `rewritten` 寫明去處。改了模式檔的段落標題，「skill 規則對照表」會擋，要一起改 `reasons.md` 對照表。改完要重新覆蓋這台的兩個全域目錄。
-- 檔頭 `source: PROJECT-BOOTSTRAP.md v…` 的字樣不要改：已部署專案的開場 hook 用這串字面比對版本。
+- 檔頭 `source: src/kit v…` 的字樣不要改：已部署專案的開場 hook 用這串字面比對版本。
 - 本 repo 的文件與交接快照檢查跑的是部署後 `check_system.py` 的同一份函式：改 `src/kit/files/tools/check_system.py.tmpl` 等於同時改本 repo 的檢查。讀 `AGENTS.md` 時共用段靠 `SharedBlanked`（`Path` 子類別）塗白，要 Python 3.12。
 - v2 的程式全部封存在 `archive/v2-*/`（v3 Q33、Q46），不執行、不維護；main 上的程式、測試與現況索引不能引用它們（`verify_bootstrap.py`「封存原件」擋）。要重新研究照各自的 README 在暫存目錄拼回。
 - 換版（v3 Q47）：新版決策書成為權威時，`AGENTS.md` 改連新版，驗證器的「版本更替」就開始擋舊版本名稱。現行區裡檔名、資料夾名或程式識別字帶舊版本號的東西，逐一刪除、`git mv` 到 `archive/`，或改成新版本的名稱，同時更新讀它們的程式與文件。舊版的約束文件搬進 `archive/docs/`，封存時檔名加上舊版本號（例如 `requirements-v4.md`），免得跟新版同名；歷史紀錄 `docs/history.md` 不封存，接著記。驗證器從 `AGENTS.md` 連到的需求書（檔名含 requirements）讀現行版本：檔頭「> 版本：N。」那一行，或檔名的版本號；換版時改那一行。v4 這一次照 v4 實施計畫分兩步：期 1 開工先改指向，v3 殘留在期 1 退出前清；`AGENTS.md` 連到的路線圖有「各期進度」表且期 1 未退出時，上一版殘留列為過渡中、不算未達成，期 1 已退出才擋。版本號不小於現行的草稿區（`vN_draft/`）不掃。

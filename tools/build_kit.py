@@ -31,7 +31,7 @@ Edit the source and rerun:
     python3 -X utf8 tools/build_kit.py            # stamp version markers, write bootstrap.py
     python3 -X utf8 tools/build_kit.py --check    # exit 1 if a marker or bootstrap.py is out of date
 
-Every template's ``source: PROJECT-BOOTSTRAP.md v<version>`` marker equals VERSION
+Every template's ``source: src/kit v<version>`` marker equals VERSION
 (AGENTS.md rule 5 since 2026-12-07): the write run rewrites them from VERSION, nobody types them.
 
 Standard library only (Python 3.12+), like verify_bootstrap.py.
@@ -82,9 +82,10 @@ class KitError(Exception):
 
 
 # 共用檔檔頭的版本標記（2026-12-07 專用規則 5）：一律等於 VERSION，由本程式照 VERSION 寫入，不手寫。
-# 字樣不改：已部署專案的開場 hook 照這串字面比對版本。hook 裡寫成 PROJECT-BOOTSTRAP\.md 的 sed 式子不會被比到。
+# 字樣 2026-12-08 起是 src/kit（使用者決定；原本是已退役的 PROJECT-BOOTSTRAP.md）。開場 hook 照這串字面讀
+# 本機的版本，新舊兩種都認，所以還沒更新共用制度的專案照樣讀得到。
 VERSION_FILE = ROOT / 'VERSION'
-MARKER = re.compile(r'(source: PROJECT-BOOTSTRAP\.md v)([0-9][0-9.-]*[0-9])')
+MARKER = re.compile(r'(source: src/kit v)([0-9][0-9.-]*[0-9])')
 
 
 def needs_marker(rel, entry):
@@ -383,7 +384,7 @@ def installer_body(text):
 
 def build_bootstrap(files, installer_text, sync_text, owners):
     """bootstrap.py: one stdlib-only file with every template embedded."""
-    version_match = re.search(r'共用制度開始 source: PROJECT-BOOTSTRAP\.md v([0-9][0-9.-]*)',
+    version_match = re.search(r'共用制度開始 source: src/kit v([0-9][0-9.-]*)',
                               files.get('AGENTS.md', ''))
     if not version_match:
         raise KitError('AGENTS.md template has no shared-section version marker')

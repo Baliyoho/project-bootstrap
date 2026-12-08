@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# source: PROJECT-BOOTSTRAP.md v2026-11-21.3 — 權威版在部署包，改這裡之前先改部署包再同步各專案。
+# source: src/kit v2026-11-21.3 — 權威版在部署包，改這裡之前先改部署包再同步各專案。
 # SessionStart hook：fetch 一次，只報事實，不下指示（需求決策書 v3 第 5 節，D12）。
 # 用 SessionStart JSON 把最多 5 行 [facts] 放進 context；Codex 會把裸的 [facts] 誤認為壞 JSON。只讀：不 pull、不 push、不寫任何檔。
 # 怎麼判讀交給模型與 AGENTS.md 的共用制度；舊版的判讀表、全綠行與工具身分猜測在 2026-11-13 移除，
@@ -65,7 +65,9 @@ fi
 # 結果快取 12 小時。關掉：BOOTSTRAP_VERSION_CHECK=off
 UPSTREAM_VERSION_URL=https://raw.githubusercontent.com/Baliyoho/project-bootstrap/main/VERSION  # fork 的人改這一行
 if [ "${BOOTSTRAP_VERSION_CHECK:-}" != off ] && [ -f AGENTS.md ]; then
-  mine=$(sed -n 's/.*共用制度開始 source: PROJECT-BOOTSTRAP\.md v\([0-9][0-9.-]*\).*/\1/p' AGENTS.md | head -1)
+  # 2026-12-08 起標記寫 src/kit；還沒更新共用制度的專案仍是 PROJECT-BOOTSTRAP.md，兩種都認。
+  mine=$(sed -n 's|.*共用制度開始 source: src/kit v\([0-9][0-9.-]*\).*|\1|p' AGENTS.md | head -1)
+  [ -n "$mine" ] || mine=$(sed -n 's|.*共用制度開始 source: PROJECT-BOOTSTRAP\.md v\([0-9][0-9.-]*\).*|\1|p' AGENTS.md | head -1)
   cache=.claude/.bootstrap-version
   # 本 repo 的 origin/main 已在上面成功 fetch；只在它確為權威來源時讀取該 ref。
   # 其他專案沒有這個 ref，仍沿用 12 小時快取與上游 HTTP。

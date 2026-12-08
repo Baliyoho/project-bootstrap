@@ -390,7 +390,7 @@ class BootstrapRepoTests(unittest.TestCase):
         # F18a：舊版專案開場印出版本落後提示（上游版本放進 12 小時快取，不連網）
         version = (ROOT / 'VERSION').read_text(encoding='utf-8').strip()
         agents = (peer / 'AGENTS.md').read_text(encoding='utf-8')
-        self.assertIn('共用制度開始 source: PROJECT-BOOTSTRAP.md v' + version, agents)
+        self.assertIn('共用制度開始 source: src/kit v' + version, agents)
         (peer / '.claude/.bootstrap-version').write_text('2999-01-01', encoding='utf-8')
         context = self.facts(peer, **{'BOOTSTRAP_VERSION_CHECK': ''})
         self.assertIn('共用制度落後：本機 v%s，上游 v2999-01-01' % version, context)
