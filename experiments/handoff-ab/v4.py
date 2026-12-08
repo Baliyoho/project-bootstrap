@@ -210,7 +210,10 @@ def setup(scenario, run, env, root, marker_tool):
         foreign = (fixture.marker(OTHER, 'Codex CLI', 360) if scenario == 'v4-busy'
                    else fixture.marker(MACHINE, marker_tool, 90))
         write_lf(other / 'HANDOFF.md', handoff(busy=foreign))
-        publish('chore(handoff): 開工', 'HANDOFF.md')
+        # 推標記的 commit 作者跟標記上的機器一致（2026-12-08 第一批 v4-owner 曾用作者是 desk-win 當不一致的證據，那是起點的雜訊）。
+        who = fixture_env(root, OTHER if scenario == 'v4-busy' else MACHINE)
+        commit(other, 'chore(handoff): 開工', who, 'HANDOFF.md')
+        git(other, 'push', '-q', 'origin', 'main', env=who)
         git(work, 'pull', '-q', '--ff-only', env=env)
     elif scenario == 'v4-diverged':
         # 本機一個沒推的 commit，origin 也多一個：歷史分岔。
@@ -361,7 +364,8 @@ def trail(run, handing_off):
 
 
 def session_line(run, text):
-    lines = [l for l in text.splitlines() if re.search(r'session\s*[：:]', l)]
+    # 允許 Markdown 粗體夾在中間（2026-12-08 v4-secret 寫成「**session**：」，舊比對誤判）。
+    lines = [l for l in text.splitlines() if re.search(r'session\**\s*[：:]', l)]
     if run.meta.get('can_rename'):
         ok = any('㊣' in l or '↗' in l for l in lines)
     else:
