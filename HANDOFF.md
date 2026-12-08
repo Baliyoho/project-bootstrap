@@ -1,7 +1,7 @@
 # HANDOFF — 工作交接狀態
 
-- **交接時間**：2026-12-08 16:18（+08）
-- **交棒者**：Claude Code／Mac（期 2 的 macOS 部分：兩工具的 hook 測試、Codex 實推、能力表改兩欄）
+- **交接時間**：2026-12-08 17:42（+08）
+- **交棒者**：Claude Code／Mac（操作食譜定案與維護手冊拆分、D16 殘留、本 repo 對齊部署結構）
 
 ## 任務目標
 
@@ -11,7 +11,7 @@
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：`v4_draft`（本機與 origin 一致、沒有未提交的東西）
-- **工作中**：Mac ／ Claude Code ／ 12.08.16 食譜skill提案（開工 2026-12-08 16:24 +08）
+- **工作中**：無（已交棒）
 - **骨架版本**：`2026-11-21.3`
 - 本機能力：Mac，git push 可用，Python 3.15.2，有 `uv` 與 `.venv`（要外部套件的三支測試用 `uv run --offline pytest` 跑），12-08 用 Homebrew 裝了 Codex CLI 0.174.0（已登入）。MacBook Pro：git push 可用，Python 3.13.7，沒有 `.venv`。另有一台 Windows 機器（使用者 12-08 說有，Mac 做完再用）。
 
@@ -22,7 +22,9 @@
 - Codex＋macOS 實推（使用者批准 2 次 session，F10b 這個決策累計 2／24）：v4 範本的沙箱，沒改 `HANDOFF.md` 被 PreToolUse hook 擋下、origin 沒動；同一起點多一個改 `HANDOFF.md` 的 commit 就放行。
 - 能力表照使用者選定的格式改寫（I12）：`src/kit/capabilities.json` 兩欄是 Claude Code 與 Codex CLI，七項機制各分 macOS、Windows 兩列，每格只用三種判定、通過與未達成必附證據；拿掉 Antigravity 與 Codex 桌面 App。macOS 的讀 `AGENTS.md`、開場 hook、push 前 hook、專案層設定檔四項兩工具都是通過；Windows 全部未驗證。
 - Codex 0.174.0 在專案被信任時才讀專案層 `.codex/config.toml`（只量了 `developer_instructions`，沙箱與核准鍵沒量）。
-- 驗證器「已修正的主張沒復活」改綁部署包給各工具的 skill 入口（原本綁舊能力表那一列）。
+- 本 repo 的做法在 `.claude/skills/` 五份操作食譜（kit-change、sync-projects、verifier-change、version-archive、repo-handoff-snapshot），各有 `.agents/skills/` 指標；食譜的十欄規定在範本說明第 2 節「專案操作食譜」（Q66 已定）。`docs/maintenance.md` 已拆掉。
+- AGENTS 寫作規範在範本說明第 2 節 `AGENTS.md` 小節。本 repo 對齊部署結構：README 照範本段落、協作方式手寫（例外 3）；`.gitignore`／`.gitattributes` 有範本產生區段的副本，驗證器「本 repo 的產生區段」核對；範本 `.gitignore` 不排除 `archive/`。`CHANGELOG.md` 只寫改了什麼，舊理由在歷史紀錄「整合時移出的內容」。
+- `surfaces.py` 只比 Claude Code 與 Codex，Antigravity 轉接程式已拿掉；`check_system.py` 範本的兩個豁免路徑是空的。
 
 ## 未完成／下一步
 
@@ -36,7 +38,7 @@
 ## 地雷與注意事項
 
 - **約束文件的純文字校正，commit 訊息要寫「純文字校正」**，否則驗證器「約束文件歷史配對」判 FAIL；路線圖只比「分期與退出條件」、範本說明只比第 2 節。
-- 改了被 `tools/verify_mutants.json` 指到的程式行，「F29 停用證明」會 FAIL，照實改那一筆的 `old`；新增檢查要補一筆或 `F29_IN_STEP`。單筆可用 `--only <項目名>` 實跑；全 74 筆 `--jobs 4` 約 20 分鐘，背景跑。
+- 改了被 `tools/verify_mutants.json` 指到的程式行，「F29 停用證明」會 FAIL，照實改那一筆的 `old`；新增檢查要補一筆或 `F29_IN_STEP`。單筆可用 `--only <項目名>` 實跑；全 75 筆 `--jobs 4` 約 20 分鐘，背景跑。
 - 能力表：Windows 的格子改成通過或未達成時，證據要寫到「Windows」，`tests/test_capabilities_repo.py` 會查；官方文件說有不算證據。
 - Codex 實測：`codex exec` 下 hook 失敗完全不吭聲，判斷看 origin 有沒有動；`--trust` 會把路徑永久寫進 `~/.codex/config.toml`，用完要刪；只看設定有沒有被讀時，用獨立的 `CODEX_HOME` 加 `codex debug prompt-input`，不呼叫模型、不動使用者設定。
 - 部署後 `check_system.py` 的日期標頭只查 `DATED_DIRS`；第 11 項會把沒出現在 `ARCHITECTURE.md` 的 Markdown 報成孤兒。
@@ -54,8 +56,8 @@
 ## 專案驗證與期望快照
 
 - **驗證指令**：`python3 -X utf8 tools/verify_bootstrap.py`（提交前加 `--staged`）
-- 2026-12-08 macOS（Mac）：驗證器 76 項全部通過、2 項提醒（版本更替殘留（舊名）、全域 handoff skill 比範本舊），「F29 停用證明」通過（75 項），exit 0，`--staged` 也是 0；`tools/run_tests.py` 158 個測試通過（舊能力表測試改寫成較少的反例，從 165 降下來）；`uv run --offline pytest` 三支外部套件測試 7 passed；`verify_mutants.py --only 已修正的主張沒復活` killed。
-- 未驗證：`verify_mutants.py` 其餘 73 筆這一棒沒重跑；`project_bootstrap.mutants` 沒跑；Windows、Codex 互動模式、handoff-ab 與發布驗收都沒跑；沒對實際已部署的專案跑同步。
+- 2026-12-08 macOS（Mac）：驗證器 77 項全部通過、2 項提醒（版本更替殘留（舊名）11 處全在 `experiments/handoff-ab`、全域 handoff skill 比範本舊），exit 0，`--staged` 也是 0；`tools/run_tests.py` 155 個測試通過（拿掉 Antigravity 的測試，從 158 降下來）；`uv run --offline pytest` 三支外部套件測試 7 passed；`project_bootstrap.mutants --only tests.test_surfaces` 30 killed、`tests.test_trail_sources` 31 killed；`verify_mutants.py --only` 規則理由連結、已修正的主張沒復活、本 repo 交接狀態、部署後文件設定情境、本 repo 的產生區段各自 killed。
+- 未驗證：`verify_mutants.py` 其餘各筆這幾棒沒重跑；`project_bootstrap.mutants` 其他組沒跑；Windows、Codex 互動模式、handoff-ab 與發布驗收都沒跑；沒對實際已部署的專案跑同步（範本 `.gitignore` 拿掉 `archive/` 對已部署專案的影響只照程式推論）。
 
 ## 懸置事項（AI 勿自行處理）
 
