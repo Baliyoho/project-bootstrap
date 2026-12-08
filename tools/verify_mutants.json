@@ -33,6 +33,24 @@
     {"check": "AGENTS.md 共用制度", "file": "tools/verify_bootstrap.py", "old": "def shared_rules_problems(agents, version):", "new": "def shared_rules_problems(agents, version):\n    return []"},
     {"check": "skill 拆分", "file": "tools/verify_bootstrap.py", "old": "def skill_split_problems(files, version, whole, baseline):", "new": "def skill_split_problems(files, version, whole, baseline):\n    return []"},
     {"check": "sync 拒絕本 repo", "file": "tools/sync_project.py", "old": "            if project == ROOT:", "new": "            if False:"},
-    {"check": "真實部署形狀", "file": "src/kit/files/tools/check_system.py.tmpl", "old": "    return [pathlib.Path(p) for p in out.split('\\0') if p]", "new": "    return [pathlib.Path(p) for p in out.split('\\0') if p and p.isascii()]"}
+    {"check": "真實部署形狀", "file": "src/kit/files/tools/check_system.py.tmpl", "old": "    return [pathlib.Path(p) for p in out.split('\\0') if p]", "new": "    return [pathlib.Path(p) for p in out.split('\\0') if p and p.isascii()]"},
+    {"check": "git-freshness.sh", "file": "tools/verify_bootstrap.py", "old": "def facts_output_problems(out):", "new": "def facts_output_problems(out):\n    return []"},
+    {"check": "Git 異常提示", "file": "tools/verify_bootstrap.py", "old": "def agents_stop_problems(agents):", "new": "def agents_stop_problems(agents):\n    return []"},
+    {"check": "本 repo 開場 hook", "file": "tools/verify_bootstrap.py", "old": "def repo_hook_problems(hook_text, deployed_text):", "new": "def repo_hook_problems(hook_text, deployed_text):\n    return []"},
+    {"check": "改名寫進回報模板", "file": "tools/verify_bootstrap.py", "old": "def rename_line_problems(skill):", "new": "def rename_line_problems(skill):\n    return []"},
+    {"check": "續聊狀態與計數", "file": "tools/verify_bootstrap.py", "old": "def session_resume_problems(skill, agents):", "new": "def session_resume_problems(skill, agents):\n    return []"},
+    {"check": "來源例外可見性（F46 部分）", "file": "tools/verify_bootstrap.py", "old": "def source_exception_problems(architecture, source, generated):", "new": "def source_exception_problems(architecture, source, generated):\n    return []"},
+    {"check": "來源提交候選一致性（F46 部分）", "file": "tools/verify_bootstrap.py", "old": "def source_staged_problems(root):", "new": "def source_staged_problems(root):\n    return []"},
+    {"check": "封存原件", "file": "tools/verify_bootstrap.py", "old": "def archive_problems(root, tracked_files, blob_of, frozen=None, readers=None):", "new": "def archive_problems(root, tracked_files, blob_of, frozen=None, readers=None):\n    return []"},
+    {"check": "Codex Windows 接線", "file": "tools/verify_bootstrap.py", "old": "def codex_wiring_problems(cfg, scripts):", "new": "def codex_wiring_problems(cfg, scripts):\n    return []"},
+    {"check": "跨工具過期敘述", "file": "tools/verify_bootstrap.py", "old": "def stale_tool_prose_problems(text):", "new": "def stale_tool_prose_problems(text):\n    return []"},
+    {"check": "已修正的主張沒復活", "file": "tools/verify_bootstrap.py", "old": "def claim_problems(docs):", "new": "def claim_problems(docs):\n    return []"},
+    {"check": "協作狀態契約", "file": "tools/verify_bootstrap.py", "old": "def flow_contract_problems(skill):", "new": "def flow_contract_problems(skill):\n    return []"},
+    {"check": "核心與實例優先序", "file": "tools/verify_bootstrap.py", "old": "def core_priority_problems(skill, protocol=None, readme=None):", "new": "def core_priority_problems(skill, protocol=None, readme=None):\n    return []"},
+    {"check": "接力協調邊界", "file": "tools/verify_bootstrap.py", "old": "def coordination_problems(skill):", "new": "def coordination_problems(skill):\n    return []"},
+    {"check": "skill 規則對照表", "file": "tools/verify_bootstrap.py", "old": "def rule_map_problems(files):", "new": "def rule_map_problems(files):\n    return []"},
+    {"check": "開發骨架", "file": "tools/verify_bootstrap.py", "old": "def dev_layout_problems(pyproject, lock, sources, tests=None, extras=DEV_EXTRAS):", "new": "def dev_layout_problems(pyproject, lock, sources, tests=None, extras=DEV_EXTRAS):\n    return []"},
+    {"check": "安裝程式由來源生成", "file": "tools/verify_bootstrap.py", "old": "def bootstrap_source_problems(build_kit, files, installer, sync, current):", "new": "def bootstrap_source_problems(build_kit, files, installer, sync, current):\n    return []"},
+    {"check": "部署包由來源生成", "file": "tools/verify_bootstrap.py", "old": "def kit_source_problems(build_kit, prose, files, retired_exists):", "new": "def kit_source_problems(build_kit, prose, files, retired_exists):\n    return []"}
   ]
 }
