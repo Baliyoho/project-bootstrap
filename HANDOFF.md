@@ -1,6 +1,6 @@
 # HANDOFF — 工作交接狀態
 
-- **交接時間**：2026-12-08 17:42（+08）
+- **交接時間**：2026-12-08 17:46（+08）
 - **交棒者**：Claude Code／Mac（操作食譜定案與維護手冊拆分、D16 殘留、本 repo 對齊部署結構）
 
 ## 任務目標
@@ -11,7 +11,7 @@
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：`v4_draft`（本機與 origin 一致、沒有未提交的東西）
-- **工作中**：Mac ／ Claude Code ／ 12.08.16 食譜skill提案（開工 2026-12-08 17:45 +08）
+- **工作中**：無（已交棒）
 - **骨架版本**：`2026-11-21.3`
 - 本機能力：Mac，git push 可用，Python 3.15.2，有 `uv` 與 `.venv`（要外部套件的三支測試用 `uv run --offline pytest` 跑），12-08 用 Homebrew 裝了 Codex CLI 0.174.0（已登入）。MacBook Pro：git push 可用，Python 3.13.7，沒有 `.venv`。另有一台 Windows 機器（使用者 12-08 說有，Mac 做完再用）。
 
