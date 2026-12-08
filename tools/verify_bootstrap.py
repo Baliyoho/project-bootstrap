@@ -28,6 +28,7 @@
 | 本 repo 自己的文件 | 用部署後 `check_system.py` 的同一份函式、換上本 repo 的設定查：`.md` 無死連結、`AGENTS.md`／`ARCHITECTURE.md`／`docs/ai-notes/` 有日期標頭、受管檔無已知部署佔位符；`src/kit/`、`bootstrap.py` 另有規則，`archive/docs/` 封存區不讀（v3 Q39）；`AGENTS.md` 的共用制度連到部署後的路徑，讀檔時塗白 | 改檔名或搬段落留下死連結，或把未填的部署欄位帶進公開來源。本 repo 不裝副本卻跑同一份程式，F46 的「保護不低於產物」在文件這一面是構造上成立 |
 | 封存原件 | `archive/docs/` 的 v2 決策書 Git blob 不變（只看 index 記的 blob，不開檔）；程式、測試與設定檔不出現它的路徑（`ARCHIVE_READERS` 登記的除外，登記前要使用者同意）；文件檢查不讀封存區但不外溢。引用、改內容、搬走、略過外溢四種反例都要擋，已登記讀取者放行（v3 Q39） | 有程式又開始讀 v2，或封存原件被改、被搬走 |
 | 版本更替 | 現行版本取 AGENTS 連到的需求書的檔頭版本行或檔名（兩邊都有時要相同）；`archive/` 以外的檔名、資料夾名與程式識別字不得帶比它舊的版本號，程式不得引用 `archive/` 底下的版本封存資料夾。文件內文的對照與歷史說明、`v2.1.277` 這種工具版本號不算；本檔自己的反例在執行時拼出版本號，換版後不會擋到自己。版本來源 3 種、檔名／識別字／封存引用 4 種反例（v3 Q47） | 新版成為權威後，舊版本名稱的檔案或程式還留在現行區；也就是 v2 的程式留在 main 那種情形（v3 Q46） |
+| 版本更替殘留（舊名） | 版本號以外的舊名字（從 `sync_project.py` 的版本更替表與 `RETIRED_NAMES` 讀）不得出現在現行區的檔名、資料夾名、程式字串（註解行不算）與 `source:` 標籤；文件內文點名舊項目、封存區、草稿區、歷史紀錄與 `RESIDUE_HOLDERS` 列的檔放行；路線圖期 5 退出前只列提醒，之後 FAIL；5 種反例、7 種放行、期 5 狀態 3 種 | D16：新版生效時舊名要清掉；只掃版本號會漏掉改名而不帶版本號的檔與欄位（`check_docs.py`、「待續分支」、`PROJECT-BOOTSTRAP.md` 標籤） |
 | 本 repo push 前 hook | `repo-pre-push.sh` 跟部署包 3.11 逐位元組相同；兩份接線的 PreToolUse 都指向它；接線守門 7 個負向測試（沒接、指向別支、matcher 退回 `Bash`、接回 PostToolUse、SessionStart 指錯、腳本不存在）（v3 F10） | 改了 3.11 卻沒重貼，或接線被改掉，本 repo 推 `main` 時沒寫開工標記也不會被擋 |
 | 本 repo 兩份接線 | `.claude/settings.json` 與 `.codex/hooks.json` 都是合法 JSON、`SessionStart` 都指向 `repo-git-check.sh`、`PreToolUse` 都指向 `repo-pre-push.sh`，其他事件一律拒絕，而且沒被改成指向 `git-freshness.sh`／`pre-push-handoff.sh` | 開場檢查靜默不執行——看起來有防護、實際上沒有。這兩個檔是 JSON、塞不進 `source:` 標記，落後偵測看不到它們，這一項是唯一的守門人 |
 | sync 拒絕本 repo | `sync_project.py <本 repo 路徑>` 要印出拒絕，**而且預演輸出裡零 `UPDATE`** | 一次手打路徑就把兩份接線改成指向這裡不存在的腳本。只檢查「有印拒絕」的話，一個印了話卻照樣改檔的版本會通過，比沒有這項更糟 |
@@ -2385,6 +2386,18 @@ def current_version(agents, read):
     return number, ''
 
 
+def phase_exited(plan, number):
+    """路線圖「各期進度」裡第 number 期是否已退出：True／False；找不到表或那一列（含「2–5」這種範圍列）時 None。"""
+    section = re.search(r'^#{2,3} 各期進度\s*$(.*?)(?=^#{1,3} |\Z)', plan or '', re.M | re.S)
+    if not section:
+        return None
+    for line in section.group(1).split('\n'):
+        cells = [c.strip() for c in line.strip().strip('|').split('|')]
+        if len(cells) >= 2 and re.match(r'%d(?![0-9–-])' % number, cells[0]):
+            return cells[1].startswith('已退出')
+    return None
+
+
 def phase_one_exited(plan):
     """路線圖（2026-12-07 前是實施計畫）「各期進度」裡期 1 是否已退出：True／False；找不到這張表或期 1 那列時 None。
 
@@ -2550,6 +2563,115 @@ def step_version_names(tmp):
     record('OK', '版本更替', '現行版本 v%d（AGENTS 連到的需求書的檔頭版本行或檔名，兩邊都有時一致）；archive/ 與草稿區以外沒有舊版本名稱的'
            '檔案、資料夾或程式識別字，程式不引用版本封存資料夾；版本來源 4 種反例與 3 種正常連結、期 1 狀態 6 種、檔名／識別字／封存引用 4 種、'
            '過渡期與草稿區 8 種案例都照預期，現行與較新版本、工具版本號、文件內文與封存區放行%s' % (current, transition))
+    return True
+
+
+# D16 殘留掃描的另一半：版本號以外的舊名字。舊名從版本更替表（sync_project.py 的 MOVES、
+# HANDOFF_RENAMES）讀，再加上整份退役、沒有新名字可搬的檔。文件內文點名舊項目是說明（D16 允許），
+# 不查；要查的是檔名與資料夾名、程式（不含註解行）裡的字串，以及任何檔裡的 `source:` 標籤。
+RETIRED_NAMES = {'PROJECT-BOOTSTRAP.md': 'v3 的部署包單檔；2026-11-18 起由 src/kit 生成，不再存在（專用規則 4）'}
+# 要認得舊名才能做事的檔，整份不掃；每一個寫明為什麼。
+RESIDUE_HOLDERS = {
+    'tools/sync_project.py': '版本更替表本身，要認得舊名才搬得動',
+    'tools/build_kit.py': '擋 PROJECT-BOOTSTRAP.md 被放回來',
+    'tools/verify_bootstrap.py': '舊版偵測與反例',
+    'tests/': '反例',
+    'tools/skill_split_baseline.json': '拆分前原文的逐行紀錄',
+}
+RESIDUE_SKIP = ('archive/', 'docs/history.md', 'CHANGELOG.md', 'bootstrap.py')
+RESIDUE_CODE = ('.py', '.sh', '.cmd', '.json', '.toml', '.yml')
+RESIDUE_COMMENT = ('#', 'REM', '::', '//')
+
+
+def retired_names():
+    """→ (舊名清單, 退役的資料夾)。從版本更替表讀，免得兩邊各列一份、遲早對不上。"""
+    sys.path.insert(0, str(ROOT / 'tools'))
+    try:
+        import sync_project
+    finally:
+        sys.path.pop(0)
+    names = [old for old, _ in sync_project.MOVES]
+    names += [re.sub(r'^[-#*\s]+|[*：:\s]+$', '', old) for old, _ in sync_project.HANDOFF_RENAMES]
+    names += list(RETIRED_NAMES)
+    dirs = {os.path.dirname(old) + '/' for old, new in sync_project.MOVES
+            if '/' in old and os.path.dirname(old) != os.path.dirname(new)}
+    return names, dirs
+
+
+def residue_findings(tracked, read_text, names, dirs, holders=RESIDUE_HOLDERS):
+    """現行區裡版本號以外的舊名字 → 問題清單（每項一行）。封存區、草稿區與歷史紀錄不掃。"""
+    label = re.compile(r'source:\s*(?:%s)' % '|'.join(map(re.escape, names)))
+    mention = re.compile('|'.join(map(re.escape, names)))
+    found = []
+    for rel in tracked:
+        if rel.startswith(RESIDUE_SKIP) or DRAFT_DIR.match(rel):
+            continue
+        if rel in names or rel.startswith(tuple(dirs)):
+            found.append('%s：檔名或資料夾名是舊名' % rel)
+        if rel.startswith(tuple(holders)):
+            continue
+        code = (rel[:-len('.tmpl')] if rel.endswith('.tmpl') else rel).endswith(RESIDUE_CODE)
+        for number, line in enumerate((read_text(rel) or '').split('\n'), 1):
+            if label.search(line):
+                found.append('%s:%d：source 標籤是舊名' % (rel, number))
+            elif code and mention.search(line) and not line.strip().startswith(RESIDUE_COMMENT):
+                found.append('%s:%d：程式裡用舊名「%s」' % (rel, number, mention.search(line).group(0)))
+    return found
+
+
+def step_retired_names():
+    """D16：版本號以外的舊名字。v4 生效（路線圖期 5 已退出）前列為提醒，之後從嚴。"""
+    title = '版本更替殘留（舊名）'
+    names, dirs = retired_names()
+    problems = []
+    # 反例與放行：檔名、資料夾、程式字串、標籤要報；文件內文、註解、封存與歷史、豁免檔、草稿區不報。
+    files = {
+        'tools/check_docs.py': '', 'docs/ai-notes/notes.md': '',
+        'tools/a.py': "FIELD = '待續分支'\n", 'tools/b.sh': '# 舊名 check_docs.py 已改名\n',
+        'docs/c.md': '<!-- source: PROJECT-BOOTSTRAP.md v1 -->\n舊的 ARCHITECT.md 已改名。\n',
+        'docs/d.md.tmpl': '說明：ARCHITECT.md 改名了。\n', 'tools/e.py.tmpl': "X = 'ARCHITECT.md'\n",
+        'archive/old.py': "X = '待續分支'\n", 'docs/history.md': 'source: PROJECT-BOOTSTRAP.md\n',
+        'tools/holder.py': "X = '待續分支'\n", 'v9_draft/x.py': "X = '待續分支'\n",
+    }
+    found = residue_findings(sorted(files), files.get, names, dirs, {'tools/holder.py': 'test'})
+    for want in ('tools/check_docs.py：', 'docs/ai-notes/notes.md：', 'tools/a.py:1', 'docs/c.md:1', 'tools/e.py.tmpl:1'):
+        if not any(f.startswith(want) for f in found):
+            problems.append('反例沒被報：' + want)
+    for rel in ('tools/b.sh', 'docs/c.md:2', 'docs/d.md.tmpl', 'archive/', 'docs/history.md', 'tools/holder.py', 'v9_draft/'):
+        if any(f.startswith(rel) for f in found):
+            problems.append('不該報的被報：' + rel)
+    for label, plan, want in (('期 5 已退出', '## 各期進度\n\n| 5 v4 生效 | 已退出 |\n', True),
+                              ('期 5 進行中', '## 各期進度\n\n| 5 v4 生效 | 進行中 |\n', False),
+                              ('範圍列 2–5', '## 各期進度\n\n| 2–5 | 未開始 |\n', None)):
+        if phase_exited(plan, 5) is not want:
+            problems.append('期 5 狀態讀錯：' + label)
+    if problems:
+        record('FAIL', title, '；'.join(problems))
+        return False
+    tracked = [p for p in run(['git', 'ls-files', '-z'], cwd=ROOT).stdout.split('\0') if p]
+
+    def read_repo(rel):
+        try:
+            return (ROOT / rel).read_text(encoding='utf-8')
+        except (OSError, UnicodeDecodeError):
+            return None
+    residue = residue_findings(tracked, read_repo, names, dirs)
+    road = read_repo('docs/roadmap.md')
+    strict = phase_exited(road, 5) is True
+    kinds = {}
+    for f in residue:
+        kind = f.split('：', 1)[1].split('「')[0]
+        kinds[kind] = kinds.get(kind, 0) + 1
+    summary = '、'.join('%s %d 處' % kv for kv in sorted(kinds.items()))
+    detail = '舊名 %s（從版本更替表與 RETIRED_NAMES 讀）' % '、'.join(names)
+    if residue and strict:
+        record('FAIL', title, 'v4 已生效，現行區還有 %s：%s' % (summary, '；'.join(residue[:5])))
+        return False
+    if residue:
+        record('NOTE', title, '期 5 退出前要清完（路線圖期 5 退出條件「D16 掃描無殘留」）：%s，例如 %s；%s；'
+               '5 種反例與 7 種放行、期 5 狀態 3 種' % (summary, residue[0], detail))
+        return True
+    record('OK', title, '現行區沒有舊名的檔名、資料夾、程式字串或 source 標籤；%s；5 種反例與 7 種放行、期 5 狀態 3 種' % detail)
     return True
 
 
@@ -5439,6 +5561,7 @@ def _run_checks(dest, tmp, collect):
     step_self()
     step_archive(tmp)
     step_version_names(tmp)
+    step_retired_names()
     step_repo_handoff()
     step_reason_links()
     step_rule_refs()
