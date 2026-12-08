@@ -35,9 +35,9 @@
      - 換版與封存：開發注意事項的「換版」與「封存結案的文件」。
      - 寫本 repo 的交接快照：「本 repo 的交接快照」與開發注意事項裡 HANDOFF 用字那一條。
      - 「副本規則」的事實併進 `ARCHITECTURE.md` 副本拓撲，做法併進前兩份；「這個 repo 自己的指標檔」併進 `ARCHITECTURE.md` 檔案地圖 `CLAUDE.md` 那一列。理由連結照舊指 `docs/rationale.md`。
-  3. 實施計畫「AGENTS 寫作規範寫進維護手冊」（已定 12-06）改放哪裡：(a) 範本說明第 2 節 `AGENTS.md` 那一小節的「放什麼」「寫法」，部署給各專案，本 repo 也照它（AI 建議：這份規範本來就說範本的 AGENTS 也適用，放食譜的話部署專案讀不到）；(b) 本 repo 一份「改 AGENTS.md」食譜，只有本 repo 用；(c) 其他。
 - **影響的 ID**：F6、F22、F53；`verify_bootstrap.py`「規則理由連結」與 `tests/test_trail_repo.py` 讀手冊的地方要改讀食譜，`AGENTS.md` 按需讀取、`ARCHITECTURE.md`、`README.md`、`docs/rationale.md`、`docs/status.json` 指向手冊的連結要改。
-- **狀態**：待使用者決定；第 1 點定了才做第 2 點，第 3 點可以先定。
+- **已先定的部分**：「AGENTS 寫作規範」改放範本說明第 2 節，2026-12-08 已定，見[歷史紀錄](../history.md)。
+- **狀態**：待使用者決定；第 1 點定了才做第 2 點。
 
 Q62–Q64 已在 2026-12-05 決定，紀錄在[草稿歷史](../history.md)；Q60、Q61 已在 2026-12-03 決定，紀錄在需求決策書 v3 的歷史紀錄（已封存：`archive/docs/project-bootstrap-requirements-v3-history.md`）。
 
