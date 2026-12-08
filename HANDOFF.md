@@ -28,7 +28,7 @@
 
 1. 期 2 的 Windows 兩格（Claude Code＋Windows、Codex＋Windows），到 Windows 機器接棒做：跑 `tests/test_bootstrap_repo.py` 的四項 hook 測試（`run_wiring` 的 Windows 分支——Codex 走 `commandWindows` 經 PowerShell——還沒實跑過，可能要修）；兩個工具各在工具內實推一次（F10b 的怎麼驗，跑之前照專用規則 8 報批次請准）；結果寫進能力表 Windows 各格與路線圖 I5、I6。全部過了由使用者決定期 2 是否退出。
 2. D16 殘留（期 5 前清完，驗證器列為提醒）：`experiments/handoff-ab` 的程式還用舊欄位名與舊標記（期 3 一起改）。`.codex/config.toml` 範本還沒裝（I12，期 3）。
-3. 本 repo 跟部署結構還差的（`ARCHITECTURE.md`「共用結構」段）：README 段落、`CHANGELOG.md` 只寫改了什麼、`.gitignore`／`.gitattributes` 的產生區段、`.codex/config.toml`；skill、hook、文件檢查是「例外」，刻意不對齊。
+3. 本 repo 跟部署結構還差的（`ARCHITECTURE.md`「共用結構」段）：`.codex/config.toml`（範本還沒有，I12 期 3）；skill、hook、文件檢查與 README 協作方式是「例外」，刻意不對齊。
 4. Q65 的六份文件十欄提案須在期 3 開跑前由使用者裁定（[待決事項](docs/design/open-questions.md)）。
 5. handoff skill（七檔與 Codex 指標）的十欄提案尚待起草。操作食譜的四項制度檢查（frontmatter、段落、入口字元數、指標一致）還沒寫進 `check_system.py`（I8）。
 6. 使用者 2026-11-21 排定「之後再辦」：handoff skill 七個範本裡混在現況中的搬遷經過；`src/kit/kit.md` 把現況與經過分開。沒要求就不動。
