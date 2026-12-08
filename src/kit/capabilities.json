@@ -49,8 +49,8 @@
      "evidence": "`.claude/settings.json` 的兩支 hook 在 Claude Code session 內實際觸發（見上兩列的實推與開場）"},
     {"mechanism": "project-settings", "tool": "claude-code", "platform": "windows", "status": "未驗證",
      "note": "Windows 上沒有用 v4 範本實跑"},
-    {"mechanism": "project-settings", "tool": "codex", "platform": "macos", "status": "未驗證",
-     "note": "專案層 `.codex/config.toml`：2026-12-08 用 `codex debug prompt-input` 探測，未信任與單次覆寫信任兩種都看不到探針，量法本身不確定，沒有結論"},
+    {"mechanism": "project-settings", "tool": "codex", "platform": "macos", "status": "通過",
+     "evidence": "2026-12-08 Codex CLI 0.174.0：專案層 `.codex/config.toml` 放 `developer_instructions` 探針，用獨立的 `CODEX_HOME` 跑 `codex debug prompt-input`；專案未信任時沒讀到，信任後讀到，信任但拿掉檔案又沒有。前提是專案要被信任；只量了這一個鍵，沙箱與核准鍵在專案層生不生效歸「工具權限擋下禁止的操作」那一列"},
     {"mechanism": "project-settings", "tool": "codex", "platform": "windows", "status": "未驗證",
      "note": "沒有實測"},
 
