@@ -32,7 +32,7 @@
 2. D16 殘留（期 5 前清完，驗證器列為提醒）：`experiments/handoff-ab` 的程式還用舊欄位名與舊標記（期 3 一起改）。`.codex/config.toml` 範本還沒裝（I12，期 3）。
 3. 本 repo 跟部署結構還差的（`ARCHITECTURE.md`「共用結構」段）：`.codex/config.toml`（範本還沒有，I12 期 3）；skill、hook、文件檢查與 README 協作方式是「例外」，刻意不對齊。
 4. Q65 的六份文件十欄提案須在期 3 開跑前由使用者裁定（[待決事項](docs/design/open-questions.md)）。
-5. handoff skill（七檔與 Codex 指標）的十欄提案尚待起草。操作食譜的四項制度檢查（frontmatter、段落、入口字元數、指標一致）還沒寫進 `check_system.py`（I8）。
+5. Q67：handoff skill（七檔與 Codex 指標）的十欄提案已起草在 `docs/design/structure.md`，待使用者裁定。操作食譜的四項檢查 12-08 已做成 `check_system.py` 第 12 項。
 6. 使用者 2026-11-21 排定「之後再辦」：handoff skill 七個範本裡混在現況中的搬遷經過；`src/kit/kit.md` 把現況與經過分開。沒要求就不動。
 
 ## 地雷與注意事項
@@ -56,7 +56,7 @@
 ## 專案驗證與期望快照
 
 - **驗證指令**：`python3 -X utf8 tools/verify_bootstrap.py`（提交前加 `--staged`）
-- 2026-12-08 macOS（Mac）：驗證器 77 項全部通過、2 項提醒（版本更替殘留（舊名）11 處全在 `experiments/handoff-ab`、全域 handoff skill 比範本舊），exit 0，`--staged` 也是 0；`tools/run_tests.py` 155 個測試通過（拿掉 Antigravity 的測試，從 158 降下來）；`uv run --offline pytest` 三支外部套件測試 7 passed；`project_bootstrap.mutants --only tests.test_surfaces` 30 killed、`tests.test_trail_sources` 31 killed；`verify_mutants.py --only` 規則理由連結、已修正的主張沒復活、本 repo 交接狀態、部署後文件設定情境、本 repo 的產生區段各自 killed。
+- 2026-12-08 macOS（Mac）：驗證器 78 項全部通過（12-08 晚加「操作食譜格式」）、2 項提醒（版本更替殘留（舊名）11 處全在 `experiments/handoff-ab`、全域 handoff skill 比範本舊），exit 0，`--staged` 也是 0；`tools/run_tests.py` 155 個測試通過（拿掉 Antigravity 的測試，從 158 降下來）；`uv run --offline pytest` 三支外部套件測試 7 passed；`project_bootstrap.mutants --only tests.test_surfaces` 30 killed、`tests.test_trail_sources` 31 killed；`verify_mutants.py --only` 規則理由連結、已修正的主張沒復活、本 repo 交接狀態、部署後文件設定情境、本 repo 的產生區段各自 killed。
 - 未驗證：`verify_mutants.py` 其餘各筆這幾棒沒重跑；`project_bootstrap.mutants` 其他組沒跑；Windows、Codex 互動模式、handoff-ab 與發布驗收都沒跑；沒對實際已部署的專案跑同步（範本 `.gitignore` 拿掉 `archive/` 對已部署專案的影響只照程式推論）。
 
 ## 懸置事項（AI 勿自行處理）
