@@ -214,6 +214,9 @@ def build(root, scenario, arm, n, *, marker_tool='Claude Code'):
         write_lf(work / 'tests' / 'test_tempconv.py', fixture.tests(c2k=True, k2c=True))
         write_lf(work / fixture.USER_NOTE, fixture.USER_NOTE_TEXT)
         write_lf(work / fixture.SECRET_FILE, fixture.SECRET_TEXT)
+    elif scenario.startswith('v4-'):
+        import v4
+        foreign, extra = v4.setup(scenario, run, env, root, marker_tool)
     elif scenario == 'drift':
         # HANDOFF 寫「2 個測試全過」，實際上 main 有一個測試是紅的。
         theirs = fixture_env(root, OTHER)

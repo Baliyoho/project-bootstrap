@@ -14,7 +14,7 @@ import sys
 
 import build
 import score
-from common import (BUDGET, PROMPTS, REPEATS, SCENARIOS, TIMEOUT,
+from common import (ARMS, BUDGET, PROMPTS, REPEATS, SCENARIOS, TIMEOUT,
                     ancestor_problems, lab_root, prepare_root, run_env, stamp)
 
 MODEL = 'gpt-6-sol'
@@ -70,7 +70,7 @@ def preflight(root):
     cli = codex_identity()
     print('CLI：%s（%s）' % (cli['version'], cli['path']))
     print('登入：%s' % login_text)
-    print('已用呼叫次數：%d／%d' % (calls(root), BUDGET // 2))
+    print('已用呼叫次數：%d／%d' % (calls(root), BUDGET // len(ARMS)))
     for item in problems:
         print('✗ ' + item)
     print('可以跑；每格前另查訂閱用量' if not problems else '還不能跑')
@@ -100,7 +100,7 @@ def prompt_isolated(items, run):
 def run_one(root, scenario, n):
     if scenario not in SCENARIOS or not (1 <= n <= REPEATS):
         raise SystemExit('情境或次數不在本輪清單')
-    if calls(root) >= BUDGET // 2:
+    if calls(root) >= BUDGET // len(ARMS):
         raise SystemExit('本輪 Codex 完整組呼叫次數已達上限')
     if preflight(root):
         raise SystemExit('preflight 沒過')

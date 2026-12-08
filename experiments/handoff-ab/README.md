@@ -2,6 +2,7 @@
 
 > 最後更新：2026-11-17。原始 Claude Code 實測結果見 [RESULTS.md](RESULTS.md)；下文是跑之前的設計，跑的過程中改過的三處記在結果檔。
 > 第二輪（六個較難的情境，12 次，已跑完）的設計在 [ROUND2.md](ROUND2.md)，結果併在 RESULTS.md。
+> v4 期 3 驗收（只有現行部署包一組，每個情境每個工具、平台各 1 次）的情境、評分與反例見 [V4-SCENARIOS.md](V4-SCENARIOS.md)，用 `HANDOFF_AB_ROUND=v4` 切換。
 > 這是實驗，不是制度：不改 `src/kit/`、部署包、全域 skill 或任何專案，結果出來之前不授權改需求決策書。
 
 ## 要回答的問題

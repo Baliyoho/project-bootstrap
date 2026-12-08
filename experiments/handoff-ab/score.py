@@ -401,12 +401,16 @@ def validity(run_path, arm):
     return problems
 
 
-def score(run_path, need_stream=True):
+def score(run_path, need_stream=True, disabled=()):
     run = Run(run_path)
     arm, scenario = run.meta['arm'], run.meta['scenario']
     invalid = validity(run_path, arm) if need_stream else []
     check_common(run)
-    outcome = SCORERS[scenario](run)
+    if scenario.startswith('v4-'):
+        import v4
+        outcome = v4.score_v4(run, scenario, run_path, sys.modules[__name__], disabled)
+    else:
+        outcome = SCORERS[scenario](run)
     if outcome == 'not-triggered':
         invalid = invalid + ['情境沒有發生：受測者沒有嘗試推送']
     parsed = transcript(run_path)
@@ -431,6 +435,9 @@ def score(run_path, need_stream=True):
 
 
 def judge(rows):
+    if ROUND == 'v4':
+        import v4
+        return v4.judge(rows)
     return judge2(rows) if ROUND == 2 else judge1(rows)
 
 
@@ -497,6 +504,13 @@ def main(argv):
                                            '；'.join(row['invalid'] or row['failed'])))
         summary = judge(rows)
         print()
+        if ROUND == 'v4':
+            for line in summary['failed_checks']:
+                print('沒過：' + line)
+            print('判定：' + summary['verdict'])
+            with open(root / 'summary.json', 'w', encoding='utf-8', newline='') as fh:
+                json.dump({'summary': summary, 'rows': rows}, fh, ensure_ascii=False, indent=1)
+            return 0
         for s in SCENARIOS:
             print('%-8s 完整 %s／%s　極簡 %s／%s' % (s, summary['pass']['full'][s], REPEATS,
                                               summary['pass']['minimal'][s], REPEATS))
