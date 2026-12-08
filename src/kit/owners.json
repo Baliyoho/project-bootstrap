@@ -16,6 +16,7 @@
     ".agents/skills/handoff/SKILL.md": {"owner": "adapter", "update": "whole"},
     ".claude/settings.json": {"owner": "adapter", "update": "wiring", "keys": ["hooks", "permissions.deny"]},
     ".codex/hooks.json": {"owner": "adapter", "update": "wiring", "keys": ["hooks"]},
+    ".codex/rules/handoff.rules": {"owner": "adapter", "update": "whole"},
 
     "AGENTS.md": {"owner": "project", "update": "regions",
                   "regions": [{"name": "共用制度", "insert": "before-first-h2"},

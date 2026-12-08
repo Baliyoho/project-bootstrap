@@ -59,7 +59,7 @@
     {"mechanism": "permission-block", "tool": "claude-code", "platform": "windows", "status": "未驗證",
      "note": "同 macOS，期 3"},
     {"mechanism": "permission-block", "tool": "codex", "platform": "macos", "status": "未驗證",
-     "note": "2026-12-08 Codex CLI 0.174.0 不呼叫模型量到：`codex execpolicy check` 下 `prefix_rule` 的 forbidden 擋得到 `git reset --hard`、`git push --force`／`-f`／`--force-with-lease`，擋不到選項在後面的 `git push origin main --force` 與 `git -C . reset --hard`；`codex sandbox -P :workspace` 下 `.git` 唯讀、網路不通，commit 與 push 都要核准。範本裝不裝規則檔與 `.codex/config.toml` 待使用者決定"},
+     "note": "2026-12-08 Codex CLI 0.174.0 不呼叫模型量到：`codex execpolicy check` 下 `prefix_rule` 的 forbidden 擋得到 `git reset --hard`、`git push --force`／`-f`／`--force-with-lease`，擋不到選項在後面的 `git push origin main --force` 與 `git -C . reset --hard`；`codex sandbox -P :workspace` 下 `.git` 唯讀、網路不通，commit 與 push 都要核准。照 Q68 (a)：範本裝 `.codex/rules/handoff.rules`、不裝 `.codex/config.toml`；在工具內實際嘗試要呼叫模型，等批次批准"},
     {"mechanism": "permission-block", "tool": "codex", "platform": "windows", "status": "未驗證",
      "note": "同 macOS，期 3"},
 

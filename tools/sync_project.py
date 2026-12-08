@@ -126,6 +126,8 @@ WIRING = by_update(UPDATES, 'wiring')
 OWNED_SCRIPTS = ('git-freshness.sh', 'pre-push-handoff.sh')
 CODEX_WIRING = '.codex/hooks.json'
 CODEX_LAUNCHER = '.claude/hooks/codex-hook.cmd'
+# Codex 的執行規則（2026-12-08，Q68 (a)）：有 Codex 接線的專案就補上，跟 Windows 啟動器同一個條件。
+CODEX_RULES = '.codex/rules/handoff.rules'
 
 # Antigravity 的接線（`.agents/hooks.json`）2026-11-13 隨需求決策書 v3 D8 移出部署包。
 # 已部署專案裡的那份不會被同步或刪除，要不要清掉由使用者決定。
@@ -761,7 +763,7 @@ def sync(project, gen, codex_only=False):
         sync_regions(project, gen, plan)
 
     for rel in WHOLE:
-        if codex_only and rel != CODEX_LAUNCHER:
+        if codex_only and rel not in (CODEX_LAUNCHER, CODEX_RULES):
             continue
         dst, src = project / rel, gen / rel
         cur = read(dst)
@@ -769,7 +771,7 @@ def sync(project, gen, codex_only=False):
             # 模式檔是 2026-11-10 才有的：專案有入口就補上，不能因為「原本沒有」而跳過，
             # 否則新入口會指向五個不存在的檔。
             adds_part = rel in SKILL_PARTS and (project / SKILL_ENTRY).is_file()
-            adds_launcher = rel == CODEX_LAUNCHER and (project / CODEX_WIRING).exists()
+            adds_launcher = rel in (CODEX_LAUNCHER, CODEX_RULES) and (project / CODEX_WIRING).exists()
             if not (adds_part or adds_launcher):
                 plan.skip(rel, '這個專案沒有這個檔')
                 continue

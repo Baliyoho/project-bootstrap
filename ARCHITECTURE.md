@@ -41,7 +41,7 @@
 | `docs/glossary.md` | 有 |
 | `docs/roadmap.md` | 有；上半「目標與分期」，下半「項目」是實施計畫的 I1–I14 |
 | `.claude/hooks/` 三支、`.claude/settings.json`、`.codex/hooks.json` | 接線有；hook 是本 repo 自己的兩支 `repo-*.sh`（例外 1），`codex-hook.cmd` 有 |
-| `.codex/config.toml` | 沒有 |
+| `.codex/rules/handoff.rules` | 沒有（範本 2026-12-08 新增） |
 | `.claude/skills/handoff/`、`.agents/skills/handoff/SKILL.md` | 沒有，讀全域副本（例外 2） |
 | `.claude/skills/<名稱>/`、`.agents/skills/<名稱>/`（條件式：專案操作食譜） | 有五份（見檔案地圖「操作食譜」），各有 `.agents/skills/` 的指標 |
 | `tools/check_system.py`、`tools/verify_state.py` | 沒有，由 `tools/verify_bootstrap.py` 做（例外 2、專用規則 7） |

@@ -62,7 +62,7 @@
     {"check": "接線合併", "file": "tools/sync_project.py", "old": "            cur[at[0]] = merged", "new": "            pass"},
     {"check": "同步安全", "file": "tools/sync_project.py", "old": "    return 1 if failures else 0", "new": "    return 0"},
     {"check": "同步補齊模式檔", "file": "tools/sync_project.py", "old": "            adds_part = rel in SKILL_PARTS and (project / SKILL_ENTRY).is_file()", "new": "            adds_part = False"},
-    {"check": "Codex 接線升級", "file": "tools/sync_project.py", "old": "            adds_launcher = rel == CODEX_LAUNCHER and (project / CODEX_WIRING).exists()", "new": "            adds_launcher = False"},
+    {"check": "Codex 接線升級", "file": "tools/sync_project.py", "old": "            adds_launcher = rel in (CODEX_LAUNCHER, CODEX_RULES) and (project / CODEX_WIRING).exists()", "new": "            adds_launcher = False"},
     {"check": "同步共用制度", "file": "tools/sync_project.py", "old": "    legacy = legacy_handoff_sections(new)", "new": "    legacy = []"},
     {"check": "產生的區段與版本更替", "file": "tools/sync_project.py", "old": "        return current[:mine[0]] + block + current[mine[1]:], '換成權威版「%s」，標記外原樣保留' % name, None", "new": "        return None, None, None"},
     {"check": "同步升級 mode", "file": "tools/sync_project.py", "old": "                shutil.copymode(path, tmp)", "new": "                pass"},

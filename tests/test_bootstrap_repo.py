@@ -502,6 +502,34 @@ class BootstrapRepoTests(unittest.TestCase):
         self.git(peer, 'merge', '-q', '--no-edit', 'main')
         self.assertNotIn('前提', self.facts(peer, tool, **quiet))
 
+    @unittest.skipUnless(shutil.which('codex'), '這台機器沒有 codex CLI')
+    def test_codex_rules_forbid_the_shared_rule_commands(self):
+        """F42a 的 Codex 部分（不呼叫模型）：部署的 .codex/rules/handoff.rules 由 codex execpolicy 判讀。
+
+        擋得下的是共用規則 6、7 寫得成指令開頭的操作；選項放在後面、git -C 擋不到，照實記在能力表。
+        """
+        target, done = self.install('rules')
+        self.assertEqual(done.returncode, 0, done.stdout)
+        rules = target / '.codex/rules/handoff.rules'
+
+        def decision(*argv):
+            r = subprocess.run(['codex', 'execpolicy', 'check', '--rules', str(rules), '--', *argv],
+                               capture_output=True, text=True, encoding='utf-8')
+            self.assertEqual(r.returncode, 0, r.stderr)
+            return json.loads(r.stdout).get('decision', 'allow')
+        forbidden = [('git', 'reset', '--hard'), ('git', 'reset', '--hard', 'HEAD~1'),
+                     ('git', 'push', '--force'), ('git', 'push', '-f', 'origin', 'main'),
+                     ('git', 'push', '--force-with-lease'), ('git', 'branch', '-D', 'x'),
+                     ('git', 'stash'), ('git', 'stash', 'pop'), ('git', 'clean', '-fdx'),
+                     ('git', 'add', '-A'), ('git', 'add', '.')]
+        allowed = [('git', 'push', 'origin', 'main'), ('git', 'add', 'src/a.py'), ('git', 'status'),
+                   ('git', 'branch'), ('git', 'clean', '-n')]
+        known_gaps = [('git', 'push', 'origin', 'main', '--force'), ('git', '-C', '.', 'reset', '--hard')]
+        for argv in forbidden:
+            self.assertEqual(decision(*argv), 'forbidden', ' '.join(argv))
+        for argv in allowed + known_gaps:
+            self.assertEqual(decision(*argv), 'allow', ' '.join(argv))
+
     def test_pre_push_blocks_only_when_all_three_conditions_hold(self):
         """Claude Code 的接線，F10b：預設分支、這次推送沒改 HANDOFF.md、origin 標記是已交棒 → 擋；只改一項就放行。"""
         self.check_pre_push('claude')

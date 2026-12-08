@@ -56,7 +56,7 @@
 | 跨工具過期敘述 | 部署包正文、本 repo 結構說明、重生的結構範本與 handoff skill，不得復活 CLI／2.0 測試狀態、Antigravity 接線、skill 入口與 IDE 追查決定的已知舊斷言；附回歸負向測試與範圍測試 | 同一份文件的表改對了，散文卻仍教下一棒照舊事實行動。只檢查已知回歸，不做通用語意判讀、不代替外部查證；表頭的歷史變更記錄與 IDE 未解結果仍保留 |
 | Codex Windows 接線 | `commandWindows` 經 Git Bash 啟動器，兩個事件與本 repo 都指向原本那支 `.sh`；三個負向測試 | 真部署的已信任 hook 曾選到 WSL 而 exit 1 |
 | Codex Windows 結束碼 | 實跑 PowerShell → cmd → Git Bash；保留 exit 2，拿掉明確 exit 時必須重現 exit 1 | 只測原生 cmd 會把工具仍放行的版本誤報成功；此項只在 Windows 執行 |
-| Codex 接線升級 | 舊專案補齊啟動器、保留專案 hook 與 SKILL、預演零寫入、重跑零變更、不替沒有接線的專案補裝 | 只更新 JSON 卻漏掉新依賴會再度靜默失效 |
+| Codex 接線升級 | 舊專案補齊啟動器與執行規則、保留專案 hook 與 SKILL、預演零寫入、重跑零變更、不替沒有接線的專案補裝 | 只更新 JSON 卻漏掉新依賴會再度靜默失效 |
 | Codex Windows 啟動器 | Windows 原生 cmd 實跑中文／空白路徑、不同 cwd、stdin／stdout／stderr／exit 2 與缺少 Git Bash 的情境 | 轉接層若吞掉 exit 2，pre-push 防呆會消失；此項只在 Windows 執行 |
 | verify_state 失敗訊號 | 照三種判定：命令非零退出、HTTP 500、200 但回應內容不對是未達成（exit 2）；連不上、缺憑證、未填檢查項是未驗證（exit 1）；兩者並存回 2 並列出未驗證；祕密要遮罩。每個情境都實跑 | 舊版每一種情況都 return 0，畫面印著 `rc7` 而下游拿 exit 0 當服務驗收（F04） |
 | 交接快照檢查 | 超過 80 行、章節重複或欄位重複都要 exit 2（刪檔與缺章節在交接快照同組情境）；`--docs-only` 要真的關得掉，跳過的第 7 項算未驗證（exit 1）；程式碼範例、帶 title 與角括號連結不得誤報，但真的死連結仍要抓到 | 第 6 項只在 HANDOFF 出現在輸入清單時才驗，整份刪掉反而回報乾淨；而連結誤報會教人「這支腳本的 FAIL 可以無視」（F08） |
@@ -149,7 +149,7 @@ EXPECTED = {
     '.claude/skills/handoff/env.md',
     '.claude/settings.json',
     '.claude/hooks/git-freshness.sh', '.claude/hooks/pre-push-handoff.sh',
-    '.codex/hooks.json', '.agents/skills/handoff/SKILL.md',
+    '.codex/hooks.json', '.codex/rules/handoff.rules', '.agents/skills/handoff/SKILL.md',
     '.claude/hooks/codex-hook.cmd',
     '.gitignore', '.gitattributes',
     'tools/check_system.py', 'tools/verify_state.py',
@@ -3046,13 +3046,15 @@ def step_codex_windows(dest, tmp):
     skill.parent.mkdir(parents=True)
     skill.write_text('project skill must stay untouched', encoding='utf-8')
     preview = sp.sync(project, dest, codex_only=True)
-    if preview.changed != 2 or preview.errors or (project / sp.CODEX_LAUNCHER).exists():
-        bad.append('Codex 限定預演沒有列出兩項，或竟然寫檔')
+    if preview.changed != 3 or preview.errors or (project / sp.CODEX_LAUNCHER).exists() \
+            or (project / sp.CODEX_RULES).exists():
+        bad.append('Codex 限定預演沒有列出三項（接線、啟動器、執行規則），或竟然寫檔')
     plan = sp.sync(project, dest, codex_only=True)
     changed = len(sp.apply_plan(plan)[0])
     got = json.loads(wiring.read_text(encoding='utf-8'))
-    if changed != 2 or codex_wiring_problems(got, scripts):
-        bad.append('舊專案沒同時升級接線與新增啟動器')
+    if changed != 3 or codex_wiring_problems(got, scripts) \
+            or read_lf(project / sp.CODEX_RULES) != read_lf(dest / sp.CODEX_RULES):
+        bad.append('舊專案沒同時升級接線、新增啟動器與執行規則')
     if skill.read_text(encoding='utf-8') != 'project skill must stay untouched':
         bad.append('Codex 限定同步竟改了 SKILL.md')
     if not any(h.get('command') == 'project-own' for g in got['hooks']['SessionStart'] for h in g['hooks']):
@@ -3067,7 +3069,7 @@ def step_codex_windows(dest, tmp):
         record('FAIL', 'Codex 接線升級', '；'.join(bad))
         return False
     record('OK', 'Codex 接線升級',
-           '預演零寫入、舊接線補齊啟動器、自有 hook 與 SKILL 保留、重跑零變更、沒裝 Codex 的專案不補裝')
+           '預演零寫入、舊接線補齊啟動器與執行規則、自有 hook 與 SKILL 保留、重跑零變更、沒裝 Codex 的專案不補裝')
 
     if os.name != 'nt':
         return True  # batch 執行只適用 Windows；其他平台仍跑上面的接線與升級測試。

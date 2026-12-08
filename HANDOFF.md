@@ -29,9 +29,9 @@
 ## 未完成／下一步
 
 1. 期 2 的 Windows 兩格（Claude Code＋Windows、Codex＋Windows），到 Windows 機器接棒做：跑 `tests/test_bootstrap_repo.py` 的四項 hook 測試（`run_wiring` 的 Windows 分支——Codex 走 `commandWindows` 經 PowerShell——還沒實跑過，可能要修）；兩個工具各在工具內實推一次（F10b 的怎麼驗，跑之前照專用規則 8 報批次請准）；結果寫進能力表 Windows 各格與路線圖 I5、I6。全部過了由使用者決定期 2 是否退出。
-2. 期 3 在 macOS 先做（使用者 12-08 決定，見路線圖分期表的例外）：已做 F28 開場 hook、Claude Code 權限禁止清單、handoff-ab 改用 v4 欄位（D16 舊名清零）。還沒做：handoff-ab 照 v4 需求寫新情境與評分器（各關鍵檢查標需求 ID、F19 三種跡象的反例、執行器照 D15 逐批請准）；F42a 在工具內實際嘗試與 handoff-ab 實跑都要呼叫模型，照專用規則 8 先報批次請准。
-3. 本 repo 跟部署結構還差的（`ARCHITECTURE.md`「共用結構」段）：`.codex/config.toml`（範本還沒有，I12 期 3）；skill、hook、文件檢查與 README 協作方式是「例外」，刻意不對齊。
-4. 待使用者裁定（[待決事項](docs/design/open-questions.md)）：Q65 六份文件十欄（期 3 開跑前）、Q67 handoff skill 十欄、Q68 Codex 權限委託怎麼裝（相依的 Codex 設定先不動）。
+2. 期 3 在 macOS 先做（使用者 12-08 決定，見路線圖分期表的例外）：已做 F28 開場 hook、Claude Code 權限禁止清單、Codex 規則檔（Q68 (a)）、handoff-ab 改用 v4 欄位（D16 舊名清零）。還沒做：handoff-ab 照 v4 需求寫新情境與評分器（各關鍵檢查標需求 ID、F19 三種跡象的反例、執行器照 D15 逐批請准）；F42a 在工具內實際嘗試與 handoff-ab 實跑都要呼叫模型，照專用規則 8 先報批次請准。
+3. 本 repo 跟部署結構還差的（`ARCHITECTURE.md`「共用結構」段）：`.codex/rules/handoff.rules`（範本 12-08 新增，本 repo 還沒裝）；skill、hook、文件檢查與 README 協作方式是「例外」，刻意不對齊。
+4. 待使用者裁定（[待決事項](docs/design/open-questions.md)）：Q65 六份文件十欄（期 3 開跑前）、Q67 handoff skill 十欄。
 5. 操作食譜的四項檢查 12-08 已做成 `check_system.py` 第 12 項。
 6. 使用者 2026-11-21 排定「之後再辦」：handoff skill 七個範本裡混在現況中的搬遷經過；`src/kit/kit.md` 把現況與經過分開。沒要求就不動。
 

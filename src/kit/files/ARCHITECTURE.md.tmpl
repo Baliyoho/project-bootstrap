@@ -98,7 +98,7 @@
 | `.claude/settings.json` | Claude Code 的 hook 接線與權限規則（權限規則是 v4 新增） | 必備 | 按鍵分：`hooks` 與權限的禁止清單由更新程式管，其他鍵 project | 更新程式換它管的鍵；專案可加其他鍵 |
 | `.claude/settings.local.json` | 各機器本地設定 | 選用，不進 Git | — | 各機器自己 |
 | `.codex/hooks.json` | Codex 的 hook 接線，掛同樣的腳本 | 必備 | adapter | 只由更新程式換 |
-| `.codex/config.toml` | Codex 的沙箱與核准設定（v4 新增）；放在專案層是否生效還沒驗證 | 必備 | 按鍵分：沙箱與核准的鍵由更新程式管，其他鍵 project | 更新程式換它管的鍵；專案可加其他鍵 |
+| `.codex/rules/handoff.rules` | Codex 的執行規則：共用規則 6、7 寫得成指令開頭的禁止操作標 forbidden；只在專案的 `.codex/` 被信任時載入，只比指令開頭 | 必備 | adapter | 只由更新程式換；專案自己的規則寫同目錄另一個 `.rules` 檔 |
 | `.claude/skills/handoff/`（七個檔） | 交接程序的參考檔，按需讀取，不是制度成立的前提；不自帶寫入去處表，要提就連 `ARCHITECTURE.md` 的共用結構段（通則 4）；共用規則的理由在 `docs/rationale.md` 的「共用規則的理由」段，skill 只留事故、反例、命名細則與補救程序 | 必備部署，選讀 | core | 只由更新程式換 |
 | `.agents/skills/handoff/SKILL.md` | 給 Codex 的指標，指向上一列；description 由產生程式從權威版的 frontmatter 取得，驗證程式核對（通則 1） | 必備 | adapter | 只由更新程式換 |
 | `.claude/skills/<名稱>/`、`.agents/skills/<名稱>/` | 專案自己的操作食譜；後者只放指標 | 條件式：同一操作做過兩次以上而且踩過坑 | project | 建立或修正食譜時 |
