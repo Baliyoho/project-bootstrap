@@ -222,7 +222,7 @@
         },
         {
           "path": "src/project_bootstrap/capabilities.py",
-          "scope": "能力表（src/kit/capabilities.json）說沒有 hook 的工具不跑、列為不支援並寫明理由"
+          "scope": "能力表（src/kit/capabilities.json）不列的工具、或該機制在本平台標未達成的，不跑、列為不支援並寫明理由"
         },
         {
           "path": "tests/test_surfaces.py",
@@ -638,15 +638,15 @@
         },
         {
           "path": "src/project_bootstrap/capabilities.py",
-          "scope": "讀能力表並生成部署包的兩張跨工具表；文件說有的能力只算未驗證"
+          "scope": "讀能力表並生成部署包的跨工具表：兩欄是兩個工具，每項機制分 macOS、Windows 兩列，每格只用三種判定，通過與未達成要附證據"
         },
         {
           "path": "tests/test_capabilities.py",
-          "scope": "合成能力表：跨工具、跨版本不代用，格式與交叉引用的反例"
+          "scope": "合成能力表：缺格、重格、判定以外的值、通過或未達成沒附證據、未驗證附證據、不是兩欄的反例"
         },
         {
           "path": "tests/test_capabilities_repo.py",
-          "scope": "本 repo：部署包的跨工具表跟能力表逐位元組相同，改了能力表沒重生會被抓"
+          "scope": "本 repo：部署包的跨工具表由能力表生成，改了能力表沒重生會被抓；兩欄是 D8 的兩個工具"
         }
       ]
     },

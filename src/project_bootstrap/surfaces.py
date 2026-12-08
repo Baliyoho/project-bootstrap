@@ -14,8 +14,9 @@ and an adapter only moves bytes:
 
 ``session_start`` runs one surface's real wiring for one project, and
 ``compare`` runs every surface on the same project state: the decoded texts
-must be identical. A surface the capability matrix marks as having no hooks
-is not run; it is reported as unsupported with the matrix's reason.
+must be identical. A surface the capability matrix does not list, or marks
+``未達成`` for the mechanism on this platform, is not run; it is reported as
+unsupported with the matrix's reason.
 
 Two more shared contracts follow below: the push reminder (exit code and stderr)
 and the procedure entry (the instruction text and handoff skill each surface's
@@ -198,19 +199,12 @@ def neutral_env(base=None):
     return env
 
 
-def _unsupported(matrix, surface, version, capability):
-    """The matrix's reason when this surface at this version does not have the capability, else None."""
-    row = next(r for r in capabilities.report(matrix, surface, version)['rows'] if r['capability'] == capability)
-    return row['why'] if row['state'] == 'missing' else None
-
-
-def compare(project, surfaces, env, matrix=None, versions=None, subdir=''):
+def compare(project, surfaces, env, matrix=None, platform=None, subdir=''):
     """Run every supported surface on the same project state; equal means identical decoded text."""
     matrix = matrix if matrix is not None else capabilities.read_matrix()
-    versions = versions or {}
     runs, unsupported = {}, {}
     for surface in surfaces:
-        why = _unsupported(matrix, surface, versions.get(surface), 'hooks')
+        why = capabilities.unsupported(matrix, surface, 'session-start-hook', platform)
         if why:
             unsupported[surface] = why
             continue
@@ -271,13 +265,12 @@ def pre_tool_use(surface, project, env, payload, subdir=''):
     return {'ran': True, 'exit': done.returncode, 'stderr': done.stderr}
 
 
-def compare_push(project, surfaces, env, payload, matrix=None, versions=None, subdir=''):
+def compare_push(project, surfaces, env, payload, matrix=None, platform=None, subdir=''):
     """The same tool call on every supported surface; equal means the same exit code and stderr."""
     matrix = matrix if matrix is not None else capabilities.read_matrix()
-    versions = versions or {}
     runs, unsupported = {}, {}
     for surface in surfaces:
-        why = _unsupported(matrix, surface, versions.get(surface), 'push-reminder')
+        why = capabilities.unsupported(matrix, surface, 'pre-push-hook', platform)
         if why:
             unsupported[surface] = why
             continue
@@ -346,14 +339,12 @@ def procedure(surface, project, home):
     return {'entry': label, 'instructions': instructions, 'description': description, 'files': files}
 
 
-def compare_procedure(project, surfaces, home, matrix=None, versions=None):
+def compare_procedure(project, surfaces, home, matrix=None, platform=None):
     """Every supported surface on the same project; 'differ' names the parts that are not identical."""
     matrix = matrix if matrix is not None else capabilities.read_matrix()
-    versions = versions or {}
     runs, unsupported = {}, {}
     for surface in surfaces:
-        why = (_unsupported(matrix, surface, versions.get(surface), 'reads-agents-md')
-               or _unsupported(matrix, surface, versions.get(surface), 'loads-skill'))
+        why = capabilities.unsupported(matrix, surface, 'reads-agents-md', platform)
         if why:
             unsupported[surface] = why
             continue

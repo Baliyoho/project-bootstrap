@@ -41,6 +41,8 @@
 
 **2026-10-30 的實測給了這個分層一個硬證據**：在一個 Codex 沒有信任過的資料夾裡，`AGENTS.md` 照樣被讀進 prompt（`codex debug prompt-input` 看得到），但 `.codex/hooks.json` 整層被跳過，**而且 stderr 一個字都沒有**。可攜層在未信任的專案成立，工具層不成立。這不是哪一家的實作瑕疵，是信任模型的必然——讀一份 Markdown 沒有風險，跑一支腳本有。
 
+**能力表**（2026-12-08 起的格式）：兩欄是兩個工具，每項機制分 macOS、Windows 兩列；每格只寫通過、未達成、未驗證三種之一，通過與未達成附證據（跑了什麼、哪天、哪個版本），只記機械手段，官方文件說有但沒實測的算未驗證。Codex 桌面 App 暫緩，不另列。
+
 <!-- kit-table: tools -->
 
 ### Claude Code：`CLAUDE.md` 會擋住 `AGENTS.md`
@@ -76,11 +78,7 @@ Claude Code 從 v2.1.277 起原生讀 `AGENTS.md`，但預設值 `claude-md-or-a
 
 ### Antigravity：2026-11-13 起不支援
 
-需求決策書 v3 的 D8 放棄 Antigravity：轉接層、Windows shim 與 `.agents/hooks.json`（舊 3.18–3.20）移出部署包。2026-10-31 量到的 hook 契約、四個 surface 的差異與 Windows 死結的解法留在本檔 Git 歷史（`2026-11-12.4` 以前的版本），要重新支援時從那裡讀起，不要憑記憶重刻。
-
-當時量到的專案層 hook 觸發情況（只作紀錄，部署包已不附接線）：
-
-<!-- kit-table: antigravity-hooks -->
+需求決策書 v3 的 D8 放棄 Antigravity：轉接層、Windows shim 與 `.agents/hooks.json`（舊 3.18–3.20）移出部署包，2026-12-08 也從能力表拿掉。2026-10-31 量到的 hook 契約、四個 surface 的差異、各 surface 的觸發實測與 Windows 死結的解法留在本檔 Git 歷史（`2026-11-12.4` 以前的版本），要重新支援時從那裡讀起，不要憑記憶重刻。
 
 ### `SessionEnd`：「關掉視窗就沒有下一個動作」現在只對一半的工具成立
 

@@ -63,7 +63,7 @@
 | 專用規則歷史配對 | 部署的 `check_system.py` 第 10 項：改了 `AGENTS.md` 專用規則或例外的 commit 要同時改 `docs/history.md`；8 個情境在暫存 repo 實際 commit（訊息寫「純文字校正」只列提醒、淺層 clone 算未驗證），停用這項後同一反例不再報出 | 規則改了卻沒留下誰、何時、為什麼決定，下一棒分不出是使用者的決定還是 AI 自己改的（F51、F53） |
 | 結構核對 | 部署的 `check_system.py` 第 11 項：必備路徑（等於範本說明結構表標「必備」且範本會裝的檔）、各文件段落標題（等於範本的標題，可寫擇一）、孤兒文件（沒出現在 `ARCHITECTURE.md` 的現行文件；兩層以上的資料夾寫在哪都算，一層的只認查找索引）、專案本體表不存在的路徑；11 個情境，停用後同一反例不再報出 | 找不到的文件跟不存在一樣；寫了卻不存在的路徑會被下一棒照著去找（F53） |
 | Python 版本下限 | 兩支維護工具與安裝程式的 `MIN_PY` 存在、在檔頭擋下舊版，跟 `pyproject.toml` 的 `requires-python` 同號；README 範本寫出同一個下限；4 個負向測試（2026-11-21 使用者選定全部對齊 3.12） | 下限各處說法不一，有人照比較低的那個去裝，跑到用了新 API 的那一行才炸（F14） |
-| 已修正的主張沒復活 | 能力表 ✅ 的工具不得被散文說成沒有 skill、交接 prompt 不得有自己的 A／B 編號且要寫出模式、`verify_state` 不得以憑證為前提、版本標記只有一種定義（一律等於 `VERSION`）、可攜層不得寫成「到哪都成立」；附九個負向測試 | 事實在部署包被改對，範本、操作卡與入口文件裡的舊說法照樣部署出去。綁結構不綁禁句，「」裡的引用不算主張（規則的理由不能刪，要留為什麼）；守不了一整段敘述的準確度（F15） |
+| 已修正的主張沒復活 | 部署包有 skill 入口的工具不得被散文說成沒有 skill、交接 prompt 不得有自己的 A／B 編號且要寫出模式、`verify_state` 不得以憑證為前提、版本標記只有一種定義（一律等於 `VERSION`）、可攜層不得寫成「到哪都成立」；附九個負向測試 | 事實在部署包被改對，範本、操作卡與入口文件裡的舊說法照樣部署出去。綁結構不綁禁句，「」裡的引用不算主張（規則的理由不能刪，要留為什麼）；守不了一整段敘述的準確度（F15） |
 | 協作狀態契約／Git 異常提示 | 六狀態與步驟契約、21 個負向測試，含 R07 先 stage 再驗證。Git 異常：部署 hook 實跑領先／分岔／fetch 失敗要照實報出、不得建議 rebase，`AGENTS.md` 共用制度要有停止條件；本 repo hook 照舊要求停止；2 個負向測試 | 程序順序矛盾或工具提示教人自行 rebase |
 | 核心與實例優先序 | skill／README 宣告一致、override 範圍明確、7 個負向測試；同步對舊實例列版本與 MIGRATE，不改寫 | 不同步的舊協定會推翻新程序（F10） |
 | 接力協調邊界 | A2.5／A5 明列協調訊號非鎖、SHA 比對與禁止自動奪權，4 個文字負向測試 | 不宣稱並行互斥；原子 claim 留待另案（F12） |
@@ -3578,43 +3578,6 @@ def freshness_problem(kit, today):
     return '', checked, age
 
 
-TOOL_VERDICTS = '✅❌⬜🟡'
-
-
-def tool_section(text):
-    """「## 跨工具與跨平台」那一節（到下一個 `## ` 為止）。"""
-    i = text.find('## 跨工具與跨平台')
-    if i < 0:
-        return ''
-    j = text.find('\n## ', i + 3)
-    return text[i:j if j > 0 else len(text)]
-
-
-def tool_matrix(section):
-    """那一節裡的能力矩陣：表頭是空的第一欄＋至少三個工具名。
-
-    回傳 (欄名, {列名: [判定符號]})。只讀第一張這種形狀的表：那一節還有別的表，
-    拿列名當 key 全掃會在兩邊都沒有的列名上比出假問題。
-    """
-    lines = section.splitlines()
-    for n, line in enumerate(lines):
-        if not line.startswith('|'):
-            continue
-        cells = [c.strip() for c in line.strip('|').split('|')]
-        if cells[0] or len(cells) < 4:
-            continue
-        rows = {}
-        for body in lines[n + 2:]:
-            if not body.startswith('|'):
-                break
-            row = [c.strip() for c in body.strip('|').split('|')]
-            if len(row) != len(cells):
-                break
-            rows[row[0]] = [c[:1] if c[:1] in TOOL_VERDICTS else '?' for c in row[1:]]
-        return tuple(cells[1:]), rows
-    return (), {}
-
-
 # 只守已知回歸，不把所有「未解」「沒觸發」都擋掉，也不掃表頭的歷史變更記錄。
 # 若未來有新證據改變結論，應連同本表一起更新；不是用保鮮期代替實際查證。
 STALE_TOOL_PROSE = (
@@ -3725,7 +3688,7 @@ def step_python_floor(dest):
 
 # ── 已修正的主張不得在別處復活（F15）──────────────────────────────────────
 # 這裡刻意**不是**一張「禁句表」：查核報告 F15 的改善建議明寫「不要只增加特定舊句的禁止
-# regex，因為新的措辭會再次繞過」。所以每一項都綁在一個**結構**上——能力表的那一格、
+# regex，因為新的措辭會再次繞過」。所以每一項都綁在一個**結構**上——部署包給該工具的 skill 入口、
 # skill 的字母對應、同一條規則的單一定義——句子怎麼改寫都還是得跟那個結構對得起來。
 # 2026-12-07 專用規則 5：標記一律等於 VERSION。日期加序號的兩種算法與「跟版本行不保證同號」都退役了。
 CLAIM_MARKER = '標記一律等於 `VERSION`'
@@ -3735,6 +3698,9 @@ RETIRED_MARKER_CLAIMS = ('不保證同號', '當天第幾個帶 `source:` 標記
 # 兩件事同形，只靠「同一行」分不開（加這一項的當下就誤判到）。
 CLAIM_DENY = r'%s[^。\n]{0,20}(?:沒有|不支援)[^。\n]{0,16}skill'
 CLAIM_QUOTE = re.compile(r'「[^」]*」')
+# 各工具的 skill 載入器讀的入口（3.8、3.16）。部署包有這個檔，散文就不得說那個工具沒有 skill。
+# 2026-12-08 以前綁在能力表「自動載入程序檔」那一格；能力表改成兩欄後沒有這一列，改綁部署的檔。
+SKILL_ENTRIES = {'Claude Code': '.claude/skills/handoff/SKILL.md', 'Codex': '.agents/skills/handoff/SKILL.md'}
 
 
 def claim_text(line):
@@ -3745,19 +3711,18 @@ def claim_text(line):
     return CLAIM_QUOTE.sub('', line)
 
 
-def claim_problems(docs):
-    """docs：{'kit', 'readme', 'dep_readme', 'dep_skill', 'agents'} → 問題清單。"""
+def claim_problems(docs, skill_tools):
+    """docs：{'kit', 'readme', 'dep_readme', 'dep_skill', 'agents'} → 問題清單。
+
+    skill_tools：部署包有 skill 入口的工具名（見 SKILL_ENTRIES）。
+    """
     problems = []
 
-    # ① 散文不得否認能力表裡已經 ✅ 的工具。
-    cols, rows = tool_matrix(tool_section(docs['kit']))
-    if not rows.get('自動載入程序檔'):
-        problems.append('部署包能力表找不到「自動載入程序檔」那一列，這一項無從判斷')
+    # ① 散文不得否認部署包給了 skill 入口的工具有 skill。
+    yes = set(skill_tools)
+    if not yes:
+        problems.append('部署包沒有任何工具的 skill 入口，這一項無從判斷')
     else:
-        yes = set()
-        for col, verdict in zip(cols, rows['自動載入程序檔']):
-            if verdict == '✅':
-                yes.add(col.replace(' CLI', '').replace(' 桌面 App', '').strip())
         for name in sorted(docs):
             for line in docs[name].split('\n'):
                 bare = claim_text(line)
@@ -3767,7 +3732,7 @@ def claim_problems(docs):
                         # 命中的那一段，不能整行放行：要擋的句子跟「handoff skill」常在同一行。
                         if 'handoff skill' in hit.group(0):
                             continue
-                        problems.append('%s 有一句說「%s 沒有 skill」，但能力表那一格是 ✅：%s'
+                        problems.append('%s 有一句說「%s 沒有 skill」，但部署包有它的 skill 入口：%s'
                                         % (name, tool, hit.group(0)[:40]))
 
     # ② 交接 prompt 不得有自己的字母編號（曾經跟 skill 正好相反）。README 範本不放交接 prompt
@@ -3820,7 +3785,7 @@ def claim_problems(docs):
 def step_claims(dest):
     """已修正的主張不得在範本、操作卡與入口文件裡復活（查核報告 F15）。
 
-    每一項都綁在一個結構上（能力表的格子、skill 的字母對應、同一條規則的單一定義），
+    每一項都綁在一個結構上（部署的 skill 入口、skill 的字母對應、同一條規則的單一定義），
     不是禁句表，因為新的措辭會繞過禁句。只守可機械判定的那一面；「舊版 …」的引用刻意放行，
     保留理由時常要引用舊說法。
     """
@@ -3832,14 +3797,15 @@ def step_claims(dest):
         'dep_readme': read_lf(dest / 'README.md'),
         'dep_skill': skill_text(dest),
     }
-    problems = claim_problems(docs)
+    skill_tools = sorted(tool for tool, rel in SKILL_ENTRIES.items() if (dest / rel).is_file())
+    problems = claim_problems(docs, skill_tools)
     if problems:
         record('FAIL', '已修正的主張沒復活', '；'.join(problems[:6]))
         return False
 
     # 負向測試：五項各自要擋得住一次真的退化。
     cases = (
-        ('能力表 ✅ 卻說沒有 skill', 'dep_readme',
+        ('有 skill 入口卻說沒有 skill', 'dep_readme',
          lambda t: t.replace('## 協作方式', '## 協作方式\n\nCodex 沒有 skill 機制。')),
         ('README 又長出 A／B 編號', 'dep_readme',
          lambda t: t.replace('## 協作方式', '### A. 交棒\n\n## 協作方式')),
@@ -3866,14 +3832,14 @@ def step_claims(dest):
         bad[key] = mutate(docs[key])
         if bad[key] == docs[key]:
             missed.append('%s（改寫沒命中，測試本身壞了）' % name)
-        elif not claim_problems(bad):
+        elif not claim_problems(bad, skill_tools):
             missed.append(name)
     if missed:
         record('FAIL', '已修正的主張沒復活', '負向測試沒排到：%s' % '、'.join(missed))
         return False
 
     record('OK', '已修正的主張沒復活',
-           '能力表與散文一致、字母只剩 skill 那一套、verify_state 不以憑證為前提、'
+           '散文不否認有 skill 入口的工具、字母只剩 skill 那一套、verify_state 不以憑證為前提、'
            '版本標記單一定義（等於 VERSION）、可攜層不過度保證；%d 個負向測試通過' % len(cases))
     return True
 

@@ -44,7 +44,7 @@
     {"check": "封存原件", "file": "tools/verify_bootstrap.py", "old": "def archive_problems(root, tracked_files, blob_of, frozen=None, readers=None):", "new": "def archive_problems(root, tracked_files, blob_of, frozen=None, readers=None):\n    return []"},
     {"check": "Codex Windows 接線", "file": "tools/verify_bootstrap.py", "old": "def codex_wiring_problems(cfg, scripts):", "new": "def codex_wiring_problems(cfg, scripts):\n    return []"},
     {"check": "跨工具過期敘述", "file": "tools/verify_bootstrap.py", "old": "def stale_tool_prose_problems(text):", "new": "def stale_tool_prose_problems(text):\n    return []"},
-    {"check": "已修正的主張沒復活", "file": "tools/verify_bootstrap.py", "old": "def claim_problems(docs):", "new": "def claim_problems(docs):\n    return []"},
+    {"check": "已修正的主張沒復活", "file": "tools/verify_bootstrap.py", "old": "def claim_problems(docs, skill_tools):", "new": "def claim_problems(docs, skill_tools):\n    return []"},
     {"check": "協作狀態契約", "file": "tools/verify_bootstrap.py", "old": "def flow_contract_problems(skill):", "new": "def flow_contract_problems(skill):\n    return []"},
     {"check": "核心與實例優先序", "file": "tools/verify_bootstrap.py", "old": "def core_priority_problems(skill, protocol=None, readme=None):", "new": "def core_priority_problems(skill, protocol=None, readme=None):\n    return []"},
     {"check": "接力協調邊界", "file": "tools/verify_bootstrap.py", "old": "def coordination_problems(skill):", "new": "def coordination_problems(skill):\n    return []"},

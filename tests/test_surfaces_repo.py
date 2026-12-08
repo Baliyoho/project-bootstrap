@@ -78,8 +78,8 @@ class Fixture(unittest.TestCase):
         self.git('clone', '-q', str(self.tmp / 'origin.git'), str(other), cwd=self.tmp)
         return other
 
-    def compare(self, env=None, versions=None):
-        result = surfaces.compare(self.work, ALL, env or self.env, versions=versions, subdir='docs')
+    def compare(self, env=None):
+        result = surfaces.compare(self.work, ALL, env or self.env, subdir='docs')
         texts = {s: r['text'] for s, r in result['runs'].items()}
         self.assertTrue(result['equal'], texts)
         self.assertEqual(set(result['runs']) | set(result['unsupported']), set(ALL))

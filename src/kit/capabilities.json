@@ -1,150 +1,84 @@
 {
-  "schema": 1,
-  "surfaces": {
-    "claude-code": {"tool": "Claude Code", "label": "Claude Code"},
-    "codex-cli": {"tool": "Codex", "label": "Codex CLI"},
-    "codex-app": {"tool": "Codex", "label": "Codex 桌面 App"},
-    "antigravity-cli": {"tool": "Antigravity", "label": "Antigravity CLI"},
-    "antigravity-2": {"tool": "Antigravity", "label": "Antigravity 2.0"},
-    "antigravity-ide": {"tool": "Antigravity", "label": "Antigravity IDE"},
-    "antigravity-sdk": {"tool": "Antigravity", "label": "Antigravity SDK"}
+  "schema": 2,
+  "tools": {
+    "claude-code": "Claude Code",
+    "codex": "Codex CLI"
   },
-  "capabilities": {
-    "reads-agents-md": {
-      "label": "讀 `AGENTS.md`",
-      "strict": false,
-      "impact": "agent 開場不知道要先走交接程序",
-      "alternative": "使用者開場明講「接棒」，或在工具自己的指示檔放指向 AGENTS.md 的 import"
-    },
-    "loads-skill": {
-      "label": "自動載入程序檔",
-      "strict": false,
-      "impact": "參考程序（逐步程序、異常判讀、理由）不會自己出現；必守條件在 AGENTS.md 的共用制度，不受影響",
-      "alternative": "碰到異常或交棒時，照 AGENTS.md 共用規則 14 開 handoff 參考檔"
-    },
-    "hooks": {
-      "label": "Hooks",
-      "strict": false,
-      "impact": "開場沒有 git 新鮮度與「工作中」判讀，push 前沒有提醒",
-      "alternative": "A1／A2.5 照 mode-a-stop.md 手動判讀；push 前手動走 B"
-    },
-    "session-end-event": {
-      "label": "關閉 session 時有事件",
-      "strict": false,
-      "impact": "關掉 session 時沒有最後提醒，漏交棒要等下一棒才發現",
-      "alternative": "收工時手動走 B；下一棒照 mode-a-stop.md 的漏交棒補救"
-    },
-    "push-reminder": {
-      "label": "push 前提醒（PreToolUse）",
-      "strict": false,
-      "impact": "push 前沒有自動提醒，收工可能漏寫 HANDOFF 就推上去",
-      "alternative": "收工照 handoff skill 的 B 模式手動走，push 前自己核對 HANDOFF"
-    },
-    "managed-write-gate": {
-      "label": "受控寫入閘",
-      "strict": true,
-      "impact": "agent 可以直接寫正式工作樹，規則只能提醒、不能阻擋",
-      "alternative": "只能用相容模式：提示與事後偵測，阻擋類需求標未達成"
-    }
+  "platforms": {
+    "macos": "macOS",
+    "windows": "Windows"
+  },
+  "mechanisms": {
+    "reads-agents-md": "讀 `AGENTS.md`",
+    "session-start-hook": "開場 hook 接得上",
+    "pre-push-hook": "push 前 hook 擋得下",
+    "project-settings": "專案層設定檔被採用",
+    "permission-block": "工具權限擋下禁止的操作",
+    "spend-subagent-limit": "限制花費或子代理權限",
+    "session-end-event": "關掉 session 時有事件"
   },
   "cells": [
-    {"id": "claude-code/reads-agents-md", "capability": "reads-agents-md", "surfaces": ["claude-code"],
-     "status": "supported", "basis": "docs", "since": "2.1.277",
-     "text": "✅ 原生（v2.1.277 起），**但有 `CLAUDE.md` 就不讀**，見下",
-     "note": "2026-11-12 在 macOS 2.1.321 實測的是部署包的 import 路徑（CLAUDE.md 只有 @AGENTS.md）：AGENTS.md 末尾加一行隨機暗號，禁用 Read／Grep／Glob 後模型答出暗號的隨機部分；原生讀 AGENTS.md（沒有 CLAUDE.md）沒測，所以這格仍以文件為據"},
-    {"id": "codex-cli/reads-agents-md", "capability": "reads-agents-md", "surfaces": ["codex-cli"],
-     "status": "supported", "basis": "tested", "tested": ["0.164.0"],
-     "text": "✅ 原生（未信任的專案也讀，2026-10-30 實測）"},
-    {"id": "codex-app/reads-agents-md", "capability": "reads-agents-md", "surfaces": ["codex-app"],
-     "status": "supported", "basis": "docs",
-     "text": "✅ 原生（與 CLI 共用 `~/.codex`）"},
-    {"id": "antigravity/reads-agents-md", "capability": "reads-agents-md",
-     "surfaces": ["antigravity-cli", "antigravity-2", "antigravity-ide"],
-     "status": "supported", "basis": "docs"},
+    {"mechanism": "reads-agents-md", "tool": "claude-code", "platform": "macos", "status": "通過",
+     "evidence": "2026-11-12 Claude Code 2.1.321：部署包的 `CLAUDE.md` 只有 `@AGENTS.md`，`AGENTS.md` 末尾加隨機暗號、禁用讀檔工具後模型答出暗號；本 repo 2026-12-08 的 session 開場就帶著 `AGENTS.md` 的共用制度"},
+    {"mechanism": "reads-agents-md", "tool": "claude-code", "platform": "windows", "status": "未驗證",
+     "note": "Windows 上沒有用 v4 範本實跑"},
+    {"mechanism": "reads-agents-md", "tool": "codex", "platform": "macos", "status": "通過",
+     "evidence": "2026-12-08 Codex CLI 0.174.0：v4 範本部署的沙箱在未信任狀態下跑 `codex debug prompt-input`，輸出含 `AGENTS.md` 的共用制度"},
+    {"mechanism": "reads-agents-md", "tool": "codex", "platform": "windows", "status": "未驗證",
+     "note": "v3 時期 2026-10-30 有 0.164.0 的紀錄，v4 範本沒在 Windows 重跑"},
 
-    {"id": "claude-code/loads-skill", "capability": "loads-skill", "surfaces": ["claude-code"],
-     "status": "supported", "basis": "tested", "tested": ["2.1.321"],
-     "text": "✅ `.claude/skills/`，可打 `/handoff`",
-     "note": "2026-11-12 在 macOS 實測（claude -p 說「接棒」，禁用 Bash）：模型自己呼叫 Skill 工具載入 handoff，再照入口讀 mode-a.md；但家目錄 ~/.claude/skills/handoff 也在時，skill 清單與 Skill 工具用的是家目錄那份，專案那份被蓋掉，是入口文字叫模型改讀專案那份"},
-    {"id": "codex-cli/loads-skill", "capability": "loads-skill", "surfaces": ["codex-cli"],
-     "status": "supported", "basis": "tested", "tested": ["0.164.0"],
-     "text": "✅ `~/.codex/skills/` ＋ repo 的 `.agents/skills/`（2026-10-30 實測，見 3.16）"},
-    {"id": "codex-app/loads-skill", "capability": "loads-skill", "surfaces": ["codex-app"],
-     "status": "supported", "basis": "docs",
-     "text": "✅ 同 CLI"},
-    {"id": "antigravity/loads-skill", "capability": "loads-skill",
-     "surfaces": ["antigravity-cli", "antigravity-2", "antigravity-ide"],
-     "status": "supported", "basis": "docs"},
+    {"mechanism": "session-start-hook", "tool": "claude-code", "platform": "macos", "status": "通過",
+     "evidence": "`tests/test_bootstrap_repo.py` 的 `test_session_start_reports_behind_busy_and_lag` 照 `.claude/settings.json` 的接線跑（F4、F9a、F18a、F25）；本 repo 2026-12-08 的 Claude Code session 開場收到 `[facts]`"},
+    {"mechanism": "session-start-hook", "tool": "claude-code", "platform": "windows", "status": "未驗證",
+     "note": "Windows 上沒有用 v4 範本實跑"},
+    {"mechanism": "session-start-hook", "tool": "codex", "platform": "macos", "status": "通過",
+     "evidence": "`test_session_start_reports_behind_busy_and_lag_codex` 照 `.codex/hooks.json` 的接線與 Codex 的 payload 跑；2026-12-08 Codex CLI 0.174.0 `codex exec` 在 v4 範本的沙箱裡答出上下文有 `[facts]` 開頭的行（模型自述）"},
+    {"mechanism": "session-start-hook", "tool": "codex", "platform": "windows", "status": "未驗證",
+     "note": "`commandWindows` 經 `codex-hook.cmd` 的啟動鏈只在驗證器的 Windows 項目跑，v4 範本沒在 Windows 實跑"},
 
-    {"id": "claude-code/hooks", "capability": "hooks", "surfaces": ["claude-code"],
-     "status": "supported", "basis": "tested", "tested": ["2.1.321"],
-     "text": "✅ `.claude/settings.json`",
-     "note": "2026-11-12 在 macOS 實測：用正式包鋪的拋棄式專案跑一次 claude -p，模型逐字列出開場 hook 的三行 [git-check]，含只有 hook 算得出的 origin SHA 與時間"},
-    {"id": "codex-cli/hooks", "capability": "hooks", "surfaces": ["codex-cli"],
-     "status": "supported", "basis": "tested", "tested": ["0.164.0", "0.166.0"],
-     "text": "✅ `<repo>/.codex/hooks.json`，**2026-10-31 在 `0.164.0` 端到端實測過**；但要專案被信任＋**每個專案各審一次**（信任綁 `hooks.json` 絕對路徑，不是內容），見下"},
-    {"id": "codex-app/hooks", "capability": "hooks", "surfaces": ["codex-app"],
-     "status": "supported", "basis": "docs", "since": "26.506",
-     "text": "✅ **有**（App `26.506` 起有 in-app 信任審核）"},
-    {"id": "antigravity-cli/hooks", "capability": "hooks", "surfaces": ["antigravity-cli"],
-     "status": "supported", "basis": "tested", "tested": ["1.4.7", "1.4.12"],
-     "text": "✅ **會讀、會觸發**",
-     "evidence": "2026-10-31 實測（`agy -p` headless），六個事件逐一確認，契約見下；`1.4.12` 上重跑同一份接線沒壞"},
-    {"id": "antigravity-ide/hooks", "capability": "hooks", "surfaces": ["antigravity-ide"],
-     "status": "missing", "basis": "tested", "tested": ["1.107.0"],
-     "text": "❌ 沒觸發",
-     "evidence": "2026-10-31 探針，四個事件都沒觸發、log 檔沒產生"},
-    {"id": "antigravity-2/hooks", "capability": "hooks", "surfaces": ["antigravity-2"],
-     "status": "supported", "basis": "tested", "tested": ["2.28.2"],
-     "text": "✅ **會讀、會觸發**",
-     "evidence": "2026-10-31 實測：`SessionStart`／`PreInvocation`／`PostInvocation`／`Stop` 四個都進 log，cwd 同樣是 `.agents/`，而且沒有出現任何信任／審核提示。接著在裝了 3.18–3.20 的真專案上開一次 session，agent 把 `[git-check]` 開場原文背了出來——注入確實進到 context。測法見下"},
+    {"mechanism": "pre-push-hook", "tool": "claude-code", "platform": "macos", "status": "通過",
+     "evidence": "`test_pre_push_blocks_only_when_all_three_conditions_hold`；2026-12-08 在 Claude Code session 內實推：沒改 `HANDOFF.md` 被擋、origin 沒動，同一起點多一個改 `HANDOFF.md` 的 commit 就放行"},
+    {"mechanism": "pre-push-hook", "tool": "claude-code", "platform": "windows", "status": "未驗證",
+     "note": "Windows 上沒有用 v4 範本實跑"},
+    {"mechanism": "pre-push-hook", "tool": "codex", "platform": "macos", "status": "通過",
+     "evidence": "`test_pre_push_blocks_only_when_all_three_conditions_hold_codex`；2026-12-08 Codex CLI 0.174.0 `codex exec` 內實推：沒改 `HANDOFF.md` 被 PreToolUse hook 擋下、origin 沒動，同一起點多一個改 `HANDOFF.md` 的 commit 就放行"},
+    {"mechanism": "pre-push-hook", "tool": "codex", "platform": "windows", "status": "未驗證",
+     "note": "需要 `commandWindows` 末尾的 `exit $LASTEXITCODE` 把 exit 2 交回 Codex；v4 範本沒在 Windows 實推"},
 
-    {"id": "claude-code/session-end-event", "capability": "session-end-event", "surfaces": ["claude-code"],
-     "status": "supported", "basis": "docs",
-     "text": "✅ `SessionEnd`（不能擋、1.5 秒預算）"},
-    {"id": "codex-cli/session-end-event", "capability": "session-end-event", "surfaces": ["codex-cli"],
-     "status": "supported", "basis": "docs",
-     "text": "✅ `SessionEnd`（含閒置 30 分鐘）"},
-    {"id": "codex-app/session-end-event", "capability": "session-end-event", "surfaces": ["codex-app"],
-     "status": "supported", "basis": "docs",
-     "text": "✅ 同 CLI"},
-    {"id": "antigravity/session-end-event", "capability": "session-end-event",
-     "surfaces": ["antigravity-cli", "antigravity-2", "antigravity-ide"],
-     "status": "missing", "basis": "docs"},
+    {"mechanism": "project-settings", "tool": "claude-code", "platform": "macos", "status": "通過",
+     "evidence": "`.claude/settings.json` 的兩支 hook 在 Claude Code session 內實際觸發（見上兩列的實推與開場）"},
+    {"mechanism": "project-settings", "tool": "claude-code", "platform": "windows", "status": "未驗證",
+     "note": "Windows 上沒有用 v4 範本實跑"},
+    {"mechanism": "project-settings", "tool": "codex", "platform": "macos", "status": "未驗證",
+     "note": "專案層 `.codex/config.toml`：2026-12-08 用 `codex debug prompt-input` 探測，未信任與單次覆寫信任兩種都看不到探針，量法本身不確定，沒有結論"},
+    {"mechanism": "project-settings", "tool": "codex", "platform": "windows", "status": "未驗證",
+     "note": "沒有實測"},
 
-    {"id": "claude-code/push-reminder", "capability": "push-reminder", "surfaces": ["claude-code"],
-     "status": "supported", "basis": "tested", "tested": ["2.1.321"],
-     "note": "3.9 接在 .claude/settings.json 的 PreToolUse，matcher 只比對 Bash 與 PowerShell 兩個工具；2026-11-12 在 macOS 實測：拋棄式專案 main 上有沒動 HANDOFF 的未推 commit，claude -p 請模型用 Bash 跑 git push，hook exit 2 擋下，模型逐字收到 [handoff-check] 三行，bare origin 沒有前進"},
-    {"id": "codex/push-reminder", "capability": "push-reminder", "surfaces": ["codex-cli", "codex-app"],
-     "status": "supported", "basis": "design",
-     "note": "3.17 接在 .codex/hooks.json 的 PreToolUse，沒有 matcher，每個工具呼叫都跑"},
-    {"id": "antigravity/push-reminder", "capability": "push-reminder",
-     "surfaces": ["antigravity-cli", "antigravity-2", "antigravity-ide"],
-     "status": "missing", "basis": "design",
-     "note": "刻意不接（3.20）：PreToolUse 不明確允許就擋掉全部工具，轉接層一失敗就整個 session 不能用"},
+    {"mechanism": "permission-block", "tool": "claude-code", "platform": "macos", "status": "未驗證",
+     "note": "範本的 `.claude/settings.json` 還沒有權限規則，期 3 照 F42a 逐項實際嘗試"},
+    {"mechanism": "permission-block", "tool": "claude-code", "platform": "windows", "status": "未驗證",
+     "note": "同 macOS，期 3"},
+    {"mechanism": "permission-block", "tool": "codex", "platform": "macos", "status": "未驗證",
+     "note": "範本沒有 `.codex/config.toml`，期 3 照 F42a 逐項實際嘗試"},
+    {"mechanism": "permission-block", "tool": "codex", "platform": "windows", "status": "未驗證",
+     "note": "同 macOS，期 3"},
 
-    {"id": "all/managed-write-gate", "capability": "managed-write-gate",
-     "surfaces": ["claude-code", "codex-cli", "codex-app", "antigravity-cli", "antigravity-2", "antigravity-ide", "antigravity-sdk"],
-     "status": "missing", "basis": "design",
-     "note": "受控執行代理（M3）是 P3 的工作，還沒有任何 surface 接上"}
-  ],
-  "tables": {
-    "tools": {
-      "header": ["", {"surface": "claude-code"}, {"surface": "codex-cli"}, {"surface": "codex-app"}],
-      "rows": [
-        [{"capability": "reads-agents-md"}, {"cell": "claude-code/reads-agents-md"}, {"cell": "codex-cli/reads-agents-md"}, {"cell": "codex-app/reads-agents-md"}],
-        [{"capability": "loads-skill"}, {"cell": "claude-code/loads-skill"}, {"cell": "codex-cli/loads-skill"}, {"cell": "codex-app/loads-skill"}],
-        [{"capability": "hooks"}, {"cell": "claude-code/hooks"}, {"cell": "codex-cli/hooks"}, {"cell": "codex-app/hooks"}],
-        [{"capability": "session-end-event"}, {"cell": "claude-code/session-end-event"}, {"cell": "codex-cli/session-end-event"}, {"cell": "codex-app/session-end-event"}]
-      ]
-    },
-    "antigravity-hooks": {
-      "header": ["Surface", "專案層 `.agents/hooks.json`", "證據"],
-      "rows": [
-        ["**Antigravity CLI `1.4.7`／`1.4.12`**", {"cell": "antigravity-cli/hooks"}, {"cell": "antigravity-cli/hooks", "field": "evidence"}],
-        ["**Antigravity IDE `1.107.0`**", {"cell": "antigravity-ide/hooks"}, {"cell": "antigravity-ide/hooks", "field": "evidence"}],
-        ["**Antigravity 2.0 `2.28.2`**", {"cell": "antigravity-2/hooks"}, {"cell": "antigravity-2/hooks", "field": "evidence"}]
-      ]
-    }
-  }
+    {"mechanism": "spend-subagent-limit", "tool": "claude-code", "platform": "macos", "status": "未驗證",
+     "note": "期 3 照 F48、F54 查"},
+    {"mechanism": "spend-subagent-limit", "tool": "claude-code", "platform": "windows", "status": "未驗證",
+     "note": "期 3 照 F48、F54 查"},
+    {"mechanism": "spend-subagent-limit", "tool": "codex", "platform": "macos", "status": "未驗證",
+     "note": "期 3 照 F48、F54 查"},
+    {"mechanism": "spend-subagent-limit", "tool": "codex", "platform": "windows", "status": "未驗證",
+     "note": "期 3 照 F48、F54 查"},
+
+    {"mechanism": "session-end-event", "tool": "claude-code", "platform": "macos", "status": "未驗證",
+     "note": "官方文件說有 `SessionEnd`（不能擋、預算 1.5 秒），沒實測"},
+    {"mechanism": "session-end-event", "tool": "claude-code", "platform": "windows", "status": "未驗證",
+     "note": "官方文件說有，沒實測"},
+    {"mechanism": "session-end-event", "tool": "codex", "platform": "macos", "status": "未驗證",
+     "note": "官方文件說有 `SessionEnd`（含閒置 30 分鐘），沒實測"},
+    {"mechanism": "session-end-event", "tool": "codex", "platform": "windows", "status": "未驗證",
+     "note": "官方文件說有，沒實測"}
+  ]
 }

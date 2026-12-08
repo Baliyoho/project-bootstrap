@@ -13,10 +13,6 @@ sys.path.insert(0, str(ROOT / 'tools'))
 import build_kit  # noqa: E402
 
 
-def rows(result):
-    return {row['capability']: row for row in result['rows']}
-
-
 class KitBuildTests(unittest.TestCase):
     def test_build_refuses_an_unexpanded_table(self):
         with self.assertRaises(build_kit.KitError):
@@ -24,37 +20,37 @@ class KitBuildTests(unittest.TestCase):
 
     def test_bad_matrix_stops_the_kit_build(self):
         with self.assertRaises(build_kit.KitError):
-            build_kit.expand_tables('<!-- kit-table: main -->\n', '{"schema": 2}')
+            build_kit.expand_tables('<!-- kit-table: tools -->\n', '{"schema": 1}')
 
 
 class RepoMatrixTests(unittest.TestCase):
     def setUp(self):
         self.data = cap.read_matrix()
 
-    def test_kit_tables_come_from_the_matrix(self):
+    def test_kit_table_comes_from_the_matrix(self):
         raw, _ = build_kit.load_raw()
-        self.assertEqual(raw.count('<!-- kit-table: '), len(self.data['tables']))
+        self.assertEqual(raw.count('<!-- kit-table: '), 1)
         prose, files = build_kit.load_source()
         built = build_kit.build(prose, files)
         # 2026-11-18 (decision v3 Q50): the package text is no longer committed; it is built in memory.
         self.assertEqual(built, build_kit.kit_text())
         self.assertFalse((ROOT / 'PROJECT-BOOTSTRAP.md').exists())
+        for line in cap.render_table(self.data):
+            self.assertIn(line, built)
         changed = copy.deepcopy(self.data)
-        next(c for c in changed['cells'] if c['id'] == 'codex-cli/hooks')['text'] = '✅ 改過'
+        cap.cell(changed, 'codex', 'macos', 'pre-push-hook')['evidence'] = '改過'
         self.assertNotEqual(build_kit.build(cap.render_tables(raw, changed), files), built)
 
-    def test_no_surface_is_strict_ready_yet(self):
-        for surface in self.data['surfaces']:
-            result = cap.report(self.data, surface, '0')
-            self.assertFalse(result['strict_ready'], surface)
-            self.assertIn('managed-write-gate', result['gaps'])
+    def test_columns_are_the_two_tools_of_d8(self):
+        self.assertEqual(list(self.data['tools'].values()), ['Claude Code', 'Codex CLI'])
+        self.assertEqual(list(self.data['platforms'].values()), ['macOS', 'Windows'])
+        self.assertNotIn('Antigravity', cap.MATRIX.read_text(encoding='utf-8'))
 
-    def test_antigravity_surfaces_are_not_one_product(self):
-        hooks = {s: rows(cap.report(self.data, s, v))['hooks']['state'] for s, v in
-                 (('antigravity-cli', '1.4.12'), ('antigravity-2', '2.28.2'),
-                  ('antigravity-ide', '1.107.0'), ('antigravity-sdk', None))}
-        self.assertEqual(hooks, {'antigravity-cli': 'supported', 'antigravity-2': 'supported',
-                                 'antigravity-ide': 'missing', 'antigravity-sdk': 'unverified'})
+    def test_no_windows_cell_passes_without_a_windows_run(self):
+        # 期 2 寫入時 Windows 兩欄都還沒實跑；有人改成通過時，這裡提醒要附 Windows 的證據。
+        for entry in self.data['cells']:
+            if entry['platform'] == 'windows' and entry['status'] != '未驗證':
+                self.assertIn('Windows', entry['evidence'], entry)
 
 
 if __name__ == '__main__':

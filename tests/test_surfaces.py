@@ -28,11 +28,13 @@ AG2 = {'handoff-git-check': dict(AG['handoff-git-check'], SessionStart=AG['hando
     {'type': 'command', 'command': '.\\ag-hook.cmd git-freshness.sh'}])}
 
 
-def matrix(ide_missing=True):
+def matrix(failed=None):
+    """The repo matrix; ``failed`` = (tool, mechanism) marked 未達成 on this platform."""
     data = cap.read_matrix()
-    if not ide_missing:
-        cell = next(c for c in data['cells'] if c['id'] == 'antigravity-ide/hooks')
-        cell['status'] = 'supported'
+    if failed:
+        cell = cap.cell(data, failed[0], cap.this_platform(), failed[1])
+        cell.pop('note', None)
+        cell.update(status='未達成', evidence='測試用')
     return data
 
 
@@ -120,7 +122,7 @@ class CommandTests(unittest.TestCase):
 
 
 class CompareTests(unittest.TestCase):
-    def run_compare(self, results, versions=None, data=None):
+    def run_compare(self, results, data=None):
         calls = []
 
         def fake(surface, project, env, subdir=''):
@@ -128,7 +130,7 @@ class CompareTests(unittest.TestCase):
             exit_code, text = results[surface]
             return {'exit': exit_code, 'raw': text, 'text': text}
         with mock.patch.object(surfaces, 'session_start', fake):
-            out = surfaces.compare('/p', list(results), {}, data or matrix(), versions)
+            out = surfaces.compare('/p', list(results), {}, data or matrix())
         return out, calls
 
     def test_identical_text_and_zero_exit_only(self):
@@ -141,16 +143,19 @@ class CompareTests(unittest.TestCase):
         self.assertFalse(self.run_compare(failed)[0]['equal'])
 
     def test_matrix_missing_is_reported_not_run(self):
+        # A tool the matrix does not list (Antigravity, dropped 2026-11-13) is reported, not run.
         results = {'claude-code': (0, 'x\n'), 'antigravity-ide': (0, 'different\n')}
-        out, calls = self.run_compare(results, versions={'antigravity-ide': '1.107.0'})
+        out, calls = self.run_compare(results)
         self.assertEqual(calls, ['claude-code'])
         self.assertTrue(out['equal'])
-        self.assertIn('實測', out['unsupported']['antigravity-ide'])
-        # Without a version the tested "missing" does not apply, so it is run and compared.
+        self.assertIn('能力表不列', out['unsupported']['antigravity-ide'])
+        # 未驗證 is still run and compared; only 未達成 skips a listed tool.
+        results = {'claude-code': (0, 'x\n'), 'codex-cli': (0, 'different\n')}
         out, calls = self.run_compare(results)
-        self.assertEqual((calls, out['equal']), (['claude-code', 'antigravity-ide'], False))
-        out, calls = self.run_compare(results, versions={'antigravity-ide': '1.107.0'}, data=matrix(False))
-        self.assertEqual(calls, ['claude-code', 'antigravity-ide'])
+        self.assertEqual((calls, out['equal']), (['claude-code', 'codex-cli'], False))
+        out, calls = self.run_compare(results, data=matrix(('codex', 'session-start-hook')))
+        self.assertEqual((calls, list(out['unsupported'])), (['claude-code'], ['codex-cli']))
+        self.assertIn('未達成', out['unsupported']['codex-cli'])
 
     def test_normalise_only_clock_readings(self):
         self.assertEqual(surfaces.normalise('全綠 2026-11-12 18:59：x ㊣　11.12.18｜y'), '全綠 <time>：x ㊣　<time>｜y')
@@ -215,19 +220,19 @@ class PushAdapterTests(unittest.TestCase):
         self.assertEqual(json.loads(calls[0])['hook_event_name'], 'PreToolUse')
 
     def test_compare_push_needs_same_exit_and_stderr(self):
-        def run_with(results, versions=None):
+        def run_with(results):
             def fake(surface, project, env, payload, subdir=''):
                 exit_code, stderr = results[surface]
                 return {'ran': True, 'exit': exit_code, 'stderr': stderr}
             with mock.patch.object(surfaces, 'pre_tool_use', fake):
-                return surfaces.compare_push('/p', list(results), {}, {}, matrix(), versions)
+                return surfaces.compare_push('/p', list(results), {}, {}, matrix())
         self.assertTrue(run_with({'claude-code': (2, 'x'), 'codex-cli': (2, 'x')})['equal'])
         self.assertFalse(run_with({'claude-code': (2, 'x'), 'codex-cli': (0, '')})['equal'])
         self.assertFalse(run_with({'claude-code': (2, 'x'), 'codex-cli': (2, 'y')})['equal'])
         out = run_with({'claude-code': (0, ''), 'antigravity-2': (2, 'never run')})
         self.assertTrue(out['equal'])
         self.assertEqual(list(out['unsupported']), ['antigravity-2'])
-        self.assertIn('刻意不接', out['unsupported']['antigravity-2'])
+        self.assertIn('能力表不列', out['unsupported']['antigravity-2'])
 
 
 class StderrTests(unittest.TestCase):
@@ -311,9 +316,10 @@ class ProcedureTests(unittest.TestCase):
         out = self.compare(['claude-code', 'codex-cli'])
         self.assertEqual(out['runs']['codex-cli']['entry'], '家目錄 ~/.codex/skills/handoff/SKILL.md')
         self.assertEqual(out['differ'], ['files'])
-        # Antigravity has no home location to fall back to.
+        # Antigravity has no home location to fall back to (the comparison no longer runs it).
         with self.assertRaisesRegex(AdapterError, '找不到 handoff skill'):
-            self.compare(['antigravity-cli'])
+            surfaces.procedure('antigravity-cli', self.project, self.home)
+        self.assertIn('antigravity-cli', self.compare(['claude-code', 'antigravity-cli'])['unsupported'])
 
     def test_claude_code_home_skill_shadows_the_project_one(self):
         # Measured on Claude Code 2.1.321 (2026-11-12): the home copy wins.
@@ -333,11 +339,8 @@ class ProcedureTests(unittest.TestCase):
         self.put('AGENTS.md', '# changed\n')
         self.assertEqual(self.compare(['claude-code', 'codex-cli'])['runs']['codex-cli']['instructions'], '# changed\n')
 
-    def test_matrix_missing_skill_loader_is_reported_not_run(self):
-        data = matrix()
-        cell = next(c for c in data['cells'] if c['id'] == 'codex-cli/loads-skill')
-        cell.update(status='missing', basis='design', why='測試用')
-        cell.pop('tested', None)
+    def test_matrix_failed_cell_is_reported_not_run(self):
+        data = matrix(('codex', 'reads-agents-md'))
         shutil.rmtree(self.project / '.agents')
         out = self.compare(['claude-code', 'codex-cli'], data)
         self.assertEqual((list(out['runs']), list(out['unsupported'])), (['claude-code'], ['codex-cli']))
