@@ -1,0 +1,26 @@
+{
+  "說明": "F29：每一筆停用驗證器的一項檢查（把 old 換成 new），check 是應該因此 FAIL 的驗證器項目名稱。tools/verify_mutants.py 實跑；驗證器「F29 停用證明」只核對每筆的 old 在 file 裡恰好一次、check 是現有的項目。",
+  "schema": 1,
+  "mutants": [
+    {"check": "部署後文件檢查情境", "file": "src/kit/files/tools/check_system.py.tmpl",
+     "old": "            if not (md.parent / link).resolve().exists():", "new": "            if False:"},
+    {"check": "部署後文件檢查情境", "file": "src/kit/files/tools/check_system.py.tmpl",
+     "old": "        if '最後更新' not in head:", "new": "        if False:"},
+    {"check": "部署後文件設定情境", "file": "src/kit/files/tools/check_system.py.tmpl",
+     "old": "                if pat in line and not any(ok in line for ok in STALE_OK):", "new": "                if False:"},
+    {"check": "部署後文件設定情境", "file": "src/kit/files/tools/check_system.py.tmpl",
+     "old": "                bad.append(f'{posix}:{n}  「{m.group(0)}」  {line.strip()[:70]}')", "new": "                pass"},
+    {"check": "交接快照檢查", "file": "src/kit/files/tools/check_system.py.tmpl",
+     "old": "        if len(rows) > 1:", "new": "        if False:"},
+    {"check": "交接快照檢查", "file": "src/kit/files/tools/check_system.py.tmpl",
+     "old": "    if len(lines) > HANDOFF_MAX_LINES:", "new": "    if False:"},
+    {"check": "常態入口預算", "file": "src/kit/files/tools/check_system.py.tmpl",
+     "old": "    if lines > max_lines:", "new": "    if False:"},
+    {"check": "verify_state 失敗訊號", "file": "src/kit/files/tools/verify_state.py.tmpl",
+     "old": "    failed = [n for n, s in results if s == 'FAIL']", "new": "    failed = []"},
+    {"check": "AI push 提醒情境", "file": "src/kit/files/.claude/hooks/pre-push-handoff.sh.tmpl",
+     "old": "或本次設 HANDOFF_HOOK=off。\"\nexit 2", "new": "或本次設 HANDOFF_HOOK=off。\"\nexit 0"},
+    {"check": "git-freshness 工作中標記", "file": "src/kit/files/.claude/hooks/git-freshness.sh.tmpl",
+     "old": "    emit \"[facts] origin 上的 HANDOFF：${busy:-讀不到「工作中」那一行}\"", "new": "    :"}
+  ]
+}

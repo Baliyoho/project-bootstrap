@@ -81,6 +81,7 @@
 | 共用檔版本標記 | `src/kit/files` 每個範本的 `source:` 標記都等於 `VERSION`，制度擁有（core、adapter，JSON 接線除外）的檔與 `AGENTS.md` 都有標記；3 個負向測試（hook 標記落後、制度擁有的檔拿掉標記、專案擁有的檔帶舊標記）與 1 個放行對照（JSON 接線沒有標記） | 標記跟版本號不同時，接棒者報不出依循哪一版（F32），也看不出哪份副本落後；2026-12-07 起由 `tools/build_kit.py` 照 `VERSION` 寫入（專用規則 5） |
 | 開發骨架 | pyproject 依賴都在 `uv.lock`、外部套件都有 sha256 與授權、最低 Python 3.12、`package = false`；`tools/` 與 `src/project_bootstrap` 的程式除 `DEV_EXTRAS` 列的模組外不 import 鎖檔裡的套件，也不 import 那些模組；import 它們的測試缺套件時 SkipTest；10 個負向測試。不需要 uv，鎖檔是否最新要另跑 `uv lock --check` | 依賴沒鎖或沒審授權；A4 在沒裝 uv 的機器跑不起來 |
 | 全域 handoff skill 跟部署包同版 | 家目錄 `~/.claude/skills/handoff/`、`~/.codex/skills/handoff/` 的七個檔跟 `src/kit` 範本逐字相同（不只比 `source:` 版本號）；不同只印「提醒」、不影響結束碼，兩份都沒裝印 skip；4 個負向測試 | 改了部署包卻忘了重裝全域副本，沒有專案層 skill 的 session 讀到舊程序（2026-11-18 使用者指定） |
+| F29 停用證明 | 每一項檢查要有停用證明：步驟內自己停用再重跑反例（`F29_IN_STEP`，紀錄要寫到「停用」），或 `tools/verify_mutants.json` 有一筆停用它的 mutant（`tools/verify_mutants.py` 實跑，慢，不在這裡跑）；這裡只核對 mutant 的原文在檔裡恰好一次、指到的項目存在，列出還沒有證明的項目（提醒） | F29：反例被抓到不證明是那項檢查抓的；停用之後抓不到，才證明報告來自它 |
 | 行末與雜項 | 全 LF、JSON 合法、腳本可執行 | Windows 寫出 CRLF、設定檔打錯字 |
 
 Python 版本下限：兩支維護工具、安裝程式與開發環境都是 3.12（MIN_PY），在檔頭就檢查、清楚報錯。
@@ -3929,6 +3930,14 @@ def step_snapshot_guard(dest):
         write_lf(checker, checker_original)
         write_lf(handoff, original)
 
+        # 兩列「工作中」：hook 只讀第一列，其餘靜默失效，要擋下並報出是哪幾列。
+        busy_line = next(l for l in original.split('\n') if '**工作中**' in l)
+        write_lf(handoff, original.replace(busy_line, busy_line + '\n' + busy_line, 1))
+        r = check()
+        if r.returncode != 2 or '有 2 列「工作中」' not in r.stdout:
+            bad.append('兩列「工作中」沒被擋下（exit %d）' % r.returncode)
+        write_lf(handoff, original)
+
         spaced = dest / 'existing file.md'
         write_lf(spaced, '# Existing\n')
         write_lf(probe, '[valid](<existing file.md> "title")\n')
@@ -5821,6 +5830,51 @@ def _run_checks(dest, tmp, collect):
     step_kit_source()
     step_generated_copies()
     step_global_skill()
+    step_disable_proofs()
+
+
+# F29：每項檢查都要能證明「停用它，它的反例就不再被抓到」。有兩種證明：
+# (1) 那一項自己在步驟裡停用檢查重跑反例（列在這裡，紀錄裡要寫到「停用」）；
+# (2) tools/verify_mutants.json 有一筆停用它的 mutant，由 tools/verify_mutants.py 實跑（慢，不在這裡跑）。
+F29_IN_STEP = ('範本不引用不部署的東西', '專用規則理由連結', '專用規則歷史配對', '結構核對', '約束文件歷史配對')
+F29_TITLE = 'F29 停用證明'
+
+
+def step_disable_proofs():
+    sys.path.insert(0, str(ROOT / 'tools'))
+    try:
+        import verify_mutants
+    finally:
+        sys.path.pop(0)
+    spec = verify_mutants.load()
+    titles = [t for _, t, _ in results if t != F29_TITLE]
+    details = {t: d for _, t, d in results}
+    problems = ['%s：%s 裡的原文出現 %d 次（要恰好 1 次），這一筆要先更新' % (c, f, n)
+                for c, f, n in verify_mutants.stale(spec)]
+    mutated = {m['check'] for m in spec['mutants']}
+    problems += ['verify_mutants.json 指到不存在的項目「%s」' % c for c in sorted(mutated - set(titles))]
+    # 反例：原文不在檔裡、原文出現兩次，都要被當成過期。
+    fake = {'mutants': [{'check': 'x', 'file': 'VERSION', 'old': 'no-such-text-in-version', 'new': ''},
+                        {'check': 'y', 'file': 'tools/verify_mutants.json', 'old': '"check"', 'new': ''}]}
+    if [c for c, _, _ in verify_mutants.stale(fake)] != ['x', 'y']:
+        problems.append('過期偵測的反例沒被抓到')
+    for title in F29_IN_STEP:
+        if title not in details:
+            problems.append('F29_IN_STEP 列了不存在的項目「%s」' % title)
+        elif '停用' not in details[title]:
+            problems.append('「%s」列為步驟內停用證明，紀錄裡卻沒寫到停用' % title)
+    if problems:
+        record('FAIL', F29_TITLE, '；'.join(problems[:5]))
+        return False
+    covered = mutated | set(F29_IN_STEP)
+    missing = [t for t in titles if t not in covered]
+    summary = '%d 項有停用證明（步驟內 %d 項、verify_mutants.json %d 筆涵蓋 %d 項；實跑用 tools/verify_mutants.py）' % (
+        len(titles) - len(missing), len(F29_IN_STEP), len(spec['mutants']), len(mutated))
+    if missing:
+        record('NOTE', F29_TITLE, '%s；還沒有的 %d 項：%s' % (summary, len(missing), '、'.join(missing)))
+        return True
+    record('OK', F29_TITLE, summary)
+    return True
 
 
 # 鎖檔裡的套件名 → import 名，名字不一樣的才列
