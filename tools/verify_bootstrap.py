@@ -60,6 +60,7 @@
 | 交接快照檢查 | 超過 80 行、章節重複或欄位重複都要 exit 2（刪檔與缺章節在交接快照同組情境）；`--docs-only` 要真的關得掉，跳過的第 7 項算未驗證（exit 1）；程式碼範例、帶 title 與角括號連結不得誤報，但真的死連結仍要抓到 | 第 6 項只在 HANDOFF 出現在輸入清單時才驗，整份刪掉反而回報乾淨；而連結誤報會教人「這支腳本的 FAIL 可以無視」（F08） |
 | 專用規則理由連結 | 部署的 `check_system.py` 第 9 項：每條專用規則都連到 `docs/rationale.md` 裡找得到的錨點（`<a id>` 或標題）；範本原樣、標題錨點、續行放行，拿掉連結、錨點打錯、理由檔缺錨點、新規則沒連結、連結在 code 裡、標題改名都 exit 2；停用這項後同一反例不再報出 | 理由放在另一份檔，連結一斷或沒寫，下一棒就看不到規則為什麼存在而繞過它（F6） |
 | 專用規則歷史配對 | 部署的 `check_system.py` 第 10 項：改了 `AGENTS.md` 專用規則或例外的 commit 要同時改 `docs/history.md`；8 個情境在暫存 repo 實際 commit（訊息寫「純文字校正」只列提醒、淺層 clone 算未驗證），停用這項後同一反例不再報出 | 規則改了卻沒留下誰、何時、為什麼決定，下一棒分不出是使用者的決定還是 AI 自己改的（F51、F53） |
+| 結構核對 | 部署的 `check_system.py` 第 11 項：必備路徑（等於範本說明結構表標「必備」且範本會裝的檔）、各文件段落標題（等於範本的標題，可寫擇一）、孤兒文件（沒出現在 `ARCHITECTURE.md` 的現行文件；兩層以上的資料夾寫在哪都算，一層的只認查找索引）、專案本體表不存在的路徑；11 個情境，停用後同一反例不再報出 | 找不到的文件跟不存在一樣；寫了卻不存在的路徑會被下一棒照著去找（F53） |
 | Python 版本下限 | 兩支維護工具與安裝程式的 `MIN_PY` 存在、在檔頭擋下舊版，跟 `pyproject.toml` 的 `requires-python` 同號；README 範本寫出同一個下限；4 個負向測試（2026-11-21 使用者選定全部對齊 3.12） | 下限各處說法不一，有人照比較低的那個去裝，跑到用了新 API 的那一行才炸（F14） |
 | 已修正的主張沒復活 | 能力表 ✅ 的工具不得被散文說成沒有 skill、交接 prompt 不得有自己的 A／B 編號且要寫出模式、`verify_state` 不得以憑證為前提、版本標記只有一種定義（一律等於 `VERSION`）、可攜層不得寫成「到哪都成立」；附九個負向測試 | 事實在部署包被改對，範本、操作卡與入口文件裡的舊說法照樣部署出去。綁結構不綁禁句，「」裡的引用不算主張（規則的理由不能刪，要留為什麼）；守不了一整段敘述的準確度（F15） |
 | 協作狀態契約／Git 異常提示 | 六狀態與步驟契約、21 個負向測試，含 R07 先 stage 再驗證。Git 異常：部署 hook 實跑領先／分岔／fetch 失敗要照實報出、不得建議 rebase，`AGENTS.md` 共用制度要有停止條件；本 repo hook 照舊要求停止；2 個負向測試 | 程序順序矛盾或工具提示教人自行 rebase |
@@ -514,6 +515,8 @@ def step_deploy_shape(dest):
     check_system 直接 traceback。崩潰看起來像環境問題，接手的人會跳過驗證。
     """
     noise = dest / '讀我-先看這個.md'
+    arch = dest / 'ARCHITECTURE.md'
+    arch_original = read_lf(arch)
     with open(noise, 'w', encoding='utf-8', newline='') as fh:
         fh.write('# 說明\n\n> 最後更新：2026-08-05\n')
     try:
@@ -523,14 +526,22 @@ def step_deploy_shape(dest):
             tail = r.stderr.strip().splitlines()[-1][:120]
             record('FAIL', '真實部署形狀', f'check_system 崩潰而非回報問題：{tail}')
             return False
+        if r.returncode != 2 or noise.name + ' 沒出現在' not in r.stdout:
+            head = '\n           '.join(r.stdout.strip().splitlines()[:6])
+            record('FAIL', '真實部署形狀', f'沒列進索引的非 ASCII 檔名要照原名報成孤兒文件：exit {r.returncode}\n           {head}')
+            return False
+        write_lf(arch, arch_original + '\n| 先看什麼 | [%s](%s) |\n' % (noise.name, noise.name))
+        git(['add', '-A'], dest)
+        r = run([sys.executable, '-X', 'utf8', 'tools/check_system.py'], cwd=dest)
         if r.returncode != 0:
             head = '\n           '.join(r.stdout.strip().splitlines()[:6])
             record('FAIL', '真實部署形狀', f'exit {r.returncode}\n           {head}')
             return False
-        record('OK', '真實部署形狀', '非 ASCII 檔名，check_system 仍 exit 0')
+        record('OK', '真實部署形狀', '非 ASCII 檔名沒進索引時照原名報成孤兒文件，進了索引 exit 0，不崩潰')
         return True
     finally:
         noise.unlink(missing_ok=True)
+        write_lf(arch, arch_original)
         git(['add', '-A'], dest)
 
 
@@ -1725,7 +1736,10 @@ def step_product_documents(dest):
 
     本 repo 用同一份函式查自己（repo_document_problems），所以這些情境同時守住產物與來源（F46）。
     """
-    control = '# ARCHITECTURE\n\n> 最後更新：2026-11-08\n\n[x](README.md)\n'
+    # 2026-12-08 起制度檢查查結構（第 11 項）：對照組用真的 ARCHITECTURE.md，日期行換成固定值、
+    # 尾端加一個情境要改的連結，其他情境才不會因為缺段落標題或孤兒文件而失敗。
+    real_arch = (dest / 'ARCHITECTURE.md').read_text(encoding='utf-8')
+    control = re.sub(r'(?m)^> 最後更新：.*$', '> 最後更新：2026-11-08', real_arch, count=1) + '\n[x](README.md)\n'
     cases = (
         ('有效連結與日期', control, True),
         ('整份文件缺失', None, False),
@@ -1744,7 +1758,7 @@ def step_product_documents(dest):
                          + '\n> 最後更新：2026-11-08\n'), False),
     )
     nested_rel = 'docs/roadmap.md'
-    nested_control = '# fixture\n\n> 最後更新：2026-11-08\n\n[x](../README.md)\n'
+    nested_control = '# fixture\n\n> 最後更新：2026-11-08\n\n[x](../README.md)\n\n## 目標與分期\n\n## 項目\n'
     nested_cases = (
         ('巢狀文件有效日期與連結', nested_control, True),
         ('巢狀文件缺失', None, False),
@@ -1834,7 +1848,8 @@ def step_product_document_policy(dest):
     try:
         for name, py_body, md_body, stale_exempt, hole_exempt, link_exempt, expected, channel in cases:
             write_lf(fixture, py_body)
-            write_lf(readme, md_body)
+            # 接在真的 README 後面：整份換掉會缺段落標題，第 11 項會蓋掉這裡要看的訊號。
+            write_lf(readme, original_readme + '\n' + md_body)
             git(['add', '--', fixture_rel, 'README.md'], dest)
             configured = original_checker.replace(
                 "STALE_PATTERNS = [\n    # ('localhost:8080', '已遷到正式網域，文件不該再出現本機位址'),\n]",
@@ -3815,6 +3830,11 @@ def step_snapshot_guard(dest):
     # 放在根目錄：fixture 裡那三個「真的連結」指向 README.md，放到 docs/ai-notes/
     # 底下會解析不到，那會變成 fixture 自己製造的死連結（第一版就是這樣誤判）。
     probe = dest / 'link-probe.md'
+    # 探針文件要列進 ARCHITECTURE.md，否則第 11 項把它們報成孤兒文件，蓋掉這裡要看的訊號。
+    arch = dest / 'ARCHITECTURE.md'
+    arch_original = read_lf(arch)
+    write_lf(arch, arch_original + '\n| 探針 | `link-probe.md`、`existing file.md` |\n')
+    git(['add', '--', 'ARCHITECTURE.md'], dest)
 
     def check(args=()):
         git(['add', '-A'], dest)
@@ -3907,6 +3927,7 @@ def step_snapshot_guard(dest):
                        % r.returncode)
     finally:
         write_lf(handoff, original)
+        write_lf(arch, arch_original)
         probe.unlink(missing_ok=True)
         git(['add', '-A'], dest)
 
@@ -4080,6 +4101,144 @@ def step_deployed_history_pairs(dest):
     return True
 
 
+def load_check_constants(path):
+    """從 check_system 範本讀第 11 項的兩份清單（不執行它）。"""
+    import ast
+    tree = ast.parse(read_lf(path))
+    found = {}
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name) \
+                and node.targets[0].id in ('REQUIRED_PATHS', 'REQUIRED_HEADINGS'):
+            found[node.targets[0].id] = ast.literal_eval(node.value)
+    return found.get('REQUIRED_PATHS'), found.get('REQUIRED_HEADINGS')
+
+
+def kit_required_paths(kit):
+    """範本說明第 2 節「文件」「機制」兩張表裡標「必備」的路徑。"""
+    section = re.search(r'(?ms)^## 2\. .*?(?=^## 3\. )', kit)
+    paths = set()
+    for line in (section.group(0) if section else '').split('\n'):
+        cells = [c.strip() for c in line.strip().strip('|').split('|')]
+        if len(cells) >= 3 and cells[2].startswith('必備'):
+            paths.update(re.findall(r'`([^`]+)`', cells[0]))
+    return paths
+
+
+def step_deployed_structure(dest):
+    """F53：部署的 check_system 第 11 項（必備路徑、段落標題、孤兒文件、專案本體的路徑）。
+
+    先核對兩份清單跟權威一致：必備路徑＝結構表標「必備」且範本真的會裝的檔（資料夾展開成
+    owners.json 裡的檔）；段落標題都在對應的範本裡，範本的段落標題也都列在清單裡。再在部署的
+    骨架上跑正反情境，最後停用這項，同一個反例的報告要消失（F29）。
+    """
+    title = '結構核對'
+    problems = []
+    required, headings = load_check_constants(ROOT / 'src/kit/files/tools/check_system.py.tmpl')
+    owners = set(json.loads(read_lf(ROOT / 'src/kit/owners.json'))['files'])
+    if required is None or headings is None:
+        record('FAIL', title, 'check_system 範本找不到 REQUIRED_PATHS 或 REQUIRED_HEADINGS')
+        return False
+    table = kit_required_paths(kit_text())
+    want = set()
+    for path in table:
+        if path.endswith('/'):
+            want.update(o for o in owners if o.startswith(path))
+        elif path in owners:
+            want.add(path)
+    not_installed = sorted(p for p in table if not p.endswith('/') and p not in owners)
+    if set(required) != want:
+        problems.append('REQUIRED_PATHS 跟結構表的必備（且範本會裝的）不同：多 %s、少 %s'
+                        % (sorted(set(required) - want), sorted(want - set(required))))
+    for rel, heads in headings.items():
+        template = ROOT / 'src/kit/files' / (rel + '.tmpl')
+        if not template.is_file():
+            problems.append('REQUIRED_HEADINGS 的 %s 沒有範本' % rel)
+            continue
+        text = read_lf(template)
+        lines = {l.rstrip() for l in text.split('\n')}
+        for head in heads:
+            if head.split('|')[0] not in lines:
+                problems.append('%s 範本沒有段落標題「%s」' % (rel, head.split('|')[0]))
+        listed = {h for head in heads for h in head.split('|')}
+        level2 = {l.rstrip() for l in text.split('\n') if l.startswith('## ')}
+        if rel == 'AGENTS.md':
+            tail = text.split('## 專案專用', 1)[-1]
+            level2 |= {l.rstrip() for l in tail.split('\n') if l.startswith('### ')}
+        if level2 - listed:
+            problems.append('%s 範本的段落標題沒列進 REQUIRED_HEADINGS：%s' % (rel, sorted(level2 - listed)))
+
+    def check():
+        git(['add', '-A'], dest)
+        return run([sys.executable, '-X', 'utf8', 'tools/check_system.py'], cwd=dest)
+    arch, hist, readme = dest / 'ARCHITECTURE.md', dest / 'docs/history.md', dest / 'README.md'
+    checker = dest / 'tools/check_system.py'
+    saved = {f: read_lf(f) for f in (arch, hist, readme, checker)}
+    glossary = dest / 'docs/glossary.md'
+    glossary_text = read_lf(glossary)
+    extra = [dest / 'docs/new.md', dest / 'docs/notes/a.md', dest / 'archive/old.md']
+    cases = []
+
+    def case(name, want_rc, want_in=None):
+        r = check()
+        ok = r.returncode == want_rc and (want_in is None or want_in in r.stdout)
+        cases.append(name)
+        if not ok:
+            problems.append('%s：期望 exit %d%s，實得 %d（%s）'
+                            % (name, want_rc, '、含「%s」' % want_in if want_in else '', r.returncode,
+                               r.stdout.strip().replace('\n', ' / ')[-140:]))
+    try:
+        case('部署原樣', 0, '[struct]  必備路徑')
+        glossary.unlink()
+        case('缺必備檔', 2, '缺必備的 docs/glossary.md')
+        write_lf(glossary, glossary_text)
+        write_lf(hist, saved[hist].replace('## 前提變更', '## 其他', 1))
+        case('缺段落標題', 2, '缺段落標題「## 前提變更」')
+        write_lf(hist, saved[hist])
+        write_lf(readme, saved[readme].replace('## 開發與驗證', '## 成果在哪、怎麼確認', 1))
+        case('擇一的標題用另一種寫法', 0)
+        write_lf(readme, saved[readme])
+        write_lf(extra[0], '# 新文件\n\n> 最後更新：2026-12-08\n')
+        case('沒列進索引的文件', 2, 'docs/new.md 沒出現在')
+        write_lf(arch, saved[arch] + '\n| 新的事 | [docs/new.md](docs/new.md) |\n')
+        case('列進索引後', 0)
+        extra[1].parent.mkdir(parents=True, exist_ok=True)
+        write_lf(extra[1], '# 筆記\n\n> 最後更新：2026-12-08\n')
+        write_lf(arch, saved[arch] + '\n| 新的事 | [docs/new.md](docs/new.md) |\n| 筆記 | `docs/notes/` |\n')
+        case('所在資料夾列進索引', 0)
+        extra[2].parent.mkdir(parents=True, exist_ok=True)
+        write_lf(extra[2], '# 舊\n')
+        case('封存區的文件不算孤兒', 0)
+        body = saved[arch].replace('## 資料流', '| `missing-dir/` | 不存在的 | x | x |\n\n## 資料流', 1)
+        write_lf(arch, body + '\n| 新的事 | [docs/new.md](docs/new.md) |\n| 筆記 | `docs/notes/` |\n')
+        case('專案本體列了不存在的路徑', 2, '專案本體」列了 missing-dir/')
+        write_lf(arch, body.replace('`missing-dir/`', '`tools/`') + '\n| 新的事 | [docs/new.md](docs/new.md) |\n| 筆記 | `docs/notes/` |\n')
+        case('專案本體列了存在的路徑', 0)
+        # F29：停用這項，同一個孤兒文件的報告要消失。
+        write_lf(arch, saved[arch])
+        write_lf(checker, saved[checker].replace('structure = check_structure(files)', 'structure = []'))
+        case('停用第 11 項後同一反例', 0)
+    finally:
+        for f, text in saved.items():
+            write_lf(f, text)
+        write_lf(glossary, glossary_text)
+        for f in extra:
+            f.unlink(missing_ok=True)
+        for d in (dest / 'docs/notes', dest / 'archive'):
+            if d.is_dir() and not any(d.iterdir()):
+                d.rmdir()
+        git(['add', '-A'], dest)
+    if problems:
+        record('FAIL', title, '；'.join(problems[:4]))
+        return False
+    gap = '；結構表標必備、範本還沒裝的：%s（不列進必備路徑，不然新裝的專案一跑就不過）' % '、'.join(not_installed) \
+        if not_installed else ''
+    record('OK', title, '部署的 check_system 第 11 項：必備路徑 %d 個等於結構表的必備（資料夾展開）、段落標題 %d 份與範本一致；'
+           '%d 個情境（缺檔、缺標題、孤兒文件、專案本體不存在的路徑擋下；擇一標題、列進索引、資料夾列進索引、封存區、'
+           '存在的路徑放行），停用後同一反例不再報出（只查在不在，不查內容）%s'
+           % (len(required), len(headings), len(cases), gap))
+    return True
+
+
 def facts_python_probes(bash, hook, work):
     # PATH 有 python3 卻不能執行，且失敗的 stdout 不得混進下一次的 JSON。
     wrapper = '''
@@ -4141,6 +4300,7 @@ def step_misc(dest, work=None):
     step_snapshot_guard(dest)
     step_deployed_reason_links(dest)
     step_deployed_history_pairs(dest)
+    step_deployed_structure(dest)
 
     r = run([sys.executable, '-X', 'utf8', 'tools/verify_state.py'], cwd=dest)
     if r.returncode == 1 and 'NOT_CONFIGURED' in r.stdout and '判定：未驗證' in r.stdout:

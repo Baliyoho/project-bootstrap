@@ -3,6 +3,8 @@
 > 最後更新：2026-12-08
 > 新的在上面。目前版本與它的說明在 [src/kit/kit.md](src/kit/kit.md) 開頭的「版本」行（2026-11-18 以前在生成的 `PROJECT-BOOTSTRAP.md`，v3 Q50）；發布新一版時，把舊的版本行改寫成「前一版」移到本檔最上面。每一版都寫做了什麼與為什麼，不刪舊事故。
 
+> 2026-12-08：`check_system.py` 加第 11 項「結構」：共用結構的必備路徑都在；`AGENTS.md`、`ARCHITECTURE.md`、`README.md` 與 `docs/` 四份的段落標題齊全（README 的「開發與驗證」可改寫成「成果在哪、怎麼確認」）；每份 `archive/` 以外的 Markdown 都出現在 `ARCHITECTURE.md`（寫完整路徑，或寫它所在的資料夾；`docs/` 這種一層的資料夾只認寫在查找索引的）；`ARCHITECTURE.md`「專案本體」表第一欄用 code 寫的路徑要存在。已部署專案更新後，沒列進 `ARCHITECTURE.md` 的文件會被報成孤兒，要在查找索引加一列。沒跳版。
+
 > 2026-12-08：每個共用檔檔頭的版本標記從 `source: PROJECT-BOOTSTRAP.md v…` 改成 `source: src/kit v…`：`PROJECT-BOOTSTRAP.md` 2026-11-18 就退役了，標記還指著一個不存在的檔。開場 hook 讀本機版本時新舊兩種字樣都認，所以還沒更新共用制度的專案照樣讀得到；上游版本本來就讀 `VERSION` 檔，不受影響。沒跳版。
 
 > 2026-12-08：`check_system.py` 加第 10 項「歷史配對」：改了 `AGENTS.md` 專用規則或例外的 commit，同一個 commit 要改 `docs/history.md`；commit 訊息寫了「純文字校正」的只列為提醒、交人核對，沒寫的算未達成。從 `docs/history.md` 第一次進 Git 的 commit 查起，淺層 clone 算未驗證。規則改了卻沒留下誰、何時、為什麼決定，下一棒分不出是使用者的決定還是 AI 自己改的。沒跳版。

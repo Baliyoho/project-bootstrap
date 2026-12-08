@@ -49,6 +49,11 @@
                   沒寫的算未達成。規則改了卻沒留下誰、何時、為什麼決定，下一棒只看得到規則變了，
                   分不出是使用者的決定還是 AI 自己改的。從 `docs/history.md` 第一次出現的 commit
                   查起；淺層 clone 看不到完整歷史，這項算未驗證
+ 11. 結構       ——共用結構的必備路徑都在；各文件的段落標題齊全（`HANDOFF.md` 在第 7 項）；
+                  每份現行文件（`archive/` 以外的 Markdown）都出現在 `ARCHITECTURE.md`，
+                  本身或所在資料夾都算；`ARCHITECTURE.md`「專案本體」表第一欄用 code 寫的路徑
+                  要真的存在。找不到的文件跟不存在一樣，寫了卻不存在的路徑會被下一棒照著去找。
+                  只查在不在，不查內容寫得對不對
 
 每行保留細的狀態，最後一行用三種判定彙總：有問題是未達成（結束碼 2），有項目跳過或沒跑成是未驗證（結束碼 1），全部查過而且乾淨才是通過（結束碼 0）。`--docs-only` 跳過第 7 項，所以至多是未驗證。本工具唯讀，絕不修改任何檔案。
 
@@ -111,6 +116,31 @@ RULE_SECTION = '### 專用規則'
 HISTORY_FILE = 'docs/history.md'
 TEXT_FIX_MARK = '純文字校正'
 RULES_END = ('### 按需讀取', '### 碰到才讀')
+# 第 11 項：共用結構的必備路徑與各文件的段落標題。兩份清單的權威是範本（結構表與各範本的標題），
+# 範本驗證程式核對這裡跟範本一致；改這裡之前先改範本。標題寫「A|B」表示兩種寫法擇一。
+REQUIRED_PATHS = (
+    'AGENTS.md', 'CLAUDE.md', 'HANDOFF.md', 'README.md', 'ARCHITECTURE.md',
+    'docs/roadmap.md', 'docs/rationale.md', 'docs/history.md', 'docs/glossary.md',
+    '.claude/hooks/git-freshness.sh', '.claude/hooks/pre-push-handoff.sh', '.claude/hooks/codex-hook.cmd',
+    '.claude/settings.json', '.codex/hooks.json',
+    '.claude/skills/handoff/SKILL.md', '.claude/skills/handoff/env.md', '.claude/skills/handoff/mode-0.md',
+    '.claude/skills/handoff/mode-a.md', '.claude/skills/handoff/mode-a-stop.md',
+    '.claude/skills/handoff/mode-b.md', '.claude/skills/handoff/reasons.md',
+    '.agents/skills/handoff/SKILL.md', 'tools/verify_state.py', 'tools/check_system.py',
+    '.gitignore', '.gitattributes',
+)
+REQUIRED_HEADINGS = {
+    'AGENTS.md': ('## 共用制度', '## 專案專用', '### 專用規則', '### 例外', '### 按需讀取'),
+    'ARCHITECTURE.md': ('## 找什麼看哪份', '## 共用結構', '## 專案本體', '## 資料流', '## 不在 Git 的東西'),
+    'README.md': ('## 為什麼做', '## 快速開始', '## 開發與驗證|## 成果在哪、怎麼確認', '## 協作方式', '## 授權'),
+    'docs/roadmap.md': ('## 目標與分期', '## 項目'),
+    'docs/rationale.md': ('## 共用規則的理由', '## 專用規則的理由'),
+    'docs/history.md': ('## 決定紀錄', '## 前提變更'),
+    'docs/glossary.md': ('## 共用名詞', '## 專案名詞'),
+}
+ARCH_FILE = 'ARCHITECTURE.md'
+BODY_SECTION = '## 專案本體'
+INDEX_SECTION = '## 找什麼看哪份'
 # 只認格式明確的金鑰，寧可漏也不誤報：誤報會教人無視這一項。
 SECRET_RE = re.compile(
     r'-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----'
@@ -492,6 +522,67 @@ def check_history_pairs():
     return bad, noted, None
 
 
+def mentions(path, text):
+    """path 在 text 裡以完整路徑出現（前後不接其他路徑字元），`docs/` 不算出現在 `docs/roadmap.md` 裡。"""
+    # 邊界只認 ASCII 路徑字元：中文緊貼著路徑（「放在docs/x.md」）也算提到。
+    return re.search(r'(?<![A-Za-z0-9_./-])' + re.escape(path) + r'(?![A-Za-z0-9_.-])', text) is not None
+
+
+def check_structure(files):
+    """第 11 項：必備路徑、段落標題、孤兒文件、專案本體表的路徑。
+
+    天花板：只查在不在。條件式文件的條件（有沒有對外發版、有沒有操作食譜）程式看不出來，不查；
+    文件內容對不對、索引那一列寫得清不清楚，靠寫的人。
+    """
+    bad = []
+    for rel in REQUIRED_PATHS:
+        if not pathlib.Path(rel).exists():
+            bad.append('缺必備的 %s（共用結構要每個專案都有）' % rel)
+    for rel, heads in REQUIRED_HEADINGS.items():
+        path = pathlib.Path(rel)
+        if not path.is_file():
+            continue          # 上面已經報缺檔
+        have = {l.rstrip() for l in strip_code(path.read_text(encoding='utf-8')).split('\n')}
+        for head in heads:
+            if not any(h in have for h in head.split('|')):
+                bad.append('%s 缺段落標題「%s」' % (rel, head.replace('|', '」或「')))
+    arch = pathlib.Path(ARCH_FILE)
+    if not arch.is_file():
+        return bad
+    text = arch.read_text(encoding='utf-8')
+    lines = text.split('\n')
+    start = next((i for i, l in enumerate(lines) if l.strip() == INDEX_SECTION), None)
+    index = []
+    for line in lines[start + 1:] if start is not None else []:
+        if line.startswith('## '):
+            break
+        index.append(line)
+    index = '\n'.join(index)
+    for md in files:
+        rel = md.as_posix()
+        if rel == ARCH_FILE or 'archive/' in ('/' + rel):
+            continue
+        # 所在資料夾也算：兩層以上的資料夾寫在哪都算；`docs/` 這種一層的到處都提到，只有寫在查找索引才算。
+        parents = [rel.rsplit('/', k)[0] + '/' for k in range(1, rel.count('/') + 1)]
+        if not mentions(rel, text) and not any(mentions(d, text if d.count('/') > 1 else index) for d in parents):
+            bad.append('%s 沒出現在 %s（查找索引或共用結構段）——找不到的文件跟不存在一樣' % (rel, ARCH_FILE))
+    start = next((i for i, l in enumerate(lines) if l.strip() == BODY_SECTION), None)
+    if start is not None:
+        for line in lines[start + 1:]:
+            if line.startswith('## '):
+                break
+            cells = line.strip().strip('|').split('|')
+            if not line.lstrip().startswith('|') or not cells or cells[0].strip().startswith('<'):
+                continue          # 不是表格列，或是範本給的「<…>」待填列
+            for raw in re.findall(r'`([^`]+)`', cells[0]):
+                target = raw.strip().rstrip('/')
+                if not target or any(c in target for c in '*?<>{}') or ' ' in target:
+                    continue
+                if not pathlib.Path(target).exists():
+                    bad.append('%s「專案本體」列了 %s，但它不存在' % (ARCH_FILE, raw.strip()))
+    return bad
+
+
 def check_counts(files):
     bad = []
     for md in files:
@@ -631,6 +722,15 @@ def main():
             print(f'            {b}')
     elif not (pairs or why or args.quiet):
         print(f'[history] 改了專用規則或例外的 commit 都同時改了 {HISTORY_FILE}')
+
+    structure = check_structure(files)
+    if structure:
+        problems += len(structure)
+        print(f'[struct]  🔴 {len(structure)} 處結構問題：')
+        for b in structure:
+            print(f'            {b}')
+    elif not args.quiet:
+        print('[struct]  必備路徑與段落標題齊全，現行文件都出現在 ARCHITECTURE.md，專案本體的路徑都存在')
 
     counts = check_counts(files)
     if counts:
