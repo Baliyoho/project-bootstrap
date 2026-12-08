@@ -47,8 +47,11 @@ class RepoDocumentTests(unittest.TestCase):
     def test_v4_registry_reads_heading_entries(self):
         # The open-questions file lists each question under its own heading.
         docs = read_docs(ROOT, REPO_DOCS)
-        docs['HANDOFF.md'] = docs['HANDOFF.md'].replace('## 懸置事項（AI 勿自行處理）\n\n- 無。',
-                                                        '## 懸置事項（AI 勿自行處理）\n\n- Q65：等使用者看。')
+        head = '## 懸置事項（AI 勿自行處理）\n\n'
+        before, _, after = docs['HANDOFF.md'].partition(head)
+        rest = after.split('\n## ', 1)
+        tail = '\n## ' + rest[1] if len(rest) == 2 else ''
+        docs['HANDOFF.md'] = before + head + '- Q65：等使用者看。\n' + tail
         self.assertIn('- Q65：等使用者看。', docs['HANDOFF.md'])
         self.assertEqual(check(docs, REPO_CONFIG)['findings'], [])
         docs['HANDOFF.md'] = docs['HANDOFF.md'].replace('- Q65：等使用者看。', '- Q99：沒登記。')
