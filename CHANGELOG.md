@@ -3,6 +3,8 @@
 > 最後更新：2026-12-08
 > 新的在上面。目前版本與它的說明在 [src/kit/kit.md](src/kit/kit.md) 開頭的「版本」行（2026-11-18 以前在生成的 `PROJECT-BOOTSTRAP.md`，v3 Q50）；發布新一版時，把舊的版本行改寫成「前一版」移到本檔最上面。每一版都寫做了什麼與為什麼，不刪舊事故。
 
+> 2026-12-08：`verify_state.py` 與 `check_system.py` 的最後一行改成三種判定（通過、未達成、未驗證），結束碼 0 全部通過、1 有未驗證、2 有未達成。`verify_state.py` 原本把連不上（ERROR）當成 2、把缺憑證（SKIP）與還沒填檢查項（NOT_CONFIGURED）當成 0：沒驗到的被讀成驗過，現在三者都回 1；`--strict` 與 `OPTIONAL` 因此拿掉，已部署專案的 `verify_state.py` 歸專案所有、更新不換，要用新行為得手動照範本改。`check_system.py` 加 `--docs-only` 或沒有 `HANDOFF.md` 時，跳過的項目算未驗證、回 1。沒跳版。
+
 > 2026-12-08：handoff skill 七個範本裡對本 repo 決策編號與需求 ID 的引用（`Q17`、`Q27`…、`F05`、`F11`、`需求決策書 v3`、`見 3.16`、`部署包第 5 節`）全部改寫成只留日期或改寫成部署後讀得到的東西：部署專案拿不到那些編號指向的文件，讀到只能卡住。`PROJECT-BOOTSTRAP.md` 也從正文裡拿掉（只剩各檔 `source:` 標記的名字）。兩支 hook 與 `tools/*.py` 註解裡的同類引用還沒改。沒跳版。
 
 > 2026-12-08：共用規則 1–15 的理由寫進 `docs/rationale.md` 範本的「共用規則的理由」段（產生的區段，每條規則一節）；handoff skill 的 `reasons.md` 只留事故、反例、session 命名細則與漏交棒的補救，對照表右欄改指 `docs/rationale.md` 的那些段落，驗證程式「skill 規則對照表」跟著核對部署後的 `docs/rationale.md`（新增兩個負向測試）。理由原本只在碰到才讀的 skill 參考檔裡，部署專案要質疑一條共用規則得先去翻 skill；現在它跟專用規則的理由同一個家。沒跳版。

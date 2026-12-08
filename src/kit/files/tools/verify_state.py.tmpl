@@ -4,26 +4,21 @@
 
 用法（專案根目錄執行）：
   python -X utf8 tools/verify_state.py
-  python -X utf8 tools/verify_state.py --strict   # 連 SKIP 都算不通過（驗收／CI 用）
 
-輸出＝緊湊 key=value 事實快照 ＋ 最後的彙總行；與 HANDOFF.md「專案驗證與期望快照」比對
+輸出＝緊湊 key=value 事實快照 ＋ 最後一行判定；與 HANDOFF.md「專案驗證與期望快照」比對
 即完成查證。腳本不判斷**期望值**（那放 HANDOFF，會隨進度變，避免兩處維護）——但
-**「這一項失敗了」本身就是事實**，所以它一定會反映在結束碼上。
+**「這一項失敗了」「這一項沒驗到」本身就是事實**，所以一定會反映在結束碼上。
 
-結束碼（2026-11-02 加／查核報告 F04）：
-  0 ＝ 沒有 FAIL／ERROR
-  2 ＝ 有 FAIL 或 ERROR
-  3 ＝ `--strict` 且有非 OPTIONAL 的 SKIP
-舊版**每一種情況都回 0**：在生成的檢查裡放一個 exit 7 的命令，畫面印著 `=rc7`，結束碼
-仍是 0。於是任何「跑 verify_state，exit 0 就算驗過」的下游流程都會誤過關，而畫面上那行
-字沒人會回頭看。`NOT_CONFIGURED` 仍然回 0，那是刻意的（骨架還沒填不是故障），但它跟
-「真的失敗」從此分得開。
-
-每項檢查的狀態只有五種：PASS／FAIL／ERROR／SKIP／NOT_CONFIGURED。
-  FAIL  ＝ 服務回答了，但答得不對（HTTP 非 2xx、命令非零退出、expect 沒出現）
-  ERROR ＝ 根本沒問到（連線失敗、timeout、未預期例外）——不要自己推論成「未配置」
-  SKIP  ＝ 這台機器缺配置（憑證、BASE、執行檔）。**缺配置不等於通過**，所以它獨立列出；
-          必需項的 SKIP 在 `--strict` 下不通過，真正可選的項目寫進 OPTIONAL。
+每項檢查保留細的狀態，共五種：
+  PASS           ＝ 通過
+  FAIL           ＝ 服務回答了，但答得不對（HTTP 非預期、命令非零退出、expect 沒出現）
+  ERROR          ＝ 根本沒問到（連線失敗、timeout、未預期例外）——不要自己推論成「未配置」
+  SKIP           ＝ 這台機器缺配置（憑證、BASE、執行檔）
+  NOT_CONFIGURED ＝ 還沒填任何檢查項
+最後一行只用三種判定：PASS 是通過；FAIL 是未達成；ERROR、SKIP、NOT_CONFIGURED 是未驗證。
+結束碼：0 全部通過、1 有未驗證、2 有未達成（兩者都有時回 2）。
+**沒驗到不等於通過**：舊版缺配置、還沒填檢查項都回 0，「exit 0 就算驗過」的下游流程會
+把沒查的東西當成查過；更早的版本連命令非零退出都回 0。
 
 source: PROJECT-BOOTSTRAP.md v2026-11-21.3 — 權威版在部署包，改這裡之前先改部署包再同步各專案。
 本檔的 CHECKS 區塊本來就該逐專案填寫；其餘內容應與權威版一致。
@@ -53,9 +48,6 @@ HTTP_CHECKS = [
 CMD_CHECKS = [
     # ('containers', ['docker', 'ps', '--format', '{{ .Names }}']),
 ]
-# 這些檢查缺配置時算可接受，連 `--strict` 都不會因為它們而非零。
-# 沒列在這裡的項目，缺配置是「這台機器驗不了」，不是「驗過了」。
-OPTIONAL = ()
 # ── 專案設定結束 ──────────────────────────────────────────────
 
 OK_STATUS = range(200, 300)
@@ -143,16 +135,31 @@ def cmd(name, argv):
         return 'ERROR'
 
 
+def verdict(results):
+    """三種判定：有 FAIL 是未達成（2），有 ERROR／SKIP／NOT_CONFIGURED 是未驗證（1），否則通過（0）。"""
+    failed = [n for n, s in results if s == 'FAIL']
+    unverified = [n for n, s in results if s in ('ERROR', 'SKIP', 'NOT_CONFIGURED')]
+    if failed:
+        line = '判定：未達成——%d 項沒通過（%s）' % (len(failed), '、'.join(failed))
+        if unverified:
+            line += '；另有 %d 項未驗證（%s）' % (len(unverified), '、'.join(unverified))
+        return 2, line
+    if unverified:
+        return 1, ('判定：未驗證——%d 項沒驗到（%s），沒驗到不等於通過'
+                   % (len(unverified), '、'.join(unverified)))
+    return 0, '判定：通過——%d 項全部通過' % len(results)
+
+
 def main(argv=None):
     global _SECRET
     ap = argparse.ArgumentParser()
-    ap.add_argument('--strict', action='store_true',
-                    help='非 OPTIONAL 的 SKIP 也算不通過（回 3）')
-    args = ap.parse_args(argv)
+    ap.parse_args(argv)
 
     if not HTTP_CHECKS and not CMD_CHECKS:
         print('verify_state=NOT_CONFIGURED（尚未填 HTTP_CHECKS／CMD_CHECKS，見本檔頂端）')
-        return 0
+        code, line = verdict([('verify_state', 'NOT_CONFIGURED')])
+        print(line)
+        return code
 
     _SECRET = read_secret()
     results = []
@@ -178,20 +185,9 @@ def main(argv=None):
         tally[status] = tally.get(status, 0) + 1
     print('verify_state=' + ' '.join(
         '%s:%d' % (s, tally[s]) for s in ('PASS', 'FAIL', 'ERROR', 'SKIP') if tally.get(s)))
-
-    bad = [n for n, s in results if s in ('FAIL', 'ERROR')]
-    skipped = [n for n, s in results if s == 'SKIP' and n not in OPTIONAL]
-    if bad:
-        print('FAIL：%d 項沒通過（%s）——exit 0 的下游流程不能把這當驗收'
-              % (len(bad), '、'.join(bad)))
-        return 2
-    if skipped:
-        print('SKIP：%d 項這台機器驗不了（%s）。缺配置不等於通過；--strict 會因此非零'
-              % (len(skipped), '、'.join(skipped)))
-        if args.strict:
-            return 3
-    print('OK：所有可驗的項目都通過')
-    return 0
+    code, line = verdict(results)
+    print(line)
+    return code
 
 
 if __name__ == '__main__':

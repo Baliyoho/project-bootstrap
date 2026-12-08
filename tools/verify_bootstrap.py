@@ -54,8 +54,8 @@
 | Codex Windows 結束碼 | 實跑 PowerShell → cmd → Git Bash；保留 exit 2，拿掉明確 exit 時必須重現 exit 1 | 只測原生 cmd 會把工具仍放行的版本誤報成功；此項只在 Windows 執行 |
 | Codex 接線升級 | 舊專案補齊啟動器、保留專案 hook 與 SKILL、預演零寫入、重跑零變更、不替沒有接線的專案補裝 | 只更新 JSON 卻漏掉新依賴會再度靜默失效 |
 | Codex Windows 啟動器 | Windows 原生 cmd 實跑中文／空白路徑、不同 cwd、stdin／stdout／stderr／exit 2 與缺少 Git Bash 的情境 | 轉接層若吞掉 exit 2，pre-push 防呆會消失；此項只在 Windows 執行 |
-| verify_state 失敗訊號 | 命令非零退出、HTTP 500、連不上、200 但回應內容不對都要讓結束碼非零；缺憑證是 SKIP，`--strict` 才非零、`OPTIONAL` 放行；未填仍回 0；祕密要遮罩。十個情境全部實跑 | 舊版每一種情況都 return 0，畫面印著 `rc7` 而下游拿 exit 0 當服務驗收（F04） |
-| 交接快照檢查 | 超過 80 行、章節重複或欄位重複都要 exit 2（刪檔與缺章節在交接快照同組情境）；`--docs-only` 要真的關得掉；程式碼範例、帶 title 與角括號連結不得誤報，但真的死連結仍要抓到 | 第 6 項只在 HANDOFF 出現在輸入清單時才驗，整份刪掉反而回報乾淨；而連結誤報會教人「這支腳本的 FAIL 可以無視」（F08） |
+| verify_state 失敗訊號 | 照三種判定：命令非零退出、HTTP 500、200 但回應內容不對是未達成（exit 2）；連不上、缺憑證、未填檢查項是未驗證（exit 1）；兩者並存回 2 並列出未驗證；祕密要遮罩。每個情境都實跑 | 舊版每一種情況都 return 0，畫面印著 `rc7` 而下游拿 exit 0 當服務驗收（F04） |
+| 交接快照檢查 | 超過 80 行、章節重複或欄位重複都要 exit 2（刪檔與缺章節在交接快照同組情境）；`--docs-only` 要真的關得掉，跳過的第 7 項算未驗證（exit 1）；程式碼範例、帶 title 與角括號連結不得誤報，但真的死連結仍要抓到 | 第 6 項只在 HANDOFF 出現在輸入清單時才驗，整份刪掉反而回報乾淨；而連結誤報會教人「這支腳本的 FAIL 可以無視」（F08） |
 | Python 版本下限 | 兩支維護工具與安裝程式的 `MIN_PY` 存在、在檔頭擋下舊版，跟 `pyproject.toml` 的 `requires-python` 同號；README 範本寫出同一個下限；4 個負向測試（2026-11-21 使用者選定全部對齊 3.12） | 下限各處說法不一，有人照比較低的那個去裝，跑到用了新 API 的那一行才炸（F14） |
 | 已修正的主張沒復活 | 能力表 ✅ 的工具不得被散文說成沒有 skill、交接 prompt 不得有自己的 A／B 編號且要寫出模式、`verify_state` 不得以憑證為前提、版本標記只有一種定義（一律等於 `VERSION`）、可攜層不得寫成「到哪都成立」；附九個負向測試 | 事實在部署包被改對，範本、操作卡與入口文件裡的舊說法照樣部署出去。綁結構不綁禁句，「」裡的引用不算主張（規則的理由不能刪，要留為什麼）；守不了一整段敘述的準確度（F15） |
 | 協作狀態契約／Git 異常提示 | 六狀態與步驟契約、21 個負向測試，含 R07 先 stage 再驗證。Git 異常：部署 hook 實跑領先／分岔／fetch 失敗要照實報出、不得建議 rebase，`AGENTS.md` 共用制度要有停止條件；本 repo hook 照舊要求停止；2 個負向測試 | 程序順序矛盾或工具提示教人自行 rebase |
@@ -3413,7 +3413,6 @@ vs.BASE = cfg.get('base', '')
 vs.SECRET_FILE = cfg.get('secret_file', '.env')
 vs.HTTP_CHECKS = [tuple(x) for x in cfg.get('http', [])]
 vs.CMD_CHECKS = [tuple(x) for x in cfg.get('cmd', [])]
-vs.OPTIONAL = tuple(cfg.get('optional', []))
 sys.exit(vs.main(cfg.get('argv', [])))
 """
 
@@ -3435,9 +3434,9 @@ class _StateHandler(http.server.BaseHTTPRequestHandler):
 def step_state_exit(dest):
     """verify_state 不得把失敗吞成 exit 0（查核報告 F04）。
 
-    它的結束碼會被當成「服務驗過」的結論。九個情境全部實跑：rc7、HTTP 500、連不上、
-    200 但內容不對、全綠、缺憑證（預設／`--strict`／OPTIONAL）、未填 CHECKS、祕密遮罩。
-    `NOT_CONFIGURED` 回 0 是刻意的，也列在情境裡，免得被順手改成非零。
+    它的結束碼會被當成「服務驗過」的結論，照三種判定：0 通過、1 未驗證、2 未達成。
+    情境全部實跑：rc7、HTTP 500、連不上、200 但內容不對、全綠、缺憑證、未填 CHECKS、
+    失敗與未驗證並存、祕密遮罩。缺憑證、連不上、未填都是未驗證（1），不能被改回 0。
     """
     work = pathlib.Path(tempfile.mkdtemp(prefix='state-exit-'))
     shutil.copyfile(dest / 'tools' / 'verify_state.py', work / 'verify_state.py')
@@ -3453,19 +3452,17 @@ def step_state_exit(dest):
         ('命令非零退出', {'cmd': [['boom', [sys.executable, '-c', 'import sys; sys.exit(7)']]]},
          2, 'FAIL', None),
         ('HTTP 500', {'base': base, 'http': [['bad', '/bad', False]]}, 2, 'FAIL', None),
-        ('連不上', {'http': [['down', 'http://127.0.0.1:1/', False]]}, 2, 'ERROR', None),
+        ('連不上', {'http': [['down', 'http://127.0.0.1:1/', False]]}, 1, '判定：未驗證', None),
         ('200 但內容不對', {'base': base, 'http': [['good', '/good', False, 'absent']]},
          2, 'FAIL', None),
         ('全綠', {'base': base, 'http': [['good', '/good', False, 'ok']],
-                  'cmd': [['fine', [sys.executable, '-c', 'pass']]]}, 0, 'PASS', None),
-        ('缺憑證（預設）', {'base': base, 'secret_file': 'empty.env',
-                            'http': [['needs', '/good', True]]}, 0, 'SKIP', None),
-        ('缺憑證（--strict）', {'base': base, 'secret_file': 'empty.env', 'argv': ['--strict'],
-                                'http': [['needs', '/good', True]]}, 3, 'SKIP', None),
-        ('缺憑證但列進 OPTIONAL', {'base': base, 'secret_file': 'empty.env',
-                                   'argv': ['--strict'], 'optional': ['needs'],
-                                   'http': [['needs', '/good', True]]}, 0, 'SKIP', None),
-        ('未填 CHECKS', {}, 0, 'NOT_CONFIGURED', None),
+                  'cmd': [['fine', [sys.executable, '-c', 'pass']]]}, 0, '判定：通過', None),
+        ('缺憑證', {'base': base, 'secret_file': 'empty.env',
+                    'http': [['needs', '/good', True]]}, 1, '判定：未驗證', None),
+        ('未填 CHECKS', {}, 1, 'NOT_CONFIGURED', None),
+        ('失敗與未驗證並存', {'base': base, 'secret_file': 'empty.env',
+                              'http': [['needs', '/good', True], ['bad', '/bad', False]]},
+         2, '另有 1 項未驗證', None),
         ('祕密遮罩', {'secret_file': 'real.env', 'cmd': [['leak', leak]]},
          0, '***', 'supersecretvalue'),
     )
@@ -3502,9 +3499,9 @@ def step_state_exit(dest):
         record('FAIL', 'verify_state 失敗訊號', '；'.join(bad[:4]))
         return False
     record('OK', 'verify_state 失敗訊號',
-           '%d 個情境實跑：非零退出與 HTTP 失敗讓結束碼非零、連不上算 ERROR、'
-           '200 但內容不對也算 FAIL、缺憑證是 SKIP（--strict 才非零，OPTIONAL 放行）、'
-           '未填仍回 0、祕密有遮罩' % len(cases))
+           '%d 個情境實跑：非零退出、HTTP 失敗與 200 但內容不對是未達成（exit 2）；'
+           '連不上、缺憑證、未填檢查項是未驗證（exit 1）；兩者並存回 2 並列出未驗證；'
+           '祕密有遮罩' % len(cases))
     return True
 
 
@@ -3603,8 +3600,8 @@ def step_snapshot_guard(dest):
         if r.returncode != 2 or '80 行' not in r.stdout:
             bad.append('超過 80 行沒被擋下（exit %d）' % r.returncode)
         r = check(['--docs-only'])
-        if r.returncode != 0:
-            bad.append('--docs-only 下仍然 exit %d（這個開關要真的關掉第 7 項）'
+        if r.returncode != 1 or '判定：未驗證' not in r.stdout:
+            bad.append('--docs-only 下 exit %d（這個開關要真的關掉第 7 項，且跳過的項目算未驗證、回 1）'
                        % r.returncode)
 
         # 章節重複＝往下疊成日誌（B6 禁止）。2026-11-02 在真專案上量到一份有兩個
@@ -3706,8 +3703,8 @@ def step_misc(dest, work=None):
     step_snapshot_guard(dest)
 
     r = run([sys.executable, '-X', 'utf8', 'tools/verify_state.py'], cwd=dest)
-    if r.returncode == 0 and 'NOT_CONFIGURED' in r.stdout:
-        record('OK', 'verify_state.py', '未填檢查項時印 NOT_CONFIGURED')
+    if r.returncode == 1 and 'NOT_CONFIGURED' in r.stdout and '判定：未驗證' in r.stdout:
+        record('OK', 'verify_state.py', '未填檢查項時印 NOT_CONFIGURED、判定未驗證、exit 1')
     else:
         record('FAIL', 'verify_state.py', f'exit {r.returncode}：{r.stdout.strip()[:120]}')
         ok = False
@@ -4369,9 +4366,9 @@ def step_deployment_lifecycle(tmp):
         else:
             bad.append('反向納入祕密的 ignore 輸入未拒絕')
     must([sys.executable, '-X', 'utf8', 'tools/check_system.py'], work)
-    state = must([sys.executable, '-X', 'utf8', 'tools/verify_state.py'], work)
-    if 'NOT_CONFIGURED' not in state.stdout:
-        bad.append('未填服務狀態未明列')
+    state = run([sys.executable, '-X', 'utf8', 'tools/verify_state.py'], cwd=work)
+    if state.returncode != 1 or 'NOT_CONFIGURED' not in state.stdout:
+        bad.append('未填服務狀態未明列為未驗證（exit %d）' % state.returncode)
     bad.extend(deployment_index_problems(work, paths))
     # 移除自訂 ignore 規則和執行位元，儀器都必須真的擋得住。
     ignore = read_lf(work / '.gitignore')
@@ -5559,7 +5556,8 @@ def main():
 
     if not (ROOT / 'src/kit/kit.md').exists():
         print('找不到 src/kit/kit.md——請在本 repo 根目錄執行')
-        return 2
+        print('判定：未驗證——一項都沒查到')
+        return 1
 
     if args.staged:
         problems = source_staged_problems(ROOT)
@@ -5587,12 +5585,15 @@ def main():
     if noted:
         print(f'提醒：{len(noted)} 項（不影響結束碼）—— {"、".join(noted)}')
     if failed:
-        print(f'FAIL：{len(failed)} 項未通過 —— {"、".join(failed)}')
+        line = f'判定：未達成——{len(failed)} 項未通過（{"、".join(failed)}）'
+        if skipped:
+            line += f'；另有 {len(skipped)} 項未驗證（{"、".join(skipped)}）'
+        print(line)
         return 2
     if skipped:
-        print(f'SKIP：{len(skipped)} 項未驗證 —— {"、".join(skipped)}')
+        print(f'判定：未驗證——{len(skipped)} 項跳過（{"、".join(skipped)}）')
         return 1
-    print('OK：部署包驗證全數通過（%d 項）' % len(results))
+    print('判定：通過——部署包驗證 %d 項全部通過' % len(results))
     return 0
 
 

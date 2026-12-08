@@ -41,7 +41,7 @@
                   會被每個工具讀進去，祕密放在那裡等於每次都外流。金鑰比對只認幾種
                   常見格式，抓不到的仍靠共用規則 6
 
-問題以結束碼 2 回報，乾淨為 0。本工具唯讀，絕不修改任何檔案。
+每行保留細的狀態，最後一行用三種判定彙總：有問題是未達成（結束碼 2），有項目跳過或沒跑成是未驗證（結束碼 1），全部查過而且乾淨才是通過（結束碼 0）。`--docs-only` 跳過第 7 項，所以至多是未驗證。本工具唯讀，絕不修改任何檔案。
 
 source: PROJECT-BOOTSTRAP.md v2026-11-21.3 — 權威版在部署包，改這裡之前先改部署包再同步各專案。
 「專案設定」區塊以外的內容應與權威版一致；副本落後時用這一行辨識。
@@ -414,9 +414,11 @@ def main():
     files = tracked_md()
     if not files:
         print('找不到 tracked markdown——請在專案根目錄執行，且檔案已 git add')
-        return 2
+        print('判定：未驗證——一項都沒查到')
+        return 1
 
     problems = 0
+    skipped = []
     total, dead = check_links(files)
     if not args.quiet:
         print(f'[links]   檢查 {total} 個相對連結')
@@ -457,13 +459,15 @@ def main():
         print(f'[busy]    🔴 {len(busy)} 處「工作中」欄位問題：')
         for b in busy:
             print(f'            {b}')
+    elif not found_handoff:
+        skipped.append('工作中欄位')
+        print('[busy]    沒有 HANDOFF.md，跳過這一項')
     elif not args.quiet:
-        print('[busy]    HANDOFF.md 的「工作中」欄位在位' if found_handoff
-              else '[busy]    沒有 HANDOFF.md，跳過這一項')
+        print('[busy]    HANDOFF.md 的「工作中」欄位在位')
 
     if args.docs_only:
-        if not args.quiet:
-            print('[snap]    --docs-only：跳過交接快照檢查')
+        skipped.append('交接快照')
+        print('[snap]    --docs-only：跳過交接快照檢查')
     else:
         snap = check_snapshot(files)
         if snap:
@@ -491,9 +495,15 @@ def main():
 
     print()
     if problems:
-        print(f'FAIL：{problems} 個問題需修正（硬編數量僅提醒，不計入）')
+        line = f'判定：未達成——{problems} 個問題需修正（硬編數量僅提醒，不計入）'
+        if skipped:
+            line += f'；另有 {len(skipped)} 項未驗證（{"、".join(skipped)}）'
+        print(line)
         return 2
-    print('OK：機械檢查通過（語意與「待辦是否真的完成」仍由交接程序 B6 核對）')
+    if skipped:
+        print(f'判定：未驗證——{len(skipped)} 項跳過（{"、".join(skipped)}），其餘乾淨')
+        return 1
+    print('判定：通過——機械檢查全部乾淨（語意與「待辦是否真的完成」仍由交接程序 B6 核對）')
     return 0
 
 
