@@ -63,6 +63,7 @@
 | 專用規則理由連結 | 部署的 `check_system.py` 第 9 項：每條專用規則都連到 `docs/rationale.md` 裡找得到的錨點（`<a id>` 或標題）；範本原樣、標題錨點、續行放行，拿掉連結、錨點打錯、理由檔缺錨點、新規則沒連結、連結在 code 裡、標題改名都 exit 2；停用這項後同一反例不再報出 | 理由放在另一份檔，連結一斷或沒寫，下一棒就看不到規則為什麼存在而繞過它（F6） |
 | 專用規則歷史配對 | 部署的 `check_system.py` 第 10 項：改了 `AGENTS.md` 專用規則或例外的 commit 要同時改 `docs/history.md`；8 個情境在暫存 repo 實際 commit（訊息寫「純文字校正」只列提醒、淺層 clone 算未驗證），停用這項後同一反例不再報出 | 規則改了卻沒留下誰、何時、為什麼決定，下一棒分不出是使用者的決定還是 AI 自己改的（F51、F53） |
 | 結構核對 | 部署的 `check_system.py` 第 11 項：必備路徑（等於範本說明結構表標「必備」且範本會裝的檔）、各文件段落標題（等於範本的標題，可寫擇一）、孤兒文件（沒出現在 `ARCHITECTURE.md` 的現行文件；兩層以上的資料夾寫在哪都算，一層的只認查找索引）、專案本體表不存在的路徑；11 個情境，停用後同一反例不再報出 | 找不到的文件跟不存在一樣；寫了卻不存在的路徑會被下一棒照著去找（F53） |
+| 操作食譜格式 | 部署的 `check_system.py` 第 12 項：`.claude/skills/` 下 handoff 以外的食譜有 frontmatter 的 `name`、`description`，`name` 等於目錄名、入口不超過 6000 字元、四個段落（入口或同目錄子檔）齊全；`.agents/skills/` 的指標有權威版、`name` 與 `description` 相同、連到權威版、自己不放段落；正反情境，停用後同一反例不再報出；本 repo 的食譜也照同一份函式查 | 食譜長了沒人讀完；指標跟權威版分岔，照指標做的那一棒就走舊步驟（範本說明第 2 節「專案操作食譜」） |
 | Python 版本下限 | 兩支維護工具與安裝程式的 `MIN_PY` 存在、在檔頭擋下舊版，跟 `pyproject.toml` 的 `requires-python` 同號；README 範本寫出同一個下限；4 個負向測試（2026-11-21 使用者選定全部對齊 3.12） | 下限各處說法不一，有人照比較低的那個去裝，跑到用了新 API 的那一行才炸（F14） |
 | 已修正的主張沒復活 | 部署包有 skill 入口的工具不得被散文說成沒有 skill、交接 prompt 不得有自己的 A／B 編號且要寫出模式、`verify_state` 不得以憑證為前提、版本標記只有一種定義（一律等於 `VERSION`）、可攜層不得寫成「到哪都成立」；附九個負向測試 | 事實在部署包被改對，範本、操作卡與入口文件裡的舊說法照樣部署出去。綁結構不綁禁句，「」裡的引用不算主張（規則的理由不能刪，要留為什麼）；守不了一整段敘述的準確度（F15） |
 | 協作狀態契約／Git 異常提示 | 六狀態與步驟契約、21 個負向測試，含 R07 先 stage 再驗證。Git 異常：部署 hook 實跑領先／分岔／fetch 失敗要照實報出、不得建議 rebase，`AGENTS.md` 共用制度要有停止條件；本 repo hook 照舊要求停止；2 個負向測試 | 程序順序矛盾或工具提示教人自行 rebase |
@@ -4440,6 +4441,103 @@ def step_deployed_structure(dest):
     return True
 
 
+def step_deployed_recipes(dest):
+    """部署的 check_system 第 12 項（操作食譜與指標的格式），以及本 repo 自己的食譜。
+
+    範本說明第 2 節「專案操作食譜」的機械檢查：frontmatter、name 等於目錄名、入口字元上限、
+    四個段落（入口或子檔）、指標指向的權威版存在且 name／description 相同、指標不放段落。
+    在部署的骨架上跑正反情境，最後停用這項，同一個反例的報告要消失（F29）。
+    """
+    title = '操作食譜格式'
+    problems = []
+    import ast
+    consts = {}
+    for node in ast.parse(read_lf(ROOT / 'src/kit/files/tools/check_system.py.tmpl')).body:
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name) \
+                and node.targets[0].id in ('RECIPE_HEADINGS', 'RECIPE_MAX_CHARS'):
+            consts[node.targets[0].id] = ast.literal_eval(node.value)
+    kit = kit_text()
+    sample = re.search(r'(?ms)^### 3\.21 .*?^````markdown\n(.*?)^````', kit)
+    want = [l for l in (sample.group(1) if sample else '').split('\n') if l.startswith('## ')]
+    if list(consts.get('RECIPE_HEADINGS', ())) != want:
+        problems.append('RECIPE_HEADINGS %s 跟範本說明 3.21 食譜範本的段落 %s 不同' % (consts.get('RECIPE_HEADINGS'), want))
+    if '入口最多 %s 字元' % consts.get('RECIPE_MAX_CHARS') not in kit:
+        problems.append('RECIPE_MAX_CHARS=%s 跟範本說明「專案操作食譜」寫的入口上限不同' % consts.get('RECIPE_MAX_CHARS'))
+    checker = dest / 'tools/check_system.py'
+    arch = dest / 'ARCHITECTURE.md'
+    saved = {f: read_lf(f) for f in (checker, arch)}
+    recipe = dest / '.claude/skills/deploy'
+    pointer = dest / '.agents/skills/deploy'
+    desc = 'description: 部署到正式機時讀。涵蓋 deploy.sh、回滾。'
+    good = ('---\nname: deploy\n%s\n---\n\n# 部署\n\n## 什麼時候用\n\n部署時。\n\n## 步驟\n\n1. 跑 deploy.sh。\n\n'
+            '## 坑\n\n- 無。\n\n## 做完怎麼確認\n\n看健康檢查。\n' % desc)
+    point = ('---\nname: deploy\n%s\n---\n\n# 本檔只是指標，請讀權威版\n\n'
+             '**權威版：[`.claude/skills/deploy/SKILL.md`](../../../.claude/skills/deploy/SKILL.md)**\n' % desc)
+    cases = []
+
+    def put(folder, name, text):
+        folder.mkdir(parents=True, exist_ok=True)
+        write_lf(folder / name, text)
+
+    def case(name, want_rc, want_in=None):
+        git(['add', '-A'], dest)
+        r = run([sys.executable, '-X', 'utf8', 'tools/check_system.py'], cwd=dest)
+        cases.append(name)
+        if r.returncode != want_rc or (want_in and want_in not in r.stdout):
+            problems.append('%s：期望 exit %d%s，實得 %d（%s）'
+                            % (name, want_rc, '、含「%s」' % want_in if want_in else '', r.returncode,
+                               r.stdout.strip().replace('\n', ' / ')[-160:]))
+    try:
+        case('部署原樣（沒有食譜，handoff skill 不算食譜）', 0, '[recipes] 操作食譜與指標的格式合格')
+        write_lf(arch, saved[arch] + '\n| 部署 | `.claude/skills/deploy/`、`.agents/skills/deploy/` |\n')
+        put(recipe, 'SKILL.md', good)
+        put(pointer, 'SKILL.md', point)
+        case('合格的食譜與指標', 0)
+        put(recipe, 'SKILL.md', good.replace('name: deploy', 'name: ship'))
+        case('name 跟目錄名不同', 2, '跟目錄名 deploy 不同')
+        put(recipe, 'SKILL.md', good.replace(desc + '\n', ''))
+        case('缺 description', 2, '缺 description')
+        put(recipe, 'SKILL.md', good.replace('## 坑\n\n- 無。\n\n', ''))
+        case('缺段落', 2, '缺段落「## 坑」')
+        put(recipe, 'more.md', '# 細節\n\n## 坑\n\n- 無。\n')
+        case('段落寫在同目錄子檔', 0)
+        (recipe / 'more.md').unlink()
+        put(recipe, 'SKILL.md', good + '\n' + '步' * 6000 + '\n')
+        case('入口超過字元上限', 2, '超過入口上限 6000')
+        put(recipe, 'SKILL.md', good)
+        put(pointer, 'SKILL.md', point.replace('回滾。', '回滾與重啟。'))
+        case('指標的 description 跟權威版不同', 2, 'description 跟權威版')
+        put(pointer, 'SKILL.md', point + '\n## 步驟\n\n1. 跑 deploy.sh。\n')
+        case('指標複製了段落', 2, '是指標卻有段落標題')
+        # 不用 Markdown 連結：權威版刪了，連結會讓第 1 項（死連結）也報，停用證明就分不出是誰報的。
+        put(pointer, 'SKILL.md', point.replace('[`.claude/skills/deploy/SKILL.md`](../../../.claude/skills/deploy/SKILL.md)',
+                                               '`.claude/skills/deploy/SKILL.md`'))
+        (recipe / 'SKILL.md').unlink()
+        recipe.rmdir()
+        case('指標沒有權威版', 2, '權威版 .claude/skills/deploy/SKILL.md 不存在')
+        # F29：停用這項，同一個反例的報告要消失。
+        write_lf(checker, saved[checker].replace('recipes = check_recipes()', 'recipes = []'))
+        case('停用第 12 項後同一反例', 0)
+    finally:
+        for f, text in saved.items():
+            write_lf(f, text)
+        for folder in (recipe, pointer):
+            if folder.is_dir():
+                shutil.rmtree(folder)
+        git(['add', '-A'], dest)
+    with pushd(ROOT):
+        own = product_checker().check_recipes()
+    problems += ['本 repo：%s' % b for b in own]
+    if problems:
+        record('FAIL', title, '；'.join(problems[:4]))
+        return False
+    count = len([d for d in (ROOT / '.claude/skills').iterdir() if (d / 'SKILL.md').is_file()])
+    record('OK', title, '部署的 check_system 第 12 項：段落標題與入口上限跟範本說明相同；%d 個情境（name 跟目錄不同、缺 description、缺段落、入口超過上限、'
+           '指標 description 不同、指標複製段落、指標沒有權威版擋下；合格的、段落在子檔、handoff skill 放行），'
+           '停用後同一反例不再報出；本 repo 的 %d 份食譜與指標合格（只查格式，不查步驟對不對）' % (len(cases), count))
+    return True
+
+
 def facts_python_probes(bash, hook, work):
     # PATH 有 python3 卻不能執行，且失敗的 stdout 不得混進下一次的 JSON。
     wrapper = '''
@@ -4523,6 +4621,7 @@ def step_misc(dest, work=None):
     step_deployed_reason_links(dest)
     step_deployed_history_pairs(dest)
     step_deployed_structure(dest)
+    step_deployed_recipes(dest)
 
     r = run([sys.executable, '-X', 'utf8', 'tools/verify_state.py'], cwd=dest)
     if r.returncode == 1 and 'NOT_CONFIGURED' in r.stdout and '判定：未驗證' in r.stdout:
@@ -6009,7 +6108,8 @@ def _run_checks(dest, tmp, collect):
 # F29：每項檢查都要能證明「停用它，它的反例就不再被抓到」。有兩種證明：
 # (1) 那一項自己在步驟裡停用檢查重跑反例（列在這裡，紀錄裡要寫到「停用」）；
 # (2) tools/verify_mutants.json 有一筆停用它的 mutant，由 tools/verify_mutants.py 實跑（慢，不在這裡跑）。
-F29_IN_STEP = ('範本不引用不部署的東西', '專用規則理由連結', '專用規則歷史配對', '結構核對', '約束文件歷史配對')
+F29_IN_STEP = ('範本不引用不部署的東西', '專用規則理由連結', '專用規則歷史配對', '結構核對', '操作食譜格式',
+               '約束文件歷史配對')
 F29_TITLE = 'F29 停用證明'
 
 

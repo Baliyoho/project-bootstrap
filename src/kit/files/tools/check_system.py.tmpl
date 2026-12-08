@@ -13,7 +13,7 @@
   python -X utf8 tools/check_system.py --quiet      # 只印問題與結論
   python -X utf8 tools/check_system.py --docs-only   # 只查文件，不查交接快照（第 7 項）
 
-檢查八項（都是實際發生過的腐化模式）：
+檢查項目（都是實際發生過的腐化模式）：
   1. 死連結     ——markdown 相對連結指向不存在的檔案（整併文件時最常見）
   2. 過期字串   ——換了網址／改了名稱後殘留的舊值（見下方 STALE_PATTERNS，依專案調整）
   3. 缺日期標頭 ——DATED_DIRS 底下每份都要有「最後更新」，否則無法判斷可信度
@@ -54,6 +54,12 @@
                   本身或所在資料夾都算；`ARCHITECTURE.md`「專案本體」表第一欄用 code 寫的路徑
                   要真的存在。找不到的文件跟不存在一樣，寫了卻不存在的路徑會被下一棒照著去找。
                   只查在不在，不查內容寫得對不對
+ 12. 操作食譜   ——`.claude/skills/<名稱>/`（handoff 以外）的 `SKILL.md` 有 frontmatter 的 `name` 與
+                  `description`、`name` 等於目錄名、入口不超過字元上限、四個段落標題（入口或同目錄
+                  子檔裡）齊全；`.agents/skills/<名稱>/SKILL.md` 指標要有權威版、`name` 與
+                  `description` 跟權威版相同、連到權威版、自己不放段落。食譜長了沒人讀完，指標跟權威版
+                  一分岔，照指標做的那一棒就走舊步驟。只查格式，不查步驟對不對、坑寫全沒有；
+                  孤兒與死連結由第 11、1 項查
 
 每行保留細的狀態，最後一行用三種判定彙總：有問題是未達成（結束碼 2），有項目跳過或沒跑成是未驗證（結束碼 1），全部查過而且乾淨才是通過（結束碼 0）。`--docs-only` 跳過第 7 項，所以至多是未驗證。本工具唯讀，絕不修改任何檔案。
 
@@ -136,6 +142,10 @@ REQUIRED_HEADINGS = {
     'docs/history.md': ('## 決定紀錄', '## 前提變更'),
     'docs/glossary.md': ('## 共用名詞', '## 專案名詞'),
 }
+# 第 12 項：專案操作食譜。段落標題與入口上限的權威是範本，範本驗證程式核對這裡跟範本一致；改這裡之前先改範本。
+RECIPE_DIR, RECIPE_POINTER_DIR, RECIPE_SKIP = '.claude/skills', '.agents/skills', ('handoff',)
+RECIPE_HEADINGS = ('## 什麼時候用', '## 步驟', '## 坑', '## 做完怎麼確認')
+RECIPE_MAX_CHARS = 6000
 ARCH_FILE = 'ARCHITECTURE.md'
 BODY_SECTION = '## 專案本體'
 INDEX_SECTION = '## 找什麼看哪份'
@@ -581,6 +591,79 @@ def check_structure(files):
     return bad
 
 
+def frontmatter(text):
+    """SKILL.md 開頭 `---` 之間的 `鍵: 值`（只認單行值）與其後的內文；沒有 frontmatter 回 (None, text)。"""
+    lines = text.split('\n')
+    if not lines or lines[0].strip() != '---':
+        return None, text
+    end = next((i for i in range(1, len(lines)) if lines[i].strip() == '---'), None)
+    if end is None:
+        return None, text
+    keys = {}
+    for line in lines[1:end]:
+        m = re.match(r'([A-Za-z_-]+):\s*(.*)$', line)
+        if m:
+            keys[m.group(1)] = m.group(2).strip().strip('"\'')
+    return keys, '\n'.join(lines[end + 1:])
+
+
+def check_recipes():
+    """第 12 項：操作食譜與指標的格式。
+
+    天花板：只查格式。步驟還對不對、坑寫全沒有、有沒有把規則寫進來、description 會不會被觸發，靠寫的人。
+    """
+    bad = []
+    recipes = {}
+    root = pathlib.Path(RECIPE_DIR)
+    for folder in sorted(root.iterdir()) if root.is_dir() else []:
+        if not folder.is_dir() or folder.name in RECIPE_SKIP:
+            continue
+        entry = folder / 'SKILL.md'
+        rel = entry.as_posix()
+        if not entry.is_file():
+            bad.append('%s/ 沒有 SKILL.md（食譜的入口）' % folder.as_posix())
+            continue
+        text = entry.read_text(encoding='utf-8')
+        keys, _ = frontmatter(text)
+        recipes[folder.name] = keys or {}
+        if keys is None:
+            bad.append('%s 開頭沒有 `---` 圍起的 frontmatter' % rel)
+        else:
+            for key in ('name', 'description'):
+                if not keys.get(key):
+                    bad.append('%s 的 frontmatter 缺 %s' % (rel, key))
+            if keys.get('name') and keys['name'] != folder.name:
+                bad.append('%s 的 name 是 %s，跟目錄名 %s 不同' % (rel, keys['name'], folder.name))
+        if len(text) > RECIPE_MAX_CHARS:
+            bad.append('%s 有 %d 字元，超過入口上限 %d（拆子檔，入口只留摘要）' % (rel, len(text), RECIPE_MAX_CHARS))
+        have = set()
+        for md in sorted(folder.glob('*.md')):
+            have |= {l.rstrip() for l in strip_code(md.read_text(encoding='utf-8')).split('\n')}
+        for head in RECIPE_HEADINGS:
+            if head not in have:
+                bad.append('%s 缺段落「%s」（入口或同目錄子檔都沒有）' % (rel, head))
+    proot = pathlib.Path(RECIPE_POINTER_DIR)
+    for folder in sorted(proot.iterdir()) if proot.is_dir() else []:
+        pointer = folder / 'SKILL.md'
+        if not folder.is_dir() or folder.name in RECIPE_SKIP or not pointer.is_file():
+            continue
+        rel = pointer.as_posix()
+        target = '%s/%s/SKILL.md' % (RECIPE_DIR, folder.name)
+        if folder.name not in recipes:
+            bad.append('%s 是指標，但權威版 %s 不存在' % (rel, target))
+            continue
+        keys, body = frontmatter(pointer.read_text(encoding='utf-8'))
+        keys = keys or {}
+        for key in ('name', 'description'):
+            if keys.get(key) != recipes[folder.name].get(key):
+                bad.append('%s 的 %s 跟權威版 %s 不同' % (rel, key, target))
+        if target not in body:
+            bad.append('%s 沒連到權威版 %s' % (rel, target))
+        if any(l.startswith('## ') for l in strip_code(body).split('\n')):
+            bad.append('%s 是指標卻有段落標題——內容只寫在權威版' % rel)
+    return bad
+
+
 def check_counts(files):
     bad = []
     for md in files:
@@ -729,6 +812,15 @@ def main():
             print(f'            {b}')
     elif not args.quiet:
         print('[struct]  必備路徑與段落標題齊全，現行文件都出現在 ARCHITECTURE.md，專案本體的路徑都存在')
+
+    recipes = check_recipes()
+    if recipes:
+        problems += len(recipes)
+        print(f'[recipes] 🔴 {len(recipes)} 處操作食譜問題：')
+        for b in recipes:
+            print(f'            {b}')
+    elif not args.quiet:
+        print('[recipes] 操作食譜與指標的格式合格（沒有食譜也算）')
 
     counts = check_counts(files)
     if counts:
