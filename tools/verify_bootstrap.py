@@ -36,6 +36,7 @@
 | 本 repo 交接狀態 | 必要欄位與章節、≤80 行、骨架版本符合 VERSION、禁止這次已知過期待辦與只改兩欄的入口規則；附負向測試 | 標記清了卻保留已完成待辦，下一棒被迫從聊天重建現況；不保證任意待辦的語意正確，仍需 B6 人工核對 |
 | 規則理由連結 | AGENTS.md 與 `docs/maintenance.md` 每節至少一個、專用規則／副本規則／hook 訊息每條各一個指向 `docs/rationale.md` 的連結（從各自的位置算相對路徑），連結的段落存在且非空；只有表格列的「碰到才讀」索引節免連結，夾帶規則句就照一般章節要求；AGENTS 照「## 大段／### 節」切，只放小節的大段標題不算一節（v3 Q58）；附負向測試 | 理由搬到別的檔之後被悄悄刪掉、新增規則沒有理由、連結指向不存在的段落。只查連結與段落存在，不判斷理由寫得對不對 |
 | 規則引用有前綴 | 現行文件、範本與程式註解引用 AGENTS 的規則編號時寫「共用規則 N」或「專用規則 N」（「副本規則 N」是維護手冊自己的清單，放行）；`CHANGELOG.md`、`docs/history.md`、`archive/`、`experiments/` 是經過，不查；3 個負向測試（v3 Q58） | 共用與專用分開編號後，沒有前綴的「規則 N」分不出指哪一份，舊編號也會躲在裡面不被發現 |
+| 約束文件歷史配對 | 從 `docs/history.md` 出現起，改了約束文件（路線圖只比「分期與退出條件」、範本說明只比第 2 節）或共用制度的 commit，同一個 commit 要改 `docs/history.md`；訊息寫「純文字校正」的列提醒交人核對，沒寫的 FAIL；上線前逐筆核對過的列在 `HISTORY_PAIR_REVIEWED`；4 種反例與停用比對的負向測試 | 規範變更由使用者決定、條文與決定同一個 commit（F51）；分兩次提交之後只看得到規則變了、看不到為什麼（使用者 2026-12-08 選定訊息分流） |
 | 來源例外可見性（F46 部分） | 每輪印出已宣告減項（handoff skill、check_system.py 兩項）；確認來源缺、產物有，並對漏宣告／來源增項／產物缺項跑負向變異 | 減項從驗證輸出中靜默消失；這只驗可見性 |
 | 來源／產物交接快照同組情境（F46 部分） | 同一組 13 種合成快照在來源檢查與部署後 `check_system.py` 各跑一次：有效、整份缺失、占用欄缺失／重複、章節缺失、超行數、機器／工具欄正反例、主題含「無」、已交棒前後有空白均須一致；來源檢查遇整份缺失須明確報錯 | 來源少了整份 `HANDOFF.md` 時只拋例外，或產物與來源對相同缺陷給出矛盾結論；實際接手流程仍待驗 |
 | 部署後文件檢查情境 | 部署後 `check_system.py` 跑 20 種正反例：根目錄及巢狀文件的缺檔、死連結、程式碼、角括號加 title、片段、日期（含 `ARCHITECTURE.md`）及佔位符；本 repo 用同一份函式查自己，所以同時守來源 | 部署後的文件檢查漏擋或誤報；本 repo 的文件檢查也跟著壞 |
@@ -57,6 +58,7 @@
 | verify_state 失敗訊號 | 照三種判定：命令非零退出、HTTP 500、200 但回應內容不對是未達成（exit 2）；連不上、缺憑證、未填檢查項是未驗證（exit 1）；兩者並存回 2 並列出未驗證；祕密要遮罩。每個情境都實跑 | 舊版每一種情況都 return 0，畫面印著 `rc7` 而下游拿 exit 0 當服務驗收（F04） |
 | 交接快照檢查 | 超過 80 行、章節重複或欄位重複都要 exit 2（刪檔與缺章節在交接快照同組情境）；`--docs-only` 要真的關得掉，跳過的第 7 項算未驗證（exit 1）；程式碼範例、帶 title 與角括號連結不得誤報，但真的死連結仍要抓到 | 第 6 項只在 HANDOFF 出現在輸入清單時才驗，整份刪掉反而回報乾淨；而連結誤報會教人「這支腳本的 FAIL 可以無視」（F08） |
 | 專用規則理由連結 | 部署的 `check_system.py` 第 9 項：每條專用規則都連到 `docs/rationale.md` 裡找得到的錨點（`<a id>` 或標題）；範本原樣、標題錨點、續行放行，拿掉連結、錨點打錯、理由檔缺錨點、新規則沒連結、連結在 code 裡、標題改名都 exit 2；停用這項後同一反例不再報出 | 理由放在另一份檔，連結一斷或沒寫，下一棒就看不到規則為什麼存在而繞過它（F6） |
+| 專用規則歷史配對 | 部署的 `check_system.py` 第 10 項：改了 `AGENTS.md` 專用規則或例外的 commit 要同時改 `docs/history.md`；8 個情境在暫存 repo 實際 commit（訊息寫「純文字校正」只列提醒、淺層 clone 算未驗證），停用這項後同一反例不再報出 | 規則改了卻沒留下誰、何時、為什麼決定，下一棒分不出是使用者的決定還是 AI 自己改的（F51、F53） |
 | Python 版本下限 | 兩支維護工具與安裝程式的 `MIN_PY` 存在、在檔頭擋下舊版，跟 `pyproject.toml` 的 `requires-python` 同號；README 範本寫出同一個下限；4 個負向測試（2026-11-21 使用者選定全部對齊 3.12） | 下限各處說法不一，有人照比較低的那個去裝，跑到用了新 API 的那一行才炸（F14） |
 | 已修正的主張沒復活 | 能力表 ✅ 的工具不得被散文說成沒有 skill、交接 prompt 不得有自己的 A／B 編號且要寫出模式、`verify_state` 不得以憑證為前提、版本標記只有一種定義（一律等於 `VERSION`）、可攜層不得寫成「到哪都成立」；附九個負向測試 | 事實在部署包被改對，範本、操作卡與入口文件裡的舊說法照樣部署出去。綁結構不綁禁句，「」裡的引用不算主張（規則的理由不能刪，要留為什麼）；守不了一整段敘述的準確度（F15） |
 | 協作狀態契約／Git 異常提示 | 六狀態與步驟契約、21 個負向測試，含 R07 先 stage 再驗證。Git 異常：部署 hook 實跑領先／分岔／fetch 失敗要照實報出、不得建議 rebase，`AGENTS.md` 共用制度要有停止條件；本 repo hook 照舊要求停止；2 個負向測試 | 程序順序矛盾或工具提示教人自行 rebase |
@@ -1416,6 +1418,150 @@ BARE_RULE_SUFFIXES = ('.md', '.py', '.tmpl', '.json', '.sh')
 def bare_rule_refs(text):
     """text 裡沒有前綴的規則編號引用。"""
     return [m.group(0) for m in BARE_RULE_REF.finditer(text)]
+
+
+# F51：改了共用制度或約束文件的 commit，同一個 commit 要改歷史紀錄。約束文件照 AGENTS.md 專用規則 1；
+# 路線圖只約束「分期與退出條件」、範本說明只約束第 2 節，所以只比那一段，進度更新不算。
+# 訊息寫了「純文字校正」的只列提醒、交人核對；沒寫的算未達成（使用者 2026-12-08 選定）。
+HISTORY_FILE = 'docs/history.md'
+TEXT_FIX_MARK = '純文字校正'
+
+
+def md_section(text, head):
+    """從 head 那一行到下一個同級或更高的標題（不含）；找不到回空字串。"""
+    level = len(head) - len(head.lstrip('#'))
+    out = None
+    for line in text.split('\n'):
+        if out is None:
+            if line.strip() == head:
+                out = [line]
+            continue
+        m = re.match(r'(#+) ', line)
+        if m and len(m.group(1)) <= level:
+            break
+        out.append(line)
+    return '\n'.join(out or [])
+
+
+def agents_rules_region(text):
+    """本 repo AGENTS.md 的規範部分：共用制度副本、專用規則與例外，到按需讀取為止。"""
+    a = text.find(SHARED_START)
+    b = min([i for i in (text.find('### 按需讀取'), text.find('### 碰到才讀')) if i >= 0] or [len(text)])
+    return text[a if a >= 0 else 0:b]
+
+
+def shared_block(text):
+    a, b = text.find(SHARED_START), text.find(SHARED_END)
+    return text[a:b] if 0 <= a < b else ''
+
+
+CONSTRAINT_REGIONS = {
+    'docs/design/goal.md': lambda t: t,
+    'docs/design/requirements.md': lambda t: t,
+    'docs/design/principles.md': lambda t: t,
+    'docs/design/implementation.md': lambda t: t,
+    'docs/glossary.md': lambda t: t,
+    'docs/roadmap.md': lambda t: md_section(t, '### 分期與退出條件'),
+    'src/kit/kit.md': lambda t: md_section(t, '## 2. 檔案結構與文件規定'),
+    'AGENTS.md': agents_rules_region,
+    'src/kit/files/AGENTS.md.tmpl': shared_block,
+}
+# 這條檢查上線前的 commit，訊息改不了：逐筆核對過是純文字校正才列在這裡，寫明看到什麼。
+HISTORY_PAIR_REVIEWED = {
+    '0f7cfdbb9c32076db338b21bcb95cfcc7d62c794': '共用規則 2 的「待續分支」改「工作分支」（2026-11-24 已記的名詞改名），'
+                                                '路線圖第 16 行誤植一個字元',
+    'a10188a4b41f6666cd29bbcdc9dcd6ebb0a78dc2': '刪掉路線圖第 1、16 行誤植的字元',
+}
+
+
+def history_pair_findings(repo, regions=CONSTRAINT_REGIONS, reviewed=HISTORY_PAIR_REVIEWED):
+    """→ (未達成的 commit, 自稱純文字校正待核對的 commit, 沒查成的原因或 None)。
+
+    從歷史紀錄第一次出現的 commit 查起：在那之前沒有成對的檔可改。"""
+    def out(*args):
+        r = git(list(args), repo)
+        return r.stdout if r.returncode == 0 else None
+    if out('rev-parse', '--is-shallow-repository') == 'true\n':
+        return [], [], '淺層 clone 看不到完整歷史'
+    born = (out('log', '--diff-filter=A', '--format=%H', '--', HISTORY_FILE) or '').split()
+    if not born:
+        return [], [], '%s 還沒進 Git' % HISTORY_FILE
+    commits = (out('log', '--no-merges', '--format=%H', 'HEAD', '--not', born[-1] + '^@', '--',
+                   *regions) or '').split()
+    bad, noted = [], []
+    for c in commits:
+        files = set((out('show', '--format=', '--name-only', c) or '').split('\n'))
+        if HISTORY_FILE in files or c in reviewed:
+            continue
+        hit = [path for path, region in regions.items() if path in files
+               and region(out('show', '%s^:%s' % (c, path)) or '') != region(out('show', '%s:%s' % (c, path)) or '')]
+        if not hit:
+            continue
+        line = '%s %s（%s）' % (c[:7], (out('log', '-1', '--format=%s', c) or '').strip()[:40], '、'.join(hit))
+        (noted if TEXT_FIX_MARK in (out('log', '-1', '--format=%B', c) or '') else bad).append(line)
+    return bad, noted, None
+
+
+def step_repo_history_pairs():
+    title = '約束文件歷史配對'
+    bad, noted, why = history_pair_findings(ROOT)
+    # 反例：在暫存 repo 實際 commit，證明每種情況都分得對；停用比對後反例不再被報出（F29）。
+    work = pathlib.Path(tempfile.mkdtemp(prefix='repo-history-pairs-'))
+    problems = []
+    try:
+        regions = {'docs/roadmap.md': CONSTRAINT_REGIONS['docs/roadmap.md'],
+                   'docs/design/goal.md': CONSTRAINT_REGIONS['docs/design/goal.md']}
+        roadmap = '# 路線圖\n\n### 分期與退出條件\n\n期 1。\n\n### 各期進度\n\n進行中。\n'
+        (work / 'docs/design').mkdir(parents=True)
+        write_lf(work / 'docs/roadmap.md', roadmap)
+        write_lf(work / 'docs/design/goal.md', '# 目標\n')
+        write_lf(work / HISTORY_FILE, '# 歷史紀錄\n')
+        git(['init', '-q', '-b', 'main'], work)
+
+        def commit(path, old, new, message, history=False):
+            f = work / path
+            write_lf(f, read_lf(f).replace(old, new, 1))
+            if history:
+                write_lf(work / HISTORY_FILE, read_lf(work / HISTORY_FILE) + '- 一筆。\n')
+            git(['add', '-A'], work)
+            git(['commit', '-qm', message], work)
+        git(['add', '-A'], work)
+        git(['commit', '-qm', 'baseline'], work)
+        commit('docs/roadmap.md', '進行中。', '已退出。', 'progress only')
+        commit('docs/roadmap.md', '期 1。', '期 1 與期 2。', 'phase with history', history=True)
+        commit('docs/design/goal.md', '# 目標\n', '# 目標\n\n新目標。\n', 'goal without history')
+        commit('docs/roadmap.md', '期 1 與期 2。', '期 1、期 2。', 'docs: 純文字校正')
+        b, n, w = history_pair_findings(work, regions, {})
+        if w or len(b) != 1 or 'goal without history' not in b[0]:
+            problems.append('只改約束文件的 commit 沒被列為未達成，或進度／有歷史的 commit 被誤列：%r' % (b,))
+        if len(n) != 1 or '純文字校正' not in n[0]:
+            problems.append('自稱純文字校正的 commit 沒被列為待核對：%r' % (n,))
+        target = [l for l in b if 'goal without history' in l]
+        sha = git(['rev-parse', 'HEAD~1'], work).stdout.strip()
+        if history_pair_findings(work, regions, {sha: 'test'})[0]:
+            problems.append('核對清單裡的 commit 仍被報出')
+        if history_pair_findings(work, {k: (lambda t: '') for k in regions}, {})[0] and target:
+            problems.append('停用比對後反例仍被報出——報告不是來自這項比對')
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+    if problems:
+        record('FAIL', title, '；'.join(problems))
+        return False
+    if bad:
+        record('FAIL', title, '%d 個 commit 改了約束文件或共用制度，同一個 commit 卻沒改 %s；純文字校正要在 commit 訊息寫「%s」：%s'
+               % (len(bad), HISTORY_FILE, TEXT_FIX_MARK, '；'.join(bad[:5])))
+        return False
+    if why:
+        record('SKIP', title, why)
+        return None
+    if noted:
+        record('NOTE', title, '%d 個 commit 自稱純文字校正、沒改 %s，請逐筆核對沒改規範含義：%s'
+               % (len(noted), HISTORY_FILE, '；'.join(noted[:5])))
+        return True
+    record('OK', title, '從 %s 出現起，改了約束文件（路線圖只比分期、範本說明只比第 2 節）或共用制度的 commit '
+           '都同時改了它；%d 筆上線前的 commit 逐筆核對過列在 HISTORY_PAIR_REVIEWED；4 種反例與停用比對的負向測試'
+           % (HISTORY_FILE, len(HISTORY_PAIR_REVIEWED)))
+    return True
 
 
 def step_rule_refs():
@@ -3706,6 +3852,103 @@ def step_deployed_reason_links(dest):
     return True
 
 
+def step_deployed_history_pairs(dest):
+    """F51／F53：部署的 check_system 第 10 項，改了專用規則或例外的 commit 要同時改 docs/history.md。
+
+    每個情境在自己的暫存 repo 裡實際 commit：同一個 commit 改了歷史放行、只改規則擋下、
+    訊息寫「純文字校正」只列提醒、只改按需讀取不算、只改例外也擋、歷史紀錄出現前的 commit
+    不算、淺層 clone 算未驗證；最後停用這項，同一個反例的報告要消失（F29）。
+    """
+    rule2 = '先產出可還原的副本並說明放在哪。'
+    agents_text = read_lf(dest / 'AGENTS.md')
+    if agents_text.count(rule2) != 1 or agents_text.count('### 例外\n') != 1 or \
+            agents_text.count('### 按需讀取\n') != 1:
+        record('FAIL', '專用規則歷史配對', '範本 AGENTS.md 找不到專用規則 2、例外或按需讀取，情境無從建立')
+        return False
+    root = pathlib.Path(tempfile.mkdtemp(prefix='history-pairs-'))
+
+    def repo(name, with_history=True):
+        work = root / name
+        shutil.copytree(dest, work, ignore=shutil.ignore_patterns('.git'))
+        git(['init', '-q', '-b', 'main'], work)
+        if not with_history:
+            (work / 'docs/history.md').unlink()
+        git(['add', '-A'], work)
+        git(['commit', '-qm', 'baseline'], work)
+        return work
+
+    def commit(work, message, agents_old=None, agents_new=None, history=False):
+        path = work / 'AGENTS.md'
+        if agents_old is not None:
+            write_lf(path, read_lf(path).replace(agents_old, agents_new, 1))
+        if history:
+            h = work / 'docs/history.md'
+            write_lf(h, read_lf(h) + '\n- 2026-12-08 測試用的一筆決定。\n')
+        git(['add', '-A'], work)
+        git(['commit', '-qm', message], work)
+
+    def check(work):
+        return run([sys.executable, '-X', 'utf8', 'tools/check_system.py'], cwd=work)
+
+    bad = []
+    changed = rule2.replace('。', '，放在專案外。')
+
+    def expect(name, work, want_rc, want_in=None, forbid=None):
+        r = check(work)
+        if r.returncode != want_rc or (want_in and want_in not in r.stdout) or (forbid and forbid in r.stdout):
+            bad.append('%s：期望 exit %d%s，實得 %d（%s）'
+                       % (name, want_rc, '、含「%s」' % want_in if want_in else '', r.returncode,
+                          r.stdout.strip().replace('\n', ' / ')[-140:]))
+
+    try:
+        w = repo('paired')
+        commit(w, 'rule with history', rule2, changed, history=True)
+        expect('同一個 commit 改了歷史', w, 0, '[history] 改了專用規則或例外的 commit 都同時改了')
+        w = repo('unpaired')
+        commit(w, 'rule without history', rule2, changed)
+        expect('只改規則', w, 2, 'rule without history')
+        w = repo('textfix')
+        commit(w, 'docs: 純文字校正，改錯字', rule2, changed)
+        expect('訊息寫純文字校正', w, 0, '自稱純文字校正')
+        w = repo('index-only')
+        commit(w, 'index row', '### 按需讀取\n', '### 按需讀取\n\n| 改部署 | README.md |\n')
+        expect('只改按需讀取', w, 0, None, '🔴')
+        w = repo('exception')
+        commit(w, 'exception without history', '### 例外\n', '### 例外\n\n1. 新的例外。\n')
+        expect('只改例外', w, 2, 'exception without history')
+        w = repo('before-history', with_history=False)
+        commit(w, 'rule before history existed', rule2, changed)
+        shutil.copyfile(dest / 'docs/history.md', w / 'docs/history.md')
+        commit(w, 'add history')
+        expect('歷史紀錄出現前的 commit', w, 0, None, 'rule before history existed')
+        src = repo('shallow-src')
+        commit(src, 'second')
+        shallow = root / 'shallow'
+        run(['git', 'clone', '-q', '--depth', '1', src.resolve().as_uri(), str(shallow)])
+        expect('淺層 clone', shallow, 1, '[history] 沒查')
+        # F29：停用這項，同一個反例的報告要消失。
+        w = repo('disabled')
+        commit(w, 'rule without history', rule2, changed)
+        checker = w / 'tools/check_system.py'
+        original = read_lf(checker)
+        mutated = original.replace('pairs, fixes, why = check_history_pairs()', 'pairs, fixes, why = [], [], None')
+        if mutated == original:
+            bad.append('停用第 10 項的替換點不見了')
+        write_lf(checker, mutated)
+        git(['commit', '-qam', '純文字校正：停用檢查（測試）'], w)
+        expect('停用第 10 項後同一反例', w, 0, None, 'rule without history')
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+    if bad:
+        record('FAIL', '專用規則歷史配對', '；'.join(bad[:4]))
+        return False
+    record('OK', '專用規則歷史配對',
+           '部署的 check_system 第 10 項：8 個情境實際 commit（改了歷史、只改按需讀取、歷史紀錄出現前放行；'
+           '只改規則或例外 exit 2；訊息寫純文字校正列提醒；淺層 clone 未驗證 exit 1），停用後同一反例不再報出'
+           '（只看同一個 commit 有沒有動歷史紀錄，不看那一筆寫得對不對）')
+    return True
+
+
 def facts_python_probes(bash, hook, work):
     # PATH 有 python3 卻不能執行，且失敗的 stdout 不得混進下一次的 JSON。
     wrapper = '''
@@ -3766,6 +4009,7 @@ def step_misc(dest, work=None):
     step_state_exit(dest)
     step_snapshot_guard(dest)
     step_deployed_reason_links(dest)
+    step_deployed_history_pairs(dest)
 
     r = run([sys.executable, '-X', 'utf8', 'tools/verify_state.py'], cwd=dest)
     if r.returncode == 1 and 'NOT_CONFIGURED' in r.stdout and '判定：未驗證' in r.stdout:
@@ -5198,6 +5442,7 @@ def _run_checks(dest, tmp, collect):
     step_repo_handoff()
     step_reason_links()
     step_rule_refs()
+    step_repo_history_pairs()
     if seen:
         step_source_exceptions(dest, tmp)
         step_repo_pre_push(dest, tmp)
