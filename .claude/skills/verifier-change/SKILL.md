@@ -1,0 +1,53 @@
+---
+name: verifier-change
+description: 改本 repo 的驗證器、檢查模組或測試時讀。涵蓋 tools/verify_bootstrap.py、tools/verify_mutants.py 與 verify_mutants.json（F29 停用證明）、src/project_bootstrap/ 的檢查模組與 mutants.json、src/kit/files/tools/check_system.py.tmpl、tests/ 與 *_repo.py、python -m project_bootstrap.mutants --only、PYTHONPATH=src、pyproject.toml 與 uv.lock、新增規則與理由連結。
+---
+
+# 改驗證器與測試
+
+## 什麼時候用
+
+改 `tools/verify_bootstrap.py`、`src/project_bootstrap/` 的檢查、`check_system.py.tmpl` 或任何測試時。驗證入口與結束碼的規則在 [AGENTS.md](../../../AGENTS.md) 專用規則 7。[為什麼](../../../docs/rationale.md#rule-4)
+
+## 步驟
+
+1. 改了 `src/project_bootstrap/` 的檢查，同時更新 `mutants.json` 對應的變異組，並實跑 `cd src && python3 -X utf8 -m project_bootstrap.mutants --only tests.test_x`（給測試模組名）。
+2. 改了被 `tools/verify_mutants.json` 指到的程式行，照實改那一筆的 `old`；新增檢查要補一筆或列進 `F29_IN_STEP`。單筆用 `python3 -X utf8 tools/verify_mutants.py --only <項目名>` 實跑；全部 `--jobs 4` 約 20 分鐘，背景跑。
+3. 新增守門要附負向測試。
+
+[為什麼](../../../docs/rationale.md#dev-notes)
+
+## 坑
+
+### 測試的寫法
+
+- 讀 `tools/` 或本 repo 真文件的測試不能放進 mutation 群組，所以拆成 `*_repo.py`。
+- 從 repo 根目錄跑模組要 `PYTHONPATH=src`；測試裡用 `-c` 起、要 import 本套件的子程序，`cwd` 要給 `src`。
+- `test_contradictions_repo`、`test_trail_repo` 讀本 repo 真文件。解析器按節名找節、不看節號（待決事項的 Q 標題、歷史紀錄的「決策紀錄」「放棄的路線」、需求表），改節名會讓它們讀不到東西，測試會失敗。測試不要寫死文件目前的內容（例如 `HANDOFF.md` 懸置事項是「無」）。
+- 只用合成的暫存 fixture；原檔、票據、金鑰與合成 Git object 不進本 repo。
+
+[為什麼](../../../docs/rationale.md#dev-notes)
+
+### 本 repo 的文件檢查就是部署後的那一份
+
+- 本 repo 的文件與交接快照檢查跑的是部署後 `check_system.py` 的同一份函式：改 `src/kit/files/tools/check_system.py.tmpl` 等於同時改本 repo 的檢查。讀 `AGENTS.md` 時共用段靠 `SharedBlanked`（`Path` 子類別）塗白，要 Python 3.12。
+- 常態入口預算的數字只在範本說明第 2 節，改數字要連 `check_system.py.tmpl` 的常數一起改。
+
+[為什麼](../../../docs/rationale.md#dev-notes)
+
+### 依賴
+
+- 加減依賴時 `pyproject.toml` 與 `uv.lock` 一起改（`uv lock`），新套件同時登記授權。要外部套件的三支測試用 `uv run --offline pytest` 跑。
+
+[為什麼](../../../docs/rationale.md#dev-notes)
+
+### 新增或改規則
+
+- 每個 session 都要守的寫進 `AGENTS.md`（要使用者決定）；只有做某件事時才用得到的做法寫進對應的操作食譜（`.claude/skills/<名稱>/`）。兩邊的「為什麼」都連到 `docs/rationale.md` 的錨點。
+- 理由改了就改寫理由檔那一節，舊理由記進 `docs/history.md`，寫明是理由檔哪個錨點。「為什麼」可以搬，不能刪；驗證器擋規則沒有理由連結、連結指不到段落、段落是空的，擋不到理由本身寫錯或過期。
+
+[為什麼](../../../docs/rationale.md#rule-3)
+
+## 做完怎麼確認
+
+照 [kit-change](../kit-change/SKILL.md)「做完怎麼確認」跑驗證器；另外跑步驟 1、2 提到的變異測試，結果只寫「通過」（killed）、「未達成」或「未驗證」（沒跑）。[為什麼](../../../docs/rationale.md#rule-4)

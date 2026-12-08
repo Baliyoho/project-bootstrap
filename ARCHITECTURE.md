@@ -1,7 +1,7 @@
 # ARCHITECTURE — 這個 repo 的結構
 
 > 最後更新：2026-12-08
-> 本檔回答「這個 repo 由什麼組成、東西放哪、要找什麼看哪份、哪一份是權威版」，照部署結構的五段排（[範本說明](src/kit/kit.md)第 2 節的 `ARCHITECTURE.md` 一小節）。規則在 [AGENTS.md](AGENTS.md)，做法在 [AI 維護手冊](docs/maintenance.md)，理由在[理由檔](docs/rationale.md)，這一棒的狀態在 [HANDOFF.md](HANDOFF.md)。結構怎麼變成這樣看 Git 歷史；2026-11-17 前的逐次紀錄封存在 `archive/docs/architect-log.md`（冷區，回溯先經使用者同意）。
+> 本檔回答「這個 repo 由什麼組成、東西放哪、要找什麼看哪份、哪一份是權威版」，照部署結構的五段排（[範本說明](src/kit/kit.md)第 2 節的 `ARCHITECTURE.md` 一小節）。規則在 [AGENTS.md](AGENTS.md)，做法在 `.claude/skills/` 的操作食譜（入口見下方「找什麼看哪份」），理由在[理由檔](docs/rationale.md)，這一棒的狀態在 [HANDOFF.md](HANDOFF.md)。結構怎麼變成這樣看 Git 歷史；2026-11-17 前的逐次紀錄封存在 `archive/docs/architect-log.md`（冷區，回溯先經使用者同意）。
 
 ## 找什麼看哪份
 
@@ -16,7 +16,11 @@
 | 分期、各期做到哪、每個實作項目的狀態 | [路線圖](docs/roadmap.md) |
 | 每項需求靠什麼實作、暫緩項目 | [實施計畫](docs/design/implementation.md) |
 | 什麼時候誰決定了什麼、v4 文件怎麼變成現在這樣、被取代的理由 | [歷史紀錄](docs/history.md)；熱歷史，碰到就讀，不用先問。v3 時期的決策書、計畫與兩份歷史已封存，見[封存索引](archive/docs/README.md) |
-| 改部署包、同步副本、改安裝程式、改 hook 訊息、寫本 repo 交接快照 | [AI 維護手冊](docs/maintenance.md) |
+| 改範本或安裝程式、改 hook 訊息、重生 `bootstrap.py` | 操作食譜 [kit-change](.claude/skills/kit-change/SKILL.md) |
+| 把範本同步到已部署的專案 | 操作食譜 [sync-projects](.claude/skills/sync-projects/SKILL.md) |
+| 改驗證器、檢查模組或測試；新增規則 | 操作食譜 [verifier-change](.claude/skills/verifier-change/SKILL.md) |
+| 換版、封存結案文件 | 操作食譜 [version-archive](.claude/skills/version-archive/SKILL.md) |
+| 寫本 repo 的交接快照 | 操作食譜 [repo-handoff-snapshot](.claude/skills/repo-handoff-snapshot/SKILL.md) |
 | 某條規則為什麼這樣 | [理由檔](docs/rationale.md)；v4 以前被取代的理由已封存（見[封存索引](archive/docs/README.md)） |
 | 改本 repo 自己的檢查 | 程式在 `src/project_bootstrap/`、測試在 `tests/`，入口 `tools/run_tests.py`；部署包的檢查是 `tools/verify_bootstrap.py` |
 | 部署包每一版改了什麼 | [CHANGELOG.md](CHANGELOG.md) |
@@ -39,7 +43,7 @@
 | `.claude/hooks/` 三支、`.claude/settings.json`、`.codex/hooks.json` | 接線有；hook 是本 repo 自己的兩支 `repo-*.sh`（例外 1），`codex-hook.cmd` 有 |
 | `.codex/config.toml` | 沒有 |
 | `.claude/skills/handoff/`、`.agents/skills/handoff/SKILL.md` | 沒有，讀全域副本（例外 2） |
-| `.claude/skills/<名稱>/`、`.agents/skills/<名稱>/`（條件式：專案操作食譜） | 沒有；操作程序暫放 `docs/maintenance.md`，它不在部署結構裡，等食譜 skill 的寫法定了拆成食譜 skill |
+| `.claude/skills/<名稱>/`、`.agents/skills/<名稱>/`（條件式：專案操作食譜） | 有五份（見檔案地圖「操作食譜」），各有 `.agents/skills/` 的指標 |
 | `tools/check_system.py`、`tools/verify_state.py` | 沒有，由 `tools/verify_bootstrap.py` 做（例外 2、專用規則 7） |
 | `.bootstrap/answers.json`（條件式） | 不適用：本 repo 不是用安裝程式裝的 |
 | `.gitignore`、`.gitattributes` | 有，沒有產生區段的標記 |
@@ -50,7 +54,7 @@
 
 ### 檔案地圖
 
-每一列只寫它是什麼；什麼時候改、怎麼改在 [AI 維護手冊](docs/maintenance.md)。
+每一列只寫它是什麼；什麼時候改、怎麼改在 `.claude/skills/` 的操作食譜。
 
 #### 產物與制度來源
 
@@ -74,8 +78,9 @@
 | [HANDOFF.md](HANDOFF.md) | **當下交接快照與跨機器工作標記**：範本 3.3 的實例，不是副本；≤80 行、覆寫不累積 |
 | 本檔 | 結構 |
 | [docs/roadmap.md](docs/roadmap.md) | **路線圖**：目標與分期、各期進度，以及實施計畫 I1–I14 的項目表；分期與退出條件是約束 |
-| [docs/maintenance.md](docs/maintenance.md) | **AI 維護手冊**：改這個 repo 時的步驟、指令與坑 |
-| [docs/rationale.md](docs/rationale.md) | **理由檔**：AGENTS 與維護手冊每條規則的現行理由；被取代的理由記進 v4 歷史紀錄 |
+| `.claude/skills/`：[kit-change](.claude/skills/kit-change/SKILL.md)、[sync-projects](.claude/skills/sync-projects/SKILL.md)、[verifier-change](.claude/skills/verifier-change/SKILL.md)、[version-archive](.claude/skills/version-archive/SKILL.md)、[repo-handoff-snapshot](.claude/skills/repo-handoff-snapshot/SKILL.md) | **操作食譜**：改範本與安裝程式、同步到已部署的專案、改驗證器與測試、換版與封存、寫本 repo 的交接快照；每份是非照做不可的步驟、坑與做完怎麼確認 |
+| `.agents/skills/<名稱>/SKILL.md` | 給 Codex 的指標，指向上一列同名的食譜；description 跟權威版相同 |
+| [docs/rationale.md](docs/rationale.md) | **理由檔**：AGENTS 與操作食譜每條規則的現行理由；被取代的理由記進 v4 歷史紀錄 |
 | `docs/design/`：[goal.md](docs/design/goal.md)、[principles.md](docs/design/principles.md)、[requirements.md](docs/design/requirements.md)、[implementation.md](docs/design/implementation.md) | **設計文件**（v4 約束文件）：目標、設計原則、需求、實施計畫；現行版本寫在需求檔頭，資料夾與檔名不帶版本號 |
 | `docs/design/`：[spec-rationale.md](docs/design/spec-rationale.md)、[open-questions.md](docs/design/open-questions.md)、[structure.md](docs/design/structure.md) | 設計文件的理由與依據、待決事項，與共用協作文件結構待裁定的提案；不是約束文件 |
 | [docs/glossary.md](docs/glossary.md) | **名詞表**（v4 約束文件）：定義約束全套文件的用語；部署結構每個專案都有，所以不放 `docs/design/` |
@@ -114,7 +119,7 @@
 
 ### 副本拓撲
 
-同一份內容存在於多個地方的，只有下面這些。改權威的那一份，其餘照箭頭覆蓋；規則見 [AGENTS.md](AGENTS.md) 專用規則 4、5 與維護手冊「副本規則」。
+同一份內容存在於多個地方的，只有下面這些。改權威的那一份，其餘照箭頭覆蓋；規則見 [AGENTS.md](AGENTS.md) 專用規則 4、5 與操作食譜 kit-change 的「副本規則」。
 
 ```text
 handoff skill 目錄（七個檔，同版本，整個目錄一起覆蓋）

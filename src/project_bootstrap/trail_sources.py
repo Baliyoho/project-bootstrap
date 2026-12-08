@@ -16,10 +16,12 @@ records out of them so ``trail`` can check them:
   accepted decision; the rest of the bullet is its rationale and the last
   date in the bold lead (else the first in the bullet) its date. A bullet
   with no date yields an empty date, which ``check_decisions`` reports.
-- ``rules_from_agents``: each "why" link in AGENTS.md or docs/maintenance.md
-  is a rule citing the docs/rationale.md section it points to (2026-11-18,
-  v3 Q48: the reasons file moved from the root AGENTS-reasons.md, so a link
-  is ``docs/rationale.md#x`` from the root and ``rationale.md#x`` from docs/);
+- ``rules_from_agents``: each "why" link in AGENTS.md or an operation recipe
+  (``.claude/skills/<name>/``) is a rule citing the docs/rationale.md section it
+  points to (2026-11-18, v3 Q48: the reasons file moved from the root
+  AGENTS-reasons.md, so a link is ``docs/rationale.md#x`` from the root and
+  ``rationale.md#x`` from docs/; 2026-12-08, Q66: the maintenance manual became
+  recipes, which link ``../../../docs/rationale.md#x``);
   each section is an accepted decision dated by the earliest date written in it (v4 F6).
 - ``decisions_from_history``: each ``- **YYYY-MM-DD 標題**`` bullet of the
   history file's ``決策紀錄`` section is a decision dated by its lead; a
@@ -120,7 +122,7 @@ def deferrals_from_plan(text, date):
 
 
 _ANCHOR = re.compile(r'^<a id="([a-z0-9-]+)"></a>\n', re.MULTILINE)
-_WHY = re.compile(r'\[為什麼\]\((?:docs/)?rationale\.md#([a-z0-9-]+)\)')
+_WHY = re.compile(r'\[為什麼\]\((?:\.\./)*(?:docs/)?rationale\.md#([a-z0-9-]+)\)')
 
 
 def rules_from_agents(agents, reasons):

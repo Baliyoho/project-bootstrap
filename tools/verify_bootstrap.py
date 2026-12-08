@@ -36,8 +36,8 @@
 | 改名寫進回報模板 | A5／B9 各有必填 `session：` 與無改名工具時的回報選項，附負向測試 | 改名漏做卻在 repo 內沒有任何跡象 |
 | 續聊狀態與計數 | `AGENTS.md` 共用制度有「`↗` 時收到新訊息先改回 `㊣`」（v3 第 5 節、Q54）；skill 參考檔保留時間與計數、只讀不寫 Git、改檔重跑 A、成功交棒才累加；附 17 個負向測試 | 已交棒後續聊沒恢復工作中，或計數被重算 |
 | 本 repo 交接狀態 | 必要欄位與章節、≤80 行、骨架版本符合 VERSION、禁止這次已知過期待辦與只改兩欄的入口規則；附負向測試 | 標記清了卻保留已完成待辦，下一棒被迫從聊天重建現況；不保證任意待辦的語意正確，仍需 B6 人工核對 |
-| 規則理由連結 | AGENTS.md 與 `docs/maintenance.md` 每節至少一個、專用規則／副本規則／hook 訊息每條各一個指向 `docs/rationale.md` 的連結（從各自的位置算相對路徑），連結的段落存在且非空；只有表格列的「碰到才讀」索引節免連結，夾帶規則句就照一般章節要求；AGENTS 照「## 大段／### 節」切，只放小節的大段標題不算一節（v3 Q58）；附負向測試 | 理由搬到別的檔之後被悄悄刪掉、新增規則沒有理由、連結指向不存在的段落。只查連結與段落存在，不判斷理由寫得對不對 |
-| 規則引用有前綴 | 現行文件、範本與程式註解引用 AGENTS 的規則編號時寫「共用規則 N」或「專用規則 N」（「副本規則 N」是維護手冊自己的清單，放行）；`CHANGELOG.md`、`docs/history.md`、`archive/`、`experiments/` 是經過，不查；3 個負向測試（v3 Q58） | 共用與專用分開編號後，沒有前綴的「規則 N」分不出指哪一份，舊編號也會躲在裡面不被發現 |
+| 規則理由連結 | AGENTS.md 與 `.claude/skills/` 的操作食譜每節至少一個、專用規則／副本規則／hook 訊息每條各一個指向 `docs/rationale.md` 的連結（從各自的位置算相對路徑），連結的段落存在且非空；只有表格列的「碰到才讀」索引節免連結，夾帶規則句就照一般章節要求；AGENTS 照「## 大段／### 節」切，只放小節的大段標題不算一節（v3 Q58）；附負向測試 | 理由搬到別的檔之後被悄悄刪掉、新增規則沒有理由、連結指向不存在的段落。只查連結與段落存在，不判斷理由寫得對不對 |
+| 規則引用有前綴 | 現行文件、範本與程式註解引用 AGENTS 的規則編號時寫「共用規則 N」或「專用規則 N」（「副本規則 N」是操作食譜自己的清單，放行）；`CHANGELOG.md`、`docs/history.md`、`archive/`、`experiments/` 是經過，不查；3 個負向測試（v3 Q58） | 共用與專用分開編號後，沒有前綴的「規則 N」分不出指哪一份，舊編號也會躲在裡面不被發現 |
 | 約束文件歷史配對 | 從 `docs/history.md` 出現起，改了約束文件（路線圖只比「分期與退出條件」、範本說明只比第 2 節）或共用制度的 commit，同一個 commit 要改 `docs/history.md`；訊息寫「純文字校正」的列提醒交人核對，沒寫的 FAIL；上線前逐筆核對過的列在 `HISTORY_PAIR_REVIEWED`；4 種反例與停用比對的負向測試 | 規範變更由使用者決定、條文與決定同一個 commit（F51）；分兩次提交之後只看得到規則變了、看不到為什麼（使用者 2026-12-08 選定訊息分流） |
 | 來源例外可見性（F46 部分） | 每輪印出已宣告減項（handoff skill、check_system.py 兩項）；確認來源缺、產物有，並對漏宣告／來源增項／產物缺項跑負向變異 | 減項從驗證輸出中靜默消失；這只驗可見性 |
 | 來源／產物交接快照同組情境（F46 部分） | 同一組 13 種合成快照在來源檢查與部署後 `check_system.py` 各跑一次：有效、整份缺失、占用欄缺失／重複、章節缺失、超行數、機器／工具欄正反例、主題含「無」、已交棒前後有空白均須一致；來源檢查遇整份缺失須明確報錯 | 來源少了整份 `HANDOFF.md` 時只拋例外，或產物與來源對相同缺陷給出矛盾結論；實際接手流程仍待驗 |
@@ -1239,8 +1239,8 @@ def step_repo_handoff():
     text = handoff.read_text(encoding='utf-8') if handoff.is_file() else None
     version = (ROOT / 'VERSION').read_text(encoding='utf-8').strip()
     problems = repo_handoff_problems(text, version)
-    for name in ('AGENTS.md', 'docs/maintenance.md', 'ARCHITECTURE.md', 'README.md',
-                 '.claude/hooks/repo-git-check.sh'):
+    for name in ['AGENTS.md', 'ARCHITECTURE.md', 'README.md', '.claude/hooks/repo-git-check.sh'] + \
+            [p.relative_to(ROOT).as_posix() for p in recipe_files()]:
         problems.extend(name + '：' + p for p in
                         repo_handoff_rule_problems((ROOT / name).read_text(encoding='utf-8')))
     # 固定的有效基線讓負向測試不依賴實際快照的待辦內容或工作中／已交棒狀態。
@@ -1286,9 +1286,9 @@ def step_repo_handoff():
     return True
 
 
-# 規則的理由在理由檔，入口只留連結；「保留每條規則的為什麼」（維護手冊「新增或改規則」）不能只靠自律：
+# 規則的理由在理由檔，入口只留連結；「保留每條規則的為什麼」（操作食譜 verifier-change「新增或改規則」）不能只靠自律：
 # 規則沒有理由連結、連結指不到段落、或段落是空的，都要擋。連結從各自的位置算相對路徑：
-# AGENTS.md 寫 docs/rationale.md#x，維護手冊寫 rationale.md#x。
+# AGENTS.md 寫 docs/rationale.md#x，操作食譜寫 ../../../docs/rationale.md#x。
 REASON_FILE = 'docs/rationale.md'
 
 
@@ -1306,9 +1306,16 @@ REASON_ITEM_SECTIONS = ('專用規則', '例外', '副本規則', '改兩支 hoo
 # 2026-12-07 起本 repo 叫「按需讀取」（11-24 定的名稱）；範本改名前仍叫「碰到才讀」，兩個都認。
 REASON_INDEX_SECTIONS = ('按需讀取', '碰到才讀')
 REASON_MIN_BODY = 40
-CONTRIB_FILE = 'docs/maintenance.md'
-CONTRIB_REASON = 'rationale.md'
+# 2026-12-08（Q66）：維護手冊拆成 .claude/skills/ 底下的操作食譜，同一套理由連結檢查；
+# 食譜的 ## 是固定的四段、### 是「坑」底下的細目，切到 ###。
+RECIPE_DIR = '.claude/skills'
+CONTRIB_REASON = '../../../docs/rationale.md'
 CONTRIB_LINK = reason_link_re(CONTRIB_REASON)
+
+
+def recipe_files():
+    """本 repo 的操作食譜（每份的入口與子檔），依路徑排序。"""
+    return sorted((ROOT / RECIPE_DIR).glob('*/*.md'))
 
 
 def blank_shared_copy(text):
@@ -1349,7 +1356,7 @@ def reason_link_problems(agents, reasons, link=REASON_LINK, depth=3, need=('專�
     """agents／reasons：兩份文件的全文 → 問題清單。link：從規則檔的位置連到理由檔的連結樣式。
 
     depth：切到第幾級標題。AGENTS 是「## 大段／### 節」（v3 Q58），切到 ###；只放小節、
-    自己沒有內文的大段標題是容器，不算一節。維護手冊的 ### 是同一節裡的細目，傳 2。
+    自己沒有內文的大段標題是容器，不算一節。操作食譜的 ## 是四段、### 是「坑」底下的細目，同樣傳 3。
     need：一定要有的規則節。拿掉「### 專用規則」標題，規則就混進別節、不再逐條查理由。"""
     problems = []
     agents = blank_shared_copy(agents)
@@ -1422,14 +1429,16 @@ def step_reason_links():
     path = ROOT / REASON_FILE
     reasons = read_lf(path) if path.is_file() else ''
     problems = reason_link_problems(agents, reasons)
-    # 碰到才需要的規則在維護手冊，同一套理由連結檢查。
-    contrib_path = ROOT / CONTRIB_FILE
-    contributing = read_lf(contrib_path) if contrib_path.is_file() else ''
-    if not contributing:
-        problems.append(CONTRIB_FILE + ' 不存在')
-    else:
-        problems.extend(CONTRIB_FILE + '：' + p for p in
-                        reason_link_problems(contributing, reasons, CONTRIB_LINK, depth=2, need=()))
+    # 做某件事才需要的做法在操作食譜，同一套理由連結檢查。
+    recipes = {p.relative_to(ROOT).as_posix(): read_lf(p) for p in recipe_files()}
+    if not recipes:
+        problems.append(RECIPE_DIR + ' 底下沒有操作食譜')
+    for name, text in recipes.items():
+        problems.extend(name + '：' + p for p in
+                        reason_link_problems(text, reasons, CONTRIB_LINK, depth=3, need=()))
+    contributing = next((t for t in recipes.values() if '#copy-1)' in t), '')
+    if recipes and not contributing:
+        problems.append('找不到含副本規則的操作食譜，負向測試無從建立')
     template = read_lf(ROOT / 'src/kit/files/AGENTS.md.tmpl')
     problems.extend(shared_copy_problems(agents, template))
     copy_cases = (
@@ -1466,17 +1475,18 @@ def step_reason_links():
         ('專用規則寫回共用規則底下', agents.replace('\n### 專用規則\n', '\n', 1), reasons),
     )
     contrib_cases = () if not contributing else (
-        ('維護手冊副本規則拿掉理由連結',
+        ('食譜副本規則拿掉理由連結',
          contributing.replace('[為什麼](%s#copy-1)' % CONTRIB_REASON, '', 1)),
-        ('維護手冊用根目錄的相對路徑連理由',
+        ('食譜用根目錄的相對路徑連理由',
          contributing.replace('](%s#copy-1)' % CONTRIB_REASON, '](%s#copy-1)' % REASON_FILE, 1)),
-        ('維護手冊新增 hook 訊息規則沒有理由', contributing.rstrip('\n') + '\n- 新規則。\n'),
-        ('維護手冊整節沒有理由連結', contributing + '\n## 新的一節\n\n只有規則，沒有理由。\n'),
+        ('食譜新增 hook 訊息規則沒有理由',
+         append_to_section(contributing, '### 改兩支 hook 的訊息時', '- 新規則。')),
+        ('食譜整節沒有理由連結', contributing + '\n## 新的一節\n\n只有規則，沒有理由。\n'),
     )
     for name, mutated in contrib_cases:
         if mutated == contributing:
             problems.append('負向測試沒有改到內容：' + name)
-        elif not reason_link_problems(mutated, reasons, CONTRIB_LINK, depth=2, need=()):
+        elif not reason_link_problems(mutated, reasons, CONTRIB_LINK, depth=3, need=()):
             problems.append('負向測試未擋住：' + name)
     if not first:
         problems.append('規則一節找不到任何理由連結，負向測試無從建立')
@@ -1489,15 +1499,15 @@ def step_reason_links():
         record('FAIL', title, '；'.join(problems))
         return False
     record('OK', title,
-           'AGENTS.md、docs/maintenance.md 每節與專用規則／副本規則／hook 訊息每條都連到 %s 的非空段落；%d 個負向測試通過'
+           'AGENTS.md 與 %d 份操作食譜每節、專用規則／例外／副本規則／hook 訊息每條都連到 %s 的非空段落；%d 個負向測試通過'
            '；共用制度副本與部署包逐字相同（3 個負向測試）'
-           '（只查連結與段落存在，不判斷理由寫得對不對）' % (REASON_FILE, len(cases) + len(contrib_cases)))
+           '（只查連結與段落存在，不判斷理由寫得對不對）' % (len(recipes), REASON_FILE, len(cases) + len(contrib_cases)))
     return True
 
 
 
 # 2026-11-21（v3 Q58）：共用規則與專用規則各自從 1 編號。沒有前綴的「規則 N」分不出指哪一份，
-# 舊的接續編號也會躲在裡面不被發現。「副本規則 N」是維護手冊自己的清單，放行。
+# 舊的接續編號也會躲在裡面不被發現。「副本規則 N」是操作食譜自己的清單，放行。
 # 經過類的檔寫的是當時的編號，不查：變更紀錄、熱歷史、冷區、實驗紀錄；bootstrap.py 是生成物。
 BARE_RULE_REF = re.compile(r'(?<!共用)(?<!專用)(?<!副本)規則 ?[0-9]+|規則第 ?[0-9]+ ?條')
 BARE_RULE_SKIP = ('CHANGELOG.md', 'docs/history.md', 'archive/', 'experiments/', 'bootstrap.py')
@@ -3793,7 +3803,7 @@ def step_claims(dest):
         'kit': kit_text(),
         'readme': read_lf(ROOT / 'README.md'),
         'agents': read_lf(ROOT / 'AGENTS.md'),
-        'maintenance': read_lf(ROOT / CONTRIB_FILE),
+        'maintenance': '\n'.join(read_lf(p) for p in recipe_files()),
         'dep_readme': read_lf(dest / 'README.md'),
         'dep_skill': skill_text(dest),
     }

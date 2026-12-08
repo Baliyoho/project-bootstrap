@@ -70,5 +70,9 @@
 | 什麼時候 | 讀哪份 |
 |---|---|
 | 要改、質疑或想繞過某條規則 | [理由檔](docs/rationale.md) |
-| 改部署包、同步到已部署專案、改 hook 訊息、寫本 repo 的交接快照 | [AI 維護手冊](docs/maintenance.md) |
+| 改範本或安裝程式、改 hook 訊息、重生 `bootstrap.py` | 操作食譜 [kit-change](.claude/skills/kit-change/SKILL.md) |
+| 把範本同步到已部署的專案 | 操作食譜 [sync-projects](.claude/skills/sync-projects/SKILL.md) |
+| 改驗證器、檢查模組或測試；新增規則 | 操作食譜 [verifier-change](.claude/skills/verifier-change/SKILL.md) |
+| 換版、封存結案文件 | 操作食譜 [version-archive](.claude/skills/version-archive/SKILL.md) |
+| 寫本 repo 的交接快照 | 操作食譜 [repo-handoff-snapshot](.claude/skills/repo-handoff-snapshot/SKILL.md) |
 | 找檔案在哪、某份文件回答什麼問題 | [ARCHITECTURE.md](ARCHITECTURE.md) |

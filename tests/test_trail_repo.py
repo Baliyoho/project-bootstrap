@@ -51,9 +51,13 @@ class RepoTrailTests(unittest.TestCase):
     def test_every_agents_rule_walks_to_a_dated_reason(self):
         # 2026-11-10 first run: four sections had no date; git first-appearance dates were added.
         # 2026-11-17 (v3 Q40): the on-demand rules moved out of AGENTS; both files are the rule set.
-        # 2026-11-18 (v3 Q48): they live in docs/maintenance.md, the reasons in docs/rationale.md.
-        rules, decisions = rules_from_agents(read('AGENTS.md') + '\n' + read('docs/maintenance.md'),
-                                             read('docs/rationale.md'))
+        # 2026-11-18 (v3 Q48): they lived in docs/maintenance.md, the reasons in docs/rationale.md.
+        # 2026-12-08 (Q66): the manual became the operation recipes under .claude/skills/.
+        recipes = sorted((ROOT / '.claude' / 'skills').glob('*/*.md'))
+        self.assertGreaterEqual(len(recipes), 5)
+        rules, decisions = rules_from_agents(
+            '\n'.join([read('AGENTS.md')] + [p.read_text(encoding='utf-8') for p in recipes]),
+            read('docs/rationale.md'))
         self.assertGreaterEqual(len(rules), 20)
         findings, by_id = check_decisions(decisions)
         self.assertEqual(findings, [])

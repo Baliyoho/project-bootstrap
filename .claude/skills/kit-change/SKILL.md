@@ -1,0 +1,80 @@
+---
+name: kit-change
+description: 改本 repo 的範本或安裝程式時讀。涵蓋 src/kit/（kit.md、files/*.tmpl、owners.json、capabilities.json）、src/project_bootstrap/installer.py、tools/sync_project.py 的合併函式、handoff skill 範本、兩支 hook 的訊息；跑 tools/build_kit.py 重生 bootstrap.py、新增一份範本、跳 VERSION、重貼 AGENTS.md 共用制度或 repo hook 副本、副本規則、CLAUDE.md 指標檔、行末。
+---
+
+# 改範本與安裝程式
+
+## 什麼時候用
+
+改 `src/kit/` 的任何東西、`src/project_bootstrap/installer.py`、`tools/sync_project.py` 的合併函式，或本 repo 那幾份範本的逐字副本時。規則在 [AGENTS.md](../../../AGENTS.md) 專用規則 4、5、7，這裡只寫做法；把改好的範本送到已部署的專案看 [sync-projects](../sync-projects/SKILL.md)。[為什麼](../../../docs/rationale.md#rule-1)
+
+## 步驟
+
+1. 改來源：範本在 `src/kit/files/<部署路徑>.tmpl`，安裝與更新邏輯在 `installer.py`，`update` 用的合併函式是 `sync_project.py` 裡 `build_kit.SHARED` 列的那些。`bootstrap.py` 是產物，不手改。
+2. 跑 `python3 -X utf8 tools/build_kit.py`：重生 `bootstrap.py`、照 `VERSION` 改寫每個範本的 `source:` 標記、重生 ARCHITECTURE 範本的共用結構段。來源與產物同一個 commit。
+3. 有逐字副本的手動重貼：本 repo `AGENTS.md` 的共用制度（`AGENTS.md.tmpl`）、`.claude/hooks/repo-git-check.sh`、`repo-pre-push.sh`（範本 3.10、3.11）。改了 handoff skill 範本，重新覆蓋這台的 `~/.claude/skills/handoff/`、`~/.codex/skills/handoff/`。
+4. 動到結構（根目錄增刪檔案、增刪一份範本、驗證項增減、副本拓撲改變）就更新 [ARCHITECTURE.md](../../../ARCHITECTURE.md) 和它檔頭的「最後更新」，同一個 commit；增刪範本時同步 `EXPECTED`。
+5. 在 [CHANGELOG.md](../../../CHANGELOG.md) 最上面記一條。要跳版時 `VERSION` 跟 `kit.md` 開頭的「版本」行一起改，舊的那一行改寫成「前一版」移到 CHANGELOG 最上面。
+
+[為什麼](../../../docs/rationale.md#rule-2)
+
+## 坑
+
+### 新增一份範本
+
+- `verify_bootstrap.py` 的 `extract()` 與 `build_kit.py` 用同一套讀法：`### 3.x` 標題行裡的反引號路徑就是產出的檔名；一節裡的 fence 依序對應標題上的檔名，fence 比檔名少就全部沿用第一個；fence 前的散文不進檔案；標題行沒有路徑就不產檔。不要在腳本裡合成範本內容，範本才是權威版。
+- 新增一份範本＝在 `kit.md` 新增一節（區塊裡放 `<!-- kit-file: 路徑 -->`）＋新增 `src/kit/files/<路徑>.tmpl`＋把檔名加進 `EXPECTED`，再重生。只做前者驗證報「多出」，只做後者報「缺少」。
+- 在 `src/kit/owners.json` 登記歸屬；歸 `region`／`key`／`lines`／`wiring` 四種的，先在 `sync_project.py` 寫處理程式並更新 `HANDLED`，否則同步器拒絕啟動。新增產生的區段時 `owners.json` 宣告 `regions`，`REGIONS`／`HANDLED` 跟著動。
+- 改跨工具表改 `src/kit/capabilities.json`，不改 `kit.md`。
+- 新增要搬進 `bootstrap.py` 的同步函式，名字加進 `build_kit.SHARED`；少了重生時報 `sync_project.py has no …`。
+
+[為什麼](../../../docs/rationale.md#rule-1)
+
+### 改 handoff skill 範本
+
+- 改 `src/kit/files/.claude/skills/handoff/*.tmpl`；AGENTS 範本的共用制度標記跟 skill 同版本。
+- 改到拆分前逐字搬來的行，「skill 拆分」會擋：還原，或在 `tools/skill_split_baseline.json` 的 `rewritten` 用插入的方式寫明去處。
+- 改了模式檔的段落標題，「skill 規則對照表」會擋，要一起改 `reasons.md` 對照表。
+- 檔頭 `source: src/kit v…` 的字樣不要改：已部署專案的開場 hook 用這串字面比對版本。
+
+[為什麼](../../../docs/rationale.md#dev-notes)
+
+### 改安裝程式
+
+- `tests/test_installer.py` 直接 import `installer.py`、從 `src/kit/` 讀範本，是變異測試的對象；`tests/test_bootstrap_repo.py` 在暫存資料夾實跑建好的 `bootstrap.py`（空資料夾、已有檔案、更新、CRLF、兩支 hook）。
+- 安裝程式只碰本機：不連網、不 commit、不推送、不建 GitHub repo。要加這類動作，先問使用者改需求（v3 Q49）。
+
+[為什麼](../../../docs/rationale.md#rule-1)
+
+### 副本規則
+
+拓撲在 [ARCHITECTURE.md](../../../ARCHITECTURE.md)。動副本或接線之前，先讀對應理由段落的完整原文。
+
+- 改完範本，所有副本一起覆蓋，含選用的兩個全域 `skills/handoff/`。[為什麼](../../../docs/rationale.md#copy-1)
+- Codex 與 Claude Code 掛同樣兩個 `.sh`，不在 `.codex/` 複製第二份；Windows 的 `codex-hook.cmd` 只做管線。[為什麼](../../../docs/rationale.md#copy-2)
+- Antigravity 2026-11-13 起移出範本（v3 D8）：舊 3.18–3.20 不再產出，已部署專案裡那三個檔不同步也不刪，清不清由使用者決定；要重新支援先讀理由裡的四個約束。[為什麼](../../../docs/rationale.md#copy-3)
+- 接線路徑一律相對、不假設 cwd：前面掛 `$(git rev-parse --show-cdup)`。[為什麼](../../../docs/rationale.md#copy-4)
+- `.agents/` 只放指標與接線，skill 指標的 `description` 寫滿觸發詞。[為什麼](../../../docs/rationale.md#copy-5)
+- Codex 啟動器也要同步（`sync_project.py --codex-only`）；接線改過要重新審核並驗收實際執行。[為什麼](../../../docs/rationale.md#copy-6)
+- 本 repo 自己的 `HANDOFF.md`、兩支 `repo-*.sh`、`.claude/settings.json`、`.codex/hooks.json` 不在拓撲裡，`sync_project.py` 不碰；兩支 `repo-*.sh` 是 3.10、3.11 的手貼副本，驗證器比對逐字相同。[為什麼](../../../docs/rationale.md#copy-7)
+
+### 改兩支 hook 的訊息時
+
+- 雙引號裡不寫反引號，欄位名用「」。[為什麼](../../../docs/rationale.md#hook-1)
+- `$變數` 緊接中文或全形標點時寫成 `${變數}`。[為什麼](../../../docs/rationale.md#hook-2)
+- 用腳本改時不把 patch 從 heredoc 餵進 `python -`；把 patch 寫成檔案再執行，或用 `chr(10)` 組字串。[為什麼](../../../docs/rationale.md#hook-3)
+- 用腳本改 `.md` 不手寫 `\u` 轉義；patch 加「命中數 ≠ 1 就 abort」。[為什麼](../../../docs/rationale.md#hook-4)
+
+### 指標檔與行末
+
+- 本 repo 的 `CLAUDE.md` 只有一行 `@AGENTS.md`，不要改回「去讀 AGENTS.md」的句子；本專案不支援 Gemini，不放 `GEMINI.md`。[為什麼](../../../docs/rationale.md#pointer)
+- `.gitattributes` 強制 `eol=lf`；用 Python 改寫記得 `newline=''`。[為什麼](../../../docs/rationale.md#eol)
+
+## 做完怎麼確認
+
+- `python3 -X utf8 tools/verify_bootstrap.py` exit 0 才算改完（有 `skip` 是 1）；提交前加 `--staged`，有未暫存或未追蹤的檔回 2。印「提醒」的項目不影響結束碼，但要轉告使用者；`--quiet` 只隱藏成功的明細。
+- 全套驗證在 macOS 約 35 秒，原生 Windows 約 3–4 分鐘，會超過指令工具預設的 120 秒上限，逾時不等於失敗。Windows 上 `python3` 是 WindowsApps 別名，要用 `python`。
+- 提交指令用 `&&` 綁住驗證的結束碼。macOS 的 zsh 跟 bash 不同的寫法（管線結束碼、`echo =====`、未加引號的 `$變數`）在 handoff skill 的 `env.md`「macOS」一節，本 repo 讀全域那份或 `src/kit/files/.claude/skills/handoff/env.md.tmpl`。
+
+[為什麼](../../../docs/rationale.md#rule-4)

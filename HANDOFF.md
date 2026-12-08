@@ -30,7 +30,7 @@
 2. D16 殘留（期 5 前清完，驗證器列為提醒）：`experiments/handoff-ab` 的程式還用舊欄位名與舊標記（期 3 一起改）；`check_system.py` 專案設定區兩個 `PROJECT-BOOTSTRAP.md` 豁免路徑；`src/project_bootstrap/surfaces.py` 的 Antigravity 轉接程式碼（比較程序已不跑它）。`.codex/config.toml` 範本還沒裝（I12，期 3）。
 3. 本 repo 跟部署結構還差的（`ARCHITECTURE.md`「共用結構」段）：README 段落、`CHANGELOG.md` 只寫改了什麼、`.gitignore`／`.gitattributes` 的產生區段、`.codex/config.toml`；skill、hook、文件檢查是「例外」，刻意不對齊。
 4. Q65 的六份文件十欄提案須在期 3 開跑前由使用者裁定（[待決事項](docs/design/open-questions.md)）。
-5. handoff skill（七檔與 Codex 指標）及專案操作食譜 skill 的十欄提案尚待起草；食譜寫法定了才把 `docs/maintenance.md` 拆成食譜 skill，拆之前先問「AGENTS 寫作規範」改放哪裡。
+5. handoff skill（七檔與 Codex 指標）的十欄提案尚待起草。操作食譜的四項制度檢查（frontmatter、段落、入口字元數、指標一致）還沒寫進 `check_system.py`（I8）。
 6. 使用者 2026-11-21 排定「之後再辦」：handoff skill 七個範本裡混在現況中的搬遷經過；`src/kit/kit.md` 把現況與經過分開。沒要求就不動。
 
 ## 地雷與注意事項
@@ -59,4 +59,4 @@
 
 ## 懸置事項（AI 勿自行處理）
 
-- Q66：操作食譜 skill 的十欄規定與維護手冊拆法，草稿已寫，等使用者裁定。
+- 無。

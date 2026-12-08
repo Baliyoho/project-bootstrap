@@ -64,7 +64,7 @@
         },
         {
           "path": "src/project_bootstrap/trail_sources.py",
-          "scope": "從本 repo 的 AGENTS／docs/maintenance.md／docs/rationale.md、ARCHITECTURE、實施計畫、路線圖與 docs/history.md 讀出規則、決策與路線，不另存第二份"
+          "scope": "從本 repo 的 AGENTS／.claude/skills 操作食譜／docs/rationale.md、ARCHITECTURE、實施計畫、路線圖與 docs/history.md 讀出規則、決策與路線，不另存第二份"
         },
         {
           "path": "tests/test_trail.py",
@@ -94,7 +94,7 @@
         },
         {
           "path": "src/project_bootstrap/trail_sources.py",
-          "scope": "從本 repo 的 AGENTS／docs/maintenance.md／docs/rationale.md、ARCHITECTURE、實施計畫、路線圖與 docs/history.md 讀出規則、決策與路線，不另存第二份"
+          "scope": "從本 repo 的 AGENTS／.claude/skills 操作食譜／docs/rationale.md、ARCHITECTURE、實施計畫、路線圖與 docs/history.md 讀出規則、決策與路線，不另存第二份"
         },
         {
           "path": "tests/test_trail.py",
@@ -124,7 +124,7 @@
         },
         {
           "path": "src/project_bootstrap/trail_sources.py",
-          "scope": "從本 repo 的 AGENTS／docs/maintenance.md／docs/rationale.md、ARCHITECTURE、實施計畫、路線圖與 docs/history.md 讀出規則、決策與路線，不另存第二份"
+          "scope": "從本 repo 的 AGENTS／.claude/skills 操作食譜／docs/rationale.md、ARCHITECTURE、實施計畫、路線圖與 docs/history.md 讀出規則、決策與路線，不另存第二份"
         },
         {
           "path": "tests/test_trail.py",

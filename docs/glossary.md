@@ -13,7 +13,8 @@
 - **預設分支**（default branch）：測試要一直是過的那條分支，通常是 `main`。
 - **工作分支**（feature branch）：`HANDOFF.md` 指定下一棒要接著做的分支。
 - **常態入口**（always-loaded context）：每個 session 開場一定會讀的檔：共用制度、專案的 `AGENTS.md`、`HANDOFF.md`。
-- **按需讀取的參考檔**（progressive disclosure）：只有遇到特定情況才讀的檔，例如 handoff skill、維護手冊。
+- **按需讀取的參考檔**（progressive disclosure）：只有遇到特定情況才讀的檔，例如 handoff skill、操作食譜。
+- **操作食譜**（runbook）：某一件操作非照做不可的步驟、會踩的坑與做完怎麼確認，存成 skill（`.claude/skills/<名稱>/`，給 Codex 的指標在 `.agents/skills/<名稱>/`）；條件式，同一操作做過兩次以上而且踩過坑才建。
 - **範本**（template）：本 repo 發到各專案的制度檔，由 `bootstrap.py` 寫入與更新。
 - **安裝程式**（installer）、**更新程式**（updater）：`bootstrap.py` 的安裝與更新；安裝把範本寫進專案，更新把範本管的部分升級到新版，專案自己寫的內容不動。
 - **開場 hook**（session start hook）：每個 session 開場自動跑的腳本：fetch 一次，印出時間、落後與領先、未提交檔數與 origin 上的工作中標記；只報事實，不下指示。

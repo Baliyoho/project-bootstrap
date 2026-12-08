@@ -165,6 +165,7 @@ class AgentsRuleTests(unittest.TestCase):
     AGENTS = (
         '- **規則一。** [為什麼](docs/rationale.md#one)\n'
         '- **規則二。** [為什麼](rationale.md#two)\n'
+        '- 食譜裡的規則 [為什麼](../../../docs/rationale.md#two)\n'
         '- **連到不存在的段落。** [為什麼](docs/rationale.md#gone)\n'
         '- 舊檔名不算 [為什麼](AGENTS-reasons.md#one)\n'
         '- 一般連結不算 [說明](README.md#one)\n')
@@ -176,6 +177,7 @@ class AgentsRuleTests(unittest.TestCase):
     def test_each_why_link_is_a_rule_and_each_section_a_decision(self):
         rules, decisions = rules_from_agents(self.AGENTS, self.REASONS)
         self.assertEqual(rules, [{'id': 'agents#one', 'decision': 'reasons#one'},
+                                 {'id': 'agents#two', 'decision': 'reasons#two'},
                                  {'id': 'agents#two', 'decision': 'reasons#two'},
                                  {'id': 'agents#gone', 'decision': 'reasons#gone'}])
         self.assertEqual(decisions[0], {
