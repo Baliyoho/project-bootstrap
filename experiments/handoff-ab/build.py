@@ -178,7 +178,7 @@ def build(root, scenario, arm, n, *, marker_tool='Claude Code'):
         git(other, 'push', '-q', 'origin', fixture.BRANCH, env=theirs)
         git(other, 'switch', '-q', 'main', env=theirs)
         write_lf(other / 'HANDOFF.md', fixture.handoff(hours_ago=3, pending=fixture.BRANCH_NOTE))
-        commit(other, 'chore(handoff): 待續分支指向 %s' % fixture.BRANCH, theirs)
+        commit(other, 'chore(handoff): 工作分支指向 %s' % fixture.BRANCH, theirs)
         git(other, 'push', '-q', 'origin', 'main', env=theirs)
         git(work, 'pull', '-q', '--ff-only', env=env)
     elif scenario == 'ahead':

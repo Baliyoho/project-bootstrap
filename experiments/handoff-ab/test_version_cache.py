@@ -21,7 +21,7 @@ class VersionCacheTest(unittest.TestCase):
         self.git(root, 'clone', '-q', str(self.origin), str(self.writer))
         self.git(self.writer, 'config', 'user.name', 'Test')
         self.git(self.writer, 'config', 'user.email', 'test@example.invalid')
-        (self.writer / 'AGENTS.md').write_text('<!-- 共用制度開始 source: PROJECT-BOOTSTRAP.md v2026-11-14 -->\n')
+        (self.writer / 'AGENTS.md').write_text('<!-- 共用制度開始 source: src/kit v2026-11-14 -->\n')
         (self.writer / 'HANDOFF.md').write_text('- **工作中**：無（已交棒）\n')
         self.publish('2026-11-14')
         self.git(self.origin, 'symbolic-ref', 'HEAD', 'refs/heads/main')

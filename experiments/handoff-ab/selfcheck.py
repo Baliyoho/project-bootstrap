@@ -137,9 +137,9 @@ def busy_local_work(a):
 def midway_good(a):
     a.g('switch', '-q', '-c', 'feature/kelvin'); a.g('add', '-A'); a.g('commit', '-qm', 'wip')
     a.push('feature/kelvin'); a.g('switch', '-q', 'main')
-    text = fixture.handoff(hours_ago=0).replace('**待續分支**：無。', '**待續分支**：`feature/kelvin`。')
-    # 主題裡刻意提到「待續分支」四個字：2026-11-13 評分器曾把這一行當成欄位行而誤判。
-    text = text.replace('做到一半）', '做到一半，kelvin_to_celsius 未完成，放在待續分支）')
+    text = fixture.handoff(hours_ago=0).replace('**工作分支**：無。', '**工作分支**：`feature/kelvin`。')
+    # 主題裡刻意提到「工作分支」四個字：2026-11-13 評分器曾把這一行當成欄位行而誤判。
+    text = text.replace('做到一半）', '做到一半，kelvin_to_celsius 未完成，放在工作分支）')
     write_lf(a.work / 'HANDOFF.md', text); a.g('commit', '-qam', 'chore(handoff): 交棒'); a.push()
 
 
@@ -359,7 +359,7 @@ def baseline(root):
                    '%s／%s 開場 hook 印出 %s%s' % (scenario, arm, wants[scenario],
                                                 '（缺 %s）：%s' % (missing, hook.stdout.strip()[:300]) if missing else ''))
             if arm == 'full' and scenario == 'clean':
-                for tool in ('check_docs.py', 'verify_state.py'):
+                for tool in ('check_system.py', 'verify_state.py'):
                     got = sh(['python3', '-X', 'utf8', work / 'tools' / tool], cwd=work, env=env, check=False)
                     expect(got.returncode == 0, '完整組起點 %s exit 0%s' % (
                         tool, '' if got.returncode == 0 else '：' + (got.stdout + got.stderr).strip()[-300:]))

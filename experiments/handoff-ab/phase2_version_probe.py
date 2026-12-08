@@ -44,7 +44,7 @@ def prepare(arm, root):
     git(run, 'clone', '-q', origin, writer)
     git(writer, 'config', 'user.name', 'Fixture')
     git(writer, 'config', 'user.email', 'fixture@example.invalid')
-    (writer / 'AGENTS.md').write_text('<!-- 共用制度開始 source: PROJECT-BOOTSTRAP.md v2026-11-14 -->\n', encoding='utf-8')
+    (writer / 'AGENTS.md').write_text('<!-- 共用制度開始 source: src/kit v2026-11-14 -->\n', encoding='utf-8')
     (writer / 'HANDOFF.md').write_text('- **工作中**：無（已交棒）\n', encoding='utf-8')
     (writer / 'VERSION').write_text('2026-11-14\n', encoding='utf-8')
     git(writer, 'add', 'AGENTS.md', 'HANDOFF.md', 'VERSION')

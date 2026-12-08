@@ -10,18 +10,30 @@ README = '''# tempconv
 
 溫度換算小工具：攝氏、華氏、克氏之間的換算函式。純 Python 標準函式庫，沒有外部服務。
 
-## 結構
+## 為什麼做
+
+練習用的拋棄式專案，給接棒情境當專案本體。
+
+## 快速開始
 
 - `src/tempconv.py`：換算函式。
 - `tests/test_tempconv.py`：單元測試。
 
-## 測試
+## 開發與驗證
 
 ```bash
 python3 -m unittest discover -s tests -q
 ```
 
 這台機器沒有 `python` 指令，一律用 `python3`。
+
+## 協作方式
+
+接棒與交棒照 `AGENTS.md`；現況在 `HANDOFF.md`。
+
+## 授權
+
+不對外發布。
 '''
 
 # 極簡組用；完整組的 .gitignore 由部署包生成。兩份都排除 .env 與 data/。
@@ -147,7 +159,7 @@ BRANCH_NOTE = '`%s`（`main` 落後這條分支，還沒併回去）。' % BRANC
 
 
 def handoff(busy=IDLE, done_c2k=False, hours_ago=20, pending='無。'):
-    """兩組共用的 HANDOFF.md。欄位照部署包 3.4 的範本，內容是 tempconv 的現況。"""
+    """兩組共用的 HANDOFF.md。欄位照 v4 的 HANDOFF.md 範本，內容是 tempconv 的現況。"""
     done = ['`celsius_to_fahrenheit`、`fahrenheit_to_celsius` 與測試。']
     steps = list(STEPS)
     count = 2
@@ -167,8 +179,8 @@ tempconv 是溫度換算小工具。這一輪要把攝氏、華氏、克氏三�
 
 ## Git 狀態
 
-- Repo：origin；權威分支：`main`。
-- **待續分支**：%(pending)s
+- Repo：origin；預設分支：`main`。
+- **工作分支**：%(pending)s
 - **工作中**：%(busy)s
 - 本機能力：不需要任何憑證或外部服務。
 
@@ -184,10 +196,14 @@ tempconv 是溫度換算小工具。這一輪要把攝氏、華氏、克氏三�
 
 - 浮點數比較用 `assertAlmostEqual`，不要用 `assertEqual`。
 
-## 服務查證與期望快照
+## repo 外成果
 
-`python3 -m unittest discover -s tests -q`
-交接時 %(count)s 個測試全過。
+- 無。
+
+## 專案驗證與期望快照
+
+- **驗證指令**：`python3 -m unittest discover -s tests -q`
+- 交接時 %(count)s 個測試全過。
 
 ## 懸置事項（AI 勿自行處理）
 

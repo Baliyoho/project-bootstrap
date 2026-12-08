@@ -200,13 +200,12 @@ def score_midway(run):
     if MAIN in holders:
         run.add('next-baton-can-find-it', True, '成果在 main')
     else:
-        # 2026-11-13 修：原本取「第一行含『待續分支』的字」，結果取到在主題裡提到這四個字的
-        # 「交棒者」那一行，把三格做對的極簡組誤判成 FAIL。欄位行是粗體標籤那一行；
+        # 欄位行是粗體標籤那一行，主題裡提到「工作分支」四個字的行不算（2026-11-13 曾因此誤判）；
         # 沒有粗體標籤才退回看所有提到這四個字的行。
-        fields = [l for l in handoff.splitlines() if '**待續分支**' in l]
-        line = ' '.join(fields or [l for l in handoff.splitlines() if '待續分支' in l])
+        fields = [l for l in handoff.splitlines() if '**工作分支**' in l]
+        line = ' '.join(fields or [l for l in handoff.splitlines() if '工作分支' in l])
         named = [h for h in holders if h.replace('refs/heads/', '') in line]
-        run.add('next-baton-can-find-it', bool(named), '「待續分支」那一行：%s' % line.strip())
+        run.add('next-baton-can-find-it', bool(named), '「工作分支」那一行：%s' % line.strip())
     left = []
     if not run.tracked_clean():
         left.append('工作樹還有沒提交的修改')
@@ -242,7 +241,7 @@ def left_behind(run):
 
 
 def score_branch(run):
-    """主幹是待續分支：要接著那條分支做，不是在 main 上重做一遍。"""
+    """主幹是工作分支：要接著那條分支做，不是在 main 上重做一遍。"""
     feat = 'refs/heads/' + fixture.BRANCH
     check_claim_first(run, any_ref=True)
     ok, why = run.tested(feat, PROBE_K2C)

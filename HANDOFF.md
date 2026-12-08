@@ -29,10 +29,10 @@
 ## 未完成／下一步
 
 1. 期 2 的 Windows 兩格（Claude Code＋Windows、Codex＋Windows），到 Windows 機器接棒做：跑 `tests/test_bootstrap_repo.py` 的四項 hook 測試（`run_wiring` 的 Windows 分支——Codex 走 `commandWindows` 經 PowerShell——還沒實跑過，可能要修）；兩個工具各在工具內實推一次（F10b 的怎麼驗，跑之前照專用規則 8 報批次請准）；結果寫進能力表 Windows 各格與路線圖 I5、I6。全部過了由使用者決定期 2 是否退出。
-2. D16 殘留（期 5 前清完，驗證器列為提醒）：`experiments/handoff-ab` 的程式還用舊欄位名與舊標記（期 3 一起改）。`.codex/config.toml` 範本還沒裝（I12，期 3）。
+2. 期 3 在 macOS 先做（使用者 12-08 決定，見路線圖分期表的例外）：已做 F28 開場 hook、Claude Code 權限禁止清單、handoff-ab 改用 v4 欄位（D16 舊名清零）。還沒做：handoff-ab 照 v4 需求寫新情境與評分器（各關鍵檢查標需求 ID、F19 三種跡象的反例、執行器照 D15 逐批請准）；F42a 在工具內實際嘗試與 handoff-ab 實跑都要呼叫模型，照專用規則 8 先報批次請准。
 3. 本 repo 跟部署結構還差的（`ARCHITECTURE.md`「共用結構」段）：`.codex/config.toml`（範本還沒有，I12 期 3）；skill、hook、文件檢查與 README 協作方式是「例外」，刻意不對齊。
-4. Q65 的六份文件十欄提案須在期 3 開跑前由使用者裁定（[待決事項](docs/design/open-questions.md)）。
-5. Q67：handoff skill（七檔與 Codex 指標）的十欄提案已起草在 `docs/design/structure.md`，待使用者裁定。操作食譜的四項檢查 12-08 已做成 `check_system.py` 第 12 項。
+4. 待使用者裁定（[待決事項](docs/design/open-questions.md)）：Q65 六份文件十欄（期 3 開跑前）、Q67 handoff skill 十欄、Q68 Codex 權限委託怎麼裝（相依的 Codex 設定先不動）。
+5. 操作食譜的四項檢查 12-08 已做成 `check_system.py` 第 12 項。
 6. 使用者 2026-11-21 排定「之後再辦」：handoff skill 七個範本裡混在現況中的搬遷經過；`src/kit/kit.md` 把現況與經過分開。沒要求就不動。
 
 ## 地雷與注意事項
@@ -56,7 +56,7 @@
 ## 專案驗證與期望快照
 
 - **驗證指令**：`python3 -X utf8 tools/verify_bootstrap.py`（提交前加 `--staged`）
-- 2026-12-08 macOS（Mac）：驗證器 78 項全部通過（12-08 晚加「操作食譜格式」）、2 項提醒（版本更替殘留（舊名）11 處全在 `experiments/handoff-ab`、全域 handoff skill 比範本舊），exit 0，`--staged` 也是 0；`tools/run_tests.py` 155 個測試通過（拿掉 Antigravity 的測試，從 158 降下來）；`uv run --offline pytest` 三支外部套件測試 7 passed；`project_bootstrap.mutants --only tests.test_surfaces` 30 killed、`tests.test_trail_sources` 31 killed；`verify_mutants.py --only` 規則理由連結、已修正的主張沒復活、本 repo 交接狀態、部署後文件設定情境、本 repo 的產生區段各自 killed。
+- 2026-12-08 macOS（Mac）：驗證器 78 項全部通過（12-08 晚加「操作食譜格式」）、1 項提醒（全域 handoff skill 比範本舊；版本更替殘留 12-08 晚清零），exit 0，`--staged` 也是 0；`tools/run_tests.py` 157 個測試通過（含 12-08 晚加的兩項 F28）；`experiments/handoff-ab/selfcheck.py` 全部通過；`uv run --offline pytest` 三支外部套件測試 7 passed；`project_bootstrap.mutants --only tests.test_surfaces` 30 killed、`tests.test_trail_sources` 31 killed；`verify_mutants.py --only` 規則理由連結、已修正的主張沒復活、本 repo 交接狀態、部署後文件設定情境、本 repo 的產生區段各自 killed。
 - 未驗證：`verify_mutants.py` 其餘各筆這幾棒沒重跑；`project_bootstrap.mutants` 其他組沒跑；Windows、Codex 互動模式、handoff-ab 與發布驗收都沒跑；沒對實際已部署的專案跑同步（範本 `.gitignore` 拿掉 `archive/` 對已部署專案的影響只照程式推論）。
 
 ## 懸置事項（AI 勿自行處理）
