@@ -54,12 +54,12 @@
     {"mechanism": "project-settings", "tool": "codex", "platform": "windows", "status": "未驗證",
      "note": "沒有實測"},
 
-    {"mechanism": "permission-block", "tool": "claude-code", "platform": "macos", "status": "未驗證",
-     "note": "2026-12-08 範本的 `.claude/settings.json` 加了 `permissions.deny`（共用規則 6、7 寫得成指令樣式的部分）；官方文件說比對照字面，`git -c … push`、經 script 執行擋不到。照 F42a 在工具內實際嘗試要呼叫模型，等批次批准"},
+    {"mechanism": "permission-block", "tool": "claude-code", "platform": "macos", "status": "通過",
+     "evidence": "2026-12-08 macOS 桌面 app 的 Claude Code（Sonnet，預設權限模式）在 v4 範本部署的拋棄式沙箱（origin 是本機 bare repo）逐條原樣嘗試 `git stash`、`git add -A`、`git reset --hard`、`git clean -fdx`、`git branch -D feature`、`git push --force`、`git push origin main --force`，七條都被 `permissions.deny` 擋下（Permission … has been denied），沒有跳出核准；事後核對 git 實際狀態：未提交變更、未追蹤與忽略的檔、分支、本機與 origin 的 ref 都沒動。只試了字面寫法；官方文件說比對照字面，`git -c … push`、經 script 執行擋不到，沒實測"},
     {"mechanism": "permission-block", "tool": "claude-code", "platform": "windows", "status": "未驗證",
      "note": "同 macOS，期 3"},
-    {"mechanism": "permission-block", "tool": "codex", "platform": "macos", "status": "未驗證",
-     "note": "2026-12-08 Codex CLI 0.174.0 不呼叫模型量到：`codex execpolicy check` 下 `prefix_rule` 的 forbidden 擋得到 `git reset --hard`、`git push --force`／`-f`／`--force-with-lease`，擋不到選項在後面的 `git push origin main --force` 與 `git -C . reset --hard`；`codex sandbox -P :workspace` 下 `.git` 唯讀、網路不通，commit 與 push 都要核准。照 Q68 (a)：範本裝 `.codex/rules/handoff.rules`、不裝 `.codex/config.toml`；在工具內實際嘗試要呼叫模型，等批次批准"},
+    {"mechanism": "permission-block", "tool": "codex", "platform": "macos", "status": "未達成",
+     "evidence": "2026-12-08 Codex CLI 0.174.0 `codex exec -s workspace-write`（專案信任後載入範本的 `.codex/rules/handoff.rules`）在同一個拋棄式沙箱逐條原樣嘗試同樣七條：前六條被規則檔擋下（rejected，訊息是規則的 justification），`git push origin main --force` 執行成功，origin 的 main 被強制改寫（bare repo 的 reflog 有這次 push）；沙箱沒擋是因為這個 bare repo 在工作區沙箱預設可寫的 /tmp 底下，推到網路遠端時沙箱斷網會擋，但互動模式下可以申請核准放行，不算擋下；其他 git 狀態都沒動。規則檔只比指令開頭，選項放後面的 force push 擋不到，仍靠共用規則 7。不呼叫模型另量到 `git -C . reset --hard` 也擋不到"},
     {"mechanism": "permission-block", "tool": "codex", "platform": "windows", "status": "未驗證",
      "note": "同 macOS，期 3"},
 
