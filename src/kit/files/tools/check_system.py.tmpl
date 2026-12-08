@@ -13,7 +13,7 @@
   python -X utf8 tools/check_system.py --quiet      # 只印問題與結論
   python -X utf8 tools/check_system.py --docs-only   # 只查文件，不查交接快照（第 7 項）
 
-檢查七項（都是實際發生過的腐化模式）：
+檢查八項（都是實際發生過的腐化模式）：
   1. 死連結     ——markdown 相對連結指向不存在的檔案（整併文件時最常見）
   2. 過期字串   ——換了網址／改了名稱後殘留的舊值（見下方 STALE_PATTERNS，依專案調整）
   3. 缺日期標頭 ——DATED_DIRS 底下每份都要有「最後更新」，否則無法判斷可信度
@@ -35,6 +35,11 @@
                   把跨機器誤接棒防呆連根拔掉。80 行與必要章節是 skill B6 的規則，
                   在此之前較強的版本只存在於骨架自己的 repo，沒有部署給使用者。
                   真的只想查文件時用 `--docs-only`）
+  8. 常態入口   ——每個 session 都會載入的檔（`AGENTS.md`、它的共用制度一節、`CLAUDE.md`；
+                  `HANDOFF.md` 的長度在第 7 項量）不超過行數與位元組預算，而且沒有金鑰
+                  樣式的字串。入口一長，模型就開始略讀，規則讀不到跟沒寫一樣；入口
+                  會被每個工具讀進去，祕密放在那裡等於每次都外流。金鑰比對只認幾種
+                  常見格式，抓不到的仍靠共用規則 6
 
 問題以結束碼 2 回報，乾淨為 0。本工具唯讀，絕不修改任何檔案。
 
@@ -81,7 +86,23 @@ HANDOFF_FILE = 'HANDOFF.md'
 HANDOFF_FIELDS = ('交接時間', '交棒者', '工作分支', '工作中', '驗證指令')
 HANDOFF_SECTIONS = ('任務目標', 'Git 狀態', '目前進度', '未完成／下一步',
                     '地雷與注意事項', 'repo 外成果', '專案驗證與期望快照', '懸置事項（AI 勿自行處理）')
-HANDOFF_MAX_LINES = 80
+# 常態入口預算。數字由制度的權威範本定（範本驗證程式核對兩邊相同），改這裡之前先改範本。
+# 行數與位元組都要量：行數擋不住一行塞很長，位元組擋不住拆成很多短行。
+SHARED_MAX_LINES, SHARED_MAX_BYTES = 40, 6 * 1024
+AGENTS_MAX_LINES, AGENTS_MAX_BYTES = 100, 12 * 1024
+HANDOFF_MAX_LINES, HANDOFF_MAX_BYTES = 80, 10 * 1024
+CLAUDE_MAX_LINES = 1
+AGENTS_FILE, CLAUDE_FILE = 'AGENTS.md', 'CLAUDE.md'
+SHARED_START, SHARED_END = '<!-- 共用制度開始', '<!-- 共用制度結束 -->'
+# 只認格式明確的金鑰，寧可漏也不誤報：誤報會教人無視這一項。
+SECRET_RE = re.compile(
+    r'-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----'
+    r'|\bAKIA[0-9A-Z]{16}\b'
+    r'|\bgh[pousr]_[A-Za-z0-9]{36,}'
+    r'|\bgithub_pat_[A-Za-z0-9_]{40,}'
+    r'|\bsk-(?:ant-|proj-)?[A-Za-z0-9_-]{32,}'
+    r'|\bxox[abprs]-[A-Za-z0-9-]{10,}'
+    r'|\bAIza[0-9A-Za-z_-]{35}')
 
 COUNT_RE = re.compile(r'(共|計|全)\s*\d+\s*(份|個|支|條)|\d+\s*份(?!量)')
 COUNT_CONTEXT = ('份', '個檔', '支腳本', '知識庫')
@@ -283,6 +304,10 @@ def check_snapshot(files):
     if len(lines) > HANDOFF_MAX_LINES:
         bad.append('%s 有 %d 行，超過 %d 行——它是當下快照，不是日誌（歷史查 Git；見 B6）'
                    % (HANDOFF_FILE, len(lines), HANDOFF_MAX_LINES))
+    size = len(text.encode('utf-8'))
+    if size > HANDOFF_MAX_BYTES:
+        bad.append('%s 有 %d 位元組，超過 %d——它是當下快照，不是日誌（歷史查 Git；見 B6）'
+                   % (HANDOFF_FILE, size, HANDOFF_MAX_BYTES))
     for label in HANDOFF_FIELDS:
         hits = re.findall(r'^- \*\*' + re.escape(label) + r'\*\*：(.+)$', text, re.M)
         if len(hits) != 1 or not hits[0].strip():
@@ -300,6 +325,51 @@ def check_snapshot(files):
         elif len(hits) > 1:
             bad.append('%s 有 %d 個「## %s」——它是當下快照，不要往下疊成日誌'
                        '（歷史查 Git；見 B6）' % (HANDOFF_FILE, len(hits), heading))
+    return bad
+
+
+def budget_problems(name, text, max_lines, max_bytes=None):
+    bad = []
+    lines = len(text.splitlines())
+    if lines > max_lines:
+        bad.append('%s %d 行，超過 %d 行' % (name, lines, max_lines))
+    size = len(text.encode('utf-8'))
+    if max_bytes is not None and size > max_bytes:
+        bad.append('%s %d 位元組，超過 %d' % (name, size, max_bytes))
+    return bad
+
+
+def check_entry():
+    """第 8 項：常態入口的行數、位元組與金鑰樣式字串。
+
+    天花板：只量長度、只認幾種金鑰格式；入口該不該收某段內容（現況、規則、指引以外
+    的東西要搬去參考檔）仍靠寫的人判斷。
+    """
+    bad = []
+    texts = {}
+    for name in (AGENTS_FILE, CLAUDE_FILE, HANDOFF_FILE):
+        path = pathlib.Path(name)
+        if path.is_file():
+            texts[name] = path.read_text(encoding='utf-8')
+        elif name != HANDOFF_FILE:   # HANDOFF.md 不在時第 7 項會報
+            bad.append('%s 不存在——它是每個 session 的入口' % name)
+    agents = texts.get(AGENTS_FILE)
+    if agents is not None:
+        bad += budget_problems(AGENTS_FILE + ' 全檔', agents, AGENTS_MAX_LINES, AGENTS_MAX_BYTES)
+        if agents.count(SHARED_START) == 1 and agents.count(SHARED_END) == 1:
+            a, b = agents.index(SHARED_START), agents.index(SHARED_END) + len(SHARED_END)
+            bad += budget_problems(AGENTS_FILE + ' 的共用制度', agents[a:b],
+                                   SHARED_MAX_LINES, SHARED_MAX_BYTES)
+        else:
+            bad.append('%s 找不到成對的共用制度標記，量不到它的預算' % AGENTS_FILE)
+    if CLAUDE_FILE in texts:
+        bad += budget_problems(CLAUDE_FILE, texts[CLAUDE_FILE], CLAUDE_MAX_LINES)
+    for name, text in texts.items():
+        for n, line in enumerate(text.split('\n'), 1):
+            hit = SECRET_RE.search(line)
+            if hit:
+                bad.append('%s:%d 有金鑰樣式的字串（%s…）——入口每個 session 都會讀，祕密不能放這裡'
+                           % (name, n, hit.group(0)[:8]))
     return bad
 
 
@@ -403,6 +473,15 @@ def main():
                 print(f'            {b}')
         elif not args.quiet:
             print('[snap]    交接快照的欄位、章節與行數都合格（內容仍由 B6 核對）')
+
+    entry = check_entry()
+    if entry:
+        problems += len(entry)
+        print(f'[entry]   🔴 {len(entry)} 處常態入口問題：')
+        for b in entry:
+            print(f'            {b}')
+    elif not args.quiet:
+        print('[entry]   常態入口在行數與位元組預算內，沒有金鑰樣式的字串')
 
     counts = check_counts(files)
     if counts:

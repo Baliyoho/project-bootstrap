@@ -62,7 +62,8 @@
 | 核心與實例優先序 | skill／README 宣告一致、override 範圍明確、7 個負向測試；同步對舊實例列版本與 MIGRATE，不改寫 | 不同步的舊協定會推翻新程序（F10） |
 | 接力協調邊界 | A2.5／A5 明列協調訊號非鎖、SHA 比對與禁止自動奪權，4 個文字負向測試 | 不宣稱並行互斥；原子 claim 留待另案（F12） |
 | skill 拆分 | 七個 skill 檔齊全、同版本、都在 `WHOLE`；入口＋`mode-a.md` ≤6,000 字元；入口 12 條、`mode-a.md` 12 條必備句；拆分前每一行逐字留存或列入已改寫清單（13 行） | 入口指向不存在的檔、同步只寫一半、濃縮時丟了停止條件或理由。不證明模型會去讀模式檔 |
-| AGENTS.md 共用制度 | 開始／結束標記成對、35 條必備條件（v3 第 5 節；每條共用規則至少一條，三個 ### 節與 ## 大段標題都在，v3 Q58）、共用 ≤40 行、全檔 ≤100 行（v3 D11）、開始標記的版本等於 `VERSION`；39 個負向測試 | 每個 session 都載入的那一層缺了條件、長過預算，或版本提示失準。只證明文字在，不證明模型照做 |
+| AGENTS.md 共用制度 | 開始／結束標記成對、35 條必備條件（v3 第 5 節；每條共用規則至少一條，三個 ### 節與 ## 大段標題都在，v3 Q58）、開始標記的版本等於 `VERSION`；負向測試 | 每個 session 都載入的那一層缺了條件，或版本提示失準。只證明文字在，不證明模型照做 |
+| 常態入口預算 | 數字從範本說明第 2 節「常態入口預算」照句型讀出（讀不到就 FAIL、不退回寫死的值）；部署後 `check_system.py` 的預算常數與開場 hook 行數上限等於它；本 repo 與部署成果的共用制度、`AGENTS.md` 全檔、`HANDOFF.md` 量行數與位元組，`CLAUDE.md` 量行數；入口沒有金鑰樣式字串。每種超出（含只超位元組不超行數）、標記不見、檔不見、七種金鑰格式各一個反例，另有一個像金鑰的普通字不得誤報（F22、D12） | 入口越長模型越會略讀；只量行數擋不住一行塞很長；數字在兩處各寫一份會悄悄分岔；祕密寫進每個工具都讀的檔。金鑰只認格式明確的幾種，其餘仍靠共用規則 6 |
 | 同步補齊模式檔 | 只有單檔的舊專案會補上五個新檔、入口最後寫、不認得的檔列為 EXTRA；1 個負向測試 | 同步後新入口指向不存在的模式檔 |
 | 產生的區段與版本更替 | 標記裡被改過整段換回、標記外不動、已是權威版不寫、兩種插入位置、權威版四種壞法與專案壞標記報錯零寫入、同一檔兩個區段各自換、非 Markdown 用 `#` 註解、真的 `AGENTS.md` 共用制度同一條路；版本更替表搬檔保內容、新舊兩份都在列 MIGRATE 不刪、搬檔先於寫檔；2 個負向測試 | 共用內容手寫進專案擁有的部分就再也更新不到（F36、D6）；改名那一版把專案的舊檔留成孤兒，或搬檔把內容弄丟（D16） |
 | 同步共用制度 | `AGENTS.md` 沒有共用制度就插在第一個「## 」前、舊版整段換掉、標記外不動、已是權威版不寫、壞標記 FAIL 不寫、舊交接段落、「## 鐵律」與接在結束標記後的編號清單列 MIGRATE、新版「### 專用規則」不列（v3 Q58）、先於 skill 入口寫；2 個負向測試 | 新 skill 指向舊專案 `AGENTS.md` 裡不存在的共用制度（v3 Q34 前置） |
@@ -98,6 +99,7 @@ import importlib.machinery
 import importlib.util
 import tempfile
 import threading
+import types
 from contextlib import contextmanager, redirect_stdout, redirect_stderr
 from unittest.mock import patch
 from datetime import date
@@ -701,8 +703,52 @@ def facts_output_problems(out):
 
 SHARED_START = '<!-- 共用制度開始'
 SHARED_END = '<!-- 共用制度結束 -->'
-SHARED_MAX_LINES = 40   # 需求決策書 v3 D11
-AGENTS_MAX_LINES = 100
+KIT_DOC = ROOT / 'src/kit/kit.md'
+# 常態入口預算的數字只寫在範本說明第 2 節（F22）；本檔照句型讀出來，句子改寫時讀不到就 FAIL，
+# 不退回寫死的數字。
+BUDGET_SENTENCES = (
+    (('shared_lines', 'agents_lines', 'handoff_lines'),
+     r'共用制度最多 (\d+) 行，專案的 `AGENTS\.md` 全檔最多 (\d+) 行，`HANDOFF\.md` 最多 (\d+) 行'),
+    (('shared_kib', 'agents_kib', 'handoff_kib'),
+     r'共用制度最多 (\d+) KiB，專案的 `AGENTS\.md` 全檔最多 (\d+) KiB，`HANDOFF\.md` 最多 (\d+) KiB'),
+    (('claude_lines', 'facts_lines'), r'`CLAUDE\.md` (\d+) 行；開場 hook 輸出 ≤ (\d+) 行'),
+)
+# 部署後 check_system.py 的常數 ← 預算的哪個數字（KiB 換成位元組）
+BUDGET_CONSTANTS = (
+    ('SHARED_MAX_LINES', 'shared_lines', 1), ('SHARED_MAX_BYTES', 'shared_kib', 1024),
+    ('AGENTS_MAX_LINES', 'agents_lines', 1), ('AGENTS_MAX_BYTES', 'agents_kib', 1024),
+    ('HANDOFF_MAX_LINES', 'handoff_lines', 1), ('HANDOFF_MAX_BYTES', 'handoff_kib', 1024),
+    ('CLAUDE_MAX_LINES', 'claude_lines', 1),
+)
+
+
+def entry_budget(kit_text):
+    """從範本說明的「### 常態入口預算」一節讀出數字；讀不到就丟 ValueError。"""
+    section = re.search(r'^### 常態入口預算\n(.*?)(?=^#{1,3} |\Z)', kit_text, re.M | re.S)
+    if not section:
+        raise ValueError('範本說明找不到「### 常態入口預算」一節')
+    budget = {}
+    for keys, pattern in BUDGET_SENTENCES:
+        hits = re.findall(pattern, section[1])
+        if len(hits) != 1:
+            raise ValueError('「常態入口預算」要有且只有一句「%s」（讀到 %d 句）'
+                             % (pattern.replace('\\', '').replace('(d+)', 'N'), len(hits)))
+        budget.update(zip(keys, map(int, hits[0])))
+    return budget
+
+
+def budget_constant_problems(budget, checker, facts_max=None):
+    """部署後 check_system.py 的預算常數、本檔的開場 hook 行數，要等於範本說明的數字。"""
+    bad = []
+    for name, key, unit in BUDGET_CONSTANTS:
+        want = budget[key] * unit
+        got = getattr(checker, name, None)
+        if got != want:
+            bad.append('check_system.py 的 %s 是 %r，範本說明是 %d' % (name, got, want))
+    facts_max = FACTS_MAX_LINES if facts_max is None else facts_max
+    if facts_max != budget['facts_lines']:
+        bad.append('開場 hook 輸出上限 %d 行，範本說明是 %d 行' % (facts_max, budget['facts_lines']))
+    return bad
 
 
 def shared_rules(agents):
@@ -4576,17 +4622,11 @@ MODE_A_MUST = (
 
 
 def shared_rules_problems(agents, version):
-    """AGENTS.md 共用制度（v3 第 5 節、D11）：標記成對、內容齊、行數在預算內、版本與 VERSION 相同。"""
+    """AGENTS.md 共用制度（v3 第 5 節）：標記成對、內容齊、版本與 VERSION 相同；預算由「常態入口預算」量。"""
     shared = shared_rules(agents)
     if not shared:
         return ['AGENTS.md 找不到成對的共用制度開始／結束標記']
     bad = ['共用制度缺：' + token for token in SHARED_MUST if token not in shared]
-    n = shared.count('\n') + 1
-    if n > SHARED_MAX_LINES:
-        bad.append('共用制度 %d 行，超過 %d 行（v3 D11）' % (n, SHARED_MAX_LINES))
-    total = agents.rstrip('\n').count('\n') + 1
-    if total > AGENTS_MAX_LINES:
-        bad.append('AGENTS.md 全檔 %d 行，超過 %d 行（v3 D11）' % (total, AGENTS_MAX_LINES))
     mark = re.search(r'共用制度開始 source: PROJECT-BOOTSTRAP\.md v([0-9][0-9.-]*)', shared)
     if not mark:
         bad.append('共用制度開始標記沒有 source 版本（開場 hook 靠它比對上游）')
@@ -4604,19 +4644,116 @@ def step_shared_rules(dest):
     if not bad:
         for token in SHARED_MUST:
             cases.append(('拿掉 ' + token, agents.replace(token, '')))
-        pad = SHARED_MAX_LINES - (shared.count('\n') + 1) + 1
-        cases.append(('共用制度超過 40 行', agents.replace(SHARED_END, '-\n' * pad + SHARED_END)))
-        cases.append(('全檔超過 100 行', agents + '-\n' * AGENTS_MAX_LINES))
         cases.append(('結束標記不見', agents.replace(SHARED_END, '')))
         cases.append(('版本標記與 VERSION 不同', agents.replace('md v' + version, 'md v2000-01-01', 1)))
     for name, text in cases:
         if text == agents or not shared_rules_problems(text, version):
             bad.append('負向測試未擋：' + name)
     record('FAIL' if bad else 'OK', 'AGENTS.md 共用制度', '；'.join(bad) if bad else
-           '標記成對、%d 條必備條件、共用 %d／%d 行、全檔 %d／%d 行、版本與 VERSION 相同；%d 個負向測試'
-           '（只證明文字在、在預算內，不證明模型照做）'
-           % (len(SHARED_MUST), shared.count('\n') + 1, SHARED_MAX_LINES,
-              agents.rstrip('\n').count('\n') + 1, AGENTS_MAX_LINES, len(cases)))
+           '標記成對、%d 條必備條件、版本與 VERSION 相同；%d 個負向測試'
+           '（只證明文字在，不證明模型照做；長度由「常態入口預算」量）'
+           % (len(SHARED_MUST), len(cases)))
+
+
+def fake_secrets():
+    """每種金鑰格式各一個假值，執行時才拼出來，免得本檔自己被當成含金鑰。"""
+    return (('私鑰', '-----BEGIN ' + 'RSA PRIVATE KEY-----'), ('AWS', 'AK' + 'IA' + 'Q' * 16),
+            ('GitHub', 'gh' + 'p_' + 'a1' * 18), ('GitHub 細粒度', 'github' + '_pat_' + 'b2' * 21),
+            ('OpenAI／Anthropic', 'sk' + '-ant-' + 'c3' * 17), ('Slack', 'xo' + 'xb-' + '1234567890-x'),
+            ('Google', 'AI' + 'za' + 'd4' * 17 + 'e'))
+
+
+def entry_check(checker, root):
+    with pushd(root):
+        files = [pathlib.Path('HANDOFF.md')] if pathlib.Path('HANDOFF.md').is_file() else []
+        snap = [p for p in checker.check_snapshot(files) if '位元組' in p or '行，超過' in p]
+        return checker.check_entry() + snap
+
+
+def step_entry_budget(dest, tmp):
+    """常態入口預算（F22、D12）：數字從範本說明讀，部署後的檢查常數與它相同，本 repo 與
+    部署成果都在預算內、入口沒有金鑰樣式字串；每一種超出與每種金鑰格式各有反例。"""
+    name = '常態入口預算'
+    try:
+        budget = entry_budget(read_lf(KIT_DOC))
+    except ValueError as e:
+        record('FAIL', name, str(e))
+        return
+    checker = product_checker()
+    bad = budget_constant_problems(budget, checker)
+    for label, root in (('本 repo', ROOT), ('部署成果', dest)):
+        bad += ['%s：%s' % (label, p) for p in entry_check(checker, root)]
+    if bad:
+        record('FAIL', name, '；'.join(bad))
+        return
+    kit = read_lf(KIT_DOC)
+    for label, text in (('預算一節不見', kit.replace('### 常態入口預算', '### 入口')),
+                        ('位元組那句改寫', kit.replace('KiB，專案的', 'KB，專案的')),
+                        ('同一句寫兩次', kit.replace('- 位元組上限：', '- 位元組上限：共用制度最多 9 KiB，專案的 `AGENTS.md` 全檔最多 9 KiB，`HANDOFF.md` 最多 9 KiB。\n- 位元組上限：'))):
+        try:
+            entry_budget(text)
+            bad.append('負向測試未擋：' + label)
+        except ValueError:
+            pass
+    for label, key in (('check_system 的位元組上限跟範本說明不同', 'SHARED_MAX_BYTES'),
+                       ('check_system 的行數上限跟範本說明不同', 'HANDOFF_MAX_LINES')):
+        fake = types.SimpleNamespace(**{n: getattr(checker, n) for n, _, _ in BUDGET_CONSTANTS})
+        setattr(fake, key, getattr(checker, key) + 1)
+        if not budget_constant_problems(budget, fake):
+            bad.append('負向測試未擋：' + label)
+    if not budget_constant_problems(budget, checker, facts_max=budget['facts_lines'] + 1):
+        bad.append('負向測試未擋：開場 hook 行數上限跟範本說明不同')
+    agents = read_lf(dest / 'AGENTS.md')
+    handoff = read_lf(dest / 'HANDOFF.md')
+    claude = read_lf(dest / 'CLAUDE.md')
+    long_line = lambda n: 'x' * n + '\n'
+    shared_head = agents.index(SHARED_END)
+    tail = agents.index('\n', shared_head) + 1
+    cases = [
+        ('共用制度超過行數', '共用制度', {'AGENTS.md': agents.replace(
+            SHARED_END, '-\n' * checker.SHARED_MAX_LINES + SHARED_END)}),
+        ('共用制度超過位元組（行數沒超）', '共用制度', {'AGENTS.md': agents.replace(
+            SHARED_END, long_line(checker.SHARED_MAX_BYTES) + SHARED_END)}),
+        ('全檔超過行數', '全檔', {'AGENTS.md': agents + '-\n' * checker.AGENTS_MAX_LINES}),
+        ('全檔超過位元組（共用制度沒超）', '全檔', {'AGENTS.md': agents[:tail] + long_line(
+            checker.AGENTS_MAX_BYTES) + agents[tail:]}),
+        ('共用制度標記不見', '共用制度標記', {'AGENTS.md': agents.replace(SHARED_END, '')}),
+        ('AGENTS.md 不見', 'AGENTS.md 不存在', {'AGENTS.md': None}),
+        ('CLAUDE.md 多一行', 'CLAUDE.md', {'CLAUDE.md': claude + '說明\n'}),
+        ('CLAUDE.md 不見', 'CLAUDE.md 不存在', {'CLAUDE.md': None}),
+        ('HANDOFF.md 超過行數', '行，超過', {'HANDOFF.md': handoff + '\n' * checker.HANDOFF_MAX_LINES}),
+        ('HANDOFF.md 超過位元組（行數沒超）', '位元組', {'HANDOFF.md': handoff + long_line(
+            checker.HANDOFF_MAX_BYTES)}),
+    ]
+    for i, (kind, secret) in enumerate(fake_secrets()):
+        target = ('AGENTS.md', 'HANDOFF.md', 'CLAUDE.md')[i % 3]
+        base = {'AGENTS.md': agents, 'HANDOFF.md': handoff, 'CLAUDE.md': claude}[target]
+        cases.append(('%s 金鑰在 %s' % (kind, target), '金鑰', {target: base + secret + '\n'}))
+    # 長得像但不是金鑰的字：commit SHA、提到格式名稱、短的 sk- 字樣，都不能誤報
+    harmless = handoff + '受驗 commit d1effbd0123456789abcdef0123456789abcdef；別把 github_pat_ 或 AKIA 開頭的值寫進來；sk-learn\n'
+    root = tmp / 'entry-budget'
+    for label, want, change in cases + [('像金鑰的普通字', None, {'HANDOFF.md': harmless})]:
+        shutil.rmtree(root, ignore_errors=True)
+        root.mkdir()
+        for fname, text in {'AGENTS.md': agents, 'HANDOFF.md': handoff, 'CLAUDE.md': claude, **change}.items():
+            if text is not None:
+                write_lf(root / fname, text)
+        found = entry_check(checker, root)
+        if want is None and found:
+            bad.append('誤報：%s（%s）' % (label, '；'.join(found)))
+        elif want is not None and not any(want in p for p in found):
+            bad.append('負向測試未擋：%s（讀到：%s）' % (label, '；'.join(found) or '沒有問題'))
+    shutil.rmtree(root, ignore_errors=True)
+    shared = shared_rules(agents)
+    record('FAIL' if bad else 'OK', name, '；'.join(bad) if bad else
+           '數字從範本說明讀（共用制度 %d 行／%d KiB、AGENTS.md %d 行／%d KiB、HANDOFF.md %d 行／%d KiB、'
+           'CLAUDE.md %d 行、開場 hook %d 行），check_system 的常數與它相同；部署成果的共用制度 %d 行／%d 位元組、'
+           'AGENTS.md %d 行／%d 位元組，本 repo 也在預算內，入口沒有金鑰樣式字串；%d 個負向測試、1 個誤報對照'
+           '（金鑰只認 %d 種格式）'
+           % (budget['shared_lines'], budget['shared_kib'], budget['agents_lines'], budget['agents_kib'],
+              budget['handoff_lines'], budget['handoff_kib'], budget['claude_lines'], budget['facts_lines'],
+              len(shared.splitlines()), len(shared.encode('utf-8')), len(agents.splitlines()),
+              len(agents.encode('utf-8')), len(cases) + 6, len(fake_secrets())))
 
 
 def line_key(line):
@@ -5016,6 +5153,7 @@ def _run_checks(dest, tmp, collect):
     step_coordination(dest)
     step_skill_split(dest)
     step_shared_rules(dest)
+    step_entry_budget(dest, tmp)
     step_skill_rule_map(dest)
     step_sync_skill_parts(dest, tmp)
     step_sync_shared_section(dest, tmp)

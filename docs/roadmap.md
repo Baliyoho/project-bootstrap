@@ -1,4 +1,4 @@
-他ㄊ# 路線圖
+# 路線圖
 
 > 最後更新：2026-12-08
 > 本 repo 的路線圖（roadmap），v4 文件組的一份。回答「這個 repo 往哪走、每個項目做到哪」：上半是目標與分期，下半是項目表。項目是[實施計畫](design/implementation.md)的實作 I1–I14，每項怎麼做、交付什麼在實施計畫，這裡只寫排在哪一期、做到哪。
@@ -13,7 +13,7 @@
 退出條件是該期列出的需求，其「怎麼驗」都通過；方案約束沒有「怎麼驗」欄，列進退出條件的由分期表寫明怎樣算過。需求的「想要」不排進分期（實施計畫 I14）。
 
 依相依關係排序：前一期的成果是後一期的前提；行為權限不提前（已定 12-05）。範圍內的工具與作業系統照 D8。
- ㄎ
+
 期 1–4 在一條 v4 分支上做與驗收（已定 12-06）：分支上的 `src/kit/` 與 `bootstrap.py` 直接改成 v4 範本，測試與 handoff-ab 都拿它跑；期 1 開工時先在分支上把 `AGENTS.md` 改指 v4 的約束文件。`main` 上的 `src/kit/` 不動、不發布，已部署專案拿不到半成品；`main` 有修正時合進 v4 分支，避免分岔。期 5 把 v4 分支合進 `main` 並發布，v4 從此生效（生效時點見[目標](design/goal.md)檔頭）；發布前驗證（I9）先在 v4 分支上跑，通過才合併與打標籤，縮短合併到發布之間的空窗；合併後標籤所指的 commit 照 I9 的 F35 比對受驗 commit。
 
 | 期 | 做什麼 | 實作 | 退出條件 |
@@ -52,10 +52,10 @@
 | I5 | [開場 hook（SessionStart hook）](design/implementation.md#i5-開場-hooksessionstart-hook) | 1、2 | 未達成 | `git-freshness.sh` 印出落後與領先數、origin 上本分支的工作中標記、版本落後提示、session 時間戳；`tests/test_bootstrap_repo.py` 的 hook 測試與驗證器「git-freshness.sh」「版本落後偵測」「Git 異常提示」（分岔時印「落後 1 個」）「部署後接手流程情境」（遠端占用）通過，所以 F4、F9a、F18a 在 Claude Code＋macOS 通過 | F28 的「前提變更」比對沒做；F16b 缺能力提示沒做（想要）；F25 未驗證；Codex 與 Windows 上沒有這一輪的實跑（驗證器「Codex Windows 啟動器」只在 Windows 跑），未驗證 |
 | I6 | [push 前 hook（pre-push hook）](design/implementation.md#i6-push-前-hookpre-push-hook) | 1、2 | 未驗證 | `pre-push-handoff.sh` 在「預設分支、這次推送沒改 `HANDOFF.md`、origin 標記是已交棒」時 exit 2；驗證器「本 repo push 前 hook」等項以約 30 個正反例實跑（含「交棒快照已提交 → 放行」這個只改一項條件的對照），並守住兩份接線 | 測試直接餵 payload 給腳本，沒在工具內實際執行推送；hook 註解自承 `git -c … push`、script 間接推送會漏判，`echo git push` 會誤擋；Codex 與 Windows 未驗證 |
 | I7 | [安裝與更新程式](design/implementation.md#i7-安裝與更新程式) | 1、3、5 | 未達成 | `bootstrap.py install／update` 存在；`tests/test_bootstrap_repo.py` 的空資料夾安裝、同名檔寫 sidecar、update 保留專案內容、CRLF、拒絕含祕密的答案檔都通過，F17、F18b 的 v3 範圍有證據；12-08 起 `owners.json` 逐檔宣告產生的區段（名稱與插入位置）與制度管的設定鍵，同步器照宣告逐段換、標記外不動，版本更替表把 `ARCHITECT.md`、`docs/ai-notes/roadmap.md`、`tools/check_docs.py` 搬到 v4 的位置與名字，驗證器「產生的區段與版本更替」核對（F36、D6、D16） | 除了 `AGENTS.md` 共用制度，其他部署文件還沒寫出產生的區段（按需讀取共用列、README 協作方式、ARCHITECTURE 共用結構段）；F34 的版本例外、F53 的必備文件沒做；還沒裝 v4 的成果 |
-| I8 | [驗證程式](design/implementation.md#i8-驗證程式) | 1、4、5 | 未達成 | `tools/verify_bootstrap.py` 68 項、多數附負向測試；`src/project_bootstrap/mutants.py` 可重跑突變檢查（這次沒跑）；驗證器量 `AGENTS.md` 的行數預算 | 輸出還不是三種判定與 0、2、1 的結束碼；沒有 F53 結構核對、F6 理由連結、F51 歷史配對、D16 殘留掃描（期 1 過渡版例外）；F22 只量行數、預算還沒照結構表；需求狀態表還是 v3 的 ID；F29「停用檢查後報告消失」未驗證 |
+| I8 | [驗證程式](design/implementation.md#i8-驗證程式) | 1、4、5 | 未達成 | `tools/verify_bootstrap.py` 69 項、多數附負向測試；`src/project_bootstrap/mutants.py` 可重跑突變檢查（這次沒跑）；12-08 起常態入口預算的數字從範本說明讀，部署後的 `check_system.py` 第 8 項量 `AGENTS.md`（全檔與共用制度）、`CLAUDE.md` 的行數與位元組並掃金鑰樣式字串，第 7 項加量 `HANDOFF.md` 位元組，驗證器核對它的常數等於範本說明（F22、D12） | 輸出還不是三種判定與 0、2、1 的結束碼；沒有 F53 結構核對、F6 理由連結、F51 歷史配對、D16 殘留掃描（期 1 過渡版例外）；需求狀態表還是 v3 的 ID；F29「停用檢查後報告消失」未驗證 |
 | I9 | [發布與專案清單](design/implementation.md#i9-發布與專案清單) | 4、5 | 未達成 | 現行 `tools/sync_project.py --inventory` 讀私人清單，用於同步範圍 | 沒有發布步驟程式、發布紀錄與正式標籤；沒有記錄版本與逐案確認結果的專案清單（F30） |
 | I10 | [結果檢查：handoff-ab 情境與評分器](design/implementation.md#i10-結果檢查handoff-ab-情境與評分器) | 3 | 未達成 | `experiments/handoff-ab/` 有四個情境（clean、behind、busy、midway）、執行器、評分器（`score.py`）、評分說明（`README.md`）與用量計算（`usage.py`）；`src/project_bootstrap/trail.py` 是跳過程序跡象的雛形 | 情境沒涵蓋 v4 需求（例如 F23、F28、F42b、F43b、F44b、F48、F55）；評分器的關鍵檢查還沒標所屬需求 ID；F19 三種跡象的反例紀錄、D15 逐批批准與 24 次上限都沒照 v4 做 |
-| I11 | [共用協作文件結構](design/implementation.md#i11-共用協作文件結構) | 1、4 | 未達成 | 12-08 結構表的已定部分與安裝程式規格併進範本說明 `src/kit/kit.md` 第 1、2 節；待 Q65 的提案留在 `docs/design/structure.md`；同日照結構表新增 `docs/rationale.md`、`docs/history.md`、`docs/glossary.md` 範本並重寫 `docs/roadmap.md` 範本（檔頭與共用名詞是產生的區段）；`ARCHITECTURE.md` 範本改成五段，「共用結構」段由 `tools/build_kit.py` 從範本說明第 2 節產生；同日共用規則 1–15 的理由寫進 `rationale.md` 範本的「共用規則的理由」段，skill `reasons.md` 只留事故、反例、命名細則與補救程序，skill 七個範本的決策編號與需求 ID 引用照通則 2 改寫 | 待 Q65 的十欄規定裁定後併進範本說明；驗證器還沒從範本說明讀預算數字、沒量位元組（I8）；兩支 hook 與 `tools/check_system.py`、`tools/verify_state.py` 的註解還留著需求 ID 與查核報告編號（通則 2 未做完），各檔 `source:` 標記仍叫 `PROJECT-BOOTSTRAP.md` |
+| I11 | [共用協作文件結構](design/implementation.md#i11-共用協作文件結構) | 1、4 | 未達成 | 12-08 結構表的已定部分與安裝程式規格併進範本說明 `src/kit/kit.md` 第 1、2 節；待 Q65 的提案留在 `docs/design/structure.md`；同日照結構表新增 `docs/rationale.md`、`docs/history.md`、`docs/glossary.md` 範本並重寫 `docs/roadmap.md` 範本（檔頭與共用名詞是產生的區段）；`ARCHITECTURE.md` 範本改成五段，「共用結構」段由 `tools/build_kit.py` 從範本說明第 2 節產生；同日共用規則 1–15 的理由寫進 `rationale.md` 範本的「共用規則的理由」段，skill `reasons.md` 只留事故、反例、命名細則與補救程序，skill 七個範本的決策編號與需求 ID 引用照通則 2 改寫 | 待 Q65 的十欄規定裁定後併進範本說明；兩支 hook 與 `tools/check_system.py`、`tools/verify_state.py` 的註解還留著需求 ID 與查核報告編號（通則 2 未做完），各檔 `source:` 標記仍叫 `PROJECT-BOOTSTRAP.md` |
 | I12 | [權限委託與能力表](design/implementation.md#i12-權限委託與能力表) | 2、3 | 未達成 | `src/kit/capabilities.json` 與 `src/kit/kit.md`「跨工具與跨平台」是能力表雛形 | `.claude/settings.json` 範本沒有權限規則；沒有 `.codex/config.toml`；能力表還沒改成兩欄、逐格附證據的格式，仍列著已移除的 Antigravity |
 | I13 | [證據表與規則帳](design/implementation.md#i13-證據表與規則帳) | 4、5 | 未達成 | `docs/status.json` 有 `evidence_policy` 欄；`docs/rationale.md` 只有逐條理由 | 理由檔沒有證據表（來源、取得時間、適用範圍、取回方法）與規則帳 |
 | I14 | [想要的項目](design/implementation.md#i14-想要的項目) | 不排期 | 未達成 | 想要的項目，不構成交付義務、不排期 | F16b、F26、F27、F45 都還沒做；`src/project_bootstrap/contradictions.py` 檢查的是已修正的主張有沒有復活，不是 F45 的跨文件衝突檢查 |
