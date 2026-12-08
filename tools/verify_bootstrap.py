@@ -5171,7 +5171,7 @@ def tests_report_problem(report):
     try:
         tests = report['tests']
         if report['passed'] is not True or report['registry_errors']:
-            return '測試或現況索引核對沒過'
+            return '測試或需求狀態表核對沒過'
         if tests['run'] < 1 or any(tests[key] != 0 for key in ('failed', 'errors', 'skipped')):
             return '測試為空、失敗或有未驗證項'
         if not isinstance(tests.get('needs_uv'), list):
@@ -5207,7 +5207,7 @@ def background_command(command, cwd):
 
 
 def step_tests(result=None):
-    """測試套件與現況索引（2026-11-18，v3 Q46 起取代「v2 P0 原型回歸」）。"""
+    """測試套件與需求狀態表（2026-11-18，v3 Q46 起取代「v2 P0 原型回歸」）。"""
     if result is None:
         result = run([sys.executable, '-X', 'utf8', str(ROOT / 'tools/run_tests.py'), '--json'], cwd=ROOT)
     try:
@@ -5215,7 +5215,7 @@ def step_tests(result=None):
         problem = tests_report_problem(report)
         valid = result.returncode == 0 and not problem
         needs_uv = report['tests'].get('needs_uv', [])
-        detail = problem or ('%s 個測試通過、現況索引與需求文件一致%s' % (
+        detail = problem or ('%s 個測試通過、需求狀態表與需求文件一致%s' % (
             report['tests']['run'],
             '（另有 %d 個測試檔要外部套件，A4 不跑、要 uv run pytest：%s）' % (
                 len(needs_uv), '、'.join(needs_uv)) if needs_uv else ''))
@@ -5223,7 +5223,7 @@ def step_tests(result=None):
         valid, detail = False, '測試報告缺失或無效'
     if not valid and result.stderr:
         detail += '\n' + result.stderr[-12000:]
-    record('OK' if valid else 'FAIL', '測試套件與現況索引', detail)
+    record('OK' if valid else 'FAIL', '測試套件與需求狀態表', detail)
 
 
 SPLIT_BASELINE = ROOT / 'tools/skill_split_baseline.json'

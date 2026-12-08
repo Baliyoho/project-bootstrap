@@ -42,7 +42,7 @@
 - 改範本後跑 `python3 -X utf8 tools/build_kit.py` 重生 `bootstrap.py`，來源與產物同一個 commit；`source:` 標記不手改。
 - 改了 skill 範本裡拆分前就有的句子，`tools/skill_split_baseline.json` 的 `rewritten` 要補一筆（寫日期與去處），否則「skill 拆分」FAIL。要知道是哪幾行：用 `verify_bootstrap.line_key` 對 `git show HEAD:<檔>` 的每一行算，跟 `lines` 比。
 - 新增產生的區段時，`owners.json` 要宣告 `regions`，`sync_project.py` 的 `REGIONS`／`HANDLED` 跟著動；只宣告不接線的話更新程式會安靜地不換那一段（12-08 `AGENTS.md` 第二個區段就這樣漏過，用暫存資料夾裝一份再 `update --write` 才看出來）。
-- 現況索引的判定一律未驗證或不適用：v3 判定不沿用，證據保留為重跑入口，照 D2 另判；`registry` 不接受「通過」。
+- 需求狀態表的判定一律未驗證或不適用：v3 判定不沿用，證據保留為重跑入口，照 D2 另判；`registry` 不接受「通過」。
 - 突變檢查（`cd src && python3 -X utf8 -m project_bootstrap.mutants --only <測試模組>`）不在驗證器裡；改 `registry`、`trail_sources`、`contradictions` 後要自己跑，`mutants.json` 的 old 片段要在原檔恰好出現一次。
 - v4 文件只互相引用；實施計畫只能連到目標、設計原則、需求三份（提到路線圖只寫純文字路徑），改完用程式核對對照表與細表雙向一致、項次連續。repo 裡的程式、實驗與紀錄只寫純文字路徑、不當依據。
 - `docs/history.md` 只往後加，舊筆只能補狀態標記；較早各筆的檔名是當時的寫法，只改連結目標、不改文字。規範變動須有使用者裁定，與 `docs/history.md` 同一個 commit。

@@ -251,7 +251,7 @@ REPO_CONFIG = {
             '55': [r'(?<!\d)55 ?(個穩定需求 ?ID|條需求|個需求|項需求|個 F ?ID)'],
             'other': [r'(?<!\d)(?!55)\d{2} ?(個穩定需求 ?ID|條需求|個需求|項需求|個 F ?ID)'],
         },
-        # 2026-12-07（v4 期 1）：需求數的權威是需求 v4 的需求表（55 個 F ID，現況索引照它）。
+        # 2026-12-07（v4 期 1）：需求數的權威是需求 v4 的需求表（55 個 F ID，需求狀態表照它）。
         # v4 的文件不重述這個數，所以沒有必須寫的地方；寫了而寫錯照樣抓。
         'docs': ['README.md', 'AGENTS.md', 'ARCHITECTURE.md', 'HANDOFF.md',
                  'docs/design/requirements.md', 'docs/design/implementation.md'],

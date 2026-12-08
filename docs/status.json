@@ -64,7 +64,7 @@
         },
         {
           "path": "src/project_bootstrap/trail_sources.py",
-          "scope": "從本 repo 的 AGENTS／docs/rationale.md、ARCHITECTURE、決策書 v3 與它的歷史紀錄、實施計畫 v3 讀出規則、決策與路線，不另存第二份"
+          "scope": "從本 repo 的 AGENTS／docs/maintenance.md／docs/rationale.md、ARCHITECTURE、實施計畫、路線圖與 docs/history.md 讀出規則、決策與路線，不另存第二份"
         },
         {
           "path": "tests/test_trail.py",
@@ -94,7 +94,7 @@
         },
         {
           "path": "src/project_bootstrap/trail_sources.py",
-          "scope": "從本 repo 的 AGENTS／docs/rationale.md、ARCHITECTURE、決策書 v3 與它的歷史紀錄、實施計畫 v3 讀出規則、決策與路線，不另存第二份"
+          "scope": "從本 repo 的 AGENTS／docs/maintenance.md／docs/rationale.md、ARCHITECTURE、實施計畫、路線圖與 docs/history.md 讀出規則、決策與路線，不另存第二份"
         },
         {
           "path": "tests/test_trail.py",
@@ -124,7 +124,7 @@
         },
         {
           "path": "src/project_bootstrap/trail_sources.py",
-          "scope": "從本 repo 的 AGENTS／docs/rationale.md、ARCHITECTURE、決策書 v3 與它的歷史紀錄、實施計畫 v3 讀出規則、決策與路線，不另存第二份"
+          "scope": "從本 repo 的 AGENTS／docs/maintenance.md／docs/rationale.md、ARCHITECTURE、實施計畫、路線圖與 docs/history.md 讀出規則、決策與路線，不另存第二份"
         },
         {
           "path": "tests/test_trail.py",
@@ -282,7 +282,7 @@
       "evidence": [
         {
           "path": "src/project_bootstrap/installer.py",
-          "scope": "bootstrap.py 的安裝與更新邏輯（決策書 v3 Q49）：訪談、寫檔不覆寫、逐檔雜湊、答案檔擋祕密"
+          "scope": "bootstrap.py 的安裝與更新邏輯：訪談、寫檔不覆寫、逐檔雜湊、答案檔擋祕密"
         },
         {
           "path": "tests/test_installer.py",
@@ -304,7 +304,7 @@
       "evidence": [
         {
           "path": "src/project_bootstrap/installer.py",
-          "scope": "bootstrap.py 的安裝與更新邏輯（決策書 v3 Q49）：訪談、寫檔不覆寫、逐檔雜湊、答案檔擋祕密"
+          "scope": "bootstrap.py 的安裝與更新邏輯：訪談、寫檔不覆寫、逐檔雜湊、答案檔擋祕密"
         },
         {
           "path": "tests/test_bootstrap_repo.py",
@@ -322,7 +322,7 @@
       "evidence": [
         {
           "path": "src/project_bootstrap/installer.py",
-          "scope": "bootstrap.py 的安裝與更新邏輯（決策書 v3 Q49）：訪談、寫檔不覆寫、逐檔雜湊、答案檔擋祕密"
+          "scope": "bootstrap.py 的安裝與更新邏輯：訪談、寫檔不覆寫、逐檔雜湊、答案檔擋祕密"
         },
         {
           "path": "tests/test_bootstrap_repo.py",
@@ -578,7 +578,7 @@
         },
         {
           "path": "src/project_bootstrap/registry.py",
-          "scope": "現況索引與決策書 v3「需求清單」的 ID 集合一致"
+          "scope": "需求狀態表與需求（docs/design/requirements.md）需求表的 F ID 集合一致"
         },
         {
           "path": "tests/test_registry.py",
@@ -586,15 +586,15 @@
         },
         {
           "path": "tests/test_registry_repo.py",
-          "scope": "本 repo：現況索引與決策書 v3 的 51 個 ID 一致，少一列被拒；測試入口報告的壞形狀被驗證器拒絕"
+          "scope": "本 repo：需求狀態表與需求的 F ID（含 a、b）一致，少一列被拒；測試入口報告的壞形狀被驗證器拒絕"
         },
         {
           "path": "src/project_bootstrap/schema_check.py",
-          "scope": "用 JSON Schema 驗現況索引與變異組的結構，只驗形狀"
+          "scope": "用 JSON Schema 驗需求狀態表與變異組的結構，只驗形狀"
         },
         {
           "path": "src/project_bootstrap/status.schema.json",
-          "scope": "現況索引的 schema"
+          "scope": "需求狀態表的 schema"
         },
         {
           "path": "src/project_bootstrap/mutants.schema.json",
@@ -668,7 +668,7 @@
       "evidence": [
         {
           "path": "tools/run_tests.py",
-          "scope": "測試入口：現況索引核對與全套測試，驗證器每輪跑"
+          "scope": "測試入口：需求狀態表核對與全套測試，驗證器每輪跑"
         },
         {
           "path": "src/project_bootstrap/mutants.json",

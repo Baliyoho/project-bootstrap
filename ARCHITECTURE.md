@@ -12,7 +12,7 @@
 | 目標、需求、驗收或設計原則 | [目標](docs/design/goal.md)、[需求](docs/design/requirements.md)、[設計原則](docs/design/principles.md)；各份約束到哪見 `AGENTS.md` 專用規則 1 |
 | 待決事項 | [待決事項](docs/design/open-questions.md) |
 | 部署專案有哪些文件與機制、每份寫什麼怎麼寫 | [範本說明](src/kit/kit.md)第 2 節；還在等裁定的提案在 [docs/design/structure.md](docs/design/structure.md) |
-| 某個需求 ID 做到哪 | [現況索引](docs/status.json) |
+| 某個需求 ID 做到哪 | [需求狀態表](docs/status.json) |
 | 分期、各期做到哪、每個實作項目的狀態 | [路線圖](docs/roadmap.md) |
 | 每項需求靠什麼實作、暫緩項目 | [實施計畫](docs/design/implementation.md) |
 | 什麼時候誰決定了什麼、v4 文件怎麼變成現在這樣、被取代的理由 | [歷史紀錄](docs/history.md)；熱歷史，碰到就讀，不用先問。v3 時期的決策書、計畫與兩份歷史已封存，見[封存索引](archive/docs/README.md) |
@@ -80,7 +80,7 @@
 | `docs/design/`：[spec-rationale.md](docs/design/spec-rationale.md)、[open-questions.md](docs/design/open-questions.md)、[structure.md](docs/design/structure.md) | 設計文件的理由與依據、待決事項，與共用協作文件結構待裁定的提案；不是約束文件 |
 | [docs/glossary.md](docs/glossary.md) | **名詞表**（v4 約束文件）：定義約束全套文件的用語；部署結構每個專案都有，所以不放 `docs/design/` |
 | [docs/history.md](docs/history.md) | 本 repo 的歷史紀錄；不是約束文件 |
-| [docs/status.json](docs/status.json) | **現況索引**：逐 ID 的實作狀態與現行證據。`registry.validate`、`schema_check`、`tools/run_tests.py` 與 `test_registry_repo` 讀它 |
+| [docs/status.json](docs/status.json) | **需求狀態表**：逐 ID 的實作狀態與現行證據。`registry.validate`、`schema_check`、`tools/run_tests.py` 與 `test_registry_repo` 讀它 |
 | [experiments/handoff-ab/](experiments/handoff-ab/README.md) | 完整版與極簡版骨架的對照實測，v3 的依據 E1；原始資料在 gitignored 的 `dist/` |
 | [LICENSE](LICENSE) | MIT |
 
@@ -90,7 +90,7 @@
 |---|---|
 | [tools/verify_bootstrap.py](tools/verify_bootstrap.py) | **部署包的測試**，也守本 repo 的文件與接線；每一項守什麼、失敗代表什麼列在它的檔頭 |
 | [tools/skill_split_baseline.json](tools/skill_split_baseline.json) | 拆分前單檔 `SKILL.md` 每一行的雜湊，加上刻意改寫的行與去處；「skill 拆分」用它確認沒有行被弄丟 |
-| [tools/run_tests.py](tools/run_tests.py) | **測試入口**：核對現況索引與需求 v4 的 F ID，跑全套 unittest；驗證器每輪背景跑它 |
+| [tools/run_tests.py](tools/run_tests.py) | **測試入口**：核對需求狀態表與需求 v4 的 F ID，跑全套 unittest；驗證器每輪背景跑它 |
 | [src/project_bootstrap/](src/project_bootstrap/__init__.py) | **本 repo 自己的檢查**：`mdlinks`、`trail`／`trail_sources`、`surfaces`、`resume`、`capabilities`、`contradictions`、`registry`／`schema_check` 與 `mutants.py`／`mutants.json`（變異測試） |
 | [tests/](tests/test_layout.py) | 上面那些檢查的測試，加上開發骨架與驗證器自己的測試；讀本 repo 真文件的叫 `*_repo.py`，不放進變異組 |
 | [pyproject.toml](pyproject.toml)、[uv.lock](uv.lock) | **開發骨架**：依賴、最低 Python 3.12、pytest 設定與每個套件的授權；不是可安裝的套件 |
@@ -109,7 +109,7 @@
 | 路徑 | 是什麼 |
 |---|---|
 | [archive/docs/](archive/docs/README.md) | **封存區**：v2 決策書的凍結原件，與結案或被取代的需求、計畫、查核文件；每份一行說明在它的 `README.md`。程式與測試不得引用。**AI 平常不讀，要回溯先經使用者同意** |
-| [archive/v2-barrier/](archive/v2-barrier/README.md)、`archive/v2-channel/`、`archive/v2-prototypes/`、`archive/v2-experiments/` | 退休的 v2 程式、簽章發布通道、原型與實驗說明。不執行，程式與現況索引都不引用。**平常不讀，要回溯先經使用者同意** |
+| [archive/v2-barrier/](archive/v2-barrier/README.md)、`archive/v2-channel/`、`archive/v2-prototypes/`、`archive/v2-experiments/` | 退休的 v2 程式、簽章發布通道、原型與實驗說明。不執行，程式與需求狀態表都不引用。**平常不讀，要回溯先經使用者同意** |
 
 ### 副本拓撲
 

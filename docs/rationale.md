@@ -38,7 +38,7 @@
 
 > **宣告的內容**：這個 repo 刻意不裝 **handoff skill**、**`check_system.py`** 兩項。替代保障：接棒程序讀全域副本 `~/.claude/skills/handoff/`（沒有時讀 `src/kit/files/.claude/skills/handoff/`）、`.md` 的死連結與日期標頭由 `verify_bootstrap.py` 顧、交接快照由 B6 逐項核對。`verify_bootstrap.py`「來源例外可見性」每輪印出這兩項。
 >
-> 宣告不等於 F46 已達成，實作狀態看[現況索引](status.json)。要撤銷這條宣告（改成補裝），是改使用者的決定，不是改措辭。
+> 宣告不等於 F46 已達成，實作狀態看[需求狀態表](status.json)。要撤銷這條宣告（改成補裝），是改使用者的決定，不是改措辭。
 
 **push 前 hook 2026-11-14 補裝**（`repo-pre-push.sh`）：v3 的 F10 是唯一保留「阻擋」的需求，擋的是沒寫開工標記就推權威分支；來源少這一層，就違背 F46。之前不裝的理由是它攔不住「檔案改了、待辦沒改」的事故，v3 把它的保證收窄成只擋沒寫標記的推送，那個理由就不再成立。開場與 push 前兩支 hook 都是部署包的逐字副本，不經 `sync_project.py`：同步器靠 handoff skill 發現專案，`--all` 掃不到本 repo（見[副本規則 7](#copy-7)）。
 

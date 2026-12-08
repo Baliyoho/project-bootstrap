@@ -59,6 +59,6 @@
 - **關鍵檢查**（critical check）：handoff-ab 每個情境判定 PASS 時必須全過的檢查；情境的關鍵結果由它們核對；清單由 I10 要交付的評分說明列出（現行版本是 `experiments/handoff-ab/README.md`）。
 - **反例**（negative test）：刻意違反規則、應該被檢查抓到的測試輸入。
 - **能力表**（capability matrix）：各工具具備與缺少哪些能力的對照，現在在 `src/kit/kit.md`「跨工具與跨平台」。
-- **現況索引**（requirement status table）：本 repo 的 `docs/status.json`，記每項需求的判定；與「索引」無關，v4 生效時改名「需求狀態表」。
+- **需求狀態表**（requirement status table）：本 repo 的 `docs/status.json`，記每項需求的判定；2026-12-08 前叫「現況索引」，跟「索引」無關。
 - **專案清單**（project registry）：採用本制度的專案及其制度版本的清單。
 - **用量窗**（usage window）：訂閱額度計算用量的時段，例如五小時與每週。

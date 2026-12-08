@@ -57,7 +57,7 @@ def main(argv=None):
         print(stream.getvalue().rstrip())
         for error in errors:
             print('ERROR:', error)
-        print('測試套件與現況索引：' + ('通過' if passed else '不通過'))
+        print('測試套件與需求狀態表：' + ('通過' if passed else '不通過'))
     if not passed:
         if args.json:
             print(stream.getvalue(), file=sys.stderr)
