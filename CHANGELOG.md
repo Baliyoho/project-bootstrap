@@ -7,6 +7,7 @@
 
 這一節的改動都沒跳版，期 5 發布時一起跳。
 
+- 2026-12-08：開場 hook 在非預設分支多印一行：本分支分出之後，預設分支 `docs/history.md`「前提變更」一節新增的條目（一筆印標題，多筆印條數與最新一筆）。「共用制度落後」與「家目錄 handoff skill 不同」兩個提醒都有時併成一行，總數仍最多 5 行。
 - 2026-12-08：`check_system.py` 加第 12 項「操作食譜」：`.claude/skills/` 下 handoff 以外的每份食譜，`SKILL.md` 有 frontmatter 的 `name` 與 `description`、`name` 等於目錄名、不超過 6000 字元、「什麼時候用」「步驟」「坑」「做完怎麼確認」四段齊全（可寫在同目錄子檔）；`.agents/skills/` 的指標要有權威版、`name` 與 `description` 跟權威版相同、連到權威版、自己不放段落。沒有食譜的專案這項直接通過；有食譜的已部署專案更新後，格式不合的會被報出來。
 - 2026-12-08：`.gitignore` 的產生區段不再排除 `archive/`。已部署專案同步後，原本被忽略的 `archive/` 會顯示成未追蹤。
 - 2026-12-08：`check_system.py` 專案設定區的 `LINK_OK_PATHS`、`PLACEHOLDER_OK_PATHS` 改成空的，不再預設豁免 `PROJECT-BOOTSTRAP.md`。已部署專案的專案設定區更新時不動。

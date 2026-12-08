@@ -438,6 +438,68 @@ class BootstrapRepoTests(unittest.TestCase):
         (peer / '.claude/.bootstrap-version').write_text(version, encoding='utf-8')
         self.assertNotIn('共用制度', self.facts(peer, tool, **{'BOOTSTRAP_VERSION_CHECK': ''}))
 
+    def test_session_start_reports_changed_premises(self):
+        """Claude Code 的接線：F28 前提變更合進預設分支後，從另一條分支開場要指出來。"""
+        self.check_premises('claude')
+
+    def test_session_start_reports_changed_premises_codex(self):
+        """Codex 的接線：同一組 F28。"""
+        self.check_premises('codex')
+
+    def add_premise(self, repo, line):
+        """在 docs/history.md「前提變更」一節最後加一筆（只往後加）；第一筆取代範本的「- 無。」。"""
+        history = repo / 'docs/history.md'
+        text = history.read_text(encoding='utf-8').replace('## 前提變更\n\n- 無。\n', '## 前提變更\n\n', 1)
+        new = re.sub(r'(## 前提變更\n\n(?:- .*\n)*)', lambda m: m.group(1) + line + '\n', text, count=1)
+        self.assertNotEqual(new, text, '範本的 docs/history.md 沒有「前提變更」一節')
+        history.write_text(new, encoding='utf-8')
+
+    def check_premises(self, tool):
+        target, remote = self.deployed_with_origin('premise')
+        self.git(target, 'push', '-q', 'origin', 'main:b')        # B 分支從這裡分出
+        peer = self.base / 'peer'
+        self.git(self.base, 'clone', '-q', str(remote), str(peer))
+        self.git(peer, 'switch', '-q', 'b')
+        quiet = {'BOOTSTRAP_VERSION_CHECK': 'off'}
+        self.assertNotIn('前提', self.facts(peer, tool, **quiet))   # 還沒有變更
+
+        # A 改了兩邊都依賴的前提，合進預設分支（這裡直接提交到 main 代表合併後的結果）
+        self.git(target, 'switch', '-q', '-c', 'a')
+        self.add_premise(target, '- **2026-12-08 API 的金鑰改放環境變數**：舊的 config.json 不再讀。見決策紀錄同日那一筆。')
+        self.git(target, 'commit', '-qam', 'docs(history): 前提變更')
+        self.git(target, 'switch', '-q', 'main')
+        self.git(target, 'merge', '-q', '--ff-only', 'a')
+        self.git(target, 'push', '-q', 'origin', 'main')
+        context = self.facts(peer, tool, **quiet)
+        self.assertIn('本分支分出後 origin/main 的前提變了：2026-12-08 API 的金鑰改放環境變數', context)
+
+        # 多筆時只印條數與最新一筆
+        self.add_premise(target, '- **2026-12-09 資料庫改用 v2 schema**：舊欄位拿掉。')
+        self.git(target, 'commit', '-qam', 'docs(history): 第二筆前提變更')
+        self.git(target, 'push', '-q', 'origin', 'main')
+        context = self.facts(peer, tool, **quiet)
+        self.assertIn('前提變了 2 筆，最新：2026-12-09 資料庫改用 v2 schema', context)
+        self.assertNotIn('金鑰', context)
+
+        # 所有可選的行都出現時仍守住 5 行：版本落後與家目錄 skill 不同併成一行
+        (peer / '.claude/.bootstrap-version').write_text('2999-01-01', encoding='utf-8')
+        home_skill = self.base / '.claude/skills/handoff'
+        home_skill.mkdir(parents=True, exist_ok=True)
+        (home_skill / 'SKILL.md').write_text('舊的\n', encoding='utf-8')
+        context = self.facts(peer, tool, **{'BOOTSTRAP_VERSION_CHECK': ''})
+        self.assertIn('前提變了 2 筆', context)
+        self.assertIn('共用制度落後', context)
+        self.assertIn('handoff skill 不同', context)
+        self.assertEqual(len(context.splitlines()), 5, context)
+
+        # 在預設分支上不印；B 併進新的 main 之後也不再印
+        self.git(peer, 'switch', '-q', 'main')
+        self.git(peer, 'pull', '-q', '--ff-only')
+        self.assertNotIn('前提', self.facts(peer, tool, **quiet))
+        self.git(peer, 'switch', '-q', 'b')
+        self.git(peer, 'merge', '-q', '--no-edit', 'main')
+        self.assertNotIn('前提', self.facts(peer, tool, **quiet))
+
     def test_pre_push_blocks_only_when_all_three_conditions_hold(self):
         """Claude Code 的接線，F10b：預設分支、這次推送沒改 HANDOFF.md、origin 標記是已交棒 → 擋；只改一項就放行。"""
         self.check_pre_push('claude')

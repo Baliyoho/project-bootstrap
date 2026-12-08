@@ -60,7 +60,37 @@ if [ -n "$remote_handoff" ]; then
   fi
 fi
 
-# 第 4 行（有差異才印）：共用制度的版本與上游不同。
+# 第 4 行（非預設分支、有新條目才印）：本分支分出之後，預設分支的歷史紀錄「前提變更」一節新增的條目。
+# 別的分支改了兩邊都依賴的前提並合進預設分支，這條分支的接棒者要在開工時就知道。
+# 只比條目在不在（只往後加），一筆印標題，多筆印條數與最新一筆，全文在那一節。
+main=$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null)
+main=${main#origin/}
+[ -n "$main" ] || main=main
+if [ "$branch" != "$main" ] && base=$(git merge-base HEAD "origin/${main}" 2>/dev/null); then
+  premises() {
+    git show "$1:docs/history.md" 2>/dev/null \
+      | awk '/^## 前提變更/{f=1;next} /^## /{f=0} f && /^- / && $0 != "- 無。"'
+  }
+  old=$(premises "$base")
+  new=$(premises "origin/${main}" | while IFS= read -r line; do
+    printf '%s\n' "$old" | grep -qxF -- "$line" || printf '%s\n' "$line"
+  done)
+  new_n=$(printf '%s' "$new" | grep -c '^- ' || true)
+  if [ "$new_n" -gt 0 ]; then
+    last=$(printf '%s\n' "$new" | tail -1)
+    title=$(printf '%s\n' "$last" | sed -n 's/^- \*\*\([^*]*\)\*\*.*/\1/p')
+    [ -n "$title" ] || title=${last#- }
+    if [ "$new_n" -eq 1 ]; then
+      emit "[facts] 本分支分出後 origin/${main} 的前提變了：${title}（docs/history.md「前提變更」）"
+    else
+      emit "[facts] 本分支分出後 origin/${main} 的前提變了 ${new_n} 筆，最新：${title}（其餘見 docs/history.md「前提變更」）"
+    fi
+  fi
+fi
+
+# 第 5 行（有差異才印）：共用制度的版本與上游不同，或家目錄的 handoff skill 跟專案那份不同；兩件都有時併成一行。
+notes=""
+note() { notes="${notes}${notes:+；}$1"; }
 # 版本取自 AGENTS.md 共用制度開始標記裡的 source: 標記。抓不到（離線、沒有 curl）就安靜跳過。
 # 結果快取 12 小時。關掉：BOOTSTRAP_VERSION_CHECK=off
 UPSTREAM_VERSION_URL=https://raw.githubusercontent.com/Baliyoho/project-bootstrap/main/VERSION  # fork 的人改這一行
@@ -109,16 +139,15 @@ if [ "${BOOTSTRAP_VERSION_CHECK:-}" != off ] && [ -f AGENTS.md ]; then
     kl=$(verkey "$latest")
     if [ "$km" != "$kl" ]; then
       if [ "$(printf '%s\n%s\n' "$km" "$kl" | sort | head -1)" = "$km" ]; then
-        emit "[facts] 共用制度落後：本機 v${mine}，上游 v${latest}（更新方法見 project-bootstrap 的 README）"
+        note "共用制度落後：本機 v${mine}，上游 v${latest}（更新方法見 project-bootstrap 的 README）"
       else
-        emit "[facts] 共用制度比上游新：本機 v${mine}，上游 v${latest}"
+        note "共用制度比上游新：本機 v${mine}，上游 v${latest}"
       fi
     fi
   fi
 fi
 
-# 第 5 行（有差異才印）：家目錄的 handoff skill 與專案那份不同。實測 Claude Code 2.1.321 會用家目錄那份
-# 蓋掉專案的同名 skill。逐檔比內容，只有一邊有的檔也算不同。
+# 家目錄的 handoff skill 與專案那份不同：實測 Claude Code 2.1.321 會用家目錄那份蓋掉專案的同名 skill。逐檔比內容，只有一邊有的檔也算不同。
 home_skill=${HOME:-}/.claude/skills/handoff
 if [ -f .claude/skills/handoff/SKILL.md ] && [ -n "${HOME:-}" ] && [ -d "$home_skill" ]; then
   skill_diff=''
@@ -128,6 +157,7 @@ if [ -f .claude/skills/handoff/SKILL.md ] && [ -n "${HOME:-}" ] && [ -d "$home_s
     case " $skill_diff " in *" $name "*) continue ;; esac
     cmp -s ".claude/skills/handoff/$name" "$home_skill/$name" || skill_diff="$skill_diff $name"
   done
-  [ -n "$skill_diff" ] && emit "[facts] 家目錄 ~/.claude/skills/handoff/ 與本專案的 handoff skill 不同（${skill_diff# }）；Claude Code 載入的是家目錄那份"
+  [ -n "$skill_diff" ] && note "家目錄 ~/.claude/skills/handoff/ 與本專案的 handoff skill 不同（${skill_diff# }）；Claude Code 載入的是家目錄那份"
 fi
+[ -n "$notes" ] && emit "[facts] ${notes}"
 exit 0
