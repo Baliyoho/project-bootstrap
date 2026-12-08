@@ -154,7 +154,9 @@ class BootstrapRepoTests(unittest.TestCase):
         for rel, text in before.items():
             self.assertEqual((target / rel).read_text(encoding='utf-8'), text, rel)
         merged = json.loads((target / '.claude/settings.json').read_text(encoding='utf-8'))
-        self.assertEqual(merged['permissions'], {'allow': ['Bash(ls)']})
+        self.assertEqual(merged['permissions']['allow'], ['Bash(ls)'])   # 專案自己加的保留
+        template = json.loads((ROOT / 'src/kit/files/.claude/settings.json.tmpl').read_text(encoding='utf-8'))
+        self.assertEqual(merged['permissions']['deny'], template['permissions']['deny'])   # 範本的禁止規則補上
 
     def test_update_over_a_crlf_checkout(self):
         """A Windows checkout with core.autocrlf: same text, CRLF bytes. Update must not churn it."""

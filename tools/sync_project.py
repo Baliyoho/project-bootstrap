@@ -379,6 +379,18 @@ def merge_wiring(authority, current):
                              '；'.join('、'.join(sorted(scripts_in(x))) for x in orphan)))
         hooks[event] = cur
 
+    # 權限的禁止清單（共用規則 6、7 交給工具擋的部分）：範本的每一條都要在，專案自己加的禁止
+    # 與允許原樣保留。只補不刪：分不出專案那份多出來的是專案自己加的、還是範本已拿掉的舊條目。
+    auth_deny = a.get('permissions', {}).get('deny', []) if isinstance(a.get('permissions'), dict) else []
+    if auth_deny:
+        perms = want.setdefault('permissions', {})
+        if not isinstance(perms, dict) or not isinstance(perms.setdefault('deny', []), list):
+            return None, None, '專案這份的 permissions 或 permissions.deny 格式不是預期的物件／陣列，不敢動——請人工比對'
+        missing = [rule for rule in auth_deny if rule not in perms['deny']]
+        if missing:
+            perms['deny'].extend(missing)
+            repaired.append('補上 %d 條權限禁止規則' % len(missing))
+
     if want == c:
         return None, None, None
     note = '；'.join(repaired) if repaired else '換成權威版接線，專案其他設定原樣保留'

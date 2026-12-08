@@ -14,7 +14,7 @@
 
     ".claude/hooks/codex-hook.cmd": {"owner": "adapter", "update": "whole"},
     ".agents/skills/handoff/SKILL.md": {"owner": "adapter", "update": "whole"},
-    ".claude/settings.json": {"owner": "adapter", "update": "wiring", "keys": ["hooks"]},
+    ".claude/settings.json": {"owner": "adapter", "update": "wiring", "keys": ["hooks", "permissions.deny"]},
     ".codex/hooks.json": {"owner": "adapter", "update": "wiring", "keys": ["hooks"]},
 
     "AGENTS.md": {"owner": "project", "update": "regions",

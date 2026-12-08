@@ -3525,7 +3525,9 @@ def step_sync_coverage(dest):
     auth = (dest / '.claude' / 'settings.json').read_text(encoding='utf-8')
     stale = json.loads(auth)
     stale['hooks']['PreToolUse'][0]['matcher'] = 'Bash'          # 2026-09-13 之前的舊值
-    stale['permissions'] = {'allow': ['Bash(git status)']}       # 專案自己加的
+    auth_deny = stale.get('permissions', {}).get('deny', [])
+    stale['permissions'] = {'allow': ['Bash(git status)'],       # 專案自己加的
+                            'deny': ['Bash(rm -rf build)'] + auth_deny[1:]}   # 專案自己的禁止，範本少一條
     stale['hooks']['SessionStart'].append(                       # 專案自己加的 hook
         {'hooks': [{'type': 'command', 'command': 'bash .claude/hooks/project-own.sh'}]})
     new, _, err = sp.merge_wiring(auth, json.dumps(stale, ensure_ascii=False, indent=2))
@@ -3536,7 +3538,9 @@ def step_sync_coverage(dest):
     start = [h for g in got['hooks']['SessionStart'] for h in g.get('hooks', [])]
     checks = {
         '換掉舊 matcher': got['hooks']['PreToolUse'][0].get('matcher') == 'Bash|PowerShell',
-        '保留專案 permissions': got.get('permissions') == stale['permissions'],
+        '保留專案的 allow': got.get('permissions', {}).get('allow') == ['Bash(git status)'],
+        '保留專案自己的禁止規則': 'Bash(rm -rf build)' in got.get('permissions', {}).get('deny', []),
+        '補回範本的禁止規則': bool(auth_deny) and all(r in got.get('permissions', {}).get('deny', []) for r in auth_deny),
         '保留專案自己的 hook': any('project-own.sh' in h.get('command', '') for h in start),
         '骨架 hook 不重複': sum('git-freshness.sh' in h.get('command', '')
                              for h in start) == 1,
@@ -3550,7 +3554,14 @@ def step_sync_coverage(dest):
     if err2 or same is not None:
         record('FAIL', '接線合併', '內容已一致卻說要改（%s）' % (err2 or '會製造假變更'))
         return False
-    record('OK', '接線合併', '舊 matcher 換新、專案 permissions 與自有 hook 保留、已一致不動')
+    # 專案的 permissions 格式壞掉時不猜，整份不動。
+    broken = json.loads(auth)
+    broken['permissions'] = {'deny': 'Bash(git stash)'}
+    if sp.merge_wiring(auth, json.dumps(broken))[2] is None:
+        record('FAIL', '接線合併', 'permissions.deny 不是陣列時沒有拒絕')
+        return False
+    record('OK', '接線合併', '舊 matcher 換新、專案的 allow 與自己的禁止規則保留、範本的禁止規則（%d 條）缺的補回、'
+           'permissions 格式不對時拒絕、專案自有 hook 保留、已一致不動' % len(auth_deny))
     return True
 
 
