@@ -2,9 +2,11 @@
 
 把「跨 session、跨模型、跨機器協作」需要的制度，打包成**一支安裝程式**：[bootstrap.py](bootstrap.py)。
 
-這個 repo 唯一的產出物是安裝程式 `bootstrap.py`，由 `src/kit/` 以 `tools/build_kit.py` 生成；部署包的說明與每個範本在 [src/kit/](src/kit/kit.md)。其他檔案是它的來源、說明、指標或測試，退休的 v2 程式封存在 `archive/`；結構見 [ARCHITECTURE.md](ARCHITECTURE.md)。
+> 最後更新：2026-12-08
 
-## 它在解決什麼
+## 為什麼做
+
+同一個專案由不同的 AI session、模型與機器輪流做時，下一棒常常拿到過期的狀態、讀不懂上一棒留下什麼，或跟別人互相覆寫。這個骨架把防止這些事的制度寫成檔案，一次裝進專案。
 
 每條規則背後都有一次實際事故——移植時**不要把理由砍掉**，理由沒了，下一棒就會覺得規則多餘而繞過它。
 
@@ -19,7 +21,17 @@
 | 祕密／運行資料被推上 GitHub | 規則＋`.gitignore`＋提交前固定檢查 staged 清單 |
 | 交接品質看 agent 心情：漏驗證、忘了寫 HANDOFF 就 push | `handoff` skill＋pre-push hook |
 
-## 怎麼用
+制度寫成文件，agent 不一定會照做，所以交接靠幾層把漏做的機會壓低（不是保證發生）：開場 hook 自動 fetch、只印事實；`AGENTS.md` 的共用制度寫必守條件；`skills/handoff/` 是按需讀取的程序參考；push 前 hook 在沒寫交接時提醒並阻擋。每一層做什麼、怎麼分工、限制在哪，見範本說明 [src/kit/kit.md](src/kit/kit.md) 的「交接自動化怎麼運作」；部署後的專案有哪些檔、各自回答什麼，見同一份的第 2 節。
+
+給誰用：用 AI 工具做、而且不只一個 session 或一台機器在做的專案。制度從兩個實際運行的專案萃取：一個是表單資料庫＋NAS＋custom widget 的案件審核工作流，另一個是文本識別系統，兩個都是多模型、多機器（Windows↔macOS）協作。
+
+刻意不做的：
+
+- 只支援 Claude Code 與 Codex CLI，明確不支援 Gemini；各工具在 macOS、Windows 上做到哪，見範本說明的「跨工具與跨平台」。
+- 安裝程式只碰本機：不連網、不 commit、不推送、不建 GitHub repo。
+- hook 只是讓人不必記得，不是制度成立的前提：Codex 要先信任專案、每個專案各審一次，條件不成立時整層靜默跳過；hook 需要 bash（Windows 用 Git for Windows 附的那支，不是 WSL）。「讀得到」也不等於「照做」。
+
+## 快速開始
 
 需要 Python 3.12 以上（`bootstrap.py` 只用標準函式庫，macOS 與 Windows）。
 
@@ -29,85 +41,48 @@
 python3 bootstrap.py --target <新專案資料夾>
 ```
 
-2. 程式一次問完訪談（專案名、GitHub owner/repo、憑證檔、運行目錄、時區…），把骨架寫進資料夾、逐檔比對雜湊；不在 Git 工作樹裡時 `git init`。它不碰網路、不 commit、不推送，**已存在的同名檔一律不覆寫**，新內容寫到旁邊的 `<路徑>.bootstrap-new`。不能互動時用 `--answers <檔案.json>`、`--set KEY=VALUE` 與 `--non-interactive`。
+2. 程式一次問完訪談（專案名、GitHub owner/repo、憑證檔、運行目錄、時區…），把骨架寫進資料夾、逐檔比對雜湊；不在 Git 工作樹裡時 `git init`。**已存在的同名檔一律不覆寫**，新內容寫到旁邊的 `<路徑>.bootstrap-new`。不能互動時用 `--answers <檔案.json>`、`--set KEY=VALUE` 與 `--non-interactive`。
 3. 在那個資料夾開 Claude Code 或 Codex，說「接棒」。安裝程式已把第一批工作寫進 `HANDOFF.md`：補寫需要理解專案的檔、合併 `.bootstrap-new`、回答留空的題目、先本機驗收再建 GitHub repo 首次推送、跑遠端與工具驗收。做法在 handoff skill 的 `mode-0.md`。
 
-已部署的專案升級跑 `python3 bootstrap.py update --target <專案>`：先預演，加 `--write` 才寫入；只換骨架擁有的部分，專案自己的內容不動。
+已部署的專案升級：
 
-2026-11-18 以前的用法是把部署包 `PROJECT-BOOTSTRAP.md` 複製進資料夾，讓 AI 照抄二十幾個檔；那條路已拿掉（需求決策書 v3 Q49），`PROJECT-BOOTSTRAP.md` 也在同一天刪掉（Q50）。部署包的說明在 [src/kit/kit.md](src/kit/kit.md)，範本在 `src/kit/files/`。
-
-## 部署後的專案長什麼樣
-
-```text
-專案/
-├─ README.md                        專案介紹：是什麼、為什麼做、怎麼連、怎麼跑
-├─ AGENTS.md                        AI 開工時自動讀（標記之間是部署包管理的共用制度；標記後是專案專用的規則與碰到才讀）＝唯一權威
-├─ CLAUDE.md                        指標，用 @AGENTS.md import
-├─ HANDOFF.md                       當下工作狀態（≤80 行、覆寫不累積）
-├─ ARCHITECTURE.md                     專案結構的唯一權威（只有結構變動才改）
-├─ .bootstrap/answers.json          訪談答案（安裝程式寫、update 用；不含祕密）
-├─ .claude/                         Claude Code
-│   ├─ settings.json                hook 設定
-│   ├─ hooks/git-freshness.sh       SessionStart：fetch 後只印 [facts]（時間與 session 名用的 MM.DD.HH、落後領先、origin 的「工作中」）
-│   ├─ hooks/pre-push-handoff.sh    PreToolUse：AI push 提醒（有限覆蓋）
-│   ├─ hooks/codex-hook.cmd         Codex 的 Windows 啟動器（Git Bash、純文字標頭、結束碼）
-│   └─ skills/handoff/              碰到才讀的參考：入口 SKILL.md＋mode-a／mode-a-stop／mode-b／mode-0／reasons／env 共七個檔
-├─ .codex/hooks.json                Codex：掛上面同樣那兩個腳本（同格式、同語意）
-├─ .agents/skills/handoff/SKILL.md  Codex 讀 repo 的 .agents/skills/：指向權威版的指標
-├─ docs/ai-notes/
-│   └─ roadmap.md                   持久待辦總表
-└─ tools/
-    ├─ check_system.py                死連結／過期字串／缺日期標頭／硬編數量／殘留佔位符
-    └─ verify_state.py              一鍵現況查證（骨架，部署後填檢查項）
+```bash
+python3 bootstrap.py update --target <專案>
 ```
 
-## 核心：交接不靠人記
+先預演，加 `--write` 才寫入；只換骨架擁有的部分，專案自己的內容不動。舊專案留著的交接協定 `handover-protocol.md` 跟 skill 衝突時，**核心優先序：SKILL.md**，升級時須人工遷移；使用者明確指示仍優先。
 
-制度寫成文件，agent 不一定會照做，所以交接靠幾層把漏做的機會壓低（不是保證發生）：開場 hook 自動 fetch、只印事實；`AGENTS.md` 的共用制度寫必守條件；`skills/handoff/` 是碰到才讀的程序參考；push 前 hook 在沒寫交接時提醒並阻擋。每一層做什麼、怎麼分工、限制在哪，見部署包說明 [src/kit/kit.md](src/kit/kit.md) 的「交接自動化怎麼運作」。
-
-舊專案留著的交接協定 `handover-protocol.md`（2026-11-17 起不再部署，v3 Q41）跟 skill 衝突時，**核心優先序：SKILL.md**，升級時須人工遷移；使用者明確指示仍優先。
-
-## 完全空白的新專案：模式 0（建制）
-
-上面那三層是**部署完成之後**才會動的；空白資料夾裡什麼都還沒有。所以同一支 skill 多了一個**模式 0**：
-使用者講一句「幫我把交接機制建起來」，agent 就跑 `bootstrap.py`，再做它寫進 `HANDOFF.md` 的第一批工作——
-補寫專案本體、合併衝突檔、本機驗收後上 GitHub、跑遠端與工具驗收（2026-11-18 起，需求決策書 v3 Q49）。
-
-**要讓它自動觸發，把 skill 裝成全域的**（一次就好，之後每個新專案都吃得到）：
+**讓空白資料夾一句話就能建制**：把 handoff skill 裝成全域的，之後跟 agent 說「幫我把交接機制建起來」，它就跑 `bootstrap.py` 再做第一批工作（skill 的模式 0）。一次就好：
 
 ```bash
 mkdir -p ~/.claude/skills/handoff && cp <某個已部署專案>/.claude/skills/handoff/*.md ~/.claude/skills/handoff/
 ```
 
-Codex 桌面 App 放 `~/.codex/skills/handoff/`，同樣那七個檔（2026-11-16.4 起多 `env.md`；2026-11-10 起 skill 是一個目錄，少複製一個，入口就會指向不存在的檔）。沒裝全域副本也可以——自己跑
-`python3 bootstrap.py --target <資料夾>`，再開 session 說「接棒」，結果一樣。
+Codex 放 `~/.codex/skills/handoff/`，同樣那七個檔；少複製一個，入口就會指向不存在的檔。沒裝全域副本也可以：自己跑 `bootstrap.py`，再開 session 說「接棒」，結果一樣。
 
-模式 0 有兩條硬規定，都對應會實際發生的事：
+## 開發與驗證
 
-- **沒拿到部署包就停下來要**，不要憑印象重刻。憑印象生出來的版本缺的永遠是最貴的那部分——每條規則後面的
-  「為什麼」、hook 的邊界條件——看起來像那套制度，實際擋不住任何事，而且沒有任何跡象。
-- **使用者沒明講要導入就不要建。** 這支 skill 會在他只想改一行程式時被載入；未經同意在別人的 repo 裡灑出
-  十幾個檔案，最後會留下半套沒人維護的制度，比沒有更糟。
+`bootstrap.py` 是產物，由 [src/kit/](src/kit/kit.md) 的範本與 `src/project_bootstrap/installer.py` 生成，不手改。改了來源就重生，再跑驗證：
 
-## 跨工具與跨平台
+```bash
+python3 -X utf8 tools/build_kit.py
+python3 -X utf8 tools/verify_bootstrap.py
+```
 
-支援 Claude Code、Codex CLI 與 Codex 桌面 App。制度的正確性靠每個工具都會讀的 `AGENTS.md` 與純 Markdown 的程序檔；hooks 只是讓人不必記得，不是制度成立的前提，而且「讀得到」不等於「照做」。hooks 都帶條件：Codex 要先信任專案、每個專案各審一次，條件不成立時整層靜默跳過；hook 需要 bash（Windows 用 Git for Windows 附的那支，不是 WSL）。
+驗證器最後一行是判定，結束碼 0 才算改完；提交前加 `--staged`。它會跑 `tools/run_tests.py` 的測試套件；另有三支要外部套件的測試用 `uv run --offline pytest tests/test_mdlinks.py tests/test_mdlinks_repo.py tests/test_schema_check.py` 跑。改範本、同步到已部署的專案、改驗證器等各件事的步驟與坑，在 `.claude/skills/` 的操作食譜。
 
-各工具的能力表、實測條件與查證日期在部署包 [src/kit/kit.md](src/kit/kit.md) 的「跨工具與跨平台」。
+## 協作方式
 
-## 參與開發
+這個 repo 由 AI session 輪流做。開工時跟 AI 說「接棒」，收工時說「交棒」；要先讓舊 session 交棒，新 session 才讀得到最新狀態。這一段是手寫的本 repo 版，不是範本的產生區段（`AGENTS.md` 例外 3）。
 
-這個 repo 由 AI session 輪流做，開工時跟 AI 說「接棒」，收工時說「交棒」。
-
-- 規則在 [AGENTS.md](AGENTS.md)，AI 工具開工時會自動讀到；每條規則的理由在[理由檔](docs/rationale.md)。
-- 改範本的流程、同步到已部署專案的用法與其他做法在 `.claude/skills/` 的操作食譜，入口列在 [ARCHITECTURE.md](ARCHITECTURE.md)「找什麼看哪份」。
-- 目前做到哪在 [HANDOFF.md](HANDOFF.md)；需求的權威是[需求](docs/design/requirements.md)（v4，各份約束文件見 `AGENTS.md` 專用規則 1）；部署包的逐版變更在 [CHANGELOG.md](CHANGELOG.md)。
-
-## 來源
-
-從兩個實際運行的專案萃取：一個是表單資料庫＋NAS＋custom widget 的案件審核工作流，另一個是文本識別系統。兩個都是多模型、多機器（Windows↔macOS）協作。本專案只支援 Claude Code 與 Codex，明確不支援 Gemini。
-
-骨架裡的每條規則都對應一次實際踩過的坑——所以規則旁邊一律附「為什麼」，砍掉理由，下一棒就會繞過規則。
+| 想知道什麼 | 看哪份 |
+|---|---|
+| 現在做到哪、下一步、這條分支有沒有人在做 | [HANDOFF.md](HANDOFF.md) |
+| 在這裡工作要守的規矩 | [AGENTS.md](AGENTS.md)，每條的理由在[理由檔](docs/rationale.md) |
+| 這個 repo 由什麼組成、東西放哪、哪一份是權威版 | [ARCHITECTURE.md](ARCHITECTURE.md) |
+| 往哪走、每個項目做到哪 | [docs/roadmap.md](docs/roadmap.md) |
+| 需求與其他約束文件 | [需求](docs/design/requirements.md)，各份的效力見 `AGENTS.md` 專用規則 1 |
+| 範本每一版改了什麼 | [CHANGELOG.md](CHANGELOG.md) |
 
 ## 授權
 

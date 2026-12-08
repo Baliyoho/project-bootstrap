@@ -64,6 +64,8 @@
     - 擋不到：照部署專案的習慣去跑不存在的 `git-freshness.sh`。[為什麼](docs/rationale.md#start)
 2. handoff skill 與文件檢查：偏離共用規則 14 的 skill 位置，以及部署結構必備的 `.claude/skills/handoff/` 與文件檢查程式。本 repo 改讀全域 `~/.claude/skills/handoff/`（Codex 是 `~/.codex/skills/handoff/`），這台機器沒有就讀 [src/kit/files/.claude/skills/handoff/](src/kit/files/.claude/skills/handoff/SKILL.md.tmpl)，不要搬檔或憑記憶重刻；文件檢查由專用規則 7 的驗證入口做。要補裝由使用者決定。
     - 擋不到：全域副本比部署包舊（驗證器只印提醒）、憑記憶重刻程序。[為什麼](docs/rationale.md#what)
+3. README 的協作方式：偏離部署結構「`README.md` 的協作方式是產生的區段」。本 repo 的 `README.md` 照範本的段落排，但「協作方式」手寫本 repo 版，不放產生區段的標記；範本的協作方式區段改了不必重貼，本 repo 的協作方式改了要自己核對指令與連結。
+    - 擋不到：協作方式寫的指令或文件過期。[為什麼](docs/rationale.md#readme)
 
 ### 按需讀取
 

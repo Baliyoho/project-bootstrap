@@ -34,7 +34,7 @@
 
 | 部署結構的路徑 | 本 repo |
 |---|---|
-| `AGENTS.md`、`CLAUDE.md`、`HANDOFF.md`、`README.md`、`ARCHITECTURE.md` | 有；`README.md` 的段落還是 v3 產品介紹的排法 |
+| `AGENTS.md`、`CLAUDE.md`、`HANDOFF.md`、`README.md`、`ARCHITECTURE.md` | 有；`README.md` 照範本的段落排，「協作方式」手寫本 repo 版（例外 3） |
 | `CHANGELOG.md`（條件式：有對外發版） | 有，是範本的逐版紀錄；還混著理由與決定 |
 | `docs/rationale.md` | 有，格式是 v3 的，沒有「共用規則的理由」段 |
 | `docs/history.md` | 有；除了「決策紀錄」「前提變更」，還有 v4 文件組沿用的「修改紀錄」「退役的約束與需求」「放棄的路線」「整合時移出的內容」 |
@@ -46,7 +46,7 @@
 | `.claude/skills/<名稱>/`、`.agents/skills/<名稱>/`（條件式：專案操作食譜） | 有五份（見檔案地圖「操作食譜」），各有 `.agents/skills/` 的指標 |
 | `tools/check_system.py`、`tools/verify_state.py` | 沒有，由 `tools/verify_bootstrap.py` 做（例外 2、專用規則 7） |
 | `.bootstrap/answers.json`（條件式） | 不適用：本 repo 不是用安裝程式裝的 |
-| `.gitignore`、`.gitattributes` | 有，沒有產生區段的標記 |
+| `.gitignore`、`.gitattributes` | 有，產生區段是範本的副本 |
 
 ## 專案本體
 
@@ -72,8 +72,8 @@
 
 | 路徑 | 是什麼 |
 |---|---|
-| [README.md](README.md) | 標準 README：解決什麼、怎麼用、部署後長什麼樣、跨工具相容性、參與開發、授權 |
-| [AGENTS.md](AGENTS.md) | AI 開工時自動讀：「共用制度」是部署包的逐字副本（協作目標、環境事實、共用規則 1–15）；「專案專用」是本 repo 自己的專用規則 1–7、例外 1–2（各附擋不到）與按需讀取的索引表 |
+| [README.md](README.md) | 照範本的段落：為什麼做、快速開始、開發與驗證、協作方式（手寫，例外 3）、授權 |
+| [AGENTS.md](AGENTS.md) | AI 開工時自動讀：「共用制度」是部署包的逐字副本（協作目標、環境事實、共用規則 1–15）；「專案專用」是本 repo 自己的專用規則 1–7、例外 1–3（各附擋不到）與按需讀取的索引表 |
 | [CLAUDE.md](CLAUDE.md) | Claude Code 用 `@AGENTS.md` import |
 | [HANDOFF.md](HANDOFF.md) | **當下交接快照與跨機器工作標記**：範本 3.3 的實例，不是副本；≤80 行、覆寫不累積 |
 | 本檔 | 結構 |
@@ -108,7 +108,7 @@
 | `.claude/settings.json`、`.codex/hooks.json` | 本 repo 的開場與 push 前接線，兩份都掛下面兩支腳本；不是部署包 3.9／3.17 的副本（見副本拓撲） |
 | `.claude/hooks/repo-git-check.sh` | 開場 hook，3.10 `git-freshness.sh` 的手貼逐字副本 |
 | `.claude/hooks/repo-pre-push.sh` | push 前 hook，3.11 `pre-push-handoff.sh` 的手貼逐字副本 |
-| `.gitignore`、`.gitattributes` | `dist/`、`.venv/` 不進 Git；全檔強制 `eol=lf` |
+| `.gitignore`、`.gitattributes` | 標記之間是範本產生區段的副本；標記外是本 repo 自己的排除（`dist/`、`.venv/`） |
 
 #### 冷區
 
@@ -139,6 +139,11 @@ AGENTS.md 共用制度（開始與結束標記之間）
   部署包 3.10／3.11（權威）
     ├─→ 各專案 .claude/hooks/*.sh  ← 只有這一份腳本，兩份接線都指向它
     └─→ 本 repo repo-git-check.sh、repo-pre-push.sh  ← 手貼，驗證器逐位元組比對
+
+.gitignore、.gitattributes 的產生區段（開始與結束標記之間）
+  src/kit/files/.gitignore.tmpl、.gitattributes.tmpl（權威，部署包 3.12、3.13）
+    ├─→ 各專案 .gitignore、.gitattributes   ← sync_project.py 只換標記之間
+    └─→ 本 repo .gitignore、.gitattributes  ← 手貼，驗證器「本 repo 的產生區段」逐字比對
 
 check_system.py
   部署包 3.14（權威，「專案設定」區塊除外）

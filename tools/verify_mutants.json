@@ -2,6 +2,8 @@
   "說明": "F29：每一筆停用驗證器的一項檢查（把 old 換成 new），check 是應該因此 FAIL 的驗證器項目名稱。tools/verify_mutants.py 實跑；驗證器「F29 停用證明」只核對每筆的 old 在 file 裡恰好一次、check 是現有的項目。",
   "schema": 1,
   "mutants": [
+    {"check": "本 repo 的產生區段", "file": "tools/verify_bootstrap.py",
+     "old": "    if err or new != current:\n        return ['%s 的產生區段跟範本不同", "new": "    if False:\n        return ['%s 的產生區段跟範本不同"},
     {"check": "部署後文件檢查情境", "file": "src/kit/files/tools/check_system.py.tmpl",
      "old": "            if not (md.parent / link).resolve().exists():", "new": "            if False:"},
     {"check": "部署後文件檢查情境", "file": "src/kit/files/tools/check_system.py.tmpl",

@@ -35,6 +35,7 @@
 | sync 拒絕本 repo | `sync_project.py <本 repo 路徑>` 要印出拒絕，**而且預演輸出裡零 `UPDATE`** | 一次手打路徑就把兩份接線改成指向這裡不存在的腳本。只檢查「有印拒絕」的話，一個印了話卻照樣改檔的版本會通過，比沒有這項更糟 |
 | 改名寫進回報模板 | A5／B9 各有必填 `session：` 與無改名工具時的回報選項，附負向測試 | 改名漏做卻在 repo 內沒有任何跡象 |
 | 續聊狀態與計數 | `AGENTS.md` 共用制度有「`↗` 時收到新訊息先改回 `㊣`」（v3 第 5 節、Q54）；skill 參考檔保留時間與計數、只讀不寫 Git、改檔重跑 A、成功交棒才累加；附 17 個負向測試 | 已交棒後續聊沒恢復工作中，或計數被重算 |
+| 本 repo 的產生區段 | 本 repo `.gitignore`、`.gitattributes` 標記之間跟範本的產生區段逐字相同（用 `sync_project.py` 同一份合併函式算）；區段內改一個字、拿掉標記兩個負向測試 | 改了範本的區段卻沒重貼，本 repo 自己的排除與換行規則跟部署出去的不一樣（2026-12-08） |
 | 本 repo 交接狀態 | 必要欄位與章節、≤80 行、骨架版本符合 VERSION、禁止這次已知過期待辦與只改兩欄的入口規則；附負向測試 | 標記清了卻保留已完成待辦，下一棒被迫從聊天重建現況；不保證任意待辦的語意正確，仍需 B6 人工核對 |
 | 規則理由連結 | AGENTS.md 與 `.claude/skills/` 的操作食譜每節至少一個、專用規則／副本規則／hook 訊息每條各一個指向 `docs/rationale.md` 的連結（從各自的位置算相對路徑），連結的段落存在且非空；只有表格列的「碰到才讀」索引節免連結，夾帶規則句就照一般章節要求；AGENTS 照「## 大段／### 節」切，只放小節的大段標題不算一節（v3 Q58）；附負向測試 | 理由搬到別的檔之後被悄悄刪掉、新增規則沒有理由、連結指向不存在的段落。只查連結與段落存在，不判斷理由寫得對不對 |
 | 規則引用有前綴 | 現行文件、範本與程式註解引用 AGENTS 的規則編號時寫「共用規則 N」或「專用規則 N」（「副本規則 N」是操作食譜自己的清單，放行）；`CHANGELOG.md`、`docs/history.md`、`archive/`、`experiments/` 是經過，不查；3 個負向測試（v3 Q58） | 共用與專用分開編號後，沒有前綴的「規則 N」分不出指哪一份，舊編號也會躲在裡面不被發現 |
@@ -1232,6 +1233,38 @@ def repo_handoff_problems(text, version):
     flat = re.sub(r'\s+', ' ', text.replace('`', '').replace('**', ''))
     problems.extend('已完成待辦復活：' + p for p in REPO_HANDOFF_STALE if re.search(p, flat))
     return problems
+
+
+REPO_REGION_FILES = ('.gitignore', '.gitattributes')
+
+
+def repo_region_problems(rel, authority, current):
+    """本 repo 的 rel 跟範本的產生區段逐字相同時回傳空清單（2026-12-08）。"""
+    import sync_project as sp
+    new, _, err = sp.merge_all_regions(authority, current, rel)
+    if err or new != current:
+        return ['%s 的產生區段跟範本不同%s：改範本後要手動重貼' % (rel, '（%s）' % err if err else '')]
+    return []
+
+
+def step_repo_regions():
+    title = '本 repo 的產生區段'
+    problems = []
+    for rel in REPO_REGION_FILES:
+        authority = read_lf(ROOT / 'src/kit/files' / (rel + '.tmpl'))
+        current = read_lf(ROOT / rel)
+        problems.extend(repo_region_problems(rel, authority, current))
+        first = current.split('\n', 2)
+        cases = (('區段內改一個字', current.replace('\n* text=auto', '\n* text=AUTO', 1)
+                  if rel == '.gitattributes' else current.replace('\n.env\n', '\n.envx\n', 1)),
+                 ('拿掉標記', '\n'.join(first[1:])))
+        for name, mutated in cases:
+            if mutated == current:
+                problems.append('%s 負向測試沒有改到內容：%s' % (rel, name))
+            elif not repo_region_problems(rel, authority, mutated):
+                problems.append('%s 負向測試未擋住：%s' % (rel, name))
+    record('FAIL' if problems else 'OK', title, '；'.join(problems) if problems else
+           '%s 標記之間跟範本逐字相同；%d 個負向測試' % ('、'.join(REPO_REGION_FILES), 2 * len(REPO_REGION_FILES)))
 
 
 def step_repo_handoff():
@@ -5934,6 +5967,7 @@ def _run_checks(dest, tmp, collect):
     step_version_names(tmp)
     step_retired_names()
     step_template_references()
+    step_repo_regions()
     step_repo_handoff()
     step_reason_links()
     step_rule_refs()
