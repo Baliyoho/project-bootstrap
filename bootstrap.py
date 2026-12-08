@@ -353,8 +353,16 @@ def install(target, kit, answers, now=None, init_git=True, out=print):
         out('FAIL   ' + str(e))
         return 2
     executable = {rel for rel in kit['templates'] if rel.endswith('.sh')}
+    written = []
     for dest, (data, rel) in writes.items():
-        write_bytes(target / dest, data, executable=rel in executable)
+        try:
+            write_bytes(target / dest, data, executable=rel in executable)
+        except OSError as e:
+            # 寫到一半失敗不回滾：刪檔比留檔危險，改成講清楚寫了哪些，讓人決定。
+            out('FAIL   %s 寫入失敗：%s；已寫入 %s' % (dest, e.strerror or e, '、'.join(written) or '無'))
+            out('       排除原因（權限、磁碟空間）後，刪掉上面已寫入的檔再重裝；重裝會拒絕已有骨架的資料夾')
+            return 2
+        written.append(dest)
         out(('SIDE   %s（%s 已存在，沒覆寫）' % (dest, rel)) if dest != rel else 'write  ' + dest)
     bad = hash_problems(target, {dest: data for dest, (data, rel) in writes.items()})
     for p in bad:
@@ -476,7 +484,12 @@ def update(target, kit, lib, write=False, out=print):
         out('FAIL   ' + p)
     if not bad:
         data['kit_version'] = kit['version']
-        write_bytes(path, (json.dumps(data, ensure_ascii=False, indent=2) + '\n').encode('utf-8'))
+        try:
+            write_bytes(path, (json.dumps(data, ensure_ascii=False, indent=2) + '\n').encode('utf-8'))
+        except OSError as e:
+            out('FAIL   %s 寫入失敗：%s；其他 %d 個檔已更新，只有版本紀錄沒寫上，排除原因後再跑一次 update --write'
+                % (ANSWERS_FILE, e.strerror or e, len(done)))
+            return 2
     out('已更新 %d 個檔；逐檔雜湊%s。不 commit、不 push：照 handoff 的模式 B 收尾。'
         % (len(done), '有 %d 個不符' % len(bad) if bad else '全部相符'))
     return 1 if bad else 0

@@ -30,6 +30,9 @@ GIT_ENV = dict(os.environ, GIT_AUTHOR_NAME='t', GIT_AUTHOR_EMAIL='t@example.inva
                GIT_COMMITTER_NAME='t', GIT_COMMITTER_EMAIL='t@example.invalid',
                BOOTSTRAP_VERSION_CHECK='off')
 
+# v3 最後一個發布版（2026-11-21.3）的 bootstrap.py 所在 commit，F18b 拿它當「舊版專案」。
+OLD_RELEASE = 'd7303e5'
+
 
 def owners():
     return json.loads((ROOT / 'src/kit/owners.json').read_text(encoding='utf-8'))['files']
@@ -207,6 +210,98 @@ class BootstrapRepoTests(unittest.TestCase):
         (target / 'README.md').write_text('changed\n', encoding='utf-8')
         self.git(target, 'commit', '-qam', 'work without a marker')
         self.assertEqual(pre_push('git push').returncode, 2)
+
+    # ── 期 1：F17、F18b 照需求的「怎麼驗」──────────────────────────────────
+
+    def test_empty_folder_install_passes_the_deployed_check(self):
+        """F17：空資料夾跑安裝，部署出去的制度檢查通過。"""
+        target, done = self.install('checked')
+        self.assertEqual(done.returncode, 0, done.stdout)
+        for rel in sorted(owners()) + [installer.ANSWERS_FILE]:
+            self.git(target, 'add', '--', rel)
+        check = subprocess.run([sys.executable, '-X', 'utf8', 'tools/check_system.py'], cwd=target,
+                               capture_output=True, text=True, encoding='utf-8', env=GIT_ENV)
+        self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+        self.assertIn('[entry]', check.stdout)
+
+    @unittest.skipIf(os.name != 'posix' or (hasattr(os, 'geteuid') and os.geteuid() == 0),
+                     'needs POSIX permissions and a non-root user')
+    def test_install_and_update_report_write_failures(self):
+        """F17、F18b：寫不進去時向操作者報錯（exit 2、說哪個檔、已寫了哪些），不丟 traceback。"""
+        locked = self.base / 'locked'
+        locked.mkdir()
+        locked.chmod(0o555)
+        try:
+            target, done = self.install('locked')
+        finally:
+            locked.chmod(0o755)
+        self.assertEqual(done.returncode, 2, done.stdout + done.stderr)
+        self.assertIn('寫入失敗', done.stdout)
+        self.assertIn('已寫入 無', done.stdout)
+        self.assertNotIn('Traceback', done.stderr)
+
+        target, done = self.install('update-locked')
+        self.assertEqual(done.returncode, 0, done.stdout)
+        skill = target / '.claude/skills/handoff'
+        (skill / 'mode-a.md').write_text('drifted\n', encoding='utf-8')
+        skill.chmod(0o555)
+        try:
+            failed = self.bootstrap('update', '--target', str(target), '--write')
+        finally:
+            skill.chmod(0o755)
+        self.assertEqual(failed.returncode, 2, failed.stdout + failed.stderr)
+        self.assertIn('寫入失敗', failed.stdout)
+        self.assertNotIn('Traceback', failed.stderr)
+        self.assertEqual((skill / 'mode-a.md').read_text(encoding='utf-8'), 'drifted\n')
+
+    def test_update_upgrades_an_old_release_and_keeps_project_content(self):
+        """F18b：用舊版（v3 最後一版）bootstrap.py 裝、加專案內容，再用現在的 bootstrap.py 升級。"""
+        old = self.git(ROOT, 'show', OLD_RELEASE + ':bootstrap.py', check=False)
+        if old.returncode:
+            self.skipTest('沒有舊版的 commit %s（淺層 clone？）' % OLD_RELEASE)
+        old_bootstrap = self.base / 'old-bootstrap.py'
+        old_bootstrap.write_text(old.stdout, encoding='utf-8')
+        target = self.base / 'old'
+        target.mkdir()
+        done = subprocess.run([sys.executable, '-X', 'utf8', str(old_bootstrap), '--target', str(target),
+                               '--answers', str(self.answers), '--non-interactive'],
+                              capture_output=True, text=True, encoding='utf-8', env=GIT_ENV)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        project = {
+            'AGENTS.md': '\n### 專案自己的規則\n\n- 舊專案寫的，升級後要還在\n',
+            'README.md': '\n舊專案自己寫的 README 段落\n',
+            '.gitignore': 'old-project-only/\n',
+        }
+        for rel, extra in project.items():
+            path = target / rel
+            path.write_text(path.read_text(encoding='utf-8') + extra, encoding='utf-8')
+        handoff = target / 'HANDOFF.md'
+        handoff.write_text(handoff.read_text(encoding='utf-8').replace(
+            '## 地雷與注意事項', '## 地雷與注意事項\n\n- 舊專案自己的地雷'), encoding='utf-8')
+
+        done = self.bootstrap('update', '--target', str(target), '--write')
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn('全部相符', done.stdout)
+
+        # 制度部分符合新版：跟現在的 bootstrap.py 在空資料夾裝出來的逐位元組相同
+        fresh, made = self.install('fresh')
+        self.assertEqual(made.returncode, 0, made.stdout)
+        whole = [rel for rel, spec in owners().items()
+                 if spec.get('owner') in ('core', 'adapter') and spec.get('update') == 'whole']
+        self.assertTrue(whole)
+        for rel in whole:
+            self.assertEqual((target / rel).read_bytes(), (fresh / rel).read_bytes(), rel)
+        agents = (target / 'AGENTS.md').read_text(encoding='utf-8')
+        new_agents = (fresh / 'AGENTS.md').read_text(encoding='utf-8')
+        start, end = '<!-- 共用制度開始', '<!-- 共用制度結束 -->'
+        self.assertEqual(agents[agents.index(start):agents.index(end)],
+                         new_agents[new_agents.index(start):new_agents.index(end)])
+        for heading in re.findall(r'^- \*\*(.+?)\*\*：', (fresh / 'HANDOFF.md').read_text(encoding='utf-8'), re.M):
+            self.assertIn('**%s**' % heading, handoff.read_text(encoding='utf-8'), '升級後缺 HANDOFF 欄位')
+        # 專案內容完整保留
+        for rel, extra in project.items():
+            self.assertIn(extra.strip(), (target / rel).read_text(encoding='utf-8'), rel)
+        self.assertIn('舊專案自己的地雷', handoff.read_text(encoding='utf-8'))
 
     # ── 期 1 D 段：用 v4 範本部署後，兩支 hook 照需求的「怎麼驗」實跑 ──────────────
 

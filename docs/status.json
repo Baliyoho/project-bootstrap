@@ -277,7 +277,7 @@
       "result": "未驗證",
       "scope": "v4 強度：提醒（項次 3）",
       "origin": "需求 v4（docs/design/requirements.md）項次 3",
-      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見路線圖「項目」。 v3 時期記載：2026-11-18 起新專案跑 bootstrap.py（決策書 v3 Q49）；測試只證明安裝程式在 macOS 寫得出目標形狀，還沒有 handoff-ab 式的結果檢查，也沒在 Windows 跑過。",
+      "unknown": "2026-12-08 起有 v4 範本的測試照「怎麼驗」：空資料夾安裝後制度檢查通過、寫不進去時報錯（只在 macOS 跑過）；索引不收「通過」，判定見路線圖「項目」I7。Windows 未驗證。",
       "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判",
       "evidence": [
         {
@@ -290,7 +290,7 @@
         },
         {
           "path": "tests/test_bootstrap_repo.py",
-          "scope": "在暫存資料夾實跑 bootstrap.py：空資料夾、已有檔案、update 保留專案內容、CRLF、兩支 hook（只在 macOS 跑過）"
+          "scope": "在暫存資料夾實跑 bootstrap.py：test_empty_folder_install_passes_the_deployed_check（安裝後 check_system.py exit 0）、test_install_and_update_report_write_failures（唯讀資料夾 exit 2 並說明），另有已有檔案、CRLF、兩支 hook（只在 macOS 跑過）"
         }
       ]
     },
@@ -317,7 +317,7 @@
       "result": "未驗證",
       "scope": "v4 強度：提醒（項次 5）",
       "origin": "需求 v4（docs/design/requirements.md）項次 5；由 v3 的 F18 拆出",
-      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見路線圖「項目」。 v3 時期記載：2026-11-18 起專案升級可跑 bootstrap.py update（決策書 v3 Q49）；提示仍靠開場 hook，沒有 handoff-ab 式的結果檢查。 證據沿自 v3 的 F18，未分 a、b，適用範圍照 D2 另判。",
+      "unknown": "2026-12-08 起有測試照「怎麼驗」：用 v3 最後一版的 bootstrap.py 裝的專案加上自訂內容後升級，制度部分等於新版、專案內容保留；寫入失敗時報錯（只在 macOS 跑過）；索引不收「通過」，判定見路線圖「項目」I7。還沒對實際已部署的專案跑過。",
       "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判",
       "evidence": [
         {
@@ -326,7 +326,7 @@
         },
         {
           "path": "tests/test_bootstrap_repo.py",
-          "scope": "在暫存資料夾實跑 bootstrap.py：空資料夾、已有檔案、update 保留專案內容、CRLF、兩支 hook（只在 macOS 跑過）"
+          "scope": "test_update_upgrades_an_old_release_and_keeps_project_content（舊版 commit d7303e5 的 bootstrap.py 裝、現在的 update --write 升級）、test_install_and_update_report_write_failures、test_update_restores_core_and_keeps_project_content（只在 macOS 跑過）"
         }
       ]
     },
