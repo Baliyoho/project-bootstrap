@@ -1,7 +1,7 @@
 # HANDOFF — 工作交接狀態
 
-- **交接時間**：2026-12-08 12:10（+08）
-- **交棒者**：Claude Code／Mac（v4 期 1 收尾：C-6 常態入口預算、D 段測試、F17／F18b／F36 測試、期 1 標成已退出）
+- **交接時間**：2026-12-08 13:08（+08）
+- **交棒者**：Claude Code／Mac（I8 驗證程式：三種判定、F6、F51、D16、F53、需求狀態表改名、F29 三批停用證明）
 
 ## 任務目標
 
@@ -11,56 +11,53 @@
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：`v4_draft`（本機與 origin 一致、沒有未提交的東西）
-- **工作中**：Mac ／ Claude Code ／ 12.08.11 接棒 session（開工 2026-12-08 11:31 +08）
+- **工作中**：無（已交棒）
 - **骨架版本**：`2026-11-21.3`
-- 本機能力：Mac，git push 可用，Python 3.15.2，有 `uv` 與 `.venv`（要外部套件的三支測試可用 `uv run --offline pytest` 跑）。MacBook Pro：git push 可用，Python 3.13.7，沒有 `.venv`。
+- 本機能力：Mac，git push 可用，Python 3.15.2，有 `uv` 與 `.venv`（要外部套件的三支測試用 `uv run --offline pytest` 跑）。MacBook Pro：git push 可用，Python 3.13.7，沒有 `.venv`。
 
 ## 目前進度
 
-- 期 0 已退出（2026-12-06）；期 1 已退出（2026-12-08，使用者決定），依據見[路線圖](docs/roadmap.md)「各期進度」期 1 那列；期 2 還沒開工。
-- 期 1 退出條件在 Claude Code＋macOS 照各需求的「怎麼驗」查過：F4、F9a、F18a、F25、F10b、F17、F18b、F36 由 `tests/test_bootstrap_repo.py` 用 v4 範本部署後實跑（F10b 另在沙箱 session 裡實推一次：沒改 `HANDOFF.md` 被擋、改了放行）；F22 由驗證器「常態入口預算」；F32 要模型接棒報版本，照分期表在期 3 與 handoff-ab 一起驗。
-- 12-08 這一棒：C-6 讓預算數字從範本說明讀、量行數與位元組，部署的 `check_system.py` 加第 8 項「常態入口」（`AGENTS.md` 全檔與共用制度、`CLAUDE.md`、金鑰樣式字串）並在第 7 項加量 `HANDOFF.md` 位元組；`installer.install` 寫不進去時改成 exit 2 並說明（原本丟 traceback）；路線圖 I4、I5、I6、I7、I8 與 `docs/status.json` 的證據跟著更新；刪掉路線圖第 1、16 行誤植的字元。
-- 期 1 C-5 以前的成果（設計文件、範本、產生的區段、搬檔改名、共用規則的理由）見路線圖項目表。
+- 期 0、期 1 已退出；期 2 還沒開工。這一棒做 I8（路線圖 I8 那列有逐項證據，狀態仍是未達成）。
+- 三支驗證程式最後一行改成三種判定，結束碼 0 通過、1 未驗證、2 未達成；`verify_state.py` 拿掉 `--strict`／`OPTIONAL`，缺憑證、連不上、未填都回 1。
+- 部署的 `check_system.py` 新增第 9 項理由連結（F6）、第 10 項歷史配對（F51）、第 11 項結構（F53：必備路徑、段落標題、孤兒文件、專案本體路徑）；範本的專用規則 1、2 補上理由連結與錨點。
+- 驗證器新增：約束文件歷史配對（F51）、版本更替殘留（舊名，D16）、範本不引用不部署的東西（F53）、結構核對、F29 停用證明，共 76 項。
+- 使用者決定並已執行：共用檔的 `source:` 標記改叫 `src/kit`（開場 hook 新舊都認）；hook 與程式註解裡的需求、決策與查核編號全部清掉；「現況索引」改名「需求狀態表」。三筆都記在 `docs/history.md`。
+- F29：`tools/verify_mutants.py` 照 `tools/verify_mutants.json` 每筆停用一項檢查、在 repo 複本重跑驗證；40 筆全部讓對應項目 FAIL，連同步驟內停用的 5 項共 41 項有停用證明。
 
 ## 未完成／下一步
 
-1. 期 2「跨工具與跨平台」：兩支 hook 與測試搬到 Codex 與 Windows，補能力表；退出條件見路線圖「分期與退出條件」。
-2. I8 其餘：三種判定與 0、2、1 的結束碼、F53 結構核對、F6 理由連結、F51 歷史配對、D16 殘留掃描、需求狀態表、F29「停用檢查後報告消失」（多數排期 4）。
-3. 通則 2 只做了文件：兩支 hook 與 `tools/check_system.py`、`tools/verify_state.py` 的註解還留著需求 ID 與查核報告編號；各檔 `source:` 標記仍叫 `PROJECT-BOOTSTRAP.md`。要不要改由使用者決定。
+1. I8 的 F29 其餘 34 項（驗證器「F29 停用證明」列出）：多半只查真實狀態、沒有反例（保鮮期、同步清單、兩份 JSON、VERSION 檔），要先補反例再寫 mutant；同步、部署生命週期等大情境沒有單一判斷函式可停。handoff-ab 評分器的部分排期 3。
+2. 期 2「跨工具與跨平台」：兩支 hook 與測試搬到 Codex 與 Windows，補能力表；退出條件見路線圖「分期與退出條件」。
+3. D16 殘留（期 5 前清完，驗證器列為提醒）：`experiments/handoff-ab` 的程式還用舊欄位名與舊標記（期 3 改考 v4 範本時一起改）；`check_system.py` 專案設定區兩個 `PROJECT-BOOTSTRAP.md` 豁免路徑。結構表標必備的 `.codex/config.toml` 範本還沒裝（I12，期 3）。
 4. 本 repo 跟部署結構還差的（`ARCHITECTURE.md`「共用結構」段）：README 段落、`CHANGELOG.md` 只寫改了什麼、`.gitignore`／`.gitattributes` 的產生區段、`.codex/config.toml`；skill、hook、文件檢查是「例外」，刻意不對齊。
 5. Q65 的六份文件十欄提案須在期 3 開跑前由使用者裁定（[待決事項](docs/design/open-questions.md)）。
-6. handoff skill（七檔與 Codex 指標）及專案操作食譜 skill 的十欄提案尚待起草。食譜寫法定了才把 `docs/maintenance.md` 拆成食譜 skill 並退役（使用者 12-07 決定、12-08 重申）；拆之前先問「AGENTS 寫作規範」改放哪裡（實施計畫的約束，改要記歷史），連帶改 `AGENTS.md`／`ARCHITECTURE.md`／`README.md` 的連結、驗證器的理由連結檢查與 `tests/test_trail_repo.py`。
-7. 使用者 2026-11-21 排定「之後再辦」的兩項整理：handoff skill 七個範本裡混在現況中的搬遷經過；`src/kit/kit.md` 照設計原則把現況與經過分開。沒要求就不動。
+6. handoff skill（七檔與 Codex 指標）及專案操作食譜 skill 的十欄提案尚待起草。食譜寫法定了才把 `docs/maintenance.md` 拆成食譜 skill 並退役；拆之前先問「AGENTS 寫作規範」改放哪裡，連帶改連結、驗證器的理由連結檢查與 `tests/test_trail_repo.py`。
+7. 使用者 2026-11-21 排定「之後再辦」：handoff skill 七個範本裡混在現況中的搬遷經過；`src/kit/kit.md` 照設計原則把現況與經過分開。沒要求就不動。
 
 ## 地雷與注意事項
 
-- 驗證器從 `AGENTS.md` 連到的路線圖「各期進度」表以「1」開頭的那列判斷期 1 是否退出（12-08 起是「已退出」，v3 舊名稱一律當殘留擋），從需求檔頭「> 版本：N。」讀現行版本；改這兩處時保留格式。
-- 常態入口預算的數字只在範本說明第 2 節「常態入口預算」，驗證器照句型讀（「共用制度最多 N 行，專案的 `AGENTS.md` 全檔最多 N 行…」三句），句子改寫就 FAIL；改數字要連 `check_system.py.tmpl` 開頭的常數一起改，驗證器核對兩邊相同。
-- `CLAUDE.md` 範本與本 repo 的都只剩一行 `@AGENTS.md`（使用者 12-08 決定，照預算「1 行」）。已部署專案的舊 7 行版，期 5 更新後會被 `check_system.py` 第 8 項報出，發布說明要寫怎麼改。
-- push 前 hook 照 session 所在的資料夾判斷 repo，不看指令裡 `cd` 到哪；要在別的 repo 實測，得在那個資料夾另開 session。`tests/test_bootstrap_repo.py` 的 F18b 測試拿 v3 最後一版 `d7303e5` 的 `bootstrap.py` 當舊版，淺層 clone 會 skip。
-- 範本的 `AGENTS.md` 還叫「碰到才讀」、還沒有「例外」；驗證器兩個名字都認。本 repo 引用例外寫「例外 N」。
-- 改範本後跑 `python3 -X utf8 tools/build_kit.py` 重生 `bootstrap.py`，來源與產物同一個 commit；`source:` 標記不手改。
-- 改了 skill 範本裡拆分前就有的句子，`tools/skill_split_baseline.json` 的 `rewritten` 要補一筆（寫日期與去處），否則「skill 拆分」FAIL。要知道是哪幾行：用 `verify_bootstrap.line_key` 對 `git show HEAD:<檔>` 的每一行算，跟 `lines` 比。
-- 新增產生的區段時，`owners.json` 要宣告 `regions`，`sync_project.py` 的 `REGIONS`／`HANDLED` 跟著動；只宣告不接線的話更新程式會安靜地不換那一段（12-08 `AGENTS.md` 第二個區段就這樣漏過，用暫存資料夾裝一份再 `update --write` 才看出來）。
-- 需求狀態表的判定一律未驗證或不適用：v3 判定不沿用，證據保留為重跑入口，照 D2 另判；`registry` 不接受「通過」。
-- 突變檢查（`cd src && python3 -X utf8 -m project_bootstrap.mutants --only <測試模組>`）不在驗證器裡；改 `registry`、`trail_sources`、`contradictions` 後要自己跑，`mutants.json` 的 old 片段要在原檔恰好出現一次。
-- v4 文件只互相引用；實施計畫只能連到目標、設計原則、需求三份（提到路線圖只寫純文字路徑），改完用程式核對對照表與細表雙向一致、項次連續。repo 裡的程式、實驗與紀錄只寫純文字路徑、不當依據。
-- `docs/history.md` 只往後加，舊筆只能補狀態標記；較早各筆的檔名是當時的寫法，只改連結目標、不改文字。規範變動須有使用者裁定，與 `docs/history.md` 同一個 commit。
-- 封存區 `target-shape.md` 的「共用協作文件（F53）」「完整結構表（草稿，待裁定）」「部署文件裡的共用內容」三個標題是 `docs/history.md` 的連結錨點，不改名、不刪。封存區平常不讀；搬進去的檔只改連結、不改內文。
-- `main` 上的 `src/kit/` 在 v4 合進前不動、不發布；v4 範本在 `v4_draft` 分支上做。
-- 跟使用者報需求時，ID 與全文項次一起報（例如 46／F53）。
-- 範本說明 `src/kit/kit.md` 第 2 節是約束（專用規則 1），改它要使用者決定並記 `docs/history.md`；`docs/design/structure.md` 只剩待 Q65 的提案，裁定一節就搬一節進第 2 節。
-- 全域 handoff skill（`~/.claude/skills/handoff/`，2026-11-20.2）比範本舊，B6 模板還用「待續分支」「服務查證與期望快照」；本 repo 例外 2 讀它，但交棒快照的欄位以本檔現在的格式與範本為準，驗證器會擋舊欄位。要不要補裝由使用者決定。
+- **約束文件的純文字校正，commit 訊息要寫「純文字校正」**：驗證器「約束文件歷史配對」把改了約束文件或共用制度、同一個 commit 沒改 `docs/history.md` 也沒寫這四個字的 commit 判 FAIL（使用者 12-08 選定）；路線圖只比「分期與退出條件」、範本說明只比第 2 節。
+- 改了被 `tools/verify_mutants.json` 指到的程式行，驗證器「F29 停用證明」會因原文不再恰好出現一次而 FAIL，照實改那一筆的 `old`；新增檢查時記得補一筆或在步驟裡自己停用重跑（`F29_IN_STEP`）。`verify_mutants.py` 每筆一分多鐘，背景跑。
+- `check_system.py` 第 11 項會把沒出現在 `ARCHITECTURE.md` 的 Markdown 報成孤兒：驗證器裡加探針文件的情境要把它列進索引；`docs/` 這種一層資料夾只認查找索引。
+- 驗證器從 `AGENTS.md` 連到的路線圖「各期進度」表判斷期 1、期 5 是否退出（期 5 已退出後 D16 舊名殘留改成 FAIL），從需求檔頭「> 版本：N。」讀現行版本；改這兩處時保留格式。
+- 常態入口預算的數字只在範本說明第 2 節「常態入口預算」，驗證器照句型讀；改數字要連 `check_system.py.tmpl` 開頭的常數一起改。必備路徑與段落標題的常數同樣由驗證器核對跟結構表、範本一致。
+- 改範本或 `installer.py`、`sync_project.py` 後跑 `python3 -X utf8 tools/build_kit.py` 重生 `bootstrap.py`，同一個 commit；`source:` 標記不手改。本 repo 的兩支 repo hook 與 `AGENTS.md` 共用制度是範本的逐字副本，改範本後重貼。
+- 改了 skill 範本裡拆分前就有的句子，`tools/skill_split_baseline.json` 的 `rewritten` 要補一筆；用插入的方式改，不要整份重新序列化（格式會整份變）。
+- 新增產生的區段時，`owners.json` 要宣告 `regions`，`sync_project.py` 的 `REGIONS`／`HANDLED` 跟著動。
+- 需求狀態表的判定一律未驗證或不適用；`registry` 不接受「通過」。突變檢查（`cd src && python3 -X utf8 -m project_bootstrap.mutants --only <測試模組>`）在改 `registry`、`trail_sources`、`contradictions` 的邏輯後自己跑。
+- `docs/history.md` 只往後加，舊筆只能補狀態標記；規範變動須有使用者裁定，與 `docs/history.md` 同一個 commit。v4 文件只互相引用，程式與紀錄只寫純文字路徑。
+- `main` 上的 `src/kit/` 在 v4 合進前不動、不發布。跟使用者報需求時，ID 與全文項次一起報（例如 46／F53）。
+- 全域 handoff skill（`~/.claude/skills/handoff/`，2026-11-20.2，舊標記）比範本舊；本 repo 例外 2 讀它，但交棒快照的欄位以本檔與範本為準。要不要補裝由使用者決定。
 
 ## repo 外成果
 
-- 無。（12-08 的 F10b 沙箱在暫存資料夾，已用完，不必保留。）
+- 無。
 
 ## 專案驗證與期望快照
 
 - **驗證指令**：`python3 -X utf8 tools/verify_bootstrap.py`（提交前加 `--staged`）
-- 2026-12-08 macOS（Mac）：驗證器 69 項（68 通過、1 提醒：全域 handoff skill 是 2026-11-20.2，比範本舊），exit 0；每個 commit 前 `--staged` 也 exit 0。`tools/run_tests.py` 163 個測試通過。
-- 未驗證：`uv run --offline pytest` 的三支外部套件測試這輪沒跑；突變檢查沒跑（這輪 `src/project_bootstrap/` 只改了 `installer.py`）；handoff-ab、Codex、Windows 與發布驗收都沒跑；沒對實際已部署的專案跑同步。
+- 2026-12-08 macOS（Mac）：驗證器 76 項全部通過、3 項提醒（版本更替殘留（舊名）、全域 handoff skill 比範本舊、F29 停用證明 41／75），exit 0；`tools/run_tests.py` 163 個測試通過；`uv run --offline pytest` 三支外部套件測試 7 passed；`tools/verify_mutants.py` 40 筆全部 killed。
+- 未驗證：`project_bootstrap.mutants` 這輪沒跑（只改了 `contradictions.py` 的一行註解，變異組沒有片段碰到它）；handoff-ab、Codex、Windows 與發布驗收都沒跑；沒對實際已部署的專案跑同步。
 
 ## 懸置事項（AI 勿自行處理）
 
