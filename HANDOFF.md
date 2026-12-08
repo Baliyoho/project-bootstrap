@@ -11,7 +11,7 @@
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：`v4_draft`（origin=`cdf6c5b`，本機與 origin 一致、沒有未提交的東西）
-- **工作中**：無（已交棒）
+- **工作中**：`Mac` ／ `Claude Code` ／ `㊣　12.08.10｜C-6驗證程式｜工作中｜交棒0次`，2026-12-08 10:33 (+08) 開工
 - **骨架版本**：`2026-11-21.3`
 - 本機能力：Mac，git push 可用，Python 3.15.2，有 `uv` 與 `.venv`（要外部套件的三支測試可用 `uv run --offline pytest` 跑）。MacBook Pro：git push 可用，Python 3.13.7，沒有 `.venv`。
 
