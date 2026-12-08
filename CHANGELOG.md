@@ -3,6 +3,8 @@
 > 最後更新：2026-12-08
 > 新的在上面。目前版本與它的說明在 [src/kit/kit.md](src/kit/kit.md) 開頭的「版本」行（2026-11-18 以前在生成的 `PROJECT-BOOTSTRAP.md`，v3 Q50）；發布新一版時，把舊的版本行改寫成「前一版」移到本檔最上面。每一版都寫做了什麼與為什麼，不刪舊事故。
 
+> 2026-12-08：`check_system.py` 加第 9 項「理由連結」：`AGENTS.md`「### 專用規則」的每一條都要連到 `docs/rationale.md` 裡找得到的錨點（`<a id>` 或標題），沒連、連錯或找不到這一節都算未達成。範本的專用規則 1、2 補上 `[為什麼](docs/rationale.md#rule-N)`，`docs/rationale.md` 範本補上對應錨點。已部署專案更新到這版後，沒附理由連結的專用規則會被報出，要在 `docs/rationale.md` 補段落並加連結；`AGENTS.md` 與 `docs/rationale.md` 的這些部分歸專案所有，更新不會代補。沒跳版。
+
 > 2026-12-08：`verify_state.py` 與 `check_system.py` 的最後一行改成三種判定（通過、未達成、未驗證），結束碼 0 全部通過、1 有未驗證、2 有未達成。`verify_state.py` 原本把連不上（ERROR）當成 2、把缺憑證（SKIP）與還沒填檢查項（NOT_CONFIGURED）當成 0：沒驗到的被讀成驗過，現在三者都回 1；`--strict` 與 `OPTIONAL` 因此拿掉，已部署專案的 `verify_state.py` 歸專案所有、更新不換，要用新行為得手動照範本改。`check_system.py` 加 `--docs-only` 或沒有 `HANDOFF.md` 時，跳過的項目算未驗證、回 1。沒跳版。
 
 > 2026-12-08：handoff skill 七個範本裡對本 repo 決策編號與需求 ID 的引用（`Q17`、`Q27`…、`F05`、`F11`、`需求決策書 v3`、`見 3.16`、`部署包第 5 節`）全部改寫成只留日期或改寫成部署後讀得到的東西：部署專案拿不到那些編號指向的文件，讀到只能卡住。`PROJECT-BOOTSTRAP.md` 也從正文裡拿掉（只剩各檔 `source:` 標記的名字）。兩支 hook 與 `tools/*.py` 註解裡的同類引用還沒改。沒跳版。

@@ -56,6 +56,7 @@
 | Codex Windows 啟動器 | Windows 原生 cmd 實跑中文／空白路徑、不同 cwd、stdin／stdout／stderr／exit 2 與缺少 Git Bash 的情境 | 轉接層若吞掉 exit 2，pre-push 防呆會消失；此項只在 Windows 執行 |
 | verify_state 失敗訊號 | 照三種判定：命令非零退出、HTTP 500、200 但回應內容不對是未達成（exit 2）；連不上、缺憑證、未填檢查項是未驗證（exit 1）；兩者並存回 2 並列出未驗證；祕密要遮罩。每個情境都實跑 | 舊版每一種情況都 return 0，畫面印著 `rc7` 而下游拿 exit 0 當服務驗收（F04） |
 | 交接快照檢查 | 超過 80 行、章節重複或欄位重複都要 exit 2（刪檔與缺章節在交接快照同組情境）；`--docs-only` 要真的關得掉，跳過的第 7 項算未驗證（exit 1）；程式碼範例、帶 title 與角括號連結不得誤報，但真的死連結仍要抓到 | 第 6 項只在 HANDOFF 出現在輸入清單時才驗，整份刪掉反而回報乾淨；而連結誤報會教人「這支腳本的 FAIL 可以無視」（F08） |
+| 專用規則理由連結 | 部署的 `check_system.py` 第 9 項：每條專用規則都連到 `docs/rationale.md` 裡找得到的錨點（`<a id>` 或標題）；範本原樣、標題錨點、續行放行，拿掉連結、錨點打錯、理由檔缺錨點、新規則沒連結、連結在 code 裡、標題改名都 exit 2；停用這項後同一反例不再報出 | 理由放在另一份檔，連結一斷或沒寫，下一棒就看不到規則為什麼存在而繞過它（F6） |
 | Python 版本下限 | 兩支維護工具與安裝程式的 `MIN_PY` 存在、在檔頭擋下舊版，跟 `pyproject.toml` 的 `requires-python` 同號；README 範本寫出同一個下限；4 個負向測試（2026-11-21 使用者選定全部對齊 3.12） | 下限各處說法不一，有人照比較低的那個去裝，跑到用了新 API 的那一行才炸（F14） |
 | 已修正的主張沒復活 | 能力表 ✅ 的工具不得被散文說成沒有 skill、交接 prompt 不得有自己的 A／B 編號且要寫出模式、`verify_state` 不得以憑證為前提、版本標記只有一種定義（一律等於 `VERSION`）、可攜層不得寫成「到哪都成立」；附九個負向測試 | 事實在部署包被改對，範本、操作卡與入口文件裡的舊說法照樣部署出去。綁結構不綁禁句，「」裡的引用不算主張（規則的理由不能刪，要留為什麼）；守不了一整段敘述的準確度（F15） |
 | 協作狀態契約／Git 異常提示 | 六狀態與步驟契約、21 個負向測試，含 R07 先 stage 再驗證。Git 異常：部署 hook 實跑領先／分岔／fetch 失敗要照實報出、不得建議 rebase，`AGENTS.md` 共用制度要有停止條件；本 repo hook 照舊要求停止；2 個負向測試 | 程序順序矛盾或工具提示教人自行 rebase |
@@ -3642,6 +3643,69 @@ def step_snapshot_guard(dest):
     return True
 
 
+def step_deployed_reason_links(dest):
+    """F6：部署的 check_system 第 9 項，每條專用規則都要連到理由檔裡找得到的錨點。
+
+    正例：範本原樣、改連標題錨點、續行裡的連結都放行。反例：拿掉連結、錨點打錯、理由檔
+    拿掉錨點、新增一條沒連結、連結寫在行內 code 裡、「### 專用規則」標題改名，都要 exit 2。
+    最後停用這項檢查重跑同一個反例，報告要隨之消失（F29）。
+    """
+    agents_path, reasons_path = dest / 'AGENTS.md', dest / 'docs/rationale.md'
+    checker = dest / 'tools/check_system.py'
+    agents, reasons, checker_original = (read_lf(agents_path), read_lf(reasons_path),
+                                         read_lf(checker))
+    link1 = '[為什麼](docs/rationale.md#rule-1)'
+    rule2 = '[為什麼](docs/rationale.md#rule-2)'
+    end = '<!-- 專案自己的規則從 3'
+
+    def check(a=agents, r=reasons):
+        write_lf(agents_path, a)
+        write_lf(reasons_path, r)
+        git(['add', '-A'], dest)
+        return run([sys.executable, '-X', 'utf8', 'tools/check_system.py'], cwd=dest)
+
+    bad = []
+    if agents.count(link1) != 1 or agents.count(rule2) != 1 or agents.count(end) != 1:
+        record('FAIL', '專用規則理由連結', '範本 AGENTS.md 的專用規則 1、2 沒有剛好一個理由連結，情境無從建立')
+        return False
+    cases = (
+        ('範本原樣', agents, reasons, 0, '[reasons] 每條專用規則'),
+        ('改連標題錨點', agents.replace('#rule-1)', '#專用規則-1祕密不進-git)'), reasons, 0, None),
+        ('連結寫在續行', agents.replace(end, '3. 新規則。\n   續行。' + link1 + '\n' + end), reasons, 0, None),
+        ('拿掉連結', agents.replace(link1, ''), reasons, 2, '專用規則 1 沒有連到'),
+        ('錨點打錯', agents.replace('#rule-1)', '#rule-9)'), reasons, 2, '指不到'),
+        ('理由檔拿掉錨點', agents, reasons.replace('<a id="rule-2"></a>\n', ''), 2, '#rule-2'),
+        ('新增一條沒連結', agents.replace(end, '3. 新規則沒有理由。\n' + end), reasons, 2, '專用規則 3 沒有連到'),
+        ('連結在行內 code 裡', agents.replace(link1, '`' + link1 + '`'), reasons, 2, '專用規則 1 沒有連到'),
+        ('標題改名', agents.replace('### 專用規則\n', '### 專案規則\n'), reasons, 2, '找不到「專用規則」'),
+    )
+    try:
+        for name, a, r, want_rc, want_in in cases:
+            res = check(a, r)
+            if res.returncode != want_rc or (want_in and want_in not in res.stdout):
+                bad.append('%s：期望 exit %d%s，實得 %d（%s）'
+                           % (name, want_rc, '、含「%s」' % want_in if want_in else '',
+                              res.returncode, res.stdout.strip().replace('\n', ' / ')[-120:]))
+        # F29：停用這項檢查，同一個反例的報告要消失。
+        write_lf(checker, checker_original.replace('reasons = check_reasons()', 'reasons = []'))
+        res = check(agents.replace(link1, ''), reasons)
+        if res.returncode != 0 or '沒有連到' in res.stdout:
+            bad.append('停用第 9 項後反例仍被報出（exit %d）——報告不是來自這項檢查' % res.returncode)
+    finally:
+        write_lf(checker, checker_original)
+        write_lf(agents_path, agents)
+        write_lf(reasons_path, reasons)
+        git(['add', '-A'], dest)
+    if bad:
+        record('FAIL', '專用規則理由連結', '；'.join(bad[:4]))
+        return False
+    record('OK', '專用規則理由連結',
+           '部署的 check_system 第 9 項：%d 個情境（範本原樣、標題錨點、續行放行；拿掉連結、錨點打錯、'
+           '理由檔缺錨點、新規則沒連結、連結在 code 裡、標題改名都 exit 2），停用後同一反例不再報出'
+           '（只查連結與錨點在不在，不判斷理由寫得對不對）' % len(cases))
+    return True
+
+
 def facts_python_probes(bash, hook, work):
     # PATH 有 python3 卻不能執行，且失敗的 stdout 不得混進下一次的 JSON。
     wrapper = '''
@@ -3701,6 +3765,7 @@ def step_misc(dest, work=None):
     step_claims(dest)
     step_state_exit(dest)
     step_snapshot_guard(dest)
+    step_deployed_reason_links(dest)
 
     r = run([sys.executable, '-X', 'utf8', 'tools/verify_state.py'], cwd=dest)
     if r.returncode == 1 and 'NOT_CONFIGURED' in r.stdout and '判定：未驗證' in r.stdout:

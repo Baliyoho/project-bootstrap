@@ -40,6 +40,10 @@
                   樣式的字串。入口一長，模型就開始略讀，規則讀不到跟沒寫一樣；入口
                   會被每個工具讀進去，祕密放在那裡等於每次都外流。金鑰比對只認幾種
                   常見格式，抓不到的仍靠共用規則 6
+  9. 理由連結   ——`AGENTS.md`「### 專用規則」的每一條都要有連到 `docs/rationale.md#錨點` 的
+                  連結，錨點要在理由檔裡找得到（`<a id="…">` 或標題）。規則的理由不在手邊，
+                  下一棒就會覺得規則多餘而繞過它；而理由放在另一份檔，連結一斷就等於沒寫。
+                  只查連結與錨點在不在，不查理由寫得對不對
 
 每行保留細的狀態，最後一行用三種判定彙總：有問題是未達成（結束碼 2），有項目跳過或沒跑成是未驗證（結束碼 1），全部查過而且乾淨才是通過（結束碼 0）。`--docs-only` 跳過第 7 項，所以至多是未驗證。本工具唯讀，絕不修改任何檔案。
 
@@ -94,6 +98,10 @@ HANDOFF_MAX_LINES, HANDOFF_MAX_BYTES = 80, 10 * 1024
 CLAUDE_MAX_LINES = 1
 AGENTS_FILE, CLAUDE_FILE = 'AGENTS.md', 'CLAUDE.md'
 SHARED_START, SHARED_END = '<!-- 共用制度開始', '<!-- 共用制度結束 -->'
+# 第 9 項：專用規則要連到理由檔的錨點（連結從 AGENTS.md 的位置算）。
+REASON_FILE = 'docs/rationale.md'
+REASON_LINK_RE = re.compile(r'\]\(' + re.escape(REASON_FILE) + r'#([^)\s]+)\)')
+RULE_SECTION = '### 專用規則'
 # 只認格式明確的金鑰，寧可漏也不誤報：誤報會教人無視這一項。
 SECRET_RE = re.compile(
     r'-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----'
@@ -373,6 +381,61 @@ def check_entry():
     return bad
 
 
+def heading_anchor(title):
+    """GitHub 的標題錨點：小寫、去掉標點、空白換成連字號；中文字照留。"""
+    return re.sub(r'[^\w\- ]', '', title.strip().lower()).replace(' ', '-')
+
+
+def rule_items(agents):
+    """「### 專用規則」一節裡的每一條（編號項目連同縮排的續行）；找不到這一節回 None。"""
+    if agents.count(SHARED_END) == 1:
+        agents = agents[agents.index(SHARED_END):]
+    lines = strip_code(agents).split('\n')
+    start = next((i for i, l in enumerate(lines) if l.strip() == RULE_SECTION), None)
+    if start is None:
+        return None
+    items, current = [], None
+    for line in lines[start + 1:]:
+        if line.startswith('#'):
+            break
+        if re.match(r'\d+\. ', line):
+            current = [line]
+            items.append(current)
+        elif current is not None and line.startswith(' '):
+            current.append(line)
+        else:
+            current = None
+    return items
+
+
+def check_reasons():
+    """第 9 項：每條專用規則都連到理由檔裡找得到的錨點。
+
+    天花板：只查連結與錨點在不在；理由寫得對不對、是不是這條規則的理由，靠寫的人。
+    """
+    path = pathlib.Path(AGENTS_FILE)
+    if not path.is_file():
+        return []   # 第 8 項會報入口不存在
+    items = rule_items(path.read_text(encoding='utf-8'))
+    if items is None:
+        return ['%s 找不到「%s」一節——專用規則要放在這一節，才查得到理由連結'
+                % (AGENTS_FILE, RULE_SECTION.lstrip('# '))]
+    reasons = pathlib.Path(REASON_FILE)
+    text = reasons.read_text(encoding='utf-8') if reasons.is_file() else ''
+    anchors = set(re.findall(r'<a id="([^"]+)"', text))
+    anchors |= {heading_anchor(m) for m in re.findall(r'(?m)^#{1,6} (.+)$', text)}
+    bad = []
+    for item in items:
+        head = re.match(r'(\d+)\.', item[0]).group(1)
+        links = REASON_LINK_RE.findall('\n'.join(item))
+        if not links:
+            bad.append('專用規則 %s 沒有連到 %s 的理由連結：%s' % (head, REASON_FILE, item[0][:40]))
+        for anchor in links:
+            if anchor not in anchors:
+                bad.append('專用規則 %s 的理由連結指不到 %s 裡的段落：#%s' % (head, REASON_FILE, anchor))
+    return bad
+
+
 def check_counts(files):
     bad = []
     for md in files:
@@ -486,6 +549,15 @@ def main():
             print(f'            {b}')
     elif not args.quiet:
         print('[entry]   常態入口在行數與位元組預算內，沒有金鑰樣式的字串')
+
+    reasons = check_reasons()
+    if reasons:
+        problems += len(reasons)
+        print(f'[reasons] 🔴 {len(reasons)} 處專用規則的理由連結問題：')
+        for b in reasons:
+            print(f'            {b}')
+    elif not args.quiet:
+        print('[reasons] 每條專用規則都連到理由檔裡找得到的段落')
 
     counts = check_counts(files)
     if counts:

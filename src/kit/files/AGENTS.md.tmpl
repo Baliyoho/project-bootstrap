@@ -42,9 +42,9 @@
 
 ### 專用規則
 
-1. {{SECRETS}}、API／SSH private key、{{RUNTIME_DIRS}} 都算祕密，不可 commit 或 push，{{GH_VISIBILITY}} repository 也一樣；Git 存的是 source 與文件，不是資料備份。憑證由使用者提供、存在 {{SECRETS}}，直接讀；不從系統檔、其他主機或 Git 歷史自己挖或搬。文件只寫「key 在 {{SECRETS}} 的哪一項」，不寫值。
-2. 破壞性操作前先備份：改 schema、批次改資料、刪檔、覆寫設定之前，先產出可還原的副本並說明放在哪。
-<!-- 專案自己的規則從 3 接著編號，跟共用規則分開編：每一條附「為什麼」與發生日期，否則下一棒會繞過它。別處引用寫「專用規則 N」或「共用規則 N」，不寫沒有前綴的「規則 N」。 -->
+1. {{SECRETS}}、API／SSH private key、{{RUNTIME_DIRS}} 都算祕密，不可 commit 或 push，{{GH_VISIBILITY}} repository 也一樣；Git 存的是 source 與文件，不是資料備份。憑證由使用者提供、存在 {{SECRETS}}，直接讀；不從系統檔、其他主機或 Git 歷史自己挖或搬。文件只寫「key 在 {{SECRETS}} 的哪一項」，不寫值。[為什麼](docs/rationale.md#rule-1)
+2. 破壞性操作前先備份：改 schema、批次改資料、刪檔、覆寫設定之前，先產出可還原的副本並說明放在哪。[為什麼](docs/rationale.md#rule-2)
+<!-- 專案自己的規則從 3 接著編號，跟共用規則分開編：每一條結尾附 `[為什麼](docs/rationale.md#rule-N)`，理由與日期寫在那個錨點（制度檢查會擋沒連結的規則），否則下一棒會繞過它。別處引用寫「專用規則 N」或「共用規則 N」，不寫沒有前綴的「規則 N」。 -->
 
 ### 例外
 
