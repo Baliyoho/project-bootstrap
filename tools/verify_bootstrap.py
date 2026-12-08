@@ -3408,10 +3408,19 @@ def step_eol(dest):
     ]
     generated = [f for f in dest.rglob('*') if f.is_file() and '.git' not in f.parts]
     bad = [f for f in tracked + generated if f.is_file() and crlf_count(f)]
+    # 反例：一個含 CRLF 的檔要被數到，純 LF 的不算（F29：repo 乾淨時這項本來沒有任何東西可抓）。
+    probe = pathlib.Path(tempfile.mkdtemp(prefix='eol-probe-'))
+    try:
+        (probe / 'crlf.txt').write_bytes(b'a\r\nb\r\n')
+        (probe / 'lf.txt').write_bytes(b'a\nb\n')
+        if crlf_count(probe / 'crlf.txt') != 2 or crlf_count(probe / 'lf.txt'):
+            bad.append(probe / '反例沒照預期：CRLF 檔要數到 2、LF 檔要是 0')
+    finally:
+        shutil.rmtree(probe, ignore_errors=True)
     if bad:
         record('FAIL', '行末全 LF', f'{len(bad)} 檔含 CRLF：{[str(b) for b in bad[:5]]}')
         return False
-    record('OK', '行末全 LF', f'本 repo {len(tracked)} 檔＋骨架 {len(generated)} 檔')
+    record('OK', '行末全 LF', f'本 repo {len(tracked)} 檔＋骨架 {len(generated)} 檔；1 個反例、1 個放行樣本')
     return True
 
 

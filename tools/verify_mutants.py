@@ -8,7 +8,8 @@
 
 - killed：那一項變成 FAIL。它的反例原本被抓到，停用之後抓不到了，證明報告來自這項檢查；
 - survived：那一項照樣通過。停用了也沒差，表示它的反例沒在測這段邏輯；
-- stale：原文在目標檔裡不是恰好出現一次，這一筆要先更新才證明得了什麼。
+- stale：原文在目標檔裡不是恰好出現一次，這一筆要先更新才證明得了什麼；
+- crashed：驗證器自己崩了，那一項根本沒跑到，要改成不會讓它崩的停用法。
 
 全部 killed 才 exit 0。工作樹不會被改。每一筆跑一次完整驗證（約一分多鐘），所以不在
 驗證器裡跑；驗證器只核對這份清單沒過期、列出還沒有停用證明的項目。
@@ -84,7 +85,12 @@ def run_one(pristine, mutant, index):
                               errors='replace', timeout=1800)
         failed = FAIL_LINE.findall(done.stdout)
         row['failed'] = failed
-        row['outcome'] = 'killed' if mutant['check'] in failed else 'survived'
+        if mutant['check'] in failed:
+            row['outcome'] = 'killed'
+        elif 'Traceback' in done.stdout + done.stderr:
+            row['outcome'] = 'crashed'   # 驗證器自己崩了，那一項根本沒跑到，不算證明
+        else:
+            row['outcome'] = 'survived'
         return row
     except subprocess.TimeoutExpired:
         row['outcome'] = 'timeout'

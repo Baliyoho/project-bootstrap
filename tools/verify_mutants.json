@@ -21,6 +21,18 @@
     {"check": "AI push 提醒情境", "file": "src/kit/files/.claude/hooks/pre-push-handoff.sh.tmpl",
      "old": "或本次設 HANDOFF_HOOK=off。\"\nexit 2", "new": "或本次設 HANDOFF_HOOK=off。\"\nexit 0"},
     {"check": "git-freshness 工作中標記", "file": "src/kit/files/.claude/hooks/git-freshness.sh.tmpl",
-     "old": "    emit \"[facts] origin 上的 HANDOFF：${busy:-讀不到「工作中」那一行}\"", "new": "    :"}
+     "old": "    emit \"[facts] origin 上的 HANDOFF：${busy:-讀不到「工作中」那一行}\"", "new": "    :"},
+    {"check": "版本更替", "file": "tools/verify_bootstrap.py", "old": "def version_name_problems(current, tracked, read_text, pending=None):", "new": "def version_name_problems(current, tracked, read_text, pending=None):\n    return []"},
+    {"check": "版本更替殘留（舊名）", "file": "tools/verify_bootstrap.py", "old": "def residue_findings(tracked, read_text, names, dirs, holders=RESIDUE_HOLDERS):", "new": "def residue_findings(tracked, read_text, names, dirs, holders=RESIDUE_HOLDERS):\n    return []"},
+    {"check": "規則理由連結", "file": "tools/verify_bootstrap.py", "old": "def reason_link_problems(agents, reasons, link=REASON_LINK, depth=3, need=('專用規則',)):", "new": "def reason_link_problems(agents, reasons, link=REASON_LINK, depth=3, need=('專用規則',)):\n    return []"},
+    {"check": "規則理由連結", "file": "tools/verify_bootstrap.py", "old": "def shared_copy_problems(agents, template):", "new": "def shared_copy_problems(agents, template):\n    return []"},
+    {"check": "本 repo 交接狀態", "file": "tools/verify_bootstrap.py", "old": "def repo_handoff_problems(text, version):", "new": "def repo_handoff_problems(text, version):\n    return []"},
+    {"check": "規則引用有前綴", "file": "tools/verify_bootstrap.py", "old": "def bare_rule_refs(text):", "new": "def bare_rule_refs(text):\n    return []"},
+    {"check": "行末全 LF", "file": "tools/verify_bootstrap.py", "old": "def crlf_count(path):", "new": "def crlf_count(path):\n    return 0"},
+    {"check": "Python 版本下限", "file": "tools/verify_bootstrap.py", "old": "    return floor, problems", "new": "    return floor, []"},
+    {"check": "AGENTS.md 共用制度", "file": "tools/verify_bootstrap.py", "old": "def shared_rules_problems(agents, version):", "new": "def shared_rules_problems(agents, version):\n    return []"},
+    {"check": "skill 拆分", "file": "tools/verify_bootstrap.py", "old": "def skill_split_problems(files, version, whole, baseline):", "new": "def skill_split_problems(files, version, whole, baseline):\n    return []"},
+    {"check": "sync 拒絕本 repo", "file": "tools/sync_project.py", "old": "            if project == ROOT:", "new": "            if False:"},
+    {"check": "真實部署形狀", "file": "src/kit/files/tools/check_system.py.tmpl", "old": "    return [pathlib.Path(p) for p in out.split('\\0') if p]", "new": "    return [pathlib.Path(p) for p in out.split('\\0') if p and p.isascii()]"}
   ]
 }
