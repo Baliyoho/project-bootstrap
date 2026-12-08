@@ -14,8 +14,8 @@ from project_bootstrap.surfaces import AdapterError
 # Fixtures moved here from the archived selftest tests on 2026-11-18 (decision v3 Q46).
 SETTINGS = {'hooks': {'SessionStart': [{'hooks': [
     {'type': 'command', 'command': 'bash "$(git rev-parse --show-cdup).claude/hooks/git-freshness.sh"'}]}]}}
-AG = {'handoff-git-check': {'enabled': True, 'SessionStart': [
-    {'type': 'command', 'command': '../.claude/hooks/ag-wrap.sh git-freshness.sh'}]}}
+# A tool the capability matrix does not list (Antigravity left the kit on 2026-11-13).
+UNLISTED = 'antigravity-cli'
 
 
 def write(root, relative, text, mode=0o644):
@@ -23,10 +23,6 @@ def write(root, relative, text, mode=0o644):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding='utf-8')
     path.chmod(mode)
-
-AG2 = {'handoff-git-check': dict(AG['handoff-git-check'], SessionStart=AG['handoff-git-check']['SessionStart'] + [
-    {'type': 'command', 'command': '.\\ag-hook.cmd git-freshness.sh'}])}
-
 
 def matrix(failed=None):
     """The repo matrix; ``failed`` = (tool, mechanism) marked 未達成 on this platform."""
@@ -38,26 +34,6 @@ def matrix(failed=None):
     return data
 
 
-class DecodeTests(unittest.TestCase):
-    def test_plain_surfaces_pass_text_through(self):
-        for surface in ('claude-code', 'codex-cli', 'codex-app'):
-            self.assertEqual(surfaces._decode(surface, '{"x": 1}\n'), '{"x": 1}\n')
-
-    def test_antigravity_contract(self):
-        ok = json.dumps({'injectSteps': [{'ephemeralMessage': 'a\n"b"\tc'}]})
-        self.assertEqual(surfaces._decode('antigravity-2', ok), 'a\n"b"\tc\n')
-        self.assertEqual(surfaces._decode('antigravity-cli', '{}\n'), '')
-        bad = ['not json', '[]', json.dumps({'injectSteps': []}),
-               json.dumps({'injectSteps': [{'ephemeralMessage': 'a'}, {'ephemeralMessage': 'b'}]}),
-               json.dumps({'injectSteps': [{'ephemeralMessage': 1}]}),
-               json.dumps({'injectSteps': [{'ephemeralMessage': 'a', 'x': 1}]}),
-               json.dumps({'injectSteps': [{'ephemeralMessage': 'a'}], 'extra': 1}),
-               json.dumps({'injectSteps': ['a']})]
-        for text in bad:
-            with self.assertRaises(AdapterError, msg=text):
-                surfaces._decode('antigravity-ide', text)
-
-
 class CommandTests(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp())
@@ -67,58 +43,35 @@ class CommandTests(unittest.TestCase):
 
     def test_exactly_one_wired_command(self):
         write(self.root, '.claude/settings.json', json.dumps(SETTINGS))
-        self.assertEqual(len(surfaces._commands('claude-code', self.root)), 1)
+        self.assertIn('git-freshness.sh', surfaces._command('claude-code', self.root))
         # A project's own SessionStart hook is not the check and is not run as one.
         own = {'hooks': {'SessionStart': SETTINGS['hooks']['SessionStart'] + [
             {'hooks': [{'type': 'command', 'command': 'echo project hook'}]}]}}
         write(self.root, '.claude/settings.json', json.dumps(own))
-        self.assertEqual(len(surfaces._commands('claude-code', self.root)), 1)
+        self.assertIn('git-freshness.sh', surfaces._command('claude-code', self.root))
         twice = {'hooks': {'SessionStart': SETTINGS['hooks']['SessionStart'] * 2}}
         write(self.root, '.claude/settings.json', json.dumps(twice))
         with self.assertRaises(AdapterError):
-            surfaces._commands('claude-code', self.root)
+            surfaces._command('claude-code', self.root)
         with self.assertRaises(AdapterError):
-            surfaces._commands('codex-cli', self.root)
+            surfaces._command('codex-cli', self.root)
         write(self.root, '.codex/hooks.json', '{')
         with self.assertRaises(AdapterError):
-            surfaces._commands('codex-cli', self.root)
-        write(self.root, '.agents/hooks.json', json.dumps(AG2))
-        self.assertEqual(len(surfaces._commands('antigravity-2', self.root)), 2)
-        write(self.root, '.agents/hooks.json', json.dumps({'x': {'enabled': True, 'SessionStart': []}}))
-        with self.assertRaises(AdapterError):
-            surfaces._commands('antigravity-2', self.root)
+            surfaces._command('codex-cli', self.root)
 
-    def test_antigravity_needs_exactly_one_speaking_handler(self):
-        write(self.root, '.agents/hooks.json', json.dumps(AG2))
-        message = json.dumps({'injectSteps': [{'ephemeralMessage': 'hi'}]})
-        cases = [(['', message], 'hi\n'), ([message, ''], 'hi\n'), (['', ''], None), ([message, message], None)]
-        for outputs, expected in cases:
-            queue = list(outputs)
-
-            def fake(argv, **kwargs):
-                out = queue.pop(0)
-                return mock.Mock(returncode=0 if out else 127, stdout=out)
-            with mock.patch('subprocess.run', fake):
-                if expected is None:
-                    with self.assertRaises(AdapterError, msg=outputs):
-                        surfaces.session_start('antigravity-cli', self.root, {})
-                else:
-                    result = surfaces.session_start('antigravity-cli', self.root, {})
-                    self.assertEqual((result['text'], result['exit']), (expected, 0))
-
-    def test_runs_from_the_surface_working_directory(self):
+    def test_runs_from_the_session_folder_and_passes_stdout_through(self):
         seen = []
-        write(self.root, '.agents/hooks.json', json.dumps(AG))
         write(self.root, '.claude/settings.json', json.dumps(SETTINGS))
         (self.root / 'sub').mkdir()
 
         def fake(argv, cwd, **kwargs):
             seen.append(Path(cwd))
-            return mock.Mock(returncode=0, stdout='{}')
+            return mock.Mock(returncode=0, stdout='{"x": 1}\n', stderr='')
         with mock.patch('subprocess.run', fake):
-            surfaces.session_start('antigravity-2', self.root, {}, subdir='sub')
-            surfaces.session_start('claude-code', self.root, {}, subdir='sub')
-        self.assertEqual(seen, [self.root / '.agents', self.root / 'sub'])
+            result = surfaces.session_start('claude-code', self.root, {}, subdir='sub')
+            surfaces.session_start('claude-code', self.root, {})
+        self.assertEqual(seen, [self.root / 'sub', self.root])
+        self.assertEqual((result['text'], result['exit']), ('{"x": 1}\n', 0))
 
 
 class CompareTests(unittest.TestCase):
@@ -143,12 +96,12 @@ class CompareTests(unittest.TestCase):
         self.assertFalse(self.run_compare(failed)[0]['equal'])
 
     def test_matrix_missing_is_reported_not_run(self):
-        # A tool the matrix does not list (Antigravity, dropped 2026-11-13) is reported, not run.
-        results = {'claude-code': (0, 'x\n'), 'antigravity-ide': (0, 'different\n')}
+        # A tool the matrix does not list is reported, not run.
+        results = {'claude-code': (0, 'x\n'), UNLISTED: (0, 'different\n')}
         out, calls = self.run_compare(results)
         self.assertEqual(calls, ['claude-code'])
         self.assertTrue(out['equal'])
-        self.assertIn('能力表不列', out['unsupported']['antigravity-ide'])
+        self.assertIn('能力表不列', out['unsupported'][UNLISTED])
         # 未驗證 is still run and compared; only 未達成 skips a listed tool.
         results = {'claude-code': (0, 'x\n'), 'codex-cli': (0, 'different\n')}
         out, calls = self.run_compare(results)
@@ -229,20 +182,20 @@ class PushAdapterTests(unittest.TestCase):
         self.assertTrue(run_with({'claude-code': (2, 'x'), 'codex-cli': (2, 'x')})['equal'])
         self.assertFalse(run_with({'claude-code': (2, 'x'), 'codex-cli': (0, '')})['equal'])
         self.assertFalse(run_with({'claude-code': (2, 'x'), 'codex-cli': (2, 'y')})['equal'])
-        out = run_with({'claude-code': (0, ''), 'antigravity-2': (2, 'never run')})
+        out = run_with({'claude-code': (0, ''), UNLISTED: (2, 'never run')})
         self.assertTrue(out['equal'])
-        self.assertEqual(list(out['unsupported']), ['antigravity-2'])
-        self.assertIn('能力表不列', out['unsupported']['antigravity-2'])
+        self.assertEqual(list(out['unsupported']), [UNLISTED])
+        self.assertIn('能力表不列', out['unsupported'][UNLISTED])
 
 
 class StderrTests(unittest.TestCase):
-    def test_hook_stderr_breaks_equivalence_except_on_antigravity(self):
-        # ag-wrap.sh folds stderr into the message (2>&1); Claude Code and Codex do not show it.
-        for errors, equal in (({}, True), ({'codex-cli': 'warn\n'}, False), ({'antigravity-cli': 'warn\n'}, True)):
+    def test_hook_stderr_breaks_equivalence(self):
+        # Neither tool shows a SessionStart hook's stderr to the model.
+        for errors, equal in (({}, True), ({'codex-cli': 'warn\n'}, False), ({'claude-code': 'warn\n'}, False)):
             def fake(surface, project, env, subdir=''):
                 return {'exit': 0, 'raw': 'x\n', 'text': 'x\n', 'stderr': errors.get(surface, '')}
             with mock.patch.object(surfaces, 'session_start', fake):
-                out = surfaces.compare('/p', ['claude-code', 'codex-cli', 'antigravity-cli'], {}, matrix())
+                out = surfaces.compare('/p', ['claude-code', 'codex-cli'], {}, matrix())
             self.assertEqual(out['equal'], equal, errors)
 
 
@@ -275,7 +228,7 @@ class ProcedureTests(unittest.TestCase):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding='utf-8')
 
-    def compare(self, names=('claude-code', 'codex-cli', 'antigravity-cli'), data=None):
+    def compare(self, names=('claude-code', 'codex-cli', UNLISTED), data=None):
         return surfaces.compare_procedure(self.project, list(names), self.home, data or matrix())
 
     def test_pointer_is_followed_and_its_lead_dropped(self):
@@ -316,10 +269,8 @@ class ProcedureTests(unittest.TestCase):
         out = self.compare(['claude-code', 'codex-cli'])
         self.assertEqual(out['runs']['codex-cli']['entry'], '家目錄 ~/.codex/skills/handoff/SKILL.md')
         self.assertEqual(out['differ'], ['files'])
-        # Antigravity has no home location to fall back to (the comparison no longer runs it).
-        with self.assertRaisesRegex(AdapterError, '找不到 handoff skill'):
-            surfaces.procedure('antigravity-cli', self.project, self.home)
-        self.assertIn('antigravity-cli', self.compare(['claude-code', 'antigravity-cli'])['unsupported'])
+        # A tool the matrix does not list is reported, not read.
+        self.assertIn(UNLISTED, self.compare(['claude-code', UNLISTED])['unsupported'])
 
     def test_claude_code_home_skill_shadows_the_project_one(self):
         # Measured on Claude Code 2.1.321 (2026-11-12): the home copy wins.

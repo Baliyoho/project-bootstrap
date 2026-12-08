@@ -3,6 +3,10 @@
 > 最後更新：2026-12-08
 > 新的在上面。目前版本與它的說明在 [src/kit/kit.md](src/kit/kit.md) 開頭的「版本」行（2026-11-18 以前在生成的 `PROJECT-BOOTSTRAP.md`，v3 Q50）；發布新一版時，把舊的版本行改寫成「前一版」移到本檔最上面。每一版都寫做了什麼與為什麼，不刪舊事故。
 
+> 2026-12-08：`check_system.py` 專案設定區的 `LINK_OK_PATHS`、`PLACEHOLDER_OK_PATHS` 改成空的，不再預設豁免 `PROJECT-BOOTSTRAP.md`（範本 2026-11-18 起不再部署它）。已部署專案的專案設定區更新時不動。
+
+> 2026-12-08：範本說明第 3 節的操作食譜慣例改成固定四段（什麼時候用、步驟、坑、做完怎麼確認），`.agents/skills/` 指標的 description 跟權威版相同；十欄規定在第 2 節「專案操作食譜」。
+
 > 2026-12-08：兩支 hook、`check_system.py`、`verify_state.py` 與 handoff skill 的 `mode-0.md`、`mode-b.md` 裡剩下的需求 ID、決策編號、查核報告編號與「部署包第 5 節」全部拿掉，只留日期：部署專案讀不到這些編號指向的文件。程式行為沒變。沒跳版。
 
 > 2026-12-08：`check_system.py` 加第 11 項「結構」：共用結構的必備路徑都在；`AGENTS.md`、`ARCHITECTURE.md`、`README.md` 與 `docs/` 四份的段落標題齊全（README 的「開發與驗證」可改寫成「成果在哪、怎麼確認」）；每份 `archive/` 以外的 Markdown 都出現在 `ARCHITECTURE.md`（寫完整路徑，或寫它所在的資料夾；`docs/` 這種一層的資料夾只認寫在查找索引的）；`ARCHITECTURE.md`「專案本體」表第一欄用 code 寫的路徑要存在。已部署專案更新後，沒列進 `ARCHITECTURE.md` 的文件會被報成孤兒，要在查找索引加一列。沒跳版。

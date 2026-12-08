@@ -1940,12 +1940,12 @@ def step_product_document_policy(dest):
                                                 "STALE_OK_PATHS = ('README.md',)")
             if hole_exempt:
                 configured = configured.replace(
-                    "PLACEHOLDER_OK_PATHS = ('PROJECT-BOOTSTRAP.md',)",
-                    "PLACEHOLDER_OK_PATHS = ('PROJECT-BOOTSTRAP.md', 'tools/fixture.py')")
+                    "PLACEHOLDER_OK_PATHS = ()",
+                    "PLACEHOLDER_OK_PATHS = ('tools/fixture.py',)")
             if link_exempt:
                 configured = configured.replace(
-                    "LINK_OK_PATHS = ('PROJECT-BOOTSTRAP.md',)",
-                    "LINK_OK_PATHS = ('PROJECT-BOOTSTRAP.md', 'README.md')")
+                    "LINK_OK_PATHS = ()",
+                    "LINK_OK_PATHS = ('README.md',)")
             write_lf(checker, configured)
             result = run([sys.executable, '-X', 'utf8', 'tools/check_system.py'], cwd=dest)
             if (result.returncode != (0 if expected else 2) or

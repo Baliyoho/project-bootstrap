@@ -802,43 +802,13 @@
    "mutants": [
     {
      "file": "src/project_bootstrap/surfaces.py",
-     "old": "    if surface not in CWD:\n        return stdout\n",
-     "new": "    if True:\n        return stdout\n"
-    },
-    {
-     "file": "src/project_bootstrap/surfaces.py",
-     "old": "    if data == {}:\n        return ''\n",
-     "new": ""
-    },
-    {
-     "file": "src/project_bootstrap/surfaces.py",
-     "old": "    if (set(data) != {'injectSteps'} or not isinstance(steps, list) or len(steps) != 1",
-     "new": "    if (not isinstance(steps, list) or len(steps) != 1"
-    },
-    {
-     "file": "src/project_bootstrap/surfaces.py",
-     "old": "not isinstance(steps, list) or len(steps) != 1\n",
-     "new": "not isinstance(steps, list)\n"
-    },
-    {
-     "file": "src/project_bootstrap/surfaces.py",
-     "old": "            or not isinstance(steps[0], dict) or set(steps[0]) != {'ephemeralMessage'}",
-     "new": "            or not isinstance(steps[0], dict)"
-    },
-    {
-     "file": "src/project_bootstrap/surfaces.py",
-     "old": "            or not isinstance(steps[0]['ephemeralMessage'], str)):",
-     "new": "            or False):"
-    },
-    {
-     "file": "src/project_bootstrap/surfaces.py",
      "old": "    found = [c for c in (session_commands(surface, data) or []) if FRESHNESS in c]",
      "new": "    found = list(session_commands(surface, data) or [])"
     },
     {
      "file": "src/project_bootstrap/surfaces.py",
-     "old": "    if not found or (surface not in CWD and len(found) != 1):",
-     "new": "    if not found:"
+     "old": "    if len(found) != 1:\n        raise AdapterError('%s: SessionStart",
+     "new": "    if not found:\n        raise AdapterError('%s: SessionStart"
     },
     {
      "file": "src/project_bootstrap/surfaces.py",
@@ -847,18 +817,13 @@
     },
     {
      "file": "src/project_bootstrap/surfaces.py",
-     "old": "    cwd = project / (CWD.get(surface) or subdir)",
-     "new": "    cwd = project / subdir"
+     "old": "    cwd = project / subdir\n",
+     "new": "    cwd = project\n"
     },
     {
      "file": "src/project_bootstrap/surfaces.py",
-     "old": "    if len(runs) > 1 and len(spoke) != 1:",
-     "new": "    if len(runs) > 1 and not spoke:"
-    },
-    {
-     "file": "src/project_bootstrap/surfaces.py",
-     "old": "    done = spoke[0] if len(runs) > 1 else runs[0]",
-     "new": "    done = runs[0]"
+     "old": "'stderr': done.stderr, 'text': done.stdout}",
+     "new": "'stderr': done.stderr, 'text': ''}"
     },
     {
      "file": "src/project_bootstrap/surfaces.py",
@@ -869,11 +834,6 @@
      "file": "src/project_bootstrap/surfaces.py",
      "old": "    return {'equal': len(texts) <= 1 and exits <= {0} and quiet,",
      "new": "    return {'equal': exits <= {0} and quiet,"
-    },
-    {
-     "file": "src/project_bootstrap/surfaces.py",
-     "old": "    return row['why'] if row['state'] == 'missing' else None\n",
-     "new": "    return None\n"
     },
     {
      "file": "src/project_bootstrap/surfaces.py",
@@ -927,23 +887,13 @@
     },
     {
      "file": "src/project_bootstrap/surfaces.py",
-     "old": "        why = _unsupported(matrix, surface, versions.get(surface), 'push-reminder')",
-     "new": "        why = _unsupported(matrix, surface, versions.get(surface), 'hooks')"
-    },
-    {
-     "file": "src/project_bootstrap/surfaces.py",
      "old": "    groups = hooks.get('PreToolUse') if isinstance(hooks, dict) else None",
      "new": "    groups = hooks.get('PreToolUse')"
     },
     {
      "file": "src/project_bootstrap/surfaces.py",
-     "old": "    quiet = all(not r.get('stderr') for s, r in runs.items() if s not in CWD)\n",
+     "old": "    quiet = all(not r.get('stderr') for r in runs.values())\n",
      "new": "    quiet = True\n"
-    },
-    {
-     "file": "src/project_bootstrap/surfaces.py",
-     "old": "    quiet = all(not r.get('stderr') for s, r in runs.items() if s not in CWD)\n",
-     "new": "    quiet = all(not r.get('stderr') for s, r in runs.items())\n"
     },
     {
      "file": "src/project_bootstrap/surfaces.py",
@@ -989,11 +939,6 @@
      "file": "src/project_bootstrap/surfaces.py",
      "old": "    differ = [part for part in ('instructions', 'description', 'files')\n",
      "new": "    differ = [part for part in ('instructions', 'description')\n"
-    },
-    {
-     "file": "src/project_bootstrap/surfaces.py",
-     "old": "               or _unsupported(matrix, surface, versions.get(surface), 'loads-skill'))\n",
-     "new": "               or None)\n"
     },
     {
      "file": "src/project_bootstrap/surfaces.py",

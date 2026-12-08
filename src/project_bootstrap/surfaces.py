@@ -2,15 +2,11 @@
 
 The contract: ``.claude/hooks/git-freshness.sh`` runs at the project root and
 prints the ``[git-check]``／``[handoff]`` lines; that text is the whole result.
-Each surface reaches it through its own wiring file and working directory,
-and an adapter only moves bytes:
-
-- Claude Code and Codex run the wiring's ``command`` with a shell, from the
-  project root or any folder under it (``$(git rev-parse --show-cdup)``), and
-  inject stdout as it is;
-- Antigravity runs the ``command`` from ``.agents/`` (measured, see the
-  deployment package 3.20) and gets JSON from ``ag-wrap.sh``; the adapter
-  decodes ``injectSteps[0].ephemeralMessage`` back to the text.
+Each surface reaches it through its own wiring file: Claude Code and Codex
+run the wiring's ``command`` with a shell, from the project root or any folder
+under it (``$(git rev-parse --show-cdup)``), and inject stdout as it is.
+Antigravity left the kit on 2026-11-13 (v3 D8); its adapter was removed on
+2026-12-08 (D16), and the capability matrix no longer lists it.
 
 ``session_start`` runs one surface's real wiring for one project, and
 ``compare`` runs every surface on the same project state: the decoded texts
@@ -44,13 +40,9 @@ SKILL = 'skills/handoff/SKILL.md'
 # archived selftest module on 2026-11-18, decision v3 Q46.)
 SKILLS = {'claude-code': ('home:.claude/' + SKILL, 'project:.claude/' + SKILL),
           'codex-cli': ('project:.agents/' + SKILL, 'home:.codex/' + SKILL),
-          'codex-app': ('project:.agents/' + SKILL, 'home:.codex/' + SKILL),
-          'antigravity-cli': ('project:.agents/' + SKILL,),
-          'antigravity-2': ('project:.agents/' + SKILL,),
-          'antigravity-ide': ('project:.agents/' + SKILL,)}
+          'codex-app': ('project:.agents/' + SKILL, 'home:.codex/' + SKILL)}
 WIRING = {'claude-code': '.claude/settings.json', 'codex-cli': '.codex/hooks.json',
-          'codex-app': '.codex/hooks.json', 'antigravity-cli': '.agents/hooks.json',
-          'antigravity-2': '.agents/hooks.json', 'antigravity-ide': '.agents/hooks.json'}
+          'codex-app': '.codex/hooks.json'}
 
 
 def _read(path):
@@ -75,9 +67,6 @@ def session_entries(surface, data):
     """The handler objects wired to SessionStart, or None when the shape is wrong."""
     if not isinstance(data, dict):
         return None
-    if surface.startswith('antigravity-'):
-        groups = [v for v in data.values() if isinstance(v, dict) and v.get('enabled') is True]
-        return [e for g in groups for e in (g.get('SessionStart') or []) if isinstance(e, dict)]
     hooks = data.get('hooks')
     if not isinstance(hooks, dict):
         return None
@@ -95,8 +84,6 @@ def session_commands(surface, data):
 
 
 FRESHNESS = 'git-freshness.sh'
-# Antigravity runs project hooks with .agents/ as the working directory.
-CWD = {'antigravity-cli': '.agents', 'antigravity-2': '.agents', 'antigravity-ide': '.agents'}
 # Clock readings the hook prints; two surfaces run a minute apart must still compare equal.
 STAMPS = ((re.compile(r'全綠 \d{4}-\d{2}-\d{2} \d{2}:\d{2}'), '全綠 <time>'),
           (re.compile(r'㊣　\d{2}\.\d{2}\.\d{2}'), '㊣　<time>'),
@@ -129,60 +116,33 @@ def _shell():
     return found
 
 
-def _commands(surface, project):
-    """The wired commands that run the check. Antigravity has one per OS (3.20), the others one."""
+def _command(surface, project):
+    """The one wired command that runs the check."""
     try:
         data = json.loads((Path(project) / WIRING[surface]).read_text(encoding='utf-8'))
     except (OSError, ValueError, UnicodeDecodeError):
         raise AdapterError('%s: %s 讀不到或不是 JSON' % (surface, WIRING[surface]))
     found = [c for c in (session_commands(surface, data) or []) if FRESHNESS in c]
-    if not found or (surface not in CWD and len(found) != 1):
+    if len(found) != 1:
         raise AdapterError('%s: SessionStart 接到 %s 的命令有 %d 條' % (surface, FRESHNESS, len(found)))
-    return found
-
-
-def _decode(surface, stdout):
-    if surface not in CWD:
-        return stdout
-    try:
-        data = json.loads(stdout)
-    except ValueError:
-        raise AdapterError('%s: 轉接層輸出不是 JSON' % surface)
-    if data == {}:
-        return ''
-    steps = data.get('injectSteps') if isinstance(data, dict) else None
-    if (set(data) != {'injectSteps'} or not isinstance(steps, list) or len(steps) != 1
-            or not isinstance(steps[0], dict) or set(steps[0]) != {'ephemeralMessage'}
-            or not isinstance(steps[0]['ephemeralMessage'], str)):
-        raise AdapterError('%s: 轉接層輸出不是 SessionStart 契約' % surface)
-    return steps[0]['ephemeralMessage'] + '\n'
+    return found[0]
 
 
 def session_start(surface, project, env, subdir=''):
     """Run one surface's real wiring; {'exit', 'raw', 'text'}.
 
-    ``subdir`` is where a Claude Code／Codex session was opened; Antigravity
-    always runs from ``.agents/``.
+    ``subdir`` is where the session was opened, under the project root.
     """
     project = Path(project)
-    cwd = project / (CWD.get(surface) or subdir)
+    cwd = project / subdir
     payload = json.dumps({'hook_event_name': 'SessionStart', 'cwd': str(cwd)})
-    runs = []
-    for command in _commands(surface, project):
-        try:
-            done = subprocess.run([_shell(), '-c', command], cwd=cwd, env=env,
-                                  input=payload, capture_output=True, text=True, timeout=60)
-        except subprocess.TimeoutExpired:
-            raise AdapterError('%s: 逾時' % surface)
-        runs.append(done)
-    # The handler for the other OS fails without stdout and is harmless (3.20); two
-    # handlers printing would inject the check twice.
-    spoke = [done for done in runs if done.stdout.strip()]
-    if len(runs) > 1 and len(spoke) != 1:
-        raise AdapterError('%s: %d 條命令有輸出，要恰好 1 條' % (surface, len(spoke)))
-    done = spoke[0] if len(runs) > 1 else runs[0]
-    return {'exit': done.returncode, 'raw': done.stdout, 'stderr': done.stderr,
-            'text': _decode(surface, done.stdout)}
+    command = _command(surface, project)
+    try:
+        done = subprocess.run([_shell(), '-c', command], cwd=cwd, env=env,
+                              input=payload, capture_output=True, text=True, timeout=60)
+    except subprocess.TimeoutExpired:
+        raise AdapterError('%s: 逾時' % surface)
+    return {'exit': done.returncode, 'raw': done.stdout, 'stderr': done.stderr, 'text': done.stdout}
 
 
 def normalise(text):
@@ -213,15 +173,15 @@ def compare(project, surfaces, env, matrix=None, platform=None, subdir=''):
         runs[surface] = result
     texts = {r['text'] for r in runs.values()}
     exits = {r['exit'] for r in runs.values()}
-    # ag-wrap.sh folds stderr into the injected message (2>&1); the other surfaces do not
-    # show it to the model. A hook that writes stderr is therefore not equivalent.
-    quiet = all(not r.get('stderr') for s, r in runs.items() if s not in CWD)
+    # Neither tool shows a SessionStart hook's stderr to the model, so a hook that writes
+    # stderr says something one run may show and another may not: not equivalent.
+    quiet = all(not r.get('stderr') for r in runs.values())
     return {'equal': len(texts) <= 1 and exits <= {0} and quiet, 'runs': runs, 'unsupported': unsupported}
 
 
 # The push reminder (3.11) is the second shared check. Its contract is the exit
 # code (2 blocks the tool call) and stderr (what the model is shown). Claude Code
-# and Codex wire it to PreToolUse; Antigravity deliberately does not (3.20).
+# and Codex wire it to PreToolUse.
 PUSH = 'pre-push-handoff.sh'
 
 
