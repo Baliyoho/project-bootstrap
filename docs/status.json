@@ -483,7 +483,7 @@
       "result": "未驗證",
       "scope": "v4 強度：提醒（項次 50）",
       "origin": "需求 v4（docs/design/requirements.md）項次 50",
-      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見路線圖「項目」。 v3 時期記載：2026-11-18 起 bootstrap.py update 照 owners.json 只動骨架擁有的部分（決策書 v3 Q49），測試只在 macOS 跑過，沒有 handoff-ab 式的結果檢查。",
+      "unknown": "2026-12-08 起有測試照「怎麼驗」：同一份 AGENTS.md 分別改專案區與共用區、合法填寫 check_system.py 的「專案設定」，更新預演只指出共用區（只在 macOS 跑過）；索引不收「通過」，判定見路線圖「項目」I7。",
       "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判",
       "evidence": [
         {
@@ -493,6 +493,10 @@
         {
           "path": "tests/test_bootstrap_repo.py",
           "scope": "在暫存資料夾實跑 bootstrap.py：空資料夾、已有檔案、update 保留專案內容、CRLF、兩支 hook（只在 macOS 跑過）"
+        },
+        {
+          "path": "tests/test_bootstrap_repo.py",
+          "scope": "test_update_preview_points_out_shared_edits_and_allows_fills：部署後改專案區與填「專案設定」預演 0 個檔，改共用區預演列 UPDATE AGENTS.md（只在 macOS 跑過）"
         }
       ]
     },

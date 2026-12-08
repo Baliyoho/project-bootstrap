@@ -254,6 +254,33 @@ class BootstrapRepoTests(unittest.TestCase):
         self.assertNotIn('Traceback', failed.stderr)
         self.assertEqual((skill / 'mode-a.md').read_text(encoding='utf-8'), 'drifted\n')
 
+    def test_update_preview_points_out_shared_edits_and_allows_fills(self):
+        """F36：同一份 AGENTS.md 分別改專案區與共用區，加上合法填寫 check_system.py 的「專案設定」，
+        預演只指出共用區被改。"""
+        target, done = self.install('owners')
+        self.assertEqual(done.returncode, 0, done.stdout)
+        agents = target / 'AGENTS.md'
+        agents.write_text(agents.read_text(encoding='utf-8') + '\n### 專案自己的規則\n\n- 專案區的改動\n',
+                          encoding='utf-8')
+        checker = target / 'tools/check_system.py'
+        text = checker.read_text(encoding='utf-8')
+        filled = text.replace('STALE_PATTERNS = [\n', "STALE_PATTERNS = [\n    ('old.example', '舊網址'),\n", 1)
+        self.assertNotEqual(filled, text)
+        checker.write_text(filled, encoding='utf-8')
+        preview = self.bootstrap('update', '--target', str(target))
+        self.assertEqual(preview.returncode, 0, preview.stdout)
+        self.assertIn('預演：0 個檔要改', preview.stdout)
+        self.assertNotIn('UPDATE', preview.stdout)
+
+        shared = agents.read_text(encoding='utf-8')
+        self.assertIn('### 協作目標', shared)
+        agents.write_text(shared.replace('### 協作目標', '### 偷改的目標', 1), encoding='utf-8')
+        preview = self.bootstrap('update', '--target', str(target))
+        self.assertEqual(preview.returncode, 0, preview.stdout)
+        self.assertIn('預演：1 個檔要改', preview.stdout)
+        self.assertRegex(preview.stdout, r'UPDATE AGENTS\.md（換成權威版「共用制度」')
+        self.assertNotIn('UPDATE tools/check_system.py', preview.stdout)
+
     def test_update_upgrades_an_old_release_and_keeps_project_content(self):
         """F18b：用舊版（v3 最後一版）bootstrap.py 裝、加專案內容，再用現在的 bootstrap.py 升級。"""
         old = self.git(ROOT, 'show', OLD_RELEASE + ':bootstrap.py', check=False)
