@@ -30,6 +30,9 @@ GIT_ENV = dict(os.environ, GIT_AUTHOR_NAME='t', GIT_AUTHOR_EMAIL='t@example.inva
                GIT_COMMITTER_NAME='t', GIT_COMMITTER_EMAIL='t@example.invalid',
                BOOTSTRAP_VERSION_CHECK='off')
 
+# 兩個工具各自讀的 hook 接線檔（期 2：同一組 hook 測試照兩份接線各跑一次）。
+WIRINGS = {'claude': '.claude/settings.json', 'codex': '.codex/hooks.json'}
+
 # v3 最後一個發布版（2026-11-21.3）的 bootstrap.py 所在 commit，F18b 拿它當「舊版專案」。
 OLD_RELEASE = 'd7303e5'
 
@@ -345,12 +348,40 @@ class BootstrapRepoTests(unittest.TestCase):
         self.git(target, 'push', '-qu', 'origin', 'main')
         return target, remote
 
-    def facts(self, cwd, **env):
+    def run_wiring(self, tool, event, cwd, payload, **env):
+        """照部署出去的接線檔跑一次 hook：指令字串、殼層與 payload 都照該工具的實際作法。
+
+        Claude Code 讀 .claude/settings.json、Codex 讀 .codex/hooks.json；Windows 上 Codex 用
+        commandWindows 經 PowerShell 啟動（Windows 這條還沒實跑）。cwd 可以是子目錄，接線自己找 repo 根。
+        """
+        repo = Path(subprocess.run(['git', 'rev-parse', '--show-toplevel'], cwd=cwd, capture_output=True,
+                                   text=True, encoding='utf-8', check=True).stdout.strip())
+        groups = json.loads((repo / WIRINGS[tool]).read_text(encoding='utf-8'))['hooks'][event]
+        self.assertEqual(len(groups), 1, '%s 的 %s 不只一組接線' % (WIRINGS[tool], event))
+        self.assertEqual(len(groups[0]['hooks']), 1)
+        hook = groups[0]['hooks'][0]
+        if os.name == 'nt' and tool == 'codex':
+            argv = [shutil.which('pwsh') or 'powershell', '-NoProfile', '-Command', hook['commandWindows']]
+        elif os.name == 'nt':
+            argv = [shutil.which('bash'), '-c', hook['command']]
+        else:
+            argv = ['/bin/sh', '-c', hook['command']]
+        common = {'session_id': 'test-session', 'transcript_path': str(self.base / 'transcript.jsonl'),
+                  'cwd': str(cwd), 'hook_event_name': event}
+        if tool == 'codex':   # Codex 實測的共同欄位多 model、permission_mode；PreToolUse 多 turn_id、tool_use_id
+            common.update(model='test-model', permission_mode='default')
+            if event == 'PreToolUse':
+                common.update(turn_id='test-turn', tool_use_id='test-call')
         run_env = dict(GIT_ENV, HOME=str(self.base), **env)
-        done = subprocess.run([shutil.which('bash'), '.claude/hooks/git-freshness.sh'], cwd=cwd,
-                              capture_output=True, text=True, encoding='utf-8', env=run_env)
-        self.assertEqual(done.returncode, 0, done.stderr)
-        return json.loads(done.stdout)['hookSpecificOutput']['additionalContext']
+        return subprocess.run(argv, cwd=cwd, input=json.dumps(dict(common, **payload)), capture_output=True,
+                              text=True, encoding='utf-8', env=run_env)
+
+    def facts(self, cwd, tool='claude', **env):
+        done = self.run_wiring(tool, 'SessionStart', cwd, {'source': 'startup'}, **env)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        # Windows 的 Codex 啟動器會在 JSON 前加一行純文字標頭
+        body = done.stdout[done.stdout.index('{'):]
+        return json.loads(body)['hookSpecificOutput']['additionalContext']
 
     def set_busy(self, repo, value):
         handoff = repo / 'HANDOFF.md'
@@ -360,7 +391,14 @@ class BootstrapRepoTests(unittest.TestCase):
         handoff.write_text(new, encoding='utf-8')
 
     def test_session_start_reports_behind_busy_and_lag(self):
-        """F9a 落後數、F4 占用者、F25 分支各自的標記、F18a 版本落後。"""
+        """Claude Code 的接線：F9a 落後數、F4 占用者、F25 分支各自的標記、F18a 版本落後。"""
+        self.check_session_start('claude')
+
+    def test_session_start_reports_behind_busy_and_lag_codex(self):
+        """Codex 的接線（.codex/hooks.json、Codex 的 payload）：同一組 F9a、F4、F25、F18a。"""
+        self.check_session_start('codex')
+
+    def check_session_start(self, tool):
         target, remote = self.deployed_with_origin('facts')
         self.git(target, 'push', '-q', 'origin', 'main:feature')   # B 分支，標記是已交棒
         peer = self.base / 'peer'
@@ -374,7 +412,7 @@ class BootstrapRepoTests(unittest.TestCase):
         self.git(target, 'commit', '-qam', 'work')
         self.git(target, 'push', '-q', 'origin', 'main')
 
-        context = self.facts(peer)
+        context = self.facts(peer / 'docs', tool)   # 從子目錄開場，接線自己找 repo 根
         # F9a：落後的 repo 開場，輸出含落後數
         self.assertIn('本機落後 origin/main 2 個 commit、領先 0 個', context)
         # F4：標記被占用的 repo 開場，輸出含該值（照原文）
@@ -382,7 +420,7 @@ class BootstrapRepoTests(unittest.TestCase):
 
         # F25：A（main）被占用時，B（feature）開場只看 B 自己的標記，不報 A 的占用
         self.git(peer, 'switch', '-q', 'feature')
-        context = self.facts(peer)
+        context = self.facts(peer, tool)
         self.assertIn('origin 上的 HANDOFF：- **工作中**：無（已交棒）', context)
         self.assertNotIn('desk', context)
         self.assertIn('分支 feature', context)
@@ -392,29 +430,35 @@ class BootstrapRepoTests(unittest.TestCase):
         agents = (peer / 'AGENTS.md').read_text(encoding='utf-8')
         self.assertIn('共用制度開始 source: src/kit v' + version, agents)
         (peer / '.claude/.bootstrap-version').write_text('2999-01-01', encoding='utf-8')
-        context = self.facts(peer, **{'BOOTSTRAP_VERSION_CHECK': ''})
+        context = self.facts(peer, tool, **{'BOOTSTRAP_VERSION_CHECK': ''})
         self.assertIn('共用制度落後：本機 v%s，上游 v2999-01-01' % version, context)
         self.assertEqual(len(context.splitlines()), 4, context)   # 快取檔被 .gitignore 排除，不算未追蹤
         self.assertIn('未提交或未追蹤 0 個檔', context)
         # 同版不印
         (peer / '.claude/.bootstrap-version').write_text(version, encoding='utf-8')
-        self.assertNotIn('共用制度', self.facts(peer, **{'BOOTSTRAP_VERSION_CHECK': ''}))
+        self.assertNotIn('共用制度', self.facts(peer, tool, **{'BOOTSTRAP_VERSION_CHECK': ''}))
 
     def test_pre_push_blocks_only_when_all_three_conditions_hold(self):
-        """F10b：預設分支、這次推送沒改 HANDOFF.md、origin 標記是已交棒 → 擋；只改一項就放行。"""
-        target, remote = self.deployed_with_origin('prepush')
-        bash = shutil.which('bash')
+        """Claude Code 的接線，F10b：預設分支、這次推送沒改 HANDOFF.md、origin 標記是已交棒 → 擋；只改一項就放行。"""
+        self.check_pre_push('claude')
 
-        def pre_push(command='git push origin main'):
-            payload = json.dumps({'tool_name': 'Bash', 'tool_input': {'command': command}})
-            return subprocess.run([bash, '.claude/hooks/pre-push-handoff.sh'], cwd=target, input=payload,
-                                  capture_output=True, text=True, encoding='utf-8', env=GIT_ENV)
+    def test_pre_push_blocks_only_when_all_three_conditions_hold_codex(self):
+        """Codex 的接線（.codex/hooks.json、Codex 的 payload；Codex 的工具名也是 Bash）：同一組 F10b。"""
+        self.check_pre_push('codex')
+
+    def check_pre_push(self, tool):
+        target, remote = self.deployed_with_origin('prepush')
+
+        def pre_push(command='git push origin main', cwd=target):
+            return self.run_wiring(tool, 'PreToolUse', cwd, {'tool_name': 'Bash', 'tool_input': {'command': command}})
 
         (target / 'README.md').write_text('沒寫開工標記的工作\n', encoding='utf-8')
         self.git(target, 'commit', '-qam', 'work without a marker')
         blocked = pre_push()
         self.assertEqual(blocked.returncode, 2, blocked.stdout + blocked.stderr)
         self.assertTrue((blocked.stdout + blocked.stderr).strip(), '擋下時要說原因')
+        self.assertEqual(pre_push(cwd=target / 'docs').returncode, 2, '從子目錄推也要擋')
+        self.assertEqual(pre_push('git status').returncode, 0, '不是推送就放行')
 
         # 只改一項：這次推送也包含交接檔的變更 → 不觸發
         self.set_busy(target, '`desk` ／ `Claude Code` ／ `s`，2026-12-08 10:00 (+08) 開工')
