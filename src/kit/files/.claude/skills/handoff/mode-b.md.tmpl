@@ -113,7 +113,7 @@ python -X utf8 tools/check_system.py
 
 ### B7 安全提交
 
-**先驗最終快照**：B6 覆寫完成後，先明確 stage 本次檔案，再執行下列檢查。2026-11-03／R07：檢查器用 Git 檔案集合，先驗再 stage 會漏掉新增文件；部分 stage 又可能讓工作樹的好內容遮住 index 的壞內容。
+**先驗最終快照**：B6 覆寫完成後，先明確 stage 本次檔案，再執行下列檢查。2026-11-03：檢查器用 Git 檔案集合，先驗再 stage 會漏掉新增文件；部分 stage 又可能讓工作樹的好內容遮住 index 的壞內容。
 
 ```bash
 git diff --check && git status --porcelain

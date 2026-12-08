@@ -40,7 +40,7 @@ SECRET_KEY = 'API_KEY'                          # 檔內的變數名
 # 第 4 個元素可省；省略＝只要 HTTP 2xx 就算 PASS。填 int＝必須正好是這個狀態碼
 # （例如 401，用來驗「保護真的生效」）；填 str＝這段字必須出現在回應裡。
 # **只把「有回應」當成正常是不夠的**：200 配一個空的錯誤頁照樣會 PASS，所以會
-# 影響交接判斷的那幾項請填 expect（查核報告 F04）。
+# 影響交接判斷的那幾項請填 expect。
 HTTP_CHECKS = [
     # ('health', '/api/health', False, 'ok'),
 ]
@@ -120,10 +120,10 @@ def http(name, path, key, expect=None):
 def cmd(name, argv):
     try:
         p = subprocess.run(argv, capture_output=True, text=True, timeout=60)
-        # R04：先遮罩完整字串，再做換行整理與截斷，否則憑證跨摘要邊界會洩出前綴。
+        # 先遮罩完整字串，再做換行整理與截斷，否則憑證跨摘要邊界會洩出前綴。
         out = ' | '.join(l.strip() for l in mask(p.stdout).strip().split('\n') if l.strip())
         tail = out[:300] or mask(p.stderr).strip()[:200]
-        # 非零退出碼**不得被吞掉**：舊版只印 `=rc7` 然後回 0（查核報告 F04）。
+        # 非零退出碼**不得被吞掉**：舊版只印 `=rc7` 然後回 0（2026-11-02 改）。
         status = 'PASS' if p.returncode == 0 else 'FAIL'
         say(f'{name}={status} rc{p.returncode} {tail}')
         return status

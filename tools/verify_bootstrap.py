@@ -29,6 +29,7 @@
 | 封存原件 | `archive/docs/` 的 v2 決策書 Git blob 不變（只看 index 記的 blob，不開檔）；程式、測試與設定檔不出現它的路徑（`ARCHIVE_READERS` 登記的除外，登記前要使用者同意）；文件檢查不讀封存區但不外溢。引用、改內容、搬走、略過外溢四種反例都要擋，已登記讀取者放行（v3 Q39） | 有程式又開始讀 v2，或封存原件被改、被搬走 |
 | 版本更替 | 現行版本取 AGENTS 連到的需求書的檔頭版本行或檔名（兩邊都有時要相同）；`archive/` 以外的檔名、資料夾名與程式識別字不得帶比它舊的版本號，程式不得引用 `archive/` 底下的版本封存資料夾。文件內文的對照與歷史說明、`v2.1.277` 這種工具版本號不算；本檔自己的反例在執行時拼出版本號，換版後不會擋到自己。版本來源 3 種、檔名／識別字／封存引用 4 種反例（v3 Q47） | 新版成為權威後，舊版本名稱的檔案或程式還留在現行區；也就是 v2 的程式留在 main 那種情形（v3 Q46） |
 | 版本更替殘留（舊名） | 版本號以外的舊名字（從 `sync_project.py` 的版本更替表與 `RETIRED_NAMES` 讀）不得出現在現行區的檔名、資料夾名、程式字串（註解行不算）與 `source:` 標籤；文件內文點名舊項目、封存區、草稿區、歷史紀錄與 `RESIDUE_HOLDERS` 列的檔放行；路線圖期 5 退出前只列提醒，之後 FAIL；5 種反例、7 種放行、期 5 狀態 3 種 | D16：新版生效時舊名要清掉；只掃版本號會漏掉改名而不帶版本號的檔與欄位（`check_docs.py`、「待續分支」、`PROJECT-BOOTSTRAP.md` 標籤） |
+| 範本不引用不部署的東西 | `src/kit/files` 每個範本不得出現需求、實施、決策或查核編號（`F04`、`D12`、`Q27`、`R07`）、「查核報告」「決策書」或範本說明的章節（「見 3.11」「部署包第 5 節」）；shell 變數、版本號與狀態碼放行；5 種反例、2 種放行，停用比對後反例不再報出 | 部署專案讀不到這些編號指向的文件，讀到只會卡住（F53、通則 2；使用者 2026-12-08 決定連 hook 與程式註解一起清） |
 | 本 repo push 前 hook | `repo-pre-push.sh` 跟部署包 3.11 逐位元組相同；兩份接線的 PreToolUse 都指向它；接線守門 7 個負向測試（沒接、指向別支、matcher 退回 `Bash`、接回 PostToolUse、SessionStart 指錯、腳本不存在）（v3 F10） | 改了 3.11 卻沒重貼，或接線被改掉，本 repo 推 `main` 時沒寫開工標記也不會被擋 |
 | 本 repo 兩份接線 | `.claude/settings.json` 與 `.codex/hooks.json` 都是合法 JSON、`SessionStart` 都指向 `repo-git-check.sh`、`PreToolUse` 都指向 `repo-pre-push.sh`，其他事件一律拒絕，而且沒被改成指向 `git-freshness.sh`／`pre-push-handoff.sh` | 開場檢查靜默不執行——看起來有防護、實際上沒有。這兩個檔是 JSON、塞不進 `source:` 標記，落後偵測看不到它們，這一項是唯一的守門人 |
 | sync 拒絕本 repo | `sync_project.py <本 repo 路徑>` 要印出拒絕，**而且預演輸出裡零 `UPDATE`** | 一次手打路徑就把兩份接線改成指向這裡不存在的腳本。只檢查「有印拒絕」的話，一個印了話卻照樣改檔的版本會通過，比沒有這項更糟 |
@@ -2641,6 +2642,59 @@ def residue_findings(tracked, read_text, names, dirs, holders=RESIDUE_HOLDERS):
             elif code and mention.search(line) and not line.strip().startswith(RESIDUE_COMMENT):
                 found.append('%s:%d：程式裡用舊名「%s」' % (rel, number, mention.search(line).group(0)))
     return found
+
+
+# F53／通則 2：部署文件不引用不部署的東西。部署專案拿不到範本說明、需求、決策紀錄與查核報告，
+# 讀到這些編號只會卡住。能機械抓到的部分在範本端擋：所有部署出去的檔都從 src/kit/files 來。
+FOREIGN_REFS = (
+    ('需求或實施編號', re.compile(r'(?<![A-Za-z0-9_${])[FDI][0-9]{1,2}[ab]?(?![A-Za-z0-9_])')),
+    ('決策編號', re.compile(r'(?<![A-Za-z0-9_${])Q[0-9]{1,3}(?![A-Za-z0-9_])')),
+    ('查核編號', re.compile(r'(?<![A-Za-z0-9_${])R[0-9]{2}(?![A-Za-z0-9_])|查核報告')),
+    ('決策書', re.compile(r'決策書|需求決策')),
+    ('範本說明的章節', re.compile(r'部署包第\s*[0-9]+\s*節|範本說明第|見\s*[0-9]+\.[0-9]+|kit\.md')),
+)
+
+
+def foreign_reference_findings(files, read_text, patterns=FOREIGN_REFS):
+    found = []
+    for rel in files:
+        for number, line in enumerate((read_text(rel) or '').split('\n'), 1):
+            for kind, pattern in patterns:
+                hit = pattern.search(line)
+                if hit:
+                    found.append('%s:%d：%s「%s」' % (rel, number, kind, hit.group(0)))
+                    break
+    return found
+
+
+def step_template_references():
+    title = '範本不引用不部署的東西'
+    problems = []
+    samples = {
+        'a.sh': '# 2026-11-12（決策書 Q27）：只看 command\n', 'b.py': '# 查核報告 F04\n',
+        'c.md': '遠端驗收見 3.11。\n', 'd.py': '    # R07：不得部分 stage\n', 'e.md': '照 D12 只報事實。\n',
+        'ok.sh': 'echo "$F1" "${D2}" F1rst Q&A\nmode-a.md 與 2026-11-12\n', 'ok.md': '版本 v2026-11-14.3，HTTP 401\n',
+    }
+    found = foreign_reference_findings(sorted(samples), samples.get)
+    for rel in ('a.sh', 'b.py', 'c.md', 'd.py', 'e.md'):
+        if not any(f.startswith(rel + ':') for f in found):
+            problems.append('反例沒被報：' + rel)
+    for rel in ('ok.sh', 'ok.md'):
+        if any(f.startswith(rel + ':') for f in found):
+            problems.append('不該報的被報：%s（%s）' % (rel, [f for f in found if f.startswith(rel)]))
+    if foreign_reference_findings(sorted(samples), samples.get, ()):
+        problems.append('停用比對後反例仍被報出')
+    base = ROOT / 'src/kit/files'
+    templates = sorted(p.relative_to(ROOT).as_posix() for p in base.rglob('*.tmpl'))
+    found = foreign_reference_findings(templates, lambda rel: read_lf(ROOT / rel))
+    if found:
+        problems.append('%d 處：%s' % (len(found), '；'.join(found[:5])))
+    if problems:
+        record('FAIL', title, '；'.join(problems))
+        return False
+    record('OK', title, '%d 個範本沒有需求、實施、決策或查核編號，沒有決策書或範本說明的章節（部署專案讀不到它們）；'
+           '5 種反例、2 種放行（shell 變數、版本號、狀態碼），停用比對後反例不再報出' % len(templates))
+    return True
 
 
 def step_retired_names():
@@ -5731,6 +5785,7 @@ def _run_checks(dest, tmp, collect):
     step_archive(tmp)
     step_version_names(tmp)
     step_retired_names()
+    step_template_references()
     step_repo_handoff()
     step_reason_links()
     step_rule_refs()

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # source: src/kit v2026-11-21.3 — 權威版在部署包，改這裡之前先改部署包再同步各專案。
-# SessionStart hook：fetch 一次，只報事實，不下指示（需求決策書 v3 第 5 節，D12）。
+# SessionStart hook：fetch 一次，只報事實，不下指示。
 # 用 SessionStart JSON 把最多 5 行 [facts] 放進 context；Codex 會把裸的 [facts] 誤認為壞 JSON。只讀：不 pull、不 push、不寫任何檔。
 # 怎麼判讀交給模型與 AGENTS.md 的共用制度；舊版的判讀表、全綠行與工具身分猜測在 2026-11-13 移除，
 # 理由與 E1 對照實測見 project-bootstrap 的 experiments/handoff-ab/RESULTS.md。
@@ -29,7 +29,7 @@ print(json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "addit
 }
 trap finish EXIT
 
-# 第 1 行：時間（含 session 名用的 MM.DD.HH，F50）、本機、分支
+# 第 1 行：時間（含 session 名用的 MM.DD.HH）、本機、分支
 emit "[facts] 時間 $(date '+%Y-%m-%d %H:%M %z')（session 名用 $(date +%m.%d.%H)）；本機 ${me}；分支 ${branch}"
 
 # 第 2 行：與 origin 的關係
@@ -60,7 +60,7 @@ if [ -n "$remote_handoff" ]; then
   fi
 fi
 
-# 第 4 行（有差異才印）：共用制度的版本與上游不同（F18 提示）。
+# 第 4 行（有差異才印）：共用制度的版本與上游不同。
 # 版本取自 AGENTS.md 共用制度開始標記裡的 source: 標記。抓不到（離線、沒有 curl）就安靜跳過。
 # 結果快取 12 小時。關掉：BOOTSTRAP_VERSION_CHECK=off
 UPSTREAM_VERSION_URL=https://raw.githubusercontent.com/Baliyoho/project-bootstrap/main/VERSION  # fork 的人改這一行
@@ -118,7 +118,7 @@ if [ "${BOOTSTRAP_VERSION_CHECK:-}" != off ] && [ -f AGENTS.md ]; then
 fi
 
 # 第 5 行（有差異才印）：家目錄的 handoff skill 與專案那份不同。實測 Claude Code 2.1.321 會用家目錄那份
-# 蓋掉專案的同名 skill（決策書 Q28）。逐檔比內容，只有一邊有的檔也算不同。
+# 蓋掉專案的同名 skill。逐檔比內容，只有一邊有的檔也算不同。
 home_skill=${HOME:-}/.claude/skills/handoff
 if [ -f .claude/skills/handoff/SKILL.md ] && [ -n "${HOME:-}" ] && [ -d "$home_skill" ]; then
   skill_diff=''

@@ -15,7 +15,7 @@ case "$payload" in
   *'git push'*) ;;
   *) exit 0 ;;
 esac
-# 2026-11-12（決策書 Q27）：只看 "command" 這個欄位，不看整段 payload。Codex 的 PreToolUse
+# 2026-11-12：只看 "command" 這個欄位，不看整段 payload。Codex 的 PreToolUse
 # 沒有 matcher（3.17），每個工具呼叫都會跑到這裡；舊版拿整段 stdin 比對，編輯工具的內容只要
 # 提到 git push 就被擋，Claude Code（matcher 只放殼層工具）卻不會，兩個工具結果不同。
 # 欄位值可能是 JSON 字串或字串陣列，兩種都收；JSON 字串裡的 \" 跳脫不會讓比對提早結束。
@@ -37,11 +37,11 @@ main=${main#origin/}
 git rev-parse --quiet --verify "refs/remotes/origin/$branch" >/dev/null 2>&1 || exit 0
 [ -n "$(git rev-list "origin/$branch..HEAD" 2>/dev/null)" ] || exit 0   # 沒有要推的 commit
 git diff --name-only "origin/$branch..HEAD" 2>/dev/null | grep -qx 'HANDOFF.md' && exit 0
-# 2026-11-12（決策書 Q31）：origin 上的「工作中」不是「無（已交棒）」＝有人開工、還沒交棒，
+# 2026-11-12：origin 上的「工作中」不是「無（已交棒）」＝有人開工、還沒交棒，
 # 這次 push 是中途安全點，不必更新 HANDOFF。看不出是哪個 session，別台機器的標記也會放行——
 # 那種情況本該在 A2.5 停下，這支只是提醒，寧可漏擋。沒有這一欄或讀不到 origin 的檔都照舊擋。
 git show "origin/$branch:HANDOFF.md" 2>/dev/null | grep -F '**工作中**' | grep -vqF '無（已交棒）' && exit 0
-# F06：未提交的 staged／unstaged 修改不會隨 push 上傳，不可據此放行。
+# 未提交的 staged／unstaged 修改不會隨 push 上傳，不可據此放行。
 
 >&2 echo "[handoff-check] AI push 提醒：目前 $branch 相對 origin 的已提交差異沒有更新 HANDOFF.md（未提交修改不算）。"
 >&2 echo "[handoff-check] origin 的「工作中」是「無（已交棒）」：中途 push 先照 A5 寫開工標記再推；使用者要求交棒才走 handoff skill 的 B 模式並在 B7 驗最終快照。"
