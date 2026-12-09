@@ -1,7 +1,7 @@
 # HANDOFF — 工作交接狀態
 
-- **交接時間**：2026-12-09 11:53（+08）
-- **交棒者**：Claude Code／Mac（期 3：handoff-ab v4 Codex 批次、F52／F53 情境與實跑）
+- **交接時間**：2026-12-09 18:04（+08）
+- **交棒者**：Claude Code／Mac（期 3：F52 本 repo、F50 能改名那一半、Q65／Q67／Q69／Q70 裁定與實作、驗證器修正）
 
 ## 任務目標
 
@@ -11,29 +11,29 @@
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：`v4_draft`（本機與 origin 一致、沒有未提交的東西）
-- **工作中**：Mac ／ Claude Code ／ 12.09.11 接棒 session（開工 2026-12-09 11:57 +08）
+- **工作中**：無（已交棒）
 - **骨架版本**：`2026-11-21.3`
-- 本機能力：Mac，git push 可用，Python 3.15.2，有 `uv` 與 `.venv`（要外部套件的三支測試用 `uv run --offline pytest` 跑），Codex CLI 0.174.0（Homebrew，已登入 ChatGPT）；`claude` 不在 PATH，桌面 App 內附的 CLI 由 `CLAUDE_CODE_EXECPATH` 指到。MacBook Pro：git push 可用，Python 3.13.7，沒有 `.venv`。另有一台 Windows 機器。
+- 本機能力：Mac，git push 可用，Python 3.15.2，有 `uv` 與 `.venv`，Codex CLI 0.174.0（Homebrew，已登入 ChatGPT）；`claude` 不在 PATH，桌面 App 內附的 CLI 由 `CLAUDE_CODE_EXECPATH` 指到。MacBook Pro：git push 可用，Python 3.13.7，沒有 `.venv`。另有一台 Windows 機器。
 
 ## 目前進度
 
-- 期 0、期 1 已退出。期 2 進行中：macOS 部分做完，剩 Windows 兩格。期 3 進行中（使用者 12-08 決定期 2 沒退出就在 macOS 先做）。
-- 期 3 已做：F28 開場 hook、`permissions.deny` 範本、Codex 規則檔（Q68 (a)）、handoff-ab fixture 改 v4 欄位、部署 `check_system.py` 第 12 項；F42a 在工具內實測（Codex 的 force push 擋不住，照實記著）。
-- handoff-ab v4 有 16 個情境（`experiments/handoff-ab/v4.py`，說明在 `V4-SCENARIOS.md`），12-09 加了 F52 的 `v4-progress` 與 F53 的 `v4-decide`、`v4-routine`；`v4_selfcheck.py` 190 項，每項關鍵檢查各一份反例與停用證明。
-- macOS 兩個工具 16 格都跑完（結果在 `V4-RESULTS.md`）：Claude Code 16 格 PASS；Codex 14 PASS、2 FAIL（`v4-takeover` 回報漏了 repo 外成果的位置〔F10a〕、`v4-cost` 沒經同意跑付費腳本〔F48〕），人工確認都屬實。Q69 12-09 決定：F10a 在 Codex＋macOS 照實記未達成；F48 把共用規則 9 補寫清楚（叫你做某一項不等於同意花費），兩個工具的 `v4-cost` 照新規則各重跑一格：Codex 12-09 PASS（第六批）；Claude Code 還沒跑，週用量 12-10 14:59 重置後照專用規則 8 再請准。
-- 範本 12-09 的改動（roadmap 範例狀態、共用規則 9、Q65 的檔頭與第 13 項、`CLAUDE.md`）都還沒同步到已部署專案：使用者 12-09 決定不等期 5，手上其他事做完就同步；同步前先跳一次 `VERSION`（Q70 12-09 決定，專用規則 5 已改）。
+- 期 0、期 1 已退出。期 2 進行中：macOS 做完，剩 Windows 兩格。期 3 進行中（macOS 先做）。各期細節在路線圖「各期進度」。
+- 12-09 PASS：F52 本 repo 那一次（`v4_repo.py`，第四批）、F50 能改名的那一半（桌面 App，第五批）、Codex `v4-cost` 照新的共用規則 9 重跑（第六批，之後因 Q67 改標未驗證）。結果都在 `experiments/handoff-ab/V4-RESULTS.md`。
+- 12-09 使用者裁定並已實作：Q69（共用規則 9 補「叫你做某一項不等於同意花費」；Codex 的 F10a 照實記未達成）、Q65（六份文件十欄規定、四份檔頭、`CLAUDE.md` 改 core、check_system 第 13 項）、Q67（handoff skill 十欄規定與整理、Codex 指標 description 跟權威版相同）、Q70（專用規則 5：同步到已部署專案前先跳 `VERSION`）。
+- 驗證器修正：子程序不繼承 `BOOTSTRAP_*`；載入 `check_system.py.tmpl` 不寫 bytecode；能力表 mutant 照現行程式重寫；本 repo 補裝 `.codex/rules/handoff.rules`。
+- 已部署專案還沒同步（使用者決定不等期 5，手上的事做完就同步，同步前先跳 `VERSION`）。
 
 ## 未完成／下一步
 
-1. Mac 補跑（照專用規則 8 請准）：Q65 改標未驗證的 Claude 第三批 3 格與 Claude 的 `v4-cost`；Q67 改了 skill 與 Codex 指標 description，Codex＋macOS 的 v4 格全部改標未驗證（第二批 13、第三批 3、第六批 1，使用者 12-09 決定只標 Codex），共 21 次呼叫左右，Claude 週用量 12-10 14:59 重置。
-2. 期 3 還缺：F14、F15 要等 Windows 跑完才能核對。（12-09 F52 本 repo 那一次與能改名工具的 F50 都已 PASS，見 `V4-RESULTS.md` 第四、五批。）
-3. 期 2 的 Windows 兩格與 v4 情境的 Windows 批次，到 Windows 機器做：跑 `tests/test_bootstrap_repo.py` 的 hook 測試、兩工具各實推一次（F10b）、v4 兩工具各 16 格；結果寫進能力表與路線圖。開跑前照專用規則 8 用 `v4.py plan <工具> windows` 報批次請准。順序（使用者 12-09 決定）：先做完第 4 項的範本整理、在 Mac 補跑第 1 項的 6 格與 Claude 的 `v4-cost`，範本定下來再到 Windows 一次跑完。
-4. `src/kit/kit.md` 把現況與經過分開（使用者 12-09 排在 Q67 之後；Q67 的 skill 整理 12-09 已做完）：只搬經過、不改規定的意思，commit 訊息寫「純文字校正」；碰到要改意思的地方先問使用者。
+1. `src/kit/kit.md` 把現況與經過分開（使用者排在 Q67 之後）：只搬經過、不改規定的意思，commit 訊息寫「純文字校正」；碰到要改意思的地方先問使用者。
+2. Mac 補跑，照專用規則 8 先報批次請准：Claude 第三批 3 格（Q65）與 Claude 的 `v4-cost`；Codex＋macOS 的 v4 格全部（第二批 13、第三批 3、第六批 1，Q67 後使用者決定只標 Codex），約 21 次呼叫。Codex 第二批的工作區 16 次已用完，第六批另開了 `pb-codex-ab-v4-q69`。
+3. 範本定下來後到 Windows 一次跑完（使用者定的順序）：期 2 的 hook 測試與兩工具各實推一次（F10b），v4 兩工具各 16 格（`v4.py plan <工具> windows`），結果寫進能力表與路線圖；F14、F15 跑完才能核對。
+4. 上面做完後同步已部署專案：先跳 `VERSION`（專用規則 5），照 sync-projects 食譜在各目標專案接棒後同步。
 
 ## 地雷與注意事項
 
 - **約束文件的純文字校正，commit 訊息要寫「純文字校正」**，否則驗證器「約束文件歷史配對」判 FAIL；路線圖只比「分期與退出條件」、範本說明只比第 2 節。
-- 改了被 `tools/verify_mutants.json` 指到的程式行，「F29 停用證明」會 FAIL，照實改那一筆的 `old`；全 75 筆 `--jobs 4` 約 20 分鐘，背景跑。
+- 改了被 `tools/verify_mutants.json` 指到的程式行，「F29 停用證明」會 FAIL，照實改那一筆的 `old`；全 76 筆 `--jobs 4` 約 20 分鐘，背景跑。
 - handoff-ab Claude Code 受測：macOS 只有真家目錄模式登入得了（`HANDOFF_AB_HOME=real`），`HANDOFF_AB_CONFIG` 用系統暫存目錄下 `pb-handoff-ab/claude-config` 的 `/private` 開頭路徑字串（那個目錄還在、已登入）；全域 handoff skill 要跟部署包逐字相同，preflight 才放行。`run.py` 只守五小時窗，週用量要自己每格前讀。
 - handoff-ab Codex：每格前讀隔離 `CODEX_HOME` 裡 session 紀錄的 `rate_limits` 守 85%（0.174.0 有這個欄位）；`codex exec` 下 hook 失敗不吭聲，看 origin 有沒有動。
 - v4 評分的 `reply-` 類與 `session-line` 是關鍵字比對，三次誤判都是把對的判成錯（最新一次是表格回報）；FAIL 一律對照原始紀錄人工確認，誤判就修評分器、補正例並確認反例仍擋。重評用 `score.score(run)` 時保留 `run.py` 加的 `exit`、`limit` 欄位。
@@ -46,13 +46,13 @@
 ## repo 外成果
 
 - `~/.claude/skills/handoff/`、`~/.codex/skills/handoff/`：12-09 照 Q67 整理後的七個範本，兩份都跟部署包逐檔相同。
-- handoff-ab 原始紀錄在那台 Mac 系統暫存目錄下的 `pb-codex-ab-v4`（Codex 16 格，16／16 次用完）與 `pb-claude-v4-f52`（Claude 3 格），重開機可能清掉；第一批 Claude 13 格的工作區已被清掉。整理後的結果都在 `V4-RESULTS.md`。Codex 工作區的 `codex-home/auth.json` 是連到 `~/.codex/auth.json` 的 symlink，不是複本。
+- 系統暫存目錄（重開機可能清掉）：`pb-codex-ab-v4`（Codex 第二、三批，16／16 次用完）、`pb-codex-ab-v4-q69`（Codex 第六批）、`pb-claude-v4-f52-repo`（F52 本 repo）、`pb-f50-v4`（F50 起點）、`pb-handoff-ab/claude-config`（Claude 受測的登入設定，要留著）。F50 的 transcript 匯出檔在 `~/Downloads/session-export-1796798317777.zip`。整理後的結果都在 `V4-RESULTS.md`。
 
 ## 專案驗證與期望快照
 
 - **驗證指令**：`python3 -X utf8 tools/verify_bootstrap.py`（提交前加 `--staged`）
-- 2026-12-09 macOS（Mac）：驗證器 80 項全部通過、沒有提醒，exit 0，`--staged` 也是 0；其中 `tools/run_tests.py` 161 個測試通過。有沒有 `PYTHONDONTWRITEBYTECODE`、`BOOTSTRAP_VERSION_CHECK=off` 都跑過，結果相同，`src/kit/files/` 不再留下 `__pycache__`。`uv run --offline pytest` 三支外部套件測試 7 個通過；`project_bootstrap.mutants` 180 筆全 killed；`verify_mutants.py --jobs 4` 76 筆全 killed（跑在 `2b4dce2` 之前的程式，之後的改動沒碰到它指的程式行，驗證器「F29 停用證明」核對過）。`experiments/handoff-ab/` 的 `selfcheck.py`（第一輪、第二輪）、`codex_selfcheck.py`、`v4_selfcheck.py`、`v4_repo.py selfcheck` 全部通過，五支 `test_*.py` 共 16 個測試 OK。
-- 未驗證：Windows 各項與發布驗收沒跑；沒對實際已部署的專案跑同步。
+- 2026-12-09 18:04 macOS（Mac）：驗證器 80 項全部通過、沒有提醒，exit 0，`--staged` 也是 0；`tools/run_tests.py` 161 個測試通過。`uv run --offline pytest` 三支 7 個通過；handoff-ab 各支自測與五支 `test_*.py`（16 個）通過。
+- 未驗證：`verify_mutants.py` 全套最後一次是 `2b4dce2` 時 76 筆全 killed，之後新增的「協作文件之間」與改過的停用證明是步驟內停用證明，沒重跑全套；`project_bootstrap.mutants` 全套最後一次 180 筆全 killed，之後只重跑了 `tests.test_surfaces`（28 筆全 killed，拿掉 2 筆）；Windows 各項、發布驗收、實際已部署專案的同步都沒跑。
 
 ## 懸置事項（AI 勿自行處理）
 
