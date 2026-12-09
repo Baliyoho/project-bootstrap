@@ -2253,7 +2253,13 @@ def product_checker(path=PRODUCT_CHECKER):
     """
     loader = importlib.machinery.SourceFileLoader('check_system_product', str(path))
     module = importlib.util.module_from_spec(importlib.util.spec_from_loader(loader.name, loader))
-    loader.exec_module(module)
+    # 不寫 bytecode：範本旁多出 __pycache__，build_kit 就因「範本沒有 .tmpl 字尾」中斷，同一次跑到的
+    # 同步範圍情境也跟著崩（2026-12-09 在沒有 PYTHONDONTWRITEBYTECODE 的環境重現）。
+    saved, sys.dont_write_bytecode = sys.dont_write_bytecode, True
+    try:
+        loader.exec_module(module)
+    finally:
+        sys.dont_write_bytecode = saved
     module.DATED_DIRS = ('AGENTS.md', 'ARCHITECTURE.md', 'docs/roadmap.md')
     module.LINK_OK_PATHS = module.PLACEHOLDER_OK_PATHS = REPO_SKIP
     return module
@@ -5170,7 +5176,7 @@ def step_sync_scope(dest, tmp):
     def must(args, cwd=None):
         r = run(['git', *args], cwd=cwd)
         if r.returncode:
-            raise RuntimeError('scope fixture: ' + r.stderr)
+            raise RuntimeError('scope fixture: git %s：%s' % (' '.join(args), (r.stderr or r.stdout).strip()))
         return r
     def project(name):
         p = folder / name

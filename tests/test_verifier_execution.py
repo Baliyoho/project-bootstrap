@@ -24,6 +24,17 @@ class VerifierExecutionTests(unittest.TestCase):
         self.assertEqual(got.returncode, 0, got.stderr)
         self.assertEqual(got.stdout.strip(), '[]')
 
+    def test_product_checker_leaves_no_bytecode_next_to_the_template(self):
+        # 範本目錄多出 __pycache__，重生部署包就會中斷；載入時不能寫 bytecode，不管環境有沒有 PYTHONDONTWRITEBYTECODE。
+        import shutil, tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            copy = Path(tmp) / 'check_system.py.tmpl'
+            shutil.copy(verifier.PRODUCT_CHECKER, copy)
+            with patch.object(sys, 'dont_write_bytecode', False):
+                verifier.product_checker(copy)
+                self.assertFalse(sys.dont_write_bytecode)
+            self.assertEqual(sorted(p.name for p in Path(tmp).iterdir()), ['check_system.py.tmpl'])
+
     def test_background_keeps_large_output_and_failure(self):
         command = [sys.executable, '-c',
                    'import sys; print("x"*200000); print("bad",file=sys.stderr); sys.exit(7)']

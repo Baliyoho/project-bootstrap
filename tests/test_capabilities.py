@@ -53,6 +53,9 @@ class ValidateTests(unittest.TestCase):
         self.broken(lambda d: d['cells'][0].update(basis='docs'), 'unknown keys')
         self.broken(lambda d: d.update(schema=1), 'schema must be 2')
         self.broken(lambda d: d['cells'][0].update(evidence='a | b'), 'newline or \\|')
+        self.broken(lambda d: d.update(extra=1), 'top-level keys')
+        self.broken(lambda d: d.update(platforms={}), 'platforms must be a non-empty object')
+        self.broken(lambda d: d['cells'][1].update(note=' '), 'note must be non-empty')
 
 
 class RenderTests(unittest.TestCase):
@@ -80,6 +83,13 @@ class UnsupportedTests(unittest.TestCase):
             self.assertIsNone(cap.unsupported(data, 'a-cli', 'hooks', 'win'))      # 未驗證 is still run
             self.assertIn('hook never fired', cap.unsupported(data, 'b-cli', 'push', 'mac'))
         self.assertIn('能力表不列', cap.unsupported(data, 'antigravity-cli', 'hooks', 'mac'))
+        with mock.patch.dict(cap.SURFACE_TOOL, {'c-cli': 'c'}):                    # 對得到工具名、表裡卻沒有那一欄
+            self.assertIn('能力表不列', cap.unsupported(data, 'c-cli', 'hooks', 'mac'))
+
+    def test_this_platform_follows_the_os(self):
+        for name, row in (('nt', 'windows'), ('posix', 'macos')):
+            with mock.patch.object(cap.os, 'name', name):
+                self.assertEqual(cap.this_platform(), row)
 
 
 if __name__ == '__main__':
