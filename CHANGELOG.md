@@ -7,6 +7,7 @@
 
 這一節的改動都沒跳版，期 5 發布時一起跳。
 
+- 2026-12-09：`AGENTS.md` 共用規則 9 句末加「叫你做某一項，不等於同意那一項裡的花費：要花錢先另外問過。」；`docs/rationale.md` 範本的共用規則 9 理由補一句。已部署專案同步時，`AGENTS.md` 共用制度與 `docs/rationale.md`「共用規則的理由」兩個產生區段整段換掉，標記外不動。
 - 2026-12-09：`docs/roadmap.md` 範本分期表的範例列，狀態從「進行中」改成「未達成」，跟同一份檔頭「狀態只用通過、未達成、未驗證三種」一致。已部署專案的分期表是專案內容，同步時不動；照抄過「進行中」的，自己改成三種之一。
 - 2026-12-08：新增 `.codex/rules/handoff.rules`：Codex 的執行規則，`git reset --hard`、force push、刪分支、`git stash`、`git clean -f`、`git add -A`／`--all`／`.` 標 forbidden（只比指令開頭，只在專案的 `.codex/` 被信任時載入）。結構表拿掉 `.codex/config.toml`，沙箱與核准照使用者自己的 Codex 設定。已部署專案有 `.codex/hooks.json` 的，同步時補上這個檔。
 - 2026-12-08：`.claude/settings.json` 範本加 `permissions.deny`：`git reset --hard`、force push（含 `-f`、`--force-with-lease`、`+` refspec）、刪遠端或本機分支、`git stash`、`git clean -f`、`git add -A`／`--all`／`.`。已部署專案更新時只補缺的條目，專案自己的 `allow` 與禁止規則保留；`permissions` 格式不對時不動並報錯。
