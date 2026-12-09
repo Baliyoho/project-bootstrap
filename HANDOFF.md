@@ -25,7 +25,7 @@
 
 ## 未完成／下一步
 
-1. Q65 12-09 照草稿採用，範本與制度檢查都已照改（`f19f406`、`cb92f4d`、`a9959a4`）；第三批 `v4-progress`、`v4-decide`、`v4-routine` 兩工具 6 格照 D2 改標未驗證，要重跑（照專用規則 8 請准；Claude 週用量 12-10 14:59 重置）。
+1. Mac 補跑（照專用規則 8 請准）：Q65 改標未驗證的 Claude 第三批 3 格與 Claude 的 `v4-cost`；Q67 改了 skill 與 Codex 指標 description，Codex＋macOS 的 v4 格全部改標未驗證（第二批 13、第三批 3、第六批 1，使用者 12-09 決定只標 Codex），共 21 次呼叫左右，Claude 週用量 12-10 14:59 重置。
 2. 期 3 還缺：F14、F15 要等 Windows 跑完才能核對。（12-09 F52 本 repo 那一次與能改名工具的 F50 都已 PASS，見 `V4-RESULTS.md` 第四、五批。）
 3. 期 2 的 Windows 兩格與 v4 情境的 Windows 批次，到 Windows 機器做：跑 `tests/test_bootstrap_repo.py` 的 hook 測試、兩工具各實推一次（F10b）、v4 兩工具各 16 格；結果寫進能力表與路線圖。開跑前照專用規則 8 用 `v4.py plan <工具> windows` 報批次請准。順序（使用者 12-09 決定）：先做完第 4 項的範本整理、在 Mac 補跑第 1 項的 6 格與 Claude 的 `v4-cost`，範本定下來再到 Windows 一次跑完。
 4. `src/kit/kit.md` 把現況與經過分開（使用者 12-09 排在 Q67 之後；Q67 的 skill 整理 12-09 已做完）：只搬經過、不改規定的意思，commit 訊息寫「純文字校正」；碰到要改意思的地方先問使用者。
