@@ -13,7 +13,7 @@ description: 改本 repo 的範本或安裝程式時讀。涵蓋 src/kit/（kit.
 
 1. 改來源：範本在 `src/kit/files/<部署路徑>.tmpl`，安裝與更新邏輯在 `installer.py`，`update` 用的合併函式是 `sync_project.py` 裡 `build_kit.SHARED` 列的那些。`bootstrap.py` 是產物，不手改。
 2. 跑 `python3 -X utf8 tools/build_kit.py`：重生 `bootstrap.py`、照 `VERSION` 改寫每個範本的 `source:` 標記、重生 ARCHITECTURE 範本的共用結構段。來源與產物同一個 commit。
-3. 有逐字副本的手動重貼：本 repo `AGENTS.md` 的共用制度（`AGENTS.md.tmpl`）、`.claude/hooks/repo-git-check.sh`、`repo-pre-push.sh`（範本 3.10、3.11）、`.gitignore` 與 `.gitattributes` 標記之間的產生區段。改了 handoff skill 範本，重新覆蓋這台的 `~/.claude/skills/handoff/`、`~/.codex/skills/handoff/`。
+3. 有逐字副本的手動重貼：本 repo `AGENTS.md` 的共用制度（`AGENTS.md.tmpl`）、`.claude/hooks/repo-git-check.sh`、`repo-pre-push.sh`（範本 3.10、3.11）、`.codex/rules/handoff.rules`（範本 3.25）、`.gitignore` 與 `.gitattributes` 標記之間的產生區段。改了 handoff skill 範本，重新覆蓋這台的 `~/.claude/skills/handoff/`、`~/.codex/skills/handoff/`。
 4. 動到結構（根目錄增刪檔案、增刪一份範本、驗證項增減、副本拓撲改變）就更新 [ARCHITECTURE.md](../../../ARCHITECTURE.md) 和它檔頭的「最後更新」，同一個 commit；增刪範本時同步 `EXPECTED`。
 5. 在 [CHANGELOG.md](../../../CHANGELOG.md) 最上面記一條。要跳版時 `VERSION` 跟 `kit.md` 開頭的「版本」行一起改，舊的那一行改寫成「前一版」移到 CHANGELOG 最上面。
 

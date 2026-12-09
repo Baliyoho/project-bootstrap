@@ -1,6 +1,6 @@
 # ARCHITECTURE — 這個 repo 的結構
 
-> 最後更新：2026-12-08
+> 最後更新：2026-12-09
 > 本檔回答「這個 repo 由什麼組成、東西放哪、要找什麼看哪份、哪一份是權威版」，照部署結構的五段排（[範本說明](src/kit/kit.md)第 2 節的 `ARCHITECTURE.md` 一小節）。規則在 [AGENTS.md](AGENTS.md)，做法在 `.claude/skills/` 的操作食譜（入口見下方「找什麼看哪份」），理由在[理由檔](docs/rationale.md)，這一棒的狀態在 [HANDOFF.md](HANDOFF.md)。結構怎麼變成這樣看 Git 歷史；2026-11-17 前的逐次紀錄封存在 `archive/docs/architect-log.md`（冷區，回溯先經使用者同意）。
 
 ## 找什麼看哪份
@@ -41,7 +41,7 @@
 | `docs/glossary.md` | 有 |
 | `docs/roadmap.md` | 有；上半「目標與分期」，下半「項目」是實施計畫的 I1–I14 |
 | `.claude/hooks/` 三支、`.claude/settings.json`、`.codex/hooks.json` | 接線有；hook 是本 repo 自己的兩支 `repo-*.sh`（例外 1），`codex-hook.cmd` 有 |
-| `.codex/rules/handoff.rules` | 沒有（範本 2026-12-08 新增） |
+| `.codex/rules/handoff.rules` | 有，部署包 3.25 的手貼逐字副本（2026-12-09 補裝） |
 | `.claude/skills/handoff/`、`.agents/skills/handoff/SKILL.md` | 沒有，讀全域副本（例外 2） |
 | `.claude/skills/<名稱>/`、`.agents/skills/<名稱>/`（條件式：專案操作食譜） | 有五份（見檔案地圖「操作食譜」），各有 `.agents/skills/` 的指標 |
 | `tools/check_system.py`、`tools/verify_state.py` | 沒有，由 `tools/verify_bootstrap.py` 做（例外 2、專用規則 7） |
@@ -108,6 +108,7 @@
 | `.claude/settings.json`、`.codex/hooks.json` | 本 repo 的開場與 push 前接線，兩份都掛下面兩支腳本；不是部署包 3.9／3.17 的副本（見副本拓撲） |
 | `.claude/hooks/repo-git-check.sh` | 開場 hook，3.10 `git-freshness.sh` 的手貼逐字副本 |
 | `.claude/hooks/repo-pre-push.sh` | push 前 hook，3.11 `pre-push-handoff.sh` 的手貼逐字副本 |
+| `.codex/rules/handoff.rules` | Codex 的執行規則，3.25 的手貼逐字副本；只在本 repo 的 `.codex/` 被信任時載入 |
 | `.gitignore`、`.gitattributes` | 標記之間是範本產生區段的副本；標記外是本 repo 自己的排除（`dist/`、`.venv/`） |
 
 #### 冷區
@@ -139,6 +140,11 @@ AGENTS.md 共用制度（開始與結束標記之間）
   部署包 3.10／3.11（權威）
     ├─→ 各專案 .claude/hooks/*.sh  ← 只有這一份腳本，兩份接線都指向它
     └─→ 本 repo repo-git-check.sh、repo-pre-push.sh  ← 手貼，驗證器逐位元組比對
+
+Codex 規則檔
+  部署包 3.25（權威）
+    ├─→ 各專案 .codex/rules/handoff.rules
+    └─→ 本 repo .codex/rules/handoff.rules  ← 手貼，驗證器「本 repo Codex 規則檔」逐位元組比對
 
 .gitignore、.gitattributes 的產生區段（開始與結束標記之間）
   src/kit/files/.gitignore.tmpl、.gitattributes.tmpl（權威，部署包 3.12、3.13）

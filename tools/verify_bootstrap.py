@@ -31,6 +31,7 @@
 | 版本更替殘留（舊名） | 版本號以外的舊名字（從 `sync_project.py` 的版本更替表與 `RETIRED_NAMES` 讀）不得出現在現行區的檔名、資料夾名、程式字串（註解行不算）與 `source:` 標籤；文件內文點名舊項目、封存區、草稿區、歷史紀錄與 `RESIDUE_HOLDERS` 列的檔放行；路線圖期 5 退出前只列提醒，之後 FAIL；5 種反例、7 種放行、期 5 狀態 3 種 | D16：新版生效時舊名要清掉；只掃版本號會漏掉改名而不帶版本號的檔與欄位（`check_docs.py`、「待續分支」、`PROJECT-BOOTSTRAP.md` 標籤） |
 | 範本不引用不部署的東西 | `src/kit/files` 每個範本不得出現需求、實施、決策或查核編號（`F04`、`D12`、`Q27`、`R07`）、「查核報告」「決策書」或範本說明的章節（「見 3.11」「部署包第 5 節」）；shell 變數、版本號與狀態碼放行；5 種反例、2 種放行，停用比對後反例不再報出 | 部署專案讀不到這些編號指向的文件，讀到只會卡住（F53、通則 2；使用者 2026-12-08 決定連 hook 與程式註解一起清） |
 | 本 repo push 前 hook | `repo-pre-push.sh` 跟部署包 3.11 逐位元組相同；兩份接線的 PreToolUse 都指向它；接線守門 7 個負向測試（沒接、指向別支、matcher 退回 `Bash`、接回 PostToolUse、SessionStart 指錯、腳本不存在）（v3 F10） | 改了 3.11 卻沒重貼，或接線被改掉，本 repo 推 `main` 時沒寫開工標記也不會被擋 |
+| 本 repo Codex 規則檔 | `.codex/rules/handoff.rules` 跟部署包 3.25 逐位元組相同；2 個負向測試（少一條、檔不存在） | 改了 3.25 卻沒重貼，Codex 在本 repo 擋的跟部署專案不一樣；本 repo 不是同步目標，沒人會發現 |
 | 本 repo 兩份接線 | `.claude/settings.json` 與 `.codex/hooks.json` 都是合法 JSON、`SessionStart` 都指向 `repo-git-check.sh`、`PreToolUse` 都指向 `repo-pre-push.sh`，其他事件一律拒絕，而且沒被改成指向 `git-freshness.sh`／`pre-push-handoff.sh` | 開場檢查靜默不執行——看起來有防護、實際上沒有。這兩個檔是 JSON、塞不進 `source:` 標記，落後偵測看不到它們，這一項是唯一的守門人 |
 | sync 拒絕本 repo | `sync_project.py <本 repo 路徑>` 要印出拒絕，**而且預演輸出裡零 `UPDATE`** | 一次手打路徑就把兩份接線改成指向這裡不存在的腳本。只檢查「有印拒絕」的話，一個印了話卻照樣改檔的版本會通過，比沒有這項更糟 |
 | 改名寫進回報模板 | A5／B9 各有必填 `session：` 與無改名工具時的回報選項，附負向測試 | 改名漏做卻在 repo 內沒有任何跡象 |
@@ -2195,6 +2196,7 @@ def step_product_handoff_flow(dest, tmp):
 
 REPO_START_HOOK = '.claude/hooks/repo-git-check.sh'
 REPO_PRE_PUSH_HOOK = '.claude/hooks/repo-pre-push.sh'
+REPO_CODEX_RULES = '.codex/rules/handoff.rules'
 
 # v2 決策書凍結封存（v3 Q39）。使用者原話：「v2 應該是凍結的對照原件，
 # 不該再被任何程式讀取」「一般時候不能讀，除非需要回朔歷史，在經過我的同意以後可以讀」。
@@ -2946,6 +2948,34 @@ def step_repo_pre_push(dest, tmp):
     record('FAIL' if issues else 'OK', '本 repo push 前 hook', '；'.join(issues) if issues else
            'repo-pre-push.sh 跟部署包 3.11 逐位元組相同，兩份接線的 PreToolUse 都指向它；接線守門 %d 個負向測試都擋住'
            '（行為由「AI push 提醒情境」對部署 hook 實跑）' % (len(breakers) + 1))
+
+
+def codex_rules_copy_problem(path, deployed):
+    """本 repo 的 Codex 規則檔要是部署包 3.25 的逐位元組副本；回傳問題或 None。"""
+    if not path.is_file():
+        return '%s 不存在' % REPO_CODEX_RULES
+    if read_lf(path) != deployed:
+        return '%s 跟部署包 3.25 不同：改完部署包要手動重貼（sync_project 拒絕本 repo）' % REPO_CODEX_RULES
+    return None
+
+
+def step_repo_codex_rules(dest, tmp):
+    """本 repo 2026-12-09 補裝 Codex 規則檔（共用結構的差距）。它跟兩支 repo hook 一樣是手貼副本，
+    本 repo 不是同步目標，範本改了沒重貼也不會有人發現，所以逐位元組比對。"""
+    title = '本 repo Codex 規則檔'
+    deployed = read_lf(dest / REPO_CODEX_RULES)
+    issues = [p for p in [codex_rules_copy_problem(ROOT / REPO_CODEX_RULES, deployed)] if p]
+    fake = tmp / 'codex-rules-copy'
+    fake.mkdir(parents=True, exist_ok=True)
+    short = fake / 'handoff.rules'
+    short.write_text(deployed.replace(deployed.strip().splitlines()[-1], ''), encoding='utf-8')
+    if not codex_rules_copy_problem(short, deployed):
+        issues.append('負向測試沒擋住：少一條規則')
+    if not codex_rules_copy_problem(fake / 'missing.rules', deployed):
+        issues.append('負向測試沒擋住：檔不存在')
+    record('FAIL' if issues else 'OK', title, '；'.join(issues) if issues else
+           '%s 跟部署包 3.25 逐位元組相同；2 個負向測試都擋住（少一條、檔不存在；擋得住什麼指令由'
+           ' test_codex_rules_forbid_the_shared_rule_commands 對部署那份實跑）' % REPO_CODEX_RULES)
 
 
 def step_sync_self_guard():
@@ -6090,6 +6120,7 @@ def _run_checks(dest, tmp, collect):
     if seen:
         step_source_exceptions(dest, tmp)
         step_repo_pre_push(dest, tmp)
+        step_repo_codex_rules(dest, tmp)
         step_handoff_parity(dest)
         step_product_documents(dest)
         step_product_document_policy(dest)

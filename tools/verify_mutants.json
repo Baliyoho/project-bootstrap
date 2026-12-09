@@ -56,6 +56,7 @@
     {"check": "部署包由來源生成", "file": "tools/verify_bootstrap.py", "old": "def kit_source_problems(build_kit, prose, files, retired_exists):", "new": "def kit_source_problems(build_kit, prose, files, retired_exists):\n    return []"},
     {"check": "bash 3.2 多位元組變數", "file": "tools/verify_bootstrap.py", "old": "        hits += [(n, m.group()) for m in MB_VAR_RE.finditer(line)]", "new": "        hits += []"},
     {"check": "來源／產物交接快照同組情境（F46 部分）", "file": "src/kit/files/tools/check_system.py.tmpl", "old": "    if len(lines) > HANDOFF_MAX_LINES:", "new": "    if False:"},
+    {"check": "本 repo Codex 規則檔", "file": "tools/verify_bootstrap.py", "old": "def codex_rules_copy_problem(path, deployed):", "new": "def codex_rules_copy_problem(path, deployed):\n    return None"},
     {"check": "本 repo push 前 hook", "file": "tools/verify_bootstrap.py", "old": "def repo_wiring_problems(root):", "new": "def repo_wiring_problems(root):\n    return [], []"},
     {"check": "部署後接手流程情境", "file": "src/kit/files/.claude/hooks/git-freshness.sh.tmpl", "old": "if ! git fetch --quiet origin 2>/dev/null; then", "new": "if ! true; then"},
     {"check": "骨架版本落後偵測", "file": "src/kit/files/.claude/hooks/git-freshness.sh.tmpl", "old": "    if [ \"$km\" != \"$kl\" ]; then", "new": "    if false; then"},
