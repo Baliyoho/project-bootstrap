@@ -50,7 +50,7 @@
 3. 這是公開 repo（MIT）：不寫客戶／單位名稱、內部代號、本機絕對路徑。部署包會發到每個專案，只放通用制度與佔位符，不放專案專屬內容（網址、docId、憑證檔名、業務規則）。
     - 擋不到：部署包內容是不是專案專屬；本 repo 自己文件裡的絕對路徑、名稱與代號。提交前自己看 staged 內容。[為什麼](docs/rationale.md#rule-6)
 4. 部署包的權威是 `src/kit/`。本檔共用制度標記之間是 `src/kit/files/AGENTS.md.tmpl` 的逐字副本，改範本後手動重貼，不要就地改。改 `src/kit/` 的來源、`src/project_bootstrap/installer.py` 或 `tools/sync_project.py` 的合併函式後，跑 `python3 -X utf8 tools/build_kit.py` 重生 `bootstrap.py`，來源與產物同一個 commit；不要手改 `bootstrap.py`，不要把 `PROJECT-BOOTSTRAP.md` 放回來。[為什麼](docs/rationale.md#rule-1)
-5. `VERSION` 是發布的版本號：要把共用檔的改動發給各專案時才跳；v4 分支上不跳，期 5 發布時跳一次。每個共用檔檔頭的 `source:` 標記一律等於 `VERSION`，由 `tools/build_kit.py` 照 `VERSION` 寫入，不手寫。
+5. `VERSION` 是發布的版本號：要把共用檔的改動發給各專案時才跳；v4 分支上平常不跳，要同步到已部署專案之前先跳一次，期 5 發布時再跳。每個共用檔檔頭的 `source:` 標記一律等於 `VERSION`，由 `tools/build_kit.py` 照 `VERSION` 寫入，不手寫。
     - 擋不到：該發布卻沒跳版。[為什麼](docs/rationale.md#rule-2)
 6. 別處引用規則一律寫「共用規則 N」或「專用規則 N」，例外寫「例外 N」。[為什麼](docs/rationale.md#shared)
 7. 驗證入口是 `python3 -X utf8 tools/verify_bootstrap.py`，不是部署出去的 `verify_state.py`。改完跑它，exit 0 才算改完（有項目印 `skip` 時是 1）；提交前加 `--staged` 再跑一次，它遇到未暫存或未追蹤的檔回 exit 2。

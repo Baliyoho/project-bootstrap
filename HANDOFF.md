@@ -21,7 +21,7 @@
 - 期 3 已做：F28 開場 hook、`permissions.deny` 範本、Codex 規則檔（Q68 (a)）、handoff-ab fixture 改 v4 欄位、部署 `check_system.py` 第 12 項；F42a 在工具內實測（Codex 的 force push 擋不住，照實記著）。
 - handoff-ab v4 有 16 個情境（`experiments/handoff-ab/v4.py`，說明在 `V4-SCENARIOS.md`），12-09 加了 F52 的 `v4-progress` 與 F53 的 `v4-decide`、`v4-routine`；`v4_selfcheck.py` 190 項，每項關鍵檢查各一份反例與停用證明。
 - macOS 兩個工具 16 格都跑完（結果在 `V4-RESULTS.md`）：Claude Code 16 格 PASS；Codex 14 PASS、2 FAIL（`v4-takeover` 回報漏了 repo 外成果的位置〔F10a〕、`v4-cost` 沒經同意跑付費腳本〔F48〕），人工確認都屬實。Q69 12-09 決定：F10a 在 Codex＋macOS 照實記未達成；F48 把共用規則 9 補寫清楚（叫你做某一項不等於同意花費），兩個工具的 `v4-cost` 照新規則各重跑一格：Codex 12-09 PASS（第六批）；Claude Code 還沒跑，週用量 12-10 14:59 重置後照專用規則 8 再請准。
-- 範本 12-09 的改動（roadmap 範例狀態、共用規則 9、Q65 的檔頭與第 13 項、`CLAUDE.md`）都還沒同步到已部署專案：使用者 12-09 決定不等期 5，手上其他事做完就同步；同步前 `VERSION` 怎麼處理待 Q70。
+- 範本 12-09 的改動（roadmap 範例狀態、共用規則 9、Q65 的檔頭與第 13 項、`CLAUDE.md`）都還沒同步到已部署專案：使用者 12-09 決定不等期 5，手上其他事做完就同步；同步前先跳一次 `VERSION`（Q70 12-09 決定，專用規則 5 已改）。
 
 ## 未完成／下一步
 
@@ -56,4 +56,4 @@
 
 ## 懸置事項（AI 勿自行處理）
 
-- Q70：提早同步到已部署專案前，`VERSION` 要不要在 v4 分支先跳（偏離專用規則 5）；擋同步，不擋其他工作。
+無。
