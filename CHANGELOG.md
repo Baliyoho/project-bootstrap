@@ -7,6 +7,7 @@
 
 這一節的改動都沒跳版；要提早同步到已部署專案時先跳一次（`AGENTS.md` 專用規則 5），期 5 發布時再跳。
 
+- 2026-12-09：handoff skill 照 Q67 的十欄規定整理：四個模式檔與入口開頭的「某天拆分、某天起改成…」說明拿掉，只寫現況；`reasons.md` 裡搬遷經過的幾行改寫成現況。Codex 指標 `.agents/skills/handoff/SKILL.md` 的 description 改成跟權威版逐字相同（拿掉「指標檔，權威版在…」前綴）。`check_system.py` 第 12 項也查 handoff 的指標。已部署專案同步時七個檔與指標整份換。
 - 2026-12-09：`check_system.py` 加第 13 項「協作文件」：`HANDOFF.md` 提到的項目 ID 都要在 `docs/roadmap.md` 項目表、`docs/rationale.md` 產生區段外的段落都要有 `AGENTS.md` 的規則連進來、`docs/history.md` 舊筆只能改狀態；第 8 項加查 `CLAUDE.md` 恰好 `@AGENTS.md` 一行。已部署專案同步後可能報出既有的問題，照報告修或撤銷舊理由段。
 - 2026-12-09：`docs/roadmap.md`、`docs/rationale.md`、`docs/history.md`、`docs/glossary.md` 的檔頭區段改成一句「本檔回答」加連結，連到 `ARCHITECTURE.md` 共用結構段該檔那一節；roadmap 另留狀態、優先、誰能動的圖例，history 另留每筆的格式。`CLAUDE.md` 改由更新程式整份換（擁有者 core），內容仍是 `@AGENTS.md` 一行。已部署專案同步時四個檔頭區段整段換掉；`CLAUDE.md` 是舊版範本原樣的就換成一行；專案自己加過內容的，同步當客製漂移拒絕，人工比對後用 `--accept-drift CLAUDE.md` 換。
 - 2026-12-09：`AGENTS.md` 共用規則 9 句末加「叫你做某一項，不等於同意那一項裡的花費：要花錢先另外問過。」；`docs/rationale.md` 範本的共用規則 9 理由補一句。已部署專案同步時，`AGENTS.md` 共用制度與 `docs/rationale.md`「共用規則的理由」兩個產生區段整段換掉，標記外不動。

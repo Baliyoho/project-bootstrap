@@ -204,7 +204,6 @@ def stamp_structure(files, prose):
 # 原本是手抄的，抄完就各自演進：2026-12-08 盤點時指標檔的版本標記還停在 2026-11-13。
 POINTER = '.agents/skills/handoff/SKILL.md'
 AUTHORITY = '.claude/skills/handoff/SKILL.md'
-POINTER_PREFIX = '指標檔，權威版在 .claude/skills/handoff/SKILL.md——'
 DESCRIPTION = re.compile(r'^description: (.*)$', re.M)
 
 
@@ -216,7 +215,8 @@ def pointer_description(files):
     match = DESCRIPTION.search(files[AUTHORITY])
     if not match:
         raise KitError('%s 的 frontmatter 沒有 description' % AUTHORITY)
-    return 'description: ' + POINTER_PREFIX + match.group(1)
+    # 2026-12-09（Q67）：跟權威版逐字相同，不再加「指標檔，權威版在…」前綴；操作食譜的指標也是這樣。
+    return 'description: ' + match.group(1)
 
 
 def stamp_pointer(files):

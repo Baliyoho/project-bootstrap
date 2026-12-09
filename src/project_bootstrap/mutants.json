@@ -852,16 +852,6 @@
     },
     {
      "file": "src/project_bootstrap/surfaces.py",
-     "old": "        if not POINTER_LEAD.match(description):\n            raise AdapterError('%s: %s 是指標，但 description 沒有指標開頭' % (surface, label))\n",
-     "new": ""
-    },
-    {
-     "file": "src/project_bootstrap/surfaces.py",
-     "old": "        description = POINTER_LEAD.sub('', description)\n",
-     "new": ""
-    },
-    {
-     "file": "src/project_bootstrap/surfaces.py",
      "old": "        path = target\n",
      "new": ""
     },

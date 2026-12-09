@@ -297,6 +297,7 @@ SKILL_DIR = '.claude/skills/handoff/'
 # 逐字搬來的原文，摘要另外由「skill 拆分」那一項守。
 SKILL_FILES = ('SKILL.md', 'mode-a-stop.md', 'mode-b.md', 'mode-0.md', 'reasons.md', 'env.md', 'mode-a.md')
 SKILL_ROUTINE = ('SKILL.md', 'mode-a.md')       # 正常接棒要讀的兩個檔
+SKILL_FILE_LIMIT = 12000   # 入口與 mode-a.md 以外，每個檔的上限（範本說明第 2 節 handoff skill 的膨脹控制，2026-12-09 Q67）
 SKILL_ROUTINE_LIMIT = 6000                       # skill 拆分設計稿第 3 節（2026-11-10）。v3 起 skill 是碰到才讀的參考檔（D12），這個上限只守它的大小
 
 
@@ -4519,7 +4520,8 @@ def step_deployed_recipes(dest):
         problems.append('RECIPE_MAX_CHARS=%s 跟範本說明「專案操作食譜」寫的入口上限不同' % consts.get('RECIPE_MAX_CHARS'))
     checker = dest / 'tools/check_system.py'
     arch = dest / 'ARCHITECTURE.md'
-    saved = {f: read_lf(f) for f in (checker, arch)}
+    handoff_pointer = dest / '.agents/skills/handoff/SKILL.md'
+    saved = {f: read_lf(f) for f in (checker, arch, handoff_pointer)}
     recipe = dest / '.claude/skills/deploy'
     pointer = dest / '.agents/skills/deploy'
     desc = 'description: 部署到正式機時讀。涵蓋 deploy.sh、回滾。'
@@ -4542,7 +4544,10 @@ def step_deployed_recipes(dest):
                             % (name, want_rc, '、含「%s」' % want_in if want_in else '', r.returncode,
                                r.stdout.strip().replace('\n', ' / ')[-160:]))
     try:
-        case('部署原樣（沒有食譜，handoff skill 不算食譜）', 0, '[recipes] 操作食譜與指標的格式合格')
+        case('部署原樣（沒有食譜，handoff skill 不算食譜，它的指標合格）', 0, '[recipes] 操作食譜與指標的格式合格')
+        write_lf(handoff_pointer, saved[handoff_pointer].replace('description: ', 'description: 舊的說明 ', 1))
+        case('handoff 指標的 description 跟權威版不同', 2, '.agents/skills/handoff/SKILL.md 的 description 跟權威版')
+        write_lf(handoff_pointer, saved[handoff_pointer])
         write_lf(arch, saved[arch] + '\n| 部署 | `.claude/skills/deploy/`、`.agents/skills/deploy/` |\n')
         put(recipe, 'SKILL.md', good)
         put(pointer, 'SKILL.md', point)
@@ -5836,6 +5841,9 @@ def skill_split_problems(files, version, whole, baseline):
     size = sum(len(files[name]) for name in SKILL_ROUTINE)
     if size > SKILL_ROUTINE_LIMIT:
         bad.append('skill 入口＋mode-a.md 共 %d 字元，超過 %d' % (size, SKILL_ROUTINE_LIMIT))
+    for name in SKILL_FILES:
+        if name not in SKILL_ROUTINE and len(files[name]) > SKILL_FILE_LIMIT:
+            bad.append('%s 共 %d 字元，超過每檔上限 %d' % (name, len(files[name]), SKILL_FILE_LIMIT))
     bad.extend('入口缺：' + token for token in ENTRY_MUST if token not in entry)
     bad.extend('mode-a.md 缺：' + token for token in MODE_A_MUST if token not in files['mode-a.md'])
     have = {line_key(line) for text in files.values() for line in text.split('\n') if line.strip()}
@@ -5886,6 +5894,8 @@ def step_skill_split(dest):
         victim = next((line for line in files['reasons.md'].split('\n') if line.startswith('- ❌ 開工沒 fetch')), '')
         cases.append(('理由檔刪掉一條反例', mutated('reasons.md', files['reasons.md'].replace(victim + '\n', '', 1) if victim else files['reasons.md']),
                       version, syncer.WHOLE, baseline))
+        cases.append(('理由檔超過每檔上限', mutated('reasons.md', files['reasons.md'] + '經' * SKILL_FILE_LIMIT),
+                      version, syncer.WHOLE, baseline))
         ghost = dict(baseline, rewritten=dict(baseline['rewritten'], **{'0' * 16: '憑空多一筆'}))
         cases.append(('已改寫清單混進不存在的行', files, version, syncer.WHOLE, ghost))
         unexplained = dict(baseline, rewritten={key: '' for key in baseline['rewritten']})
@@ -5894,9 +5904,9 @@ def step_skill_split(dest):
         if not skill_split_problems(*args):
             bad.append('負向測試未擋：' + name)
     record('FAIL' if bad else 'OK', 'skill 拆分', '；'.join(bad) if bad else
-           '%d 個檔齊全、同版本、都在同步清單；入口＋mode-a.md %d／%d 字元；入口 %d 條、mode-a %d 條必備句；'
+           '%d 個檔齊全、同版本、都在同步清單；入口＋mode-a.md %d／%d 字元、其他每檔不超過 %d 字元；入口 %d 條、mode-a %d 條必備句；'
            '拆分前 %d 行逐字留存、%d 行列為已改寫；%d 個負向測試（不代表模型會去讀模式檔）'
-           % (len(SKILL_FILES), size, SKILL_ROUTINE_LIMIT, len(ENTRY_MUST), len(MODE_A_MUST),
+           % (len(SKILL_FILES), size, SKILL_ROUTINE_LIMIT, SKILL_FILE_LIMIT, len(ENTRY_MUST), len(MODE_A_MUST),
               len(baseline['lines']) - len(baseline['rewritten']), len(baseline['rewritten']), len(cases)))
 
 

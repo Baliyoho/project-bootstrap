@@ -2,11 +2,11 @@
 
 # 模式 0：建制
 
-> 2026-11-10 拆分 handoff skill 時逐字搬自單檔 `SKILL.md`。B6、B9 在 `mode-b.md`；「session 命名」見入口 `SKILL.md`。
+> B6、B9 在 `mode-b.md`；「session 命名」見入口 `SKILL.md`。
 >
-> 2026-11-13 起：本目錄降為碰到才讀的參考；必守的條件在 `AGENTS.md` 的共用制度一節，衝突時以它為準。文內提到的 `[git-check]` 判讀行、「全綠」行已由只報事實的 `[facts]` 取代。
+> 碰到才讀的參考；必守的條件在 `AGENTS.md` 的共用制度一節，衝突時以它為準。
 >
-> 2026-11-18 起：建制改成「跑安裝程式，再處理第一批工作」。逐檔照抄、換佔位符與刪部署包的步驟拿掉；遠端與工具驗收搬進 0-6。
+> 建制就是「跑安裝程式，再處理第一批工作」；遠端與工具驗收在 0-6。
 
 ## 0. 建制（這個資料夾還沒有這套制度）
 
@@ -97,7 +97,7 @@ gh repo create <owner>/<repo> --private --source=. --remote=origin --push
 
 ### 0-6 遠端與工具驗收
 
-2026-11-18 起從安裝程式的說明原文搬來。0-5 已先完成本機驗收。這一節補遠端、runtime 與工具實際注入的驗收；逐項回報，全過或明列不適用／未配置才算交代完整，未驗證不能宣稱通過。
+0-5 已先完成本機驗收。這一節補遠端、runtime 與工具實際注入的驗收；逐項回報，全過或明列不適用／未配置才算交代完整，未驗證不能宣稱通過。
 
 - [ ] `python -X utf8 tools/check_system.py` → `OK`（一次涵蓋死連結與**殘留佔位符**；佔位符那一項掃 `.md`／`.py`／`.sh`／`.json`／`.gitignore`／`.gitattributes` 的 tracked 檔，所以要先 `git add`）
 - [ ] `python -X utf8 tools/verify_state.py` → 可執行（尚未填檢查項時印 `NOT_CONFIGURED`，正常）

@@ -200,7 +200,6 @@ class StderrTests(unittest.TestCase):
 
 
 AUTH = 'Triggers on 接棒、建立交接機制。'
-LEAD = '指標檔，權威版在 .claude/skills/handoff/SKILL.md——'
 POINTER_BODY = '**權威版：[`.claude/skills/handoff/SKILL.md`](../../../.claude/skills/handoff/SKILL.md)**\n'
 
 
@@ -218,7 +217,7 @@ class ProcedureTests(unittest.TestCase):
         self.put('CLAUDE.md', '@AGENTS.md\n')
         self.put('.claude/skills/handoff/SKILL.md', skill(AUTH))
         self.put('.claude/skills/handoff/mode-a.md', 'A\n')
-        self.put('.agents/skills/handoff/SKILL.md', skill(LEAD + AUTH, POINTER_BODY))
+        self.put('.agents/skills/handoff/SKILL.md', skill(AUTH, POINTER_BODY))
 
     def tearDown(self):
         shutil.rmtree(self.tmp)
@@ -231,7 +230,7 @@ class ProcedureTests(unittest.TestCase):
     def compare(self, names=('claude-code', 'codex-cli', UNLISTED), data=None):
         return surfaces.compare_procedure(self.project, list(names), self.home, data or matrix())
 
-    def test_pointer_is_followed_and_its_lead_dropped(self):
+    def test_pointer_is_followed(self):
         out = self.compare()
         self.assertTrue(out['equal'], out['differ'])
         codex = out['runs']['codex-cli']
@@ -242,16 +241,13 @@ class ProcedureTests(unittest.TestCase):
         self.assertEqual(codex['instructions'], '# AGENTS\n')
 
     def test_pointer_missing_a_trigger_differs(self):
-        self.put('.agents/skills/handoff/SKILL.md', skill(LEAD + 'Triggers on 接棒。', POINTER_BODY))
+        self.put('.agents/skills/handoff/SKILL.md', skill('Triggers on 接棒。', POINTER_BODY))
         out = self.compare()
         self.assertEqual((out['equal'], out['differ']), (False, ['description']))
 
-    def test_pointer_needs_its_lead_and_an_existing_target(self):
-        self.put('.agents/skills/handoff/SKILL.md', skill(AUTH, POINTER_BODY))
-        with self.assertRaisesRegex(AdapterError, '指標開頭'):
-            self.compare()
+    def test_pointer_needs_an_existing_target(self):
         self.put('.agents/skills/handoff/SKILL.md',
-                 skill(LEAD + AUTH, POINTER_BODY.replace('(../../../.claude/skills/handoff/', '(../../../.claude/skills/gone/')))
+                 skill(AUTH, POINTER_BODY.replace('(../../../.claude/skills/handoff/', '(../../../.claude/skills/gone/')))
         with self.assertRaisesRegex(AdapterError, '不存在'):
             self.compare()
 

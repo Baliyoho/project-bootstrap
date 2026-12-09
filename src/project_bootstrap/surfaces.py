@@ -247,7 +247,6 @@ def compare_push(project, surfaces, env, payload, matrix=None, platform=None, su
 # (.agents/skills/) is followed to the file it names; its description is the
 # authoritative one with a fixed lead in front (3.16: written out in full).
 POINTER = re.compile(r'權威版：\*{0,2}\[[^\]]*\]\(([^)\s]+)\)')
-POINTER_LEAD = re.compile(r'^指標檔，權威版在 \S+——')
 
 
 def _frontmatter(text):
@@ -291,9 +290,6 @@ def procedure(surface, project, home):
         target = (path.parent / link.group(1)).resolve()
         if not target.is_file():
             raise AdapterError('%s: %s 指向的 %s 不存在' % (surface, label, link.group(1)))
-        if not POINTER_LEAD.match(description):
-            raise AdapterError('%s: %s 是指標，但 description 沒有指標開頭' % (surface, label))
-        description = POINTER_LEAD.sub('', description)
         path = target
     files = {f.name: _read(f) for f in sorted(path.parent.glob('*.md'))}
     return {'entry': label, 'instructions': instructions, 'description': description, 'files': files}

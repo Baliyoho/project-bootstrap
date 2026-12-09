@@ -57,7 +57,7 @@
                   只查在不在，不查內容寫得對不對
  12. 操作食譜   ——`.claude/skills/<名稱>/`（handoff 以外）的 `SKILL.md` 有 frontmatter 的 `name` 與
                   `description`、`name` 等於目錄名、入口不超過字元上限、四個段落標題（入口或同目錄
-                  子檔裡）齊全；`.agents/skills/<名稱>/SKILL.md` 指標要有權威版、`name` 與
+                  子檔裡）齊全；`.agents/skills/<名稱>/SKILL.md` 指標（含 handoff 的，handoff 本身不套食譜格式）要有權威版、`name` 與
                   `description` 跟權威版相同、連到權威版、自己不放段落。食譜長了沒人讀完，指標跟權威版
                   一分岔，照指標做的那一棒就走舊步驟。只查格式，不查步驟對不對、坑寫全沒有；
                   孤兒與死連結由第 11、1 項查
@@ -718,10 +718,14 @@ def check_recipes():
     recipes = {}
     root = pathlib.Path(RECIPE_DIR)
     for folder in sorted(root.iterdir()) if root.is_dir() else []:
-        if not folder.is_dir() or folder.name in RECIPE_SKIP:
+        if not folder.is_dir():
             continue
         entry = folder / 'SKILL.md'
         rel = entry.as_posix()
+        if folder.name in RECIPE_SKIP:   # handoff skill 不套食譜的格式，只記下 frontmatter 給它的指標比對
+            if entry.is_file():
+                recipes[folder.name] = frontmatter(entry.read_text(encoding='utf-8'))[0] or {}
+            continue
         if not entry.is_file():
             bad.append('%s/ 沒有 SKILL.md（食譜的入口）' % folder.as_posix())
             continue
@@ -747,7 +751,7 @@ def check_recipes():
     proot = pathlib.Path(RECIPE_POINTER_DIR)
     for folder in sorted(proot.iterdir()) if proot.is_dir() else []:
         pointer = folder / 'SKILL.md'
-        if not folder.is_dir() or folder.name in RECIPE_SKIP or not pointer.is_file():
+        if not folder.is_dir() or not pointer.is_file():
             continue
         rel = pointer.as_posix()
         target = '%s/%s/SKILL.md' % (RECIPE_DIR, folder.name)

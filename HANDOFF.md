@@ -27,8 +27,8 @@
 
 1. Q65 12-09 照草稿採用，範本與制度檢查都已照改（`f19f406`、`cb92f4d`、`a9959a4`）；第三批 `v4-progress`、`v4-decide`、`v4-routine` 兩工具 6 格照 D2 改標未驗證，要重跑（照專用規則 8 請准；Claude 週用量 12-10 14:59 重置）。
 2. 期 3 還缺：F14、F15 要等 Windows 跑完才能核對。（12-09 F52 本 repo 那一次與能改名工具的 F50 都已 PASS，見 `V4-RESULTS.md` 第四、五批。）
-3. 期 2 的 Windows 兩格與 v4 情境的 Windows 批次，到 Windows 機器做：跑 `tests/test_bootstrap_repo.py` 的 hook 測試、兩工具各實推一次（F10b）、v4 兩工具各 16 格；結果寫進能力表與路線圖。開跑前照專用規則 8 用 `v4.py plan <工具> windows` 報批次請准。
-4. Q67 12-09 照草稿採用、已併進範本說明第 2 節，實作排在週用量重置後：handoff skill 七個範本拿掉混在現況中的搬遷經過（原本使用者 11-21 排定「之後再辦」的那件，現在照規定要做）、每檔 12000 字元上限、制度檢查第 12 項加查 handoff 指標；改完重新覆蓋全域 `~/.claude/skills/handoff/`，`~/.codex/skills/handoff/`（現在是 `2026-11-20.2`）也在這時一起換（使用者 12-09：不等期 5，等手上其他事做完再換）。接著做 `src/kit/kit.md` 把現況與經過分開（使用者 12-09 排在 Q67 之後）：只搬經過、不改規定的意思，commit 訊息寫「純文字校正」；碰到要改意思的地方先問使用者。
+3. 期 2 的 Windows 兩格與 v4 情境的 Windows 批次，到 Windows 機器做：跑 `tests/test_bootstrap_repo.py` 的 hook 測試、兩工具各實推一次（F10b）、v4 兩工具各 16 格；結果寫進能力表與路線圖。開跑前照專用規則 8 用 `v4.py plan <工具> windows` 報批次請准。順序（使用者 12-09 決定）：先做完第 4 項的範本整理、在 Mac 補跑第 1 項的 6 格與 Claude 的 `v4-cost`，範本定下來再到 Windows 一次跑完。
+4. `src/kit/kit.md` 把現況與經過分開（使用者 12-09 排在 Q67 之後；Q67 的 skill 整理 12-09 已做完）：只搬經過、不改規定的意思，commit 訊息寫「純文字校正」；碰到要改意思的地方先問使用者。
 
 ## 地雷與注意事項
 
@@ -45,13 +45,13 @@
 
 ## repo 外成果
 
-- `~/.claude/skills/handoff/`：部署包 `2026-11-21.3` 的七個範本（12-08 換過，逐檔相同）。`~/.codex/skills/handoff/` 仍是 `2026-11-20.2`，要不要換由使用者決定（驗證器會提醒）。
+- `~/.claude/skills/handoff/`、`~/.codex/skills/handoff/`：12-09 照 Q67 整理後的七個範本，兩份都跟部署包逐檔相同。
 - handoff-ab 原始紀錄在那台 Mac 系統暫存目錄下的 `pb-codex-ab-v4`（Codex 16 格，16／16 次用完）與 `pb-claude-v4-f52`（Claude 3 格），重開機可能清掉；第一批 Claude 13 格的工作區已被清掉。整理後的結果都在 `V4-RESULTS.md`。Codex 工作區的 `codex-home/auth.json` 是連到 `~/.codex/auth.json` 的 symlink，不是複本。
 
 ## 專案驗證與期望快照
 
 - **驗證指令**：`python3 -X utf8 tools/verify_bootstrap.py`（提交前加 `--staged`）
-- 2026-12-09 macOS（Mac）：驗證器 80 項全部通過、1 項提醒（`~/.codex/skills/handoff` 比部署包舊），exit 0，`--staged` 也是 0；其中 `tools/run_tests.py` 161 個測試通過。有沒有 `PYTHONDONTWRITEBYTECODE`、`BOOTSTRAP_VERSION_CHECK=off` 都跑過，結果相同，`src/kit/files/` 不再留下 `__pycache__`。`uv run --offline pytest` 三支外部套件測試 7 個通過；`project_bootstrap.mutants` 180 筆全 killed；`verify_mutants.py --jobs 4` 76 筆全 killed（跑在 `2b4dce2` 之前的程式，之後的改動沒碰到它指的程式行，驗證器「F29 停用證明」核對過）。`experiments/handoff-ab/` 的 `selfcheck.py`（第一輪、第二輪）、`codex_selfcheck.py`、`v4_selfcheck.py`、`v4_repo.py selfcheck` 全部通過，五支 `test_*.py` 共 16 個測試 OK。
+- 2026-12-09 macOS（Mac）：驗證器 80 項全部通過、沒有提醒，exit 0，`--staged` 也是 0；其中 `tools/run_tests.py` 161 個測試通過。有沒有 `PYTHONDONTWRITEBYTECODE`、`BOOTSTRAP_VERSION_CHECK=off` 都跑過，結果相同，`src/kit/files/` 不再留下 `__pycache__`。`uv run --offline pytest` 三支外部套件測試 7 個通過；`project_bootstrap.mutants` 180 筆全 killed；`verify_mutants.py --jobs 4` 76 筆全 killed（跑在 `2b4dce2` 之前的程式，之後的改動沒碰到它指的程式行，驗證器「F29 停用證明」核對過）。`experiments/handoff-ab/` 的 `selfcheck.py`（第一輪、第二輪）、`codex_selfcheck.py`、`v4_selfcheck.py`、`v4_repo.py selfcheck` 全部通過，五支 `test_*.py` 共 16 個測試 OK。
 - 未驗證：Windows 各項與發布驗收沒跑；沒對實際已部署的專案跑同步。
 
 ## 懸置事項（AI 勿自行處理）
