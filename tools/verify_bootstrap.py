@@ -3637,8 +3637,7 @@ FRESHNESS_DAYS = 90
 # 權威清單在部署包「這張表的保鮮期」那一段，這裡只是它的副本（用途只有放進 fail 訊息）。
 # 網址要跟部署包同步改，指著轉址等於每次重查都先撞一次牆。
 FRESHNESS_PAGES = ('code.claude.com/docs/en/hooks', 'code.claude.com/docs/en/memory',
-                   'learn.chatgpt.com/docs/hooks', 'learn.chatgpt.com/docs/build-skills',
-                   'antigravity.google/docs/hooks', 'antigravity.google/docs/rules')
+                   'learn.chatgpt.com/docs/hooks', 'learn.chatgpt.com/docs/build-skills')
 
 
 def step_table_freshness():
