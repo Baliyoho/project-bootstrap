@@ -24,7 +24,7 @@
     "HANDOFF.md": {"owner": "project", "update": "lines"},
     ".gitignore": {"owner": "project", "update": "regions",
                    "regions": [{"name": "祕密與本機檔", "insert": "end"}]},
-    "CLAUDE.md": {"owner": "project", "update": "lines"},
+    "CLAUDE.md": {"owner": "core", "update": "whole", "marker": "none"},
     "ARCHITECTURE.md": {"owner": "project", "update": "regions",
                         "regions": [{"name": "共用結構", "insert": "end"}]},
     "README.md": {"owner": "project", "update": "regions",

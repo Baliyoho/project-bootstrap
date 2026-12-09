@@ -156,11 +156,8 @@ OUTSIDE_SECTION = ['## repo 外成果', '',
 # .gitignore 2026-12-08 從「只補 .claude/.bootstrap-version 與 .obsidian/ 兩行」改成產生的
 # 區段（F43a）：範本給的排除規則整段發，專案自己要排除的檔寫在標記外。只補兩行的話，舊專案
 # 永遠拿不到其餘的排除規則，而且沒有徵兆。
-# CLAUDE.md 2026-10-30 從 INSTANCE 搬到 PARTIAL：Claude Code 有 CLAUDE.md 就不原生讀
-# AGENTS.md，所以舊版那句「去讀 AGENTS.md」的指標反而壓掉了保證載入的機制。補一行
-# import 是純加法（官方說留著 import 不會讓它讀兩次），專案自己加的內容原樣保留。
-# 不這樣做的話，這個修正只有新部署的專案拿得到，既有專案會無聲地停在舊行為。
-CLAUDE_IMPORT = '@AGENTS.md'
+# CLAUDE.md 2026-12-09 從逐行補 import 改成整份換（Q65：只由程式寫，恰好 `@AGENTS.md` 一行）。
+# 已發布過的版本照樣換掉；專案自己加過內容的，當客製漂移拒絕，要人工比對後才換。
 # AGENTS.md 2026-11-14 從 INSTANCE 搬到 PARTIAL（v3 Q34 前置）：v3 把必守條件放進 AGENTS.md
 # 開始／結束標記之間的「共用制度」，新版 skill 也指向那一節。只同步 skill 的話，舊專案的
 # skill 會指向一節不存在的內容，而且沒有任何徵兆。所以同步器只管標記之間那一段：
@@ -184,7 +181,7 @@ LEGACY_RULES_HEADING = '## 鐵律'
 
 # 有專屬處理程式的檔：owners.json 跟這裡對不上就是有檔沒人處理，或處理程式指向不存在的檔。
 HANDLED = {'region': {SURGICAL}, 'key': set(),
-           'lines': {'HANDOFF.md', 'CLAUDE.md'},
+           'lines': {'HANDOFF.md'},
            'regions': set(REGIONS),
            'wiring': {'.claude/settings.json', '.codex/hooks.json'}}
 for _kind, _expected in HANDLED.items():
@@ -455,16 +452,6 @@ def ensure_progress_heading(text):
         return None
     for k in old:
         lines[k] = '## 目前進度' + lines[k][len('## 已完成'):]
-    return '\n'.join(lines)
-
-
-def ensure_claude_import(text):
-    """CLAUDE.md 補上 `@AGENTS.md` import。已經有就不動，其餘內容原樣保留。"""
-    lines = text.split('\n')
-    if any(l.strip() == CLAUDE_IMPORT for l in lines):
-        return None
-    at = 1 if lines and lines[0].startswith('# ') else 0
-    lines[at:at] = ['', CLAUDE_IMPORT] if at else [CLAUDE_IMPORT, '']
     return '\n'.join(lines)
 
 
@@ -829,17 +816,6 @@ def sync(project, gen, codex_only=False):
                 plan.update(h, 'HANDOFF.md', new, '、'.join(notes))
             else:
                 plan.ok('HANDOFF.md（「工作中」「工作分支」「驗證指令」欄位與「目前進度」「repo 外成果」章節已在）')
-
-    cm = project / 'CLAUDE.md'
-    cur = read(cm)
-    if cur is None:
-        plan.skip('CLAUDE.md', '不存在')
-    else:
-        new = ensure_claude_import(cur)
-        if new is None:
-            plan.ok('CLAUDE.md（已有 @AGENTS.md import）')
-        else:
-            plan.update(cm, 'CLAUDE.md', new, '補上 @AGENTS.md import')
 
     return plan
 

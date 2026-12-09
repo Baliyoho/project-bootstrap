@@ -62,10 +62,10 @@ SHARED = (
     'read', 'write', 'by_update', 'INSERTS',
     'SKILL_DIR', 'SKILL_ENTRY', 'SKILL_PARTS', 'WHOLE', 'SURGICAL', 'SETTINGS_START', 'SETTINGS_END',
     'WIRING', 'OWNED_SCRIPTS', 'CODEX_WIRING', 'CODEX_LAUNCHER', 'CODEX_RULES', 'PARTIAL', 'INSTANCE',
-    'BUSY_FIELD', 'HANDOFF_RENAMES', 'VERIFY_FIELD', 'DEFAULT_VERIFY', 'OUTSIDE_SECTION', 'CLAUDE_IMPORT', 'MOVES', 'REGIONS', 'SHARED_REGION', 'SHARED_START', 'SHARED_END',
+    'BUSY_FIELD', 'HANDOFF_RENAMES', 'VERIFY_FIELD', 'DEFAULT_VERIFY', 'OUTSIDE_SECTION', 'MOVES', 'REGIONS', 'SHARED_REGION', 'SHARED_START', 'SHARED_END',
     'LEGACY_HANDOFF_HEADINGS', 'LEGACY_RULES_HEADING',
     'split_settings', 'merge_check_system', 'known_hook_commands', 'handler_scripts', 'scripts_in',
-    'merge_group', 'merge_wiring', 'ensure_busy_field', 'ensure_handoff_v4', 'ensure_progress_heading', 'ensure_claude_import',
+    'merge_group', 'merge_wiring', 'ensure_busy_field', 'ensure_handoff_v4', 'ensure_progress_heading',
     'region_marks', 'region_span', 'merge_region', 'shared_block', 'merge_shared_section',
     'legacy_rule_sections', 'legacy_handoff_sections', 'Plan', 'apply_plan',
     'project_read', 'sync_moves', 'sync_wiring', 'merge_all_regions', 'sync_region_file',
@@ -89,7 +89,10 @@ MARKER = re.compile(r'(source: src/kit v)([0-9][0-9.-]*[0-9])')
 
 
 def needs_marker(rel, entry):
-    """制度擁有、整份或分區更新的檔要帶標記；JSON 接線塞不進註解，有產生區段的檔由區段的開始標記帶。"""
+    """制度擁有、整份或分區更新的檔要帶標記；JSON 接線塞不進註解，有產生區段的檔由區段的開始標記帶。
+    `"marker": "none"` 是明說的豁免：`CLAUDE.md` 規定恰好一行 `@AGENTS.md`，放不下標記。"""
+    if entry.get('marker') == 'none':
+        return False
     return bool(entry.get('regions')) or (entry.get('owner') in ('core', 'adapter')
                                           and entry.get('update') != 'wiring')
 

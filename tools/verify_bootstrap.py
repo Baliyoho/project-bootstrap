@@ -6481,7 +6481,7 @@ def step_kit_source():
             ('改 sync_project.py 的合併函式沒重生', bootstrap_source_problems(
                 build_kit, files, installer, sync.replace("BUSY_FIELD = '", "BUSY_FIELD = ' ", 1), current)),
             ('sync_project.py 少一個共用函式', bootstrap_source_problems(
-                build_kit, files, installer, sync.replace('def ensure_claude_import(', 'def ensure_claude_import_x(', 1), current)),
+                build_kit, files, installer, sync.replace('def ensure_progress_heading(', 'def ensure_progress_heading_x(', 1), current)),
         ]
         bad = ['bootstrap.py 負向測試未擋：' + label for label, problems in cases if not problems]
     record('FAIL' if bad else 'OK', '安裝程式由來源生成', '；'.join(bad) if bad else
