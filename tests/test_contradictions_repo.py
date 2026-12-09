@@ -47,14 +47,17 @@ class RepoDocumentTests(unittest.TestCase):
     def test_v4_registry_reads_heading_entries(self):
         # The open-questions file lists each question under its own heading.
         docs = read_docs(ROOT, REPO_DOCS)
+        # 不依賴當下有沒有待決題：自己在「已登記」一節造一題 Q98（2026-12-09 Q65、Q67、Q69 都定了以後，一題都沒有）。
+        book = 'docs/design/open-questions.md'
+        docs[book] = docs[book].replace('## 已登記\n', '## 已登記\n\n### Q98 測試用的待決題\n\n- **狀態**：待使用者決定\n', 1)
         head = '## 懸置事項（AI 勿自行處理）\n\n'
         before, _, after = docs['HANDOFF.md'].partition(head)
         rest = after.split('\n## ', 1)
         tail = '\n## ' + rest[1] if len(rest) == 2 else ''
-        docs['HANDOFF.md'] = before + head + '- Q67：等使用者看。\n' + tail
-        self.assertIn('- Q67：等使用者看。', docs['HANDOFF.md'])
+        docs['HANDOFF.md'] = before + head + '- Q98：等使用者看。\n' + tail
+        self.assertIn('- Q98：等使用者看。', docs['HANDOFF.md'])
         self.assertEqual(check(docs, REPO_CONFIG)['findings'], [])
-        docs['HANDOFF.md'] = docs['HANDOFF.md'].replace('- Q67：等使用者看。', '- Q99：沒登記。')
+        docs['HANDOFF.md'] = docs['HANDOFF.md'].replace('- Q98：等使用者看。', '- Q99：沒登記。')
         self.assertIn('pending-unregistered', {f['code'] for f in check(docs, REPO_CONFIG)['findings']})
 
 if __name__ == '__main__':
