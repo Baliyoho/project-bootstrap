@@ -39,7 +39,8 @@
                   `HANDOFF.md` 的長度在第 7 項量）不超過行數與位元組預算，而且沒有金鑰
                   樣式的字串。入口一長，模型就開始略讀，規則讀不到跟沒寫一樣；入口
                   會被每個工具讀進去，祕密放在那裡等於每次都外流。金鑰比對只認幾種
-                  常見格式，抓不到的仍靠共用規則 6
+                  常見格式，抓不到的仍靠共用規則 6。`CLAUDE.md` 要恰好是 `@AGENTS.md` 一行：
+                  它只由程式寫，規則塞在這裡，換一個工具就讀不到
   9. 理由連結   ——`AGENTS.md`「### 專用規則」的每一條都要有連到 `docs/rationale.md#錨點` 的
                   連結，錨點要在理由檔裡找得到（`<a id="…">` 或標題）。規則的理由不在手邊，
                   下一棒就會覺得規則多餘而繞過它；而理由放在另一份檔，連結一斷就等於沒寫。
@@ -60,6 +61,11 @@
                   `description` 跟權威版相同、連到權威版、自己不放段落。食譜長了沒人讀完，指標跟權威版
                   一分岔，照指標做的那一棒就走舊步驟。只查格式，不查步驟對不對、坑寫全沒有；
                   孤兒與死連結由第 11、1 項查
+ 13. 協作文件   ——`HANDOFF.md` 提到的項目 ID（跟 `docs/roadmap.md` 項目表同字首的字樣）都要在項目表；
+                  `docs/rationale.md` 產生區段以外的每個 `###` 段落，都要有 `AGENTS.md` 的規則連進來；
+                  `docs/history.md` 每一筆舊的只能改「狀態：」以後的字。指向不存在的項目、撤銷的規則
+                  留下理由、改寫過去的決定，都不會有別的徵兆。只查 ID、連結與文字有沒有變，
+                  不查內容對不對；淺層 clone 看不到歷史，歷史那一半算未驗證
 
 每行保留細的狀態，最後一行用三種判定彙總：有問題是未達成（結束碼 2），有項目跳過或沒跑成是未驗證（結束碼 1），全部查過而且乾淨才是通過（結束碼 0）。`--docs-only` 跳過第 7 項，所以至多是未驗證。本工具唯讀，絕不修改任何檔案。
 
@@ -120,6 +126,11 @@ RULE_SECTION = '### 專用規則'
 HISTORY_FILE = 'docs/history.md'
 TEXT_FIX_MARK = '純文字校正'
 RULES_END = ('### 按需讀取', '### 碰到才讀')
+# 第 13 項：協作文件之間。roadmap 的項目表、理由檔專案部分的段落、歷史紀錄的舊筆。
+ROADMAP_FILE = 'docs/roadmap.md'
+ROADMAP_ITEMS = '## 項目'
+ROADMAP_ID_RE = re.compile(r'^([A-Za-z]{1,4})(\d+[a-z]?)$')
+CLAUDE_LINE = '@AGENTS.md'
 # 第 11 項：共用結構的必備路徑與各文件的段落標題。兩份清單的權威是範本（結構表與各範本的標題），
 # 範本驗證程式核對這裡跟範本一致；改這裡之前先改範本。標題寫「A|B」表示兩種寫法擇一。
 REQUIRED_PATHS = (
@@ -419,6 +430,8 @@ def check_entry():
             bad.append('%s 找不到成對的共用制度標記，量不到它的預算' % AGENTS_FILE)
     if CLAUDE_FILE in texts:
         bad += budget_problems(CLAUDE_FILE, texts[CLAUDE_FILE], CLAUDE_MAX_LINES)
+        if texts[CLAUDE_FILE].rstrip('\n') != CLAUDE_LINE:
+            bad.append('%s 要恰好是 `%s` 一行：規則都寫在 %s，這個檔只由程式寫' % (CLAUDE_FILE, CLAUDE_LINE, AGENTS_FILE))
     for name, text in texts.items():
         for n, line in enumerate(text.split('\n'), 1):
             hit = SECRET_RE.search(line)
@@ -528,6 +541,95 @@ def check_history_pairs():
         line = '%s %s' % (c[:7], subject[:50])
         (noted if TEXT_FIX_MARK in message else bad).append(line)
     return bad, noted, None
+
+
+def roadmap_ids(text):
+    """roadmap「## 項目」表第一欄的 ID。"""
+    ids = set()
+    if ROADMAP_ITEMS not in text:
+        return ids
+    body = text.split(ROADMAP_ITEMS, 1)[1].split('\n## ', 1)[0]
+    for line in body.split('\n'):
+        cell = line.split('|')[1].strip().strip('`') if line.startswith('|') and line.count('|') > 2 else ''
+        if ROADMAP_ID_RE.match(cell):
+            ids.add(cell)
+    return ids
+
+
+def handoff_unknown_ids(handoff, ids):
+    """HANDOFF.md 提到、看起來是項目 ID（跟 roadmap 的 ID 同一個字首）卻不在項目表的。"""
+    prefixes = sorted({ROADMAP_ID_RE.match(i).group(1) for i in ids}, key=len, reverse=True)
+    if not prefixes:
+        return []
+    pattern = re.compile(r'(?<![A-Za-z0-9_./#-])((?:%s)\d+[a-z]?)(?![A-Za-z0-9_.-])' % '|'.join(map(re.escape, prefixes)))
+    return sorted({m.group(1) for m in pattern.finditer(strip_code(handoff))} - ids)
+
+
+def outside_regions(text):
+    """去掉產生的區段（「<!-- X開始 … <!-- X結束 -->」）之後的文字，那些段落由範本管。"""
+    return re.sub(r'(?s)<!-- (\S+?)開始.*?<!-- \1結束 -->', '', text)
+
+
+def orphan_reasons(reasons, agents):
+    """理由檔專案部分的 ### 段落，沒有任何 AGENTS.md 的連結指到它（`<a id>` 或標題錨點）。"""
+    linked = set(REASON_LINK_RE.findall(agents))
+    bad, pending = [], set()
+    for line in outside_regions(reasons).split('\n'):
+        pending |= set(re.findall(r'<a id="([^"]+)"', line))
+        if line.startswith('### '):
+            title = line[4:].strip()
+            if not ((pending | {heading_anchor(title)}) & linked):
+                bad.append('%s 的「%s」沒有 %s 的規則連進來：規則撤銷了就刪段並把理由搬進 %s'
+                           % (REASON_FILE, title, AGENTS_FILE, HISTORY_FILE))
+            pending = set()
+        elif line.strip() and not line.startswith('<a id='):
+            pending = set() if line.startswith('#') else pending
+    return bad
+
+
+def history_entries(text):
+    """歷史紀錄每一筆（「- **」開頭的行），去掉「狀態：」以後的字：舊筆只能改狀態。"""
+    return [re.sub(r'狀態：.*$', '', l).rstrip() for l in (text or '').split('\n') if l.startswith('- **')]
+
+
+def check_history_edits():
+    """→ (問題, 沒查成的原因或 None)：改了歷史紀錄舊筆「狀態」以外內容的 commit。"""
+    if git_out('rev-parse', '--is-shallow-repository') == 'true\n':
+        return [], '淺層 clone 看不到完整歷史'
+    if git_out('rev-parse', '--verify', '-q', 'HEAD') is None:
+        return [], None
+    bad = []
+    for c in (git_out('log', '--no-merges', '--format=%H', 'HEAD', '--', HISTORY_FILE) or '').split():
+        before = git_out('show', c + '^:' + HISTORY_FILE)
+        if before is None:
+            continue
+        after = set(history_entries(git_out('show', c + ':' + HISTORY_FILE)))
+        lost = [e for e in history_entries(before) if e not in after]
+        if lost:
+            subject = (git_out('log', '-1', '--format=%s', c) or '').strip()
+            bad.append('%s %s 改了舊筆：%s' % (c[:7], subject[:40], lost[0][:40]))
+    return bad, None
+
+
+def check_documents():
+    """第 13 項 → (問題, 沒查成的原因清單)：協作文件之間。
+
+    天花板：ID 只認跟項目表同字首的字樣；理由段落只看有沒有規則連進來，不看理由還成不成立；
+    歷史紀錄只看舊筆的文字有沒有變，不看新筆寫得對不對。
+    """
+    bad, skipped = [], []
+    texts = {n: pathlib.Path(n).read_text(encoding='utf-8') for n in (HANDOFF_FILE, ROADMAP_FILE, REASON_FILE, AGENTS_FILE)
+             if pathlib.Path(n).is_file()}
+    if HANDOFF_FILE in texts and ROADMAP_FILE in texts:
+        for i in handoff_unknown_ids(texts[HANDOFF_FILE], roadmap_ids(texts[ROADMAP_FILE])):
+            bad.append('%s 提到項目 %s，%s 的項目表沒有這個 ID' % (HANDOFF_FILE, i, ROADMAP_FILE))
+    if REASON_FILE in texts and AGENTS_FILE in texts:
+        bad += orphan_reasons(texts[REASON_FILE], texts[AGENTS_FILE])
+    edits, why = check_history_edits()
+    bad += edits
+    if why:
+        skipped.append('歷史紀錄舊筆：' + why)
+    return bad, skipped
 
 
 def mentions(path, text):
@@ -821,6 +923,18 @@ def main():
             print(f'            {b}')
     elif not args.quiet:
         print('[recipes] 操作食譜與指標的格式合格（沒有食譜也算）')
+
+    docs, why = check_documents()
+    for w in why:
+        skipped.append('協作文件')
+        print(f'[docs]    沒查：{w}')
+    if docs:
+        problems += len(docs)
+        print(f'[docs]    🔴 {len(docs)} 處協作文件之間的問題：')
+        for b in docs:
+            print(f'            {b}')
+    elif not (why or args.quiet):
+        print('[docs]    HANDOFF 引用的項目 ID 都在路線圖，理由檔的段落都有規則連進來，歷史紀錄舊筆沒被改')
 
     counts = check_counts(files)
     if counts:

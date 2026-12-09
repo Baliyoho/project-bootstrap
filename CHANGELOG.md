@@ -7,6 +7,7 @@
 
 這一節的改動都沒跳版，期 5 發布時一起跳。
 
+- 2026-12-09：`check_system.py` 加第 13 項「協作文件」：`HANDOFF.md` 提到的項目 ID 都要在 `docs/roadmap.md` 項目表、`docs/rationale.md` 產生區段外的段落都要有 `AGENTS.md` 的規則連進來、`docs/history.md` 舊筆只能改狀態；第 8 項加查 `CLAUDE.md` 恰好 `@AGENTS.md` 一行。已部署專案同步後可能報出既有的問題，照報告修或撤銷舊理由段。
 - 2026-12-09：`docs/roadmap.md`、`docs/rationale.md`、`docs/history.md`、`docs/glossary.md` 的檔頭區段改成一句「本檔回答」加連結，連到 `ARCHITECTURE.md` 共用結構段該檔那一節；roadmap 另留狀態、優先、誰能動的圖例，history 另留每筆的格式。`CLAUDE.md` 改由更新程式整份換（擁有者 core），內容仍是 `@AGENTS.md` 一行。已部署專案同步時四個檔頭區段整段換掉；`CLAUDE.md` 是舊版範本原樣的就換成一行；專案自己加過內容的，同步當客製漂移拒絕，人工比對後用 `--accept-drift CLAUDE.md` 換。
 - 2026-12-09：`AGENTS.md` 共用規則 9 句末加「叫你做某一項，不等於同意那一項裡的花費：要花錢先另外問過。」；`docs/rationale.md` 範本的共用規則 9 理由補一句。已部署專案同步時，`AGENTS.md` 共用制度與 `docs/rationale.md`「共用規則的理由」兩個產生區段整段換掉，標記外不動。
 - 2026-12-09：`docs/roadmap.md` 範本分期表的範例列，狀態從「進行中」改成「未達成」，跟同一份檔頭「狀態只用通過、未達成、未驗證三種」一致。已部署專案的分期表是專案內容，同步時不動；照抄過「進行中」的，自己改成三種之一。

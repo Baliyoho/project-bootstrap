@@ -65,6 +65,7 @@
 | 專用規則歷史配對 | 部署的 `check_system.py` 第 10 項：改了 `AGENTS.md` 專用規則或例外的 commit 要同時改 `docs/history.md`；8 個情境在暫存 repo 實際 commit（訊息寫「純文字校正」只列提醒、淺層 clone 算未驗證），停用這項後同一反例不再報出 | 規則改了卻沒留下誰、何時、為什麼決定，下一棒分不出是使用者的決定還是 AI 自己改的（F51、F53） |
 | 結構核對 | 部署的 `check_system.py` 第 11 項：必備路徑（等於範本說明結構表標「必備」且範本會裝的檔）、各文件段落標題（等於範本的標題，可寫擇一）、孤兒文件（沒出現在 `ARCHITECTURE.md` 的現行文件；兩層以上的資料夾寫在哪都算，一層的只認查找索引）、專案本體表不存在的路徑；11 個情境，停用後同一反例不再報出 | 找不到的文件跟不存在一樣；寫了卻不存在的路徑會被下一棒照著去找（F53） |
 | 操作食譜格式 | 部署的 `check_system.py` 第 12 項：`.claude/skills/` 下 handoff 以外的食譜有 frontmatter 的 `name`、`description`，`name` 等於目錄名、入口不超過 6000 字元、四個段落（入口或同目錄子檔）齊全；`.agents/skills/` 的指標有權威版、`name` 與 `description` 相同、連到權威版、自己不放段落；正反情境，停用後同一反例不再報出；本 repo 的食譜也照同一份函式查 | 食譜長了沒人讀完；指標跟權威版分岔，照指標做的那一棒就走舊步驟（範本說明第 2 節「專案操作食譜」） |
+| 協作文件之間 | 部署的 `check_system.py` 第 13 項與第 8 項的 `CLAUDE.md` 一行：`HANDOFF.md` 提到的項目 ID 都在 `docs/roadmap.md` 項目表、`docs/rationale.md` 專案部分的段落都有 `AGENTS.md` 的規則連進來、`docs/history.md` 舊筆只改了狀態、`CLAUDE.md` 恰好 `@AGENTS.md` 一行；正反情境，停用後同一反例不再報出 | Q65 定的十欄規定裡寫得成機械檢查的部分：HANDOFF 指向不存在的項目、撤銷的規則留下理由、改寫歷史、在 `CLAUDE.md` 塞規則，都沒有別的徵兆 |
 | Python 版本下限 | 兩支維護工具與安裝程式的 `MIN_PY` 存在、在檔頭擋下舊版，跟 `pyproject.toml` 的 `requires-python` 同號；README 範本寫出同一個下限；4 個負向測試（2026-11-21 使用者選定全部對齊 3.12） | 下限各處說法不一，有人照比較低的那個去裝，跑到用了新 API 的那一行才炸（F14） |
 | 已修正的主張沒復活 | 部署包有 skill 入口的工具不得被散文說成沒有 skill、交接 prompt 不得有自己的 A／B 編號且要寫出模式、`verify_state` 不得以憑證為前提、版本標記只有一種定義（一律等於 `VERSION`）、可攜層不得寫成「到哪都成立」；附九個負向測試 | 事實在部署包被改對，範本、操作卡與入口文件裡的舊說法照樣部署出去。綁結構不綁禁句，「」裡的引用不算主張（規則的理由不能刪，要留為什麼）；守不了一整段敘述的準確度（F15） |
 | 協作狀態契約／Git 異常提示 | 六狀態與步驟契約、21 個負向測試，含 R07 先 stage 再驗證。Git 異常：部署 hook 實跑領先／分岔／fetch 失敗要照實報出、不得建議 rebase，`AGENTS.md` 共用制度要有停止條件；本 repo hook 照舊要求停止；2 個負向測試 | 程序順序矛盾或工具提示教人自行 rebase |
@@ -4239,8 +4240,9 @@ def step_deployed_reason_links(dest):
                            % (name, want_rc, '、含「%s」' % want_in if want_in else '',
                               res.returncode, res.stdout.strip().replace('\n', ' / ')[-120:]))
         # F29：停用這項檢查，同一個反例的報告要消失。
+        # 反例用「新增一條沒連結」：拿掉既有連結會讓理由檔那段沒人連，第 13 項也會報，分不出是誰報的。
         write_lf(checker, checker_original.replace('reasons = check_reasons()', 'reasons = []'))
-        res = check(agents.replace(link1, ''), reasons)
+        res = check(agents.replace(end, '3. 新規則沒有理由。\n' + end), reasons)
         if res.returncode != 0 or '沒有連到' in res.stdout:
             bad.append('停用第 9 項後反例仍被報出（exit %d）——報告不是來自這項檢查' % res.returncode)
     finally:
@@ -4590,6 +4592,71 @@ def step_deployed_recipes(dest):
     return True
 
 
+def step_deployed_documents(dest, tmp):
+    """部署的 check_system 第 13 項（協作文件之間）與第 8 項的 `CLAUDE.md` 恰好一行（Q65）。
+
+    在部署的骨架上跑正反情境；歷史紀錄舊筆被改要有 commit，在骨架的複本上做。最後停用第 13 項，
+    同一個反例的報告要消失（F29）。
+    """
+    title = '協作文件之間'
+    problems, cases = [], []
+    checker = dest / 'tools/check_system.py'
+    files = {n: dest / n for n in ('HANDOFF.md', 'docs/rationale.md', 'CLAUDE.md')}
+    saved = {f: read_lf(f) for f in list(files.values()) + [checker]}
+
+    def case(name, want_rc, want_in=None, cwd=dest):
+        git(['add', '-A'], cwd)
+        r = run([sys.executable, '-X', 'utf8', 'tools/check_system.py'], cwd=cwd)
+        cases.append(name)
+        if r.returncode != want_rc or (want_in and want_in not in r.stdout):
+            problems.append('%s：期望 exit %d%s，實得 %d（%s）'
+                            % (name, want_rc, '、含「%s」' % want_in if want_in else '', r.returncode,
+                               r.stdout.strip().replace('\n', ' / ')[-160:]))
+    handoff = saved[files['HANDOFF.md']]
+    mark = '## 懸置事項'
+    orphan = saved[files['docs/rationale.md']] + '\n### 撤銷的舊規則\n\n已不適用。\n'
+    try:
+        case('部署原樣', 0, '[docs]    HANDOFF 引用的項目 ID 都在路線圖')
+        write_lf(files['HANDOFF.md'], handoff.replace(mark, '- 下一步接 R1。\n\n' + mark, 1))
+        case('HANDOFF 提到存在的項目', 0)
+        write_lf(files['HANDOFF.md'], handoff.replace(mark, '- 下一步接 R9。\n\n' + mark, 1))
+        case('HANDOFF 提到不存在的項目', 2, '提到項目 R9')
+        write_lf(files['HANDOFF.md'], handoff)
+        write_lf(files['docs/rationale.md'], orphan)
+        case('理由檔有沒人連的段落', 2, '「撤銷的舊規則」沒有 AGENTS.md 的規則連進來')
+        write_lf(files['docs/rationale.md'], saved[files['docs/rationale.md']])
+        write_lf(files['CLAUDE.md'], '@AGENTS.md\n\n記得先跑測試。\n')
+        case('CLAUDE.md 多寫一行', 2, '要恰好是 `@AGENTS.md` 一行')
+        write_lf(files['CLAUDE.md'], saved[files['CLAUDE.md']])
+        # 歷史紀錄：要有 commit 才查得到，在複本上做，不動骨架本身的歷史。
+        copy = tmp / 'documents-history'
+        shutil.copytree(dest, copy, symlinks=True)
+        hist = copy / 'docs/history.md'
+        text = read_lf(hist)
+        write_lf(hist, text.replace('狀態：生效。', '狀態：已取代 → 下一筆。', 1))
+        git(['commit', '-qam', 'status only'], copy)
+        case('舊筆只改狀態', 0, cwd=copy)
+        write_lf(hist, read_lf(hist).replace('裝上共用制度', '裝上共用制度與範例', 1))
+        git(['commit', '-qam', 'rewrite'], copy)
+        case('舊筆被改了內容', 2, '改了舊筆', cwd=copy)
+        # F29：停用第 13 項，同一個反例的報告要消失。
+        write_lf(copy / 'tools/check_system.py', read_lf(copy / 'tools/check_system.py').replace(
+            'docs, why = check_documents()', 'docs, why = [], []'))
+        case('停用第 13 項後同一反例', 0, cwd=copy)
+    finally:
+        for f, text in saved.items():
+            write_lf(f, text)
+        git(['add', '-A'], dest)
+        shutil.rmtree(tmp, ignore_errors=True)
+    if problems:
+        record('FAIL', title, '；'.join(problems[:4]))
+        return False
+    record('OK', title, '部署的 check_system 第 13 項與 CLAUDE.md 一行：%d 個情境（HANDOFF 提到不存在的項目、理由檔有沒人連的段落、'
+           'CLAUDE.md 多寫一行、歷史紀錄舊筆被改了內容擋下；部署原樣、提到存在的項目、舊筆只改狀態放行），'
+           '停用後同一反例不再報出（只查 ID、連結與文字有沒有變，不查內容對不對）' % len(cases))
+    return True
+
+
 def facts_python_probes(bash, hook, work):
     # PATH 有 python3 卻不能執行，且失敗的 stdout 不得混進下一次的 JSON。
     wrapper = '''
@@ -4674,6 +4741,7 @@ def step_misc(dest, work=None):
     step_deployed_history_pairs(dest)
     step_deployed_structure(dest)
     step_deployed_recipes(dest)
+    step_deployed_documents(dest, pathlib.Path(tempfile.mkdtemp(prefix='verify-documents-')))
 
     r = run([sys.executable, '-X', 'utf8', 'tools/verify_state.py'], cwd=dest)
     if r.returncode == 1 and 'NOT_CONFIGURED' in r.stdout and '判定：未驗證' in r.stdout:
@@ -6161,7 +6229,7 @@ def _run_checks(dest, tmp, collect):
 # F29：每項檢查都要能證明「停用它，它的反例就不再被抓到」。有兩種證明：
 # (1) 那一項自己在步驟裡停用檢查重跑反例（列在這裡，紀錄裡要寫到「停用」）；
 # (2) tools/verify_mutants.json 有一筆停用它的 mutant，由 tools/verify_mutants.py 實跑（慢，不在這裡跑）。
-F29_IN_STEP = ('範本不引用不部署的東西', '專用規則理由連結', '專用規則歷史配對', '結構核對', '操作食譜格式',
+F29_IN_STEP = ('範本不引用不部署的東西', '專用規則理由連結', '專用規則歷史配對', '結構核對', '操作食譜格式', '協作文件之間',
                '約束文件歷史配對')
 F29_TITLE = 'F29 停用證明'
 
