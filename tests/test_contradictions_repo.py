@@ -51,10 +51,10 @@ class RepoDocumentTests(unittest.TestCase):
         before, _, after = docs['HANDOFF.md'].partition(head)
         rest = after.split('\n## ', 1)
         tail = '\n## ' + rest[1] if len(rest) == 2 else ''
-        docs['HANDOFF.md'] = before + head + '- Q65：等使用者看。\n' + tail
-        self.assertIn('- Q65：等使用者看。', docs['HANDOFF.md'])
+        docs['HANDOFF.md'] = before + head + '- Q67：等使用者看。\n' + tail
+        self.assertIn('- Q67：等使用者看。', docs['HANDOFF.md'])
         self.assertEqual(check(docs, REPO_CONFIG)['findings'], [])
-        docs['HANDOFF.md'] = docs['HANDOFF.md'].replace('- Q65：等使用者看。', '- Q99：沒登記。')
+        docs['HANDOFF.md'] = docs['HANDOFF.md'].replace('- Q67：等使用者看。', '- Q99：沒登記。')
         self.assertIn('pending-unregistered', {f['code'] for f in check(docs, REPO_CONFIG)['findings']})
 
 if __name__ == '__main__':
