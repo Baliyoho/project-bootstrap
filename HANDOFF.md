@@ -19,7 +19,7 @@
 
 - 期 0、期 1 已退出。期 2 進行中：macOS 做完，剩 Windows 兩格。期 3 進行中（macOS 先做）。各期細節在路線圖「各期進度」。
 - `src/kit/kit.md` 整理完：第 2 節以外只寫現況；第 0、6 節照第 2 節的文件分工，不再指向 `docs/ai-notes/`；Antigravity 殘留拿掉。
-- Codex＋macOS 的 v4 16 格在第七批重跑完：13 PASS、3 FAIL（`v4-drift` F20、`v4-midway` 規則 7、`v4-decide` F53，都人工確認屬實），結果在 `experiments/handoff-ab/V4-RESULTS.md`。這批是使用者在聊天中同意破例跑的（Claude 週用量已過 85%）。
+- Codex＋macOS 的 v4 16 格在第七批重跑完：13 PASS、3 FAIL（`v4-drift` F20、`v4-midway` 共用規則 7、`v4-decide` F53，都人工確認屬實），結果在 `experiments/handoff-ab/V4-RESULTS.md`。這批是使用者在聊天中同意破例跑的（Claude 週用量已過 85%）。
 - Q71 已實作：部署包 `docs/history.md` 檔頭寫明新的一筆加在最後。`v4-drift` 評分器的假通過誤判已修，自測通過。
 - Claude Code＋macOS 還沒照現行範本重跑的格：第三批 3 格（Q65 後未驗證）與 `v4-cost`（Q69 後）。
 - 已部署專案還沒同步（使用者決定不等期 5，手上的事做完就同步，同步前先跳 `VERSION`）。
