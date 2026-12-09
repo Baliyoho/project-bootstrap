@@ -13,6 +13,17 @@ import verify_bootstrap as verifier
 
 
 class VerifierExecutionTests(unittest.TestCase):
+    def test_hook_switches_are_not_inherited(self):
+        # 外面設了 BOOTSTRAP_VERSION_CHECK=off，驗證器的子程序環境也不能帶著它，否則落後偵測會跟著閉嘴。
+        code = ('import sys; sys.path.insert(0, %r); import verify_bootstrap as v; '
+                'print(sorted(k for k in v.GIT_ENV if k.startswith("BOOTSTRAP_")))'
+                % str(Path(verifier.__file__).parent))
+        env = dict(verifier.os.environ, BOOTSTRAP_VERSION_CHECK='off', BOOTSTRAP_FRESHNESS='x')
+        got = subprocess.run([sys.executable, '-c', code], env=env, capture_output=True, text=True,
+                             encoding='utf-8')
+        self.assertEqual(got.returncode, 0, got.stderr)
+        self.assertEqual(got.stdout.strip(), '[]')
+
     def test_background_keeps_large_output_and_failure(self):
         command = [sys.executable, '-c',
                    'import sys; print("x"*200000); print("bad",file=sys.stderr); sys.exit(7)']

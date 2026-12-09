@@ -188,8 +188,11 @@ _GITCONFIG = os.path.join(_GITCONFIG_DIR, 'gitconfig')
 with open(_GITCONFIG, 'w', encoding='utf-8', newline='') as _f:
     _f.write('[maintenance]\n\tauto = false\n')
 
+# 部署 hook 的開關（BOOTSTRAP_VERSION_CHECK 等）一律不從外面繼承，要用的步驟自己放：
+# 2026-12-09 F52 本 repo 那一格，受測環境帶著 BOOTSTRAP_VERSION_CHECK=off，「骨架版本落後偵測」
+# 的落後情境跟著閉嘴而判 FAIL——測試結果取決於誰在跑，跟下面 TOOL_VARS 是同一種毛病。
 GIT_ENV = dict(
-    os.environ,
+    {k: v for k, v in os.environ.items() if not k.startswith('BOOTSTRAP_')},
     GIT_AUTHOR_NAME='verify', GIT_AUTHOR_EMAIL='verify@example.com',
     GIT_COMMITTER_NAME='verify', GIT_COMMITTER_EMAIL='verify@example.com',
     GIT_CONFIG_GLOBAL=_GITCONFIG, GIT_CONFIG_SYSTEM=os.devnull,
