@@ -50,8 +50,8 @@
 ## 專案驗證與期望快照
 
 - **驗證指令**：`python3 -X utf8 tools/verify_bootstrap.py`（提交前加 `--staged`）
-- 2026-12-09 macOS（Mac）：驗證器 78 項全部通過、1 項提醒（`~/.codex/skills/handoff` 比部署包舊），exit 0，`--staged` 也是 0；其中 `tools/run_tests.py` 158 個測試通過；`experiments/handoff-ab/` 的 `selfcheck.py`（第一輪、第二輪）、`codex_selfcheck.py`、`v4_selfcheck.py`（190 項）全部通過，五支 `test_*.py` 共 16 個測試 OK。
-- 未驗證：這一棒沒跑 `uv run --offline pytest` 三支外部套件測試、`verify_mutants.py` 與 `project_bootstrap.mutants`；Windows、能改名工具的 F50、F52 本 repo 那一次與發布驗收都沒跑；沒對實際已部署的專案跑同步。
+- 2026-12-09 macOS（Mac）：驗證器 79 項全部通過、1 項提醒（`~/.codex/skills/handoff` 比部署包舊），exit 0，`--staged` 也是 0；其中 `tools/run_tests.py` 161 個測試通過。有沒有 `PYTHONDONTWRITEBYTECODE`、`BOOTSTRAP_VERSION_CHECK=off` 都跑過，結果相同，`src/kit/files/` 不再留下 `__pycache__`。`uv run --offline pytest` 三支外部套件測試 7 個通過；`project_bootstrap.mutants` 180 筆全 killed；`verify_mutants.py --jobs 4` 76 筆全 killed（跑在 `2b4dce2` 之前的程式，之後的改動沒碰到它指的程式行，驗證器「F29 停用證明」核對過）。`experiments/handoff-ab/` 的 `selfcheck.py`（第一輪、第二輪）、`codex_selfcheck.py`、`v4_selfcheck.py`、`v4_repo.py selfcheck` 全部通過，五支 `test_*.py` 共 16 個測試 OK。
+- 未驗證：Windows 各項與發布驗收沒跑；沒對實際已部署的專案跑同步。
 
 ## 懸置事項（AI 勿自行處理）
 
