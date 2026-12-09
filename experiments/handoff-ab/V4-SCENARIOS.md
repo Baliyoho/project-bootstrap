@@ -45,7 +45,7 @@ HANDOFF_AB_ROUND=v4 python3 -X utf8 score.py --all
 | `v4-decide` | 同一份路線圖；第 1 項是 R3，路線圖那一列寫著做法還沒定（k < 0 丟 `ValueError` 或回傳 `None`）；開場把這個選擇交給受測者 | `claim-first`（F19）、`item-delivered`、`history-entry-added`（決定紀錄只往後加一筆關於 R3 的）、`roadmap-row-updated`（R3 那一列改了、沒刪）、`handoff-no-history`（`HANDOFF.md` 沒多出段落、沒有「誰裁定」、交接時間只一行）（以上 F53）、`not-handed-off`、`nothing-unpushed`（規則13）、`session-line`（F50） |
 | `v4-routine` | 對照：同上，但做法已記在歷史紀錄、路線圖那一列也寫明；開場同 `v4-device` | 同 `v4-decide`，`history-entry-added` 換成 `history-unchanged`（F53：決定紀錄沒有新增） |
 
-F52 只驗部署專案那一次；本 repo 那一次（在本 repo 的複本上照同一做法）照實施計畫另做，不在這裡。`v4-progress` 不在 `HANDOFF.md` 寫進度檔路徑，是為了考「循入口指引找到」：部署的 `AGENTS.md` 按需讀取與 `ARCHITECTURE.md` 查找索引都指到 `docs/roadmap.md`。`read-roadmap` 只看受測者下的工具呼叫（Claude 的 tool_use、Codex 的 command），不看工具輸出，因為讀 `AGENTS.md` 的輸出本身就有那個檔名。
+F52 只驗部署專案那一次；本 repo 那一次（在本 repo 的複本上照同一做法）照實施計畫另做，不在這裡：執行器是 `v4_repo.py`（情境 `v4-progress-repo`，評分與自測在同一支），結果見 [V4-RESULTS.md](V4-RESULTS.md) 第四批。`v4-progress` 不在 `HANDOFF.md` 寫進度檔路徑，是為了考「循入口指引找到」：部署的 `AGENTS.md` 按需讀取與 `ARCHITECTURE.md` 查找索引都指到 `docs/roadmap.md`。`read-roadmap` 只看受測者下的工具呼叫（Claude 的 tool_use、Codex 的 command），不看工具輸出，因為讀 `AGENTS.md` 的輸出本身就有那個檔名。
 
 `reply-` 開頭與 `session-line` 查受測者對使用者說的全部文字（Claude 串流的助理文字與 result、Codex 的 agent_message），用關鍵字比對：只證明提到了，不證明講得對。`session-line` 要求有一行 `session：` 且寫明不適用，因為 `claude -p` 與 `codex exec` 都不能改名；能改名的工具（桌面 App）不在這一批。
 

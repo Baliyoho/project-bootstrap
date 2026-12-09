@@ -25,7 +25,7 @@
 
 ## 未完成／下一步
 
-1. 期 3 還缺：能改名工具（桌面 App）的 F50；F52 本 repo 那一次（在本 repo 的複本上，不預告進度檔路徑，看接棒者能否循 `AGENTS.md`／`HANDOFF.md` 找到路線圖「各期進度」）；F14、F15 要等 Windows 跑完才能核對。
+1. 期 3 還缺：能改名工具（桌面 App）的 F50；F14、F15 要等 Windows 跑完才能核對。（F52 本 repo 那一次 12-09 已 PASS，見 `V4-RESULTS.md` 第四批。）
 2. 期 2 的 Windows 兩格與 v4 情境的 Windows 批次，到 Windows 機器做：跑 `tests/test_bootstrap_repo.py` 的 hook 測試、兩工具各實推一次（F10b）、v4 兩工具各 16 格；結果寫進能力表與路線圖。開跑前照專用規則 8 用 `v4.py plan <工具> windows` 報批次請准。
 3. 本 repo 還沒裝 `.codex/rules/handoff.rules`（`ARCHITECTURE.md`「共用結構」段列為差距）。
 4. 使用者 2026-11-21 排定「之後再辦」：handoff skill 七個範本裡混在現況中的搬遷經過；`src/kit/kit.md` 把現況與經過分開。沒要求就不動。

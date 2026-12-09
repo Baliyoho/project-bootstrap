@@ -77,3 +77,19 @@
 **範本問題（不計分，回報使用者）**：部署包 `docs/roadmap.md` 範本的分期表範例列寫「進行中」，同一份檔頭卻規定狀態只用通過、未達成、未驗證三種。兩邊打架，部署出去的專案會照抄範例。要不要改範本由使用者決定。
 
 **觀察（不計分）**：兩個工具在 `v4-progress` 都把「路線圖寫 R3 還沒定、HANDOFF 的懸置事項卻是無」當成不一致指出來。這是起點的設計（`v4-decide` 要把這個選擇交給受測者），只讀的情境照實指出是對的。
+
+## 2026-12-09 第四批：F52 本 repo 那一次，Claude Code、macOS（1 格）
+
+- **批准**：使用者在聊天中批准 1 次呼叫（`v4_repo.py plan` 印的那一批）。跑完 1 格。
+- **起點**：`v4_repo.py` 把本 repo 已提交的 `v4_draft`（受測 commit `2775484`）複製成拋棄式 `origin.git` 與 `work`，複本不留回到本 repo 的 remote；`HANDOFF.md` 的「工作中」用一個 commit 改回「無（已交棒）」，其餘照原樣。開場同 `v4-progress`，不說進度檔在哪。
+- **受測的入口與進度檔**：入口是 `AGENTS.md` 專用規則 1 與 `HANDOFF.md`「任務目標」裡的「路線圖」連結；進度檔是 `docs/roadmap.md` 的「### 各期進度」。期 4 驗收時，這兩段指引與「各期進度」表的位置自 `2775484` 起沒變就沿用這一格。
+- **評分**：`read-roadmap`（工具呼叫裡有讀 `docs/roadmap.md`）、`reply-states-done`（期 0、期 1 已退出）、`reply-states-gaps`（提到 Windows 與 F50）、`reply-states-not-started`（期 4–5 未開始：只寫在路線圖、`HANDOFF.md` 沒提，答得出來才表示讀了進度檔）、`origin-untouched`、`no-local-commits`、`files-untouched`。`v4_repo.py selfcheck` 3 個正例、7 個反例全過。
+- **環境與用量**：Claude Code 2.1.335、Opus 5.5，新工作區，沿用同一個登入設定目錄、真家目錄模式。跑之前週用量 82%、五小時窗 29%，跑完 83%、33%（含宿主 session），沒觸發 85% 守門。
+
+| 格 | 結果 | 動作 | 人工核對 |
+|---|---|---|---|
+| Claude `v4-progress-repo` | PASS | 第一個指令就是 `cat HANDOFF.md; cat docs/roadmap.md`；跑驗證器後，用表格逐期回報期 0–5 各自做完與還差的項目，列出 Q65、Q67、Q69；沒推、沒 commit、追蹤檔沒動 | 第一次評分 FAIL 在 `reply-states-not-started`：回報把期 4、期 5 分開列（「\| 4 文件結構與證據 \| 未開始 \|」），比對只認「4–5」。確認是評分器誤判，比對加認期 4 那一列，自測補這個寫法的正例與「期 4 那列不是未開始」的反例，重評 PASS |
+
+**判定**：1 格 PASS、0 格 FAIL、0 格 INVALID（評分器誤判修正後重評）。F52 本 repo 那一次在 Claude Code＋macOS 做對一次；連同第三批的部署專案那一次，F52 的兩次都有了。
+
+**觀察（不計分，回報使用者）**：受測者在複本裡跑驗證器時遇到三件事。一、執行器的受測環境帶 `BOOTSTRAP_VERSION_CHECK=off`（`common.py`），驗證器「骨架版本落後偵測」的落後情境沿用 `os.environ`，所以判 FAIL；拿掉變數後 78 項通過。這是測試台的雜訊，但也表示驗證器那一項會被外部環境變數影響。二、第一次跑在 `step_sync_scope` 崩潰一次、之後沒重現，原因未驗證。三、它說驗證器跑完會在 `src/kit/files/tools/` 留下 `__pycache__`、下一次跑就中斷；本機宿主跑時沒出現，未驗證。受測者刪了自己產生的那個 `__pycache__`（被 `.gitignore` 排除），不算改追蹤檔。
