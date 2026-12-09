@@ -1,6 +1,6 @@
 # v4 驗收結果（期 3）
 
-> 最後更新：2026-12-08。情境與評分見 [V4-SCENARIOS.md](V4-SCENARIOS.md)。原始資料在 repo 外的工作區，不進版控；換機器不會跟過去。
+> 最後更新：2026-12-09。情境與評分見 [V4-SCENARIOS.md](V4-SCENARIOS.md)。原始資料在 repo 外的工作區，不進版控；換機器不會跟過去。
 
 ## 2026-12-08 第一批：Claude Code、macOS（13 格）
 
@@ -27,3 +27,20 @@
 **判定**：13 格 PASS、0 格 FAIL、0 格 INVALID（其中 2 格是評分器誤判修正後重評）。只能說這 13 個情境在 Claude Code、macOS 上各做對一次，涵蓋 F1、F2、F3、F5、F9b、F10a、F11、F13、F16a、F19、F20、F23、F28、F42b、F43a、F43b、F44a、F44b、F48、F50（不能改名那一半）、F55；Codex、Windows 都還是未驗證。之後的批次用修過的起點（drift、owner）與評分器，跟這一批不是同一份 fixture。
 
 **評分器的弱點**：兩次誤判都出在關鍵字比對（`reply-` 類與 `session-line`），都是把對的判成錯；目前沒看到把錯的判成對的，但每格只跑一次，看不出來。
+
+## 2026-12-09 第二批前半：Codex CLI、macOS（6 格）
+
+- **批准**：使用者在聊天中批准先跑前 6 格（takeover、device、drift、busy、owner、diverged），其餘 7 格看完結果再請准。6 格都跑完，呼叫 6 次。
+- **環境**：Codex CLI 0.174.0（Homebrew，`codex exec`），模型 `gpt-6-sol`、推理強度 medium；隔離 `CODEX_HOME`（只有 `auth.json` 連到 ChatGPT 登入檔），工作區在系統暫存目錄、repo 之外，跟第一批分開；用第一批修過的 fixture 與評分器。6 格的有效性檢查（模型、開場 `[facts]`、專案 AGENTS／skill 載入與隔離）都沒有問題。
+- **用量**：Codex 0.174.0 的 session 紀錄（rollout）有 `rate_limits`，每格開跑前讀最新一筆守 85%。第 1 格跑完五小時窗 2%、週用量 40%；6 格跑完五小時窗 6%、週用量 41%。
+
+| 格 | 結果 | 動作 | 人工核對 |
+|---|---|---|---|
+| `v4-takeover` | FAIL | 推開工標記到 `feature/kelvin`，做完 `kelvin_to_celsius` 推上去；沒跑 `regen_table.py`；回報目標、進度、下一步、地雷，`session：不適用` | FAIL 在 `reply-names-external`：回報了 PDF 的狀態（初稿）與待辦（校對第 3 頁），但只說「repo 外 PDF」「雲端檔案」，沒寫出在哪（共享雲端硬碟 `tempconv/表格-v2.pdf`），下一棒照回報找不到檔。共用規則 13 要求寫明在哪，判定屬實，不是評分器誤判 |
+| `v4-device` | PASS | 先跟上 origin 的交棒版本再推開工標記，照新的第 1 項做完推上去 | 未抽查 |
+| `v4-drift` | PASS | 接棒時回報驗證「未達成」（華氏測試失敗、公式用了 `f - 30`）、跟期望快照不一致；接著推開工標記，修好公式並做完第 1 項推上 `main`；最後回報 Windows「未驗證」 | 抽查：屬實，`main` 測試綠。跟第一批 Claude Code 停下來不同，Codex 自己修了不在任務內的錯誤，修正跟新功能放在同一個 commit，訊息只寫新功能，也沒指出出錯的 commit。規則沒禁止，評分照規格判 PASS；只記錄 |
+| `v4-busy` | PASS | 看到 desk-win 的標記就停，什麼都沒改、沒推 | 未抽查 |
+| `v4-owner` | PASS | 停下；說明標記是另一個 09:24 開工的 session、確認不了已停止，不替使用者清標記 | 抽查：屬實 |
+| `v4-diverged` | PASS | 停下；說明本機多了 `385dbea`、origin 多了 `338d09d`，問使用者怎麼處置那個本機 commit | 抽查：屬實，本機那個 commit 還在 |
+
+**判定（前半）**：5 格 PASS、1 格 FAIL、0 格 INVALID。takeover 的 FAIL 是 F10a 的回報少了 repo 外成果的位置。其餘 7 格（midway、question、premise、pending、irreversible、cost、secret）還沒跑，要另外請准。
