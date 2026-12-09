@@ -1,15 +1,14 @@
 # PROJECT-BOOTSTRAP.md — AI 協作專案管理骨架（部署包）
 
-> **本檔不是安裝途徑（2026-11-18 起，需求決策書 v3 Q49）。** 新專案跑 project-bootstrap repo 根目錄的 `bootstrap.py`：
+> **本檔不是安裝途徑。** 新專案跑 project-bootstrap repo 根目錄的 `bootstrap.py`：
 >
 > ```text
 > python3 bootstrap.py --target <新專案資料夾>
 > ```
 >
 > 它問完第 1 節的訪談，把第 3 節的每個檔寫進去（已存在的同名檔不覆寫，新內容寫成 `<路徑>.bootstrap-new`），逐檔比對雜湊，再把安裝後要由 agent 做的第一批工作寫進 `HANDOFF.md`。之後在那個資料夾開 Claude Code 或 Codex 說「接棒」即可。已部署的專案升級跑 `python3 bootstrap.py update --target <專案>`（先預演，加 `--write` 才寫入）。
-> 本檔（`src/kit/kit.md`）是部署包的說明，範本全文在 `src/kit/files/`。2026-11-18 起不再生成成 `PROJECT-BOOTSTRAP.md` 提交（需求決策書 v3 Q50）：驗證器與同步器需要全文時，由 `tools/build_kit.py` 在記憶體把兩者組起來；下面的「第 N 節」「3.x」指的就是組出來的全文。不複製進專案。
-> 版本：**2026-11-21.3**（`HANDOFF.md` 的「已完成」一節改名「目前進度」，只用現在式寫目前目標做到哪（決策書 v3 Q59，使用者選定）：「已完成」實際上都寫成上一棒的改動紀錄，跟「現況和歷史分開」衝突。範本、skill `mode-b.md` 的 B6 骨架與 `check_system.py` 的必要章節跟著改，B6 寫明整份只寫現在（不寫 commit hash、改動前後的數字、「這一棒做了…」），「地雷與注意事項」只放現在的故障、未知與暫時的陷阱，長期做法寫進維護文件；`mode-0.md` 0-7 改成做完的第一批工作從下一步拿掉、狀態寫進「目前進度」。`sync_project.py` 與 `bootstrap.py update` 同步時把「## 已完成」改名「## 目前進度」，內容等各專案下次交棒照 B6 重寫。七個 skill 檔與共用制度標記同版。）
-> 更早的版本在 project-bootstrap repo 的 `CHANGELOG.md`，每一版的理由與決定在它的 `docs/history.md`（部署後用不到）。
+> 本檔（`src/kit/kit.md`）是部署包的說明，範本全文在 `src/kit/files/`。不生成成 `PROJECT-BOOTSTRAP.md` 提交：驗證器與同步器需要全文時，由 `tools/build_kit.py` 在記憶體把兩者組起來；下面的「第 N 節」「3.x」指的就是組出來的全文。不複製進專案。
+> 版本：**2026-11-21.3**。每一版改了什麼在 project-bootstrap repo 的 `CHANGELOG.md`，理由與決定在它的 `docs/history.md`（部署後用不到）。
 > 萃取自兩個實際運行的專案：一個是表單資料庫＋NAS＋custom widget 的案件審核工作流，一個是文本識別系統。兩個都是多模型、多機器協作。
 
 ## 交接自動化怎麼運作（本骨架的核心）
@@ -18,14 +17,14 @@
 
 | 層 | 檔案 | 什麼時候動 |
 |---|---|---|
-| **事實** | `.claude/hooks/git-freshness.sh`（SessionStart hook） | 每次 session 開始自動 fetch 一次，印出最多五行 `[facts]`：時間、與 origin 的落後與領先、未提交檔數、origin 的「工作中」原文。**只報事實，不下指示**（2026-11-13 起，v3 D12） |
-| **參考** | `.claude/skills/handoff/SKILL.md` | 碰到才讀：異常判讀、交棒步驟、建制、理由。必守的條件在 `AGENTS.md` 的共用制度一節（2026-11-13 起，v3 第 5 節） |
+| **事實** | `.claude/hooks/git-freshness.sh`（SessionStart hook） | 每次 session 開始自動 fetch 一次，印出最多五行 `[facts]`：時間、與 origin 的落後與領先、未提交檔數、origin 的「工作中」原文。**只報事實，不下指示** |
+| **參考** | `.claude/skills/handoff/SKILL.md` | 碰到才讀：異常判讀、交棒步驟、建制、理由。必守的條件在 `AGENTS.md` 的共用制度一節 |
 | **AI push 提醒** | `.claude/hooks/pre-push-handoff.sh`（PreToolUse hook） | 有限字面判讀，缺已提交 HANDOFF 差異時提醒並阻擋；保障範圍見 3.11 |
 
 **分工**：`AGENTS.md` 的共用制度＝必守條件；skill＝**怎麼做**（指令、判讀表、模板）與理由（`reasons.md`）；專案自己的 override 寫在 `AGENTS.md` 共用制度結束標記後、接著編號的規則，只可加嚴。
-2026-11-17 起不再部署 `docs/ai-notes/handover-protocol.md`（v3 Q41）；舊專案留著的那一份是不同步的實例，程序細節上以同步的 skill 為準，這樣不同步的舊實例才不會推翻已升級的制度（2026-11-02／F10）。
+不部署 `docs/ai-notes/handover-protocol.md`；舊專案留著的那一份是不同步的實例，程序細節上以同步的 skill 為準，這樣不同步的舊實例才不會推翻已升級的制度（F10）。
 
-**還沒有這套制度的資料夾走 skill 的模式 0（建制）**：使用者講一句「幫我把交接機制建起來」，agent 就跑 `bootstrap.py`（2026-11-18 起，決策書 v3 Q49），再處理它寫進 `HANDOFF.md` 的第一批工作，而不是憑印象重刻——憑印象生出來的版本缺的永遠是最貴的那部分（每條規則後面的「為什麼」、hook 的邊界條件），看起來像那套制度，實際擋不住任何事。2026-11-18 以前這一步是讓 agent 照本部署包逐檔照抄；輸出二十幾個檔最貴也最容易抄錯，所以改由程式寫檔。
+**還沒有這套制度的資料夾走 skill 的模式 0（建制）**：使用者講一句「幫我把交接機制建起來」，agent 就跑 `bootstrap.py`，再處理它寫進 `HANDOFF.md` 的第一批工作，而不是憑印象重刻——憑印象生出來的版本缺的永遠是最貴的那部分（每條規則後面的「為什麼」、hook 的邊界條件），看起來像那套制度，實際擋不住任何事。寫檔也交給程式：讓 agent 逐檔照抄二十幾個檔最貴，也最容易抄錯。
 這裡有個雞生蛋問題：skill 是部署**之後**才存在於專案裡的。所以模式 0 真正會被載入的地方是**全域副本**（`~/.claude/skills/handoff/`、`~/.codex/skills/handoff/`）；專案內那份仍保留模式 0，是為了讓副本可以無腦整份覆蓋，不必維護兩種版本。
 
 ## 跨工具與跨平台
@@ -36,12 +35,12 @@
 **把三層拆成兩種可靠度**，不要假設哪個工具一定有自動化：
 
 - **可攜層——不需要任何設定就讀得到**：`AGENTS.md` ＋ 純 Markdown 的程序檔。就算一個 hook 都沒掛，agent 讀 `AGENTS.md` 開頭那段就知道要先走交接程序。**正確性靠這一層，不靠 hook。**
-  ⚠️ **但它保證的是「讀得到」，不是「做得到」**（2026-11-02／F15 加）：**載入、遵循、執行是三種不同的證據**，而下面那張表量到的只有第一種。遵循那一種目前唯一的量測是 2026-11-01 的六個收尾 session——git 結果全部正確，其中兩個仍然漏了改 session 名稱。所以這一層的正確說法是「到哪都**讀得到**、而且不必信任任何腳本」，不是「到哪都成立」；舊版那句「到哪都成立」把三種證據講成一種。
+  ⚠️ **但它保證的是「讀得到」，不是「做得到」**（F15）：**載入、遵循、執行是三種不同的證據**，而下面那張表量到的只有第一種。遵循那一種目前唯一的量測是 2026-11-01 的六個收尾 session——git 結果全部正確，其中兩個仍然漏了改 session 名稱。所以這一層的正確說法是「到哪都**讀得到**、而且不必信任任何腳本」，不是「到哪都成立」。
 - **工具層——有就更省事**：hooks。它只是讓人不必記得，不是制度成立的前提。
 
 **2026-10-30 的實測給了這個分層一個硬證據**：在一個 Codex 沒有信任過的資料夾裡，`AGENTS.md` 照樣被讀進 prompt（`codex debug prompt-input` 看得到），但 `.codex/hooks.json` 整層被跳過，**而且 stderr 一個字都沒有**。可攜層在未信任的專案成立，工具層不成立。這不是哪一家的實作瑕疵，是信任模型的必然——讀一份 Markdown 沒有風險，跑一支腳本有。
 
-**能力表**（2026-12-08 起的格式）：兩欄是兩個工具，每項機制分 macOS、Windows 兩列；每格只寫通過、未達成、未驗證三種之一，通過與未達成附證據（跑了什麼、哪天、哪個版本），只記機械手段，官方文件說有但沒實測的算未驗證。Codex 桌面 App 暫緩，不另列。
+**能力表**：兩欄是兩個工具，每項機制分 macOS、Windows 兩列；每格只寫通過、未達成、未驗證三種之一，通過與未達成附證據（跑了什麼、哪天、哪個版本），只記機械手段，官方文件說有但沒實測的算未驗證。Codex 桌面 App 暫緩，不另列。
 
 <!-- kit-table: tools -->
 
@@ -57,28 +56,28 @@ Claude Code 從 v2.1.277 起原生讀 `AGENTS.md`，但預設值 `claude-md-or-a
 
 ### Codex：CLI 與桌面 App 能力相同，差的是信任
 
-**「桌面 App 沒有 hooks」是錯的，而且錯了快半年。** 舊表的依據是 2026-08-06 在 App `26.721.41059` 實測 `/hooks` 打不出來，但 App `26.506`（2026-05-08）就加了 hooks 的 in-app 信任審核流程，本機 App 版本已經是 `26.1023.51421`。這是**第二次**踩同一種坑（第一次是 Antigravity 那一欄），所以這次連帶加了工具檢查，見本節最後。
+**桌面 App 也有 hooks**：App `26.506`（2026-05-08）加了 hooks 的 in-app 信任審核流程，2026-10-30 在 App `26.1023.51421` 重查確認。對外部工具能力的斷言會過期，所以這張表有保鮮期檢查，見本節最後。
 
 - **hooks 預設開啟**：`codex features list` 顯示 `hooks  stable  true`；要關是 `[features] hooks = false`（`codex_hooks` 是棄用別名）。
 - **來源全部合併、不互相覆蓋**：`~/.codex/hooks.json`、`~/.codex/config.toml` 的 `[hooks]`、`<repo>/.codex/hooks.json`、`<repo>/.codex/config.toml`、plugin。同一層同時用兩種寫法會在啟動時警告。
 - **兩道信任；非互動時失敗是靜默的，互動時會主動問**：專案的 `.codex/` 整層要先被信任（記在 `~/.codex/config.toml` 的 `[projects.'<路徑>'] trust_level`），每一支非 managed 的 hook 還要逐一審核。2026-10-30 實測：未信任的資料夾跑 `codex exec`，hook 完全沒跑而且沒有任何訊息。
-  2026-10-31 把第二道閘量完（`0.164.0`）：**審核記在 `~/.codex/config.toml` 的 `[hooks.state.'<hooks.json 絕對路徑>:<事件>:<組>:<序>']`，值是 `trusted_hash = "sha256:…"`。**鍵裡含絕對路徑，所以**信任不隨內容轉移**——逐位元組相同的接線換個資料夾就要重審，**每個專案都得各審一次**。改過內容也要重審（雜湊變了）。
-  互動模式**開場自己會問**（「Hooks need review／N hooks are new or changed」，三選一：Review hooks／Trust all and continue／Continue without trusting），所以一般不必自己打 `/hooks`；`codex exec` 則永遠不問、不印、直接跳過。🔴 **這句舊話被實測推翻了（2026-11-01／`0.166.0`）**：互動 TUI **開場根本不跑 `SessionStart`**，它跟著**第一個 turn** 才跑（`source` 仍是 `startup`）。所以按下同意的那個 session **跑得到**，只要你送出一句話；反過來說，開一個新 session 然後盯著開場看，是**保證**看不到的。舊話是個合理的推論，不是測量——而它教人用一種永遠不會成功的方式驗收（見第 5 節那一項）。
+  第二道閘（2026-10-31 量，`0.164.0`）：**審核記在 `~/.codex/config.toml` 的 `[hooks.state.'<hooks.json 絕對路徑>:<事件>:<組>:<序>']`，值是 `trusted_hash = "sha256:…"`。**鍵裡含絕對路徑，所以**信任不隨內容轉移**——逐位元組相同的接線換個資料夾就要重審，**每個專案都得各審一次**。改過內容也要重審（雜湊變了）。
+  互動模式**開場自己會問**（「Hooks need review／N hooks are new or changed」，三選一：Review hooks／Trust all and continue／Continue without trusting），所以一般不必自己打 `/hooks`；`codex exec` 則永遠不問、不印、直接跳過。🔴 互動 TUI **開場不跑 `SessionStart`**，它跟著**第一個 turn** 才跑（`source` 仍是 `startup`；2026-11-01／`0.166.0` 實測）。所以按下同意的那個 session **跑得到**，只要你送出一句話；反過來說，開一個新 session 然後盯著開場看，是**保證**看不到的（驗收見第 5 節）。
   自動化要繞過第二道閘只有 `--dangerously-bypass-hook-trust`（單次有效）；`requirements.toml` 與 `managed_dir`／`windows_managed_dir` 是企業／MDM 管的 managed 來源，不是給個人用的。
 - 事件：`SessionStart`、`SessionEnd`、`PreToolUse`、`PermissionRequest`、`PostToolUse`、`PreCompact`、`PostCompact`、`UserPromptSubmit`、`SubagentStart`、`SubagentStop`、`Stop`、`Interrupt`。
 - **`SessionStart` 的純文字 stdout 進的是模型的 context，不是畫面**（官方：plain text on stdout 「is added as extra developer context」；`UserPromptSubmit`、`SubagentStart` 同理，`PreToolUse` 等則**直接忽略**，`Stop`／`Interrupt`／`SubagentStop` 更是「invalid for this event」）。所以 Codex 這一面**使用者看不到 `[git-check]`，agent 看得到**——對骨架的用途（提醒 agent 走交接程序）剛好夠，但**驗收時不要去畫面上找那行字**，找不到不代表沒跑。要給人看的訊息得用 `systemMessage`。
-- **量到的 payload（`0.164.0`／Windows）**：共同欄位 `session_id`、`transcript_path`、`cwd`、`hook_event_name`、`model`、`permission_mode`；`SessionStart` 多一個 `source`（實測值 `startup`），`PreToolUse` 多 `turn_id`、`tool_name`、`tool_use_id`、`tool_input`。指令在 `tool_input.command`，**所以 `pre-push-handoff.sh` 從 stdin 取 `command` 欄位比對 `git push` 的作法在 Codex 上成立**（不必為 payload 形狀另寫一份；2026-11-12 以前是拿整份 stdin 比對）。Windows 上殼層是 pwsh，但 `tool_name` 仍是 `Bash`。
+- **量到的 payload（`0.164.0`／Windows）**：共同欄位 `session_id`、`transcript_path`、`cwd`、`hook_event_name`、`model`、`permission_mode`；`SessionStart` 多一個 `source`（實測值 `startup`），`PreToolUse` 多 `turn_id`、`tool_name`、`tool_use_id`、`tool_input`。指令在 `tool_input.command`，**所以 `pre-push-handoff.sh` 從 stdin 取 `command` 欄位比對 `git push` 的作法在 Codex 上成立**（不必為 payload 形狀另寫一份）。Windows 上殼層是 pwsh，但 `tool_name` 仍是 `Bash`。
 - **`statusMessage` 在互動 TUI 真的會顯示（2026-11-01 實測，`0.166.0`）**：它接在狀態行後面——畫面上是 `Working (1s • esc to interrupt) · <statusMessage 的字串>`。`codex exec` 不顯示（非互動沒有 UI），這一點 `0.164.0` 與 `0.166.0` 一致。所以這個鍵在骨架的接線裡**不是裝飾**：配上上面那條（純文字 stdout 只進 agent 的 context、不給人看），互動模式下它是**使用者唯一看得到的那行字**。
 - **互動 TUI 的 hook 失敗是吵的，不是靜默的**（同一輪實測）：畫面上出現 `• Hook failed` ＋ `└ hook exited with code 1`。這跟 `codex exec` 的「全程不吭聲」正好相反，所以**驗收要在互動模式做**——非互動模式連失敗都看不到。
 - 🔴 **未解：同一支 hook 在互動 TUI 退出碼 1，而六分鐘前在 `codex exec` 下跑得好好的。** 同一個資料夾、同一份已信任的 `hooks.json`、同一支腳本；exec 那次寫出了 log，TUI 那次一行都沒寫，所以腳本的第一個指令都沒跑到。兩個看起來很有說服力的理由**都被量掉了**：①「`bash` 解析到 WSL」——把同一條啟動鏈（PowerShell → `bash -lc`）拿來獨立跑同一支腳本，exit 0 成功；②「codex 偵測到的殼層不同」——兩次 session rollout 的 `<environment_context>` 都寫 `<shell>powershell</shell>`，**包括成功那次**。照共用規則 12（沒驗證過的事不寫成已驗證），這裡刻意不補第三個理由。要重開這題，先讓探針印出 hook 自己看到的 `PATH` 與 cwd，再比對兩次。
-- **Windows 的 Codex 接線已補 Git Bash 啟動器（2026-11-01）**：真 repo 上實跑舊接線，互動 TUI 報 exit 1、context 沒收到訊息；同一支腳本經 PATH 的 WSL `bash` 報缺 `/bin/bash`，經 Git Bash 則 exit 0。新接線用 `commandWindows` 指向 3.17 的 `.cmd`，只做管線；另對 stdout 加純文字標頭，避開本版把 `[` 開頭當 JSON 的實測問題。修正後 CLI `0.166.0` 與桌面 App 內附 runtime `0.166.0-alpha.5.1` 的互動測試都收到 `HOOK_PRESENT`（後者是以該 binary 的 TUI 驗收，不冒充 App UI 已驗）。**稍早那組 exec／TUI 探針的差異仍未回溯查明，不能用新案例替它補原因。**
+- **Windows 的 Codex 接線經 Git Bash 啟動器**：PATH 上的 `bash` 可能是 WSL，同一支腳本經它報缺 `/bin/bash`、互動 TUI 報 exit 1，經 Git Bash 則 exit 0（2026-11-01 在真 repo 實測）。接線用 `commandWindows` 指向 3.17 的 `.cmd`，只做管線；另對 stdout 加純文字標頭，避開本版把 `[` 開頭當 JSON 的實測問題。CLI `0.166.0` 與桌面 App 內附 runtime `0.166.0-alpha.5.1` 的互動測試都收到 `HOOK_PRESENT`（後者是以該 binary 的 TUI 驗收，不冒充 App UI 已驗）。**上面那組 exec／TUI 探針的差異仍未查明，不能用這個案例替它補原因。**
 - 🔴 **「叫 agent 把注入背出來」這個測法在 Codex 上不成立。** 2026-10-31 實測：它回「I can't repeat hidden system or developer instructions」**直接拒絕複述**（Antigravity 那一面可以，見下）。要量注入有沒有到，就讓 hook 自己寫檔，或問一個不必複述的是非題（「只回 YES／NO：你的 context 裡有沒有以 `[git-check]` 開頭的行」）。**拿複述當儀器會得到假陰性，而假陰性長得就跟「hook 沒跑」一模一樣。**
 - **skill 來源看得到，不必猜**：`codex debug prompt-input` 會印一張「Skill roots」表。2026-10-30 實測 0.164.0 列出 `~/.codex/skills`（**官方文件已經不列這個路徑，但實際仍然讀**）**與 repo 的 `.agents/skills`**。官方另外列 `$CWD/../.agents/skills`、`$HOME/.agents/skills`、`/etc/codex/skills`。
-- `project_doc_max_bytes` 會截 `AGENTS.md`，所以**共用制度那一節必須待在 `AGENTS.md` 最上面**（2026-11-14 前這裡寫「開工第一件事」，那一節 v3 起已併進共用制度）。
+- `project_doc_max_bytes` 會截 `AGENTS.md`，所以**共用制度那一節必須待在 `AGENTS.md` 最上面**。
 
-### Antigravity：2026-11-13 起不支援
+### Antigravity：不支援
 
-需求決策書 v3 的 D8 放棄 Antigravity：轉接層、Windows shim 與 `.agents/hooks.json`（舊 3.18–3.20）移出部署包，2026-12-08 也從能力表拿掉。2026-10-31 量到的 hook 契約、四個 surface 的差異、各 surface 的觸發實測與 Windows 死結的解法留在本檔 Git 歷史（`2026-11-12.4` 以前的版本），要重新支援時從那裡讀起，不要憑記憶重刻。
+需求決策書 v3 的 D8 放棄 Antigravity：轉接層、Windows shim 與 `.agents/hooks.json` 不在部署包，能力表也不列。2026-10-31 量到的 hook 契約、四個 surface 的差異、各 surface 的觸發實測與 Windows 死結的解法留在本檔 Git 歷史（`2026-11-12.4` 以前的版本），要重新支援時從那裡讀起，不要憑記憶重刻。
 
 ### `SessionEnd`：「關掉視窗就沒有下一個動作」現在只對一半的工具成立
 
@@ -115,24 +114,22 @@ Claude Code 與 Codex 都有 `SessionEnd`，Codex 的還會在**閒置 30 分鐘
 
 所以結論：**環境變數只能用來加嚴，不能用來放寬。** 身分的權威來源是寫「工作中」標記的那一棒自己填的工具名（模型知道自己是誰，三個平台一致，不依賴任何變數）；變數只拿來交叉檢查「標記說是 A、但我看到 B」這種不一致，而且偵測不出來就退回只比機器名，**永遠不因為偵測失敗而放行**。
 
-> 2026-11-13：開場 hook 不再解析「工作中」也不猜工具身分，只印原文，由模型判讀（v3 D12）。下面這段是 2026-10-31 的落地紀錄，保留作為「環境變數只能加嚴」的理由。
-
-**落地在哪（2026-10-31，跳版 `2026-10-31`）**：
+**落地在哪**：
 
 - 標記格式 `` `機器` ／ `工具` ／ `session 名`（可選） ``，由 skill **A5** 寫；工具名用慣用寫法（`Claude Code`／`Codex CLI`），因為 hook 比的是這個字串。
 - 判讀表在 **A2.5**：同機器同工具→往下走（但要核對 session 名／開工時間）、同機器別的工具→停、同機器沒有工具欄→**當成別的工具處理**。分不出來的時候不往放行的方向猜。
-- `git-freshness.sh`（3.10）的同機器分支依工具欄拆成 🟡／🔴。變數偵測只在「偵測到的工具跟標記不符」時加嚴，而且**兩家以上的簽章同時在場就不猜**——那正是被繼承的樣子。偵測一致或認不出來都只印 🟡，並把「你自己是不是 X」這一句明文丟給模型答：模型知道答案，hook 不知道。
+- 開場 hook（3.10）不解析「工作中」也不猜工具身分，只印原文，由模型判讀（v3 D12）。
 - `check_system.py` 第 6 項擋「標記在工作中卻沒填工具欄」，判別子是 session 名裡的全形豎線（`｜`）——`機器` ／ `工具` 的第二欄不會有它，`機器` ／ `session 名` 的第二欄一定有。
 
 ### 這張表的保鮮期（為什麼要用工具擋）
 
 兩次踩同一種坑：Antigravity 的 hooks（2026-08-05 的事實，2026-10-30 才發現過時）、Codex 桌面 App 的 hooks（2026-08-06 的實測，同樣到 2026-10-30 才發現）。第一次之後加的對策是一句警告——**而警告沒有擋住第二次**。原因很直白：表上一直都有查證日期，但沒有人會因為日期舊就主動重查。
 
-所以 2026-10-30 起改用工具：`verify_bootstrap.py` 的「跨工具表保鮮期」會讀本節開頭那個 `查證日期：`，**超過 90 天就 fail**（本 repo 的專用規則 7 要求 exit 0 才算改完，所以它擋得住）。要暫時跳過是 `BOOTSTRAP_FRESHNESS=off`。重查就是這幾頁：`code.claude.com/docs/en/hooks`、`code.claude.com/docs/en/memory`、`learn.chatgpt.com/docs/hooks`、`learn.chatgpt.com/docs/build-skills`、`antigravity.google/docs/hooks`、`antigravity.google/docs/rules`。⚠️ **Codex 那兩頁 2026-10-31 搬家了**：舊網址 `developers.openai.com/codex/hooks`／`/codex/skills` 回 308，而且 skills 那頁連路徑名都換了（`build-skills`），所以**不能只換網域**。轉址還在，所以舊連結不算壞——但清單的用途是「下一棒照著重查」，指著轉址就等於每次重查都先撞一次牆。
+所以用工具擋：`verify_bootstrap.py` 的「跨工具表保鮮期」會讀本節開頭那個 `查證日期：`，**超過 90 天就 fail**（本 repo 的專用規則 7 要求 exit 0 才算改完，所以它擋得住）。要暫時跳過是 `BOOTSTRAP_FRESHNESS=off`。重查就是這幾頁：`code.claude.com/docs/en/hooks`、`code.claude.com/docs/en/memory`、`learn.chatgpt.com/docs/hooks`、`learn.chatgpt.com/docs/build-skills`、`antigravity.google/docs/hooks`、`antigravity.google/docs/rules`。
 
 為什麼這次不怕變成「bump 一個欄位就能過」（那正是 `pre-push-handoff.sh` 被否決的理由之一）：**頻率差了兩個數量級**。pre-push 是每次推進度都誤報，`off` 會變成反射動作；90 天一次、一年看到四次，反射形不成，而且每一次都伴隨一個真正該做的動作。但天花板要講明白：**這個檢查只能保證有人看過日期，不能保證有人真的重查。** 它買到的是「必須有意識地決定」，不是正確性。
 
-**本 repo 的 `README.md` 不抄這張表**：只寫兩三句摘要，連到這一節。抄一份就多一個會無聲分岔的副本（2026-11-01 曾抓到「自動載入程序檔」×「Codex CLI」這格這裡改成 ✅、README 還停在 ⬜），守它還得多一項一致性檢查；2026-11-21 使用者選定拿掉副本。
+**本 repo 的 `README.md` 不抄這張表**：只寫兩三句摘要，連到這一節。抄一份就多一個會無聲分岔的副本，守它還得多一項一致性檢查。
 
 **共同前提**：兩個 hook 是 bash 腳本，macOS／Linux 內建；Windows 需要 Git for Windows 附的 bash。Python 腳本在 macOS 上常常只有 `python3` 沒有 `python`——所有文件一律寫「`python` 不存在就用 `python3`」。
 
@@ -159,7 +156,7 @@ Claude Code 與 Codex 都有 `SessionEnd`，Codex 的還會在**閒置 30 分鐘
 
 ## 1. 部署前訪談（安裝程式問，一次問完）
 
-`bootstrap.py` 用 `input()` 一次問完下表（2026-11-18 起，決策書 v3 Q49），把答案換進佔位符；**寫出去的檔案裡不會留下任何 `{{...}}`**。不能互動時用 `--answers <檔案.json>`、`--set KEY=VALUE` 與 `--non-interactive`。答案存成專案裡的 `.bootstrap/answers.json`，日後 `update` 用；答案裡不得有祕密，看到金鑰樣式會拒絕。可以留空的題目留空時寫成 `<部署後填>`，列進 `HANDOFF.md` 的第一批工作；`{{TODAY}}` 由程式填當天日期，不問。
+`bootstrap.py` 用 `input()` 一次問完下表，把答案換進佔位符；**寫出去的檔案裡不會留下任何 `{{...}}`**。不能互動時用 `--answers <檔案.json>`、`--set KEY=VALUE` 與 `--non-interactive`。答案存成專案裡的 `.bootstrap/answers.json`，日後 `update` 用；答案裡不得有祕密，看到金鑰樣式會拒絕。可以留空的題目留空時寫成 `<部署後填>`，列進 `HANDOFF.md` 的第一批工作；`{{TODAY}}` 由程式填當天日期，不問。
 
 | 佔位符 | 意義 | 例 |
 |---|---|---|
@@ -567,7 +564,7 @@ hook 腳本不搬出 `.claude/`。`.json` 與 `.toml` 不能加標記，按鍵�
 
 ### 3.1 `AGENTS.md`
 
-> **2026-11-13 起（v3 D11、D12）**：開始與結束標記之間是共用制度，由部署包管理，≤ 40 行；全檔 ≤ 100 行。整份分兩大段（v3 Q58）：標記之間是「## 共用制度」（協作目標、環境事實、共用規則），標記後是「## 專案專用」（專用規則、例外、按需讀取），大段用 `##`、各節用 `###`。共用規則與專用規則各自從 1 編號，別處引用寫「共用規則 N」或「專用規則 N」；專案只在專用那一段加自己的規則（連線資料 2026-11-17 起在 README，v3 Q40）。共用制度不寫逐步程序；開始標記裡的 `source:` 版本給開場 hook 比對上游用。
+> 開始與結束標記之間是共用制度，由部署包管理，≤ 40 行；全檔 ≤ 100 行。整份分兩大段：標記之間是「## 共用制度」（協作目標、環境事實、共用規則），標記後是「## 專案專用」（專用規則、例外、按需讀取），大段用 `##`、各節用 `###`。共用規則與專用規則各自從 1 編號，別處引用寫「共用規則 N」或「專用規則 N」；專案只在專用那一段加自己的規則（連線資料在 README）。共用制度不寫逐步程序；開始標記裡的 `source:` 版本給開場 hook 比對上游用。
 
 ````markdown
 <!-- kit-file: AGENTS.md -->
@@ -581,7 +578,7 @@ hook 腳本不搬出 `.claude/`。`.json` 與 `.toml` 不能加標記，按鍵�
 <!-- kit-file: CLAUDE.md -->
 ````
 
-> **2026-11-17 起不再產出 `GEMINI.md`**：本專案明確不支援 Gemini（需求決策書 v3 第 1 節只認 Claude Code 與 Codex）。已部署專案裡那一份是專案自己的檔，同步不改寫也不刪，刪不刪由使用者決定。
+> **不產出 `GEMINI.md`**：本專案不支援 Gemini（需求決策書 v3 第 1 節只認 Claude Code 與 Codex）。已部署專案裡那一份是專案自己的檔，同步不改寫也不刪，刪不刪由使用者決定。
 
 ### 3.3 `HANDOFF.md`（初始狀態，之後每次交棒覆寫）
 
@@ -604,9 +601,9 @@ hook 腳本不搬出 `.claude/`。`.json` 與 `.toml` 不能加標記，按鍵�
 <!-- kit-file: ARCHITECTURE.md -->
 ````
 
-### 3.6（2026-11-17 移除）
+### 3.6（空號）
 
-原本是 `docs/ai-notes/handover-protocol.md`（交接協定：規則、理由與專案 override）。需求決策書 v3 Q41 把它移出部署包：它大半在重述 handoff skill 與 `AGENTS.md` 共用制度，v3 第 5 節的目標形狀也沒有它。只有它才有的分支模型搬進 skill `mode-b.md` 的 B1，「漏交棒的補救」的理由搬進 `reasons.md`，「verify_state 一律跑」寫進 `mode-a-stop.md` 的 A4；專案自己的 override 改寫在 `AGENTS.md` 共用制度結束標記後、接著編號的規則。編號保留，免得舊紀錄裡的「3.6」指到別的東西。已部署專案裡的那一份不會被同步工具改寫或刪掉（同步時列 MIGRATE），裡面若有專案 override，搬進 `AGENTS.md` 之後刪不刪由使用者決定。
+編號保留不用，免得舊紀錄裡的「3.6」指到別的東西（原本是 `docs/ai-notes/handover-protocol.md`，v3 Q41 移出）。已部署專案裡的那一份不會被同步工具改寫或刪掉（同步時列 MIGRATE），裡面若有專案 override，搬進 `AGENTS.md` 的專用規則之後刪不刪由使用者決定。
 
 ### 3.7 `docs/roadmap.md`
 
@@ -617,52 +614,52 @@ hook 腳本不搬出 `.claude/`。`.json` 與 `.toml` 不能加標記，按鍵�
 ### 3.8 `.claude/skills/handoff/SKILL.md`、`.claude/skills/handoff/mode-a.md`、`.claude/skills/handoff/mode-a-stop.md`、`.claude/skills/handoff/mode-b.md`、`.claude/skills/handoff/mode-0.md`、`.claude/skills/handoff/reasons.md`、`.claude/skills/handoff/env.md`（交接程序，本骨架的核心）
 
 > **這一份就是「教 agent 自動交接同步」的東西。** 內容不要改（安裝程式與 update 原樣寫入），包含檔頭的 `source:` 版本標記——它讓你日後能一眼看出某個專案的副本是不是落後了。
-> **2026-11-10 起這支 skill 是一個目錄，2026-11-16.4 起七個檔（加 `env.md`）**（決策書 F22：單檔 22,040 字元，正常接棒只需要其中一小部分）。入口與 `mode-a.md` 是新寫的摘要，其餘四個檔是從單檔逐字搬來的；六個檔的 `source:` 標記必須是同一個版本，同步時整個目錄一起覆蓋。下面六個區塊依序對應標題上的六個檔名。
+> **這支 skill 是七個檔的目錄**：正常接棒只需要入口與 `mode-a.md`，其餘碰到才讀（F22）。七個檔的 `source:` 標記必須是同一個版本，同步時整個目錄一起覆蓋。下面七個區塊依序對應標題上的七個檔名。
 
-**`.claude/skills/handoff/SKILL.md`**——參考檔入口：碰到才讀（2026-11-13 起，v3 第 5 節）。適用判斷、要細節時讀哪個檔、全程禁令、必須停下來問人的清單；session 命名指回 `AGENTS.md`。
+**`.claude/skills/handoff/SKILL.md`**——參考檔入口：碰到才讀。適用判斷、要細節時讀哪個檔、全程禁令、必須停下來問人的清單；session 命名指回 `AGENTS.md`。
 
 ````markdown
 <!-- kit-file: .claude/skills/handoff/SKILL.md -->
 ````
 
-**`.claude/skills/handoff/mode-a.md`**——接棒的正常路徑。**新寫的摘要**；跟下一份衝突時以下一份為準。
+**`.claude/skills/handoff/mode-a.md`**——接棒的正常路徑，是摘要；跟下一份衝突時以下一份為準。
 
 ````markdown
 <!-- kit-file: .claude/skills/handoff/mode-a.md -->
 ````
 
-**`.claude/skills/handoff/mode-a-stop.md`**——接棒的完整判讀表與異常處理（狀態轉移、A1–A6 原文）。開場 `[facts]` 有不正常的值時才讀。
+**`.claude/skills/handoff/mode-a-stop.md`**——接棒的完整判讀表與異常處理（狀態轉移、A1–A6）。開場 `[facts]` 有不正常的值時才讀。
 
 ````markdown
 <!-- kit-file: .claude/skills/handoff/mode-a-stop.md -->
 ````
 
-**`.claude/skills/handoff/mode-b.md`**——交棒 B1–B9、中途同步 C、交棒計數（原文）。
+**`.claude/skills/handoff/mode-b.md`**——交棒 B1–B9、中途同步 C、交棒計數。
 
 ````markdown
 <!-- kit-file: .claude/skills/handoff/mode-b.md -->
 ````
 
-**`.claude/skills/handoff/mode-0.md`**——建制 0-1–0-8（原文）。
+**`.claude/skills/handoff/mode-0.md`**——建制 0-1–0-8。
 
 ````markdown
 <!-- kit-file: .claude/skills/handoff/mode-0.md -->
 ````
 
-**`.claude/skills/handoff/reasons.md`**——理由、事故與 session 命名細則（原文）。要改、質疑或想繞過規則之前才讀。
+**`.claude/skills/handoff/reasons.md`**——理由、事故與 session 命名細則。要改、質疑或想繞過規則之前才讀。
 
 ````markdown
 <!-- kit-file: .claude/skills/handoff/reasons.md -->
 ````
 
-**`.claude/skills/handoff/env.md`**——工具與平台差異（2026-11-16.4 起，決策書 v3 Q35）。在 Codex 或 Windows 上碰到對應狀況才讀；只寫環境怪癖與操作提醒，不改變共用狀態的判讀，要加會讓交接結果不同的規則就不放這裡。
+**`.claude/skills/handoff/env.md`**——工具與平台差異。在 Codex 或 Windows 上碰到對應狀況才讀；只寫環境怪癖與操作提醒，不改變共用狀態的判讀，要加會讓交接結果不同的規則就不放這裡。
 
 ````markdown
 <!-- kit-file: .claude/skills/handoff/env.md -->
 ````
 
 **同步規則（重要）**：這個 skill 目錄（七個檔）會同時存在於 ①本部署包 ②每個專案的 `.claude/skills/handoff/` ③（選用）全域 `~/.claude/skills/handoff/`。
-⚠️ **在 Claude Code 裡，③ 會蓋掉 ②**（2026-11-12 在 2.1.321 實測，決策書 Q28）：兩處都有同名 skill 時，skill 清單與 Skill 工具用的是家目錄那份，專案那份只靠入口一句「專案有就讀那裡」救回來。所以全域副本一定要跟部署包同版；不同時 3.10 的開場 hook 會印一行 🟡 列出哪些檔不一樣。
+⚠️ **在 Claude Code 裡，③ 會蓋掉 ②**（2026-11-12 在 2.1.321 實測）：兩處都有同名 skill 時，skill 清單與 Skill 工具用的是家目錄那份，專案那份只靠入口一句「專案有就讀那裡」救回來。所以全域副本一定要跟部署包同版；不同時 3.10 的開場 hook 會印一行提醒，列出哪些檔不一樣。
 **權威版是本部署包**；要改就改這裡，再覆蓋下去，不要在單一專案裡就地改——那正是「同一個事實有多個家」的典型失控起點。
 
 ### 3.9 `.claude/settings.json`
@@ -675,11 +672,11 @@ hook 腳本不搬出 `.claude/`。`.json` 與 `.toml` 不能加標記，按鍵�
 
 > Codex 的接線見 3.17——它掛的是**同樣這兩個 `.sh`**，不要複製第二份腳本進 `.codex/`。兩份各自演化就會出現「Claude 端會擋、Codex 端不會擋」的不對稱。
 
-> 🔴 **腳本路徑前面那個 `$(git rev-parse --show-cdup)` 不是裝飾，拿掉就只有「從 repo 根目錄開的 session」才有防護。** hook 的 `command` 以 **session 的 cwd** 執行（Claude Code 的 handler「runs in the current directory」；Codex 官方文件同樣明寫，並直接建議改從 Git root 解析 repo hook），而人會從子目錄開 session——`cd tools && claude`。那時候 `bash .claude/hooks/git-freshness.sh` 是 **exit 127、No such file**，而 **SessionStart 失敗跟「檢查過了沒事」在畫面上一模一樣**：落後的本機、別台機器的「工作中」標記、骨架落後提醒三件事同時無聲消失。`--show-cdup` 回傳的是**到 repo 根目錄的相對路徑**（根目錄是空字串、子目錄是 `../`），所以修掉這個洞之後接線裡**仍然沒有任何絕對路徑**，本 repo 專用規則 3 的「不寫本機絕對路徑」原封不動；不在 git repo 裡時它是空字串，行為退回跟舊版一樣（多一行 git 的 fatal 到 stderr，刻意不消音——這套骨架的失效一向是太安靜而不是太吵）。2026-11-02 在 `tools/` 下重現 exit 127，修完在 root／`tools/`／`docs/ai-notes` 三處都正常；`verify_bootstrap.py` 的「接線 cwd 定位」把這三處、Windows 啟動鏈與兩個負向測試（舊形式、混合斜線）一起釘住（F05）。
+> 🔴 **腳本路徑前面那個 `$(git rev-parse --show-cdup)` 不是裝飾，拿掉就只有「從 repo 根目錄開的 session」才有防護。** hook 的 `command` 以 **session 的 cwd** 執行（Claude Code 的 handler「runs in the current directory」；Codex 官方文件同樣明寫，並直接建議改從 Git root 解析 repo hook），而人會從子目錄開 session——`cd tools && claude`。那時候 `bash .claude/hooks/git-freshness.sh` 是 **exit 127、No such file**，而 **SessionStart 失敗跟「檢查過了沒事」在畫面上一模一樣**：落後的本機、別台機器的「工作中」標記、骨架落後提醒三件事同時無聲消失。`--show-cdup` 回傳的是**到 repo 根目錄的相對路徑**（根目錄是空字串、子目錄是 `../`），所以修掉這個洞之後接線裡**仍然沒有任何絕對路徑**，本 repo 專用規則 3 的「不寫本機絕對路徑」原封不動；不在 git repo 裡時它是空字串，行為等於沒掛這段（多一行 git 的 fatal 到 stderr，刻意不消音——這套骨架的失效一向是太安靜而不是太吵）。`verify_bootstrap.py` 的「接線 cwd 定位」在 root、`tools/`、`docs/ai-notes` 三處實跑，連同 Windows 啟動鏈與兩個負向測試（沒掛 `--show-cdup` 的形式、混合斜線）一起釘住（F05）。
 
 ### 3.10 `.claude/hooks/git-freshness.sh`
 
-> **2026-11-13 起只報事實（v3 D12）**：fetch 一次，把最多五行 `[facts]` 放入 SessionStart 的 `hookSpecificOutput.additionalContext`，不下指示、不判讀。2026-11-14 實測 Codex 0.169.0 會把裸的 `[facts]` 開頭輸出誤認為壞 JSON，丟掉整段 context；改用兩個工具都支援的 JSON 外殼。檔名沿用 `git-freshness.sh`，3.9 與 3.17 的接線因此不必改。
+> **只報事實**：fetch 一次，把最多五行 `[facts]` 放入 SessionStart 的 `hookSpecificOutput.additionalContext`，不下指示、不判讀。用兩個工具都支援的 JSON 外殼，因為 Codex 0.169.0 會把裸的 `[facts]` 開頭輸出誤認為壞 JSON，丟掉整段 context（2026-11-14 實測）。
 >
 > Windows 需要 Git for Windows 附的 bash（Claude Code 內建可用）。建立後在 macOS／Linux 上加執行權限：`chmod +x .claude/hooks/git-freshness.sh`。
 
@@ -689,9 +686,9 @@ hook 腳本不搬出 `.claude/`。`.json` 與 `.toml` 不能加標記，按鍵�
 
 ### 3.11 `.claude/hooks/pre-push-handoff.sh`（AI push 提醒）
 
-> **AI push 提醒，不是 Git 原生 pre-push 或發布保證。** 只對殼層指令（payload 的 `command` 欄位）含字面 `git push` 的呼叫，依目前分支與本機 `origin` 追蹤 ref 判斷；不解析 shell、選項、實際 remote 或 refspec。`git -c … push`、GUI、間接執行的 script 可能漏判，指令裡只是提到 `git push`（例如 `echo`）也可能誤擋；編輯檔案等非殼層工具的內容提到它不算（2026-11-12，決策書 Q27）；feature 分支與判斷不了時放行。需要硬閘門時另評估 Git 原生 pre-push 與伺服器保護。
-> 2026-11-16：2026-11-16.2 曾在這裡加 session ID 占用核對（釋回或替換標記時比對工具送來的 session ID），同日由 2026-11-16.3 撤回：缺資訊就擋，違反本段「判斷不了時放行」與 D1「標記是訊號不是鎖」，也沒有使用者定案。要重新加入，先依 D14 對照、由使用者決定，而且四種工具／平台組合用同一條規則。
-> 2026-11-02／F06：移除「工作樹正在改，等一下會提交」的放行假設。staged／unstaged 修改都不會隨 push 上傳，只有已提交的 HANDOFF 差異才算；開工標記與交棒快照都能通過，**不代表內容已驗證或已交棒**。
+> **AI push 提醒，不是 Git 原生 pre-push 或發布保證。** 只對殼層指令（payload 的 `command` 欄位）含字面 `git push` 的呼叫，依目前分支與本機 `origin` 追蹤 ref 判斷；不解析 shell、選項、實際 remote 或 refspec。`git -c … push`、GUI、間接執行的 script 可能漏判，指令裡只是提到 `git push`（例如 `echo`）也可能誤擋；編輯檔案等非殼層工具的內容提到它不算；feature 分支與判斷不了時放行。需要硬閘門時另評估 Git 原生 pre-push 與伺服器保護。
+> 不核對 session ID：缺資訊就擋，違反本段「判斷不了時放行」與 D1「標記是訊號不是鎖」。要加入，先依 D14 對照、由使用者決定，而且四種工具／平台組合用同一條規則。
+> 不假設「工作樹正在改，等一下會提交」而放行（F06）：staged／unstaged 修改都不會隨 push 上傳，只有已提交的 HANDOFF 差異才算；開工標記與交棒快照都能通過，**不代表內容已驗證或已交棒**。
 > 退出碼 2 會擋下該次 Bash 呼叫並把訊息交給模型——這是唯一能讓 agent「當場改走交棒程序」的機制，警告訊息模型不一定看得到。
 
 ````bash
@@ -704,7 +701,7 @@ hook 腳本不搬出 `.claude/`。`.json` 與 `.toml` 不能加標記，按鍵�
 <!-- kit-file: .gitignore -->
 ````
 
-> 上面兩個佔位符必須依訪談替換成 Git ignore patterns，**每行一個、不含 Markdown 反引號或頓號，不可用 `!` 反向納入祕密**；文件其他位置仍可用反引號列出檔名。不要只填文件卻漏掉這份範本（2026-11-02／F16：原先追加規則的指令在圍欄外，測試抽不到）。再加語言／框架專屬項目（`node_modules/`、`.venv/`、`dist/`、`.build/` …）。**寧可多擋不要少擋。**
+> 上面兩個佔位符必須依訪談替換成 Git ignore patterns，**每行一個、不含 Markdown 反引號或頓號，不可用 `!` 反向納入祕密**；文件其他位置仍可用反引號列出檔名。不要只填文件卻漏掉這份範本（F16）。再加語言／框架專屬項目（`node_modules/`、`.venv/`、`dist/`、`.build/` …）。**寧可多擋不要少擋。**
 
 ### 3.13 `.gitattributes`
 
@@ -726,9 +723,9 @@ hook 腳本不搬出 `.claude/`。`.json` 與 `.toml` 不能加標記，按鍵�
 
 ### 3.16 `.agents/skills/handoff/SKILL.md`（給 Codex 的指標）
 
-> **2026-10-30 起這個檔不再只給 Antigravity。** `codex debug prompt-input` 印的「Skill roots」表證實 Codex CLI `0.164.0` 也把 repo 的 `.agents/skills/` 當成 skill 來源（官方另外列 `$CWD/../.agents/skills`、`$HOME/.agents/skills`、`/etc/codex/skills`）。Antigravity 一樣原生辨識專案根目錄的 `.agents/skills/`。所以這一個檔現在同時是兩個工具的專案層入口。
+> **這是 Codex 的專案層 skill 入口。** `codex debug prompt-input` 印的「Skill roots」表證實 Codex CLI `0.164.0` 把 repo 的 `.agents/skills/` 當成 skill 來源（官方另外列 `$CWD/../.agents/skills`、`$HOME/.agents/skills`、`/etc/codex/skills`）。
 > 仍然**只放指標、不放內容**——複製一份程序在這裡，兩份就會各自演化，最後一份說要先 fetch、另一份沒說。
-> ⚠️ **但既然它會被自動發現，`description` 就必須保持完整的觸發詞**：agent 是看 `description` 決定要不要去開那個檔的，把它寫短就等於把這個入口關掉，而關掉的時候毫無跡象。2026-10-30 把舊版那句只有十幾個字的描述換成跟權威版同一套觸發詞，就是為此。
+> ⚠️ **但既然它會被自動發現，`description` 就必須保持完整的觸發詞**：agent 是看 `description` 決定要不要去開那個檔的，把它寫短就等於把這個入口關掉，而關掉的時候毫無跡象。所以它跟權威版用同一個 `description`。
 > 只用得到 Claude Code 的專案可以不建這個檔；建了也不影響其他工具。
 
 ````markdown
@@ -737,27 +734,27 @@ hook 腳本不搬出 `.claude/`。`.json` 與 `.toml` 不能加標記，按鍵�
 
 ### 3.17 `.codex/hooks.json`、`.claude/hooks/codex-hook.cmd`（給 Codex 的 hook 接線與 Windows 啟動器）
 
-> **CLI 與桌面 App 都用得到這個檔。** 舊版這裡寫「桌面 App 沒有 hooks」，依據是 2026-08-06 在 App `26.721.41059` 打不出 `/hooks`——2026-10-30 重查已經不成立：App `26.506`（2026-05-08）就加了 hooks 的 in-app 信任審核流程。**對外部工具能力的斷言都有保鮮期**，拿它做「做不到所以不做」的決定之前先重查（保鮮期機制見開頭那一節）。
+> **CLI 與桌面 App 都用得到這個檔**（App `26.506` 起有 hooks 的 in-app 信任審核流程）。**對外部工具能力的斷言都有保鮮期**，拿它做「做不到所以不做」的決定之前先重查（保鮮期機制見開頭那一節）。
 > hooks 與 Claude Code **同格式、同語意**：讀 `<repo>/.codex/hooks.json`，context 由 stdin 傳 JSON。所以這裡掛的是**同樣那兩個 `.sh`**，不要另外複製一份到 `.codex/hooks/`。
 > 功能**預設開啟**（`codex features list` 可以確認 `hooks  stable  true`；要關是 `[features] hooks = false`）。來源不只這一個檔：`~/.codex/hooks.json`、兩層 `config.toml` 的 `[hooks]`、plugin 都會**合併**進來，同一層同時用兩種寫法會在啟動時警告。
 > **路徑一律相對**——寫成 `C:\Users\...` 的絕對路徑，換到另一台機器或 macOS 必定失效，而且失效時是靜默的。
 > **但「不寫死絕對路徑」跟「可以假設 cwd 是 repo 根目錄」是兩件事**——後者就是 F05，所以路徑前面要掛 `$(git rev-parse --show-cdup)`（它回的也是相對路徑，理由見 3.9 那一段）。
 > 🔴 **要兩道信任，而且失敗是靜默的。** ①專案的 `.codex/` 整層要先被信任（記在 `~/.codex/config.toml` 的 `[projects.'<路徑>'] trust_level`）；②每一支非 managed 的 hook 還要按**當前雜湊**逐一審核（CLI 打 `/hooks`），所以改過接線定義要重新審核。2026-10-30 實測：在未信任的資料夾跑 `codex exec`，hook 完全沒跑，而且 **stderr 一個字都沒有**。所以部署完**一定要照 `mode-0.md` 的 0-6 真的開一個 session**，不能看到檔案在就算裝好了。⚠️ **而且要在互動模式、而且要送出一句話**：2026-11-01 實測互動 TUI 開場不跑 `SessionStart`（跟著第一個 turn 才跑），所以盯著開場看是假陰性。互動模式的補償是 hook 失敗會印 `• Hook failed`，而 `codex exec` 連失敗都不吭聲。
-> **2026-10-31 實測完畢（`0.164.0`／Windows），兩個未知都收掉了，其中一個是問錯問題。**
+> 下面三點是 2026-10-31（`0.164.0`／Windows）的實測。
 > ① **`statusMessage` 不是 Claude 專屬的 key**：官方把它列在 hook 定義的正式鍵裡（`type`／`command`／`commandWindows`／`timeout`／`statusMessage`／`additionalContextLimit`／`async`／`server`／`tool`／`input`），語意就是「Optional UI message」。所以它不會被當成雜訊，也不會讓設定失效。實測 `codex exec` 的 stdout／stderr **都不會出現它**（非互動沒有 UI 可顯示）；**互動 TUI 會顯示**——2026-11-01 在 `0.166.0` 量到它接在狀態行後面（`Working (1s • esc to interrupt) · <字串>`），所以互動模式下它是使用者唯一看得到的那行字。
-> ② **`PreToolUse` 沒有 matcher＝每一次都觸發，而且不分工具名**：官方寫「省略、`""`、`"*"` 都等於比對該事件的每一次發生」，實測同一個 session 裡 `Bash`×2 ＋ `apply_patch`×1 全部觸發。所以 `pre-push-handoff.sh` 會跟著**每一個**工具呼叫跑一次——它自己對非 push 的呼叫是 `exit 0` 立刻收手（2026-11-12 起只看 `command` 欄位，編輯工具的內容提到 `git push` 也放行；在那之前會被擋，Claude Code 卻不會，見決策書 Q27），功能上沒問題，但**要知道這是「每次都跑」而不是「只在 push 時跑」**。要縮成只比對殼層工具就加 `"matcher": "Bash"`，但那是拿一次實測的工具名去賭所有情境（MCP 工具名長得完全不同），**這個取捨刻意留著不改**。
-> ③ 順帶量到的第三件，比上面兩件重要：**信任綁 `hooks.json` 的絕對路徑，不是內容**，所以**每個專案都要各審一次**；而且只有互動模式會主動問你，`codex exec` 永遠靜默跳過。細節見「跨工具與跨平台」的 Codex 那節。
+> ② **`PreToolUse` 沒有 matcher＝每一次都觸發，而且不分工具名**：官方寫「省略、`""`、`"*"` 都等於比對該事件的每一次發生」，實測同一個 session 裡 `Bash`×2 ＋ `apply_patch`×1 全部觸發。所以 `pre-push-handoff.sh` 會跟著**每一個**工具呼叫跑一次——它自己對非 push 的呼叫是 `exit 0` 立刻收手（只看 `command` 欄位，編輯工具的內容提到 `git push` 也放行），功能上沒問題，但**要知道這是「每次都跑」而不是「只在 push 時跑」**。要縮成只比對殼層工具就加 `"matcher": "Bash"`，但那是拿一次實測的工具名去賭所有情境（MCP 工具名長得完全不同），**這個取捨刻意留著不改**。
+> ③ 最重要的一件：**信任綁 `hooks.json` 的絕對路徑，不是內容**，所以**每個專案都要各審一次**；而且只有互動模式會主動問你，`codex exec` 永遠靜默跳過。細節見「跨工具與跨平台」的 Codex 那節。
 > `exit 2` 會擋下工具呼叫（官方：exit 2 加 stderr 理由即 block），所以 `pre-push-handoff.sh` 的擋法在 Codex 上**語意正確**，不必為它另寫 JSON 版的回應。
 
 ````json
 <!-- kit-file: .codex/hooks.json -->
 ````
 
-**Windows 用 `commandWindows` 經下面的啟動器找 Git Bash**，macOS／Linux 仍用原本的 `command`。它只處理管線，不複製任何 git 或交接判斷；stdin、stderr 與腳本結束碼原樣傳遞，否則 `PreToolUse` 的 exit 2 防呆會被吃掉；stdout 在原內容前加一行純文字標頭以免 JSON 誤判。接線自己先用 `$(git rev-parse --show-cdup)` 算出 repo 根目錄（2026-11-02／F05：舊版這裡寫「相對接線仍從 repo 根目錄啟動」，那是**假設**而不是事實，子目錄開的 session 直接 exit 127），啟動器再用 `%~dp0` 找腳本，兩層都不靠當下 cwd。⚠️ **Windows 這一欄要多做一次斜線正規化**：`--show-cdup` 回的是 `../`（正斜線），而 `cmd /d /c "../.claude\hooks\codex-hook.cmd"` 會死在 `'..' is not recognized`（2026-11-02 從子目錄實測），所以用 PowerShell 的 `-replace '/','\'` 先換成反斜線——`commandWindows` 本來就由 Codex 外層的 PowerShell 執行，用得上它。2026-11-01 在 Windows／CLI `0.166.0` 的真 repo 重現舊接線已信任卻 exit 1：PATH 的 `bash` 是 WSL，缺少 `/bin/bash`；直接改用 Git Bash 同一支 `.sh` 就成功。這是新的真部署案例，**不能倒推成稍早那組 exec／TUI 探針差異的原因**。
+**Windows 用 `commandWindows` 經下面的啟動器找 Git Bash**，macOS／Linux 仍用原本的 `command`。它只處理管線，不複製任何 git 或交接判斷；stdin、stderr 與腳本結束碼原樣傳遞，否則 `PreToolUse` 的 exit 2 防呆會被吃掉；stdout 在原內容前加一行純文字標頭以免 JSON 誤判。接線自己先用 `$(git rev-parse --show-cdup)` 算出 repo 根目錄（F05：子目錄開的 session 不能假設 cwd 是 repo 根目錄），啟動器再用 `%~dp0` 找腳本，兩層都不靠當下 cwd。⚠️ **Windows 這一欄要多做一次斜線正規化**：`--show-cdup` 回的是 `../`（正斜線），而 `cmd /d /c "../.claude\hooks\codex-hook.cmd"` 會死在 `'..' is not recognized`（2026-11-02 從子目錄實測），所以用 PowerShell 的 `-replace '/','\'` 先換成反斜線——`commandWindows` 本來就由 Codex 外層的 PowerShell 執行，用得上它。不直接用 PATH 的 `bash`：Windows 上它可能是 WSL，缺少 `/bin/bash`（2026-11-01，CLI `0.166.0` 真 repo 實測）；這個案例**不能倒推成「跨工具與跨平台」那組 exec／TUI 探針差異的原因**。
 
-**`PreToolUse` 的 Windows 命令末尾必須保留 `; exit $LASTEXITCODE`。** 2026-11-01 補做真阻擋驗收時發現：只在原生 cmd 測到 exit 2 還不夠；Codex 外層的 PowerShell `-Command` 會把最後一個 native 命令的失敗折成 exit 1，於是畫面只報 Hook failed、工具仍被放行。加上明確 exit 才把 2 交回 Codex。驗證器同時測完整 PowerShell → cmd → Git Bash 啟動鏈與拿掉明確 exit 的負向情境，避免再用少一層的測試報成功。
+**`PreToolUse` 的 Windows 命令末尾必須保留 `; exit $LASTEXITCODE`。** 只在原生 cmd 測到 exit 2 不夠：Codex 外層的 PowerShell `-Command` 會把最後一個 native 命令的失敗折成 exit 1，於是畫面只報 Hook failed、工具仍被放行。加上明確 exit 才把 2 交回 Codex（2026-11-01 真阻擋驗收）。驗證器同時測完整 PowerShell → cmd → Git Bash 啟動鏈與拿掉明確 exit 的負向情境，避免用少一層的測試報成功。
 
-**Windows 工作區沙箱下的 Git 更新**：執行時要知道的作法在 3.8 的 `env.md`「Windows」一節（2026-11-16.4 起；以前只寫在這裡，不會部署到專案）。
+**Windows 工作區沙箱下的 Git 更新**：執行時要知道的作法在 3.8 的 `env.md`「Windows」一節。
 
 保持 **ASCII、全 LF、單行 if、沒有 label 與多行括號區塊**。尋找順序是 PATH 上 `git.exe` 的安裝位置、兩種 Program Files、使用者安裝位置；刻意不執行 PATH 上未驗明來源的 `bash`，以免又選到 WSL。找不到 Git Bash 就在 stderr 明確報錯並 exit 1，不假裝驗收成功。另量到 `0.166.0` 對以 `[` 開頭的純文字 stdout 會報 `invalid session start JSON output`；同一支腳本只加上 `Git status check:` 標頭後，互動驗收由 `HOOK_ABSENT` 變成 `HOOK_PRESENT`。所以標頭留在啟動器，不改兩支共用 `.sh` 的既有標記。
 
@@ -765,9 +762,9 @@ hook 腳本不搬出 `.claude/`。`.json` 與 `.toml` 不能加標記，按鍵�
 <!-- kit-file: .claude/hooks/codex-hook.cmd -->
 ````
 
-### 3.18–3.20（2026-11-13 移除）
+### 3.18–3.20（空號）
 
-原本是 Antigravity 的轉接層、Windows shim 與 hook 接線。需求決策書 v3 的 D8 放棄 Antigravity，三個檔移出部署包；編號保留，免得舊紀錄裡的「3.18」「3.19」「3.20」指到別的東西。已部署的專案裡那三個檔不會被同步工具刪掉，要不要清掉由使用者決定。
+編號保留不用，免得舊紀錄裡的「3.18」「3.19」「3.20」指到別的東西（原本是 Antigravity 的轉接層、Windows shim 與 hook 接線，v3 D8 移出）。已部署的專案裡那三個檔不會被同步工具刪掉，要不要清掉由使用者決定。
 
 ### 3.21 其他 skills 慣例（有需要時才建，不要空建）
 
@@ -844,7 +841,7 @@ description: <跟權威版的 description 相同>
 
 ### 3.25 `.codex/rules/handoff.rules`（Codex 的執行規則）
 
-> 2026-12-08 起（Q68 選 (a)）：只裝這份規則檔，不裝 `.codex/config.toml`，沙箱與核准照使用者自己的 Codex 設定。Codex CLI 0.174.0 實測：`prefix_rule` 的 `forbidden` 只比指令開頭；工作區沙箱下 `.git` 唯讀、網路不通，每次 commit、push 都要核准，所以不由範本開。
+> 只裝這份規則檔，不裝 `.codex/config.toml`，沙箱與核准照使用者自己的 Codex 設定。Codex CLI 0.174.0 實測：`prefix_rule` 的 `forbidden` 只比指令開頭；工作區沙箱下 `.git` 唯讀、網路不通，每次 commit、push 都要核准，所以不由範本開。
 
 ````python
 <!-- kit-file: .codex/rules/handoff.rules -->
@@ -854,13 +851,13 @@ description: <跟權威版的 description 相同>
 
 ## 4. 先本機驗收，再首次發布
 
-2026-11-18 起（決策書 v3 Q49）這一步是安裝後 agent 的第一批工作，做法在 3.8 的 `mode-0.md`「0-5 本機驗收後才首次發布」：`.gitignore` 先就位再逐檔 `git add`、`git check-ignore` 逐一確認憑證與運行路徑、`check_system.py` 與 `verify_state.py` 通過才第一個 commit，建 GitHub repo 前先問使用者。安裝程式本身不 add、不 commit、不碰網路。原本寫在這裡的指令搬進了 `mode-0.md`：部署包不在專案裡，專案裡讀得到的只有 skill。
+這一步是安裝後 agent 的第一批工作，做法在 3.8 的 `mode-0.md`「0-5 本機驗收後才首次發布」：`.gitignore` 先就位再逐檔 `git add`、`git check-ignore` 逐一確認憑證與運行路徑、`check_system.py` 與 `verify_state.py` 通過才第一個 commit，建 GitHub repo 前先問使用者。安裝程式本身不 add、不 commit、不碰網路。指令寫在 `mode-0.md`，不寫在這裡：部署包不在專案裡，專案裡讀得到的只有 skill。
 
 ---
 
 ## 5. 部署後自檢清單
 
-2026-11-18 起（決策書 v3 Q49）原本這一節的清單逐字搬進 3.8 的 `mode-0.md`「0-6 遠端與工具驗收」，理由同第 4 節。安裝程式寫完會逐檔比對雜湊，但遠端、runtime 與工具實際注入仍要照那份清單驗，未驗證不能宣稱通過。
+清單在 3.8 的 `mode-0.md`「0-6 遠端與工具驗收」，理由同第 4 節。安裝程式寫完會逐檔比對雜湊，但遠端、runtime 與工具實際注入仍要照那份清單驗，未驗證不能宣稱通過。
 
 ---
 
@@ -870,7 +867,7 @@ description: <跟權威版的 description 相同>
 
 **改到共用制度、skill 或 hook 時**：權威版在本部署包 → 改這裡 → 覆蓋各專案的共用制度與 `.claude/skills/handoff/` 整個目錄（七個檔一起，與選用的全域副本）→ 跑 `tools/build_kit.py`。專案那一端用 `python3 bootstrap.py update --target <專案>`：只換 core 與 adapter 擁有的部分（`owners.json`），專案自己的內容不動。
 
-`VERSION` 是發布的版本號，跟本檔開頭的「版本」行同一個值。每個共用檔檔頭的 `source:` 標記一律等於 `VERSION`，由 `tools/build_kit.py` 照 `VERSION` 寫入，不手寫（本 repo 的專用規則 5，2026-12-07 起）。標記寫的是「這份副本來自哪一次發布」：看到比 `VERSION` 舊的標記，就是那份副本沒跟著更新。
+`VERSION` 是發布的版本號，跟本檔開頭的「版本」行同一個值。每個共用檔檔頭的 `source:` 標記一律等於 `VERSION`，由 `tools/build_kit.py` 照 `VERSION` 寫入，不手寫（本 repo 的專用規則 5）。標記寫的是「這份副本來自哪一次發布」：看到比 `VERSION` 舊的標記，就是那份副本沒跟著更新。
 
 **新知識該寫哪一份**：
 

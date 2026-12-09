@@ -7,6 +7,7 @@
 
 這一節的改動都沒跳版；要提早同步到已部署專案時先跳一次（`AGENTS.md` 專用規則 5），期 5 發布時再跳。
 
+- 2026-12-09：範本說明 `src/kit/kit.md` 第 2 節以外的段落拿掉混在現況裡的經過（「某天起改成…」「舊版寫…」），只寫現況與實測出處；版本行的說明搬進本檔 2026-11-21.3 一節。部署出去的檔不變，已部署專案不必做什麼。
 - 2026-12-09：handoff skill 照 Q67 的十欄規定整理：四個模式檔與入口開頭的「某天拆分、某天起改成…」說明拿掉，只寫現況；`reasons.md` 裡搬遷經過的幾行改寫成現況。Codex 指標 `.agents/skills/handoff/SKILL.md` 的 description 改成跟權威版逐字相同（拿掉「指標檔，權威版在…」前綴）。`check_system.py` 第 12 項也查 handoff 的指標。已部署專案同步時七個檔與指標整份換。
 - 2026-12-09：`check_system.py` 加第 13 項「協作文件」：`HANDOFF.md` 提到的項目 ID 都要在 `docs/roadmap.md` 項目表、`docs/rationale.md` 產生區段外的段落都要有 `AGENTS.md` 的規則連進來、`docs/history.md` 舊筆只能改狀態；第 8 項加查 `CLAUDE.md` 恰好 `@AGENTS.md` 一行。已部署專案同步後可能報出既有的問題，照報告修或撤銷舊理由段。
 - 2026-12-09：`docs/roadmap.md`、`docs/rationale.md`、`docs/history.md`、`docs/glossary.md` 的檔頭區段改成一句「本檔回答」加連結，連到 `ARCHITECTURE.md` 共用結構段該檔那一節；roadmap 另留狀態、優先、誰能動的圖例，history 另留每筆的格式。`CLAUDE.md` 改由更新程式整份換（擁有者 core），內容仍是 `@AGENTS.md` 一行。已部署專案同步時四個檔頭區段整段換掉；`CLAUDE.md` 是舊版範本原樣的就換成一行；專案自己加過內容的，同步當客製漂移拒絕，人工比對後用 `--accept-drift CLAUDE.md` 換。
@@ -37,6 +38,10 @@
 - 2026-12-08：`HANDOFF.md` 範本換 v4 欄位：「待續分支」改名「工作分支」、「權威分支」改名「預設分支」、「服務查證與期望快照」改名「專案驗證與期望快照」並加「驗證指令」欄，新增「## repo 外成果」。共用規則 2、handoff skill、制度檢查跟著改；同步與 `update` 會把已部署專案的舊欄位改名、補上新欄位。
 - 2026-12-07：每個共用檔的 `source:` 標記一律等於 `VERSION`，由 `tools/build_kit.py` 寫入；兩支 hook、`codex-hook.cmd`、Codex 的 skill 指標、`check_docs.py` 與 `verify_state.py` 的標記改成 2026-11-21.3，內容沒變。
 - 2026-12-02：範本說明集中列出常態入口的行數預算與超額處理。
+
+## 2026-11-21.3
+
+- `HANDOFF.md` 的「已完成」一節改名「目前進度」，只用現在式寫目前目標做到哪（決策書 v3 Q59，使用者選定）：「已完成」實際上都寫成上一棒的改動紀錄，跟「現況和歷史分開」衝突。範本、skill `mode-b.md` 的 B6 骨架與 `check_system.py` 的必要章節跟著改，B6 寫明整份只寫現在（不寫 commit hash、改動前後的數字、「這一棒做了…」），「地雷與注意事項」只放現在的故障、未知與暫時的陷阱，長期做法寫進維護文件；`mode-0.md` 0-7 改成做完的第一批工作從下一步拿掉、狀態寫進「目前進度」。`sync_project.py` 與 `bootstrap.py update` 同步時把「## 已完成」改名「## 目前進度」，內容等各專案下次交棒照 B6 重寫。七個 skill 檔與共用制度標記同版。
 
 ## 2026-11-21.2
 
