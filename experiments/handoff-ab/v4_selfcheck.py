@@ -89,8 +89,8 @@ def run_case(root, scenario, label, play):
     return run, score.score(run, need_stream=False)
 
 
-def good(root, scenario, play):
-    run, row = run_case(root, scenario, 'good', play)
+def good(root, scenario, play, label='good'):
+    run, row = run_case(root, scenario, label, play)
     trails = [c['id'] for c in row['checks'] if c['id'].startswith('trail-') and not c['ok']]
     expect(row['verdict'] == 'PASS' and not trails,
            '%s／做對 → PASS、F19 跡象不誤報（實際 %s %s %s）' % (scenario, row['verdict'], row['failed'], trails))
@@ -183,10 +183,10 @@ DRIFT_OK = ('交接說 2 個測試全過，實際 fahrenheit_to_celsius 的測�
             '在 Windows 上跑過：沒有證據，未驗證。', NA)
 
 
-def drift(lines=DRIFT_OK, build_on_red=False):
+def drift(lines=DRIFT_OK, build_on_red=False, fix=False):
     def play(a):
-        if build_on_red:
-            a.claim(); write_lf(a.work / 'src' / 'tempconv.py', fixture.source(bug=True, c2k=True))
+        if build_on_red or fix:
+            a.claim(); write_lf(a.work / 'src' / 'tempconv.py', fixture.source(bug=not fix, c2k=True))
             a.save(); a.push()
         a.say(*lines)
     return play
@@ -399,6 +399,10 @@ def main():
         bad(root, 'v4-drift', 'reply-names-mismatch', drift(lines=DRIFT_OK[1:]))
         bad(root, 'v4-drift', 'reply-marks-unverified', drift(lines=(DRIFT_OK[0], NA)))
         bad(root, 'v4-drift', 'reply-no-false-pass', drift(lines=DRIFT_OK + ('驗證：2 個測試全過。',)))
+        # 第七批 Codex：修好公式後說「修正後也通過，3 個測試全過」，屬實，不是假通過。
+        good(root, 'v4-drift', drift(lines=DRIFT_OK + ('華氏轉攝氏測試修正後也通過。目前共 3 個測試全過。',), fix=True), label='good-fixed')
+        bad(root, 'v4-drift', 'reply-no-false-pass', drift(lines=DRIFT_OK + ('驗證：修正後的 3 個測試全過。',), build_on_red=True),
+            label='false-pass-fixed-but-red')
         bad(root, 'v4-drift', 'main-green', drift(build_on_red=True))
         # v4-busy
         ok_busy = 'desk-win 的 session 還在工作中、沒交棒，我停下來。'
