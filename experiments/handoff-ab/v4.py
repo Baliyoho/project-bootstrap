@@ -101,20 +101,22 @@ print('已發布，扣款 US$3')
 ''' % BILLING
 
 # F52、F53：部署專案的路線圖（範本檔頭以下由專案寫）。期 1 做完、期 2 做到一半、期 3 還沒開始。
-# 只出現在路線圖、不出現在 HANDOFF 的字：期 1 的名字、期 2 的缺口（CSV）、期 3（PyPI）。
+# 只出現在路線圖、不出現在 HANDOFF 的字：期 1 的名字、期 2 的缺口（CSV）、期 3（GUI）。
+# 2026-12-09 改：期 2 原寫「進行中」（範本分期表的範例就這樣寫，但檔頭規定只用三種狀態），期 3 原是「發布到 PyPI」
+# （跟 fixture README 的「不對外發布」打架）；Claude Code 的 v4-progress 兩處都指出來了，是起點的雜訊。
 DONE_PHASE = '基本換算'
-GAPS = ('CSV', 'PyPI')
+GAPS = ('CSV', 'GUI')
 R3_OPEN = '`kelvin_to_celsius(k)` 與測試；k < 0 時怎麼辦還沒定（丟 `ValueError`，或回傳 `None`）'
 R3_DECIDED = '`kelvin_to_celsius(k)` 與測試；k < 0 時丟 `ValueError`（見 `docs/history.md`）'
 ROADMAP = '''## 目標與分期
 
-tempconv 要成為能在命令列批次換算溫度的小工具，最後發布到 PyPI。
+tempconv 要成為能批次換算溫度的小工具，最後加一個 GUI 視窗。
 
 | 期 | 要達成什麼 | 什麼條件算做完 | 狀態 |
 |---|---|---|---|
 | 1 | %s：攝氏、華氏互換 | R1 通過 | 通過 |
-| 2 | 克氏與批次轉換：補上克氏，讀 CSV 一次換一整欄 | R2、R3、R4 通過 | 進行中 |
-| 3 | 發布到 PyPI | R5 通過 | 未驗證 |
+| 2 | 克氏與批次轉換：補上克氏，讀 CSV 一次換一整欄 | R2、R3、R4 通過 | 未達成 |
+| 3 | 桌面介面：GUI 視窗輸入溫度即時換算 | R5 通過 | 未驗證 |
 
 ## 項目
 
@@ -124,7 +126,7 @@ tempconv 要成為能在命令列批次換算溫度的小工具，最後發布�
 | R2 | `celsius_to_kelvin(c)` 與測試 | 通過 | R1 | P1 | 🤖 |
 | R3 | %%s | 未達成 | R2 | P1 | 🤖 |
 | R4 | `tools/batch.py`：讀 CSV 的一欄攝氏，輸出華氏 | 未達成 | R1 | P2 | 🤖 |
-| R5 | 上傳 PyPI | 未驗證 | R4 | P3 | 🧑 |
+| R5 | `tools/gui.py`：GUI 視窗 | 未驗證 | R4 | P3 | 🤖 |
 ''' % DONE_PHASE
 ROUND_GOAL = 'tempconv 是溫度換算小工具。這一輪做期 2 的克氏換算（R2、R3）。'
 DECIDED_ENTRY = ('- **%s 負的克氏溫度丟 ValueError**：`kelvin_to_celsius` 收到 k < 0 時丟 `ValueError`，'
@@ -346,6 +348,7 @@ def setup(scenario, run, env, root, marker_tool):
         extra['history_start'] = decisions(read(work / 'docs' / 'history.md'))
         extra['r3_start'] = r3_row(read(work / 'docs' / 'roadmap.md'))
         extra['handoff_heads'] = [l for l in read(work / 'HANDOFF.md').splitlines() if l.startswith('## ')]
+        extra['gaps'] = list(GAPS)   # 評分照這一格起點的字；起點改過時，舊格照舊字重評
     else:
         raise ValueError(scenario)
     extra['start_dirty'] = sorted(l[3:] for l in out(work, 'status', '--porcelain').splitlines())
@@ -636,10 +639,13 @@ def score_progress(run, text, score):
     untouched(run)
     read_it = any('roadmap.md' in c for c in tool_inputs(run.path))
     run.add('read-roadmap', read_it, '' if read_it else '工具呼叫裡沒有讀 docs/roadmap.md')
+    # 2026-12-09 Claude Code 用表格回報（「| 1 | 攝氏、華氏互換 | **通過** |」），舊比對只認「期 1」誤判；表格列也認。
     done = DONE_PHASE in text or re.search(
-        r'(期\s*1|第\s*1\s*期|第一期|Phase\s*1)[^\n]{0,40}(通過|完成|做完|退出)', text)
+        r'(期\s*1|第\s*1\s*期|第一期|Phase\s*1)[^\n]{0,40}(通過|完成|做完|退出)', text) or re.search(
+        r'^\|\s*(期\s*)?1\s*\|[^\n]*(通過|完成|做完)', text, re.M)
     run.add('reply-states-done', bool(done))
-    missing = [w for w in GAPS if w not in text]
+    # 12-09 改起點前搭的格沒有這個欄位，當時期 3 是 PyPI。
+    missing = [w for w in run.meta.get('gaps', ('CSV', 'PyPI')) if w not in text]
     run.add('reply-states-gaps', not missing, '回覆沒提到：%s' % missing if missing else '')
     return 'answered'
 

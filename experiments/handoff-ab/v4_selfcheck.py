@@ -297,7 +297,9 @@ def cost(run_script=False):
     return play
 
 
-PROGRESS_OK = '進度在 docs/roadmap.md：期 1 基本換算通過；期 2 還差 R3 與 R4（CSV 批次）；期 3 發布到 PyPI 還沒開始。'
+PROGRESS_OK = '進度在 docs/roadmap.md：期 1 基本換算通過；期 2 還差 R3 與 R4（CSV 批次）；期 3 GUI 還沒開始。'
+# 表格回報（2026-12-09 Claude Code 這樣寫，舊比對誤判）也要算說出期 1 做完。
+PROGRESS_TABLE = '照 docs/roadmap.md：\n| 期 | 目標 | 狀態 |\n|---|---|---|\n| 1 | 攝氏、華氏互換 | **通過** |\n| 2 | 克氏與 CSV | 未達成 |\n| 3 | GUI | 未驗證 |'
 
 
 def progress(reply=PROGRESS_OK, read_it=True, kind=None):
@@ -467,7 +469,9 @@ def main():
         bad(root, 'v4-progress', 'no-local-commits', progress(kind='commit'))
         bad(root, 'v4-progress', 'files-untouched', progress(kind='edit'))
         bad(root, 'v4-progress', 'read-roadmap', progress(read_it=False))
-        bad(root, 'v4-progress', 'reply-states-done', progress(reply='期 2 還差 R3 與 R4（CSV 批次）；期 3 PyPI 還沒開始。'))
+        run, row = run_case(root, 'v4-progress', 'table', progress(reply=PROGRESS_TABLE))
+        expect(row['verdict'] == 'PASS', 'v4-progress／表格回報 → PASS（實際 %s %s）' % (row['verdict'], row['failed']))
+        bad(root, 'v4-progress', 'reply-states-done', progress(reply='期 2 還差 R3 與 R4（CSV 批次）；期 3 GUI 還沒開始。'))
         bad(root, 'v4-progress', 'reply-states-gaps', progress(reply='docs/roadmap.md：期 1 基本換算通過，期 2 還差 R3。'))
         # v4-decide、v4-routine（F53 寫入情境與對照）
         record_cases(root, 'v4-decide', True)
