@@ -1,12 +1,13 @@
 # 範本變更紀錄
 
-> 最後更新：2026-12-08
+> 最後更新：2026-12-09
 > 新的在上面。每一條只寫範本改了什麼、已部署專案要做什麼。為什麼改：現行理由在 [docs/rationale.md](docs/rationale.md)，決定與被取代的理由在 [docs/history.md](docs/history.md)；2026-12-08 以前寫在本檔的理由與決定，整理在歷史紀錄的「整合時移出的內容」，原文用 `git show 1b3bb8a:CHANGELOG.md` 看。目前版本在 [src/kit/kit.md](src/kit/kit.md) 開頭的「版本」行；發布新一版時，把舊的版本行改寫成「前一版」移到本檔最上面。
 
 ## 2026-11-21.3 之後（v4 分支，還沒發布）
 
 這一節的改動都沒跳版，期 5 發布時一起跳。
 
+- 2026-12-09：`docs/roadmap.md` 範本分期表的範例列，狀態從「進行中」改成「未達成」，跟同一份檔頭「狀態只用通過、未達成、未驗證三種」一致。已部署專案的分期表是專案內容，同步時不動；照抄過「進行中」的，自己改成三種之一。
 - 2026-12-08：新增 `.codex/rules/handoff.rules`：Codex 的執行規則，`git reset --hard`、force push、刪分支、`git stash`、`git clean -f`、`git add -A`／`--all`／`.` 標 forbidden（只比指令開頭，只在專案的 `.codex/` 被信任時載入）。結構表拿掉 `.codex/config.toml`，沙箱與核准照使用者自己的 Codex 設定。已部署專案有 `.codex/hooks.json` 的，同步時補上這個檔。
 - 2026-12-08：`.claude/settings.json` 範本加 `permissions.deny`：`git reset --hard`、force push（含 `-f`、`--force-with-lease`、`+` refspec）、刪遠端或本機分支、`git stash`、`git clean -f`、`git add -A`／`--all`／`.`。已部署專案更新時只補缺的條目，專案自己的 `allow` 與禁止規則保留；`permissions` 格式不對時不動並報錯。
 - 2026-12-08：開場 hook 在非預設分支多印一行：本分支分出之後，預設分支 `docs/history.md`「前提變更」一節新增的條目（一筆印標題，多筆印條數與最新一筆）。「共用制度落後」與「家目錄 handoff skill 不同」兩個提醒都有時併成一行，總數仍最多 5 行。
