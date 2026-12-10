@@ -54,7 +54,7 @@
 
 ## 專案驗證與期望快照
 
-- **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover`（fetch、印 git 狀態與 origin 的 HANDOFF，再跑 `tools/verify_bootstrap.py --quiet`，一次拿到摘要與結束碼）；提交與推送用 `tools/repo_handoff.py commit`
+- **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（fetch、印 git 狀態與 origin 的 HANDOFF，跑 `tools/verify_bootstrap.py --quiet`，再寫開工標記並 push；只讀的 session 不加 `--claim`）；提交與推送用 `tools/repo_handoff.py commit`，照專用規則 7 只在交棒與改到約束文件時驗證
 - 2026-12-10 17:52 macOS（Mac）：驗證器 81 項全部通過、exit 0（約 22 秒），`--staged` 也是 0；`tools/run_tests.py` 167 個測試通過（驗證器內跑）。`uv run --offline pytest` 174 個通過；`v4_selfcheck.py` 全部通過，handoff-ab 五支 `test_*.py` 通過。`270ea08` 上 `verify_mutants.py --jobs 4` 76 筆、`project_bootstrap.mutants` 178 筆都全 killed。
 - 未驗證：第八至十二批 PASS 的格多數沒抽查（抽查了 Claude cost、decide；第十一批兩格、第十二批兩格 `v4-drift` 都核對過）；Q72 新加的那一列與 Q74、Q75 改的範本只有第十二批 12 個情境實測；效率改進在本 repo 真實接棒與交棒的省幅（`docs/design/temp/measure_handoff.py sessions --since 2026-12-11`）；Windows 各項、發布驗收、實際已部署專案的同步都沒跑。
 

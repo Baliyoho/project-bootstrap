@@ -69,7 +69,7 @@ python3 -X utf8 tools/build_kit.py
 python3 -X utf8 tools/verify_bootstrap.py
 ```
 
-驗證器最後一行是判定，結束碼 0 才算改完；提交前加 `--staged`。它會跑 `tools/run_tests.py` 的測試套件；另有三支要外部套件的測試用 `uv run --offline pytest tests/test_mdlinks.py tests/test_mdlinks_repo.py tests/test_schema_check.py` 跑。改範本、同步到已部署的專案、改驗證器等各件事的步驟與坑，在 `.claude/skills/` 的操作食譜。
+驗證器最後一行是判定，結束碼 0 才算通過；什麼時候要跑（接棒、交棒提交、改到約束文件的提交）見 `AGENTS.md` 專用規則 7，提交用 `tools/repo_handoff.py commit`，它照那條自動決定。它會跑 `tools/run_tests.py` 的測試套件；另有三支要外部套件的測試用 `uv run --offline pytest tests/test_mdlinks.py tests/test_mdlinks_repo.py tests/test_schema_check.py` 跑。改範本、同步到已部署的專案、改驗證器等各件事的步驟與坑，在 `.claude/skills/` 的操作食譜。
 
 ## 協作方式
 

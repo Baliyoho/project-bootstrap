@@ -13,8 +13,8 @@ description: 在本 repo 交棒、覆寫 HANDOFF.md 時讀。涵蓋本 repo 交�
 
 1. 逐欄核對 `HANDOFF.md`、改成當下狀態（≤80 行；用編輯改過時的段落即可，不必整份重寫）：移除已完成的待辦；未知的事分清是現行故障還是歷史無法歸因；版本與驗證照實際結果寫；沒做完的寫明風險與續作步驟；收工清掉工作中標記。
 2. 等使用者決定的事，先在[待決事項](../../../docs/design/open-questions.md)開 Q；懸置只列 Q 編號與一句話（沒有就寫 `- 無。`），不放進「下一步」。
-3. 期望快照寫這一棒實跑的結果，沒跑的列進「未驗證」。驗證器已在背景跑全套 unittest，交棒不必另跑 `uv run --offline pytest`；它只多那三支要外部套件的測試，有改到相關檔才跑。
-4. 提交與推送用 `python3 -X utf8 tools/repo_handoff.py commit -F - HANDOFF.md [其他檔]`：一次做完逐檔 stage、`--staged` 驗證、commit、push、再 fetch 印出 origin 上的「工作中」。它停下來時照它印的原因處理，不要改用 `git add -A`。
+3. 期望快照寫這一棒實跑的結果，沒跑的列進「未驗證」。驗證器的結果直接寫成交棒提交那次 `--staged` 的「通過」與項數：它沒過 `commit` 就停、不會提交，推上去的快照一定成立，不要為了寫快照先另跑一次。驗證器已在背景跑全套 unittest，交棒不必另跑 `uv run --offline pytest`；它只多那三支要外部套件的測試，有改到相關檔才跑。
+4. 提交與推送用 `python3 -X utf8 tools/repo_handoff.py commit -F - HANDOFF.md [其他檔]`：一次做完逐檔 stage、`--staged` 驗證（「工作中」改回「無（已交棒）」就是交棒提交，它自己會跑；handoff skill 的 B3、B4、B7 在本 repo 就是這一次）、commit、push、再 fetch 印出 origin 上的「工作中」。它停下來時照它印的原因處理，不要改用 `git add -A`。
 
 [為什麼](../../../docs/rationale.md#snapshot)
 
@@ -28,4 +28,4 @@ description: 在本 repo 交棒、覆寫 HANDOFF.md 時讀。涵蓋本 repo 交�
 
 ## 做完怎麼確認
 
-照 [kit-change](../kit-change/SKILL.md)「做完怎麼確認」跑驗證器，看「本 repo 交接狀態」那一項；推送前 fetch，確認 origin 上的工作中標記確實是本 session。[為什麼](../../../docs/rationale.md#rule-4)
+看 `commit` 印的 `[verify] 要跑：交棒提交` 與判定，以及最後印的 origin 上的「工作中」是「無（已交棒）」。不另跑驗證器、不用 grep 找通過的那一行：`--quiet` 只印沒過的項目，沒過 `commit` 就停。推送前的占用核對由 `commit` 開頭的 fetch 與 B1 做。[為什麼](../../../docs/rationale.md#rule-4)

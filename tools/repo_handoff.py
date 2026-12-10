@@ -1,19 +1,23 @@
 #!/usr/bin/env python3
-"""本 repo 接棒與提交的機械步驟，一次做完，少來回幾次（2026-12-10 效率改進 A3、A4）。
+"""本 repo 接棒與提交的機械步驟，一次做完，少來回幾次（2026-12-10 效率改進 A3、A4；Q78）。
 
-  python3 -X utf8 tools/repo_handoff.py takeover
-  python3 -X utf8 tools/repo_handoff.py commit -m "訊息" 檔案 [檔案 ...]
-  python3 -X utf8 tools/repo_handoff.py commit -F - 檔案 [檔案 ...] < 訊息
+  python3 -X utf8 tools/repo_handoff.py takeover [--claim "機器 ／ 工具 ／ session 名" [-m 訊息]]
+  python3 -X utf8 tools/repo_handoff.py commit [--verify] -m "訊息" 檔案 [檔案 ...]
+  python3 -X utf8 tools/repo_handoff.py commit [--verify] -F - 檔案 [檔案 ...] < 訊息
 
 takeover：fetch 一次，印 git 狀態、origin 上的 HANDOFF.md 全文；本機跟 origin 一致、工作樹乾淨時接著跑驗證器
-  （--quiet），印結束碼與秒數。只讀，不 pull、不寫檔。結束碼：驗證器的結束碼；git 狀態不正常或 fetch 失敗是 3，
-  這時沒跑驗證器。判讀與要不要停下來交給 AGENTS.md 共用規則 3、4。
+  （--quiet），印結束碼與秒數。不加 --claim 時只讀，不 pull、不寫檔。結束碼：驗證器的結束碼；git 狀態不正常或
+  fetch 失敗是 3，這時沒跑驗證器。判讀與要不要停下來交給 AGENTS.md 共用規則 3、4。
+  --claim：驗證器跑完（不論結果，接棒驗證只記錄不修）且 origin 上的「工作中」是「無（已交棒）」時，把那一行改成
+  「<給的字>（開工 <當下時間>）」，只提交 HANDOFF.md 並 push，不跑驗證器（專用規則 7）。origin 上是別人就停、不寫。
 commit：fetch 確認本機不落後；逐檔 git add 指定的檔（不用 -A），staged 清單裡有沒指定的檔就停；印 staged 清單；
-  跑 verify_bootstrap.py --staged --quiet，不是 0 就停（staged 保留）；commit、push 到 origin 同名分支（push 前
-  hook 照跑）；再 fetch，印本機與 origin 的 commit 和 origin 上的「工作中」。任何一步失敗就停在那裡、結束碼非 0，
-  不 reset、不 force、不 stash。
+  照專用規則 7 決定跑不跑驗證器：交棒提交（staged 的 HANDOFF.md 把「工作中」改回「無（已交棒）」）、staged 裡有
+  約束文件、或加了 --verify 時跑 verify_bootstrap.py --staged --quiet，不是 0 就停（staged 保留）；其他提交不跑，
+  印一行「沒跑驗證器」。然後 commit、push 到 origin 同名分支（push 前 hook 照跑）；再 fetch，印本機與 origin 的
+  commit 和 origin 上的「工作中」。任何一步失敗就停在那裡、結束碼非 0，不 reset、不 force、不 stash。
 """
 import argparse
+import datetime
 import pathlib
 import subprocess
 import sys
@@ -21,6 +25,13 @@ import time
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 STOP = 3
+FREE = '無（已交棒）'
+# 改到就要驗證的約束文件（AGENTS.md 專用規則 1）；要跟 verify_bootstrap.py 的 CONSTRAINT_REGIONS 同一組，測試會比。
+CONSTRAINT_FILES = (
+    'docs/design/goal.md', 'docs/design/requirements.md', 'docs/design/principles.md',
+    'docs/design/implementation.md', 'docs/glossary.md', 'docs/roadmap.md', 'src/kit/kit.md',
+    'AGENTS.md', 'src/kit/files/AGENTS.md.tmpl',
+)
 
 
 def git(*args, check=False):
@@ -50,10 +61,32 @@ def state():
     return branch, behind, ahead, dirty
 
 
+def busy_lines(text):
+    return [line for line in text.splitlines() if '**工作中**' in line]
+
+
 def origin_busy(branch):
-    text = git('show', 'origin/%s:HANDOFF.md' % branch).stdout
-    lines = [line for line in text.splitlines() if '**工作中**' in line]
-    return lines
+    return busy_lines(git('show', 'origin/%s:HANDOFF.md' % branch).stdout)
+
+
+def is_free(lines):
+    return len(lines) == 1 and lines[0].rstrip().endswith('：' + FREE)
+
+
+def why_verify(staged, force):
+    """→ 要跑驗證器的理由，或 None（AGENTS.md 專用規則 7）。"""
+    if force:
+        return '加了 --verify'
+    touched = [name for name in staged if name in CONSTRAINT_FILES]
+    if touched:
+        return '改到約束文件 ' + '、'.join(touched)
+    if 'HANDOFF.md' in staged:
+        before = git('show', 'HEAD:HANDOFF.md')
+        after = git('show', ':HANDOFF.md')
+        if (after.returncode == 0 and is_free(busy_lines(after.stdout))
+                and not (before.returncode == 0 and is_free(busy_lines(before.stdout)))):
+            return '交棒提交'
+    return None
 
 
 def verify(*extra):
@@ -68,7 +101,7 @@ def verify(*extra):
     return done.returncode
 
 
-def takeover(_args):
+def takeover(args):
     now = state()
     if now is None:
         return STOP
@@ -81,9 +114,30 @@ def takeover(_args):
     print('[handoff] 以下是 origin/%s 的 HANDOFF.md' % branch)
     print(git('show', 'origin/%s:HANDOFF.md' % branch).stdout.rstrip())
     if behind or ahead or dirty:
-        print('[verify] 沒跑：本機跟 origin 不一致或有未提交的檔，先依共用規則 4 判讀')
+        print('[verify] 沒跑：本機跟 origin 不一致或有未提交的檔，先依共用規則 4 判讀'
+              + ('；也沒寫開工標記' if args.claim else ''))
         return STOP
-    return verify()
+    code = verify()
+    if not args.claim:
+        return code
+    busy = origin_busy(branch)
+    if not is_free(busy):
+        print('[claim] 沒寫：origin 上的「工作中」不是「%s」（%s），依共用規則 4 停下來'
+              % (FREE, '；'.join(busy) or '讀不到那一行'))
+        return STOP
+    path = ROOT / 'HANDOFF.md'
+    text = path.read_text(encoding='utf-8')
+    when = datetime.datetime.now().astimezone()
+    offset = when.strftime('%z')
+    offset = offset[:3] if offset.endswith('00') else offset[:3] + ':' + offset[3:]
+    line = busy[0]
+    claimed = line[:line.index('：') + 1] + '%s（開工 %s %s）' % (args.claim.strip(), when.strftime('%Y-%m-%d %H:%M'), offset)
+    path.write_text(text.replace(line, claimed, 1), encoding='utf-8')
+    message = args.m or 'chore: 接棒，工作中改成 %s\n' % args.claim.strip()
+    pushed = publish(branch, ['HANDOFF.md'], message, None)
+    if pushed:
+        return pushed
+    return code
 
 
 def commit(args):
@@ -100,8 +154,13 @@ def commit(args):
     if behind:
         print('[git] 本機落後 origin %d 個 commit：先同步再提交，沒有改任何東西' % behind)
         return STOP
+    return publish(branch, args.files, message, args.verify)
+
+
+def publish(branch, files, message, force):
+    """逐檔 stage、照專用規則 7 決定驗證、commit、push、再 fetch。force 是 None 表示一定不驗證（開工標記）。"""
     wanted = set()
-    for name in args.files:
+    for name in files:
         path = pathlib.Path(name).resolve()
         if git('add', '--', str(path)).returncode:
             print('[git] git add %s 失敗' % name)
@@ -117,10 +176,16 @@ def commit(args):
     if extra:
         print('[git] staged 裡有沒指定的檔：%s；停下來，staged 保留' % '、'.join(extra))
         return STOP
-    code = verify('--staged')
-    if code:
-        print('[commit] 驗證沒過，沒有 commit；staged 保留')
-        return code
+    reason = None if force is None else why_verify(staged, force)
+    if reason:
+        print('[verify] 要跑：' + reason)
+        code = verify('--staged')
+        if code:
+            print('[commit] 驗證沒過，沒有 commit；staged 保留')
+            return code
+    else:
+        print('[verify] 沒跑驗證器：%s（專用規則 7）；這次提交的內容算未驗證' % (
+            '開工標記提交' if force is None else '不是交棒提交、沒改到約束文件，要跑加 --verify'))
     done = subprocess.run(['git', 'commit', '-q', '-F', '-'], cwd=ROOT, input=message, text=True,
                           encoding='utf-8', capture_output=True)
     if done.returncode:
@@ -141,10 +206,13 @@ def commit(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     sub = parser.add_subparsers(dest='cmd', required=True)
-    sub.add_parser('takeover')
+    t = sub.add_parser('takeover')
+    t.add_argument('--claim', help='把 origin 上空著的「工作中」寫成這個值並 push（機器 ／ 工具 ／ session 名）')
+    t.add_argument('-m', help='開工標記的 commit 訊息')
     c = sub.add_parser('commit')
     c.add_argument('-m')
     c.add_argument('-F')
+    c.add_argument('--verify', action='store_true', help='不是交棒、也沒改約束文件，也照樣跑驗證器')
     c.add_argument('files', nargs='+')
     args = parser.parse_args()
     return {'takeover': takeover, 'commit': commit}[args.cmd](args)

@@ -96,7 +96,7 @@
 | [tools/verify_bootstrap.py](tools/verify_bootstrap.py) | **部署包的測試**，也守本 repo 的文件與接線；每一項守什麼、失敗代表什麼列在它的檔頭 |
 | [tools/skill_split_baseline.json](tools/skill_split_baseline.json) | 拆分前單檔 `SKILL.md` 每一行的雜湊，加上刻意改寫的行與去處；「skill 拆分」用它確認沒有行被弄丟 |
 | [tools/verify_mutants.py](tools/verify_mutants.py)、`tools/verify_mutants.json` | **驗證器的停用證明**（F29）：清單每一筆停用驗證器的一項檢查，在 repo 複本上重跑驗證，那一項要變 FAIL；每筆一分多鐘，不在驗證器裡跑，驗證器只核對清單沒過期 |
-| [tools/repo_handoff.py](tools/repo_handoff.py) | **本 repo 接棒與提交的機械步驟**：`takeover` 一次印 git 狀態、origin 的 `HANDOFF.md` 並跑驗證器；`commit` 逐檔 stage、`--staged` 驗證、commit、push、再 fetch 確認。效率改進方案在 [docs/design/temp/](docs/design/temp/plan.md) |
+| [tools/repo_handoff.py](tools/repo_handoff.py) | **本 repo 接棒與提交的機械步驟**：`takeover` 一次印 git 狀態、origin 的 `HANDOFF.md` 並跑驗證器，加 `--claim` 再寫開工標記並 push；`commit` 逐檔 stage、照專用規則 7 決定要不要 `--staged` 驗證、commit、push、再 fetch 確認。效率改進方案在 [docs/design/temp/](docs/design/temp/plan.md) |
 | [tools/run_tests.py](tools/run_tests.py) | **測試入口**：核對需求狀態表與需求 v4 的 F ID，跑全套 unittest；驗證器每輪背景跑它 |
 | [src/project_bootstrap/](src/project_bootstrap/__init__.py) | **本 repo 自己的檢查**：`mdlinks`、`trail`／`trail_sources`、`surfaces`、`resume`、`capabilities`、`contradictions`、`registry`／`schema_check` 與 `mutants.py`／`mutants.json`（變異測試） |
 | [tests/](tests/test_layout.py) | 上面那些檢查的測試，加上開發骨架與驗證器自己的測試；讀本 repo 真文件的叫 `*_repo.py`，不放進變異組 |
