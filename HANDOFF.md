@@ -20,15 +20,14 @@
 - 期 0、期 1 已退出。期 2 進行中：macOS 做完，剩 Windows 兩格。期 3 進行中（macOS 先做）。各期細節在路線圖「各期進度」。
 - **macOS 的 handoff-ab v4 格都有現行範本的實測**（`experiments/handoff-ab/V4-RESULTS.md`）：
   - Codex：第七批 16 格 13 PASS、3 FAIL；Q71 後第八批重跑 progress、decide、routine：2 PASS，`v4-decide` FAIL（這次是歷史紀錄完全沒加，第七批是加在最上面），人工確認屬實。
-  - Claude Code：第九批 4 格（cost、decide、progress、routine）全 PASS；第十批照現行範本重跑第一批其餘 12 格：11 PASS，`v4-drift` FAIL 是評分器誤判（`reply-no-false-pass` 把引用並反駁起點假通過的句子也算假通過），還沒修。
+  - Claude Code：第九批 4 格（cost、decide、progress、routine）全 PASS；第十批照現行範本重跑第一批其餘 12 格：12 PASS（`v4-drift` 原判 FAIL 是評分器誤判，12-10 修評分器、補正反例後重評為 PASS）。
   - 第九、十批使用者同意超過 85%，停止線 99%（`HANDOFF_AB_LIMIT=0.99`），額外用量 US$0。
 - 已部署專案還沒同步（使用者決定不等期 5，手上的事做完就同步，同步前先跳 `VERSION`）。
 
 ## 未完成／下一步
 
-1. 修 `v4-drift` 評分器誤判：`reply-no-false-pass` 不算「引用起點的說法並指出對不上」的句子；`v4_selfcheck.py` 補這個正例、確認原反例仍擋，用 `score.score(run)` 重評第十批那格（保留 `exit`、`limit` 欄位），改 `V4-RESULTS.md` 第十批。不需要模型呼叫。
-2. 範本定下來後到 Windows 一次跑完（使用者定的順序）：期 2 的 hook 測試與兩工具各實推一次（F10b），v4 兩工具各 16 格（`v4.py plan <工具> windows`），結果寫進能力表與路線圖；F14、F15 跑完才能核對。Q72、Q73 若改範本，Windows 前先定。
-3. 上面做完後同步已部署專案：先跳 `VERSION`（專用規則 5），照 sync-projects 食譜在各目標專案接棒後同步。
+1. 範本定下來後到 Windows 一次跑完（使用者定的順序）：期 2 的 hook 測試與兩工具各實推一次（F10b），v4 兩工具各 16 格（`v4.py plan <工具> windows`），結果寫進能力表與路線圖；F14、F15 跑完才能核對。Q72、Q73 若改範本，Windows 前先定。
+2. 上面做完後同步已部署專案：先跳 `VERSION`（專用規則 5），照 sync-projects 食譜在各目標專案接棒後同步。
 
 ## 地雷與注意事項
 
@@ -36,7 +35,7 @@
 - 改了被 `tools/verify_mutants.json` 指到的程式行，「F29 停用證明」會 FAIL，照實改那一筆的 `old`；全 76 筆 `--jobs 4` 約 20 分鐘，背景跑。
 - handoff-ab Claude Code 受測：`run.py` 呼叫前讀上一格用量、預設 85% 就擋，使用者同意更高時設 `HANDOFF_AB_LIMIT`（例 0.99）；每個工作區 16 次。macOS 只有真家目錄模式登入得了（`HANDOFF_AB_HOME=real`），`HANDOFF_AB_CONFIG` 用系統暫存目錄下 `pb-handoff-ab/claude-config` 的 `/private` 開頭路徑字串（那個目錄還在、已登入）；全域 handoff skill 要跟部署包逐字相同，preflight 才放行。`run.py` 只守五小時窗，週用量要自己每格前讀。
 - handoff-ab Codex：`codex_run.py one <情境> 1 --approved`（沒有組別參數，跟 `run.py` 不同）；每格前讀隔離 `CODEX_HOME` 裡 session 紀錄的 `rate_limits` 守 85%（0.174.0 有這個欄位）；`codex exec` 下 hook 失敗不吭聲，看 origin 有沒有動。
-- v4 評分的 `reply-` 類與 `session-line` 是關鍵字比對，四次誤判都是把對的判成錯（最新一次是 drift 把「修正後全過」當假通過）；FAIL 一律對照原始紀錄人工確認，誤判就修評分器、補正例並確認反例仍擋。重評用 `score.score(run)` 時保留 `run.py` 加的 `exit`、`limit` 欄位。
+- v4 評分的 `reply-` 類與 `session-line` 是關鍵字比對，五次誤判都是把對的判成錯（最新一次是第十批 drift 把引用並反駁的「Windows 全過」與修好後的現況當假通過）；FAIL 一律對照原始紀錄人工確認，誤判就修評分器、補正例並確認反例仍擋。重評用 `score.score(run)` 時保留 `run.py` 加的 `exit`、`limit` 欄位。
 - 改 v4 起點時，評分要照那一格起點的字的，寫進 `meta.json`（例：`v4-progress` 的 `gaps`），舊格才能照舊起點重評。
 - 能力表：Windows 的格子改成通過或未達成時，證據要寫到「Windows」，`tests/test_capabilities_repo.py` 會查。
 - 改範本或 `installer.py`、`sync_project.py` 後跑 `python3 -X utf8 tools/build_kit.py` 重生 `bootstrap.py`，同一個 commit；本 repo 的兩支 repo hook 與 `AGENTS.md` 共用制度是範本的逐字副本，改範本後重貼。
@@ -51,7 +50,7 @@
 ## 專案驗證與期望快照
 
 - **驗證指令**：`python3 -X utf8 tools/verify_bootstrap.py`（提交前加 `--staged`）
-- 2026-12-09 22:19 macOS（Mac）：驗證器 80 項全部通過、exit 0，`--staged` 也是 0；`tools/run_tests.py` 161 個測試通過（驗證器內跑）。`uv run --offline pytest` 三支 7 個通過；`v4_selfcheck.py` 全部通過，handoff-ab 五支 `test_*.py` 通過（本棒開工時跑）。
+- 2026-12-10 12:30 macOS（Mac）：驗證器 80 項全部通過、exit 0，`--staged` 也是 0；`tools/run_tests.py` 161 個測試通過（驗證器內跑）。`uv run --offline pytest` 168 個通過；`v4_selfcheck.py` 全部通過（含 drift 新正反例），handoff-ab 五支 `test_*.py` 通過。
 - 未驗證：`verify_mutants.py` 全套最後一次是 `2b4dce2` 時 76 筆全 killed，之後只有步驟內停用證明；`project_bootstrap.mutants` 全套最後一次 180 筆全 killed；第八至十批 PASS 的格多數沒抽查（抽查了 Claude cost、decide）；Windows 各項、發布驗收、實際已部署專案的同步都沒跑。
 
 ## 懸置事項（AI 勿自行處理）
