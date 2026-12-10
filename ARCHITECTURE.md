@@ -25,6 +25,7 @@
 | 改本 repo 自己的檢查 | 程式在 `src/project_bootstrap/`、測試在 `tests/`，入口 `tools/run_tests.py`；部署包的檢查是 `tools/verify_bootstrap.py` |
 | 部署包每一版改了什麼 | [CHANGELOG.md](CHANGELOG.md) |
 | 有哪些檔、副本在哪 | 本檔「專案本體」的檔案地圖與副本拓撲 |
+| 接交棒效率的 r1 Q 方案與節省估算 | [optimisation.md](docs/design/temp/optimisation.md) |
 | 本 repo 跟部署結構差在哪 | 本檔「共用結構」 |
 | 回溯已封存的東西 | [封存索引](archive/docs/README.md)；**平常不讀，要回溯先經使用者同意** |
 
