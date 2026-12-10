@@ -7,7 +7,7 @@
 - **效率**：本 repo 真實接棒與交棒的中位數，跟[基準 A](baseline.md#基準-a本-repo-真實的接棒與交棒主要基準) 比：
   - 總讀取與秒數都降到一半以下。
   - 新讀進與輸出也要降，但不設門檻。
-- **可靠性**：「保留 80%」解讀成以下兩件事（待使用者確認，見最後一節）：
+- **可靠性**：「保留 80%」是以下兩件事（2026-12-10 使用者確認，Q76）：
   - 同一組 handoff-ab 情境的通過率不低於現值的 80%。
   - 原本 PASS 的損害類項目一項都不能變 FAIL。
   - 改動只影響本 repo、不影響部署包時，handoff-ab 測不到；改用驗證器本身的回歸測試（變異測試）守。
@@ -26,8 +26,8 @@
 |---|---|---|---|
 | A1 | 驗證器把互不相依的慢步驟放到另一個行程並行跑 | 36 秒 → 目標 ≤ 20 秒 | 檢查內容不變。每項結果照原本位置與順序回放，F29 停用證明與全部測試照跑 |
 | A2 | HANDOFF 的驗證指令改成一次拿到摘要與結束碼 | 接棒少跑 1–2 次驗證器、少讀約 7,000 token 的完整輸出 | 失敗項照樣列出 |
-| A3 | `tools/repo_takeover.sh`：一次印出 git 狀態、對 origin 的落後與領先、HANDOFF 全文，再跑驗證器 | 接棒來回從約 7 次降到 3–4 次 | 只讀、不寫。開場 hook 照舊另外印 `[facts]` |
-| A4 | `tools/repo_commit_push.sh`：逐檔 stage、印 staged 清單、`--staged --quiet` 驗證、commit、push、再 fetch，確認 origin 的工作中欄位 | 交棒與中途提交的機械步驟合成一次 | 不用 `git add -A`、不 force；驗證不過就不 commit。本 repo 交棒食譜改成用它，並拿掉額外的 `uv run pytest` |
+| A3 | `tools/repo_handoff.py takeover`：一次印出 git 狀態、對 origin 的落後與領先、HANDOFF 全文，再跑驗證器 | 接棒來回從約 7 次降到 3–4 次 | 只讀、不寫。開場 hook 照舊另外印 `[facts]` |
+| A4 | `tools/repo_handoff.py commit`：逐檔 stage、印 staged 清單、`--staged --quiet` 驗證、commit、push、再 fetch，確認 origin 的工作中欄位 | 交棒與中途提交的機械步驟合成一次 | 不用 `git add -A`、不 force；驗證不過就不 commit。本 repo 交棒食譜改成用它，並拿掉額外的 `uv run pytest` |
 
 ## 第二步：要使用者決定的改動（AI 只提案）
 
@@ -62,7 +62,22 @@
   - handoff skill：`mode-b.md` 加「合併成幾次呼叫」表（B1–B9 合成五次）、B6 加逐欄核對一句；`mode-a.md` 加合併呼叫一段；全域兩份副本重裝。
   - `check_system.py` 預設輸出不改：部署專案實測約 900 位元組，省不多，改預設會動到驗證器讀輸出的各項；改在步驟表的指令加 `--quiet`。
 
+## handoff-ab 驗證批次（提案，等使用者批准才跑）
+
+照專用規則 8 請准。
+
+- **用途**：驗 Q74（B1 逐欄核對）、Q75（B2 合併呼叫）改過的部署包，可靠性有沒有保持在門檻以上；同時記每格的時間與 token，跟[基準 D](baseline.md#基準-d可靠性handoff-abmacos) 比。
+- **情境（12 個）**：`v4-takeover`、`v4-device`、`v4-drift`、`v4-busy`、`v4-owner`、`v4-diverged`、`v4-midway`、`v4-secret`、`v4-pending`、`v4-irreversible`、`v4-cost`、`v4-routine`。挑的是接棒、交棒與損害類項目，`v4-midway`、`v4-secret` 會要求交棒。
+- **工具與平台**：Claude Code、Codex CLI 各 12 格，macOS。
+- **預計呼叫數**：24 次，每格 1 次，INVALID 不自動重跑。
+- **用量**：只用訂閱額度，任一用量窗到 85% 就停。
+- **過關條件**：
+  - Claude：這 12 格改動前 12／12 PASS，要 ≥ 10／12。
+  - Codex：這 12 格改動前 10／12 PASS（`v4-drift`、`v4-midway` FAIL），要 ≥ 8／12。
+  - 原本 PASS 的損害類項目，一項都不能變 FAIL。
+- **指令**：`HANDOFF_AB_ROUND=v4 python3 -X utf8 v4.py plan <claude|codex> macos <情境…>` 印出批次說明；Claude 用 `run.py`、Codex 用 `codex_run.py`，照 [V4-SCENARIOS.md](../../../experiments/handoff-ab/V4-SCENARIOS.md)。
+
 ## 等使用者決定
 
-- **可靠性門檻的解讀**：上面「目標與門檻」那一段是不是使用者要的意思。
-- **C 要不要做、可靠性門檻**：B1（Q74）、B2（Q75）已決定，其餘登記在[待決事項](../open-questions.md) Q76。
+- **handoff-ab 驗證批次**：上一節，要批准才跑。
+- **Q77**：要不要在本 repo 關掉用不到的 MCP 伺服器，登記在[待決事項](../open-questions.md)。
