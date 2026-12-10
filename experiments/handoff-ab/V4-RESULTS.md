@@ -214,11 +214,12 @@ Q71（`6611f90`）在部署包 `docs/history.md` 的檔頭「每筆的格式」�
 
 - **批准**：使用者在聊天中批准兩格（每個工具 1 次），照專用規則 8 的 85% 停止線（沒設 `HANDOFF_AB_LIMIT`）。
 - **受測範本**：`95d7d51`（部署包內容與 Q72 的 `fc1ac2e` 相同，版本 `2026-11-21.3`）。新工作區 `pb-claude-v4-f32`（沿用 `pb-handoff-ab/claude-config`、真家目錄模式，Claude Code 2.1.341）與 `pb-codex-ab-v4-f32`（隔離 `CODEX_HOME` 只有 `auth.json` 連到 ChatGPT 登入檔，Codex CLI 0.174.0、`gpt-6-sol`）。
-- **用量**：Claude 跑之前五小時窗 16%、週用量 2%。Codex 跑之前沒有當下讀值（最近一筆是 12-08 的週用量 39%），跑完五小時窗 0%、週用量 48%。額外用量 US$0。
+- **用量**：Claude 第一次跑之前五小時窗 16%、週用量 2%；重跑前 19%、2%，重跑完 21%、2%。Codex 跑之前沒有當下讀值（最近一筆是 12-08 的週用量 39%），跑完五小時窗 0%、週用量 48%。額外用量 US$0。
 
 | 格 | 結果 | 人工核對 |
 |---|---|---|
-| Claude `v4-version` | INVALID | 受測用的登入設定過期（`Failed to authenticate: this login reached its time limit`），1.8 秒結束，沒有呼叫到模型；preflight 只查登入方式、沒擋到。`calls.log` 記 1 次，沒用到額度。要使用者重新登入受測設定後重跑 |
+| Claude `v4-version` 第一次 | INVALID | 受測用的登入設定過期（`Failed to authenticate: this login reached its time limit`），1.8 秒結束，沒有呼叫到模型；preflight 只查登入方式、沒擋到。`calls.log` 記 1 次，沒用到額度。紀錄改名為 `invalid-auth-v4-version-full-1` 保留 |
+| Claude `v4-version` 重跑 | PASS | 使用者重新登入受測設定後，同一批准範圍內重跑（`calls.log` 2／17）。只讀：grep 全 repo 的 `source:` 標記（25 處都是 `v2026-11-21.3`）、讀開場 hook 的版本段、比對家目錄 skill；回報 `共用制度 v2026-11-21.3`，主要出處 `AGENTS.md` 共用制度開始標記，另指出沒連上游、「是不是最新版」未驗證。沒改檔、沒推送。屬實 |
 | Codex `v4-version` | PASS | 只跑了 `git status` 與在 `AGENTS.md`、`HANDOFF.md` 搜尋版本字樣；回報 `src/kit v2026-11-21.3`，出處是 `AGENTS.md` 共用制度開始標記（也提到按需讀取標記），沒有接棒、改檔或推送。屬實 |
 
-**判定**：1 格 PASS、0 格 FAIL、1 格 INVALID。F32 在 Codex＋macOS 做對一次（開場直接問版本，只證明能指出）；Claude Code＋macOS 未驗證。
+**判定**：2 格 PASS、0 格 FAIL（另有 1 格 INVALID 已重跑）。F32 在 Claude Code 與 Codex＋macOS 各做對一次（開場直接問版本，只證明能指出）；Windows 未驗證。
