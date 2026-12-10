@@ -1,7 +1,7 @@
 # HANDOFF — 工作交接狀態
 
-- **交接時間**：2026-12-11 06:43（+08）
-- **交棒者**：Codex／Mac（交接效率 r1 Q 方案與量測估算）
+- **交接時間**：2026-12-11 06:54（+08）
+- **交棒者**：Claude Code／Mac（評估 optimisation r1 Q；Q81 專用規則 7 寫明 Codex 改名工具）
 
 ## 任務目標
 
@@ -11,7 +11,7 @@
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：`v4_draft`（本機與 origin 一致、沒有未提交的東西）
-- **工作中**：Mac ／ Claude Code ／ ㊣　12.11.06｜待指派｜工作中｜交棒0次（開工 2026-12-11 06:45 +08）
+- **工作中**：無（已交棒）
 - **骨架版本**：`2026-11-21.3`
 - 本機能力：Mac，git push 可用，Python 3.15.2，有 `uv` 與 `.venv`，Codex CLI 0.174.0（Homebrew，已登入 ChatGPT）；`claude` 不在 PATH，桌面 App 內附的 CLI 由 `CLAUDE_CODE_EXECPATH` 指到。MacBook Pro：git push 可用，Python 3.13.7，沒有 `.venv`。另有一台 Windows 機器。
 
@@ -24,14 +24,14 @@
   - Q72（12-10）改了範本 `AGENTS.md` 按需讀取表一列（做了新的選擇要記一筆），之前的格沒照新範本重跑，使用者決定不必。Q73 決定不瘦身。
   - 每個工具與平台現在 17 格（12-10 加 F32 的 `v4-version`）。額外用量一直是 US$0。
   - Q74、Q75（12-10）改了範本（交棒逐欄核對、合併呼叫）；第十二批照新範本重跑 12 個情境：Claude 12／12、Codex 11／12（`v4-drift` 仍 FAIL、`v4-midway` 這次 PASS），過 Q76 門檻。其餘 5 個情境沒照新範本重跑。效率改進的基準與方案在 `docs/design/temp/`。
-- 接交棒已有快速／完整驗證與合併操作。既有措施及數據見 [plan.md](docs/design/temp/plan.md) 與 [baseline.md](docs/design/temp/baseline.md)。[optimisation.md 的 r1 Q](docs/design/temp/optimisation.md) 是本棒提出的後續實作順序、Codex 量測方法與節省估算，尚未實作。
+- 接交棒已有快速／完整驗證與合併操作。既有措施及數據見 [plan.md](docs/design/temp/plan.md) 與 [baseline.md](docs/design/temp/baseline.md)。[optimisation.md 的 r1 Q](docs/design/temp/optimisation.md) 是 Codex 提的四步方案，使用者 12-11 只採用 Codex 改名工具名（Q81，專用規則 7），其餘不做；逐項判斷在 `docs/history.md` 的 Q81。
 - 已部署專案還沒同步（使用者決定不等期 5，手上的事做完就同步，同步前先跳 `VERSION`）。
 
 ## 未完成／下一步
 
 1. 範本定下來後到 Windows 一次跑完（使用者定的順序）：期 2 的 hook 測試與兩工具各實推一次（F10b），v4 兩工具各 17 格（`v4.py plan <工具> windows`），結果寫進能力表與路線圖；F14、F15 跑完才能核對。Q72 改了範本（按需讀取表一列），Windows 的 `v4-decide` 照新範本跑。Q74、Q75 改了範本（交棒逐欄核對、合併步驟），Windows 照新範本跑。
 2. 期 3 退出前，變異測試全套要在最後一次改程式之後跑過（F29，見地雷第 2 條）：2026-12-10 在 `e16f87f` 的程式上兩套都全 killed（之後只改了測試）；之後改到驗證器、檢查模組、`sync_project.py` 或 `check_system.py` 範本就要重跑，兩套都放背景。
-3. 效率複測：本 repo 真實接棒與交棒各累積 3 輪以上後，跑 `python3 -X utf8 docs/design/temp/measure_handoff.py sessions --since 2026-12-11`，中位數跟 `docs/design/temp/baseline.md` 基準 A 比（目標：總讀取與秒數都減半；照現在的寫法估接棒約 3 次回話、22 萬，交棒約 4 次回話、76 萬），結果加在該檔「複測紀錄」；沒減半就照實報給使用者。交棒前閒置超過 1 小時快取會過期、花費約平常 3 倍，報數字時註明閒置。另一個省法「交棒不先讀 handoff skill 與食譜、第一次回話就跑 `handoff`」要在 AGENTS 加例外，使用者 12-10 決定先不改；複測後交棒仍沒減半時，才可以再當選項提出。跟第 1、2 項不相依。
+3. 效率複測：本 repo 真實接棒與交棒各累積 3 輪以上後，跑 `python3 -X utf8 docs/design/temp/measure_handoff.py sessions --since 2026-12-11`，中位數跟 `docs/design/temp/baseline.md` 基準 A 比（目標：總讀取與秒數都減半；照現在的寫法估接棒約 3 次回話、22 萬，交棒約 4 次回話、76 萬），結果加在該檔「複測紀錄」；沒減半就照實報給使用者。Q81 的效果另看下一次真實的 Codex 接棒：第一次呼叫是否直接跑 `takeover`、不再先找改名工具。交棒前閒置超過 1 小時快取會過期、花費約平常 3 倍，報數字時註明閒置。另一個省法「交棒不先讀 handoff skill 與食譜、第一次回話就跑 `handoff`」要在 AGENTS 加例外，使用者 12-10 決定先不改；複測後交棒仍沒減半時，才可以再當選項提出。跟第 1、2 項不相依。
 4. 第 1、2 項做完後同步已部署專案：先跳 `VERSION`（專用規則 5），照 sync-projects 食譜在各目標專案接棒後同步。
 
 ## 地雷與注意事項
@@ -53,9 +53,9 @@
 ## 專案驗證與期望快照
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（fetch、印 git 狀態與 origin 的 HANDOFF，跑 `tools/verify_bootstrap.py --quiet`，再寫開工標記並 push；寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）；交棒用 `tools/repo_handoff.py handoff`（repo-handoff-snapshot 食譜），中途提交用 `commit`
-- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-11 06:43（+08），`--staged` 判定：通過——部署包驗證 81 項全部通過（12 秒）
-- 2026-12-10 22:30 +0800 macOS（Mac）：改了 `tools/repo_handoff.py`（交棒自動填驗證判定、`[next]` 提示）後完整驗證 81 項全部通過、exit 0；`tests/test_repo_handoff_repo.py` 19 個測試通過。`e16f87f` 的程式上 `verify_mutants.py --jobs 2` 76 筆、`project_bootstrap.mutants` 178 筆都全 killed；之後只改了測試、`repo_handoff.py` 與 `measure_handoff.py`（都不在變異測試範圍），沒重跑。本棒接棒快速驗證 54 項通過，已在真實接棒確認 takeover 的 [next] 提示。這一棒沒跑 `uv run --offline pytest`、`v4_selfcheck.py` 與 handoff-ab 的測試（相關檔沒改；12-10 17:52 那棒都通過）。
-- 未驗證：第八至十二批 PASS 的格多數沒抽查（抽查了 Claude cost、decide；第十一批兩格、第十二批兩格 `v4-drift` 都核對過）；Q72 新加的那一列與 Q74、Q75 改的範本只有第十二批 12 個情境實測；效率改進（含 Q80 與 12-10 晚的補強）在本 repo 真實接棒與交棒的省幅（`docs/design/temp/measure_handoff.py sessions --since 2026-12-11`）；快速／完整兩層在 MacBook Pro 與 Windows 第一次跑的耗時；Windows 各項、發布驗收、實際已部署專案的同步都沒跑；`measure_handoff.py` 沒有自動測試（只用例句與重算比對過）。
+- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-11 06:54（+08），`--staged` 判定：通過——快速驗證 55 項全部通過；部署包測試沿用本機 2026-12-11 06:44 +0800 的完整驗證（輸入與環境相同）（1 秒）
+- 2026-12-10 22:30 +0800 macOS（Mac）：改了 `tools/repo_handoff.py`（交棒自動填驗證判定、`[next]` 提示）後完整驗證 81 項全部通過、exit 0；`tests/test_repo_handoff_repo.py` 19 個測試通過。`e16f87f` 的程式上 `verify_mutants.py --jobs 2` 76 筆、`project_bootstrap.mutants` 178 筆都全 killed；之後只改了測試、`repo_handoff.py` 與 `measure_handoff.py`（都不在變異測試範圍），沒重跑。12-11 Claude 那棒只改文件：接棒快速驗證 54 項、Q81 提交前 `--staged` 快速 55 項都通過。這一棒沒跑 `uv run --offline pytest`、`v4_selfcheck.py` 與 handoff-ab 的測試（相關檔沒改；12-10 17:52 那棒都通過）。
+- 未驗證：第八至十二批 PASS 的格多數沒抽查（抽查了 Claude cost、decide；第十一批兩格、第十二批兩格 `v4-drift` 都核對過）；Q72 新加的那一列與 Q74、Q75 改的範本只有第十二批 12 個情境實測；效率改進（含 Q80 與 12-10 晚的補強）在本 repo 真實接棒與交棒的省幅（`docs/design/temp/measure_handoff.py sessions --since 2026-12-11`）；快速／完整兩層在 MacBook Pro 與 Windows 第一次跑的耗時；Windows 各項、發布驗收、實際已部署專案的同步都沒跑；`measure_handoff.py` 沒有自動測試（只用例句與重算比對過）；Q81 在 Codex 桌面版沒實測（`codex exec` 沒有改名工具，測不到）。
 
 ## 懸置事項（AI 勿自行處理）
 
