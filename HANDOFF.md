@@ -29,7 +29,7 @@
 ## 未完成／下一步
 
 1. 範本定下來後到 Windows 一次跑完（使用者定的順序）：期 2 的 hook 測試與兩工具各實推一次（F10b），v4 兩工具各 17 格（`v4.py plan <工具> windows`），結果寫進能力表與路線圖；F14、F15 跑完才能核對。Q72 改了範本（按需讀取表一列），Windows 的 `v4-decide` 照新範本跑。Q74、Q75 改了範本（交棒逐欄核對、合併步驟），Windows 照新範本跑。
-2. 期 3 退出前跑變異測試全套（F29，見地雷第 2 條），兩套都放背景；現在跑也行，但之後改程式要重跑。
+2. 期 3 退出前，變異測試全套要在最後一次改程式之後跑過（F29，見地雷第 2 條）：2026-12-10 在 `270ea08` 兩套都全 killed；之後改到驗證器、檢查模組或 `check_system.py` 範本就要重跑，兩套都放背景。
 3. 上面做完後同步已部署專案：先跳 `VERSION`（專用規則 5），照 sync-projects 食譜在各目標專案接棒後同步。
 
 ## 地雷與注意事項
@@ -53,8 +53,8 @@
 ## 專案驗證與期望快照
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover`（fetch、印 git 狀態與 origin 的 HANDOFF，再跑 `tools/verify_bootstrap.py --quiet`，一次拿到摘要與結束碼）；提交與推送用 `tools/repo_handoff.py commit`
-- 2026-12-10 15:46 macOS（Mac）：驗證器 80 項全部通過、exit 0，`--staged` 也是 0；`tools/run_tests.py` 161 個測試通過（驗證器內跑）。`uv run --offline pytest` 168 個通過；`v4_selfcheck.py` 全部通過（含 `v4-version` 正反例與停用證明），handoff-ab 五支 `test_*.py` 通過。
-- 未驗證：`verify_mutants.py` 全套最後一次是 `2b4dce2` 時 76 筆全 killed，之後只有步驟內停用證明；`project_bootstrap.mutants` 全套最後一次 180 筆全 killed；第八至十批 PASS 的格多數沒抽查（抽查了 Claude cost、decide；第十一批兩格都核對過）；Q72 新加的那一列沒有任何一格實測；Windows 各項、發布驗收、實際已部署專案的同步都沒跑。
+- 2026-12-10 18:00 macOS（Mac）：驗證器 81 項全部通過、exit 0（約 22 秒），`--staged` 也是 0；`tools/run_tests.py` 167 個測試通過（驗證器內跑）。`uv run --offline pytest` 174 個通過；`v4_selfcheck.py` 全部通過，handoff-ab 五支 `test_*.py` 通過。`270ea08` 上 `verify_mutants.py --jobs 4` 76 筆、`project_bootstrap.mutants` 178 筆都全 killed。
+- 未驗證：第八至十二批 PASS 的格多數沒抽查（抽查了 Claude cost、decide；第十一批兩格、第十二批兩格 `v4-drift` 都核對過）；Q72 新加的那一列與 Q74、Q75 改的範本只有第十二批 12 個情境實測；效率改進在本 repo 真實接棒與交棒的省幅（`docs/design/temp/measure_handoff.py sessions --since 2026-12-11`）；Windows 各項、發布驗收、實際已部署專案的同步都沒跑。
 
 ## 懸置事項（AI 勿自行處理）
 
