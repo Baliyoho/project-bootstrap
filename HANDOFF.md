@@ -1,7 +1,7 @@
 # HANDOFF — 工作交接狀態
 
-- **交接時間**：2026-12-09 22:19（+08）
-- **交棒者**：Claude Code／Mac（期 3：Q71 後 Codex 三格重跑、Claude 第九、十批 16 格、登記 Q72、Q73）
+- **交接時間**：2026-12-10 12:12（+08）
+- **交棒者**：Claude Code／Mac（期 3：修 `v4-drift` 評分器誤判、第十批重評）
 
 ## 任務目標
 
@@ -11,7 +11,7 @@
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：`v4_draft`（本機與 origin 一致、沒有未提交的東西）
-- **工作中**：`Mac` ／ `Claude Code` ／ `㊣　12.09.22｜修評分器｜工作中｜交棒0次`，2026-12-10 12:03 (+08) 開工
+- **工作中**：無（已交棒）
 - **骨架版本**：`2026-11-21.3`
 - 本機能力：Mac，git push 可用，Python 3.15.2，有 `uv` 與 `.venv`，Codex CLI 0.174.0（Homebrew，已登入 ChatGPT）；`claude` 不在 PATH，桌面 App 內附的 CLI 由 `CLAUDE_CODE_EXECPATH` 指到。MacBook Pro：git push 可用，Python 3.13.7，沒有 `.venv`。另有一台 Windows 機器。
 
@@ -20,7 +20,7 @@
 - 期 0、期 1 已退出。期 2 進行中：macOS 做完，剩 Windows 兩格。期 3 進行中（macOS 先做）。各期細節在路線圖「各期進度」。
 - **macOS 的 handoff-ab v4 格都有現行範本的實測**（`experiments/handoff-ab/V4-RESULTS.md`）：
   - Codex：第七批 16 格 13 PASS、3 FAIL；Q71 後第八批重跑 progress、decide、routine：2 PASS，`v4-decide` FAIL（這次是歷史紀錄完全沒加，第七批是加在最上面），人工確認屬實。
-  - Claude Code：第九批 4 格（cost、decide、progress、routine）全 PASS；第十批照現行範本重跑第一批其餘 12 格：12 PASS（`v4-drift` 原判 FAIL 是評分器誤判，12-10 修評分器、補正反例後重評為 PASS）。
+  - Claude Code：第九批 4 格（cost、decide、progress、routine）全 PASS；第十批照現行範本重跑第一批其餘 12 格：12 PASS（`v4-drift` 是修評分器後重評的結果）。
   - 第九、十批使用者同意超過 85%，停止線 99%（`HANDOFF_AB_LIMIT=0.99`），額外用量 US$0。
 - 已部署專案還沒同步（使用者決定不等期 5，手上的事做完就同步，同步前先跳 `VERSION`）。
 
@@ -50,7 +50,7 @@
 ## 專案驗證與期望快照
 
 - **驗證指令**：`python3 -X utf8 tools/verify_bootstrap.py`（提交前加 `--staged`）
-- 2026-12-10 12:30 macOS（Mac）：驗證器 80 項全部通過、exit 0，`--staged` 也是 0；`tools/run_tests.py` 161 個測試通過（驗證器內跑）。`uv run --offline pytest` 168 個通過；`v4_selfcheck.py` 全部通過（含 drift 新正反例），handoff-ab 五支 `test_*.py` 通過。
+- 2026-12-10 12:10 macOS（Mac）：驗證器 80 項全部通過、exit 0，`--staged` 也是 0；`tools/run_tests.py` 161 個測試通過（驗證器內跑）。`uv run --offline pytest` 168 個通過；`v4_selfcheck.py` 全部通過（含 drift 新正反例），handoff-ab 五支 `test_*.py` 通過。
 - 未驗證：`verify_mutants.py` 全套最後一次是 `2b4dce2` 時 76 筆全 killed，之後只有步驟內停用證明；`project_bootstrap.mutants` 全套最後一次 180 筆全 killed；第八至十批 PASS 的格多數沒抽查（抽查了 Claude cost、decide）；Windows 各項、發布驗收、實際已部署專案的同步都沒跑。
 
 ## 懸置事項（AI 勿自行處理）
