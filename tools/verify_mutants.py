@@ -84,7 +84,7 @@ def run_one(pristine, mutant, index):
         if mutant['file'].startswith(REBUILD):
             subprocess.run([sys.executable, '-X', 'utf8', 'tools/build_kit.py'], cwd=repo,
                            capture_output=True, timeout=300)
-        done = subprocess.run([sys.executable, '-X', 'utf8', 'tools/verify_bootstrap.py', '--quiet'],
+        done = subprocess.run([sys.executable, '-X', 'utf8', 'tools/verify_bootstrap.py', '--quiet', '--full'],
                               cwd=repo, capture_output=True, text=True, encoding='utf-8',
                               errors='replace', timeout=1800, env=dict(os.environ, VERIFY_JOBS=CHILD_JOBS[0]))
         failed = FAIL_LINE.findall(done.stdout)

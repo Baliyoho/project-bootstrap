@@ -29,6 +29,9 @@ sys.path.insert(0, str(ROOT / 'src'))
 from project_bootstrap.registry import validate  # noqa: E402
 
 NEEDS_UV_MARKER = "raise unittest.SkipTest('needs "
+# 讀本 repo 真文件的測試（2026-12-10 逐檔稽核）：verify_bootstrap.py 的快速驗證只跑這幾支與需求狀態表，
+# 其餘測試的結果只隨程式而變，留給完整驗證。新增讀 repo 文件的測試要加進來。
+QUICK_TESTS = ('test_contradictions_repo', 'test_registry_repo', 'test_resume_repo', 'test_trail_repo')
 BOOK = 'docs/design/requirements.md'
 INDEX = 'docs/status.json'
 
@@ -75,6 +78,8 @@ def run_unit(unit):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     parser.add_argument('--json', action='store_true', help='print the structured report')
+    parser.add_argument('--quick', action='store_true',
+                        help='只跑 QUICK_TESTS（讀本 repo 文件的測試）與需求狀態表')
     parser.add_argument('--jobs', type=int, default=1,
                         help='同時跑幾個行程（預設 1，照舊在本行程依序跑）')
     args = parser.parse_args(argv)
@@ -85,7 +90,7 @@ def main(argv=None):
     for path in sorted((ROOT / 'tests').glob('test_*.py')):
         if NEEDS_UV_MARKER in path.read_text(encoding='utf-8'):
             needs_uv.append('tests/' + path.name)
-        else:
+        elif not args.quick or path.stem in QUICK_TESTS:
             paths.append(path)
     if args.jobs > 1:
         # 2026-12-10：分到多個行程跑，縮短的是等待；每個單位照樣跑完，結果照原順序合起來。
@@ -106,7 +111,7 @@ def main(argv=None):
     report = {'schema': 2, 'acquired_at': datetime.now(timezone.utc).isoformat(),
               'passed': passed, 'registry_errors': errors,
               'tests': {'run': run, 'failed': failed, 'errors': errored, 'skipped': skipped,
-                        'needs_uv': needs_uv}}
+                        'needs_uv': [] if args.quick else needs_uv, 'scope': 'quick' if args.quick else 'full'}}
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))
     else:

@@ -34,6 +34,14 @@ description: 改本 repo 的驗證器、檢查模組或測試時讀。涵蓋 too
 
 [為什麼](../../../docs/rationale.md#dev-notes)
 
+### 快速與完整兩層
+
+- 新增步驟先判斷它查的是什麼：查本 repo 現況或範本文字、又便宜的，留在快速層；部署包程式的情境模擬或要建臨時 repo 的，名字加進 `FULL_ONLY`。只在完整層的步驟不能讀 `FULL_INPUT_EXEMPT` 列的文件，讀了就要拆出快速路徑（照 `step_handoff_refresh`、`step_repo_history_pairs` 用 `FULL` 判斷），或把那份文件從 `FULL_INPUT_EXEMPT` 拿掉。
+- 新增讀本 repo 真文件的測試，加進 `tools/run_tests.py` 的 `QUICK_TESTS`。
+- 變異測試（`verify_mutants.py`）一律用 `--full`。要確定某項在完整層跑過，自己加 `--full`。
+
+[為什麼](../../../docs/rationale.md#rule-4)
+
 ### 本 repo 的文件檢查就是部署後的那一份
 
 - 本 repo 的文件與交接快照檢查跑的是部署後 `check_system.py` 的同一份函式：改 `src/kit/files/tools/check_system.py.tmpl` 等於同時改本 repo 的檢查。讀 `AGENTS.md` 時共用段靠 `SharedBlanked`（`Path` 子類別）塗白，要 Python 3.12。

@@ -9,6 +9,7 @@
   python -X utf8 tools/verify_bootstrap.py
   python -X utf8 tools/verify_bootstrap.py --staged  # B7：驗提交候選與工作樹一致
   python -X utf8 tools/verify_bootstrap.py --keep   # 保留產生的骨架供人工檢查
+  python -X utf8 tools/verify_bootstrap.py --full   # 一定跑完整驗證（變異測試用）
 
 檢查項一覽（守什麼、失敗代表什麼；這是唯一的一份清單，增減檢查項時改這裡；
 取捨經過看 Git 歷史）：
@@ -91,7 +92,11 @@
 Python 版本下限：兩支維護工具、安裝程式與開發環境都是 3.12（MIN_PY），在檔頭就檢查、清楚報錯。
 「Python 版本下限」那一項只查各處宣告同號，不掃有沒有用到更新的 API。
 
-結束碼：0＝全過；1＝有跳過項（缺 bash 之類）但無失敗；2＝有失敗。印「提醒」的項目不影響結束碼。
+兩層（2026-12-10 Q79，AGENTS.md 專用規則 7）：快速驗證每次跑上表查本 repo 現況與範本文字的項目；完整驗證另跑
+`FULL_ONLY` 列的部署包情境、昂貴的反例與全套測試，只在輸入（扣掉 `FULL_INPUT_EXEMPT` 的檔）或環境版本跟本機
+上次完整驗證通過時不同、或加 `--full` 時跑。紀錄在 `.git/verify-bootstrap-full.json`，只在本機。
+
+結束碼：0＝全過；1＝有跳過項（缺 bash 之類）但無失敗，或 `--quick` 時完整驗證需要卻沒跑；2＝有失敗。印「提醒」的項目不影響結束碼。
 本工具唯讀本 repo，只在系統暫存區寫檔。
 """
 import argparse
@@ -111,6 +116,7 @@ import importlib.machinery
 import importlib.util
 import io
 import multiprocessing
+import platform
 import tempfile
 import threading
 import types
@@ -219,6 +225,9 @@ def tool_env(**extra):
 
 results = []  # (status, 標題, 說明)  status: OK / FAIL / SKIP
 QUIET = False
+# False＝快速驗證：只查本 repo 現況與範本文字，部署包的情境測試與昂貴的反例留給完整驗證（2026-12-10 Q79）。
+FULL = True
+FULL_COMPLETED = False  # 完整驗證的排程真的跑完才設，main 才寫本機紀錄
 STAGED = False
 
 
@@ -1645,13 +1654,19 @@ def history_pair_findings(repo, regions=CONSTRAINT_REGIONS, reviewed=HISTORY_PAI
     return bad, noted, None
 
 
+class _QuickSkip(Exception):
+    """快速驗證跳過反例區塊用。"""
+
+
 def step_repo_history_pairs():
     title = '約束文件歷史配對'
     bad, noted, why = history_pair_findings(ROOT)
-    # 反例：在暫存 repo 實際 commit，證明每種情況都分得對；停用比對後反例不再被報出（F29）。
+    # 反例：在暫存 repo 實際 commit，證明每種情況都分得對；停用比對後反例不再被報出（F29）。快速驗證不跑。
     work = pathlib.Path(tempfile.mkdtemp(prefix='repo-history-pairs-'))
     problems = []
     try:
+        if not FULL:
+            raise _QuickSkip
         regions = {'docs/roadmap.md': CONSTRAINT_REGIONS['docs/roadmap.md'],
                    'docs/design/goal.md': CONSTRAINT_REGIONS['docs/design/goal.md']}
         roadmap = '# 路線圖\n\n### 分期與退出條件\n\n期 1。\n\n### 各期進度\n\n進行中。\n'
@@ -1685,6 +1700,8 @@ def step_repo_history_pairs():
             problems.append('核對清單裡的 commit 仍被報出')
         if history_pair_findings(work, {k: (lambda t: '') for k in regions}, {})[0] and target:
             problems.append('停用比對後反例仍被報出——報告不是來自這項比對')
+    except _QuickSkip:
+        pass
     finally:
         shutil.rmtree(work, ignore_errors=True)
     if problems:
@@ -1702,8 +1719,9 @@ def step_repo_history_pairs():
                % (len(noted), HISTORY_FILE, '；'.join(noted[:5])))
         return True
     record('OK', title, '從 %s 出現起，改了約束文件（路線圖只比分期、範本說明只比第 2 節）或共用制度的 commit '
-           '都同時改了它；%d 筆上線前的 commit 逐筆核對過列在 HISTORY_PAIR_REVIEWED；4 種反例與停用比對的負向測試'
-           % (HISTORY_FILE, len(HISTORY_PAIR_REVIEWED)))
+           '都同時改了它；%d 筆上線前的 commit 逐筆核對過列在 HISTORY_PAIR_REVIEWED；%s'
+           % (HISTORY_FILE, len(HISTORY_PAIR_REVIEWED),
+              '4 種反例與停用比對的負向測試' if FULL else '反例與停用比對在完整驗證'))
     return True
 
 
@@ -4076,6 +4094,22 @@ def step_handoff_refresh(dest, tmp):
     `check_system.py --staged` 擋下；有改、或不是交棒提交，都不能誤擋。停用比對後同一個反例不再被抓到（F29）。
     """
     title = '交棒時交接時間更新'
+    if not FULL:
+        # 情境與停用證明在完整驗證；快速驗證只在 --staged 時查本 repo 這次要提交的 HANDOFF。
+        if not STAGED:
+            return None
+        spec = importlib.util.spec_from_file_location('check_system_refresh', dest / 'tools/check_system.py')
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        def show_quick(spec_name):
+            r = git(['show', spec_name], ROOT)
+            return r.stdout if r.returncode == 0 else None
+        found = module.handoff_refresh_problems(show_quick('HEAD:HANDOFF.md'), show_quick(':HANDOFF.md'))
+        if found:
+            record('FAIL', title, '；'.join('本 repo：' + f for f in found))
+            return False
+        record('OK', title, '本 repo 的 staged HANDOFF 查過（交棒沒改交接時間會擋）；情境與停用證明在完整驗證')
+        return True
     work = tmp / 'handoff-refresh'
     shutil.copytree(dest, work, ignore=shutil.ignore_patterns('.git'))
     handoff = work / 'HANDOFF.md'
@@ -5669,8 +5703,9 @@ def step_tests(result=None):
         problem = tests_report_problem(report)
         valid = result.returncode == 0 and not problem
         needs_uv = report['tests'].get('needs_uv', [])
-        detail = problem or ('%s 個測試通過、需求狀態表與需求文件一致%s' % (
-            report['tests']['run'],
+        scope = '讀本 repo 文件的' if report['tests'].get('scope') == 'quick' else ''
+        detail = problem or ('%s 個%s測試通過、需求狀態表與需求文件一致%s' % (
+            report['tests']['run'], scope,
             '（另有 %d 個測試檔要外部套件，A4 不跑、要 uv run pytest：%s）' % (
                 len(needs_uv), '、'.join(needs_uv)) if needs_uv else ''))
     except (ValueError, KeyError, TypeError):
@@ -6308,6 +6343,20 @@ PLAN = (
     (None, None, 'step_global_skill', ()),
     (None, 'main', 'step_disable_proofs', ()),
 )
+# 只在完整驗證跑的步驟（2026-12-10 Q79）：部署包程式的情境模擬，結果只隨部署包與工具的程式、或機器環境而變。
+# 2026-12-10 逐步稽核過：這些步驟不讀 FULL_INPUT_EXEMPT 列的文件，所以只改那些文件不必重跑它們。
+FULL_ONLY = frozenset((
+    'step_deploy_shape', 'step_wiring_cwd', 'step_hook', 'step_busy', 'step_version_check', 'step_git_freshness',
+    'step_handoff_parity', 'step_product_documents', 'step_product_document_policy', 'step_source_staged_parity',
+    'step_product_handoff_flow', 'step_sync_safety', 'step_state_exit', 'step_snapshot_guard',
+    'step_deployed_reason_links', 'step_deployed_history_pairs', 'step_deployed_structure', 'step_deployed_recipes',
+    'step_deployed_documents', 'step_flow_contract', 'step_sync_scope', 'step_sync_mode',
+    'step_deployment_lifecycle', 'step_dev_layout',
+))
+# 改了不會改變完整層結果的路徑：快速層的步驟與 run_tests.py 的 QUICK_TESTS 讀它們，每次都查。
+# 其餘所有追蹤與未追蹤（不含 ignore）的檔都是完整驗證的輸入，改了就要重跑。
+FULL_INPUT_EXEMPT = ('HANDOFF.md', 'AGENTS.md', 'CLAUDE.md', 'CHANGELOG.md', 'docs/', 'experiments/', 'archive/')
+FULL_STAMP = 'verify-bootstrap-full.json'
 # 先送出最慢的組，免得它最後才開跑、拖長總時間（2026-12-10 實測秒數）。
 SLOW_FIRST = ('step_sync_scope', 'hook', 'step_sync_safety', 'step_product_documents',
               'step_product_handoff_flow', 'step_deployed_history_pairs', 'step_snapshot_guard',
@@ -6323,10 +6372,10 @@ def verify_jobs():
     return max(1, total - tests), tests
 
 
-def _run_group(calls, pre, post, root, seen, quiet, staged):
+def _run_group(calls, pre, post, root, seen, quiet, staged, full=True):
     """在另一個行程依序跑同一組的步驟；每步的 results 與輸出分開收，回傳 [(PLAN 序號, results, 輸出)]。"""
-    global QUIET, STAGED
-    QUIET, STAGED = quiet, staged
+    global QUIET, STAGED, FULL
+    QUIET, STAGED, FULL = quiet, staged, full
     root = pathlib.Path(root)
     tmp = root / 'tmp'
     tmp.mkdir(parents=True)
@@ -6365,11 +6414,70 @@ def _run_group(calls, pre, post, root, seen, quiet, staged):
     return out
 
 
+def full_inputs_digest(root=ROOT):
+    """完整驗證的輸入：追蹤與未追蹤（不含 ignore）的檔，扣掉 FULL_INPUT_EXEMPT；照路徑與內容算雜湊。"""
+    listed = run(['git', 'ls-files', '-z', '-c', '-o', '--exclude-standard'], cwd=root)
+    if listed.returncode:
+        return None
+    digest = hashlib.sha256()
+    for rel in sorted(set(p for p in listed.stdout.split('\0') if p)):
+        if rel in FULL_INPUT_EXEMPT or rel.startswith(tuple(e for e in FULL_INPUT_EXEMPT if e.endswith('/'))):
+            continue
+        path = root / rel
+        if not path.is_file():
+            continue
+        digest.update(rel.encode('utf-8') + b'\0' + path.read_bytes() + b'\0')
+    return digest.hexdigest()
+
+
+def environment_fingerprint():
+    """完整驗證結果會隨它變的本機環境：作業系統、Python、git、bash 的版本。"""
+    def first_line(cmd):
+        try:
+            r = run(cmd)
+        except OSError:
+            return None
+        return (r.stdout or r.stderr).strip().split('\n')[0] if r.returncode == 0 else None
+    bash = find_bash()
+    return {'os': '%s %s %s' % (platform.system(), platform.release(), platform.machine()),
+            'python': sys.version.split()[0], 'git': first_line(['git', '--version']),
+            'bash': first_line([bash, '--version']) if bash else None}
+
+
+def full_stamp_path(root=ROOT):
+    r = run(['git', 'rev-parse', '--git-common-dir'], cwd=root)
+    if r.returncode:
+        return None
+    base = pathlib.Path(r.stdout.strip())
+    return (base if base.is_absolute() else root / base) / FULL_STAMP
+
+
+def why_full(stamp, inputs, env):
+    """→ 要跑完整驗證的理由，或 None（本機上次完整驗證通過時，輸入與環境都跟現在相同）。"""
+    if inputs is None:
+        return '算不出輸入雜湊'
+    if not isinstance(stamp, dict):
+        return '這台機器沒有完整驗證通過的紀錄'
+    if stamp.get('inputs') != inputs:
+        return '部署包或工具的程式跟本機上次完整驗證通過時不同'
+    if stamp.get('env') != env:
+        changed = sorted(k for k in set(env) | set(stamp.get('env') or {}) if (stamp.get('env') or {}).get(k) != env.get(k))
+        return '環境跟上次不同：' + '、'.join(changed)
+    return None
+
+
+def read_stamp(path):
+    try:
+        return json.loads(path.read_text(encoding='utf-8'))
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
 def run_checks(dest, tmp):
     jobs, test_jobs = verify_jobs()
     # 測試套件讀來源 repo、用自己的暫存 fixture；其他步驟只改自己那份骨架，所以可以同時跑。
-    with background_command([sys.executable, '-X', 'utf8', str(ROOT / 'tools/run_tests.py'), '--json',
-                             '--jobs', str(test_jobs)], ROOT) as collect:
+    command = [sys.executable, '-X', 'utf8', str(ROOT / 'tools/run_tests.py'), '--json', '--jobs', str(test_jobs)]
+    with background_command(command + ([] if FULL else ['--quick']), ROOT) as collect:
         _run_checks(dest, tmp, collect, jobs)
 
 
@@ -6382,7 +6490,8 @@ def _run_checks(dest, tmp, collect, jobs):
         pre.mkdir()
     gate = bool(seen) and step_check_system(dest)
     allowed = {None: True, 'seen': bool(seen), 'gate': gate}
-    steps = [(index, group, name, args) for index, (when, group, name, args) in enumerate(PLAN) if allowed[when]]
+    steps = [(index, group, name, args) for index, (when, group, name, args) in enumerate(PLAN)
+             if allowed[when] and (FULL or name not in FULL_ONLY)]
     groups = {}
     for index, group, name, args in steps:
         if group != 'main':
@@ -6394,7 +6503,7 @@ def _run_checks(dest, tmp, collect, jobs):
         futures = {}
         for number, key in enumerate(pooled):
             futures[key] = pool.submit(_run_group, groups[key], str(pre), str(dest),
-                                       str(tmp / ('step-%02d' % number)), seen, QUIET, STAGED)
+                                       str(tmp / ('step-%02d' % number)), seen, QUIET, STAGED, FULL)
         replayed = {}
         for index, group, name, _args in steps:
             if group == 'main':
@@ -6406,6 +6515,8 @@ def _run_checks(dest, tmp, collect, jobs):
             _index, found, text = replayed.pop(index)
             sys.stdout.write(text)
             results.extend(found)
+        global FULL_COMPLETED
+        FULL_COMPLETED = FULL
     finally:
         pool.shutdown(wait=True, cancel_futures=True)
 
@@ -6429,6 +6540,13 @@ def step_disable_proofs():
     details = {t: d for _, t, d in results}
     problems = ['%s：%s 裡的原文出現 %d 次（要恰好 1 次），這一筆要先更新' % (c, f, n)
                 for c, f, n in verify_mutants.stale(spec)]
+    if not FULL:
+        # 完整層的項目這次沒跑，項目對照與步驟內停用證明留給完整驗證。
+        if problems:
+            record('FAIL', F29_TITLE, '；'.join(problems[:5]))
+            return False
+        record('OK', F29_TITLE, 'verify_mutants.json %d 筆的原文都恰好出現一次；項目對照在完整驗證' % len(spec['mutants']))
+        return True
     mutated = {m['check'] for m in spec['mutants']}
     problems += ['verify_mutants.json 指到不存在的項目「%s」' % c for c in sorted(mutated - set(titles))]
     # 反例：原文不在檔裡、原文出現兩次，都要被當成過期。
@@ -6833,13 +6951,16 @@ def step_global_skill():
 
 
 def main():
-    global QUIET, STAGED
+    global QUIET, STAGED, FULL, FULL_COMPLETED
     ap = argparse.ArgumentParser()
     ap.add_argument('--quiet', action='store_true',
                     help='只印摘要及 FAIL／SKIP；仍執行全部檢查，結束碼不變')
     ap.add_argument('--staged', action='store_true',
                     help='B7 提交前拒絕未暫存或未追蹤檔，驗證實際 staged 候選')
     ap.add_argument('--keep', action='store_true', help='保留產生的骨架，印出路徑')
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument('--full', action='store_true', help='一定跑完整驗證（變異測試用）')
+    mode.add_argument('--quick', action='store_true', help='只跑快速驗證；完整驗證需要卻沒跑時判定未驗證')
     args = ap.parse_args()
     QUIET = args.quiet
     STAGED = args.staged
@@ -6856,6 +6977,19 @@ def main():
             print('[index] 🔴 ' + '；'.join(problems))
             return 2
         print('[index] staged 提交候選與工作樹一致，無未追蹤檔')
+
+    FULL_COMPLETED = False
+    inputs, env = full_inputs_digest(), environment_fingerprint()
+    stamp_path = full_stamp_path()
+    stamp = read_stamp(stamp_path) if stamp_path else None
+    reason = '加了 --full' if args.full else why_full(stamp, inputs, env)
+    FULL = reason is not None and not args.quick
+    if FULL:
+        print('[mode] 完整驗證：%s' % reason)
+    elif reason:
+        print('[mode] 快速驗證（--quick）；完整驗證需要卻沒跑：%s' % reason)
+    else:
+        print('[mode] 快速驗證：部署包測試沿用本機 %s 的完整驗證（輸入與環境相同）' % stamp.get('at', '?'))
 
     tmp = pathlib.Path(tempfile.mkdtemp(prefix='verify-bootstrap-'))
     dest = tmp / 'gen'
@@ -6884,7 +7018,17 @@ def main():
     if skipped:
         print(f'判定：未驗證——{len(skipped)} 項跳過（{"、".join(skipped)}）')
         return 1
-    print('判定：通過——部署包驗證 %d 項全部通過' % len(results))
+    if not FULL and reason:
+        print('判定：未驗證——快速驗證 %d 項全部通過，但完整驗證需要卻沒跑（%s）' % (len(results), reason))
+        return 1
+    if FULL:
+        if FULL_COMPLETED and stamp_path and inputs and inputs == full_inputs_digest():
+            stamp_path.write_text(json.dumps({'inputs': inputs, 'env': env, 'at': datetime.datetime.now().astimezone()
+                                              .strftime('%Y-%m-%d %H:%M %z')}, ensure_ascii=False), encoding='utf-8')
+        print('判定：通過——部署包驗證 %d 項全部通過' % len(results))
+        return 0
+    print('判定：通過——快速驗證 %d 項全部通過；部署包測試沿用本機 %s 的完整驗證（輸入與環境相同）'
+          % (len(results), stamp.get('at', '?')))
     return 0
 
 
