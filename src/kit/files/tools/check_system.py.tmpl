@@ -394,6 +394,34 @@ def check_snapshot(files):
     return bad
 
 
+def handoff_field(text, label):
+    hits = re.findall(r'^- \*\*' + re.escape(label) + r'\*\*：(.+)$', text, re.M)
+    return hits[0].split('，')[0].strip(' \t\u3000`').strip() if len(hits) == 1 else None
+
+
+def handoff_refresh_problems(before, after):
+    """交棒那一次提交：工作中改回「無（已交棒）」時，交接時間也要跟著改。
+
+    2026-12-10 起共用規則 13 允許逐欄改成當下狀態、不必整份重寫；逐欄改最容易漏的是
+    沒去動的欄位。這裡只守交接時間，其他欄位寫得對不對仍靠 B6 逐項核對。
+    """
+    if before is None or after is None:
+        return []
+    if handoff_field(after, '工作中') != FREE_MARK or handoff_field(before, '工作中') in (None, FREE_MARK):
+        return []
+    if handoff_field(after, '交接時間') == handoff_field(before, '交接時間'):
+        return ['%s 這次是交棒（工作中改回「%s」），交接時間卻跟上一版一樣：'
+                '逐欄核對時漏了，見共用規則 13' % (HANDOFF_FILE, FREE_MARK)]
+    return []
+
+
+def check_handoff_refreshed():
+    def show(spec):
+        p = subprocess.run(['git', 'show', spec], capture_output=True, text=True, encoding='utf-8')
+        return p.stdout if p.returncode == 0 else None
+    return handoff_refresh_problems(show('HEAD:' + HANDOFF_FILE), show(':' + HANDOFF_FILE))
+
+
 def budget_problems(name, text, max_lines, max_bytes=None):
     bad = []
     lines = len(text.splitlines())
@@ -939,6 +967,14 @@ def main():
             print(f'            {b}')
     elif not (why or args.quiet):
         print('[docs]    HANDOFF 引用的項目 ID 都在路線圖，理由檔的段落都有規則連進來，歷史紀錄舊筆沒被改')
+
+    if args.staged:
+        refreshed = check_handoff_refreshed()
+        if refreshed:
+            problems += len(refreshed)
+            print(f'[refresh] 🔴 {refreshed[0]}')
+        elif not args.quiet:
+            print('[refresh] 不是交棒提交，或交棒時交接時間有更新')
 
     counts = check_counts(files)
     if counts:

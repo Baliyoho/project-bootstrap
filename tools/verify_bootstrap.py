@@ -219,6 +219,7 @@ def tool_env(**extra):
 
 results = []  # (status, 標題, 說明)  status: OK / FAIL / SKIP
 QUIET = False
+STAGED = False
 
 
 def record(status, title, detail=''):
@@ -4068,6 +4069,69 @@ print('[x](does-not-exist.md)')
 """
 
 
+def step_handoff_refresh(dest, tmp):
+    """共用規則 13 改成逐欄核對後（2026-12-10 Q74 B1），交棒提交的交接時間要跟著改。
+
+    在骨架副本建 repo：上一版工作中是某個 session，staged 這版改回已交棒。交接時間沒改要被
+    `check_system.py --staged` 擋下；有改、或不是交棒提交，都不能誤擋。停用比對後同一個反例不再被抓到（F29）。
+    """
+    title = '交棒時交接時間更新'
+    work = tmp / 'handoff-refresh'
+    shutil.copytree(dest, work, ignore=shutil.ignore_patterns('.git'))
+    handoff = work / 'HANDOFF.md'
+    original = read_lf(handoff)
+    busy = original.replace('無（已交棒）', '`desk` ／ `Codex CLI` ／ `s`', 1)
+    stamp = re.search(r'^- \*\*交接時間\*\*：(.+)$', original, re.M)
+    bad = []
+    if busy == original or not stamp:
+        record('FAIL', title, '骨架的 HANDOFF.md 讀不到工作中或交接時間欄位')
+        return
+    git(['init', '-q', '-b', 'main'], work)
+    write_lf(handoff, busy)
+    git(['add', '-A'], work)
+    git(['commit', '-qm', 'claim'], work)
+
+    def staged(text, script='tools/check_system.py'):
+        write_lf(handoff, text)
+        git(['add', '--', 'HANDOFF.md'], work)
+        return run([sys.executable, '-X', 'utf8', script, '--staged'], cwd=work)
+
+    renewed = original.replace(stamp.group(0), '- **交接時間**：2099-01-01 00:00（+08）', 1)
+    stale = staged(original)
+    if stale.returncode != 2 or '[refresh]' not in stale.stdout:
+        bad.append('交棒卻沒改交接時間，沒被擋下')
+    if '[refresh] 🔴' in staged(renewed).stdout:
+        bad.append('交接時間有改仍被誤擋')
+    if '[refresh] 🔴' in staged(busy.replace('`s`', '`t`')).stdout:
+        bad.append('不是交棒的提交被誤擋')
+    # 停用：拿掉比對後，同一個反例不再被抓到。
+    source = read_lf(work / 'tools/check_system.py')
+    mutated = source.replace("if handoff_field(after, '交接時間') == handoff_field(before, '交接時間'):",
+                             'if False:', 1)
+    if mutated == source:
+        bad.append('停用證明找不到要停用的比對')
+    else:
+        write_lf(work / 'disabled_check.py', mutated)
+        if '[refresh] 🔴' in staged(original, 'disabled_check.py').stdout:
+            bad.append('停用比對後反例仍被抓到，報告不是來自這項檢查')
+    repo = ''
+    if STAGED:
+        # 本 repo 沒有部署後的 check_system.py：拿骨架那份的同一個函式比本 repo 的 HEAD 與 staged 版。
+        spec = importlib.util.spec_from_file_location('check_system_refresh', work / 'tools/check_system.py')
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        def show(spec_name):
+            r = git(['show', spec_name], ROOT)
+            return r.stdout if r.returncode == 0 else None
+        found = module.handoff_refresh_problems(show('HEAD:HANDOFF.md'), show(':HANDOFF.md'))
+        bad.extend('本 repo：' + f for f in found)
+        repo = '；本 repo 的 staged HANDOFF 也查過'
+    if bad:
+        record('FAIL', title, '；'.join(bad))
+        return
+    record('OK', title, '交棒沒改交接時間被 check_system --staged 擋下；改了或不是交棒不誤擋；停用比對後反例不再被抓到' + repo)
+
+
 def step_snapshot_guard(dest):
     """check_system 交接快照與連結檢查裡「同組情境」沒涵蓋的部分（查核報告 F08）。
 
@@ -6253,6 +6317,7 @@ def _run_checks(dest, tmp, collect, offload):
         step_product_document_policy(dest)
         step_source_staged_parity(dest, tmp)
         step_product_handoff_flow(dest, tmp)
+        step_handoff_refresh(dest, tmp)
     step_sync_coverage(dest)
     step_sync_self_guard()
     offload.replay('step_sync_safety')
@@ -6282,7 +6347,7 @@ def _run_checks(dest, tmp, collect, offload):
 # F29：每項檢查都要能證明「停用它，它的反例就不再被抓到」。有兩種證明：
 # (1) 那一項自己在步驟裡停用檢查重跑反例（列在這裡，紀錄裡要寫到「停用」）；
 # (2) tools/verify_mutants.json 有一筆停用它的 mutant，由 tools/verify_mutants.py 實跑（慢，不在這裡跑）。
-F29_IN_STEP = ('範本不引用不部署的東西', '專用規則理由連結', '專用規則歷史配對', '結構核對', '操作食譜格式', '協作文件之間',
+F29_IN_STEP = ('交棒時交接時間更新', '範本不引用不部署的東西', '專用規則理由連結', '專用規則歷史配對', '結構核對', '操作食譜格式', '協作文件之間',
                '約束文件歷史配對')
 F29_TITLE = 'F29 停用證明'
 
@@ -6702,7 +6767,7 @@ def step_global_skill():
 
 
 def main():
-    global QUIET
+    global QUIET, STAGED
     ap = argparse.ArgumentParser()
     ap.add_argument('--quiet', action='store_true',
                     help='只印摘要及 FAIL／SKIP；仍執行全部檢查，結束碼不變')
@@ -6711,6 +6776,7 @@ def main():
     ap.add_argument('--keep', action='store_true', help='保留產生的骨架，印出路徑')
     args = ap.parse_args()
     QUIET = args.quiet
+    STAGED = args.staged
     results.clear()
 
     if not (ROOT / 'src/kit/kit.md').exists():
