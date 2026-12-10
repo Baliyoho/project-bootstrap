@@ -7,8 +7,10 @@
   python3 -X utf8 docs/design/temp/measure_handoff.py verifier [--runs N]
   python3 -X utf8 docs/design/temp/measure_handoff.py ab RUNS_DIR [RUNS_DIR ...]
 
-sessions：讀 Claude Code 存在家目錄的本 repo 對話紀錄，找使用者訊息短於 20 字、含「接棒」或「交棒」的那一輪，
-算到下一則使用者訊息為止。每一輪的數字：
+sessions：讀 Claude Code 存在家目錄的本 repo 對話紀錄，找要求接棒或交棒的使用者訊息（短於 20 字、不是問句，
+以逗號句號切開後有一段以「接棒」或「交棒」結尾，例如「交棒」「好，先交棒」；「先查交棒那 26 秒」不算），
+算到下一則進來的訊息為止（使用者訊息、背景工作通知、分叉附註都算；工具結果與載入的 skill 內文不算）。
+同一輪出現在幾個檔（續聊或分叉會複製前面的紀錄）只算一次，取回話數最多的那份。每一輪的數字：
   回話數    帶 usage 的模型回應數（同一個 message id 只算一次）
   總讀取    每次回應的 input + cache 建立 + cache 讀取 的加總（每回話都重讀整段對話，所以會累加）
   新讀進    cache 建立的加總（第一次讀進的內容）
@@ -40,18 +42,40 @@ def transcript_dir():
 
 def kind(text):
     text = text.strip()
-    if text.startswith('<') or len(text) >= 20:
+    if not text or text.startswith('<') or len(text) >= 20 or '?' in text or '？' in text:
         return None
-    if '交棒' in text:
-        return '交棒'
-    if '接棒' in text:
-        return '接棒'
+    for clause in re.split(r'[，,。；;！!、\s]+', text):
+        if clause.endswith('交棒'):
+            return '交棒'
+        if clause.endswith('接棒') and not clause.endswith('交接棒'):
+            return '接棒'
     return None
 
 
+def incoming(row):
+    """這一列是不是進來的訊息（開始新的一輪模型回應）；回傳使用者打的字，不是就回 None。
+    工具結果、載入的 skill 內文與圖片（isMeta 的清單）不算；排隊送進來的訊息（isMeta 的字串）算；
+    系統附註（< 開頭的段）不算使用者打的字。"""
+    if row.get('type') != 'user' or not row.get('timestamp'):
+        return None
+    content = (row.get('message') or {}).get('content')
+    if row.get('isMeta') and not isinstance(content, str):
+        return None
+    if isinstance(content, str):
+        pieces = [content]
+    elif isinstance(content, list):
+        if any(isinstance(x, dict) and x.get('type') == 'tool_result' for x in content):
+            return None
+        pieces = [x.get('text', '') for x in content if isinstance(x, dict) and x.get('type') == 'text']
+    else:
+        return None
+    return ' '.join(p.strip() for p in pieces if not p.strip().startswith('<'))
+
+
 def session_turns(since=None, until=None):
-    # 續聊或分叉的 session 會把前面的紀錄整段複製到新檔，同一輪會出現好幾次：用開始時間與數字去重。
-    rows_out, seen = [], set()
+    # 續聊或分叉的 session 會把前面的紀錄複製到新檔，同一輪會出現好幾次；分叉的那份可能只複製到一半，
+    # 所以同一個開始時間只留回話數最多的那份。
+    best = {}
     for path in sorted(transcript_dir().glob('*.jsonl')):
         rows = []
         with path.open(encoding='utf-8') as source:
@@ -61,12 +85,10 @@ def session_turns(since=None, until=None):
                         rows.append(json.loads(line))
                     except json.JSONDecodeError:
                         pass
-        prompts = [(i, r) for i, r in enumerate(rows)
-                   if r.get('type') == 'user' and isinstance((r.get('message') or {}).get('content'), str)
-                   and not r['message']['content'].startswith('<')]
-        for j, (i, r) in enumerate(prompts):
-            label = kind(r['message']['content'])
-            if not label or not r.get('timestamp'):
+        prompts = [(i, r, text) for i, r in enumerate(rows) for text in [incoming(r)] if text is not None]
+        for j, (i, r, text) in enumerate(prompts):
+            label = kind(text)
+            if not label:
                 continue
             start = stamp(r['timestamp'])
             day = start.astimezone().date().isoformat()
@@ -82,11 +104,10 @@ def session_turns(since=None, until=None):
                 continue
             parts = [u for _, u in usage.values()]
             last = max(stamp(t) for t, _ in usage.values())
-            key = (label, r['timestamp'], len(parts), sum(u.get('output_tokens', 0) for u in parts))
-            if key in seen:
+            key = (label, r['timestamp'])
+            if key in best and best[key]['responses'] >= len(parts):
                 continue
-            seen.add(key)
-            rows_out.append({
+            best[key] = ({
                 'kind': label, 'session': path.stem[:8], 'start': start.astimezone().strftime('%m-%d %H:%M'),
                 'responses': len(parts),
                 'read': sum(u.get('input_tokens', 0) + u.get('cache_creation_input_tokens', 0)
@@ -95,7 +116,7 @@ def session_turns(since=None, until=None):
                 'output': sum(u.get('output_tokens', 0) for u in parts),
                 'seconds': round((last - start).total_seconds()),
             })
-    return rows_out
+    return sorted(best.values(), key=lambda r: (r['session'], r['start']))
 
 
 FIELDS = ('responses', 'read', 'new', 'output', 'seconds')
