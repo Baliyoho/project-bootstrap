@@ -1638,19 +1638,45 @@ def history_pair_findings(repo, regions=CONSTRAINT_REGIONS, reviewed=HISTORY_PAI
     born = (out('log', '--diff-filter=A', '--format=%H', '--', HISTORY_FILE) or '').split()
     if not born:
         return [], [], '%s 還沒進 Git' % HISTORY_FILE
-    commits = (out('log', '--no-merges', '--format=%H', 'HEAD', '--not', born[-1] + '^@', '--',
-                   *regions) or '').split()
+    # 一次 git log 拿每個 commit 改了哪些檔（--full-diff：不只路徑篩選到的那幾個）與訊息，
+    # 一次 cat-file --batch 拿要比對的內容；以前每個 commit 開四、五個 git 子程序（2026-12-10）。
+    listed = out('log', '--no-merges', '--full-diff', '--name-only', '--format=%x00%H%x00%s%x00%B%x00',
+                 'HEAD', '--not', born[-1] + '^@', '--', *regions)
+    if listed is None:
+        return [], [], 'git log 讀不到 %s 之後的歷史' % HISTORY_FILE
+    entries = []
+    chunks = listed.split('\0')
+    for i in range(1, len(chunks) - 3, 4):
+        c, subject, body, names = chunks[i], chunks[i + 1], chunks[i + 2], chunks[i + 3]
+        entries.append((c, subject, body, set(n for n in names.split('\n') if n)))
+    wanted = [(c, path) for c, _s, _b, files in entries if HISTORY_FILE not in files and c not in reviewed
+              for path in regions if path in files]
+    blobs = {}
+    if wanted:
+        specs = [s for c, path in wanted for s in ('%s^:%s' % (c, path), '%s:%s' % (c, path))]
+        r = subprocess.run(['git', 'cat-file', '--batch'], cwd=repo, input=''.join(s + '\n' for s in specs).encode('utf-8'),
+                           capture_output=True, env=GIT_ENV)
+        data, at = r.stdout, 0
+        for spec in specs:
+            end = data.index(b'\n', at)
+            header = data[at:end].split()
+            at = end + 1
+            if len(header) == 3:
+                size = int(header[2])
+                blobs[spec] = data[at:at + size].decode('utf-8', errors='replace')
+                at += size + 1
+            else:
+                blobs[spec] = ''
     bad, noted = [], []
-    for c in commits:
-        files = set((out('show', '--format=', '--name-only', c) or '').split('\n'))
+    for c, subject, body, files in entries:
         if HISTORY_FILE in files or c in reviewed:
             continue
         hit = [path for path, region in regions.items() if path in files
-               and region(out('show', '%s^:%s' % (c, path)) or '') != region(out('show', '%s:%s' % (c, path)) or '')]
+               and region(blobs.get('%s^:%s' % (c, path), '')) != region(blobs.get('%s:%s' % (c, path), ''))]
         if not hit:
             continue
-        line = '%s %s（%s）' % (c[:7], (out('log', '-1', '--format=%s', c) or '').strip()[:40], '、'.join(hit))
-        (noted if TEXT_FIX_MARK in (out('log', '-1', '--format=%B', c) or '') else bad).append(line)
+        line = '%s %s（%s）' % (c[:7], subject.strip()[:40], '、'.join(hit))
+        (noted if TEXT_FIX_MARK in body else bad).append(line)
     return bad, noted, None
 
 
@@ -6270,7 +6296,7 @@ def step_sync_shared_section(dest, tmp):
 # 在同一個行程依序跑、共用同一份骨架與暫存資料夾（step_hook 建的工作區要給後面三步用）。讀 results 的步驟留在主行程。
 # 每筆：(條件, 組名, 步驟名, 參數)。條件 'gate'＝骨架與 check_system 都過才跑、'seen'＝骨架過才跑、None＝一定跑。
 # 參數是記號：'dest' 自己那份 check_system 之後的骨架、'pre' 填寫後還沒跑 check_system 的骨架、'tmp' 自己的
-# 暫存資料夾、'work' 同組 step_hook 的回傳、'seen' 主行程填寫的結果、'collect' 背景測試套件的結果。
+# 暫存資料夾、'work' 同組 step_hook 的回傳、'seen' 主行程填寫的結果、'collect' 測試套件的結果（測試跟檢查共用行程池）。
 # 組名 None 表示自成一組，'main' 表示在主行程回放到那裡時才跑。
 PLAN = (
     ('gate', None, 'step_placeholder_list', ('dest', 'seen')),
@@ -6365,11 +6391,22 @@ SLOW_FIRST = ('step_sync_scope', 'hook', 'step_sync_safety', 'step_product_docum
 
 def verify_jobs():
     """同時跑的行程數：預設核心數的一半（不佔滿，至少 2），環境變數 VERIFY_JOBS 可改。
-    → (排程用的行程數, 測試套件用的行程數)。"""
+    檢查步驟與測試套件共用這一個行程池，誰先空下來誰接下一件。"""
     raw = os.environ.get('VERIFY_JOBS', '')
-    total = int(raw) if raw.isdigit() and int(raw) > 0 else max(2, (os.cpu_count() or 2) // 2)
-    tests = max(1, total // 3)
-    return max(1, total - tests), tests
+    return int(raw) if raw.isdigit() and int(raw) > 0 else max(2, (os.cpu_count() or 2) // 2)
+
+
+def _run_test_batch(units):
+    """在行程池裡跑一批測試：照舊開一個 run_tests.py 子程序（環境與 cwd 跟以前在背景跑時相同），回傳每個單位的結果。"""
+    r = run([sys.executable, '-X', 'utf8', str(ROOT / 'tools/run_tests.py'), '--units', json.dumps(units)], cwd=ROOT)
+    try:
+        parts = json.loads(r.stdout)
+        if isinstance(parts, list) and all(isinstance(p, list) and len(p) == 6 for p in parts):
+            return parts
+    except ValueError:
+        pass
+    return [[0, 0, 1, 0, False, 'run_tests.py --units %s 沒有產生結果：exit %d\n%s\n%s'
+             % (units, r.returncode, r.stdout[-4000:], r.stderr[-4000:])]]
 
 
 def _run_group(calls, pre, post, root, seen, quiet, staged, full=True):
@@ -6474,14 +6511,11 @@ def read_stamp(path):
 
 
 def run_checks(dest, tmp):
-    jobs, test_jobs = verify_jobs()
     # 測試套件讀來源 repo、用自己的暫存 fixture；其他步驟只改自己那份骨架，所以可以同時跑。
-    command = [sys.executable, '-X', 'utf8', str(ROOT / 'tools/run_tests.py'), '--json', '--jobs', str(test_jobs)]
-    with background_command(command + ([] if FULL else ['--quick']), ROOT) as collect:
-        _run_checks(dest, tmp, collect, jobs)
+    _run_checks(dest, tmp, verify_jobs())
 
 
-def _run_checks(dest, tmp, collect, jobs):
+def _run_checks(dest, tmp, jobs):
     seen = step_regenerate(dest) and step_fill(dest)
     pre = tmp / 'pre-check-system'
     if dest.exists():
@@ -6497,13 +6531,28 @@ def _run_checks(dest, tmp, collect, jobs):
         if group != 'main':
             groups.setdefault(group or name, []).append((index, name, args))
     pooled = sorted(groups, key=lambda k: SLOW_FIRST.index(k) if k in SLOW_FIRST else len(SLOW_FIRST))
+    import run_tests  # tools/ 在 sys.path 上（本檔就在 tools/）
+    paths, needs_uv = run_tests.discover(quick=not FULL)
+    test_batches = run_tests.batches(paths) if FULL else [['tests.' + p.stem for p in paths]]
     pool = concurrent.futures.ProcessPoolExecutor(
         max_workers=jobs, mp_context=multiprocessing.get_context('spawn'))
     try:
-        futures = {}
+        futures, test_futures = {}, []
         for number, key in enumerate(pooled):
+            if number == 1:  # 最慢的一組先開跑，接著是測試（裡面最久的類別在最前面），再來其餘步驟
+                test_futures = [pool.submit(_run_test_batch, batch) for batch in test_batches]
             futures[key] = pool.submit(_run_group, groups[key], str(pre), str(dest),
                                        str(tmp / ('step-%02d' % number)), seen, QUIET, STAGED, FULL)
+        if not test_futures:
+            test_futures = [pool.submit(_run_test_batch, batch) for batch in test_batches]
+        errors = run_tests.registry_errors()
+
+        def collect():
+            parts = [part for future in test_futures for part in future.result()]
+            report = run_tests.build_report(parts, errors, needs_uv, quick=not FULL)
+            return subprocess.CompletedProcess(['run_tests.py'], 0 if report['passed'] else 1,
+                                               json.dumps(report, ensure_ascii=False),
+                                               '' if report['passed'] else ''.join(p[5] for p in parts))
         replayed = {}
         for index, group, name, _args in steps:
             if group == 'main':

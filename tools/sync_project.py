@@ -924,41 +924,80 @@ def published_hashes(gen):
     global _published
     if _published is None:
         _published = {rel: set() for rel in WHOLE + (SURGICAL,)}
-        def remember(folder):
-            for rel in WHOLE + (SURGICAL,):
-                text = read(folder / rel)
-                if text is not None:
-                    try:
-                        _published[rel].add(shared_digest(rel, text))
-                    except ValueError:
-                        pass  # 舊版無法辨識的區塊不列為可信來源。
-        remember(gen)
-        # 已發布過的版本：2026-11-18 前在 PROJECT-BOOTSTRAP.md 的歷史，之後在 bootstrap.py
-        # 內嵌的範本（v3 Q49、Q50）。刪檔的那個 commit 讀不到檔，跳過。
-        history = git_output(ROOT, 'log', '--format=%H', '--', 'PROJECT-BOOTSTRAP.md')
-        with tempfile.TemporaryDirectory(prefix='bootstrap-history-') as td:
-            folder = pathlib.Path(td)
-            for sha in history.splitlines():
-                try:
-                    text = git_output(ROOT, 'show', sha + ':PROJECT-BOOTSTRAP.md')
-                except ValueError:
-                    continue
-                if text:
-                    shutil.rmtree(folder, ignore_errors=True)
-                    extract(folder, text + '\n')
-                    remember(folder)
-            for sha in git_output(ROOT, 'log', '--format=%H', '--', 'bootstrap.py').splitlines():
-                try:
-                    text = git_output(ROOT, 'show', sha + ':bootstrap.py')
-                except ValueError:
-                    continue
-                for rel, body in embedded_templates(text).items():
-                    if rel in _published:
-                        try:
-                            _published[rel].add(shared_digest(rel, body))
-                        except ValueError:
-                            pass
+        remember(gen, _published)
+        for rel, digests in history_published().items():
+            _published[rel].update(digests)
     return _published
+
+
+def remember(folder, into):
+    for rel in WHOLE + (SURGICAL,):
+        text = read(folder / rel)
+        if text is not None:
+            try:
+                into[rel].add(shared_digest(rel, text))
+            except ValueError:
+                pass  # 舊版無法辨識的區塊不列為可信來源。
+
+
+PUBLISHED_CACHE = 'sync-published-cache.json'
+
+
+def history_published():
+    """歷史上發布過的各版內容的雜湊。
+
+    它只隨 Git 歷史與本程式而變，算一次要讀上百個舊版（約 1.7 秒），所以存在本機 .git/ 重用（2026-12-10）：
+    鍵是那兩份檔的 commit 清單加上本程式全文，歷史或程式一變就重算；讀寫失敗就照算、不擋同步。"""
+    found = {rel: set() for rel in WHOLE + (SURGICAL,)}
+    try:
+        material = (git_output(ROOT, 'log', '--format=%H', '--', 'PROJECT-BOOTSTRAP.md') + '\n--\n'
+                    + git_output(ROOT, 'log', '--format=%H', '--', 'bootstrap.py') + '\n--\n')
+        key = hashlib.sha256(material.encode('utf-8') + pathlib.Path(__file__).read_bytes()).hexdigest()
+        base = pathlib.Path(git_output(ROOT, 'rev-parse', '--git-common-dir'))
+        cache = (base if base.is_absolute() else ROOT / base) / PUBLISHED_CACHE
+    except (ValueError, OSError):
+        key = cache = None
+    if cache is not None:
+        try:
+            data = json.loads(cache.read_text(encoding='utf-8'))
+            if data.get('key') == key and set(data['digests']) == set(found):
+                return {rel: set(values) for rel, values in data['digests'].items()}
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            pass
+    # 已發布過的版本：2026-11-18 前在 PROJECT-BOOTSTRAP.md 的歷史，之後在 bootstrap.py
+    # 內嵌的範本（v3 Q49、Q50）。刪檔的那個 commit 讀不到檔，跳過。
+    history = git_output(ROOT, 'log', '--format=%H', '--', 'PROJECT-BOOTSTRAP.md')
+    with tempfile.TemporaryDirectory(prefix='bootstrap-history-') as td:
+        folder = pathlib.Path(td)
+        for sha in history.splitlines():
+            try:
+                text = git_output(ROOT, 'show', sha + ':PROJECT-BOOTSTRAP.md')
+            except ValueError:
+                continue
+            if text:
+                shutil.rmtree(folder, ignore_errors=True)
+                extract(folder, text + '\n')
+                remember(folder, found)
+        for sha in git_output(ROOT, 'log', '--format=%H', '--', 'bootstrap.py').splitlines():
+            try:
+                text = git_output(ROOT, 'show', sha + ':bootstrap.py')
+            except ValueError:
+                continue
+            for rel, body in embedded_templates(text).items():
+                if rel in found:
+                    try:
+                        found[rel].add(shared_digest(rel, body))
+                    except ValueError:
+                        pass
+    if cache is not None:
+        try:  # 先寫暫存檔再換名：同時跑的幾個行程不會讀到寫一半的檔。
+            part = cache.with_name('%s.%d.tmp' % (cache.name, os.getpid()))
+            part.write_text(json.dumps({'key': key, 'digests': {rel: sorted(v) for rel, v in found.items()}}),
+                            encoding='utf-8')
+            os.replace(part, cache)
+        except OSError:
+            pass
+    return found
 
 
 def sync_owner_check(project, owner=None, writing=False):

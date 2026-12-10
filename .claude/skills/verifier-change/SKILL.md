@@ -30,7 +30,7 @@ description: 改本 repo 的驗證器、檢查模組或測試時讀。涵蓋 too
 
 ### 並行的步驟
 
-- `tools/verify_bootstrap.py` 的步驟照 `PLAN` 排程：骨架重生、填寫與 `check_system` 在主行程跑，其餘每一步在另一個行程用自己那份骨架與暫存資料夾跑，結果照 `PLAN` 的順序回放。要共用狀態的步驟（例如 `step_hook` 建的工作區）給同一個組名；讀 `results` 的步驟組名寫 `main`。新增步驟就在 `PLAN` 對的位置加一筆，不要直接在 `_run_checks` 裡叫。改了排程用非 `--quiet` 的完整輸出跟改前逐行比對。同時跑的行程數預設核心數的一半（`VERIFY_JOBS` 可改），其中約三分之一給測試套件（`tools/run_tests.py --jobs`）。
+- `tools/verify_bootstrap.py` 的步驟照 `PLAN` 排程：骨架重生、填寫與 `check_system` 在主行程跑，其餘每一步在另一個行程用自己那份骨架與暫存資料夾跑，結果照 `PLAN` 的順序回放。要共用狀態的步驟（例如 `step_hook` 建的工作區）給同一個組名；讀 `results` 的步驟組名寫 `main`。新增步驟就在 `PLAN` 對的位置加一筆，不要直接在 `_run_checks` 裡叫。改了排程用非 `--quiet` 的完整輸出跟改前逐行比對。同時跑的行程數預設核心數的一半（`VERIFY_JOBS` 可改），檢查步驟與測試套件共用這一個行程池：測試按 `run_tests.batches()` 分批，每批照舊開一個 `run_tests.py --units` 子程序（環境與 cwd 跟以前相同）；`SPLIT_MODULES` 只影響快慢，新增很慢的測試檔可以加進去。
 
 [為什麼](../../../docs/rationale.md#dev-notes)
 

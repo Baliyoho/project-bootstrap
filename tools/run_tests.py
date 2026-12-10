@@ -69,10 +69,54 @@ def iter_cases(suite):
 
 def run_unit(unit):
     stream = io.StringIO()
-    result = unittest.TextTestRunner(stream=stream, verbosity=2).run(
-        unittest.defaultTestLoader.loadTestsFromName(unit))
+    try:
+        suite = unittest.defaultTestLoader.loadTestsFromName(unit)
+    except Exception as e:  # 載入失敗算一個錯誤，不讓整批崩掉
+        return (0, 0, 1, 0, False, '%s 載入失敗：%r\n' % (unit, e))
+    result = unittest.TextTestRunner(stream=stream, verbosity=2).run(suite)
     return (result.testsRun, len(result.failures), len(result.errors), len(result.skipped),
             result.wasSuccessful(), stream.getvalue())
+
+
+# 拆成單一測試或單一類別分批跑的模組：只影響快慢，不影響跑了哪些測試（2026-12-10 實測這三支最慢）。
+SPLIT_MODULES = ('test_bootstrap_repo', 'test_surfaces_repo', 'test_repo_handoff_repo')
+
+
+def discover(quick=False):
+    """→ (要跑的測試檔, 要外部套件、這裡不跑的測試檔)。"""
+    needs_uv, paths = [], []
+    for path in sorted((ROOT / 'tests').glob('test_*.py')):
+        if NEEDS_UV_MARKER in path.read_text(encoding='utf-8'):
+            needs_uv.append('tests/' + path.name)
+        elif not quick or path.stem in QUICK_TESTS:
+            paths.append(path)
+    return paths, needs_uv
+
+
+def batches(paths):
+    """給 verify_bootstrap.py 分到行程池用：SPLIT_MODULES 每個單位一批，其餘每個模組一批。"""
+    out = []
+    for path in paths:
+        if path.stem in SPLIT_MODULES:
+            out.extend([unit] for unit in units([path]))
+        else:
+            out.append(['tests.' + path.stem])
+    # 共用 setUpClass 的整個類別通常最久，先送出，免得最後才開跑拖長總時間。
+    return sorted(out, key=lambda batch: not batch[0].rsplit('.', 1)[-1][:1].isupper())
+
+
+def registry_errors():
+    data = json.loads((ROOT / INDEX).read_text(encoding='utf-8'))
+    return validate(data, (ROOT / BOOK).read_text(encoding='utf-8'), ROOT)
+
+
+def build_report(parts, errors, needs_uv, quick=False):
+    run, failed, errored, skipped = (sum(part[i] for part in parts) for i in range(4))
+    passed = not errors and all(part[4] for part in parts)
+    return {'schema': 2, 'acquired_at': datetime.now(timezone.utc).isoformat(),
+            'passed': passed, 'registry_errors': errors,
+            'tests': {'run': run, 'failed': failed, 'errors': errored, 'skipped': skipped,
+                      'needs_uv': [] if quick else needs_uv, 'scope': 'quick' if quick else 'full'}}
 
 
 def main(argv=None):
@@ -82,16 +126,14 @@ def main(argv=None):
                         help='只跑 QUICK_TESTS（讀本 repo 文件的測試）與需求狀態表')
     parser.add_argument('--jobs', type=int, default=1,
                         help='同時跑幾個行程（預設 1，照舊在本行程依序跑）')
+    parser.add_argument('--units', help='給 verify_bootstrap.py 用：JSON 清單，只跑這幾個單位、印每個單位的結果')
     args = parser.parse_args(argv)
-    data = json.loads((ROOT / INDEX).read_text(encoding='utf-8'))
-    errors = validate(data, (ROOT / BOOK).read_text(encoding='utf-8'), ROOT)
+    if args.units is not None:
+        print(json.dumps([run_unit(unit) for unit in json.loads(args.units)], ensure_ascii=False))
+        return 0
+    errors = registry_errors()
     stream = io.StringIO()
-    needs_uv, paths = [], []
-    for path in sorted((ROOT / 'tests').glob('test_*.py')):
-        if NEEDS_UV_MARKER in path.read_text(encoding='utf-8'):
-            needs_uv.append('tests/' + path.name)
-        elif not args.quick or path.stem in QUICK_TESTS:
-            paths.append(path)
+    paths, needs_uv = discover(args.quick)
     if args.jobs > 1:
         # 2026-12-10：分到多個行程跑，縮短的是等待；每個單位照樣跑完，結果照原順序合起來。
         with concurrent.futures.ProcessPoolExecutor(
@@ -106,12 +148,8 @@ def main(argv=None):
                   result.wasSuccessful(), '')]
     for part in parts:
         stream.write(part[5])
-    run, failed, errored, skipped = (sum(part[i] for part in parts) for i in range(4))
-    passed = not errors and all(part[4] for part in parts)
-    report = {'schema': 2, 'acquired_at': datetime.now(timezone.utc).isoformat(),
-              'passed': passed, 'registry_errors': errors,
-              'tests': {'run': run, 'failed': failed, 'errors': errored, 'skipped': skipped,
-                        'needs_uv': [] if args.quick else needs_uv, 'scope': 'quick' if args.quick else 'full'}}
+    report = build_report(parts, errors, needs_uv, args.quick)
+    passed = report['passed']
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))
     else:

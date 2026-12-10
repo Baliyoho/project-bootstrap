@@ -25,6 +25,7 @@ description: 把本 repo 改好的範本同步到已部署的專案時讀。涵�
 - 預演與寫入都檢查 dirty、工作中標記、整份覆蓋檔與 `check_system.py` 共用程式區的客製漂移。看過的 dirty 只能在單一專案加 `--allow-dirty`；不認得的共用內容要人工比對後逐檔加 `--accept-drift <路徑>`；占用不能略過。工具不 stash、不 commit；這些檢查也不是並行鎖（2026-11-02／F13）。
 - 離線、沒有 upstream、領先／落後／分岔、別人的標記或本機標記漂移都會拒絕，`--allow-dirty` 不豁免。owner 是呼叫者明確核對的協調證據，不是身分認證或原子鎖，仍要確認同一個工作樹只有一個 writer。空閒標記不能寫入（2026-11-03／R03）。
 - Codex 的 Windows 接線與 Git Bash 啟動器可用 `python -X utf8 tools/sync_project.py <專案路徑> --codex-only` 預演；實際寫入照上面的步驟先接棒並加 `--owner`，不改專案的 SKILL 或其他設定。接線變更後要重新審核並驗收實際執行，條件與理由見範本 3.17。
+- 漂移檢查要比對歷史上發布過的每一版，算一次約 1.7 秒；結果存在本 repo `.git/sync-published-cache.json`，歷史或 `sync_project.py` 一變就自動重算，懷疑它壞了就刪掉。
 
 [為什麼](../../../docs/rationale.md#copy-6)
 

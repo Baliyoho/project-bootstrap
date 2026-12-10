@@ -25,6 +25,11 @@ class UnitSplitTests(unittest.TestCase):
         self.assertEqual(sorted(split), sorted(whole))
         self.assertEqual(len(split), len(set(split)))
         self.assertIn('tests.test_surfaces_repo.RepoSurfaceTests', run_tests.units(paths))
+        batched = []
+        for batch in run_tests.batches(paths):
+            for unit in batch:
+                batched += [case.id() for case in run_tests.iter_cases(unittest.defaultTestLoader.loadTestsFromName(unit))]
+        self.assertEqual(sorted(batched), sorted(whole))
 
 
 if __name__ == '__main__':
