@@ -53,4 +53,6 @@ session：㊣　<MM.DD.HH｜主題>｜工作中｜交棒<N>次（已改）／不
 3. 重新 `git fetch origin`。遠端 SHA 跟 A1 記下的不同就停；相同才 push 到當前分支。
 4. push 成功後重讀 origin 的「工作中」，確認是本 session。
 
+**能一起跑的合成一次呼叫**：每多一次來回，整段對話就要重讀一遍。A3 的讀檔與 A4 的驗證可以同一次（驗證後加 `; echo "exit=$?"`）；上面 2–4 可以同一次：`git add HANDOFF.md && git diff --cached --name-only && git commit -m "chore(handoff): <機器> 開工" && git fetch origin && test "$(git rev-parse origin/<分支>)" = "<A1 的 SHA>" && git push && git show "origin/<分支>:HANDOFF.md" | grep -F "**工作中**"`，任何一步失敗就停在那裡照本節處理。
+
 **push 失敗就不是「已標記」**：告訴使用者這次沒有標記保護，問要不要在這個狀態下繼續，不要靜默往下做。開工標記是協調訊號，不是互斥鎖；這次 push 是開工例外，不算交棒、不加次數。

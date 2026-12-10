@@ -21,6 +21,19 @@
 
 九步，**順序就是執行順序**，做完一步再下一步。
 
+### 合併成幾次呼叫（2026-12-10）
+
+順序照 B1–B9 不變，但能一起跑的指令放進同一次工具呼叫：每多一次來回，整段對話就要重讀一遍，交棒時對話最長、最貴。用 `&&` 串起來，任何一步失敗就停在那裡，照那一步的規則處理；退出碼要看的指令用 `; echo "x=$?"` 印出來，不要讓它擋住後面的檢查。PowerShell 5.1 沒有 `&&`，照 `env.md` 換 Git Bash 或分開跑。
+
+| 次 | 步驟 | 一次呼叫的內容 |
+|---|---|---|
+| 1 | B1 | `git fetch origin && git status -sb && git show "origin/<分支>:HANDOFF.md"`，核對標記是本 session |
+| 2 | B2、B6 | 用編輯工具改有變的段落，不必整份重寫；交接時間一定要改 |
+| 3 | B3、B4、B7 | 逐檔 `git add -- <檔案…>`、`git diff --check`、`git diff --cached --name-only`、`verify_state.py`、`check_system.py --staged --quiet`、祕密掃描，各自印出退出碼 |
+| 4 | B7、B8、B9 第 2 點 | `git commit … && git fetch origin && git status -sb && git push && git show "origin/<分支>:HANDOFF.md" \| grep -F "**工作中**"`；不加 force，遠端前進了 push 會被拒，照 B8 停下 |
+| 5 | B9 | 改名，再回報 |
+
+
 ### B1 收斂到安全點
 
 **動任何檔案、提交或推送前先核對占用。** 先 `git fetch origin`，從 origin 上持有開工標記的分支讀取 `HANDOFF.md`，記下該分支的 SHA。用本 session 開工時已確認推送的完整標記比對，含機器、工具、當時的 session 名（有填時）及開工時間。同一台機器、同一工具或使用者請你交棒，都不足以證明標記屬於本 session。
@@ -106,6 +119,8 @@ python -X utf8 tools/check_system.py
 ## 懸置事項（AI 勿自行處理）
 - <等使用者決定的事>
 ```
+
+逐欄核對、改成當下狀態即可（共用規則 13）：用編輯改過時的段落，沒變的留著，不必整份重寫；交接時間一定要改，`check_system.py --staged` 會擋交棒時沒改的。
 
 ⚠️ **不要在 HANDOFF 裡寫它自己的最終 commit hash**——提交 HANDOFF 的當下就過時了。最終 hash 放交棒回覆（B9）。
 ⚠️ **「工作中」欄位要改回 `無（已交棒）`。** 這一欄是覆寫時最容易被原封不動抄過去的——交棒了卻還寫著「工作中」，下一棒會被擋在 A2.5，然後回頭去找一台其實已經收工的機器。

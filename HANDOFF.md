@@ -27,7 +27,7 @@
 
 ## 未完成／下一步
 
-1. 範本定下來後到 Windows 一次跑完（使用者定的順序）：期 2 的 hook 測試與兩工具各實推一次（F10b），v4 兩工具各 17 格（`v4.py plan <工具> windows`），結果寫進能力表與路線圖；F14、F15 跑完才能核對。Q72 改了範本（按需讀取表一列），Windows 的 `v4-decide` 照新範本跑。Q74 的 B1 改了範本；Q75 若採 B2 會再改，Windows 那一輪排在 Q75 之後。
+1. 範本定下來後到 Windows 一次跑完（使用者定的順序）：期 2 的 hook 測試與兩工具各實推一次（F10b），v4 兩工具各 17 格（`v4.py plan <工具> windows`），結果寫進能力表與路線圖；F14、F15 跑完才能核對。Q72 改了範本（按需讀取表一列），Windows 的 `v4-decide` 照新範本跑。Q74、Q75 改了範本（交棒逐欄核對、合併步驟），Windows 照新範本跑。
 2. 期 3 退出前跑變異測試全套（F29，見地雷第 2 條），兩套都放背景；現在跑也行，但之後改程式要重跑。
 3. 上面做完後同步已部署專案：先跳 `VERSION`（專用規則 5），照 sync-projects 食譜在各目標專案接棒後同步。
 
@@ -46,7 +46,7 @@
 
 ## repo 外成果
 
-- `~/.claude/skills/handoff/`、`~/.codex/skills/handoff/`：七個範本，兩份都跟部署包逐檔相同（本棒沒改 skill，驗證器確認）。
+- `~/.claude/skills/handoff/`、`~/.codex/skills/handoff/`：七個範本，兩份都跟部署包逐檔相同（2026-12-10 Q75 改了 mode-a、mode-b、reasons 三檔並重裝，驗證器確認）。
 - 系統暫存目錄（重開機可能清掉）：`pb-claude-v4-q71`（Claude 第九、十批，16／16 用完）、`pb-codex-ab-v4-q71`（Codex 第八批，3／16）、`pb-claude-v4-f32`、`pb-codex-ab-v4-f32`（第十一批 F32，Claude 2／17、Codex 1／17）、`pb-codex-ab-v4-r2`（Codex 第七批，16／16 次用完）、`pb-codex-ab-v4`（第二、三批，用完）、`pb-codex-ab-v4-q69`（第六批）、`pb-claude-v4-f52-repo`（F52 本 repo）、`pb-f50-v4`（F50 起點）、`pb-handoff-ab/claude-config`（Claude 受測的登入設定，要留著）。F50 的 transcript 匯出檔在 `~/Downloads/session-export-1796798317777.zip`。整理後的結果都在 `V4-RESULTS.md`。
 
 ## 專案驗證與期望快照
@@ -57,4 +57,4 @@
 
 ## 懸置事項（AI 勿自行處理）
 
-- Q75：接棒交棒效率改進的 B2（部署包精簡）、C（關 MCP 伺服器）與「可靠性保留 80%」的解讀，方案在 `docs/design/temp/plan.md`。
+- Q76：關 MCP 伺服器（C）與「可靠性保留 80%」的解讀；B1、B2 改了部署包，handoff-ab 照這個門檻跑。方案在 `docs/design/temp/plan.md`。
