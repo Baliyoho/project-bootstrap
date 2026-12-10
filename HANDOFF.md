@@ -53,7 +53,7 @@
 ## 專案驗證與期望快照
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（fetch、印 git 狀態與 origin 的 HANDOFF，跑 `tools/verify_bootstrap.py --quiet`，再寫開工標記並 push；寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）；交棒用 `tools/repo_handoff.py handoff`（repo-handoff-snapshot 食譜），中途提交用 `commit`
-- 2026-12-10 20:36 macOS（Mac）：完整驗證 81 項全部通過、exit 0（約 12 秒；改了 `tools/repo_handoff.py`，含新增的 4 個 `handoff` 測試）；Q80 提交與這次交棒提交的 `--staged` 是快速驗證，55 項通過、完整驗證沿用 20:36 那次。`e16f87f` 的程式上 `verify_mutants.py --jobs 2` 76 筆、`project_bootstrap.mutants` 178 筆都全 killed；之後只改了測試與 `repo_handoff.py`（不在變異測試範圍），沒重跑。這一棒沒跑 `uv run --offline pytest`、`v4_selfcheck.py` 與 handoff-ab 的測試（相關檔沒改；17:52 那棒都通過）。
+- 2026-12-10 20:36 macOS（Mac）：完整驗證 81 項全部通過、exit 0（約 12 秒；改了 `tools/repo_handoff.py`，含新增的 4 個 `handoff` 測試）；Q80 提交的 `--staged` 是快速驗證，55 項通過；交棒提交因為食譜檔也是完整驗證的輸入，`--staged` 跑的是完整驗證，81 項通過（21 秒，22:01）。`e16f87f` 的程式上 `verify_mutants.py --jobs 2` 76 筆、`project_bootstrap.mutants` 178 筆都全 killed；之後只改了測試與 `repo_handoff.py`（不在變異測試範圍），沒重跑。這一棒沒跑 `uv run --offline pytest`、`v4_selfcheck.py` 與 handoff-ab 的測試（相關檔沒改；17:52 那棒都通過）。
 - 未驗證：第八至十二批 PASS 的格多數沒抽查（抽查了 Claude cost、decide；第十一批兩格、第十二批兩格 `v4-drift` 都核對過）；Q72 新加的那一列與 Q74、Q75 改的範本只有第十二批 12 個情境實測；效率改進（含 Q80）在本 repo 真實接棒與交棒的省幅（`docs/design/temp/measure_handoff.py sessions --since 2026-12-11`）；快速／完整兩層在 MacBook Pro 與 Windows 第一次跑的耗時；Windows 各項、發布驗收、實際已部署專案的同步都沒跑。
 
 ## 懸置事項（AI 勿自行處理）
