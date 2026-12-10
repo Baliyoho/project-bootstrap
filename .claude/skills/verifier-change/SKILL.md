@@ -28,6 +28,12 @@ description: 改本 repo 的驗證器、檢查模組或測試時讀。涵蓋 too
 
 [為什麼](../../../docs/rationale.md#dev-notes)
 
+### 並行的步驟
+
+- `tools/verify_bootstrap.py` 的 `OFFLOADED` 列的步驟在另一個行程跑，結果在原位置回放。只能放不讀骨架或工作區、或只讀它開跑時那份私有副本也一樣的步驟；`step_misc` 前後其他步驟會改骨架，不能放。加了之後用非 `--quiet` 的完整輸出跟改前逐行比對，再跑那一項的 `verify_mutants.py --only`。
+
+[為什麼](../../../docs/rationale.md#dev-notes)
+
 ### 本 repo 的文件檢查就是部署後的那一份
 
 - 本 repo 的文件與交接快照檢查跑的是部署後 `check_system.py` 的同一份函式：改 `src/kit/files/tools/check_system.py.tmpl` 等於同時改本 repo 的檢查。讀 `AGENTS.md` 時共用段靠 `SharedBlanked`（`Path` 子類別）塗白，要 Python 3.12。

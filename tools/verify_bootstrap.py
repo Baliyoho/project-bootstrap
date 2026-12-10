@@ -96,6 +96,7 @@ Python 版本下限：兩支維護工具、安裝程式與開發環境都是 3.1
 """
 import argparse
 import atexit
+import concurrent.futures
 import datetime
 import hashlib
 import json
@@ -108,6 +109,8 @@ import sys
 import http.server
 import importlib.machinery
 import importlib.util
+import io
+import multiprocessing
 import tempfile
 import threading
 import types
@@ -6164,17 +6167,58 @@ def step_sync_shared_section(dest, tmp):
            'AGENTS.md 先於 skill 入口；2 個負向測試')
 
 
+# 慢、而且只動自己暫存資料夾的步驟，放到另一個行程跟其餘步驟同時跑（2026-12-10 效率改進 A1）。
+# 子行程有自己的 cwd 與 sys.path，不受主行程 pushd 影響；拿到的是骨架的私有副本；
+# 輸出與結果在原本的位置照原順序回放，所以報告與結束碼跟依序跑相同。
+OFFLOADED = ('step_sync_scope', 'step_sync_safety', 'step_repo_history_pairs')
+
+
+def _offloaded_step(name, args, quiet):
+    global QUIET
+    QUIET = quiet
+    results.clear()
+    out = io.StringIO()
+    with redirect_stdout(out):
+        globals()[name](*args)
+    return list(results), out.getvalue()
+
+
+class Offload:
+    def __init__(self, pool):
+        self.pool = pool
+        self.futures = {}
+
+    def start(self, name, *args):
+        self.futures[name] = self.pool.submit(_offloaded_step, name, args, QUIET)
+
+    def replay(self, name):
+        found, text = self.futures.pop(name).result()
+        sys.stdout.write(text)
+        results.extend(found)
+
+
 def run_checks(dest, tmp):
     # run_tests reads the source repo and uses its own temporary fixtures.
     # The other checks mutate only their generated fixtures, so overlap is safe.
-    with background_command(
-            [sys.executable, '-X', 'utf8', str(ROOT / 'tools/run_tests.py'), '--json'], ROOT) as collect:
-        _run_checks(dest, tmp, collect)
+    pool = concurrent.futures.ProcessPoolExecutor(
+        max_workers=len(OFFLOADED), mp_context=multiprocessing.get_context('spawn'))
+    try:
+        with background_command(
+                [sys.executable, '-X', 'utf8', str(ROOT / 'tools/run_tests.py'), '--json'], ROOT) as collect:
+            _run_checks(dest, tmp, collect, Offload(pool))
+    finally:
+        pool.shutdown(wait=True, cancel_futures=True)
 
 
-def _run_checks(dest, tmp, collect):
+def _run_checks(dest, tmp, collect, offload):
     work = None
     seen = step_regenerate(dest) and step_fill(dest)
+    private = tmp / 'offload-dest'
+    if dest.exists():
+        shutil.copytree(dest, private, symlinks=True)
+    offload.start('step_sync_safety', tmp)
+    offload.start('step_sync_scope', private, tmp)
+    offload.start('step_repo_history_pairs')
     if seen and step_check_system(dest):
         step_placeholder_list(dest, seen)
         step_deploy_shape(dest)
@@ -6199,7 +6243,7 @@ def _run_checks(dest, tmp, collect):
     step_repo_handoff()
     step_reason_links()
     step_rule_refs()
-    step_repo_history_pairs()
+    offload.replay('step_repo_history_pairs')
     if seen:
         step_source_exceptions(dest, tmp)
         step_repo_pre_push(dest, tmp)
@@ -6211,7 +6255,7 @@ def _run_checks(dest, tmp, collect):
         step_product_handoff_flow(dest, tmp)
     step_sync_coverage(dest)
     step_sync_self_guard()
-    step_sync_safety(tmp)
+    offload.replay('step_sync_safety')
     step_misc(dest, work)
     step_flow_contract(dest, tmp)
     step_core_priority(dest, tmp)
@@ -6223,7 +6267,7 @@ def _run_checks(dest, tmp, collect):
     step_sync_skill_parts(dest, tmp)
     step_sync_shared_section(dest, tmp)
     step_sync_regions(dest, tmp)
-    step_sync_scope(dest, tmp)
+    offload.replay('step_sync_scope')
     step_sync_mode(dest, tmp)
     step_architecture_summary(dest)
     step_deployment_lifecycle(tmp)
