@@ -31,7 +31,7 @@
 
 1. 範本定下來後到 Windows 一次跑完（使用者定的順序）：期 2 的 hook 測試與兩工具各實推一次（F10b），v4 兩工具各 17 格（`v4.py plan <工具> windows`），結果寫進能力表與路線圖；F14、F15 跑完才能核對。Q72 改了範本（按需讀取表一列），Windows 的 `v4-decide` 照新範本跑。Q74、Q75 改了範本（交棒逐欄核對、合併步驟），Windows 照新範本跑。
 2. 期 3 退出前，變異測試全套要在最後一次改程式之後跑過（F29，見地雷第 2 條）：2026-12-10 在 `e16f87f` 的程式上兩套都全 killed（之後只改了測試）；之後改到驗證器、檢查模組、`sync_project.py` 或 `check_system.py` 範本就要重跑，兩套都放背景。
-3. 效率複測：本 repo 真實接棒與交棒各累積 3 輪以上後，跑 `python3 -X utf8 docs/design/temp/measure_handoff.py sessions --since 2026-12-11`，中位數跟 `docs/design/temp/baseline.md` 基準 A 比（目標：總讀取與秒數都減半；Q80 預估接棒約 27 萬、交棒約 90–100 萬），結果加在該檔「複測紀錄」；沒減半就照實報給使用者。跟第 1、2 項不相依。
+3. 效率複測：本 repo 真實接棒與交棒各累積 3 輪以上後，跑 `python3 -X utf8 docs/design/temp/measure_handoff.py sessions --since 2026-12-11`，中位數跟 `docs/design/temp/baseline.md` 基準 A 比（目標：總讀取與秒數都減半；Q80 預估接棒約 27 萬、交棒約 90–100 萬），結果加在該檔「複測紀錄」；沒減半就照實報給使用者。另一個省法「交棒不先讀 handoff skill 與食譜、第一次回話就跑 `handoff`」要在 AGENTS 加例外，使用者 12-10 決定先不改，不要主動再提。跟第 1、2 項不相依。
 4. 第 1、2 項做完後同步已部署專案：先跳 `VERSION`（專用規則 5），照 sync-projects 食譜在各目標專案接棒後同步。
 
 ## 地雷與注意事項
