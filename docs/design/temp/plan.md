@@ -72,6 +72,11 @@
   - 結果：22.2 → 15.4 秒，完整輸出跟改前逐行相同。剩下的瓶頸是 `step_sync_scope`（單獨 11.4 秒，一個有狀態的長情境），拆開大約再省 2 秒，風險較高，沒做。
   - 變異測試全套（改動未提交的工作樹）：`verify_mutants.py --jobs 2` 76 筆全部 killed（約 17 分鐘）、`project_bootstrap.mutants` 178 筆全部 killed（通過）。
   - 下一步的重新分層規劃在 [verifier-plan.md](verifier-plan.md)，等使用者決定。
+- 2026-12-10：拆開九輪接棒、交棒的逐步紀錄，成本在回話次數，不在驗證器（快速 1 秒）。使用者決定做三項（Q80）：
+  - 專用規則 7 寫明接棒直接跑 `takeover`（它印 HANDOFF 全文）並附標題範例：接棒 5 → 3 次回話。
+  - `tools/repo_handoff.py handoff`：核對標記、改回已交棒、填交接時間、驗證、提交、推送一次做完；repo-handoff-snapshot 食譜寫明合成三次呼叫。交棒 6–10 → 3–4 次回話。
+  - `HANDOFF.md` 的 handoff-ab 操作細節搬到 `experiments/handoff-ab/README.md`，HANDOFF 10.1 → 8.8 KB。
+  - 預估接棒讀取約 27 萬、交棒約 90–100 萬：未驗證，跟效率複測一起量。
 
 ## handoff-ab 驗證批次（2026-12-10 已跑）
 

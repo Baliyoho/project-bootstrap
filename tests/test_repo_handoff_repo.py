@@ -1,5 +1,6 @@
 """tools/repo_handoff.py：接棒只讀、提交逐檔且驗證不過不 commit（2026-12-10 效率改進 A3、A4）；
-照專用規則 7 只在交棒提交與改到約束文件時驗證、接棒可一併寫開工標記（Q78）。
+照專用規則 7 只在交棒提交與改到約束文件時驗證、接棒可一併寫開工標記（Q78）；
+交棒一次核對標記、改回已交棒、填交接時間並提交（Q80）。
 
 在暫存資料夾建一個有 bare origin 的 repo，放進本程式的副本與一支假的驗證器（結束碼由環境變數決定，
 每次被呼叫就在 repo 外留一行紀錄），實跑各情境。
@@ -166,6 +167,53 @@ class RepoHandoffTests(unittest.TestCase):
         self.assertIn('[claim] 沒寫', done.stdout)
         self.assertEqual(self.git(self.origin, 'rev-parse', 'main'), before)
         self.assertEqual(self.git(self.work, 'status', '--porcelain'), '')
+
+    def claimed_with_stamp(self):
+        (self.work / 'HANDOFF.md').write_text(
+            '- **交接時間**：2000-01-01 00:00（+08）\n- **工作中**：Mac ／ Claude Code ／ s1（開工）\n', encoding='utf-8')
+        self.git(self.work, 'commit', '-qam', 'claim')
+        self.git(self.work, 'push', '-q', 'origin', 'main')
+
+    def test_handoff_frees_marker_stamps_time_and_verifies(self):
+        self.claimed_with_stamp()
+        (self.work / 'notes.md').write_text('x', encoding='utf-8')
+        done = self.run_tool('handoff', '--claim', 'Mac ／ Claude Code ／ s1', '-m', 'chore: 交棒', 'notes.md')
+        self.assertEqual(done.returncode, 0, done.stdout)
+        self.assertIn('交棒提交', done.stdout)
+        self.assertEqual(self.calls(), ['--quiet --staged'])
+        remote = self.git(self.work, 'show', 'origin/main:HANDOFF.md')
+        self.assertIn('- **工作中**：無（已交棒）', remote)
+        self.assertNotIn('2000-01-01', remote)
+        self.assertRegex(remote, r'- \*\*交接時間\*\*：\d{4}-\d\d-\d\d \d\d:\d\d（[+-]\d\d(:\d\d)?）')
+        self.assertEqual(sorted(self.git(self.work, 'show', '--name-only', '--format=', 'HEAD').split()),
+                         ['HANDOFF.md', 'notes.md'])
+        self.assertEqual(self.git(self.work, 'status', '--porcelain'), '')
+
+    def test_handoff_stops_when_marker_is_not_mine(self):
+        self.claimed_with_stamp()
+        before = self.git(self.work, 'rev-parse', 'HEAD')
+        text = (self.work / 'HANDOFF.md').read_text(encoding='utf-8')
+        done = self.run_tool('handoff', '--claim', 'Mac ／ Codex ／ s2', '-m', 'x')
+        self.assertEqual(done.returncode, 3, done.stdout)
+        self.assertIn('沒交棒', done.stdout)
+        self.assertEqual(self.calls(), [])
+        self.assertEqual((self.work / 'HANDOFF.md').read_text(encoding='utf-8'), text)
+        self.assertEqual(self.git(self.origin, 'rev-parse', 'main'), before)
+
+    def test_handoff_stops_when_nobody_holds_it(self):
+        done = self.run_tool('handoff', '--claim', '無', '-m', 'x')
+        self.assertEqual(done.returncode, 3, done.stdout)
+        self.assertEqual(self.calls(), [])
+        self.assertEqual(self.git(self.work, 'status', '--porcelain'), '')
+
+    def test_handoff_stops_when_verifier_fails(self):
+        self.claimed_with_stamp()
+        before = self.git(self.work, 'rev-parse', 'HEAD')
+        done = self.run_tool('handoff', '--claim', 's1', '-m', 'x', FAKE_VERIFY_EXIT='1')
+        self.assertEqual(done.returncode, 1, done.stdout)
+        self.assertEqual(self.calls(), ['--quiet --staged'])
+        self.assertEqual(self.git(self.origin, 'rev-parse', 'main'), before)
+        self.assertIn('留在本機', done.stdout)
 
     def test_constraint_files_match_verifier(self):
         sys.path.insert(0, str(ROOT / 'tools'))

@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""本 repo 接棒與提交的機械步驟，一次做完，少來回幾次（2026-12-10 效率改進 A3、A4；Q78）。
+"""本 repo 接棒、提交與交棒的機械步驟，一次做完，少來回幾次（2026-12-10 效率改進 A3、A4；Q78、Q80）。
 
   python3 -X utf8 tools/repo_handoff.py takeover [--claim "機器 ／ 工具 ／ session 名" [-m 訊息]]
   python3 -X utf8 tools/repo_handoff.py commit [--verify] -m "訊息" 檔案 [檔案 ...]
   python3 -X utf8 tools/repo_handoff.py commit [--verify] -F - 檔案 [檔案 ...] < 訊息
+  python3 -X utf8 tools/repo_handoff.py handoff --claim "開工標記裡的字" -F - HANDOFF.md [檔案 ...] < 訊息
 
 takeover：fetch 一次，印 git 狀態、origin 上的 HANDOFF.md 全文；本機跟 origin 一致、工作樹乾淨時接著跑驗證器
   （--quiet），印結束碼與秒數。不加 --claim 時只讀，不 pull、不寫檔。結束碼：驗證器的結束碼；git 狀態不正常或
@@ -15,6 +16,9 @@ commit：fetch 確認本機不落後；逐檔 git add 指定的檔（不用 -A�
   約束文件、或加了 --verify 時跑 verify_bootstrap.py --staged --quiet，不是 0 就停（staged 保留）；其他提交不跑，
   印一行「沒跑驗證器」。然後 commit、push 到 origin 同名分支（push 前 hook 照跑）；再 fetch，印本機與 origin 的
   commit 和 origin 上的「工作中」。任何一步失敗就停在那裡、結束碼非 0，不 reset、不 force、不 stash。
+handoff：交棒提交。fetch 確認本機不落後、origin 上的「工作中」含 --claim 給的字（是本 session 推上的）；
+  把本機 HANDOFF.md 的「工作中」改回「無（已交棒）」、交接時間改成當下，然後照 commit 做（一定是交棒提交，
+  會跑 --staged 驗證）。其他欄位由呼叫者先改好。origin 上不是自己就停、不改檔。
 """
 import argparse
 import datetime
@@ -101,6 +105,13 @@ def verify(*extra):
     return done.returncode
 
 
+def stamp_now():
+    """→ (當下時間, '+08' 或 '+05:30' 這種時區)。"""
+    when = datetime.datetime.now().astimezone()
+    offset = when.strftime('%z')
+    return when, offset[:3] if offset.endswith('00') else offset[:3] + ':' + offset[3:]
+
+
 def takeover(args):
     now = state()
     if now is None:
@@ -127,9 +138,7 @@ def takeover(args):
         return STOP
     path = ROOT / 'HANDOFF.md'
     text = path.read_text(encoding='utf-8')
-    when = datetime.datetime.now().astimezone()
-    offset = when.strftime('%z')
-    offset = offset[:3] if offset.endswith('00') else offset[:3] + ':' + offset[3:]
+    when, offset = stamp_now()
     line = busy[0]
     claimed = line[:line.index('：') + 1] + '%s（開工 %s %s）' % (args.claim.strip(), when.strftime('%Y-%m-%d %H:%M'), offset)
     path.write_text(text.replace(line, claimed, 1), encoding='utf-8')
@@ -141,12 +150,7 @@ def takeover(args):
 
 
 def commit(args):
-    if args.m is None and args.F is None:
-        raise SystemExit('要給 -m 或 -F')
-    message = args.m if args.m is not None else (
-        sys.stdin.read() if args.F == '-' else pathlib.Path(args.F).read_text(encoding='utf-8'))
-    if not message.strip():
-        raise SystemExit('commit 訊息是空的')
+    message = read_message(args)
     now = state()
     if now is None:
         return STOP
@@ -155,6 +159,55 @@ def commit(args):
         print('[git] 本機落後 origin %d 個 commit：先同步再提交，沒有改任何東西' % behind)
         return STOP
     return publish(branch, args.files, message, args.verify)
+
+
+def read_message(args):
+    if args.m is None and args.F is None:
+        raise SystemExit('要給 -m 或 -F')
+    message = args.m if args.m is not None else (
+        sys.stdin.read() if args.F == '-' else pathlib.Path(args.F).read_text(encoding='utf-8'))
+    if not message.strip():
+        raise SystemExit('commit 訊息是空的')
+    return message
+
+
+def handoff(args):
+    message = read_message(args)
+    now = state()
+    if now is None:
+        return STOP
+    branch, behind, _ahead, _dirty = now
+    if behind:
+        print('[git] 本機落後 origin %d 個 commit：先同步再交棒，沒有改任何東西' % behind)
+        return STOP
+    busy = origin_busy(branch)
+    mine = args.claim.strip()
+    if len(busy) != 1 or is_free(busy) or mine not in busy[0]:
+        print('[handoff] 沒交棒：origin 上的「工作中」不是含「%s」的那一行（%s），依共用規則 4 停下來；沒有改任何東西'
+              % (mine, '；'.join(busy) or '讀不到那一行'))
+        return STOP
+    path = ROOT / 'HANDOFF.md'
+    lines = path.read_text(encoding='utf-8').split('\n')
+    local = [i for i, line in enumerate(lines) if '**工作中**' in line]
+    stamps = [i for i, line in enumerate(lines) if line.startswith('- **交接時間**：')]
+    if len(local) != 1 or len(stamps) != 1:
+        print('[handoff] 沒交棒：本機 HANDOFF.md 的「工作中」或「交接時間」不是剛好一行；沒有改任何東西')
+        return STOP
+    when, offset = stamp_now()
+    line = lines[local[0]]
+    lines[local[0]] = line[:line.index('：') + 1] + FREE
+    lines[stamps[0]] = '- **交接時間**：%s（%s）' % (when.strftime('%Y-%m-%d %H:%M'), offset)
+    path.write_text('\n'.join(lines), encoding='utf-8')
+    print('[handoff] 本機 HANDOFF.md：工作中改回「%s」，%s' % (FREE, lines[stamps[0]][2:]))
+    files = list(args.files)
+    if not any(pathlib.Path(name).resolve() == path for name in files):
+        files.append('HANDOFF.md')
+    code = publish(branch, files, message, False)
+    if code == 0:
+        print('[next] push 成功：照共用規則 15 把 session 名改成 ↗、交棒次數加 1')
+    else:
+        print('[handoff] 沒交棒完成：HANDOFF.md 的改動留在本機，照上面的原因處理後重跑')
+    return code
 
 
 def publish(branch, files, message, force):
@@ -214,8 +267,13 @@ def main():
     c.add_argument('-F')
     c.add_argument('--verify', action='store_true', help='不是交棒、也沒改約束文件，也照樣跑驗證器')
     c.add_argument('files', nargs='+')
+    h = sub.add_parser('handoff')
+    h.add_argument('--claim', required=True, help='origin 上的「工作中」要含這段字（本 session 開工時寫的）')
+    h.add_argument('-m')
+    h.add_argument('-F')
+    h.add_argument('files', nargs='*')
     args = parser.parse_args()
-    return {'takeover': takeover, 'commit': commit}[args.cmd](args)
+    return {'takeover': takeover, 'commit': commit, 'handoff': handoff}[args.cmd](args)
 
 
 if __name__ == '__main__':
