@@ -18,7 +18,7 @@ description: 在本 repo 交棒、覆寫 HANDOFF.md 時讀。涵蓋本 repo 交�
 
 **合成三次呼叫**（每多回一次話就重讀整段對話，交棒時一次約 25–40 萬 token）：
 1. 讀 handoff skill 的 `mode-b.md` 與 `git fetch -q origin && git log --oneline -1 origin/<分支> && git show origin/<分支>:HANDOFF.md | grep 工作中` 放同一次，先確認標記是自己再改檔（共用規則 13）；要用編輯工具改 `HANDOFF.md` 的，`Read` 也放這一次。接棒時 `takeover` 印過全文，origin 沒有新 commit 就不必再讀 origin 的版本。
-2. 逐欄改 `HANDOFF.md`，接著跑 `handoff`：用一支 Bash 先改再接 `&&` 跑它，或編輯工具與它分兩次。
+2. 逐欄改 `HANDOFF.md`，接著跑 `handoff`：用一支 Bash 先改再接 `&&` 跑它（改檔腳本與 commit 訊息都用 heredoc 時，內容照指令出現的順序排：先腳本、後訊息；2026-12-10 排反過一次，Python 讀到訊息就失敗），或編輯工具與它分兩次。
 3. push 成功後改 session 名（共用規則 15）並回報，同一次。
 
 [為什麼](../../../docs/rationale.md#snapshot)
