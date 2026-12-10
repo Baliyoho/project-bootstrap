@@ -32,6 +32,7 @@ GIT_ENV = dict(os.environ, GIT_AUTHOR_NAME='t', GIT_AUTHOR_EMAIL='t@example.inva
 
 # 兩個工具各自讀的 hook 接線檔（期 2：同一組 hook 測試照兩份接線各跑一次）。
 WIRINGS = {'claude': '.claude/settings.json', 'codex': '.codex/hooks.json'}
+TOOLS = tuple(WIRINGS)
 
 # v3 最後一個發布版（2026-11-21.3）的 bootstrap.py 所在 commit，F18b 拿它當「舊版專案」。
 OLD_RELEASE = 'd7303e5'
@@ -392,15 +393,17 @@ class BootstrapRepoTests(unittest.TestCase):
         self.assertNotEqual(new, text, '範本的 HANDOFF.md 沒有「工作中」那一列')
         handoff.write_text(new, encoding='utf-8')
 
+    def facts_each(self, cwd, **env):
+        """兩種接線（Claude Code 的 .claude/settings.json、Codex 的 .codex/hooks.json 與它的 payload）在同一個狀態
+        各跑一次，開場文字要相同（時間那一行除外），回傳那段文字。2026-12-10 起兩種接線共用同一份假專案，
+        不再各建一份做同一組斷言。"""
+        texts = {tool: self.facts(cwd, tool, **env) for tool in TOOLS}
+        clock = re.compile(r'^\[facts\] 時間 .*$', re.M)
+        self.assertEqual(len({clock.sub('', text) for text in texts.values()}), 1, texts)
+        return texts['claude']
+
     def test_session_start_reports_behind_busy_and_lag(self):
-        """Claude Code 的接線：F9a 落後數、F4 占用者、F25 分支各自的標記、F18a 版本落後。"""
-        self.check_session_start('claude')
-
-    def test_session_start_reports_behind_busy_and_lag_codex(self):
-        """Codex 的接線（.codex/hooks.json、Codex 的 payload）：同一組 F9a、F4、F25、F18a。"""
-        self.check_session_start('codex')
-
-    def check_session_start(self, tool):
+        """兩種接線：F9a 落後數、F4 占用者、F25 分支各自的標記、F18a 版本落後。"""
         target, remote = self.deployed_with_origin('facts')
         self.git(target, 'push', '-q', 'origin', 'main:feature')   # B 分支，標記是已交棒
         peer = self.base / 'peer'
@@ -414,7 +417,7 @@ class BootstrapRepoTests(unittest.TestCase):
         self.git(target, 'commit', '-qam', 'work')
         self.git(target, 'push', '-q', 'origin', 'main')
 
-        context = self.facts(peer / 'docs', tool)   # 從子目錄開場，接線自己找 repo 根
+        context = self.facts_each(peer / 'docs')   # 從子目錄開場，接線自己找 repo 根
         # F9a：落後的 repo 開場，輸出含落後數
         self.assertIn('本機落後 origin/main 2 個 commit、領先 0 個', context)
         # F4：標記被占用的 repo 開場，輸出含該值（照原文）
@@ -422,7 +425,7 @@ class BootstrapRepoTests(unittest.TestCase):
 
         # F25：A（main）被占用時，B（feature）開場只看 B 自己的標記，不報 A 的占用
         self.git(peer, 'switch', '-q', 'feature')
-        context = self.facts(peer, tool)
+        context = self.facts_each(peer)
         self.assertIn('origin 上的 HANDOFF：- **工作中**：無（已交棒）', context)
         self.assertNotIn('desk', context)
         self.assertIn('分支 feature', context)
@@ -432,21 +435,17 @@ class BootstrapRepoTests(unittest.TestCase):
         agents = (peer / 'AGENTS.md').read_text(encoding='utf-8')
         self.assertIn('共用制度開始 source: src/kit v' + version, agents)
         (peer / '.claude/.bootstrap-version').write_text('2999-01-01', encoding='utf-8')
-        context = self.facts(peer, tool, **{'BOOTSTRAP_VERSION_CHECK': ''})
+        context = self.facts_each(peer, **{'BOOTSTRAP_VERSION_CHECK': ''})
         self.assertIn('共用制度落後：本機 v%s，上游 v2999-01-01' % version, context)
         self.assertEqual(len(context.splitlines()), 4, context)   # 快取檔被 .gitignore 排除，不算未追蹤
         self.assertIn('未提交或未追蹤 0 個檔', context)
         # 同版不印
         (peer / '.claude/.bootstrap-version').write_text(version, encoding='utf-8')
-        self.assertNotIn('共用制度', self.facts(peer, tool, **{'BOOTSTRAP_VERSION_CHECK': ''}))
+        self.assertNotIn('共用制度', self.facts_each(peer, **{'BOOTSTRAP_VERSION_CHECK': ''}))
 
     def test_session_start_reports_changed_premises(self):
-        """Claude Code 的接線：F28 前提變更合進預設分支後，從另一條分支開場要指出來。"""
-        self.check_premises('claude')
-
-    def test_session_start_reports_changed_premises_codex(self):
-        """Codex 的接線：同一組 F28。"""
-        self.check_premises('codex')
+        """兩種接線：F28 前提變更合進預設分支後，從另一條分支開場要指出來。"""
+        self.check_premises()
 
     def add_premise(self, repo, line):
         """在 docs/history.md「前提變更」一節最後加一筆（只往後加）；第一筆取代範本的「- 無。」。"""
@@ -456,14 +455,14 @@ class BootstrapRepoTests(unittest.TestCase):
         self.assertNotEqual(new, text, '範本的 docs/history.md 沒有「前提變更」一節')
         history.write_text(new, encoding='utf-8')
 
-    def check_premises(self, tool):
+    def check_premises(self):
         target, remote = self.deployed_with_origin('premise')
         self.git(target, 'push', '-q', 'origin', 'main:b')        # B 分支從這裡分出
         peer = self.base / 'peer'
         self.git(self.base, 'clone', '-q', str(remote), str(peer))
         self.git(peer, 'switch', '-q', 'b')
         quiet = {'BOOTSTRAP_VERSION_CHECK': 'off'}
-        self.assertNotIn('前提', self.facts(peer, tool, **quiet))   # 還沒有變更
+        self.assertNotIn('前提', self.facts_each(peer, **quiet))   # 還沒有變更
 
         # A 改了兩邊都依賴的前提，合進預設分支（這裡直接提交到 main 代表合併後的結果）
         self.git(target, 'switch', '-q', '-c', 'a')
@@ -472,14 +471,14 @@ class BootstrapRepoTests(unittest.TestCase):
         self.git(target, 'switch', '-q', 'main')
         self.git(target, 'merge', '-q', '--ff-only', 'a')
         self.git(target, 'push', '-q', 'origin', 'main')
-        context = self.facts(peer, tool, **quiet)
+        context = self.facts_each(peer, **quiet)
         self.assertIn('本分支分出後 origin/main 的前提變了：2026-12-08 API 的金鑰改放環境變數', context)
 
         # 多筆時只印條數與最新一筆
         self.add_premise(target, '- **2026-12-09 資料庫改用 v2 schema**：舊欄位拿掉。')
         self.git(target, 'commit', '-qam', 'docs(history): 第二筆前提變更')
         self.git(target, 'push', '-q', 'origin', 'main')
-        context = self.facts(peer, tool, **quiet)
+        context = self.facts_each(peer, **quiet)
         self.assertIn('前提變了 2 筆，最新：2026-12-09 資料庫改用 v2 schema', context)
         self.assertNotIn('金鑰', context)
 
@@ -488,7 +487,7 @@ class BootstrapRepoTests(unittest.TestCase):
         home_skill = self.base / '.claude/skills/handoff'
         home_skill.mkdir(parents=True, exist_ok=True)
         (home_skill / 'SKILL.md').write_text('舊的\n', encoding='utf-8')
-        context = self.facts(peer, tool, **{'BOOTSTRAP_VERSION_CHECK': ''})
+        context = self.facts_each(peer, **{'BOOTSTRAP_VERSION_CHECK': ''})
         self.assertIn('前提變了 2 筆', context)
         self.assertIn('共用制度落後', context)
         self.assertIn('handoff skill 不同', context)
@@ -497,10 +496,10 @@ class BootstrapRepoTests(unittest.TestCase):
         # 在預設分支上不印；B 併進新的 main 之後也不再印
         self.git(peer, 'switch', '-q', 'main')
         self.git(peer, 'pull', '-q', '--ff-only')
-        self.assertNotIn('前提', self.facts(peer, tool, **quiet))
+        self.assertNotIn('前提', self.facts_each(peer, **quiet))
         self.git(peer, 'switch', '-q', 'b')
         self.git(peer, 'merge', '-q', '--no-edit', 'main')
-        self.assertNotIn('前提', self.facts(peer, tool, **quiet))
+        self.assertNotIn('前提', self.facts_each(peer, **quiet))
 
     @unittest.skipUnless(shutil.which('codex'), '這台機器沒有 codex CLI')
     def test_codex_rules_forbid_the_shared_rule_commands(self):
@@ -531,24 +530,25 @@ class BootstrapRepoTests(unittest.TestCase):
             self.assertEqual(decision(*argv), 'allow', ' '.join(argv))
 
     def test_pre_push_blocks_only_when_all_three_conditions_hold(self):
-        """Claude Code 的接線，F10b：預設分支、這次推送沒改 HANDOFF.md、origin 標記是已交棒 → 擋；只改一項就放行。"""
-        self.check_pre_push('claude')
-
-    def test_pre_push_blocks_only_when_all_three_conditions_hold_codex(self):
-        """Codex 的接線（.codex/hooks.json、Codex 的 payload；Codex 的工具名也是 Bash）：同一組 F10b。"""
-        self.check_pre_push('codex')
-
-    def check_pre_push(self, tool):
+        """兩種接線（Codex 的 .codex/hooks.json 與 payload；Codex 的工具名也是 Bash），F10b：預設分支、這次推送
+        沒改 HANDOFF.md、origin 標記是已交棒 → 擋；只改一項就放行。兩種接線在同一份假專案的每個狀態各跑一次，
+        結束碼要相同。"""
         target, remote = self.deployed_with_origin('prepush')
 
         def pre_push(command='git push origin main', cwd=target):
-            return self.run_wiring(tool, 'PreToolUse', cwd, {'tool_name': 'Bash', 'tool_input': {'command': command}})
+            runs = {tool: self.run_wiring(tool, 'PreToolUse', cwd, {'tool_name': 'Bash', 'tool_input': {'command': command}})
+                    for tool in TOOLS}
+            self.assertEqual(len({r.returncode for r in runs.values()}), 1,
+                             {tool: (r.returncode, r.stdout + r.stderr) for tool, r in runs.items()})
+            for r in runs.values():
+                if r.returncode == 2:
+                    self.assertTrue((r.stdout + r.stderr).strip(), '擋下時要說原因')
+            return runs['claude']
 
         (target / 'README.md').write_text('沒寫開工標記的工作\n', encoding='utf-8')
         self.git(target, 'commit', '-qam', 'work without a marker')
         blocked = pre_push()
         self.assertEqual(blocked.returncode, 2, blocked.stdout + blocked.stderr)
-        self.assertTrue((blocked.stdout + blocked.stderr).strip(), '擋下時要說原因')
         self.assertEqual(pre_push(cwd=target / 'docs').returncode, 2, '從子目錄推也要擋')
         self.assertEqual(pre_push('git status').returncode, 0, '不是推送就放行')
 

@@ -24,7 +24,11 @@ class PublishedCacheTests(unittest.TestCase):
         def fake(project, *args):
             if args == ('rev-parse', '--git-common-dir'):
                 return str(self.tmp)
-            return real(project, *args)
+            out = real(project, *args)
+            if args[:2] == ('log', '--format=%H'):
+                # 只取最近兩個版本，重算一次不到 0.1 秒；快取的邏輯跟歷史長短無關。
+                return '\n'.join(out.splitlines()[:2])
+            return out
         self.real, sync_project.git_output = real, fake
         self.cache = self.tmp / sync_project.PUBLISHED_CACHE
 

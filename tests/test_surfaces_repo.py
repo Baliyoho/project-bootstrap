@@ -41,26 +41,44 @@ class Fixture(unittest.TestCase):
         # 2026-11-18 (decision v3 Q46): the signed package is archived; the deployed files
         # are the kit templates themselves, with .sh executable as a project receives them.
         cls.templates = build_kit.load_source()[1]
-
-    def setUp(self):
-        self.tmp = Path(tempfile.mkdtemp())
-        self.env = surfaces.neutral_env({'PATH': os.environ.get('PATH', os.defpath)})
-        self.env.update({'HOME': str(self.tmp), 'HOSTNAME': 'test-host', 'GIT_CONFIG_NOSYSTEM': '1',
-                         'BOOTSTRAP_VERSION_CHECK': 'off', 'LC_ALL': 'C.UTF-8',
-                         'GIT_AUTHOR_NAME': 't', 'GIT_AUTHOR_EMAIL': 't@example.invalid',
-                         'GIT_COMMITTER_NAME': 't', 'GIT_COMMITTER_EMAIL': 't@example.invalid'})
-        self.git('init', '-q', '--bare', '-b', 'main', str(self.tmp / 'origin.git'), cwd=self.tmp)
-        self.work = self.tmp / 'work'
-        self.git('clone', '-q', str(self.tmp / 'origin.git'), str(self.work), cwd=self.tmp)
-        for relative, text in sorted(self.templates.items()):
-            target = self.work / relative
+        # 2026-12-10: every test starts from the same seeded origin and clone, so build it once per class
+        # and give each test its own copy (each test still mutates only its copy).
+        cls.seed = Path(tempfile.mkdtemp())
+        seeder = cls()
+        seeder.tmp, seeder.env = cls.seed, cls.make_env(cls.seed)
+        seeder.git('init', '-q', '--bare', '-b', 'main', str(cls.seed / 'origin.git'), cwd=cls.seed)
+        seeder.work = cls.seed / 'work'
+        seeder.git('clone', '-q', str(cls.seed / 'origin.git'), str(seeder.work), cwd=cls.seed)
+        for relative, text in sorted(cls.templates.items()):
+            target = seeder.work / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(text.encode('utf-8'))
             target.chmod(0o755 if relative.endswith('.sh') else 0o644)
-        self.handoff(FREE)
-        self.git('add', '-A')
-        self.git('commit', '-q', '-m', 'seed')
-        self.git('push', '-q', '-u', 'origin', 'main')
+        seeder.handoff(FREE)
+        seeder.git('add', '-A')
+        seeder.git('commit', '-q', '-m', 'seed')
+        seeder.git('push', '-q', '-u', 'origin', 'main')
+
+    @classmethod
+    def tearDownClass(cls):
+        force_rmtree(cls.seed)
+
+    @staticmethod
+    def make_env(home):
+        env = surfaces.neutral_env({'PATH': os.environ.get('PATH', os.defpath)})
+        env.update({'HOME': str(home), 'HOSTNAME': 'test-host', 'GIT_CONFIG_NOSYSTEM': '1',
+                    'BOOTSTRAP_VERSION_CHECK': 'off', 'LC_ALL': 'C.UTF-8',
+                    'GIT_AUTHOR_NAME': 't', 'GIT_AUTHOR_EMAIL': 't@example.invalid',
+                    'GIT_COMMITTER_NAME': 't', 'GIT_COMMITTER_EMAIL': 't@example.invalid'})
+        return env
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        shutil.copytree(self.seed / 'origin.git', self.tmp / 'origin.git', symlinks=True)
+        shutil.copytree(self.seed / 'work', self.tmp / 'work', symlinks=True)
+        self.env = self.make_env(self.tmp)
+        self.work = self.tmp / 'work'
+        self.git('remote', 'set-url', 'origin', str(self.tmp / 'origin.git'))
 
     def tearDown(self):
         force_rmtree(self.tmp)
