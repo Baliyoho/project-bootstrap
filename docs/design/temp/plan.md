@@ -77,6 +77,7 @@
   - `tools/repo_handoff.py handoff`：核對標記、改回已交棒、填交接時間、驗證、提交、推送一次做完；repo-handoff-snapshot 食譜寫明合成三次呼叫。交棒 6–10 → 3–4 次回話。
   - `HANDOFF.md` 的 handoff-ab 操作細節搬到 `experiments/handoff-ab/README.md`，HANDOFF 10.1 → 8.8 KB。
   - 預估接棒讀取約 27 萬、交棒約 90–100 萬：未驗證，跟效率複測一起量。
+- 2026-12-11：評估 [optimisation.md](optimisation.md) 的 r1 Q，使用者只採用 Codex 改名工具名（Q81）：專用規則 7 寫明 Codex 桌面版用 `set_thread_title`，省掉接棒第一次只為找工具的回話（12-11 那輪約 2.4 萬 token、6 秒）。效果未驗證，看下一次真實 Codex 接棒。
 
 ## handoff-ab 驗證批次（2026-12-10 已跑）
 
