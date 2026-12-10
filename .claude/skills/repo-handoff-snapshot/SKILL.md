@@ -13,7 +13,8 @@ description: 在本 repo 交棒、覆寫 HANDOFF.md 時讀。涵蓋本 repo 交�
 
 1. 核對並覆寫整份 `HANDOFF.md`（≤80 行）：移除已完成的待辦；未知的事分清是現行故障還是歷史無法歸因；版本與驗證照實際結果寫；沒做完的寫明風險與續作步驟；收工清掉工作中標記。
 2. 等使用者決定的事，先在[待決事項](../../../docs/design/open-questions.md)開 Q；懸置只列 Q 編號與一句話（沒有就寫 `- 無。`），不放進「下一步」。
-3. 期望快照寫這一棒實跑的結果，沒跑的列進「未驗證」。
+3. 期望快照寫這一棒實跑的結果，沒跑的列進「未驗證」。驗證器已在背景跑全套 unittest，交棒不必另跑 `uv run --offline pytest`；它只多那三支要外部套件的測試，有改到相關檔才跑。
+4. 提交與推送用 `python3 -X utf8 tools/repo_handoff.py commit -F - HANDOFF.md [其他檔]`：一次做完逐檔 stage、`--staged` 驗證、commit、push、再 fetch 印出 origin 上的「工作中」。它停下來時照它印的原因處理，不要改用 `git add -A`。
 
 [為什麼](../../../docs/rationale.md#snapshot)
 

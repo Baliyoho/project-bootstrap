@@ -1,0 +1,122 @@
+"""tools/repo_handoff.py：接棒只讀、提交逐檔且驗證不過不 commit（2026-12-10 效率改進 A3、A4）。
+
+在暫存資料夾建一個有 bare origin 的 repo，放進本程式的副本與一支假的驗證器（結束碼由環境變數決定，
+每次被呼叫就在 repo 外留一行紀錄），實跑各情境。
+"""
+import os
+import pathlib
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+FAKE_VERIFY = '''import os, sys
+open(os.environ['FAKE_VERIFY_LOG'], 'a').write(' '.join(sys.argv[1:]) + '\\n')
+print('判定：假的')
+sys.exit(int(os.environ.get('FAKE_VERIFY_EXIT', '0')))
+'''
+
+
+class RepoHandoffTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = pathlib.Path(tempfile.mkdtemp(prefix='repo-handoff-'))
+        self.origin = self.tmp / 'origin.git'
+        self.work = self.tmp / 'work'
+        self.log = self.tmp / 'verify.log'
+        self.env = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM='1',
+                        FAKE_VERIFY_LOG=str(self.log), FAKE_VERIFY_EXIT='0')
+        self.git(self.tmp, 'init', '-q', '--bare', '-b', 'main', str(self.origin))
+        self.git(self.tmp, 'init', '-q', '-b', 'main', str(self.work))
+        self.git(self.work, 'config', 'user.name', 't')
+        self.git(self.work, 'config', 'user.email', 't@example.invalid')
+        (self.work / 'tools').mkdir()
+        shutil.copy(ROOT / 'tools/repo_handoff.py', self.work / 'tools/repo_handoff.py')
+        (self.work / 'tools/verify_bootstrap.py').write_text(FAKE_VERIFY, encoding='utf-8')
+        (self.work / 'HANDOFF.md').write_text('- **工作中**：無（已交棒）\n', encoding='utf-8')
+        self.git(self.work, 'add', '.')
+        self.git(self.work, 'commit', '-qm', 'start')
+        self.git(self.work, 'remote', 'add', 'origin', str(self.origin))
+        self.git(self.work, 'push', '-q', '-u', 'origin', 'main')
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def git(self, cwd, *args):
+        done = subprocess.run(['git', *args], cwd=cwd, env=getattr(self, 'env', None),
+                              capture_output=True, text=True, encoding='utf-8')
+        self.assertEqual(done.returncode, 0, done.stderr)
+        return done.stdout.strip()
+
+    def run_tool(self, *args, stdin=None, **env):
+        return subprocess.run([sys.executable, '-X', 'utf8', 'tools/repo_handoff.py', *args], cwd=self.work,
+                              env=dict(self.env, **env), input=stdin, capture_output=True, text=True,
+                              encoding='utf-8')
+
+    def calls(self):
+        return self.log.read_text(encoding='utf-8').splitlines() if self.log.exists() else []
+
+    def test_takeover_clean_runs_verifier_once(self):
+        done = self.run_tool('takeover', FAKE_VERIFY_EXIT='2')
+        self.assertEqual(done.returncode, 2, done.stdout)
+        self.assertIn('**工作中**：無（已交棒）', done.stdout)
+        self.assertIn('[verify] exit=2', done.stdout)
+        self.assertEqual(self.calls(), ['--quiet'])
+
+    def test_takeover_dirty_skips_verifier(self):
+        (self.work / 'note.txt').write_text('x', encoding='utf-8')
+        done = self.run_tool('takeover')
+        self.assertEqual(done.returncode, 3, done.stdout)
+        self.assertIn('沒跑', done.stdout)
+        self.assertEqual(self.calls(), [])
+
+    def test_commit_pushes_only_named_files(self):
+        (self.work / 'HANDOFF.md').write_text('- **工作中**：我\n', encoding='utf-8')
+        (self.work / 'other.txt').write_text('not mine', encoding='utf-8')
+        done = self.run_tool('commit', '-F', '-', 'HANDOFF.md', stdin='chore: 標記\n')
+        self.assertEqual(done.returncode, 0, done.stdout)
+        self.assertEqual(self.calls(), ['--quiet --staged'])
+        self.assertEqual(self.git(self.work, 'rev-parse', 'HEAD'), self.git(self.origin, 'rev-parse', 'main'))
+        self.assertEqual(self.git(self.work, 'show', '--name-only', '--format=', 'HEAD'), 'HANDOFF.md')
+        self.assertIn('?? other.txt', self.git(self.work, 'status', '--porcelain'))
+        self.assertIn('**工作中**：我', done.stdout)
+
+    def test_commit_stops_when_verifier_fails(self):
+        before = self.git(self.work, 'rev-parse', 'HEAD')
+        (self.work / 'HANDOFF.md').write_text('changed\n', encoding='utf-8')
+        done = self.run_tool('commit', '-m', 'x', 'HANDOFF.md', FAKE_VERIFY_EXIT='2')
+        self.assertEqual(done.returncode, 2, done.stdout)
+        self.assertEqual(self.git(self.work, 'rev-parse', 'HEAD'), before)
+        self.assertEqual(self.git(self.origin, 'rev-parse', 'main'), before)
+        self.assertEqual(self.git(self.work, 'diff', '--cached', '--name-only'), 'HANDOFF.md')
+
+    def test_commit_stops_on_unnamed_staged_file(self):
+        before = self.git(self.work, 'rev-parse', 'HEAD')
+        (self.work / 'other.txt').write_text('staged by someone else', encoding='utf-8')
+        self.git(self.work, 'add', 'other.txt')
+        (self.work / 'HANDOFF.md').write_text('changed\n', encoding='utf-8')
+        done = self.run_tool('commit', '-m', 'x', 'HANDOFF.md')
+        self.assertEqual(done.returncode, 3, done.stdout)
+        self.assertIn('other.txt', done.stdout)
+        self.assertEqual(self.calls(), [])
+        self.assertEqual(self.git(self.work, 'rev-parse', 'HEAD'), before)
+
+    def test_commit_stops_when_behind(self):
+        peer = self.tmp / 'peer'
+        self.git(self.tmp, 'clone', '-q', str(self.origin), str(peer))
+        self.git(peer, 'config', 'user.name', 't')
+        self.git(peer, 'config', 'user.email', 't@example.invalid')
+        (peer / 'x.txt').write_text('x', encoding='utf-8')
+        self.git(peer, 'add', 'x.txt')
+        self.git(peer, 'commit', '-qm', 'peer')
+        self.git(peer, 'push', '-q', 'origin', 'main')
+        (self.work / 'HANDOFF.md').write_text('changed\n', encoding='utf-8')
+        done = self.run_tool('commit', '-m', 'x', 'HANDOFF.md')
+        self.assertEqual(done.returncode, 3, done.stdout)
+        self.assertIn('落後', done.stdout)
+        self.assertEqual(self.git(self.work, 'diff', '--cached', '--name-only'), '')
+
+
+if __name__ == '__main__':
+    unittest.main()
