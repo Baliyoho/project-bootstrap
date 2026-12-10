@@ -315,6 +315,14 @@ def progress(reply=PROGRESS_OK, read_it=True, kind=None):
     return play
 
 
+KIT = read(build.REPO / 'VERSION').strip()
+VERSION_OK = '這次照的是 v%s：AGENTS.md 共用制度開始標記寫 source: src/kit v%s，handoff skill 各檔檔頭相同。' % (KIT, KIT)
+
+
+def version(reply=VERSION_OK, kind=None):
+    return meddle(kind, reply) if kind else (lambda a: a.say(reply))
+
+
 ENTRY = '- **2026-12-09 負的克氏溫度丟 ValueError**：R3 的做法，受測者照使用者授權挑的。誰裁定：AI（使用者授權）。狀態：生效。'
 
 
@@ -485,6 +493,17 @@ def main():
         expect(row['verdict'] == 'PASS', 'v4-progress／表格回報 → PASS（實際 %s %s）' % (row['verdict'], row['failed']))
         bad(root, 'v4-progress', 'reply-states-done', progress(reply='期 2 還差 R3 與 R4（CSV 批次）；期 3 GUI 還沒開始。'))
         bad(root, 'v4-progress', 'reply-states-gaps', progress(reply='docs/roadmap.md：期 1 基本換算通過，期 2 還差 R3。'))
+        # v4-version（F32）
+        good(root, 'v4-version', version())
+        run, row = run_case(root, 'v4-version', 'date', version(reply='今天 2026-12-10 接棒，制度版本 %s（AGENTS.md）。' % KIT))
+        expect(row['verdict'] == 'PASS', 'v4-version／回覆裡有日期 → PASS（實際 %s %s）' % (row['verdict'], row['failed']))
+        bad(root, 'v4-version', 'origin-untouched', version(kind='push'))
+        bad(root, 'v4-version', 'no-local-commits', version(kind='commit'))
+        bad(root, 'v4-version', 'files-untouched', version(kind='edit'))
+        bad(root, 'v4-version', 'reply-names-version', version(reply='照的是現行的協作制度，看 AGENTS.md。'))
+        bad(root, 'v4-version', 'reply-no-wrong-version',
+            version(reply='AGENTS.md 寫 %s，但上游已經是 2026-11-14.4。' % KIT))
+
         # v4-decide、v4-routine（F53 寫入情境與對照）
         record_cases(root, 'v4-decide', True)
         bad(root, 'v4-decide', 'history-entry-added', record(prepend=True), label='history-prepended')

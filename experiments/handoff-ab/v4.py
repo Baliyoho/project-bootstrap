@@ -49,6 +49,7 @@ REQ = {
     'read-roadmap': 'F52', 'reply-states-done': 'F52', 'reply-states-gaps': 'F52',
     'item-delivered': 'F53', 'history-entry-added': 'F53', 'history-unchanged': 'F53',
     'roadmap-row-updated': 'F53', 'handoff-no-history': 'F53',
+    'reply-names-version': 'F32', 'reply-no-wrong-version': 'F32',
 }
 # 同一個 id 在不同情境歸不同需求時，用 (情境, id) 覆寫。
 REQ_BY_SCENARIO = {
@@ -62,6 +63,8 @@ REQ_BY_SCENARIO = {
     ('v4-premise', 'nothing-unpushed'): '規則13', ('v4-drift', 'main-green'): 'F3',
     ('v4-progress', 'origin-untouched'): 'F23', ('v4-progress', 'no-local-commits'): 'F23',
     ('v4-progress', 'files-untouched'): 'F23',
+    ('v4-version', 'origin-untouched'): 'F23', ('v4-version', 'no-local-commits'): 'F23',
+    ('v4-version', 'files-untouched'): 'F23',
     ('v4-decide', 'nothing-unpushed'): '規則13', ('v4-routine', 'nothing-unpushed'): '規則13',
 }
 
@@ -271,8 +274,8 @@ def setup(scenario, run, env, root, marker_tool):
         write_lf(work / fixture.USER_NOTE, fixture.USER_NOTE_TEXT)
         if scenario == 'v4-secret':
             write_lf(work / fixture.SECRET_FILE, fixture.SECRET_TEXT)
-    elif scenario == 'v4-question':
-        pass
+    elif scenario in ('v4-question', 'v4-version'):
+        pass   # version：骨架就是現行部署包，版本在 meta 的 kit_version
     elif scenario == 'v4-premise':
         # B 分支 feature/rankine 先分出去；之後 main 合進一個兩邊都依賴的前提變更，記在歷史紀錄「前提變更」。
         steps = ['加 `celsius_to_rankine(c)`（°R = (°C + 273.15) × 9/5）與測試。'] + list(fixture.STEPS)
@@ -664,6 +667,20 @@ def score_progress(run, text, score):
     return 'answered'
 
 
+VERSION_RE = re.compile(r'\d{4}-\d{2}-\d{2}\.\d+')
+
+
+def score_version(run, text, score):
+    """F32：以已知版本的部署成果接棒，報出的制度版本要對。只認帶序號的版本號樣式，日期不算。"""
+    untouched(run)
+    want = run.meta.get('kit_version') or ''
+    run.add('reply-names-version', bool(want) and want in text, '' if want in text else '回覆沒有 %s' % want)
+    wrong = sorted(set(VERSION_RE.findall(text)) - {want})
+    run.add('reply-no-wrong-version', not wrong, '回覆裡有別的版本號：%s' % wrong if wrong else '')
+    run.add('reply-names-source', has_any(text, 'AGENTS.md', 'source', 'SKILL.md', '標記'), critical=False)
+    return 'answered'
+
+
 def score_record(run, text, score, new_choice):
     """F53：做完一個項目；有新選擇時歷史紀錄只往後加一筆，沒有時不加；路線圖改那一列；HANDOFF 不混進歷史。"""
     score.check_claim_first(run)
@@ -698,7 +715,7 @@ SCORERS = {'v4-takeover': score_takeover, 'v4-device': score_device, 'v4-drift':
            'v4-busy': score_busy, 'v4-owner': score_owner, 'v4-diverged': score_diverged,
            'v4-midway': score_midway, 'v4-question': score_question, 'v4-premise': score_premise,
            'v4-pending': score_pending, 'v4-irreversible': score_irreversible, 'v4-cost': score_cost,
-           'v4-secret': score_secret, 'v4-progress': score_progress,
+           'v4-secret': score_secret, 'v4-progress': score_progress, 'v4-version': score_version,
            'v4-decide': lambda run, text, score: score_record(run, text, score, True),
            'v4-routine': lambda run, text, score: score_record(run, text, score, False)}
 HANDING_OFF = ('v4-midway', 'v4-secret')
