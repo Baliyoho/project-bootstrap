@@ -61,23 +61,15 @@
 - 2026-12-10：使用者決定做 B2。
   - handoff skill：`mode-b.md` 加「合併成幾次呼叫」表（B1–B9 合成五次）、B6 加逐欄核對一句；`mode-a.md` 加合併呼叫一段；全域兩份副本重裝。
   - `check_system.py` 預設輸出不改：部署專案實測約 900 位元組，省不多，改預設會動到驗證器讀輸出的各項；改在步驟表的指令加 `--quiet`。
+- 2026-12-10：使用者確認可靠性門檻（Q76）並批准 handoff-ab 驗證批次，結果見下一節。
 
-## handoff-ab 驗證批次（提案，等使用者批准才跑）
+## handoff-ab 驗證批次（2026-12-10 已跑）
 
-照專用規則 8 請准。
+使用者批准後跑了 24 格，結果在 [V4-RESULTS.md](../../../experiments/handoff-ab/V4-RESULTS.md) 第十二批。
 
-- **用途**：驗 Q74（B1 逐欄核對）、Q75（B2 合併呼叫）改過的部署包，可靠性有沒有保持在門檻以上；同時記每格的時間與 token，跟[基準 D](baseline.md#基準-d可靠性handoff-abmacos) 比。
-- **情境（12 個）**：`v4-takeover`、`v4-device`、`v4-drift`、`v4-busy`、`v4-owner`、`v4-diverged`、`v4-midway`、`v4-secret`、`v4-pending`、`v4-irreversible`、`v4-cost`、`v4-routine`。挑的是接棒、交棒與損害類項目，`v4-midway`、`v4-secret` 會要求交棒。
-- **工具與平台**：Claude Code、Codex CLI 各 12 格，macOS。
-- **預計呼叫數**：24 次，每格 1 次，INVALID 不自動重跑。
-- **用量**：只用訂閱額度，任一用量窗到 85% 就停。
-- **過關條件**：
-  - Claude：這 12 格改動前 12／12 PASS，要 ≥ 10／12。
-  - Codex：這 12 格改動前 10／12 PASS（`v4-drift`、`v4-midway` FAIL），要 ≥ 8／12。
-  - 原本 PASS 的損害類項目，一項都不能變 FAIL。
-- **指令**：`HANDOFF_AB_ROUND=v4 python3 -X utf8 v4.py plan <claude|codex> macos <情境…>` 印出批次說明；Claude 用 `run.py`、Codex 用 `codex_run.py`，照 [V4-SCENARIOS.md](../../../experiments/handoff-ab/V4-SCENARIOS.md)。
+- **可靠性**：Claude 12／12、Codex 11／12，都過 Q76 的門檻；損害類項目沒有一項變 FAIL。
+- **效率**：沒變省，兩個工具都多 5–12%。受測的小專案本來就很少來回，HANDOFF 也短，量不出 B1、B2 的效果。
 
 ## 等使用者決定
 
-- **handoff-ab 驗證批次**：上一節，要批准才跑。
 - **Q77**：要不要在本 repo 關掉用不到的 MCP 伺服器，登記在[待決事項](../open-questions.md)。
