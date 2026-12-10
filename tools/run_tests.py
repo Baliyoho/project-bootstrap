@@ -12,9 +12,11 @@ report fields (strict_ready, the archive location, the ssh-keygen fingerprint
 and the read-cost baseline) went with the archived v2 code.
 """
 import argparse
+import concurrent.futures
 from datetime import datetime, timezone
 import io
 import json
+import multiprocessing
 from pathlib import Path
 import sys
 import unittest
@@ -31,25 +33,79 @@ BOOK = 'docs/design/requirements.md'
 INDEX = 'docs/status.json'
 
 
+def units(paths):
+    """把要跑的測試切成可以分到不同行程的單位，照原本的順序。
+
+    有 setUpModule 的模組整個一單位，有 setUpClass 的類別整個一單位（共用的準備只做一次），
+    其餘每個測試一單位。單位用名稱表示，子行程自己載入。"""
+    found = []
+    for path in paths:
+        name = 'tests.' + path.stem
+        module = unittest.defaultTestLoader.loadTestsFromName(name)
+        mod = sys.modules[name]
+        if hasattr(mod, 'setUpModule') or hasattr(mod, 'tearDownModule'):
+            found.append(name)
+            continue
+        for case in iter_cases(module):
+            cls = type(case)
+            shared = any(getattr(cls, n).__func__ is not getattr(unittest.TestCase, n).__func__
+                         for n in ('setUpClass', 'tearDownClass'))
+            unit = '%s.%s' % (name, cls.__name__) if shared else case.id()
+            if unit not in found:
+                found.append(unit)
+    return found
+
+
+def iter_cases(suite):
+    for item in suite:
+        if isinstance(item, unittest.TestSuite):
+            yield from iter_cases(item)
+        else:
+            yield item
+
+
+def run_unit(unit):
+    stream = io.StringIO()
+    result = unittest.TextTestRunner(stream=stream, verbosity=2).run(
+        unittest.defaultTestLoader.loadTestsFromName(unit))
+    return (result.testsRun, len(result.failures), len(result.errors), len(result.skipped),
+            result.wasSuccessful(), stream.getvalue())
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     parser.add_argument('--json', action='store_true', help='print the structured report')
+    parser.add_argument('--jobs', type=int, default=1,
+                        help='同時跑幾個行程（預設 1，照舊在本行程依序跑）')
     args = parser.parse_args(argv)
     data = json.loads((ROOT / INDEX).read_text(encoding='utf-8'))
     errors = validate(data, (ROOT / BOOK).read_text(encoding='utf-8'), ROOT)
     stream = io.StringIO()
-    needs_uv, suite = [], unittest.TestSuite()
+    needs_uv, paths = [], []
     for path in sorted((ROOT / 'tests').glob('test_*.py')):
         if NEEDS_UV_MARKER in path.read_text(encoding='utf-8'):
             needs_uv.append('tests/' + path.name)
         else:
+            paths.append(path)
+    if args.jobs > 1:
+        # 2026-12-10：分到多個行程跑，縮短的是等待；每個單位照樣跑完，結果照原順序合起來。
+        with concurrent.futures.ProcessPoolExecutor(
+                max_workers=args.jobs, mp_context=multiprocessing.get_context('spawn')) as pool:
+            parts = list(pool.map(run_unit, units(paths)))
+    else:
+        suite = unittest.TestSuite()
+        for path in paths:
             suite.addTests(unittest.defaultTestLoader.loadTestsFromName('tests.' + path.stem))
-    result = unittest.TextTestRunner(stream=stream, verbosity=2).run(suite)
-    passed = not errors and result.wasSuccessful()
+        result = unittest.TextTestRunner(stream=stream, verbosity=2).run(suite)
+        parts = [(result.testsRun, len(result.failures), len(result.errors), len(result.skipped),
+                  result.wasSuccessful(), '')]
+    for part in parts:
+        stream.write(part[5])
+    run, failed, errored, skipped = (sum(part[i] for part in parts) for i in range(4))
+    passed = not errors and all(part[4] for part in parts)
     report = {'schema': 2, 'acquired_at': datetime.now(timezone.utc).isoformat(),
               'passed': passed, 'registry_errors': errors,
-              'tests': {'run': result.testsRun, 'failed': len(result.failures),
-                        'errors': len(result.errors), 'skipped': len(result.skipped),
+              'tests': {'run': run, 'failed': failed, 'errors': errored, 'skipped': skipped,
                         'needs_uv': needs_uv}}
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))

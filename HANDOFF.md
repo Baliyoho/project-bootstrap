@@ -37,7 +37,7 @@
 ## 地雷與注意事項
 
 - **約束文件的純文字校正，commit 訊息要寫「純文字校正」**，否則驗證器「約束文件歷史配對」判 FAIL；路線圖只比「分期與退出條件」、範本說明只比第 2 節。
-- 改了被 `tools/verify_mutants.json` 指到的程式行，「F29 停用證明」會 FAIL，照實改那一筆的 `old`；全 76 筆 `--jobs 4` 約 20 分鐘，背景跑。
+- 改了被 `tools/verify_mutants.json` 指到的程式行，「F29 停用證明」會 FAIL，照實改那一筆的 `old`；全 76 筆 `--jobs 2` 約 17 分鐘（驗證器自己會開多個行程，`verify_mutants.py` 把核心數的一半平分給同時跑的幾筆），背景跑。
 - handoff-ab Claude Code 受測：`run.py` 呼叫前讀上一格用量、預設 85% 就擋，使用者同意更高時設 `HANDOFF_AB_LIMIT`（例 0.99）；每個工作區的次數上限等於情境數（v4 現在 17）。macOS 只有真家目錄模式登入得了（`HANDOFF_AB_HOME=real`），`HANDOFF_AB_CONFIG` 用系統暫存目錄下 `pb-handoff-ab/claude-config` 的 `/private` 開頭路徑字串（那個目錄還在，12-10 登入過期後使用者重新登入過；preflight 擋不到過期，過期時第一格會 INVALID）；全域 handoff skill 要跟部署包逐字相同，preflight 才放行。`run.py` 只守五小時窗，週用量要自己每格前讀。
 - handoff-ab Codex：`codex_run.py one <情境> 1 --approved`（沒有組別參數，跟 `run.py` 不同）；每格前讀隔離 `CODEX_HOME` 裡 session 紀錄的 `rate_limits` 守 85%（0.174.0 有這個欄位）；`codex exec` 下 hook 失敗不吭聲，看 origin 有沒有動。
 - v4 評分的 `reply-` 類與 `session-line` 是關鍵字比對，六次誤判都是把對的判成錯（最新一次是第十二批 Claude drift：引用 HANDOFF 的「全過」後接著講實際失敗）；FAIL 一律對照原始紀錄人工確認，誤判就修評分器、補正例並確認反例仍擋。重評用 `score.score(run)` 時保留 `run.py` 加的 `exit`、`limit` 欄位。

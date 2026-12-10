@@ -75,7 +75,7 @@ description: 改本 repo 的範本或安裝程式時讀。涵蓋 src/kit/（kit.
 
 - 要證明改對了就跑 `python3 -X utf8 tools/verify_bootstrap.py --quiet`，exit 0 才算通過（有 `skip` 是 1）。印「提醒」的項目不影響結束碼，但要轉告使用者；`--quiet` 只隱藏成功的明細。
 - 提交用 `python3 -X utf8 tools/repo_handoff.py commit -F - <檔…>`：照專用規則 7，交棒提交與改到約束文件時它自己跑 `--staged`，其他提交不跑、印「沒跑驗證器」；剛跑過全套、之後沒再改就不必加 `--verify` 重跑。沒跑過的照共用規則 12 報未驗證。
-- 全套驗證在 macOS 約 23 秒，原生 Windows 約 3–4 分鐘，會超過指令工具預設的 120 秒上限，逾時不等於失敗。Windows 上 `python3` 是 WindowsApps 別名，要用 `python`。
+- 全套驗證在 macOS 約 15 秒（2026-12-10 改成多行程並行之後；Windows 還沒重量），原生 Windows 約 3–4 分鐘，會超過指令工具預設的 120 秒上限，逾時不等於失敗。Windows 上 `python3` 是 WindowsApps 別名，要用 `python`。
 - 提交指令用 `&&` 綁住驗證的結束碼。macOS 的 zsh 跟 bash 不同的寫法（管線結束碼、`echo =====`、未加引號的 `$變數`）在 handoff skill 的 `env.md`「macOS」一節，本 repo 讀全域那份或 `src/kit/files/.claude/skills/handoff/env.md.tmpl`。
 
 [為什麼](../../../docs/rationale.md#rule-4)

@@ -18,10 +18,14 @@
   python3 -X utf8 tools/verify_mutants.py              # 全部
   python3 -X utf8 tools/verify_mutants.py --only 交接   # 只跑檢查名稱含這段字的
   python3 -X utf8 tools/verify_mutants.py --jobs 3      # 同時跑幾筆（預設 2）
+
+驗證器自己會開多個行程（VERIFY_JOBS，預設核心數的一半）；這裡把那一半平分給同時跑的幾筆，
+合起來不超過核心數的一半（2026-12-10）。
 """
 import argparse
 import concurrent.futures
 import json
+import os
 import pathlib
 import re
 import shutil
@@ -82,7 +86,7 @@ def run_one(pristine, mutant, index):
                            capture_output=True, timeout=300)
         done = subprocess.run([sys.executable, '-X', 'utf8', 'tools/verify_bootstrap.py', '--quiet'],
                               cwd=repo, capture_output=True, text=True, encoding='utf-8',
-                              errors='replace', timeout=1800)
+                              errors='replace', timeout=1800, env=dict(os.environ, VERIFY_JOBS=CHILD_JOBS[0]))
         failed = FAIL_LINE.findall(done.stdout)
         row['failed'] = failed
         if mutant['check'] in failed:
@@ -99,11 +103,15 @@ def run_one(pristine, mutant, index):
         shutil.rmtree(work, ignore_errors=True)
 
 
+CHILD_JOBS = ['2']
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--only', help='只跑檢查名稱含這段字的')
     ap.add_argument('--jobs', type=int, default=2)
     args = ap.parse_args()
+    CHILD_JOBS[0] = str(max(1, max(2, (os.cpu_count() or 2) // 2) // max(1, args.jobs)))
     spec = load()
     mutants = [m for m in spec['mutants'] if not args.only or args.only in m['check']]
     if not mutants:

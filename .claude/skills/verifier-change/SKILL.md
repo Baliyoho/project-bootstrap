@@ -30,7 +30,7 @@ description: 改本 repo 的驗證器、檢查模組或測試時讀。涵蓋 too
 
 ### 並行的步驟
 
-- `tools/verify_bootstrap.py` 的 `OFFLOADED` 列的步驟在另一個行程跑，結果在原位置回放。只能放不讀骨架或工作區、或只讀它開跑時那份私有副本也一樣的步驟；`step_misc` 前後其他步驟會改骨架，不能放。加了之後用非 `--quiet` 的完整輸出跟改前逐行比對，再跑那一項的 `verify_mutants.py --only`。
+- `tools/verify_bootstrap.py` 的步驟照 `PLAN` 排程：骨架重生、填寫與 `check_system` 在主行程跑，其餘每一步在另一個行程用自己那份骨架與暫存資料夾跑，結果照 `PLAN` 的順序回放。要共用狀態的步驟（例如 `step_hook` 建的工作區）給同一個組名；讀 `results` 的步驟組名寫 `main`。新增步驟就在 `PLAN` 對的位置加一筆，不要直接在 `_run_checks` 裡叫。改了排程用非 `--quiet` 的完整輸出跟改前逐行比對。同時跑的行程數預設核心數的一半（`VERIFY_JOBS` 可改），其中約三分之一給測試套件（`tools/run_tests.py --jobs`）。
 
 [為什麼](../../../docs/rationale.md#dev-notes)
 

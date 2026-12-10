@@ -4773,7 +4773,7 @@ def version_file_problem(version, kit):
     return ''
 
 
-def step_misc(dest, work=None):
+def step_misc(dest):
     ok = True
     for label, rel in (('settings.json', '.claude/settings.json'),
                        ('.codex/hooks.json', '.codex/hooks.json')):
@@ -4801,26 +4801,22 @@ def step_misc(dest, work=None):
         ok = False
     else:
         record('OK', 'VERSION 檔', '與部署包版本行一致（%s）；2 個反例' % vfile.read_text(encoding='utf-8').strip())
+    return ok
 
-    step_table_freshness()
-    step_tool_prose(dest)
-    step_python_floor(dest)
-    step_claims(dest)
-    step_state_exit(dest)
-    step_snapshot_guard(dest)
-    step_deployed_reason_links(dest)
-    step_deployed_history_pairs(dest)
-    step_deployed_structure(dest)
-    step_deployed_recipes(dest)
-    step_deployed_documents(dest, pathlib.Path(tempfile.mkdtemp(prefix='verify-documents-')))
 
+def step_verify_state_unfilled(dest):
+    ok = True
     r = run([sys.executable, '-X', 'utf8', 'tools/verify_state.py'], cwd=dest)
     if r.returncode == 1 and 'NOT_CONFIGURED' in r.stdout and '判定：未驗證' in r.stdout:
         record('OK', 'verify_state.py', '未填檢查項時印 NOT_CONFIGURED、判定未驗證、exit 1')
     else:
         record('FAIL', 'verify_state.py', f'exit {r.returncode}：{r.stdout.strip()[:120]}')
         ok = False
+    return ok
 
+
+def step_git_freshness(dest, work=None):
+    ok = True
     bash = find_bash()
     if not bash:
         record('SKIP', 'git-freshness.sh', '找不到看得懂 Windows 路徑的 bash')
@@ -6234,114 +6230,184 @@ def step_sync_shared_section(dest, tmp):
 # 慢、而且只動自己暫存資料夾的步驟，放到另一個行程跟其餘步驟同時跑（2026-12-10 效率改進 A1）。
 # 子行程有自己的 cwd 與 sys.path，不受主行程 pushd 影響；拿到的是骨架的私有副本；
 # 輸出與結果在原本的位置照原順序回放，所以報告與結束碼跟依序跑相同。
-OFFLOADED = ('step_sync_scope', 'step_sync_safety', 'step_repo_history_pairs')
+# 主線排程（2026-12-10，Q78 之後的效率改進）：骨架重生、填寫與 check_system 先在主行程跑；其餘每一步在另一個
+# 行程用自己那份骨架與暫存資料夾跑，結果照 PLAN 的順序回放，輸出跟依序跑時逐行相同。要共用狀態的步驟給同一個組名，
+# 在同一個行程依序跑、共用同一份骨架與暫存資料夾（step_hook 建的工作區要給後面三步用）。讀 results 的步驟留在主行程。
+# 每筆：(條件, 組名, 步驟名, 參數)。條件 'gate'＝骨架與 check_system 都過才跑、'seen'＝骨架過才跑、None＝一定跑。
+# 參數是記號：'dest' 自己那份 check_system 之後的骨架、'pre' 填寫後還沒跑 check_system 的骨架、'tmp' 自己的
+# 暫存資料夾、'work' 同組 step_hook 的回傳、'seen' 主行程填寫的結果、'collect' 背景測試套件的結果。
+# 組名 None 表示自成一組，'main' 表示在主行程回放到那裡時才跑。
+PLAN = (
+    ('gate', None, 'step_placeholder_list', ('dest', 'seen')),
+    ('gate', None, 'step_deploy_shape', ('dest',)),
+    ('gate', None, 'step_codex_windows', ('dest', 'tmp')),
+    ('gate', None, 'step_wiring_cwd', ('dest', 'tmp')),
+    ('gate', None, 'step_portability', ('dest',)),
+    ('gate', None, 'step_bash32_multibyte', ('dest',)),
+    ('gate', 'hook', 'step_hook', ('dest', 'tmp')),
+    ('gate', 'hook', 'step_busy', ('dest', 'work')),
+    ('gate', None, 'step_repo_busy', ('dest',)),
+    ('gate', 'hook', 'step_version_check', ('work',)),
+    ('gate', None, 'step_rename_line', ('dest',)),
+    ('gate', None, 'step_session_resume', ('dest',)),
+    (None, None, 'step_eol', ('dest',)),
+    (None, None, 'step_self', ()),
+    (None, None, 'step_archive', ('tmp',)),
+    (None, None, 'step_version_names', ('tmp',)),
+    (None, None, 'step_retired_names', ()),
+    (None, None, 'step_template_references', ()),
+    (None, None, 'step_repo_regions', ()),
+    (None, None, 'step_repo_handoff', ()),
+    (None, None, 'step_reason_links', ()),
+    (None, None, 'step_rule_refs', ()),
+    (None, None, 'step_repo_history_pairs', ()),
+    ('seen', None, 'step_source_exceptions', ('dest', 'tmp')),
+    ('seen', None, 'step_repo_pre_push', ('dest', 'tmp')),
+    ('seen', None, 'step_repo_codex_rules', ('dest', 'tmp')),
+    ('seen', None, 'step_handoff_parity', ('dest',)),
+    ('seen', None, 'step_product_documents', ('dest',)),
+    ('seen', None, 'step_product_document_policy', ('dest',)),
+    ('seen', None, 'step_source_staged_parity', ('dest', 'tmp')),
+    ('seen', None, 'step_product_handoff_flow', ('dest', 'tmp')),
+    ('seen', None, 'step_handoff_refresh', ('dest', 'tmp')),
+    (None, None, 'step_sync_coverage', ('dest',)),
+    (None, None, 'step_sync_self_guard', ()),
+    (None, None, 'step_sync_safety', ('tmp',)),
+    (None, None, 'step_misc', ('dest',)),
+    (None, None, 'step_table_freshness', ()),
+    (None, None, 'step_tool_prose', ('dest',)),
+    (None, None, 'step_python_floor', ('dest',)),
+    (None, None, 'step_claims', ('dest',)),
+    (None, None, 'step_state_exit', ('dest',)),
+    (None, None, 'step_snapshot_guard', ('dest',)),
+    (None, None, 'step_deployed_reason_links', ('dest',)),
+    (None, None, 'step_deployed_history_pairs', ('dest',)),
+    (None, None, 'step_deployed_structure', ('dest',)),
+    (None, None, 'step_deployed_recipes', ('dest',)),
+    (None, None, 'step_deployed_documents', ('dest', 'tmp')),
+    (None, None, 'step_verify_state_unfilled', ('dest',)),
+    (None, 'hook', 'step_git_freshness', ('dest', 'work')),
+    (None, None, 'step_flow_contract', ('dest', 'tmp')),
+    (None, None, 'step_core_priority', ('dest', 'tmp')),
+    (None, None, 'step_coordination', ('dest',)),
+    (None, None, 'step_skill_split', ('dest',)),
+    (None, None, 'step_shared_rules', ('dest',)),
+    (None, None, 'step_entry_budget', ('dest', 'tmp')),
+    (None, None, 'step_skill_rule_map', ('dest',)),
+    (None, None, 'step_sync_skill_parts', ('dest', 'tmp')),
+    (None, None, 'step_sync_shared_section', ('dest', 'tmp')),
+    (None, None, 'step_sync_regions', ('dest', 'tmp')),
+    (None, None, 'step_sync_scope', ('pre', 'tmp')),
+    (None, None, 'step_sync_mode', ('dest', 'tmp')),
+    (None, None, 'step_architecture_summary', ('dest',)),
+    (None, None, 'step_deployment_lifecycle', ('tmp',)),
+    (None, 'main', 'step_tests', ('collect',)),
+    (None, None, 'step_dev_layout', ()),
+    (None, None, 'step_kit_source', ()),
+    (None, None, 'step_generated_copies', ()),
+    (None, None, 'step_global_skill', ()),
+    (None, 'main', 'step_disable_proofs', ()),
+)
+# 先送出最慢的組，免得它最後才開跑、拖長總時間（2026-12-10 實測秒數）。
+SLOW_FIRST = ('step_sync_scope', 'hook', 'step_sync_safety', 'step_product_documents',
+              'step_product_handoff_flow', 'step_deployed_history_pairs', 'step_snapshot_guard',
+              'step_handoff_parity', 'step_deployed_recipes', 'step_state_exit')
 
 
-def _offloaded_step(name, args, quiet):
-    global QUIET
-    QUIET = quiet
-    results.clear()
-    out = io.StringIO()
-    with redirect_stdout(out):
-        globals()[name](*args)
-    return list(results), out.getvalue()
+def verify_jobs():
+    """同時跑的行程數：預設核心數的一半（不佔滿，至少 2），環境變數 VERIFY_JOBS 可改。
+    → (排程用的行程數, 測試套件用的行程數)。"""
+    raw = os.environ.get('VERIFY_JOBS', '')
+    total = int(raw) if raw.isdigit() and int(raw) > 0 else max(2, (os.cpu_count() or 2) // 2)
+    tests = max(1, total // 3)
+    return max(1, total - tests), tests
 
 
-class Offload:
-    def __init__(self, pool):
-        self.pool = pool
-        self.futures = {}
+def _run_group(calls, pre, post, root, seen, quiet, staged):
+    """在另一個行程依序跑同一組的步驟；每步的 results 與輸出分開收，回傳 [(PLAN 序號, results, 輸出)]。"""
+    global QUIET, STAGED
+    QUIET, STAGED = quiet, staged
+    root = pathlib.Path(root)
+    tmp = root / 'tmp'
+    tmp.mkdir(parents=True)
+    copies = {}
 
-    def start(self, name, *args):
-        self.futures[name] = self.pool.submit(_offloaded_step, name, args, QUIET)
+    def copy(kind, source):
+        if kind not in copies:
+            target = root / kind
+            shutil.copytree(source, target, symlinks=True)
+            copies[kind] = target
+        return copies[kind]
 
-    def replay(self, name):
-        found, text = self.futures.pop(name).result()
-        sys.stdout.write(text)
-        results.extend(found)
+    work, out = None, []
+    for index, name, args in calls:
+        values = []
+        for arg in args:
+            if arg == 'dest':
+                values.append(copy('dest', post))
+            elif arg == 'pre':
+                values.append(copy('pre', pre))
+            elif arg == 'tmp':
+                values.append(tmp)
+            elif arg == 'work':
+                values.append(work)
+            elif arg == 'seen':
+                values.append(seen)
+            else:
+                raise ValueError('PLAN 參數記號不認得：%s' % arg)
+        results.clear()
+        text = io.StringIO()
+        with redirect_stdout(text):
+            value = globals()[name](*values)
+        if name == 'step_hook':
+            work = value if isinstance(value, pathlib.Path) else None
+        out.append((index, list(results), text.getvalue()))
+    return out
 
 
 def run_checks(dest, tmp):
-    # run_tests reads the source repo and uses its own temporary fixtures.
-    # The other checks mutate only their generated fixtures, so overlap is safe.
+    jobs, test_jobs = verify_jobs()
+    # 測試套件讀來源 repo、用自己的暫存 fixture；其他步驟只改自己那份骨架，所以可以同時跑。
+    with background_command([sys.executable, '-X', 'utf8', str(ROOT / 'tools/run_tests.py'), '--json',
+                             '--jobs', str(test_jobs)], ROOT) as collect:
+        _run_checks(dest, tmp, collect, jobs)
+
+
+def _run_checks(dest, tmp, collect, jobs):
+    seen = step_regenerate(dest) and step_fill(dest)
+    pre = tmp / 'pre-check-system'
+    if dest.exists():
+        shutil.copytree(dest, pre, symlinks=True)
+    else:
+        pre.mkdir()
+    gate = bool(seen) and step_check_system(dest)
+    allowed = {None: True, 'seen': bool(seen), 'gate': gate}
+    steps = [(index, group, name, args) for index, (when, group, name, args) in enumerate(PLAN) if allowed[when]]
+    groups = {}
+    for index, group, name, args in steps:
+        if group != 'main':
+            groups.setdefault(group or name, []).append((index, name, args))
+    pooled = sorted(groups, key=lambda k: SLOW_FIRST.index(k) if k in SLOW_FIRST else len(SLOW_FIRST))
     pool = concurrent.futures.ProcessPoolExecutor(
-        max_workers=len(OFFLOADED), mp_context=multiprocessing.get_context('spawn'))
+        max_workers=jobs, mp_context=multiprocessing.get_context('spawn'))
     try:
-        with background_command(
-                [sys.executable, '-X', 'utf8', str(ROOT / 'tools/run_tests.py'), '--json'], ROOT) as collect:
-            _run_checks(dest, tmp, collect, Offload(pool))
+        futures = {}
+        for number, key in enumerate(pooled):
+            futures[key] = pool.submit(_run_group, groups[key], str(pre), str(dest),
+                                       str(tmp / ('step-%02d' % number)), seen, QUIET, STAGED)
+        replayed = {}
+        for index, group, name, _args in steps:
+            if group == 'main':
+                globals()[name](collect()) if name == 'step_tests' else globals()[name]()
+                continue
+            if index not in replayed:
+                for got in futures[group or name].result():
+                    replayed[got[0]] = got
+            _index, found, text = replayed.pop(index)
+            sys.stdout.write(text)
+            results.extend(found)
     finally:
         pool.shutdown(wait=True, cancel_futures=True)
-
-
-def _run_checks(dest, tmp, collect, offload):
-    work = None
-    seen = step_regenerate(dest) and step_fill(dest)
-    private = tmp / 'offload-dest'
-    if dest.exists():
-        shutil.copytree(dest, private, symlinks=True)
-    offload.start('step_sync_safety', tmp)
-    offload.start('step_sync_scope', private, tmp)
-    offload.start('step_repo_history_pairs')
-    if seen and step_check_system(dest):
-        step_placeholder_list(dest, seen)
-        step_deploy_shape(dest)
-        step_codex_windows(dest, tmp)
-        step_wiring_cwd(dest, tmp)
-        step_portability(dest)
-        step_bash32_multibyte(dest)
-        hooked = step_hook(dest, tmp)
-        work = hooked if isinstance(hooked, pathlib.Path) else None
-        step_busy(dest, work)
-        step_repo_busy(dest)
-        step_version_check(work)
-        step_rename_line(dest)
-        step_session_resume(dest)
-    step_eol(dest)
-    step_self()
-    step_archive(tmp)
-    step_version_names(tmp)
-    step_retired_names()
-    step_template_references()
-    step_repo_regions()
-    step_repo_handoff()
-    step_reason_links()
-    step_rule_refs()
-    offload.replay('step_repo_history_pairs')
-    if seen:
-        step_source_exceptions(dest, tmp)
-        step_repo_pre_push(dest, tmp)
-        step_repo_codex_rules(dest, tmp)
-        step_handoff_parity(dest)
-        step_product_documents(dest)
-        step_product_document_policy(dest)
-        step_source_staged_parity(dest, tmp)
-        step_product_handoff_flow(dest, tmp)
-        step_handoff_refresh(dest, tmp)
-    step_sync_coverage(dest)
-    step_sync_self_guard()
-    offload.replay('step_sync_safety')
-    step_misc(dest, work)
-    step_flow_contract(dest, tmp)
-    step_core_priority(dest, tmp)
-    step_coordination(dest)
-    step_skill_split(dest)
-    step_shared_rules(dest)
-    step_entry_budget(dest, tmp)
-    step_skill_rule_map(dest)
-    step_sync_skill_parts(dest, tmp)
-    step_sync_shared_section(dest, tmp)
-    step_sync_regions(dest, tmp)
-    offload.replay('step_sync_scope')
-    step_sync_mode(dest, tmp)
-    step_architecture_summary(dest)
-    step_deployment_lifecycle(tmp)
-    step_tests(collect())
-    step_dev_layout()
-    step_kit_source()
-    step_generated_copies()
-    step_global_skill()
-    step_disable_proofs()
 
 
 # F29：每項檢查都要能證明「停用它，它的反例就不再被抓到」。有兩種證明：
