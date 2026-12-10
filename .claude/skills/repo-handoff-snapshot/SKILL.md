@@ -11,10 +11,10 @@ description: 在本 repo 交棒、覆寫 HANDOFF.md 時讀。涵蓋本 repo 交�
 
 ## 步驟
 
-1. 逐欄核對 `HANDOFF.md`、改成當下狀態（≤80 行；用編輯改過時的段落即可，不必整份重寫）：移除已完成的待辦；未知的事分清是現行故障還是歷史無法歸因；版本與驗證照實際結果寫；沒做完的寫明風險與續作步驟；「工作中」與交接時間由第 4 步的 `handoff` 改。
+1. 逐欄核對 `HANDOFF.md`、改成當下狀態（≤80 行；用編輯改過時的段落即可，不必整份重寫）：移除已完成的待辦；未知的事分清是現行故障還是歷史無法歸因；版本與驗證照實際結果寫；沒做完的寫明風險與續作步驟；「工作中」、交接時間與「交棒提交的驗證」由第 4 步的 `handoff` 改。
 2. 等使用者決定的事，先在[待決事項](../../../docs/design/open-questions.md)開 Q；懸置只列 Q 編號與一句話（沒有就寫 `- 無。`），不放進「下一步」。
-3. 期望快照寫這一棒實跑的結果，沒跑的列進「未驗證」。驗證器的結果直接寫成交棒提交那次 `--staged` 的判定（快速驗證寫「快速 N 項通過、完整驗證沿用本機某時」，完整驗證寫項數）：它沒過 `commit` 就停、不會提交，推上去的快照一定成立，不要為了寫快照先另跑一次。驗證器已在背景跑全套 unittest，交棒不必另跑 `uv run --offline pytest`；它只多那三支要外部套件的測試，有改到相關檔才跑。
-4. 提交與推送用 `python3 -X utf8 tools/repo_handoff.py handoff --claim "<開工標記裡的機器 ／ 工具 ／ session 名>" -m "<訊息>" HANDOFF.md [其他檔]`：一次做完 fetch、確認 origin 上的「工作中」是自己（共用規則 13）、把「工作中」改回「無（已交棒）」、交接時間填當下、逐檔 stage、`--staged` 驗證（handoff skill 的 B1、B3、B4、B7 在本 repo 就是這一次）、commit、push、再 fetch 印出 origin 上的「工作中」。這兩欄不要自己改。它停下來時照它印的原因處理，不要改用 `git add -A`。
+3. 期望快照寫這一棒實跑的結果，沒跑的列進「未驗證」。交棒提交那次 `--staged` 的判定由第 4 步的 `handoff` 寫進「交棒提交的驗證」那一行（驗證過了才寫、寫完再驗證一次才提交），不要手寫、也不要先猜（2026-12-10 猜成快速驗證，實際跑的是完整驗證），更不要為了寫快照先另跑一次；這一行以外的實跑結果照實寫。驗證器已在背景跑全套 unittest，交棒不必另跑 `uv run --offline pytest`；它只多那三支要外部套件的測試，有改到相關檔才跑。
+4. 提交與推送用 `python3 -X utf8 tools/repo_handoff.py handoff --claim "<開工標記裡的機器 ／ 工具 ／ session 名>" -m "<訊息>" HANDOFF.md [其他檔]`：一次做完 fetch、確認 origin 上的「工作中」是自己（共用規則 13）、把「工作中」改回「無（已交棒）」、交接時間填當下、逐檔 stage、`--staged` 驗證（handoff skill 的 B1、B3、B4、B7 在本 repo 就是這一次）、把判定寫進「交棒提交的驗證」並再驗證一次、commit、push、再 fetch 印出 origin 上的「工作中」。這三處不要自己改。它停下來時照它印的原因處理，不要改用 `git add -A`。
 
 **合成三次呼叫**（每多回一次話就重讀整段對話，交棒時一次約 25–40 萬 token）：
 1. 讀 handoff skill 的 `mode-b.md` 與 `git fetch -q origin && git log --oneline -1 origin/<分支> && git show origin/<分支>:HANDOFF.md | grep 工作中` 放同一次，先確認標記是自己再改檔（共用規則 13）；要用編輯工具改 `HANDOFF.md` 的，`Read` 也放這一次。接棒時 `takeover` 印過全文，origin 沒有新 commit 就不必再讀 origin 的版本。

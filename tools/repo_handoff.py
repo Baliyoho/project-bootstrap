@@ -4,13 +4,14 @@
   python3 -X utf8 tools/repo_handoff.py takeover [--claim "機器 ／ 工具 ／ session 名" [-m 訊息]]
   python3 -X utf8 tools/repo_handoff.py commit [--verify] -m "訊息" 檔案 [檔案 ...]
   python3 -X utf8 tools/repo_handoff.py commit [--verify] -F - 檔案 [檔案 ...] < 訊息
-  python3 -X utf8 tools/repo_handoff.py handoff --claim "開工標記裡的字" -F - HANDOFF.md [檔案 ...] < 訊息
+  python3 -X utf8 tools/repo_handoff.py handoff --claim "開工標記裡的字" -m "訊息" HANDOFF.md [檔案 ...]
 
 takeover：fetch 一次，印 git 狀態、origin 上的 HANDOFF.md 全文；本機跟 origin 一致、工作樹乾淨時接著跑驗證器
   （--quiet），印結束碼與秒數。不加 --claim 時只讀，不 pull、不寫檔。結束碼：驗證器的結束碼；git 狀態不正常或
   fetch 失敗是 3，這時沒跑驗證器。判讀與要不要停下來交給 AGENTS.md 共用規則 3、4。
   --claim：驗證器跑完（不論結果，接棒驗證只記錄不修）且 origin 上的「工作中」是「無（已交棒）」時，把那一行改成
   「<給的字>（開工 <當下時間>）」，只提交 HANDOFF.md 並 push，不跑驗證器（專用規則 7）。origin 上是別人就停、不寫。
+  寫成功後印一行 [next]：改 session 名跟接棒回報同一次送出，不要為了改名多回一次話。
 commit：fetch 確認本機不落後；逐檔 git add 指定的檔（不用 -A），staged 清單裡有沒指定的檔就停；印 staged 清單；
   照專用規則 7 決定跑不跑驗證器：交棒提交（staged 的 HANDOFF.md 把「工作中」改回「無（已交棒）」）、staged 裡有
   約束文件、或加了 --verify 時跑 verify_bootstrap.py --staged --quiet，不是 0 就停（staged 保留）；其他提交不跑，
@@ -19,6 +20,8 @@ commit：fetch 確認本機不落後；逐檔 git add 指定的檔（不用 -A�
 handoff：交棒提交。fetch 確認本機不落後、origin 上的「工作中」含 --claim 給的字（是本 session 推上的）；
   把本機 HANDOFF.md 的「工作中」改回「無（已交棒）」、交接時間改成當下，然後照 commit 做（一定是交棒提交，
   會跑 --staged 驗證）。其他欄位由呼叫者先改好。origin 上不是自己就停、不改檔。
+  驗證通過後把判定寫進 HANDOFF.md 的「交棒提交的驗證」那一行（沒有就加在「驗證指令」下一行），重新 stage，
+  再跑一次 --staged（輸入沒變，走快速驗證），過了才 commit：提交的內容一定是驗證過的那份。
 """
 import argparse
 import datetime
@@ -30,6 +33,8 @@ import time
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 STOP = 3
 FREE = '無（已交棒）'
+VERIFIED = '- 交棒提交的驗證（`handoff` 自動填，不手寫）：'
+PLATFORMS = {'darwin': 'macOS', 'win32': 'Windows', 'linux': 'Linux'}
 # 改到就要驗證的約束文件（AGENTS.md 專用規則 1）；要跟 verify_bootstrap.py 的 CONSTRAINT_REGIONS 同一組，測試會比。
 CONSTRAINT_FILES = (
     'docs/design/goal.md', 'docs/design/requirements.md', 'docs/design/principles.md',
@@ -94,6 +99,7 @@ def why_verify(staged, force):
 
 
 def verify(*extra):
+    """→ (結束碼, 判定那一行去掉「判定：」, 秒數)。"""
     began = time.monotonic()
     done = subprocess.run([sys.executable, '-X', 'utf8', 'tools/verify_bootstrap.py', '--quiet', *extra],
                           cwd=ROOT, capture_output=True, text=True, encoding='utf-8', errors='replace')
@@ -101,8 +107,10 @@ def verify(*extra):
     print('\n'.join(kept))
     if done.stderr.strip():
         print(done.stderr.strip())
-    print('[verify] exit=%d，%.0f 秒' % (done.returncode, time.monotonic() - began))
-    return done.returncode
+    seconds = time.monotonic() - began
+    print('[verify] exit=%d，%.0f 秒' % (done.returncode, seconds))
+    verdict = next((line[len('判定：'):].strip() for line in kept if line.startswith('判定：')), '')
+    return done.returncode, verdict, seconds
 
 
 def stamp_now():
@@ -128,7 +136,7 @@ def takeover(args):
         print('[verify] 沒跑：本機跟 origin 不一致或有未提交的檔，先依共用規則 4 判讀'
               + ('；也沒寫開工標記' if args.claim else ''))
         return STOP
-    code = verify()
+    code = verify()[0]
     if not args.claim:
         return code
     busy = origin_busy(branch)
@@ -146,6 +154,7 @@ def takeover(args):
     pushed = publish(branch, ['HANDOFF.md'], message, None)
     if pushed:
         return pushed
+    print('[next] 開工標記已推上：改 session 名（共用規則 15）跟接棒回報同一次送出，不要為了改名多回一次話')
     return code
 
 
@@ -202,16 +211,37 @@ def handoff(args):
     files = list(args.files)
     if not any(pathlib.Path(name).resolve() == path for name in files):
         files.append('HANDOFF.md')
-    code = publish(branch, files, message, False)
+
+    def record(verdict, seconds):
+        """把交棒提交的驗證結果寫進 HANDOFF.md；→ 有沒有寫。"""
+        text = path.read_text(encoding='utf-8').split('\n')
+        value = VERIFIED + '%s %s（%s），`--staged` 判定：%s（%.0f 秒）' % (
+            PLATFORMS.get(sys.platform, sys.platform), when.strftime('%Y-%m-%d %H:%M'), offset,
+            verdict or '（驗證器沒印判定）', seconds)
+        found = [i for i, line in enumerate(text) if line.startswith(VERIFIED)]
+        anchor = [i for i, line in enumerate(text) if line.startswith('- **驗證指令**')]
+        if len(found) == 1:
+            text[found[0]] = value
+        elif not found and len(anchor) == 1:
+            text.insert(anchor[0] + 1, value)
+        else:
+            print('[handoff] 沒寫驗證結果：HANDOFF.md 找不到剛好一行「驗證指令」或「交棒提交的驗證」')
+            return False
+        path.write_text('\n'.join(text), encoding='utf-8')
+        print('[handoff] HANDOFF.md 寫入：' + value[2:])
+        return True
+
+    code = publish(branch, files, message, False, record)
     if code == 0:
-        print('[next] push 成功：照共用規則 15 把 session 名改成 ↗、交棒次數加 1')
+        print('[next] push 成功：照共用規則 15 把 session 名改成 ↗、交棒次數加 1，跟交棒回報同一次送出')
     else:
         print('[handoff] 沒交棒完成：HANDOFF.md 的改動留在本機，照上面的原因處理後重跑')
     return code
 
 
-def publish(branch, files, message, force):
-    """逐檔 stage、照專用規則 7 決定驗證、commit、push、再 fetch。force 是 None 表示一定不驗證（開工標記）。"""
+def publish(branch, files, message, force, record=None):
+    """逐檔 stage、照專用規則 7 決定驗證、commit、push、再 fetch。force 是 None 表示一定不驗證（開工標記）。
+    record(判定, 秒數)：驗證通過後改 HANDOFF.md，有改就重新 stage、再驗證一次。"""
     wanted = set()
     for name in files:
         path = pathlib.Path(name).resolve()
@@ -232,10 +262,19 @@ def publish(branch, files, message, force):
     reason = None if force is None else why_verify(staged, force)
     if reason:
         print('[verify] 要跑：' + reason)
-        code = verify('--staged')
+        code, verdict, seconds = verify('--staged')
         if code:
             print('[commit] 驗證沒過，沒有 commit；staged 保留')
             return code
+        if record and record(verdict, seconds):
+            if git('add', '--', 'HANDOFF.md').returncode:
+                print('[git] git add HANDOFF.md 失敗')
+                return STOP
+            print('[verify] HANDOFF.md 寫了驗證結果，再驗證一次提交的內容')
+            code = verify('--staged')[0]
+            if code:
+                print('[commit] 驗證沒過，沒有 commit；staged 保留')
+                return code
     else:
         print('[verify] 沒跑驗證器：%s（專用規則 7）；這次提交的內容算未驗證' % (
             '開工標記提交' if force is None else '不是交棒提交、沒改到約束文件，要跑加 --verify'))
