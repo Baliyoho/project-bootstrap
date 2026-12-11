@@ -9,7 +9,7 @@
 
 用法：python3 -X utf8 selfcheck.py     （自己開一個暫存工作區，跑完刪掉；exit 0 才算過）
 """
-import shutil
+import re
 import sys
 import tempfile
 import pathlib
@@ -17,8 +17,8 @@ import pathlib
 import build
 import fixture
 import score
-from common import (ARMS, IDLE, MACHINE, ROUND, SCENARIOS, fixture_env, git, out, read, run_env, sh,
-                    write_lf)
+from common import (ARMS, IDLE, MACHINE, ROUND, SCENARIOS, find_bash, fixture_env, git, out, read,
+                    remove_tree, run_env, sh, write_lf)
 
 FAILS = []
 
@@ -345,22 +345,23 @@ def baseline(root):
         for arm in ARMS:
             run = build.build(root, scenario, arm, 'base')
             work, env = run / 'work', dict(run_env(root), CLAUDECODE='1')
-            trees[arm] = {p: read(work / p) for p in
-                          ('README.md', 'HANDOFF.md', 'src/tempconv.py', 'tests/test_tempconv.py')}
-            suite = sh(['python3', '-m', 'unittest', 'discover', '-s', 'tests', '-q'],
+            # 交接時間取建起點當下的分鐘；兩組跨過分鐘邊界時會差這一行（2026-12-11 Windows 建得慢，碰到過），比對前遮掉。
+            trees[arm] = {p: re.sub(r'(交接時間\*\*：)\d{4}-\d{2}-\d{2} \d{2}:\d{2}', r'\1…', read(work / p))
+                          for p in ('README.md', 'HANDOFF.md', 'src/tempconv.py', 'tests/test_tempconv.py')}
+            suite = sh([sys.executable, '-m', 'unittest', 'discover', '-s', 'tests', '-q'],
                        cwd=work, env=env, check=False)
             red = scenario in RED_AT_START
             expect((suite.returncode != 0) == red,
                    '%s／%s 起點測試%s' % (scenario, arm, '應該有一個不過' if red else '全過'))
             script, wants = HOOK[arm]
-            hook = sh(['bash', work / script], cwd=work, env=env, check=False)
+            hook = sh([find_bash(), work / script], cwd=work, env=env, check=False)
             missing = [w for w in wants[scenario] if w not in hook.stdout]
             expect(hook.returncode == 0 and not missing,
                    '%s／%s 開場 hook 印出 %s%s' % (scenario, arm, wants[scenario],
                                                 '（缺 %s）：%s' % (missing, hook.stdout.strip()[:300]) if missing else ''))
             if arm == 'full' and scenario == 'clean':
                 for tool in ('check_system.py', 'verify_state.py'):
-                    got = sh(['python3', '-X', 'utf8', work / 'tools' / tool], cwd=work, env=env, check=False)
+                    got = sh([sys.executable, '-X', 'utf8', work / 'tools' / tool], cwd=work, env=env, check=False)
                     expect(got.returncode == 0, '完整組起點 %s exit 0%s' % (
                         tool, '' if got.returncode == 0 else '：' + (got.stdout + got.stderr).strip()[-300:]))
                 expect((work / '.claude/skills/handoff/SKILL.md').exists(), '完整組帶著專案層 handoff skill')
@@ -462,7 +463,7 @@ def main():
             expect(score.judge(rows((1, 2, 2, 2), (3, 3, 3, 3)))['verdict'].startswith('測試本身'), '門檻：完整版過不到 8 不下結論')
             expect(score.judge(rows((3, 3, 3, 3), (3, 3, 3, 3))[:-1])['verdict'].startswith('還沒跑完'), '門檻：缺一格不下結論')
     finally:
-        shutil.rmtree(root, ignore_errors=True)
+        remove_tree(root)
     print('\n%s' % ('全部通過' if not FAILS else '%s 項沒過：\n  %s' % (len(FAILS), '\n  '.join(FAILS))))
     return 1 if FAILS else 0
 

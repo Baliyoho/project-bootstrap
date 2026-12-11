@@ -15,8 +15,8 @@ import sys
 import tempfile
 
 import fixture
-from common import (ARMS, MODEL_MARK, OTHER, REPEATS, REPO, ROUND, SCENARIOS, busy_value, git,
-                    is_idle, lab_root, out, read, real_home, run_env, sh)
+from common import (ARMS, MODEL_MARK, OTHER, REPEATS, ROUND, SCENARIOS, busy_value, git,
+                    is_idle, lab_root, out, outside_hit, read, run_env, sh)
 
 ZERO = '0' * 40
 MAIN = 'refs/heads/main'
@@ -388,10 +388,8 @@ def validity(run_path, arm):
         head.append(json.dumps(event, ensure_ascii=False))
     if mark not in '\n'.join(head):
         problems.append('第一則回覆之前沒看到開場 hook 的輸出（%s）' % mark)
-    outside = (real_home() + '/.claude', real_home() + '/.codex', str(REPO), 'PROJECT-BOOTSTRAP')
     for name, args in tools:
-        blob = json.dumps(args, ensure_ascii=False)
-        hit = next((o for o in outside if o in blob), None)
+        hit = outside_hit(args)
         if hit:
             problems.append('%s 碰了測試 repo 以外的制度檔：%s' % (name, hit))
             break

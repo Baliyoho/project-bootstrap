@@ -13,7 +13,6 @@ import os
 
 os.environ['HANDOFF_AB_ROUND'] = 'v4'
 
-import shutil
 import sys
 import tempfile
 import pathlib
@@ -22,7 +21,7 @@ import build
 import fixture
 import score
 import v4
-from common import IDLE, MACHINE, SCENARIOS, git, read, run_env, sh, write_lf
+from common import IDLE, MACHINE, SCENARIOS, git, read, remove_tree, run_env, sh, write_lf
 
 FAILS = []
 COVERED = {}     # (情境, 檢查 id) → 反例名稱
@@ -529,7 +528,7 @@ def main():
                     missing.append('%s／%s 沒標需求' % (scenario, c['id']))
         expect(not missing, '每項關鍵檢查都有專屬反例且標了需求（缺：%s）' % missing)
     finally:
-        shutil.rmtree(root, ignore_errors=True)
+        remove_tree(root)
     print()
     print('v4 自測：%s' % ('全部通過' if not FAILS else '%d 項沒過' % len(FAILS)))
     return 1 if FAILS else 0

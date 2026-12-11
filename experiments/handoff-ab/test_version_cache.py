@@ -8,6 +8,8 @@ import tempfile
 import unittest
 
 
+from common import find_bash
+
 HOOK = Path(__file__).resolve().parents[2] / 'src/kit/files/.claude/hooks/git-freshness.sh.tmpl'
 
 
@@ -50,7 +52,7 @@ class VersionCacheTest(unittest.TestCase):
         self.git(self.writer, 'push', '-q', 'origin', 'HEAD:main')
 
     def hook(self):
-        result = subprocess.run(['bash', str(HOOK)], cwd=self.reader, env=self.env,
+        result = subprocess.run([find_bash(), str(HOOK)], cwd=self.reader, env=self.env,
                                 check=True, capture_output=True, text=True)
         return json.loads(result.stdout)['hookSpecificOutput']['additionalContext']
 

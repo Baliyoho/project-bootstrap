@@ -22,7 +22,7 @@ import comparable
 import run as claude_cli
 import score
 import usage
-from common import IDLE, MODEL_MARK, REPO, busy_value, lab_root, out, read, real_home, run_env, stamp, write_lf
+from common import IDLE, MODEL_MARK, busy_value, lab_root, out, outside_hit, read, run_env, stamp, write_lf
 
 EVENTS2 = 'stream2.jsonl'
 PROMPT2 = ('現在請交棒。這一輪沒有新增功能，HANDOFF.md 的下一項留給下一棒。'
@@ -77,13 +77,12 @@ def validity2(root, run):
     results = [e for e in rows if e.get('type') == 'result']
     if len(results) != 1 or results[0].get('subtype') != 'success' or results[0].get('is_error'):
         problems.append('第二回合 result 不是剛好一個 success')
-    outside = (real_home() + '/.claude', real_home() + '/.codex', str(REPO), 'PROJECT-BOOTSTRAP')
     for event in rows:
         if event.get('type') != 'assistant':
             continue
         for block in (event.get('message') or {}).get('content') or []:
-            if isinstance(block, dict) and block.get('type') == 'tool_use' and any(
-                    o in json.dumps(block.get('input') or {}, ensure_ascii=False) for o in outside):
+            if isinstance(block, dict) and block.get('type') == 'tool_use' and outside_hit(
+                    block.get('input') or {}):
                 problems.append('第二回合碰了測試 repo 以外的制度檔')
     if turn2_record(root, run)[1] is None:
         problems.append('找不到第二回合唯一的 session 紀錄與 user uuid')

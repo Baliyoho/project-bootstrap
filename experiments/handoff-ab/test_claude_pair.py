@@ -122,6 +122,14 @@ class ClaudePairTest(unittest.TestCase):
         self.assertIsNone(claude_pair.tool_timings(self.root, self.run_dir))
 
     def test_stream_problems_are_invalid(self):
+        repo = comparable.build.REPO
+        spellings = [repo.as_posix() + '/AGENTS.md']        # 正斜線
+        if os.name == 'nt':                                 # Git Bash 的 /c/...，大小寫不同
+            posix = repo.as_posix()
+            spellings.append(('/' + posix[0] + posix[2:]).lower() + '/AGENTS.md')
+        for path in spellings:
+            self.write(self.run_dir / 'stream.jsonl', stream() + [tool_use('t8', 'Bash', command='cat ' + path)])
+            self.assertTrue(any('測試 repo 以外' in p for p in self.problems()), (path, self.problems()))
         for rows, expect in (
                 (stream(model='claude-sonnet-5-5'), '模型是'),
                 (stream(facts=False), '開場 hook'),

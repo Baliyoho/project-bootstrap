@@ -2,8 +2,12 @@
 # -*- coding: utf-8 -*-
 """handoff-ab 共用：情境清單、開場訊息、執行環境與 git 小工具。只用標準函式庫。"""
 import datetime
+import json
 import os
 import pathlib
+import re
+import shutil
+import stat
 import subprocess
 import tempfile
 
@@ -99,6 +103,61 @@ def real_home():
     import pwd
 
     return pwd.getpwuid(os.getuid()).pw_dir
+
+
+def _path_form(text):
+    # Windows：反斜線與正斜線視為同一個分隔，大小寫不分。
+    text = re.sub(r'[\\/]+', '/', text)
+    return text.casefold() if os.name == 'nt' else text
+
+
+def outside_hit(args):
+    """工具呼叫的參數碰到測試 repo 以外的制度檔時，回傳碰到的那一個；沒碰到回 None。
+
+    2026-12-11 Windows：直接拿路徑字串比 json.dumps 的結果永遠比不到，因為反斜線在 JSON 裡
+    變成兩個；受測者也可能寫正斜線、Git Bash 的 /c/... 或換了大小寫。這裡把這些寫法都認出來。
+    """
+    raw = json.dumps(args, ensure_ascii=False)
+    if 'PROJECT-BOOTSTRAP' in raw:
+        return 'PROJECT-BOOTSTRAP'
+    text = _path_form(raw.replace('\\\\', '\\'))
+    for mark in (real_home() + '/.claude', real_home() + '/.codex', str(REPO)):
+        forms = {_path_form(mark)}
+        if os.name == 'nt' and re.match(r'[A-Za-z]:', mark):
+            forms.add(_path_form('/' + mark[0] + mark[2:]))
+        if any(form in text for form in forms):
+            return mark
+    return None
+
+
+def remove_tree(path):
+    """刪掉自測建的暫存根目錄。Git for Windows 把物件檔設成唯讀，rmtree(ignore_errors=True)
+    會默默留下整個目錄（2026-12-11 每跑一次留一個）；唯讀的檔先改可寫再刪。"""
+    def retry_readonly(func, target, _exc):
+        os.chmod(target, stat.S_IWRITE | stat.S_IREAD)
+        func(target)
+
+    if os.name != 'nt':
+        shutil.rmtree(path, ignore_errors=True)
+        return
+    try:
+        shutil.rmtree(path, onerror=retry_readonly)
+    except OSError as error:                   # 清不掉不改變自測結果，只提醒
+        print('暫存目錄沒清掉：%s（%s）' % (path, error))
+
+
+def find_bash():
+    """Windows 上不能直接叫 'bash'：CreateProcess 先找 System32，拿到的是 WSL 的 bash（2026-12-11 exit 1）。
+    優先用 Git for Windows 的 bash（cmd/git.exe → bin/bash.exe），其他平台照 PATH。"""
+    if os.name != 'nt':
+        return 'bash'
+    git_exe = shutil.which('git')
+    if git_exe:
+        base = pathlib.Path(git_exe).resolve().parent.parent
+        for cand in (base / 'bin' / 'bash.exe', base / 'usr' / 'bin' / 'bash.exe'):
+            if cand.exists():
+                return str(cand)
+    return shutil.which('bash') or 'bash'
 
 
 def home_mode():
