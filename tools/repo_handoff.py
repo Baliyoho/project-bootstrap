@@ -22,6 +22,8 @@ handoff：交棒提交。fetch 確認本機不落後、origin 上的「工作中
   會跑 --staged 驗證）。其他欄位由呼叫者先改好。origin 上不是自己就停、不改檔。
   驗證通過後把判定寫進 HANDOFF.md 的「交棒提交的驗證」那一行（沒有就加在「驗證指令」下一行），重新 stage，
   再跑一次 --staged（輸入沒變，走快速驗證），過了才 commit：提交的內容一定是驗證過的那份。
+  重跑時 HEAD 已是本 session 的交棒 commit（把含 --claim 的「工作中」改回已交棒的那個）：還沒推上且工作樹乾淨、
+  origin 上仍是自己，就只重推同一個 commit，不另提交、不再驗證；origin 已是它，就回報已交棒完成。工作樹不乾淨就停。
 """
 import argparse
 import datetime
@@ -185,12 +187,15 @@ def handoff(args):
     now = state()
     if now is None:
         return STOP
-    branch, behind, _ahead, _dirty = now
+    branch, behind, ahead, dirty = now
     if behind:
         print('[git] 本機落後 origin %d 個 commit：先同步再交棒，沒有改任何東西' % behind)
         return STOP
-    busy = origin_busy(branch)
     mine = args.claim.strip()
+    resumed = resume(branch, ahead, dirty, mine)
+    if resumed is not None:
+        return resumed
+    busy = origin_busy(branch)
     if len(busy) != 1 or is_free(busy) or mine not in busy[0]:
         print('[handoff] 沒交棒：origin 上的「工作中」不是含「%s」的那一行（%s），依共用規則 4 停下來；沒有改任何東西'
               % (mine, '；'.join(busy) or '讀不到那一行'))
@@ -233,9 +238,53 @@ def handoff(args):
 
     code = publish(branch, files, message, False, record)
     if code == 0:
-        print('[next] push 成功：照共用規則 15 把 session 名改成 ↗、交棒次數加 1，跟交棒回報同一次送出')
+        print(NEXT_HANDOFF)
     else:
-        print('[handoff] 沒交棒完成：HANDOFF.md 的改動留在本機，照上面的原因處理後重跑')
+        print('[handoff] 沒交棒完成：HANDOFF.md 的改動留在本機，照上面的原因處理後重跑'
+              '（push 失敗時交棒 commit 也留在本機，重跑同一行會直接重推它，不另提交）')
+    return code
+
+
+NEXT_HANDOFF = '[next] push 成功：照共用規則 15 把 session 名改成 ↗、交棒次數加 1，跟交棒回報同一次送出'
+
+
+def is_handoff_commit(rev, mine):
+    """rev 是不是把含 mine 的「工作中」改回「無（已交棒）」的那個 commit（本 session 的交棒提交）。"""
+    after, before = git('show', '%s:HANDOFF.md' % rev), git('show', '%s~1:HANDOFF.md' % rev)
+    if after.returncode or before.returncode:
+        return False
+    old = busy_lines(before.stdout)
+    return (is_free(busy_lines(after.stdout)) and len(old) == 1 and not is_free(old) and mine in old[0])
+
+
+def resume(branch, ahead, dirty, mine):
+    """上一次 handoff 已 commit 但 push 失敗（或 push 其實到了、本機沒收到成功）時接續；→ 結束碼，不是這種情況回傳 None。"""
+    if not is_handoff_commit('HEAD', mine):
+        return None
+    if not ahead:
+        if not is_free(origin_busy(branch)):
+            return None
+        print('[handoff] 已交棒完成：origin 已有本 session 的交棒 commit %s，「工作中」是「%s」；沒有改任何東西'
+              % (out('rev-parse', '--short', 'HEAD'), FREE))
+        if dirty:
+            print('[handoff] 但本機還有未提交或未追蹤的檔：%s；交棒完成要求本機沒有留下沒推的東西' % '；'.join(dirty[:10]))
+            return STOP
+        print(NEXT_HANDOFF)
+        return 0
+    if dirty:
+        print('[handoff] 本機已有沒推上的交棒 commit %s，但還有未提交或未追蹤的檔：%s；沒有重推，先處理這些檔'
+              % (out('rev-parse', '--short', 'HEAD'), '；'.join(dirty[:10])))
+        return STOP
+    busy = origin_busy(branch)
+    if len(busy) != 1 or is_free(busy) or mine not in busy[0]:
+        print('[handoff] 本機已有沒推上的交棒 commit，但 origin 上的「工作中」不是含「%s」的那一行（%s），依共用規則 4 停下來'
+              % (mine, '；'.join(busy) or '讀不到那一行'))
+        return STOP
+    print('[handoff] 上一次的交棒 commit 還沒推上，重推（已驗證過，不另提交、不再驗證）：')
+    print(out('log', '--oneline', 'origin/%s..HEAD' % branch))
+    code = push_and_confirm(branch)
+    if code == 0:
+        print(NEXT_HANDOFF)
     return code
 
 
@@ -284,6 +333,11 @@ def publish(branch, files, message, force, record=None):
         print('[commit] 失敗：' + (done.stderr or done.stdout).strip())
         return STOP
     print('[commit] ' + out('log', '--oneline', '-1'))
+    return push_and_confirm(branch)
+
+
+def push_and_confirm(branch):
+    """push 到 origin 同名分支（push 前 hook 照跑），再 fetch 印本機與 origin 的 commit 和「工作中」。"""
     push = git('push', 'origin', 'HEAD:refs/heads/' + branch)
     if push.returncode:
         print('[push] 失敗，commit 留在本機：' + (push.stderr or push.stdout).strip())

@@ -256,6 +256,61 @@ class RepoHandoffTests(unittest.TestCase):
         self.assertEqual(self.git(self.origin, 'rev-parse', 'main'), before)
         self.assertEqual(self.git(self.work, 'rev-parse', 'HEAD'), before)
 
+    def reject_pushes(self, on):
+        """讓 origin 拒收（模擬網路斷線或遠端拒絕）；on=False 恢復。"""
+        hook = self.origin / 'hooks/pre-receive'
+        if on:
+            hook.write_text('#!/bin/sh\necho 模擬拒收 >&2\nexit 1\n', encoding='utf-8')
+            hook.chmod(0o755)
+        else:
+            hook.unlink()
+
+    def test_handoff_rerun_after_failed_push_pushes_same_commit(self):
+        self.claimed_with_snapshot()
+        before = self.git(self.work, 'rev-parse', 'HEAD')
+        self.reject_pushes(True)
+        done = self.run_tool('handoff', '--claim', 's1', '-m', 'chore: 交棒')
+        self.assertEqual(done.returncode, 3, done.stdout)
+        self.assertIn('[push] 失敗', done.stdout)
+        made = self.git(self.work, 'rev-parse', 'HEAD')
+        self.assertNotEqual(made, before)
+        self.assertEqual(self.git(self.origin, 'rev-parse', 'main'), before)
+        self.reject_pushes(False)
+        again = self.run_tool('handoff', '--claim', 's1', '-m', 'chore: 交棒')
+        self.assertEqual(again.returncode, 0, again.stdout)
+        self.assertIn('重推', again.stdout)
+        self.assertEqual(self.git(self.work, 'rev-parse', 'HEAD'), made)
+        self.assertEqual(self.git(self.origin, 'rev-parse', 'main'), made)
+        self.assertEqual(self.calls(), ['--quiet --staged', '--quiet --staged'])
+        self.assertIn('- **工作中**：無（已交棒）', self.git(self.work, 'show', 'origin/main:HANDOFF.md'))
+        self.assertEqual(self.git(self.work, 'status', '--porcelain'), '')
+
+    def test_handoff_rerun_after_push_landed_reports_done(self):
+        self.claimed_with_snapshot()
+        self.reject_pushes(True)
+        self.run_tool('handoff', '--claim', 's1', '-m', 'x')
+        self.reject_pushes(False)
+        made = self.git(self.work, 'rev-parse', 'HEAD')
+        self.git(self.work, 'push', '-q', 'origin', 'main')
+        again = self.run_tool('handoff', '--claim', 's1', '-m', 'x')
+        self.assertEqual(again.returncode, 0, again.stdout)
+        self.assertIn('已交棒完成', again.stdout)
+        self.assertEqual(self.git(self.origin, 'rev-parse', 'main'), made)
+        self.assertEqual(self.git(self.work, 'rev-parse', 'HEAD'), made)
+        self.assertEqual(self.calls(), ['--quiet --staged', '--quiet --staged'])
+
+    def test_handoff_rerun_after_failed_push_stops_when_dirty(self):
+        self.claimed_with_snapshot()
+        before = self.git(self.work, 'rev-parse', 'HEAD')
+        self.reject_pushes(True)
+        self.run_tool('handoff', '--claim', 's1', '-m', 'x')
+        self.reject_pushes(False)
+        (self.work / 'notes.md').write_text('x', encoding='utf-8')
+        again = self.run_tool('handoff', '--claim', 's1', '-m', 'x', 'notes.md')
+        self.assertEqual(again.returncode, 3, again.stdout)
+        self.assertIn('notes.md', again.stdout)
+        self.assertEqual(self.git(self.origin, 'rev-parse', 'main'), before)
+
     def test_constraint_files_match_verifier(self):
         sys.path.insert(0, str(ROOT / 'tools'))
         try:
