@@ -231,17 +231,32 @@ class BootstrapRepoTests(unittest.TestCase):
         self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
         self.assertIn('[entry]', check.stdout)
 
-    @unittest.skipIf(os.name != 'posix' or (hasattr(os, 'geteuid') and os.geteuid() == 0),
-                     'needs POSIX permissions and a non-root user')
+    @staticmethod
+    def lock_dir(path, locked):
+        """讓資料夾裡不能新增檔案或子資料夾（安裝程式先在同資料夾開暫存檔再 os.replace，這樣就寫不進去）。
+
+        POSIX 用 0o555；Windows 的資料夾唯讀屬性擋不住建檔，改用 icacls 對 Everyone 加「拒絕新增檔案、
+        新增子資料夾」（WD,AD），效果跟 0o555 相同，原地覆寫既有檔一樣不擋（2026-12-11 Windows 11 實測）。
+        """
+        if os.name == 'nt':
+            args = ['/deny', '*S-1-1-0:(WD,AD)'] if locked else ['/remove:d', '*S-1-1-0']
+            subprocess.run(['icacls', str(path), *args], check=True,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        else:
+            path.chmod(0o555 if locked else 0o755)
+
+    @unittest.skipIf(os.name == 'nt' and not shutil.which('icacls'), 'Windows 上沒有 icacls')
+    @unittest.skipIf(os.name not in ('posix', 'nt') or (hasattr(os, 'geteuid') and os.geteuid() == 0),
+                     'needs POSIX permissions and a non-root user, or Windows ACLs')
     def test_install_and_update_report_write_failures(self):
         """F17、F18b：寫不進去時向操作者報錯（exit 2、說哪個檔、已寫了哪些），不丟 traceback。"""
         locked = self.base / 'locked'
         locked.mkdir()
-        locked.chmod(0o555)
+        self.lock_dir(locked, True)
         try:
             target, done = self.install('locked')
         finally:
-            locked.chmod(0o755)
+            self.lock_dir(locked, False)
         self.assertEqual(done.returncode, 2, done.stdout + done.stderr)
         self.assertIn('寫入失敗', done.stdout)
         self.assertIn('已寫入 無', done.stdout)
@@ -251,11 +266,11 @@ class BootstrapRepoTests(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stdout)
         skill = target / '.claude/skills/handoff'
         (skill / 'mode-a.md').write_text('drifted\n', encoding='utf-8')
-        skill.chmod(0o555)
+        self.lock_dir(skill, True)
         try:
             failed = self.bootstrap('update', '--target', str(target), '--write')
         finally:
-            skill.chmod(0o755)
+            self.lock_dir(skill, False)
         self.assertEqual(failed.returncode, 2, failed.stdout + failed.stderr)
         self.assertIn('寫入失敗', failed.stdout)
         self.assertNotIn('Traceback', failed.stderr)
