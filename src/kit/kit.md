@@ -665,7 +665,7 @@ hook 腳本不搬出 `.claude/`。`.json` 與 `.toml` 不能加標記，按鍵�
 <!-- kit-file: .claude/settings.json -->
 ````
 
-> `permissions.deny` 是共用規則 6、7 交給 Claude Code 擋的部分，每一條是指令的字面樣式：選項換位置、`git -c … push`、經 script 或 `sh -c` 執行都擋不到，擋不到的照實記在能力表。更新只補範本有、專案沒有的條目，專案自己加的禁止與允許不動。
+> `permissions.deny` 是共用規則 6、7 交給 Claude Code 擋的部分，每一條是指令的字面樣式：選項換位置、`git -c … push`、經 script 或 `sh -c` 執行都擋不到，擋不到的照實記在能力表。每條 `Bash(...)` 都有一條同樣式的 `PowerShell(...)`：Windows 上 Claude Code 另有 PowerShell 工具，只寫 `Bash(...)` 時同樣的指令改用它就不擋（2026-12-11 實測）。更新只補範本有、專案沒有的條目，專案自己加的禁止與允許不動。
 
 > Codex 的接線見 3.17——它掛的是**同樣這兩個 `.sh`**，不要複製第二份腳本進 `.codex/`。兩份各自演化就會出現「Claude 端會擋、Codex 端不會擋」的不對稱。
 
