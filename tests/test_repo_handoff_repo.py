@@ -162,6 +162,8 @@ class RepoHandoffTests(unittest.TestCase):
         self.assertRegex(remote, r'\*\*工作中\*\*：Mac ／ Claude Code ／ s1（開工 \d{4}-\d\d-\d\d \d\d:\d\d [+-]\d\d(:\d\d)?）')
         self.assertEqual(self.git(self.work, 'rev-parse', 'HEAD'), self.git(self.origin, 'rev-parse', 'main'))
         self.assertEqual(self.git(self.work, 'status', '--porcelain'), '')
+        # 本機那份也要 LF：2026-12-11 Windows 上文字模式寫出 CRLF，驗證器「行末全 LF」判 FAIL
+        self.assertNotIn(b'\r', (self.work / 'HANDOFF.md').read_bytes())
         self.assertIn('[next]', done.stdout)
 
     def test_takeover_claim_stops_when_someone_holds_it(self):

@@ -151,7 +151,7 @@ def takeover(args):
     when, offset = stamp_now()
     line = busy[0]
     claimed = line[:line.index('：') + 1] + '%s（開工 %s %s）' % (args.claim.strip(), when.strftime('%Y-%m-%d %H:%M'), offset)
-    path.write_text(text.replace(line, claimed, 1), encoding='utf-8')
+    path.write_text(text.replace(line, claimed, 1), encoding='utf-8', newline='\n')
     message = args.m or 'chore: 接棒，工作中改成 %s\n' % args.claim.strip()
     pushed = publish(branch, ['HANDOFF.md'], message, None)
     if pushed:
@@ -211,7 +211,7 @@ def handoff(args):
     line = lines[local[0]]
     lines[local[0]] = line[:line.index('：') + 1] + FREE
     lines[stamps[0]] = '- **交接時間**：%s（%s）' % (when.strftime('%Y-%m-%d %H:%M'), offset)
-    path.write_text('\n'.join(lines), encoding='utf-8')
+    path.write_text('\n'.join(lines), encoding='utf-8', newline='\n')
     print('[handoff] 本機 HANDOFF.md：工作中改回「%s」，%s' % (FREE, lines[stamps[0]][2:]))
     files = list(args.files)
     if not any(pathlib.Path(name).resolve() == path for name in files):
@@ -232,7 +232,7 @@ def handoff(args):
         else:
             print('[handoff] 沒寫驗證結果：HANDOFF.md 找不到剛好一行「驗證指令」或「交棒提交的驗證」')
             return False
-        path.write_text('\n'.join(text), encoding='utf-8')
+        path.write_text('\n'.join(text), encoding='utf-8', newline='\n')
         print('[handoff] HANDOFF.md 寫入：' + value[2:])
         return True
 

@@ -66,6 +66,12 @@ class Fixture(unittest.TestCase):
     @staticmethod
     def make_env(home):
         env = surfaces.neutral_env({'PATH': os.environ.get('PATH', os.defpath)})
+        # Windows 程式要的系統變數照留（真實的工具不會拿掉）。2026-12-11：少了 SystemDrive，開場 hook 先試的
+        # python3（Windows Store 空殼）在工作樹建出字面上的 %SystemDrive% 資料夾，後跑的接線多數到 1 個未追蹤檔。
+        if os.name == 'nt':
+            env.update({k: os.environ[k] for k in ('SystemDrive', 'SystemRoot', 'WINDIR', 'ComSpec', 'PATHEXT',
+                                                   'TEMP', 'TMP', 'LOCALAPPDATA', 'APPDATA', 'USERPROFILE')
+                        if k in os.environ})
         env.update({'HOME': str(home), 'HOSTNAME': 'test-host', 'GIT_CONFIG_NOSYSTEM': '1',
                     'BOOTSTRAP_VERSION_CHECK': 'off', 'LC_ALL': 'C.UTF-8',
                     'GIT_AUTHOR_NAME': 't', 'GIT_AUTHOR_EMAIL': 't@example.invalid',

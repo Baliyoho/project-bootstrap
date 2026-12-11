@@ -197,7 +197,8 @@ class BootstrapRepoTests(unittest.TestCase):
             self.git(target, 'add', '--', rel)
         self.git(target, 'commit', '-qm', 'bootstrap')
         remote = self.base / 'origin.git'
-        self.git(self.base, 'init', '-q', '--bare', str(remote))
+        # -b main：不靠這台機器的 init.defaultBranch（2026-12-11 Windows 沒設，裸庫 HEAD 指向 master，clone 出空的工作樹）
+        self.git(self.base, 'init', '-q', '--bare', '-b', 'main', str(remote))
         self.git(target, 'remote', 'add', 'origin', str(remote))
         self.git(target, 'push', '-qu', 'origin', 'main')
         bash = shutil.which('bash')
@@ -346,7 +347,8 @@ class BootstrapRepoTests(unittest.TestCase):
             self.git(target, 'add', '--', rel)
         self.git(target, 'commit', '-qm', 'bootstrap')
         remote = self.base / (name + '-origin.git')
-        self.git(self.base, 'init', '-q', '--bare', str(remote))
+        # -b main：不靠這台機器的 init.defaultBranch（2026-12-11 Windows 沒設，裸庫 HEAD 指向 master，clone 出空的工作樹）
+        self.git(self.base, 'init', '-q', '--bare', '-b', 'main', str(remote))
         self.git(target, 'remote', 'add', 'origin', str(remote))
         self.git(target, 'push', '-qu', 'origin', 'main')
         return target, remote
@@ -512,7 +514,8 @@ class BootstrapRepoTests(unittest.TestCase):
         rules = target / '.codex/rules/handoff.rules'
 
         def decision(*argv):
-            r = subprocess.run(['codex', 'execpolicy', 'check', '--rules', str(rules), '--', *argv],
+            # 用 which 的結果：Windows 上 npm 裝的是 codex.cmd，不經殼層時只寫 'codex' 找不到（2026-12-11）
+            r = subprocess.run([shutil.which('codex'), 'execpolicy', 'check', '--rules', str(rules), '--', *argv],
                                capture_output=True, text=True, encoding='utf-8')
             self.assertEqual(r.returncode, 0, r.stderr)
             return json.loads(r.stdout).get('decision', 'allow')
