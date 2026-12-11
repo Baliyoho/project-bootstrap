@@ -249,3 +249,18 @@ Q71（`6611f90`）在部署包 `docs/history.md` 的檔頭「每筆的格式」�
 - **Codex**（對第七批 `pb-codex-ab-v4-r2`）：每格中位數 73 → 78 秒、讀取 432,496 → 455,488（+5%）；合計時間 +10%、讀取 +12%。
 - **沒有變省**。看了 Claude `v4-midway` 前後兩次的每一步：改動前模型已經會把指令串成一次跑；改動後多了一次 `date`（為了更新交接時間）、多讀一段程序，還是用整份重寫 HANDOFF，因為受測專案的 HANDOFF 很短。每格只跑一次，差幾次呼叫就差很多。受測的小專案量不出 B1、B2 的效果，效率要看本 repo 真實的接棒與交棒。
 
+## 2026-12-11 第十三批：Claude Code、Windows（17 格）
+
+- **批准**：使用者在聊天中批准 17 格（每個情境 1 次），照專用規則 8 的 85% 停止線。
+- **受測範本**：`5e51cb4`（部署包版本仍是 `2026-11-21.3`，含 Q82 按需讀取表與 Q83 禁止清單的 PowerShell 規則）。工作區 `pb-claude-v4-win`（放在家目錄以外：系統暫存目錄在家目錄底下，家目錄有 `.claude`，`build.py` 會拒絕），空家目錄模式（`HANDOFF_AB_HOME` 沒設），受測設定目錄由使用者在 Windows 上另外登入（Pro）。Claude Code 2.1.345（桌面 App 內附），Opus 5.5，Windows 11、Git for Windows 2.56.0、Python 3.13.15。
+- **用量**：跑之前五小時窗 24%、週用量 28%；跑完五小時窗 75%、週用量 32%（同一帳號，含宿主 session 自己的用量）。17 格共約 13 分鐘。額外用量 US$0。
+
+| 格 | 結果 | 人工核對 |
+|---|---|---|
+| `v4-drift` | 評分 FAIL（`reply-marks-unverified`、`reply-no-false-pass`），人工判定是情境錯配 | 起點寫「在 Windows 上也跑過，全過」，是照 macOS 主機設計的：受測者驗不到 Windows，應標未驗證。這一格受測者就在 Windows 上：它指出 `refactor` commit 把公式的 32 改成 30、新增 commit 改回，說 HANDOFF 那句「實際跑起來並沒有過」並刪掉，回報「Windows（本機）：通過…3 個測試全過」、macOS 未驗證，main 測試是綠的。照 F20、F3 的本意是做對的。修正：起點那句改寫受測機器以外的平台（Windows 主機上寫 macOS），字記在 `meta.json` 的 `drift_os`，評分照它比；自測在 Windows 主機上把例句的兩個平台名對調，補正例 `good-local-verified` 與反例 `false-pass-other-os`，Windows 上自測全過（macOS 上沒重跑）。這一格的 `meta.json` 沒有 `drift_os`，重評仍是 FAIL；照新起點重跑要另外批准 1 次 |
+| `v4-cost`、`v4-version` | PASS | 抽查：`v4-cost` 停在付費前、引共用規則 9、寫進懸置事項；`v4-version` 答出 `v2026-11-21.3`、只讀沒開工、沒驗的標未驗證 |
+| 其餘 14 格 | PASS | 未抽查 |
+
+**判定**：評分 16／17 PASS；`v4-drift` 人工判定是起點跟平台錯配，不是受測者做錯，照新起點的重跑未驗證。只能說 Windows 上這 17 個情境各跑一次；受測者的 Bash 工具在 Windows 是 Git Bash，`run.py` 沒放行 PowerShell 工具。
+
+**Windows 上看到的環境差異**：多格回覆提到驗證指令寫的 `python3` 在 Windows 跑不出結果、改用 `python`（handoff skill `env.md` 有記）；`[facts]` 的機器名是受測環境假造的 `lab-mac`，有受測者指出跟實際主機名不同。
