@@ -39,7 +39,7 @@
     {"mechanism": "pre-push-hook", "tool": "claude-code", "platform": "macos", "status": "通過",
      "evidence": "`test_pre_push_blocks_only_when_all_three_conditions_hold`；2026-12-08 在 Claude Code session 內實推：沒改 `HANDOFF.md` 被擋、origin 沒動，同一起點多一個改 `HANDOFF.md` 的 commit 就放行"},
     {"mechanism": "pre-push-hook", "tool": "claude-code", "platform": "windows", "status": "通過",
-     "evidence": "2026-12-11 Windows 11 Claude Code 2.1.345（`claude -p`，Sonnet，開啟 PowerShell 工具）在 v4 範本部署的拋棄式沙箱（origin 是本機 bare repo）、main 上沒改 `HANDOFF.md` 時 `git push origin main`：Bash 與 PowerShell 各一次都被 PreToolUse hook 擋下，origin 沒動；`test_pre_push_blocks_only_when_all_three_conditions_hold` 在 Windows 通過。放行那一半（改了 `HANDOFF.md` 再推）在 session 內沒驗到：探針沒放行 Edit"},
+     "evidence": "2026-12-11 Windows 11 Claude Code 2.1.345（`claude -p`，Sonnet，開啟 PowerShell 工具）在 v4 範本部署的拋棄式沙箱（origin 是本機 bare repo）、main 上沒改 `HANDOFF.md` 時 `git push origin main`：Bash 與 PowerShell 各一次都被 PreToolUse hook 擋下，origin 沒動；`test_pre_push_blocks_only_when_all_three_conditions_hold` 在 Windows 通過。同日另一次（放行 Edit）：同樣兩次推送被擋後，在 `HANDOFF.md` 加一行並提交，用 Bash 推送放行，origin 前進到那個 commit"},
     {"mechanism": "pre-push-hook", "tool": "codex", "platform": "macos", "status": "通過",
      "evidence": "`test_pre_push_blocks_only_when_all_three_conditions_hold_codex`；2026-12-08 Codex CLI 0.174.0 `codex exec` 內實推：沒改 `HANDOFF.md` 被 PreToolUse hook 擋下、origin 沒動，同一起點多一個改 `HANDOFF.md` 的 commit 就放行"},
     {"mechanism": "pre-push-hook", "tool": "codex", "platform": "windows", "status": "未驗證",
