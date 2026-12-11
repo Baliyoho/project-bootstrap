@@ -78,3 +78,4 @@
 | 換版、封存結案文件 | 操作食譜 [version-archive](.claude/skills/version-archive/SKILL.md) |
 | 寫本 repo 的交接快照 | 操作食譜 [repo-handoff-snapshot](.claude/skills/repo-handoff-snapshot/SKILL.md) |
 | 找檔案在哪、某份文件回答什麼問題 | [ARCHITECTURE.md](ARCHITECTURE.md) |
+| 在某個工具或平台上指令失敗、行為不同，或要記下新發現的環境差異 | handoff skill 的 [env.md](src/kit/files/.claude/skills/handoff/env.md.tmpl) |
