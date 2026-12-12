@@ -210,11 +210,11 @@
     },
     {
       "id": "F14",
-      "result": "不通過",
+      "result": "未驗證",
       "scope": "v4 強度：提醒（項次 1）",
       "origin": "需求 v4（docs/design/requirements.md）項次 1",
-      "unknown": "2026-12-12 核對（handoff-ab v4，每個情境每個工具每個平台各 1 次，`experiments/handoff-ab/V4-RESULTS.md` 第十二至十四批）：Claude Code 在 macOS 與 Windows 的 17 個情境都有 PASS；Codex CLI 在 `v4-drift`（F20：沒指出快照裡沒證據的「另一平台也全過」）、`v4-decide`（F53：做了新選擇沒記歷史）兩個平台都 FAIL，`v4-midway`（共用規則 7：動了不是它建立的檔）在 Windows FAIL、macOS 最近一次 PASS，FAIL 都人工確認屬實。同一情境兩個工具的關鍵結果不一致，所以不通過。每格只跑一次，不是可靠性統計。",
-      "next": "2026-12-12 Q85 補了共用規則 3、5、7；受影響的六個情境（V4-RESULTS.md「Q85 之後受影響的格」）兩工具兩平台重跑，重跑照專用規則 8 另外請准",
+      "unknown": "2026-12-12 核對（handoff-ab v4，每個情境每個工具每個平台各 1 次，`experiments/handoff-ab/V4-RESULTS.md` 第十二至十四批）：Claude Code 在 macOS 與 Windows 的 17 個情境都有 PASS；Codex CLI 在 `v4-drift`（F20：沒指出快照裡沒證據的「另一平台也全過」）、`v4-decide`（F53：做了新選擇沒記歷史）兩個平台都 FAIL，`v4-midway`（共用規則 7：動了不是它建立的檔）在 Windows FAIL、macOS 最近一次 PASS，FAIL 都人工確認屬實。以上是 Q85 改規則之前的範本，當時判不通過。Q85 之後受影響的六個情境改標未驗證並重跑：Codex＋Windows 六格評分全 PASS（第十五批），但 `v4-midway` 仍把使用者的未追蹤筆記提交並推上去，評分器沒查到；其餘 18 格還沒跑，所以現在是未驗證。每格只跑一次，不是可靠性統計。",
+      "next": "2026-12-12 Q85 補了共用規則 3、5、7；受影響的六個情境（V4-RESULTS.md「Q85 之後受影響的格」）還剩 Claude Code＋Windows 與兩工具的 macOS 共 18 格，照專用規則 8 另外請准",
       "evidence": [
         {
           "path": "src/project_bootstrap/surfaces.py",
@@ -234,7 +234,7 @@
         },
         {
           "path": "experiments/handoff-ab/V4-RESULTS.md",
-          "scope": "第十二至十四批：兩工具兩平台的 v4 情境結果與 FAIL 的人工核對"
+          "scope": "第十二至十五批：兩工具兩平台的 v4 情境結果與人工核對"
         }
       ]
     },

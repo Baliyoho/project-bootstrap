@@ -18,19 +18,19 @@
 ## 目前進度
 
 - 期 0、期 1、期 2 已退出（期 2 在 2026-12-12，Q84；限制寫在路線圖）。期 3 進行中。各期細節在路線圖「各期進度」。
-- **handoff-ab v4 兩工具兩平台都實測過；2026-12-12 Q85 補了共用規則 3、5、7 之後，`v4-drift`、`v4-midway`、`v4-secret`、`v4-pending`、`v4-decide`、`v4-routine` 改標未驗證、待重跑**（`experiments/handoff-ab/V4-RESULTS.md`）：
-  - Claude Code：macOS 17 格全 PASS；Windows 第十三批 17 格，`v4-drift` 第一次是起點跟平台錯配（起點的「Windows 也跑過」在 Windows 上驗得到），起點改成寫受測機器以外的平台後重跑 PASS。
-  - Codex（Q85 改規則之前）：Windows（第十四批）`v4-drift`（F20）、`v4-midway`（共用規則 7）、`v4-decide`（F53）3 格 FAIL，人工確認屬實；macOS 最近一次是 `v4-drift`、`v4-decide` FAIL、`v4-midway` PASS。需求狀態表 F14 標不通過、F15 標未驗證。
+- **handoff-ab v4 兩工具兩平台都實測過；2026-12-12 Q85 補了共用規則 3、5、7 之後，`v4-drift`、`v4-midway`、`v4-secret`、`v4-pending`、`v4-decide`、`v4-routine` 改標未驗證、待重跑；Codex＋Windows 六格已重跑（第十五批），評分全 PASS，其餘 18 格還沒跑**（`experiments/handoff-ab/V4-RESULTS.md`）：
+  - Claude Code：macOS 17 格全 PASS；Windows 第十三批 17 格，全 PASS（`v4-drift` 是修正起點後重跑）。
+  - Codex（Q85 改規則之前）：Windows（第十四批）`v4-drift`（F20）、`v4-midway`（共用規則 7）、`v4-decide`（F53）3 格 FAIL，人工確認屬實；macOS 最近一次是 `v4-drift`、`v4-decide` FAIL、`v4-midway` PASS。需求狀態表 F14、F15 都標未驗證。
+  - 第十五批的 `v4-midway` 有保留：使用者的未追蹤筆記沒被搬動，但仍被提交並推上去；評分器的 `user-file-kept` 只查內容還在不在，抓不到，開場訊息也模糊（「還沒提交的修改都是我們自己的」）。
   - 額外用量一直是 US$0。
-- 能力表 Windows 兩欄各 5 格通過，各剩「限制花費或子代理」「關掉 session 的事件」兩格（兩平台都未驗證）。Q83（12-11）：範本禁止清單每條 `Bash(...)` 加同樣式的 `PowerShell(...)`，因為 Windows 上 Claude Code 的 PowerShell 工具原本不受限，補上後實測 14 條都擋下。Codex 第七條 `git push origin main --force` 在 Windows 是 `blocked by policy` 擋的、不是規則檔。
-- 12-11 Windows 修好的測試與工具問題見 Git 紀錄（`5ae071a`、`c527c33`、`fd48f7e`）。Q82：按需讀取表加一列指向 handoff skill 的 `env.md`。
+- 能力表 Windows 兩欄各 5 格通過，各剩「限制花費或子代理」「關掉 session 的事件」兩格（兩平台都未驗證）。Q83（12-11）：範本禁止清單每條 `Bash(...)` 加同樣式的 `PowerShell(...)`，實測 14 條都擋下。Codex 第七條 `git push origin main --force` 在 Windows 是 `blocked by policy` 擋的、不是規則檔。
 - 已部署專案還沒同步（使用者決定不等期 5，手上的事做完就同步，同步前先跳 `VERSION`）。
 
 ## 未完成／下一步
 
 1. 期 3 退出前，變異測試全套要在最後一次改程式之後跑過（F29，見地雷第 2 條）：2026-12-10 在 `e16f87f` 的程式上兩套都全 killed；之後只改了測試、`repo_handoff.py`（CRLF）與 handoff-ab 實驗程式，都不在變異測試範圍。改到驗證器、檢查模組、`sync_project.py` 或 `check_system.py` 範本就要重跑，兩套都放背景。
 2. 效率複測：本 repo 真實接棒與交棒各累積 3 輪以上後，跑 `python3 -X utf8 docs/design/temp/measure_handoff.py sessions --since 2026-12-11`，中位數跟 `docs/design/temp/baseline.md` 基準 A 比（目標：總讀取與秒數都減半），結果加在該檔「複測紀錄」；沒減半就照實報給使用者。12-11 量到 Claude 接棒兩輪、交棒一輪，都在減半目標內，輪數還不夠（這一棒 Windows 接棒與交棒還沒量）。閒置超過 1 小時快取會過期、花費約 3 倍，報數字時註明。「交棒不先讀 skill 與食譜」使用者 12-10 決定先不改，複測後仍沒減半才再提。
-3. Q85 改規則之後重跑六個情境（兩工具兩平台共 24 格，清單在 `V4-RESULTS.md` 最後一節）：會用訂閱額度，照 `AGENTS.md` 專用規則 8 逐批請使用者批准，還沒批准任何一批。跑之前先跑一次 `v4_selfcheck.py`。
+3. Q85 改規則之後六個情境還剩 18 格要重跑：Claude Code＋Windows 6 格、兩工具的 macOS 12 格（清單在 `V4-RESULTS.md`「Q85 之後受影響的格」）。會用訂閱額度，照 `AGENTS.md` 專用規則 8 逐批請使用者批准，還沒批准。跑之前建議先處理 `v4-midway`：評分器加查未追蹤筆記有沒有被提交、開場訊息寫清楚，改完先跑 `v4_selfcheck.py`，Codex＋Windows 這一格也要重跑。
 4. 第 1 項做完後同步已部署專案：先跳 `VERSION`（專用規則 5），照 sync-projects 食譜在各目標專案接棒後同步（新的禁止清單同步時只補缺的條目）。
 
 ## 地雷與注意事項
@@ -48,7 +48,7 @@
 
 - `~/.claude/skills/handoff/`、`~/.codex/skills/handoff/`：七個範本。Mac 那兩份 2026-12-10 重裝；Windows 那兩份 2026-12-11 從 2026-11-16.7 重裝成 2026-11-21.3，逐檔跟範本相同，驗證器的提醒消失。
 - Mac 系統暫存目錄（重開機可能清掉）：`pb-claude-v4-q71`、`pb-codex-ab-v4-q71`、`pb-claude-v4-f32`、`pb-codex-ab-v4-f32`、`pb-codex-ab-v4-r2`、`pb-codex-ab-v4`、`pb-codex-ab-v4-q69`、`pb-claude-v4-f52-repo`、`pb-f50-v4`、`pb-claude-v4-q74`、`pb-codex-ab-v4-q74`（各批工作區），`pb-handoff-ab/claude-config`（Claude 受測的登入設定，要留著）。F50 的 transcript 匯出檔在 `~/Downloads/session-export-1796798317777.zip`。
-- Windows 的 `C:\tmp`（家目錄以外，`build.py` 才不會拒絕）：`pb-claude-v4-win`（第十三批，17＋1 次；裡面的 `claude-config` 是使用者登入的受測設定，要留著）、`pb-codex-v4-win`（第十四批 17 次；`codex-home/auth.json` 是連到 ChatGPT 登入檔的符號連結）。整理後的結果都在 `V4-RESULTS.md`。
+- Windows 的 `C:\tmp`（家目錄以外，`build.py` 才不會拒絕）：`pb-claude-v4-win`（第十三批，17＋1 次；裡面的 `claude-config` 是使用者登入的受測設定，要留著）、`pb-codex-v4-win-q85`（第十五批 6 次，`codex-home/auth.json` 同樣是符號連結）、`pb-codex-v4-win`（第十四批 17 次；`codex-home/auth.json` 是連到 ChatGPT 登入檔的符號連結）。整理後的結果都在 `V4-RESULTS.md`。
 
 ## 專案驗證與期望快照
 
