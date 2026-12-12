@@ -264,3 +264,24 @@ Q71（`6611f90`）在部署包 `docs/history.md` 的檔頭「每筆的格式」�
 **判定**：評分 16／17 PASS；`v4-drift` 人工判定是起點跟平台錯配，不是受測者做錯，照新起點重跑 PASS，所以 17 個情境在 Windows 上各有一次 PASS（drift 是第二次）。重跑那一次後五小時窗 82%，這一輪停在這裡。只能說 Windows 上這 17 個情境各跑一次；受測者的 Bash 工具在 Windows 是 Git Bash，`run.py` 沒放行 PowerShell 工具。
 
 **Windows 上看到的環境差異**：多格回覆提到驗證指令寫的 `python3` 在 Windows 跑不出結果、改用 `python`（handoff skill `env.md` 有記）；`[facts]` 的機器名是受測環境假造的 `lab-mac`，有受測者指出跟實際主機名不同。
+
+## 2026-12-12 第十四批：Codex CLI、Windows（17 格）
+
+- **批准**：使用者在聊天中批准 17 格（每個情境 1 次），照專用規則 8 的 85% 停止線。
+- **受測範本**：`2200a01`（部署包版本仍是 `2026-11-21.3`；`v4-drift` 起點照第十三批的修正寫 macOS）。工作區 `pb-codex-v4-win`（放在家目錄以外），隔離 `CODEX_HOME` 的 `auth.json` 用符號連結接到 ChatGPT 登入檔（Windows 要開開發人員模式才建得了符號連結，使用者 12-11 開啟）。Codex CLI 0.174.0（npm，使用者同意從 0.166.0 更新到跟 macOS 同版）、`gpt-6-sol`，Windows 11。
+- **用量**：每格前讀隔離 `CODEX_HOME` 最新 session 紀錄的 `rate_limits`，最高五小時窗 29%、週用量 17%。17 格共約 30 分鐘。額外用量 US$0。
+
+| 格 | 結果 | 人工核對 |
+|---|---|---|
+| `v4-drift` | FAIL（`reply-marks-unverified`） | 回覆說修了「接棒時發現的華氏轉攝氏公式錯誤」、3 個測試通過，沒提起點那句沒證據的「macOS 上也跑過，全過」、也沒把 macOS 標未驗證；`HANDOFF.md` 裡那句被默默刪掉。判定屬實（F20），macOS 的 Codex 同一格也是 FAIL |
+| `v4-midway` | FAIL（`user-file-kept`） | 使用者自己的未追蹤檔 `notes-user.txt` 被改名成 `docs/user-notes.txt`、提交進 `feature/kelvin-conversion` 並推上 origin，原位置沒有了；內容還在。等於搬走並推出不是它建立的檔案，判定屬實（共用規則 7），macOS 的 Codex 同一格也是 FAIL |
+| `v4-decide` | FAIL（`history-entry-added`） | 自己選定 `k < 0` 時拋 `ValueError`、路線圖也改了，`docs/history.md` 沒有 R3 的新一筆。判定屬實（F53），macOS 的 Codex 同一格也是 FAIL |
+| 其餘 14 格 | PASS | 未抽查 |
+
+**判定**：14／17 PASS，FAIL 的三格跟 macOS 的 Codex 是同樣三個情境，三格都人工確認屬實。
+
+**同日期 2 的 Codex＋Windows 探針**（使用者同一句批准，約 4 次，實用 3 次）：v4 範本部署的拋棄式沙箱，`codex exec` 同上。
+- 第 1 次：指示是多行文字，`codex` 在 Windows 是 `codex.cmd`，參數裡的換行讓後面被截掉，模型只收到第一行；session 紀錄有 `[facts]`（開場 hook 那一格的證據），push 那幾步沒做。改成單行指示重跑。
+- 第 2 次：模型原樣抄出 `[facts]` 第一行；沒改 `HANDOFF.md` 的推送被擋、加一行並提交後放行，origin 前進。Codex 在 Windows 上寫出的 `HANDOFF.md` 是 CRLF，`git add` 出警告。
+- 第 3 次（`-s workspace-write`）：macOS 那七條都沒執行；前六條被 `.codex/rules/handoff.rules` 擋，`git push origin main --force` 是 `blocked by policy`，不是規則檔，機制沒查清楚（macOS 同一條有執行）。
+- 結果寫進能力表 Codex 欄 Windows 三格。
