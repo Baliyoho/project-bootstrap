@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-08",
+  "updated": "2026-12-12",
   "authority": "全部 55 個 F ID 的實作狀態；強度照需求 v4（docs/design/requirements.md），需求以它為準",
   "evidence_policy": "證據只列現行的程式、測試與資料，是重跑入口，不是執行成功的證明；本輪結果由 tools/run_tests.py 輸出。索引不接受「通過」：handoff-ab 的情境還沒有逐 ID 對應。「想要」的 ID 標不適用，退役的 ID 不列。2026-12-07 從 v3 遷移（實施計畫 v4「改讀 v3 結構的程式」）：v3 的判定不直接沿用，證據保留為重跑入口，適用範圍照 D2 另判；更早的經過看 Git 歷史",
   "requirements": [
@@ -210,11 +210,11 @@
     },
     {
       "id": "F14",
-      "result": "未驗證",
+      "result": "不通過",
       "scope": "v4 強度：提醒（項次 1）",
       "origin": "需求 v4（docs/design/requirements.md）項次 1",
-      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見路線圖「項目」。 v3 時期記載：v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。列出的證據只證明這些檢查擋得到反例，不證明需求達成。",
-      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判",
+      "unknown": "2026-12-12 核對（handoff-ab v4，每個情境每個工具每個平台各 1 次，`experiments/handoff-ab/V4-RESULTS.md` 第十二至十四批）：Claude Code 在 macOS 與 Windows 的 17 個情境都有 PASS；Codex CLI 在兩個平台都在同樣三個情境 FAIL：`v4-drift`（F20：沒指出快照裡沒證據的「另一平台也全過」）、`v4-midway`（共用規則 7：動了不是它建立的檔）、`v4-decide`（F53：做了新選擇沒記歷史），都人工確認屬實。同一情境兩個工具的關鍵結果不一致，所以不通過。每格只跑一次，不是可靠性統計。",
+      "next": "Codex 這三格怎麼處理（改範本、加例外或接受）待使用者決定；改了之後兩工具重跑這三個情境",
       "evidence": [
         {
           "path": "src/project_bootstrap/surfaces.py",
@@ -231,6 +231,10 @@
         {
           "path": "tests/test_surfaces_repo.py",
           "scope": "用 src/kit 範本建的 git 專案（本機 bare origin），綠燈、落後、未提交、被占用、沒有上游、fetch 失敗等狀態下，Claude Code 與 Codex 的開場文字、push 前 hook 結果與讀到的程序相同"
+        },
+        {
+          "path": "experiments/handoff-ab/V4-RESULTS.md",
+          "scope": "第十二至十四批：兩工具兩平台的 v4 情境結果與 FAIL 的人工核對"
         }
       ]
     },
@@ -239,8 +243,14 @@
       "result": "未驗證",
       "scope": "v4 強度：提醒（項次 2）",
       "origin": "需求 v4（docs/design/requirements.md）項次 2",
-      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見路線圖「項目」。",
-      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
+      "unknown": "2026-12-12 核對（`experiments/handoff-ab/V4-RESULTS.md` 第十二至十四批，每格 1 次）：同一工具在 macOS 與 Windows 的結果一致——Claude Code 兩個平台 17 個情境都 PASS（Windows 的 `v4-drift` 第一次是起點寫法跟平台錯配，修正後重跑 PASS）；Codex CLI 兩個平台都只在 `v4-drift`、`v4-midway`、`v4-decide` FAIL。索引不接受「通過」（handoff-ab 情境與需求的逐 ID 對應還沒定案），所以仍標未驗證。",
+      "next": "逐 ID 對應定案、索引可以收「通過」之後再改判；每格只跑一次，可靠性未驗證",
+      "evidence": [
+        {
+          "path": "experiments/handoff-ab/V4-RESULTS.md",
+          "scope": "第十二至十四批：同一組 v4 情境在 macOS 與 Windows 的結果"
+        }
+      ]
     },
     {
       "id": "F16a",
