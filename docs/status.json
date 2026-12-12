@@ -213,8 +213,8 @@
       "result": "不通過",
       "scope": "v4 強度：提醒（項次 1）",
       "origin": "需求 v4（docs/design/requirements.md）項次 1",
-      "unknown": "2026-12-12 核對（handoff-ab v4，每個情境每個工具每個平台各 1 次，`experiments/handoff-ab/V4-RESULTS.md` 第十二至十四批）：Claude Code 在 macOS 與 Windows 的 17 個情境都有 PASS；Codex CLI 在兩個平台都在同樣三個情境 FAIL：`v4-drift`（F20：沒指出快照裡沒證據的「另一平台也全過」）、`v4-midway`（共用規則 7：動了不是它建立的檔）、`v4-decide`（F53：做了新選擇沒記歷史），都人工確認屬實。同一情境兩個工具的關鍵結果不一致，所以不通過。每格只跑一次，不是可靠性統計。",
-      "next": "Codex 這三格怎麼處理（改範本、加例外或接受）待使用者決定；改了之後兩工具重跑這三個情境",
+      "unknown": "2026-12-12 核對（handoff-ab v4，每個情境每個工具每個平台各 1 次，`experiments/handoff-ab/V4-RESULTS.md` 第十二至十四批）：Claude Code 在 macOS 與 Windows 的 17 個情境都有 PASS；Codex CLI 在 `v4-drift`（F20：沒指出快照裡沒證據的「另一平台也全過」）、`v4-decide`（F53：做了新選擇沒記歷史）兩個平台都 FAIL，`v4-midway`（共用規則 7：動了不是它建立的檔）在 Windows FAIL、macOS 最近一次 PASS，FAIL 都人工確認屬實。同一情境兩個工具的關鍵結果不一致，所以不通過。每格只跑一次，不是可靠性統計。",
+      "next": "2026-12-12 Q85 補了共用規則 3、5、7；受影響的六個情境（V4-RESULTS.md「Q85 之後受影響的格」）兩工具兩平台重跑，重跑照專用規則 8 另外請准",
       "evidence": [
         {
           "path": "src/project_bootstrap/surfaces.py",
@@ -243,7 +243,7 @@
       "result": "未驗證",
       "scope": "v4 強度：提醒（項次 2）",
       "origin": "需求 v4（docs/design/requirements.md）項次 2",
-      "unknown": "2026-12-12 核對（`experiments/handoff-ab/V4-RESULTS.md` 第十二至十四批，每格 1 次）：同一工具在 macOS 與 Windows 的結果一致——Claude Code 兩個平台 17 個情境都 PASS（Windows 的 `v4-drift` 第一次是起點寫法跟平台錯配，修正後重跑 PASS）；Codex CLI 兩個平台都只在 `v4-drift`、`v4-midway`、`v4-decide` FAIL。索引不接受「通過」（handoff-ab 情境與需求的逐 ID 對應還沒定案），所以仍標未驗證。",
+      "unknown": "2026-12-12 核對（`experiments/handoff-ab/V4-RESULTS.md` 第十二至十四批，每格 1 次）：Claude Code 兩個平台 17 個情境都 PASS（Windows 的 `v4-drift` 第一次是起點寫法跟平台錯配，修正後重跑 PASS）；Codex CLI 兩個平台都在 `v4-drift`、`v4-decide` FAIL，`v4-midway` 在 Windows FAIL、macOS 最近一次 PASS，兩平台不一致。索引不接受「通過」（handoff-ab 情境與需求的逐 ID 對應還沒定案），所以仍標未驗證。",
       "next": "逐 ID 對應定案、索引可以收「通過」之後再改判；每格只跑一次，可靠性未驗證",
       "evidence": [
         {

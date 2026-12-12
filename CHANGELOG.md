@@ -1,12 +1,13 @@
 # 範本變更紀錄
 
-> 最後更新：2026-12-11
+> 最後更新：2026-12-12
 > 新的在上面。每一條只寫範本改了什麼、已部署專案要做什麼。為什麼改：現行理由在 [docs/rationale.md](docs/rationale.md)，決定與被取代的理由在 [docs/history.md](docs/history.md)；2026-12-08 以前寫在本檔的理由與決定，整理在歷史紀錄的「整合時移出的內容」，原文用 `git show 1b3bb8a:CHANGELOG.md` 看。目前版本在 [src/kit/kit.md](src/kit/kit.md) 開頭的「版本」行；發布新一版時，把舊的版本行改寫成「前一版」移到本檔最上面。
 
 ## 2026-11-21.3 之後（v4 分支，還沒發布）
 
 這一節的改動都沒跳版；要提早同步到已部署專案時先跳一次（`AGENTS.md` 專用規則 5），期 5 發布時再跳。
 
+- 2026-12-12：`AGENTS.md` 共用規則 3、5、7 各補一句（Q85）：證據不足的項目要在回報裡逐項寫出來；使用者授權代選的，跟成果同一個 commit 記進 `docs/history.md`；看不出屬於這份工作的未追蹤檔不搬動、不提交。`docs/rationale.md` 範本這三條的理由同步。已部署專案同步時，`AGENTS.md` 共用制度與 `docs/rationale.md`「共用規則的理由」兩個產生區段整段換掉，標記外不動。
 - 2026-12-11：`.claude/settings.json` 的 `permissions.deny` 每條 `Bash(...)` 加一條同樣式的 `PowerShell(...)`（25 → 50 條）：Windows 上 Claude Code 的 PowerShell 工具原本不受禁止清單限制。已部署專案同步時只補缺的條目，專案自己的禁止與允許不動。
 - 2026-12-11：`AGENTS.md` 按需讀取表加一列「在某個工具或平台上指令失敗、行為不同，或要記下新發現的環境差異」→ `.claude/skills/handoff/env.md`（Q82）；handoff skill 的 `env.md` Windows 節補「文件寫的 `python3` 指令」、更新完整驗證耗時。已部署專案同步時按需讀取區段與 skill 七個檔整份換掉，全域副本跟著重裝。
 - 2026-12-10：handoff skill 的 `mode-b.md` 在 B 開頭加「合併成幾次呼叫」表、B6 加一句逐欄核對，`mode-a.md` 加一段合併呼叫，`reasons.md` 對照表補一列（Q75 B2）。已部署專案同步時 skill 七個檔整份換掉，全域副本跟著重裝。

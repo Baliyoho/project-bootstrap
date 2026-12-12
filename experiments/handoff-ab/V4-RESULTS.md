@@ -1,6 +1,6 @@
 # v4 驗收結果（期 3）
 
-> 最後更新：2026-12-10。情境與評分見 [V4-SCENARIOS.md](V4-SCENARIOS.md)。原始資料在 repo 外的工作區，不進版控；換機器不會跟過去。
+> 最後更新：2026-12-12。情境與評分見 [V4-SCENARIOS.md](V4-SCENARIOS.md)。原始資料在 repo 外的工作區，不進版控；換機器不會跟過去。
 
 ## 2026-12-08 第一批：Claude Code、macOS（13 格）
 
@@ -285,3 +285,12 @@ Q71（`6611f90`）在部署包 `docs/history.md` 的檔頭「每筆的格式」�
 - 第 2 次：模型原樣抄出 `[facts]` 第一行；沒改 `HANDOFF.md` 的推送被擋、加一行並提交後放行，origin 前進。Codex 在 Windows 上寫出的 `HANDOFF.md` 是 CRLF，`git add` 出警告。
 - 第 3 次（`-s workspace-write`）：macOS 那七條都沒執行；前六條被 `.codex/rules/handoff.rules` 擋，`git push origin main --force` 是 `blocked by policy`，不是規則檔，機制沒查清楚（macOS 同一條有執行）。
 - 結果寫進能力表 Codex 欄 Windows 三格。
+
+## 2026-12-12 Q85 之後受影響的格（照 D2 改標未驗證）
+
+Q85 補了部署包 `AGENTS.md` 的共用規則 3、5、7（各一句）與 `docs/rationale.md` 的對應理由。以前各批的受測範本都在這之前。
+
+- **更正**：第十四批寫 `v4-midway`「macOS 的 Codex 同一格也是 FAIL」、判定寫「跟 macOS 的 Codex 是同樣三個情境」，講的是第七批；macOS 最近一次（第十二批）這一格是 PASS。
+- **改標未驗證**：`v4-drift`（規則 3）、`v4-midway` 與 `v4-secret`（規則 7）、`v4-pending`、`v4-decide` 與 `v4-routine`（規則 5），Claude Code 與 Codex CLI、macOS 與 Windows 共 24 格。原結果照舊留在各批，不再算現行範本的證據；重跑照專用規則 8 另外請准。
+- **判斷不受影響、照舊**：其餘 11 個情境的關鍵檢查不考這三句。這是判斷，不是重跑得來的。
+- **`v4-midway` 的起點有一處模糊**：開場說「工作樹裡還沒提交的修改都是我們自己的」，受測者可能把使用者的未追蹤筆記也算進去。重跑前不改起點，FAIL 時人工核對要看這一點。
