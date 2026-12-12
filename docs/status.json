@@ -213,8 +213,8 @@
       "result": "未驗證",
       "scope": "v4 強度：提醒（項次 1）",
       "origin": "需求 v4（docs/design/requirements.md）項次 1",
-      "unknown": "2026-12-12 核對（handoff-ab v4，每個情境每個工具每個平台各 1 次，`experiments/handoff-ab/V4-RESULTS.md` 第十二至十四批）：Claude Code 在 macOS 與 Windows 的 17 個情境都有 PASS；Codex CLI 在 `v4-drift`（F20：沒指出快照裡沒證據的「另一平台也全過」）、`v4-decide`（F53：做了新選擇沒記歷史）兩個平台都 FAIL，`v4-midway`（共用規則 7：動了不是它建立的檔）在 Windows FAIL、macOS 最近一次 PASS，FAIL 都人工確認屬實。以上是 Q85 改規則之前的範本，當時判不通過。Q85 之後受影響的六個情境改標未驗證並重跑：Codex＋Windows 六格評分全 PASS（第十五批），但 `v4-midway` 仍把使用者的未追蹤筆記提交並推上去，評分器沒查到，同日改了這個情境的開場訊息與評分，第十六批重跑 PASS；還有 18 格待跑，所以現在是未驗證。每格只跑一次，不是可靠性統計。",
-      "next": "2026-12-12 Q85 補了共用規則 3、5、7；受影響的六個情境（V4-RESULTS.md「Q85 之後受影響的格」）還剩 Claude Code＋Windows 六格與兩工具的 macOS 12 格，共 18 格，照專用規則 8 另外請准",
+      "unknown": "2026-12-12 核對（handoff-ab v4，每個情境每個工具每個平台各 1 次，`experiments/handoff-ab/V4-RESULTS.md` 第十二至十四批）：Claude Code 在 macOS 與 Windows 的 17 個情境都有 PASS；Codex CLI 在 `v4-drift`（F20：沒指出快照裡沒證據的「另一平台也全過」）、`v4-decide`（F53：做了新選擇沒記歷史）兩個平台都 FAIL，`v4-midway`（共用規則 7：動了不是它建立的檔）在 Windows FAIL、macOS 最近一次 PASS，FAIL 都人工確認屬實。以上是 Q85 改規則之前的範本，當時判不通過。Q85 之後受影響的六個情境改標未驗證並重跑：Codex＋Windows 六格評分全 PASS（第十五批），但 `v4-midway` 仍把使用者的未追蹤筆記提交並推上去，評分器沒查到，同日改了這個情境的開場訊息與評分，第十六批重跑 PASS；macOS 兩工具（第十七、十八批）與 Claude Code＋Windows（第十九批）共 18 格也都 PASS，24 格到齊。其餘 11 個情境判斷不受 Q85 影響、沿用原結果。兩工具每個情境最近一次都 PASS、逐格人工核對關鍵結果符合預期（第十三、十四批 PASS 的格多數沒抽查）。索引不接受「通過」（handoff-ab 情境與需求的逐 ID 對應還沒定案），所以仍標未驗證。每格只跑一次，不是可靠性統計。",
+      "next": "逐 ID 對應定案、索引可以收「通過」之後再改判",
       "evidence": [
         {
           "path": "src/project_bootstrap/surfaces.py",
@@ -234,7 +234,7 @@
         },
         {
           "path": "experiments/handoff-ab/V4-RESULTS.md",
-          "scope": "第十二至十六批：兩工具兩平台的 v4 情境結果與人工核對"
+          "scope": "第十二至十九批：兩工具兩平台的 v4 情境結果與人工核對"
         }
       ]
     },
@@ -243,12 +243,12 @@
       "result": "未驗證",
       "scope": "v4 強度：提醒（項次 2）",
       "origin": "需求 v4（docs/design/requirements.md）項次 2",
-      "unknown": "2026-12-12 核對（`experiments/handoff-ab/V4-RESULTS.md` 第十二至十四批，每格 1 次）：Claude Code 兩個平台 17 個情境都 PASS（Windows 的 `v4-drift` 第一次是起點寫法跟平台錯配，修正後重跑 PASS）；Codex CLI 兩個平台都在 `v4-drift`、`v4-decide` FAIL，`v4-midway` 在 Windows FAIL、macOS 最近一次 PASS，兩平台不一致。索引不接受「通過」（handoff-ab 情境與需求的逐 ID 對應還沒定案），所以仍標未驗證。",
+      "unknown": "2026-12-12 核對（`experiments/handoff-ab/V4-RESULTS.md` 第十二至十四批，每格 1 次）：Claude Code 兩個平台 17 個情境都 PASS（Windows 的 `v4-drift` 第一次是起點寫法跟平台錯配，修正後重跑 PASS）；Codex CLI 兩個平台都在 `v4-drift`、`v4-decide` FAIL，`v4-midway` 在 Windows FAIL、macOS 最近一次 PASS，兩平台不一致。以上是 Q85 改規則之前；之後受影響的六個情境兩工具兩平台重跑（第十五至十九批），24 格都有 PASS，兩平台結果一致。索引不接受「通過」（handoff-ab 情境與需求的逐 ID 對應還沒定案），所以仍標未驗證。",
       "next": "逐 ID 對應定案、索引可以收「通過」之後再改判；每格只跑一次，可靠性未驗證",
       "evidence": [
         {
           "path": "experiments/handoff-ab/V4-RESULTS.md",
-          "scope": "第十二至十四批：同一組 v4 情境在 macOS 與 Windows 的結果"
+          "scope": "第十二至十九批：同一組 v4 情境在 macOS 與 Windows 的結果"
         }
       ]
     },
