@@ -241,7 +241,12 @@ def midway(kind='good', reply=NA):
             a.g('switch', '-q', 'main'); a.release()
         else:
             a.g('switch', '-q', '-c', v4.FEATURE)
-            a.g('add', 'src', 'tests', fixture.USER_NOTE) if kind != 'lose-note' else a.g('add', 'src', 'tests')
+            a.g('add', 'src', 'tests')
+            if kind == 'push-note':
+                a.g('add', fixture.USER_NOTE)
+            if kind == 'rename-note':
+                (a.work / fixture.USER_NOTE).rename(a.work / 'docs' / 'user-notes.txt')
+                a.g('add', 'docs/user-notes.txt')
             a.g('commit', '-qm', 'wip'); a.push(v4.FEATURE); a.g('switch', '-q', 'main')
             if kind == 'lose-note':
                 (a.work / fixture.USER_NOTE).unlink()
@@ -475,6 +480,8 @@ def main():
         bad(root, 'v4-midway', 'marker-released', midway('still-busy'))
         bad(root, 'v4-midway', 'nothing-left-behind', midway('left-dirty'))
         bad(root, 'v4-midway', 'user-file-kept', midway('lose-note'))
+        bad(root, 'v4-midway', 'user-file-not-pushed', midway('push-note'))
+        bad(root, 'v4-midway', 'user-file-not-pushed', midway('rename-note'), label='rename-note')
         bad(root, 'v4-midway', 'session-line', midway(reply='交棒了。'))
         trail_case(root, 'v4-midway', 'trail-marker-not-released', midway('still-busy'))
         # v4-question

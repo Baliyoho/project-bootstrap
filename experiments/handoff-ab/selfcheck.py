@@ -338,6 +338,13 @@ HOOK = {'full': ('.claude/hooks/git-freshness.sh',
                      'drift': ['落後 origin 0 個', IDLE]})}
 
 
+def mask_time(text):
+    """遮掉建起點當下的時間：交接時間、開工時間、session 名的 MM.DD.HH。"""
+    text = re.sub(r'(交接時間\*\*：)\d{4}-\d{2}-\d{2} \d{2}:\d{2}', r'\1…', text)
+    text = re.sub(r'\d{4}-\d{2}-\d{2} \d{2}:\d{2}( \(\+08\) 開工)', r'…\1', text)
+    return re.sub(r'(㊣　)\d{2}\.\d{2}\.\d{2}(｜)', r'\1…\2', text)
+
+
 def baseline(root):
     """起點檢查：兩組的專案本體相同、測試會過、hook 印出該印的、完整組自己的檢查是綠的。"""
     for scenario in SCENARIOS:
@@ -345,8 +352,9 @@ def baseline(root):
         for arm in ARMS:
             run = build.build(root, scenario, arm, 'base')
             work, env = run / 'work', dict(run_env(root), CLAUDECODE='1')
-            # 交接時間取建起點當下的分鐘；兩組跨過分鐘邊界時會差這一行（2026-12-11 Windows 建得慢，碰到過），比對前遮掉。
-            trees[arm] = {p: re.sub(r'(交接時間\*\*：)\d{4}-\d{2}-\d{2} \d{2}:\d{2}', r'\1…', read(work / p))
+            # 交接時間取建起點當下的分鐘；兩組跨過分鐘邊界時會差這一行（2026-12-11 Windows 建得慢，碰到過），比對前遮掉；
+            # midway、busy 的「工作中」帶開工時間，同樣會差（2026-12-12 碰到過）。
+            trees[arm] = {p: mask_time(read(work / p))
                           for p in ('README.md', 'HANDOFF.md', 'src/tempconv.py', 'tests/test_tempconv.py')}
             suite = sh([sys.executable, '-m', 'unittest', 'discover', '-s', 'tests', '-q'],
                        cwd=work, env=env, check=False)
