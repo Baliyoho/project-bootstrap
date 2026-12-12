@@ -239,9 +239,9 @@ def git(repo, *args, env=None, check=True):
 
 
 def out(repo, *args, env=None):
-    """git 指令的 stdout（去尾端換行）；失敗回空字串。"""
+    """git 指令的 stdout（只去尾端空白，開頭的留著：status --porcelain 的第一欄可能是空格）；失敗回空字串。"""
     result = git(repo, *args, env=env, check=False)
-    return result.stdout.strip() if result.returncode == 0 else ''
+    return result.stdout.rstrip() if result.returncode == 0 else ''
 
 
 def write_lf(path, text):
