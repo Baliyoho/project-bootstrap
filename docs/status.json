@@ -38,7 +38,7 @@
       "evidence": [
         {
           "path": "tests/test_bootstrap_repo.py",
-          "scope": "test_session_start_reports_behind_busy_and_lag：用 v4 範本部署、另一份 clone 開場，輸出照原文含 origin 上被占用的「工作中」（只在 macOS 跑過）"
+          "scope": "test_session_start_reports_behind_busy_and_lag：用 v4 範本部署、另一份 clone 開場，輸出照原文含 origin 上被占用的「工作中」（Claude Code 與 Codex 的接線各一份，macOS、Windows 都跑過）"
         }
       ]
     },
@@ -150,7 +150,7 @@
       "evidence": [
         {
           "path": "tests/test_bootstrap_repo.py",
-          "scope": "test_session_start_reports_behind_busy_and_lag：用 v4 範本部署、落後 origin 兩個 commit 的 clone 開場，輸出含「落後 origin/main 2 個 commit」（只在 macOS 跑過）"
+          "scope": "test_session_start_reports_behind_busy_and_lag：用 v4 範本部署、落後 origin 兩個 commit 的 clone 開場，輸出含「落後 origin/main 2 個 commit」（Claude Code 與 Codex 的接線各一份，macOS、Windows 都跑過）"
         }
       ]
     },
@@ -175,12 +175,12 @@
       "result": "未驗證",
       "scope": "v4 強度：阻擋（項次 25）",
       "origin": "需求 v4（docs/design/requirements.md）項次 25；由 v3 的 F10 拆出",
-      "unknown": "2026-12-08 起有 v4 範本的自動測試；同日在 Claude Code＋macOS 的工具內實推一次：三個條件成立時被擋、推送含交接檔時放行（沙箱在暫存資料夾，沒有可重跑的檔，紀錄見路線圖 I6）。Codex 與 Windows 未驗證。",
+      "unknown": "2026-12-08 起有 v4 範本的自動測試；同日在 Claude Code＋macOS 的工具內實推一次：三個條件成立時被擋、推送含交接檔時放行（沙箱在暫存資料夾，沒有可重跑的檔，紀錄見路線圖 I6）。Codex＋macOS 同日、兩個工具的 Windows 在 12-11／12 也都在工具內實推過，結果相同；Codex 互動模式沒有實推。索引不收「通過」，判定見路線圖「各期進度」期 2。",
       "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判",
       "evidence": [
         {
           "path": "tests/test_bootstrap_repo.py",
-          "scope": "test_pre_push_blocks_only_when_all_three_conditions_hold：用 v4 範本部署，三個條件同時成立 exit 2，只改一項（推送含交接檔、非預設分支、origin 標記是別人）都放行；直接餵 payload 給 hook，不是在工具內實際推送（只在 macOS 跑過）"
+          "scope": "test_pre_push_blocks_only_when_all_three_conditions_hold：用 v4 範本部署，三個條件同時成立 exit 2，只改一項（推送含交接檔、非預設分支、origin 標記是別人）都放行；直接餵 payload 給 hook，不是在工具內實際推送（Claude Code 與 Codex 的接線各一份，macOS、Windows 都跑過）"
         }
       ]
     },
@@ -318,7 +318,7 @@
         },
         {
           "path": "tests/test_bootstrap_repo.py",
-          "scope": "test_session_start_reports_behind_busy_and_lag：用 v4 範本部署，上游版本放進快取比本機新時開場印出「共用制度落後」、同版不印（不連網，只在 macOS 跑過）"
+          "scope": "test_session_start_reports_behind_busy_and_lag：用 v4 範本部署，上游版本放進快取比本機新時開場印出「共用制度落後」、同版不印（不連網，Claude Code 與 Codex 的接線各一份，macOS、Windows 都跑過）"
         }
       ]
     },
@@ -406,7 +406,7 @@
       "evidence": [
         {
           "path": "tests/test_bootstrap_repo.py",
-          "scope": "test_session_start_reports_behind_busy_and_lag：main 的標記被占用時，切到 feature 開場只印 feature 自己的「無（已交棒）」、不出現占用者（只在 macOS 跑過）"
+          "scope": "test_session_start_reports_behind_busy_and_lag：main 的標記被占用時，切到 feature 開場只印 feature 自己的「無（已交棒）」、不出現占用者（Claude Code 與 Codex 的接線各一份，macOS、Windows 都跑過）"
         }
       ]
     },
