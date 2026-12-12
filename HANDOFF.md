@@ -11,7 +11,7 @@
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：`v4_draft`（本機與 origin 一致、沒有未提交的東西）
-- **工作中**：無（已交棒）
+- **工作中**：Mac ／ Claude Code ／ ㊣　12.12.13｜待指派｜工作中｜交棒0次（開工 2026-12-12 13:23 +08）
 - **骨架版本**：`2026-11-21.3`
 - 本機能力：Mac（應是 Mac mini，接棒時核對），git push 可用，Python 3.15.2，有 `uv` 與 `.venv`，Codex CLI 0.174.0（Homebrew，已登入 ChatGPT）；`claude` 不在 PATH，桌面 App 內附的 CLI 由 `CLAUDE_CODE_EXECPATH` 指到。MacBook Pro：git push 可用，Python 3.13.7，沒有 `.venv`。Windows 11：git push 可用，Git for Windows 2.56.0，Python 3.13.15（用 `python`，`python3` 是 Store 替身、exit 49），沒有 `uv` 與 `.venv`，Codex CLI 0.174.0（npm，已登入 ChatGPT），開發人員模式已開（建得了符號連結），桌面 App 內附 Claude Code 2.1.345。
 
