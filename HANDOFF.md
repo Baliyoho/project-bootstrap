@@ -1,7 +1,7 @@
 # HANDOFF — 工作交接狀態
 
-- **交接時間**：2026-12-12 10:31（+08）
-- **交棒者**：Claude Code／Windows（修 Windows 測試、跑完 Windows 的期 2 與期 3 實測）
+- **交接時間**：2026-12-12 13:18（+08）
+- **交棒者**：Claude Code／Windows（期 2 退出、Q85 補共用規則 3、5、7、Codex＋Windows 六格重跑）
 
 ## 任務目標
 
@@ -11,9 +11,9 @@
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：`v4_draft`（本機與 origin 一致、沒有未提交的東西）
-- **工作中**：DESKTOP-M8MRS05 ／ Claude Code ／ ㊣　12.12.10｜待指派｜工作中｜交棒0次（開工 2026-12-12 10:41 +08）
+- **工作中**：無（已交棒）
 - **骨架版本**：`2026-11-21.3`
-- 本機能力：Mac，git push 可用，Python 3.15.2，有 `uv` 與 `.venv`，Codex CLI 0.174.0（Homebrew，已登入 ChatGPT）；`claude` 不在 PATH，桌面 App 內附的 CLI 由 `CLAUDE_CODE_EXECPATH` 指到。MacBook Pro：git push 可用，Python 3.13.7，沒有 `.venv`。Windows 11：git push 可用，Git for Windows 2.56.0，Python 3.13.15（用 `python`，`python3` 是 Store 替身、exit 49），沒有 `uv` 與 `.venv`，Codex CLI 0.174.0（npm，已登入 ChatGPT），開發人員模式已開（建得了符號連結），桌面 App 內附 Claude Code 2.1.345。
+- 本機能力：Mac（應是 Mac mini，接棒時核對），git push 可用，Python 3.15.2，有 `uv` 與 `.venv`，Codex CLI 0.174.0（Homebrew，已登入 ChatGPT）；`claude` 不在 PATH，桌面 App 內附的 CLI 由 `CLAUDE_CODE_EXECPATH` 指到。MacBook Pro：git push 可用，Python 3.13.7，沒有 `.venv`。Windows 11：git push 可用，Git for Windows 2.56.0，Python 3.13.15（用 `python`，`python3` 是 Store 替身、exit 49），沒有 `uv` 與 `.venv`，Codex CLI 0.174.0（npm，已登入 ChatGPT），開發人員模式已開（建得了符號連結），桌面 App 內附 Claude Code 2.1.345。
 
 ## 目前進度
 
@@ -22,16 +22,17 @@
   - Claude Code：macOS 17 格全 PASS；Windows 第十三批 17 格，全 PASS（`v4-drift` 是修正起點後重跑）。
   - Codex（Q85 改規則之前）：Windows（第十四批）`v4-drift`（F20）、`v4-midway`（共用規則 7）、`v4-decide`（F53）3 格 FAIL，人工確認屬實；macOS 最近一次是 `v4-drift`、`v4-decide` FAIL、`v4-midway` PASS。需求狀態表 F14、F15 都標未驗證。
   - `v4-midway` 2026-12-12 改了開場訊息、評分加 `user-file-not-pushed`；Claude Code 與 macOS 還沒用新起點跑過。
+  - 使用者決定（12-12）：下一輪先在 Mac mini 跑，Claude Code＋Windows 六格之後再跑。
   - 額外用量一直是 US$0。
 - 能力表 Windows 兩欄各 5 格通過，各剩「限制花費或子代理」「關掉 session 的事件」兩格（兩平台都未驗證）。Q83（12-11）：範本禁止清單每條 `Bash(...)` 加同樣式的 `PowerShell(...)`，實測 14 條都擋下。Codex 第七條 `git push origin main --force` 在 Windows 是 `blocked by policy` 擋的、不是規則檔。
 - 已部署專案還沒同步（使用者決定不等期 5，手上的事做完就同步，同步前先跳 `VERSION`）。
 
 ## 未完成／下一步
 
-1. 期 3 退出前，變異測試全套要在最後一次改程式之後跑過（F29，見地雷第 2 條）：2026-12-10 在 `e16f87f` 的程式上兩套都全 killed；之後只改了測試、`repo_handoff.py`（CRLF）與 handoff-ab 實驗程式，都不在變異測試範圍。改到驗證器、檢查模組、`sync_project.py` 或 `check_system.py` 範本就要重跑，兩套都放背景。
-2. 效率複測：本 repo 真實接棒與交棒各累積 3 輪以上後，跑 `python3 -X utf8 docs/design/temp/measure_handoff.py sessions --since 2026-12-11`，中位數跟 `docs/design/temp/baseline.md` 基準 A 比（目標：總讀取與秒數都減半），結果加在該檔「複測紀錄」；沒減半就照實報給使用者。12-11 量到 Claude 接棒兩輪、交棒一輪，都在減半目標內，輪數還不夠（這一棒 Windows 接棒與交棒還沒量）。閒置超過 1 小時快取會過期、花費約 3 倍，報數字時註明。「交棒不先讀 skill 與食譜」使用者 12-10 決定先不改，複測後仍沒減半才再提。
-3. Q85 改規則之後六個情境還剩 18 格要重跑：Claude Code＋Windows 6 格、兩工具的 macOS 12 格（清單在 `V4-RESULTS.md`「Q85 之後受影響的格」）。會用訂閱額度，照 `AGENTS.md` 專用規則 8 逐批請使用者批准，還沒批准。在 macOS 跑之前先跑 `v4_selfcheck.py`（2026-12-12 的修改只在 Windows 驗過）。
-4. 第 1 項做完後同步已部署專案：先跳 `VERSION`（專用規則 5），照 sync-projects 食譜在各目標專案接棒後同步（新的禁止清單同步時只補缺的條目）。
+1. 在 Mac mini 重跑 Q85 之後的六個情境（`v4-drift`、`v4-midway`、`v4-secret`、`v4-pending`、`v4-decide`、`v4-routine`）：macOS 兩工具 12 格。先跑完整驗證（`tools/verify_bootstrap.py --full`）與 `v4_selfcheck.py`，再開新工作區。會用訂閱額度，照 `AGENTS.md` 專用規則 8 逐批請使用者批准，還沒批准；每格人工核對，結果接在 `V4-RESULTS.md` 最後。之後還有 Claude Code＋Windows 6 格。
+2. 期 3 退出前，變異測試全套要在最後一次改程式之後跑過（F29，見地雷第 2 條）：2026-12-10 在 `e16f87f` 的程式上兩套都全 killed；之後只改了測試、`repo_handoff.py`（CRLF）、範本條文與 handoff-ab 實驗程式，都不在變異測試範圍。改到驗證器、檢查模組、`sync_project.py` 或 `check_system.py` 範本就要重跑，兩套都放背景。
+3. 效率複測：本 repo 真實接棒與交棒各累積 3 輪以上後，跑 `python3 -X utf8 docs/design/temp/measure_handoff.py sessions --since 2026-12-11`，中位數跟 `docs/design/temp/baseline.md` 基準 A 比（目標：總讀取與秒數都減半），結果加在該檔「複測紀錄」；沒減半就照實報給使用者。12-11 量到 Claude 接棒兩輪、交棒一輪，都在減半目標內，輪數還不夠（12-11／12 兩棒 Windows 的接棒與交棒還沒量）。閒置超過 1 小時快取會過期、花費約 3 倍，報數字時註明。「交棒不先讀 skill 與食譜」使用者 12-10 決定先不改，複測後仍沒減半才再提。
+4. 第 1、2 項做完後同步已部署專案：先跳 `VERSION`（專用規則 5），照 sync-projects 食譜在各目標專案接棒後同步（新的禁止清單同步時只補缺的條目）。
 
 ## 地雷與注意事項
 
@@ -53,9 +54,9 @@
 ## 專案驗證與期望快照
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（fetch、印 git 狀態與 origin 的 HANDOFF，跑 `tools/verify_bootstrap.py --quiet`，再寫開工標記並 push；寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）；交棒用 `tools/repo_handoff.py handoff`（repo-handoff-snapshot 食譜），中途提交用 `commit`
-- 交棒提交的驗證（`handoff` 自動填，不手寫）：Windows 2026-12-12 10:31（+08），`--staged` 判定：通過——快速驗證 57 項全部通過；部署包測試沿用本機 2026-12-12 10:22 +0800 的完整驗證（輸入與環境相同）（7 秒）
-- 2026-12-11／12 Windows 11：全套測試 187 個 0 失敗 0 跳過、完整驗證 83 項全過（約 100–120 秒）；handoff-ab 單元測試 16 個、`selfcheck.py`、`v4_selfcheck.py`、`codex_selfcheck.py` 都通過；需求狀態表與能力表的測試通過。macOS 沒重跑這一棒改的東西。2026-12-10 macOS：完整驗證 81 項通過，`e16f87f` 的程式上兩套變異測試全 killed。
-- 未驗證：macOS 上重跑這一棒的修改（`v4_selfcheck.py` 的平台對調、handoff-ab 的路徑比對與暫存清理）；`uv run --offline pytest`（Windows 沒有 `uv`）；第十三、十四批 PASS 的格多數沒抽查（抽查了 Claude `v4-cost`、`v4-version`）；每格只跑一次，可靠性未驗證；Codex 第七條禁止指令是哪個機制擋的；Codex 互動模式實推；能力表兩列（限制花費或子代理、關掉 session 的事件）；效率改進在本 repo 真實接棒與交棒的省幅；發布驗收、已部署專案的同步；`measure_handoff.py` 沒有自動測試；`handoff` 推送失敗後重跑只在測試裡模擬過。
+- 交棒提交的驗證（`handoff` 自動填，不手寫）：Windows 2026-12-12 13:18（+08），`--staged` 判定：通過——快速驗證 57 項全部通過；部署包測試沿用本機 2026-12-12 12:15 +0800 的完整驗證（輸入與環境相同）（7 秒）
+- 2026-12-12 Windows 11（`b2274ca`，之後只改文件與 handoff-ab）：完整驗證 83 項全過，含全套測試（約 110 秒）；handoff-ab 單元測試 17 個、`selfcheck.py`、`v4_selfcheck.py`、`codex_selfcheck.py` 都通過；2026-12-10 macOS：完整驗證 81 項通過，`e16f87f` 的程式上兩套變異測試全 killed。
+- 未驗證：macOS 上重跑 2026-12-11／12 的修改（完整驗證、handoff-ab 各支自測）；`uv run --offline pytest`（Windows 沒有 `uv`）；第十三、十四批 PASS 的格多數沒抽查（第十五、十六批每格都核對過）；每格只跑一次，可靠性未驗證；Codex 第七條禁止指令是哪個機制擋的；Codex 互動模式實推；能力表兩列（限制花費或子代理、關掉 session 的事件）；效率改進在本 repo 真實接棒與交棒的省幅；發布驗收、已部署專案的同步；`measure_handoff.py` 沒有自動測試；`handoff` 推送失敗後重跑只在測試裡模擬過。
 
 ## 懸置事項（AI 勿自行處理）
 
