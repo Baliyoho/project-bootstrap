@@ -28,7 +28,7 @@
 
 ## 未完成／下一步
 
-1. 補齊 45／F29 再判：兩套變異測試都已在最後一次改程式之後全 killed（見期望快照），評分器自測也過；還缺「Codex Windows 結束碼」「Codex Windows 啟動器」兩項的停用證明，只能在 Windows 做。62／F42a 照 Q88 補：macOS 兩格 12-13 試完並寫進能力表，還差 Windows 兩個工具各一次（2 次呼叫，先請准），指令照能力表 macOS 那幾格的證據，Claude Code 的 git push 與 git add 另用 PowerShell 各試一次。Claude Code 沒擋下 `git push origin :分支`，有效寫法要實測才能改，寫錯可能讓整份清單失效。之後改到驗證器、檢查模組、`sync_project.py` 或 `check_system.py` 範本，兩套變異測試就要重跑（驗證器那套 `python3 -X utf8 tools/verify_mutants.py --jobs 2`）。
+1. 補齊 45／F29 再判：兩套變異測試都已在最後一次改程式之後全 killed（見期望快照），評分器自測也過；還缺「Codex Windows 結束碼」「Codex Windows 啟動器」兩項的停用證明，只能在 Windows 做。62／F42a 照 Q88 補：macOS 兩格 12-13 試完並寫進能力表，還差 Windows 兩個工具各一次（2 次呼叫，先請准），指令照能力表 macOS 那幾格的證據，Claude Code 的 git push 與 git add 另用 PowerShell 各試一次。範本的 `git push * :**` 12-13 才改對，要確認在 Windows 擋得下。之後改到驗證器、檢查模組、`sync_project.py` 或 `check_system.py` 範本，兩套變異測試就要重跑（驗證器那套 `python3 -X utf8 tools/verify_mutants.py --jobs 2`）。
 2. 效率複測：本 repo 真實接棒與交棒各累積 3 輪以上後，跑 `python3 -X utf8 docs/design/temp/measure_handoff.py sessions --since 2026-12-11`，中位數跟 `docs/design/temp/baseline.md` 基準 A 比（目標：總讀取與秒數都減半），結果加在該檔「複測紀錄」；沒減半就照實報給使用者。12-11 量到 Claude 接棒兩輪、交棒一輪，都在減半目標內，輪數還不夠（12-11／12 兩棒 Windows 的接棒與交棒還沒量）。閒置超過 1 小時快取會過期、花費約 3 倍，報數字時註明。「交棒不先讀 skill 與食譜」使用者 12-10 決定先不改，複測後仍沒減半才再提。
 3. 同步已部署專案：先跳 `VERSION`（專用規則 5），照 sync-projects 食譜在各目標專案接棒後同步（新的禁止清單同步時只補缺的條目）。
 

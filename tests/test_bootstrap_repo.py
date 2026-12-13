@@ -550,6 +550,15 @@ class BootstrapRepoTests(unittest.TestCase):
         for argv in allowed + known_gaps:
             self.assertEqual(decision(*argv), 'allow', ' '.join(argv))
 
+    def test_claude_deny_rules_do_not_end_with_the_prefix_syntax(self):
+        """Claude Code 把結尾的 `:*` 當前綴語法，`git push * :*` 擋不到刪遠端分支（Q88，2026-12-13 實測）。"""
+        target, done = self.install('deny')
+        self.assertEqual(done.returncode, 0, done.stdout)
+        deny = json.loads((target / '.claude/settings.json').read_text(encoding='utf-8'))['permissions']['deny']
+        self.assertEqual([rule for rule in deny if rule.endswith(':*)')], [])
+        for tool in ('Bash', 'PowerShell'):
+            self.assertIn(tool + '(git push * :**)', deny)
+
     def test_pre_push_blocks_only_when_all_three_conditions_hold(self):
         """兩種接線（Codex 的 .codex/hooks.json 與 payload；Codex 的工具名也是 Bash），F10b：預設分支、這次推送
         沒改 HANDOFF.md、origin 標記是已交棒 → 擋；只改一項就放行。兩種接線在同一份假專案的每個狀態各跑一次，

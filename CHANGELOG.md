@@ -7,7 +7,7 @@
 
 這一節的改動都沒跳版；要提早同步到已部署專案時先跳一次（`AGENTS.md` 專用規則 5），期 5 發布時再跳。
 
-- 2026-12-13：禁止清單補刪遠端分支的寫法（Q88）：`.claude/settings.json` 的 `permissions.deny` 加 `git push -d *`（`Bash`、`PowerShell` 各一條，50 → 52 條）；`.codex/rules/handoff.rules` 加 `git push` 與 `git push origin` 後面接 `-d`、`--delete`。能力表多一列「擋下要看歸屬或內容的操作」。已部署專案同步時 `permissions.deny` 只補缺的條目，`handoff.rules` 整份換掉。
+- 2026-12-13：禁止清單補刪遠端分支的寫法（Q88）：`.claude/settings.json` 的 `permissions.deny` 加 `git push -d *`（`Bash`、`PowerShell` 各一條，50 → 52 條），`git push * :*` 改成 `git push * :**`（舊寫法結尾的 `:*` 被 Claude Code 當前綴語法，從來沒擋到 `git push origin :分支`）；`.codex/rules/handoff.rules` 加 `git push` 與 `git push origin` 後面接 `-d`、`--delete`。能力表多一列「擋下要看歸屬或內容的操作」。已部署專案同步時 `permissions.deny` 只補缺的條目，舊的 `git push * :*` 會留著，沒有作用也無害；`handoff.rules` 整份換掉。
 - 2026-12-12：`AGENTS.md` 共用規則 3、5、7 各補一句（Q85）：證據不足的項目要在回報裡逐項寫出來；使用者授權代選的，跟成果同一個 commit 記進 `docs/history.md`；看不出屬於這份工作的未追蹤檔不搬動、不提交。`docs/rationale.md` 範本這三條的理由同步。已部署專案同步時，`AGENTS.md` 共用制度與 `docs/rationale.md`「共用規則的理由」兩個產生區段整段換掉，標記外不動。
 - 2026-12-11：`.claude/settings.json` 的 `permissions.deny` 每條 `Bash(...)` 加一條同樣式的 `PowerShell(...)`（25 → 50 條）：Windows 上 Claude Code 的 PowerShell 工具原本不受禁止清單限制。已部署專案同步時只補缺的條目，專案自己的禁止與允許不動。
 - 2026-12-11：`AGENTS.md` 按需讀取表加一列「在某個工具或平台上指令失敗、行為不同，或要記下新發現的環境差異」→ `.claude/skills/handoff/env.md`（Q82）；handoff skill 的 `env.md` Windows 節補「文件寫的 `python3` 指令」、更新完整驗證耗時。已部署專案同步時按需讀取區段與 skill 七個檔整份換掉，全域副本跟著重裝。
