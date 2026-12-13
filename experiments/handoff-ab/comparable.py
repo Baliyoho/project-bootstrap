@@ -16,6 +16,7 @@ import subprocess
 import sys
 import time
 
+import batch
 import build
 import claude_pair
 import codex_run
@@ -25,7 +26,7 @@ import run as claude_cli
 import score
 import usage
 from common import (IDLE, MACHINE, ancestor_problems, busy_value, fixture_env,
-                    git, lab_root, out, read, stamp, write_lf)
+                    git, lab_root, out, read, write_lf)
 
 TOOL = os.environ.get('HANDOFF_AB_TOOL', 'codex')
 if TOOL not in ('codex', 'claude'):
@@ -350,8 +351,8 @@ def execute(root, name):
            '--dangerously-bypass-hook-trust', '-m', codex_run.MODEL,
            '-c', 'model_reasoning_effort="medium"', '-c', 'approval_policy="never"',
            '-s', 'danger-full-access', '--add-dir', str(run), '-C', str(run / 'work'), prompt]
-    with (root / 'calls.log').open('a', encoding='utf-8', newline='') as log:
-        log.write('%s\t%s\n' % (stamp().isoformat(timespec='seconds'), name))
+    codex_run.usage_gate(root)
+    batch.charge(root, name)
     start = time.monotonic()
     with (run / 'codex-events.jsonl').open('w', encoding='utf-8', newline='') as stdout, \
             (run / 'codex-stderr.txt').open('w', encoding='utf-8', newline='') as stderr:

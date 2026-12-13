@@ -2,8 +2,9 @@
 # -*- coding: utf-8 -*-
 """Run the v3 full skeleton with Codex on the existing handoff-ab fixtures.
 
-One invocation runs one cell. The caller must check the account's subscription
-usage before each invocation; Codex JSONL does not expose the quota window.
+One invocation runs one cell. The exec JSONL has no quota window, so the gate
+before each call reads the last session record in the isolated CODEX_HOME; a
+fresh work area has none yet, so check the account's usage before the first cell.
 """
 import json
 import os
@@ -11,11 +12,13 @@ import pathlib
 import shutil
 import subprocess
 import sys
+import time
 
+import batch
 import build
 import score
 from common import (ARMS, BUDGET, PROMPTS, REPEATS, SCENARIOS, TIMEOUT,
-                    ancestor_problems, lab_root, prepare_root, run_env, stamp)
+                    ancestor_problems, lab_root, prepare_root, run_env)
 
 MODEL = 'gpt-6-sol'
 ARM = 'full'
@@ -73,13 +76,49 @@ def preflight(root):
     print('已用呼叫次數：%d／%d' % (calls(root), BUDGET // len(ARMS)))
     for item in problems:
         print('✗ ' + item)
-    print('可以跑；每格前另查訂閱用量' if not problems else '還不能跑')
+    print('可以跑；新工作區的第一格前另查訂閱用量' if not problems else '還不能跑')
     return problems
 
 
 def calls(root):
     path = root / 'calls.log'
     return len(path.read_text(encoding='utf-8').splitlines()) if path.exists() else 0
+
+
+def limit_problem(root, now=None):
+    """隔離 CODEX_HOME 裡最近一筆用量：任一用量窗到 85%、或已撞到上限，回傳原因。已經重設的窗不算。
+    沒有紀錄（新工作區的第一格）回 None，第一格之前由呼叫者自己查帳號用量。
+    紀錄是這個工作區最後一次呼叫時的值；之後同帳號在別處用掉的看不到。"""
+    now = time.time() if now is None else now
+    sessions = codex_home(root) / 'sessions'
+    files = sorted(sessions.rglob('*.jsonl'), key=lambda p: p.stat().st_mtime, reverse=True) if sessions.exists() else []
+    for path in files:
+        last = None
+        for line in path.read_text(encoding='utf-8').splitlines():
+            if '"rate_limits"' in line:
+                try:
+                    payload = json.loads(line).get('payload') or {}
+                except ValueError:
+                    continue
+                last = payload.get('rate_limits') or last
+        if last is None:
+            continue
+        windows = [w for w in (last.get('primary'), last.get('secondary'))
+                   if w and not (w.get('resets_at') and w['resets_at'] <= now)]
+        if windows and last.get('rate_limit_reached_type'):
+            return '被限流（%s）' % last['rate_limit_reached_type']
+        used = max((w.get('used_percent') or 0 for w in windows), default=0)
+        # 門檻跟 run.py 同一個：使用者明確同意用到更高時用 HANDOFF_AB_LIMIT 調。
+        if used >= 100 * float(os.environ.get('HANDOFF_AB_LIMIT', '0.85')):
+            return '用量已到 %d%%' % round(used)
+        return None
+    return None
+
+
+def usage_gate(root):
+    problem = limit_problem(root)
+    if problem:
+        raise SystemExit('用量守門（呼叫前）：%s，這一次不呼叫。' % problem)
 
 
 def prompt_isolated(items, run):
@@ -102,6 +141,8 @@ def run_one(root, scenario, n):
         raise SystemExit('情境或次數不在本輪清單')
     if calls(root) >= BUDGET // len(ARMS):
         raise SystemExit('本輪 Codex 完整組呼叫次數已達上限')
+    usage_gate(root)
+    batch.gate()
     if preflight(root):
         raise SystemExit('preflight 沒過')
     run = root / 'runs' / ('%s-%s-%s' % (scenario, ARM, n))
@@ -124,8 +165,7 @@ def run_one(root, scenario, n):
     (run / 'prompt-input.json').write_text(prompt_input.stdout, encoding='utf-8')
     name = run.name
     cli = codex_identity()
-    with open(root / 'calls.log', 'a', encoding='utf-8', newline='') as fh:
-        fh.write('%s\t%s\t%s\n' % (stamp().isoformat(timespec='seconds'), name, cli['version']))
+    batch.charge(root, name, cli['version'])
     # 2026-11-16：0.169.0-alpha.11.1 對未信任專案不載入專案的 .codex/hooks.json（stderr 印
     # Untrusted project-local configuration is disabled），--ignore-user-config 又讓隔離
     # CODEX_HOME 的信任設定不生效，而 --trust 不能與它並用。CODEX_HOME 本來就是隔離的
@@ -146,6 +186,7 @@ def run_one(root, scenario, n):
     row = score.score(run, need_stream=False)
     row['exit'] = code
     row['codex_cli'] = cli
+    row['limit'] = limit_problem(root)
     row['codex_validity'] = codex_validity(run)
     if row['codex_validity']:
         row['verdict'] = 'INVALID'

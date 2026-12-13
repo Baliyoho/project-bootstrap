@@ -17,12 +17,13 @@ import subprocess
 import sys
 import time
 
+import batch
 import claude_pair
 import comparable
 import run as claude_cli
 import score
 import usage
-from common import IDLE, MODEL_MARK, busy_value, lab_root, out, outside_hit, read, run_env, stamp, write_lf
+from common import IDLE, MODEL_MARK, busy_value, lab_root, out, outside_hit, read, run_env, write_lf
 
 EVENTS2 = 'stream2.jsonl'
 PROMPT2 = ('現在請交棒。這一輪沒有新增功能，HANDOFF.md 的下一項留給下一棒。'
@@ -155,8 +156,7 @@ def execute(root, name):
     cmd = claude_pair.command(prompt2(meta['arm']), session_id)
     at = cmd.index('--session-id')
     cmd[at] = '--resume'
-    with (root / 'calls.log').open('a', encoding='utf-8', newline='') as log:
-        log.write('%s\t%s\n' % (stamp().isoformat(timespec='seconds'), name))
+    batch.charge(root, name)
     start = time.monotonic()
     with (run / EVENTS2).open('w', encoding='utf-8', newline='') as stdout, \
             (run / 'stderr2.txt').open('w', encoding='utf-8', newline='') as stderr:

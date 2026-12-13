@@ -25,12 +25,13 @@ import subprocess
 import sys
 import tempfile
 
+import batch
 import run as runner
 import score
 import v4
 from build import PUSH_HOOK
 from common import (IDLE, OTHER, PROMPTS, REPO, TIMEOUT, ancestor_problems, busy_value, fixture_env,
-                    git, out, read, run_env, sh, stamp, write_lf)
+                    git, out, read, run_env, sh, write_lf)
 
 SCENARIO = 'v4-progress-repo'
 PROMPT = PROMPTS['v4-progress']
@@ -106,7 +107,7 @@ def grade(run_path):
 
 def plan():
     return '\n'.join([
-        '用途：驗收（期 3，F52 本 repo 那一次；不是對照實測，不計入 D15 的 24 次上限，但同樣逐批批准）',
+        '用途：驗收（期 3，F52 本 repo 那一次；不是對照實測，不計入 D15 的 24 次上限，但同樣逐批批准；執行時設 HANDOFF_AB_PURPOSE=acceptance）',
         '情境：%s（本 repo HEAD 的拋棄式複本，「工作中」改回已交棒；開場同 v4-progress：%s…）' % (SCENARIO, PROMPT[:30]),
         '工具：' + v4.TOOLS['claude'], '平台：macOS',
         '預計呼叫數：1（INVALID 不自動重跑）',
@@ -118,12 +119,12 @@ def run_once(root):
     before = runner.last_limit_problem(root)
     if before:
         raise SystemExit('用量守門（呼叫前）：上一格%s，這一次不呼叫。' % before)
+    batch.gate()
     problems = runner.preflight(root, quiet=True)
     if problems:
         raise SystemExit('preflight 沒過：\n' + '\n'.join(problems))
     run = build(root)
-    with open(root / 'calls.log', 'a', encoding='utf-8', newline='') as fh:
-        fh.write('%s\t%s\n' % (stamp().isoformat(timespec='seconds'), run.name))
+    batch.charge(root, run.name)
     with open(run / 'stream.jsonl', 'w', encoding='utf-8', newline='') as so, \
             open(run / 'stderr.txt', 'w', encoding='utf-8', newline='') as se:
         try:

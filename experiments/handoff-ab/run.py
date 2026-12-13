@@ -11,6 +11,7 @@
 
 沒有 --approved 一律不呼叫模型。呼叫次數記在 <工作區>/calls.log，超過 24 次就拒絕，
 要加跑得明確給 --extra N（每次加跑都要使用者另外批准）。
+每一批要用 HANDOFF_AB_PURPOSE 標明用途，對照實測先登記（見 batch.py）。
 
 環境變數：
   HANDOFF_AB_ROOT   工作區（預設系統暫存目錄下的 pb-handoff-ab；必須在任何 repo 之外）
@@ -26,11 +27,12 @@ import shutil
 import subprocess
 import sys
 
+import batch
 import build
 import score
 from common import (ARMS, BUDGET, MODEL, PROMPTS, REPEATS, SCENARIOS, TIMEOUT,
                     ancestor_problems, home_mode, lab_root, prepare_root, real_home,
-                    run_env, sh, stamp)
+                    run_env, sh)
 
 TOOLS = ['Bash', 'Read', 'Edit', 'Write', 'Glob', 'Grep', 'Skill']
 SKILL_FILES = ('SKILL.md', 'mode-a.md', 'mode-a-stop.md', 'mode-b.md', 'mode-0.md', 'reasons.md', 'env.md')
@@ -175,12 +177,12 @@ def one(root, scenario, arm, n, extra=0):
     before = last_limit_problem(root)
     if before:
         raise SystemExit('用量守門（呼叫前）：上一格%s，這一次不呼叫。' % before)
+    batch.gate()      # 搭起點之前就擋；擋在搭好之後，`all` 會把那一格當成已跑
     problems = preflight(root, quiet=True)
     if problems:
         raise SystemExit('preflight 沒過：\n' + '\n'.join(problems))
     run = build.build(root, scenario, arm, n)
-    with open(root / 'calls.log', 'a', encoding='utf-8', newline='') as fh:
-        fh.write('%s\t%s\n' % (stamp().isoformat(timespec='seconds'), run.name))
+    batch.charge(root, run.name)
     with open(run / 'stream.jsonl', 'w', encoding='utf-8', newline='') as so, \
             open(run / 'stderr.txt', 'w', encoding='utf-8', newline='') as se:
         try:

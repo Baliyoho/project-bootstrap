@@ -14,6 +14,8 @@
   - **輸出**：模型寫出的 token。
   - **秒**：從使用者訊息到最後一次模型回應。
 
+- 量測程式的自動測試（2026-12-13 加）：[test_measure_handoff.py](test_measure_handoff.py)，用合成紀錄查輪次怎麼切、怎麼加總。
+
 ## 基準 A：本 repo 真實的接棒與交棒（主要基準）
 
 `measure_handoff.py sessions --since 2026-12-01 --until 2026-12-10`：

@@ -10,10 +10,11 @@ import subprocess
 import time
 import uuid
 
+import batch
 import run as claude_cli
 import score
 import usage
-from common import MODEL, config_dir, read, run_env, stamp, write_lf
+from common import MODEL, config_dir, read, run_env, write_lf
 
 EFFORT = 'medium'          # 明確固定；跟 Codex 的 medium 不是同一個意思，不跨工具比較
 MARKER_TOOL = 'Claude Code'
@@ -187,8 +188,7 @@ def launch(root, run, meta, name):
         'session_id': session_id,
         'prompt_sha256': hashlib.sha256(prompt.encode()).hexdigest(),
         'snapshot_sha256': meta['snapshot_sha256']}, ensure_ascii=False, indent=2) + '\n')
-    with (root / 'calls.log').open('a', encoding='utf-8', newline='') as log:
-        log.write('%s\t%s\n' % (stamp().isoformat(timespec='seconds'), name))
+    batch.charge(root, name)
     start = time.monotonic()
     with (run / EVENTS).open('w', encoding='utf-8', newline='') as stdout, \
             (run / 'stderr.txt').open('w', encoding='utf-8', newline='') as stderr:

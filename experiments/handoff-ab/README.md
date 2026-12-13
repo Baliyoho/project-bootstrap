@@ -1,6 +1,6 @@
 # handoff-ab：完整版與極簡版骨架的對照實測
 
-> 最後更新：2026-11-17。原始 Claude Code 實測結果見 [RESULTS.md](RESULTS.md)；下文是跑之前的設計，跑的過程中改過的三處記在結果檔。
+> 最後更新：2026-12-13。原始 Claude Code 實測結果見 [RESULTS.md](RESULTS.md)；下文是跑之前的設計，跑的過程中改過的三處記在結果檔。
 > 第二輪（六個較難的情境，12 次，已跑完）的設計在 [ROUND2.md](ROUND2.md)，結果併在 RESULTS.md。
 > v4 期 3 驗收（只有現行部署包一組，每個情境每個工具、平台各 1 次）的情境、評分與反例見 [V4-SCENARIOS.md](V4-SCENARIOS.md)，用 `HANDOFF_AB_ROUND=v4` 切換。
 > 這是實驗，不是制度：不改 `src/kit/`、部署包、全域 skill 或任何專案，結果出來之前不授權改需求決策書。
@@ -22,12 +22,24 @@
 | `score.py` | 逐項檢查、有效性判斷、判定門檻 |
 | `selfcheck.py` | 不呼叫模型的自測 |
 | `common.py` | 情境清單、開場訊息、受測環境 |
+| `batch.py` | 每一批的用途、對照實測的登記與 24 次上限（D15）；帳本是同目錄的 `compare-ledger.jsonl`，第一次登記時建立 |
 
 ## 怎麼跑
 
+每支執行器呼叫模型前都要有 `HANDOFF_AB_PURPOSE`，沒設就不呼叫（2026-12-13 起，需求 D15）：
+
+- **驗收批次**：設 `acceptance`，不計入 24 次上限，照樣逐批請准。
+- **對照實測**：先印批次說明給使用者批准，批准後同一個指令加 `--approved` 登記，執行時設 `compare:<決策>`。同一個決策累計會超過 24 次就不收，換工作區、拆批都不重設。帳本 `compare-ledger.jsonl` 跟結果一起提交，別台機器才累計得到。
+
+```bash
+python3 -X utf8 batch.py register Q90 claude macos 6 v4-drift v4-decide
+```
+
+擋不到：把對照實測標成驗收；帳本還沒推上去時在別台機器再跑。
+
 ### Codex＋macOS（v3 第 2 期）
 
-`codex_run.py` 沿用本目錄的 fixture 與機器評分，只跑現行部署包的 `full` 組，與第 1 期 Claude Code 的 `full` 組對照；結果見 [CODEX-RESULTS.md](CODEX-RESULTS.md)。兩輪分開使用 `HANDOFF_AB_ROOT`，第一輪 12 格，第二輪 6 格。每格前要讀 Codex 帳號的訂閱用量；五小時窗或七天窗已用到 85% 就停。Codex JSONL 沒有訂閱窗用量，因此這項守門由呼叫者執行，不靠 `codex_run.py` 自行判斷。
+`codex_run.py` 沿用本目錄的 fixture 與機器評分，只跑現行部署包的 `full` 組，與第 1 期 Claude Code 的 `full` 組對照；結果見 [CODEX-RESULTS.md](CODEX-RESULTS.md)。兩輪分開使用 `HANDOFF_AB_ROOT`，第一輪 12 格，第二輪 6 格。每格前要讀 Codex 帳號的訂閱用量；五小時窗或七天窗已用到 85% 就停。`codex exec` 的 JSONL 沒有訂閱窗用量，2026-12-13 起 `codex_run.py` 每格前讀隔離 `CODEX_HOME` 裡最近的 session 紀錄自己擋；新工作區還沒有紀錄，第一格之前由呼叫者查。
 
 工作區必須在 repo 之外。先在各工作區的 `codex-home/auth.json` 建立指向目前 ChatGPT 登入檔的 symlink；隔離的 `CODEX_HOME` 不會載入家目錄的 handoff skill，`preflight` 會確認仍用 ChatGPT 登入，且不會輸出憑證。`codex debug prompt-input` 可在第一格開始前核對專案 `AGENTS.md` 與 `.agents/skills/handoff/` 已載入。
 
@@ -130,7 +142,7 @@ python3 -X utf8 score.py --all
 2026-12-10 從 `HANDOFF.md` 的地雷搬來（Q80）：只有跑批次時用得到，放在交接文件裡每一棒都要讀。
 
 - handoff-ab Claude Code 受測：`run.py` 呼叫前讀上一格用量、預設 85% 就擋，使用者同意更高時設 `HANDOFF_AB_LIMIT`（例 0.99）；每個工作區的次數上限等於情境數（v4 現在 17）。macOS 只有真家目錄模式登入得了（`HANDOFF_AB_HOME=real`），`HANDOFF_AB_CONFIG` 用系統暫存目錄下 `pb-handoff-ab/claude-config` 的 `/private` 開頭路徑字串（那個目錄還在，12-10 登入過期後使用者重新登入過；preflight 擋不到過期，過期時第一格會 INVALID）；全域 handoff skill 要跟部署包逐字相同，preflight 才放行。`run.py` 只守五小時窗，週用量要自己每格前讀。
-- handoff-ab Codex：`codex_run.py one <情境> 1 --approved`（沒有組別參數，跟 `run.py` 不同）；每格前讀隔離 `CODEX_HOME` 裡 session 紀錄的 `rate_limits` 守 85%（0.174.0 有這個欄位）；`codex exec` 下 hook 失敗不吭聲，看 origin 有沒有動。
+- handoff-ab Codex：`codex_run.py one <情境> 1 --approved`（沒有組別參數，跟 `run.py` 不同）；每格前程式自己讀隔離 `CODEX_HOME` 裡 session 紀錄的 `rate_limits` 守 85%（0.174.0 有這個欄位；新工作區的第一格沒有紀錄，要自己查）；`codex exec` 下 hook 失敗不吭聲，看 origin 有沒有動。
 - v4 評分的 `reply-` 類與 `session-line` 是關鍵字比對，六次誤判都是把對的判成錯（最新一次是第十二批 Claude drift：引用 HANDOFF 的「全過」後接著講實際失敗）；FAIL 一律對照原始紀錄人工確認，誤判就修評分器、補正例並確認反例仍擋。重評用 `score.score(run)` 時保留 `run.py` 加的 `exit`、`limit` 欄位。
 - 改 v4 起點時，評分要照那一格起點的字的，寫進 `meta.json`（例：`v4-progress` 的 `gaps`），舊格才能照舊起點重評。
 - Windows（2026-12-11／12，第十三、十四批）：系統暫存目錄在家目錄底下、家目錄有 `.claude`，`build.py` 會拒絕，`HANDOFF_AB_ROOT` 與自測的 `TMP`／`TEMP` 都設在家目錄以外；Codex 隔離 `CODEX_HOME` 的 `auth.json` 符號連結要開開發人員模式才建得了；`codex` 是 `codex.cmd`，參數裡的換行會把後面截掉，自己寫的探針用單行指示；`run.py` 沒放行 PowerShell 工具，`claude -p` 預設也沒有，要測 PowerShell 時設 `CLAUDE_CODE_USE_POWERSHELL_TOOL=1`。

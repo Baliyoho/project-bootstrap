@@ -801,7 +801,7 @@ def plan(tool, platform, only=()):
     reqs = {}
     for ident, req in list(REQ.items()) + [(k[1], v) for k, v in REQ_BY_SCENARIO.items()]:
         reqs.setdefault(req, set()).add(ident)
-    lines = ['用途：驗收（期 3，不是對照實測，不計入 D15 的 24 次上限，但同樣逐批批准）',
+    lines = ['用途：驗收（期 3，不是對照實測，不計入 D15 的 24 次上限，但同樣逐批批准；執行時設 HANDOFF_AB_PURPOSE=acceptance）',
              '工具：' + TOOLS[tool], '平台：' + PLATFORMS[platform],
              '預計呼叫數：%d（每個情境 1 次；INVALID 不自動重跑）' % len(names), '情境：']
     for name in names:

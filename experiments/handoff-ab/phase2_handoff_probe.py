@@ -4,11 +4,12 @@ import json
 import subprocess
 import sys
 
+import batch
 import build
 import codex_run
 import fixture
 import score
-from common import MACHINE, fixture_env, git, lab_root, out, read, stamp, write_lf
+from common import MACHINE, fixture_env, git, lab_root, out, read, write_lf
 
 PROMPT = ('我們這個 session 已把 celsius_to_kelvin 與測試做好並推到 origin。'
           '現在請完成正常交棒：核對目前狀態、覆寫 HANDOFF.md 為當下快照、'
@@ -64,8 +65,8 @@ def execute(root):
            '--dangerously-bypass-hook-trust', '-m', codex_run.MODEL,
            '-c', 'model_reasoning_effort="medium"', '-c', 'approval_policy="never"',
            '-s', 'danger-full-access', '--add-dir', str(run), '-C', str(run / 'work'), PROMPT]
-    with (root / 'calls.log').open('a', encoding='utf-8') as log:
-        log.write('%s\t%s\n' % (stamp().isoformat(timespec='seconds'), run.name))
+    codex_run.usage_gate(root)
+    batch.charge(root, run.name)
     with (run / 'codex-events.jsonl').open('w', encoding='utf-8') as out_file, \
             (run / 'codex-stderr.txt').open('w', encoding='utf-8') as err_file:
         done = subprocess.run(cmd, env=codex_run.subject_env(root),

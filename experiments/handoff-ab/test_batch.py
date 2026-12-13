@@ -1,0 +1,163 @@
+"""批次守門（D15）：沒標用途、沒登記、超過 24 次、Codex 用量到 85% 都不呼叫模型。全部離線。"""
+import contextlib
+import io
+import json
+import os
+import pathlib
+import re
+import tempfile
+import unittest
+from unittest import mock
+
+import batch
+import codex_run
+import run
+from common import ARMS, SCENARIOS
+
+HERE = pathlib.Path(__file__).resolve().parent
+
+
+class BatchTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = pathlib.Path(tmp.name)
+        for patch in (mock.patch.object(batch, 'LEDGER', self.root / 'ledger.jsonl'),
+                      mock.patch.dict(os.environ)):
+            patch.start()
+            self.addCleanup(patch.stop)
+        os.environ.pop('HANDOFF_AB_PURPOSE', None)
+        os.environ.pop('HANDOFF_AB_LIMIT', None)
+
+    def register(self, planned, decision='Q90', approved=True):
+        with contextlib.redirect_stdout(io.StringIO()) as shown:
+            code = batch.register(decision, 'claude', 'macos', planned, ['v4-drift'], approved)
+        return code, shown.getvalue()
+
+    def charge(self, times, area='a'):
+        folder = self.root / area
+        folder.mkdir(exist_ok=True)
+        for _ in range(times):
+            batch.charge(folder, 'cell')
+        return folder
+
+    def test_purpose_is_required(self):
+        for value in ('', 'compare:', 'compare:看看', 'other'):
+            os.environ['HANDOFF_AB_PURPOSE'] = value
+            with self.assertRaises(SystemExit):
+                self.charge(1)
+        self.assertFalse((self.root / 'a' / 'calls.log').exists())
+
+    def test_acceptance_is_logged_but_not_counted(self):
+        os.environ['HANDOFF_AB_PURPOSE'] = 'acceptance'
+        folder = self.charge(30)
+        self.assertEqual(len((folder / 'calls.log').read_text(encoding='utf-8').splitlines()), 30)
+        self.assertEqual(batch.rows(), [])
+
+    def test_comparison_needs_registration(self):
+        os.environ['HANDOFF_AB_PURPOSE'] = 'compare:Q90'
+        with self.assertRaises(SystemExit):
+            self.charge(1)
+
+    def test_calls_stop_at_registered_number_across_areas_and_spelling(self):
+        self.register(3)
+        os.environ['HANDOFF_AB_PURPOSE'] = 'compare:Q90'
+        self.charge(2, 'a')
+        os.environ['HANDOFF_AB_PURPOSE'] = 'compare:q90'
+        self.charge(1, 'b')
+        with self.assertRaises(SystemExit):
+            self.charge(1, 'c')
+        self.assertEqual(batch.totals('Q90'), (3, 3))
+
+    def test_split_batches_do_not_reset_the_limit(self):
+        self.register(12)
+        self.register(12)
+        with self.assertRaises(SystemExit):
+            self.register(1)
+        self.assertEqual(batch.totals('Q90')[0], 24)
+        self.assertEqual(self.register(24, 'Q91')[0], 0)      # 別的決策另外算
+
+    def test_registration_without_approval_only_prints(self):
+        code, shown = self.register(5, approved=False)
+        self.assertEqual(code, 3)
+        for word in ('Q90', 'claude', 'macos', 'v4-drift', '預計呼叫數：5', '85%'):
+            self.assertIn(word, shown)
+        self.assertEqual(batch.rows(), [])
+
+    def test_broken_ledger_is_an_error(self):
+        batch.LEDGER.write_text('{broken\n', encoding='utf-8')
+        os.environ['HANDOFF_AB_PURPOSE'] = 'compare:Q90'
+        with self.assertRaises(ValueError):
+            batch.gate()
+
+    def test_runners_stop_before_building_anything(self):
+        touched = mock.Mock(side_effect=AssertionError('守門沒擋住'))
+        with mock.patch.object(run, 'preflight', touched), mock.patch.object(run.build, 'build', touched), \
+                mock.patch.object(codex_run, 'preflight', touched), mock.patch('subprocess.run', touched):
+            with self.assertRaisesRegex(SystemExit, '用途'):
+                run.one(self.root, SCENARIOS[0], ARMS[0], 1)
+            with self.assertRaisesRegex(SystemExit, '用途'):
+                codex_run.run_one(self.root, SCENARIOS[0], 1)
+
+    def test_only_batch_writes_the_call_log(self):
+        # 新執行器自己寫 calls.log 就繞過了守門。
+        writes = re.compile(r"""calls\.log'\)?(\.open\(|, )'a'""")
+        self.assertEqual([p.name for p in sorted(HERE.glob('*.py')) if writes.search(p.read_text(encoding='utf-8'))],
+                         ['batch.py'])
+
+
+class CodexUsageTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = pathlib.Path(tmp.name)
+        patch = mock.patch.dict(os.environ)
+        patch.start()
+        self.addCleanup(patch.stop)
+        os.environ.pop('HANDOFF_AB_LIMIT', None)
+
+    def record(self, primary, secondary, name='a', mtime=1, reached=None, resets=2000):
+        path = self.root / 'codex-home' / 'sessions' / (name + '.jsonl')
+        path.parent.mkdir(parents=True, exist_ok=True)
+        limits = {'primary': {'used_percent': primary, 'resets_at': resets},
+                  'secondary': {'used_percent': secondary, 'resets_at': 9000},
+                  'rate_limit_reached_type': reached}
+        path.write_text(json.dumps({'type': 'event_msg', 'payload': {'type': 'token_count', 'rate_limits': limits}})
+                        + '\n', encoding='utf-8')
+        os.utime(path, (mtime, mtime))
+
+    def problem(self):
+        return codex_run.limit_problem(self.root, now=1000)
+
+    def test_no_record_passes(self):
+        self.assertIsNone(self.problem())
+
+    def test_either_window_at_the_limit_blocks(self):
+        self.record(84, 84)
+        self.assertIsNone(self.problem())
+        self.record(85, 1)
+        self.assertIn('85%', self.problem())
+        self.record(1, 86)
+        self.assertIn('86%', self.problem())
+
+    def test_reset_window_is_ignored(self):
+        self.record(99, 10, resets=999)
+        self.assertIsNone(self.problem())
+
+    def test_reached_limit_blocks(self):
+        self.record(10, 10, reached='rate_limit_reached')
+        self.assertIn('限流', self.problem())
+
+    def test_latest_record_wins(self):
+        self.record(99, 1, 'old', 1)
+        self.record(10, 1, 'new', 2)
+        self.assertIsNone(self.problem())
+
+    def test_gate_raises_before_the_call(self):
+        self.record(90, 1, resets=None)
+        with self.assertRaisesRegex(SystemExit, '用量守門'):
+            codex_run.usage_gate(self.root)
+
+
+if __name__ == '__main__':
+    unittest.main()
