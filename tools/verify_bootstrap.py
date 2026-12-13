@@ -42,6 +42,7 @@
 | 規則理由連結 | AGENTS.md 與 `.claude/skills/` 的操作食譜每節至少一個、專用規則／副本規則／hook 訊息每條各一個指向 `docs/rationale.md` 的連結（從各自的位置算相對路徑），連結的段落存在且非空；只有表格列的「碰到才讀」索引節免連結，夾帶規則句就照一般章節要求；AGENTS 照「## 大段／### 節」切，只放小節的大段標題不算一節（v3 Q58）；附負向測試 | 理由搬到別的檔之後被悄悄刪掉、新增規則沒有理由、連結指向不存在的段落。只查連結與段落存在，不判斷理由寫得對不對 |
 | 規則引用有前綴 | 現行文件、範本與程式註解引用 AGENTS 的規則編號時寫「共用規則 N」或「專用規則 N」（「副本規則 N」是操作食譜自己的清單，放行）；`CHANGELOG.md`、`docs/history.md`、`archive/`、`experiments/` 是經過，不查；3 個負向測試（v3 Q58） | 共用與專用分開編號後，沒有前綴的「規則 N」分不出指哪一份，舊編號也會躲在裡面不被發現 |
 | 約束文件歷史配對 | 從 `docs/history.md` 出現起，改了約束文件（路線圖只比「分期與退出條件」、範本說明只比第 2 節）或共用制度的 commit，同一個 commit 要改 `docs/history.md`；訊息寫「純文字校正」的列提醒交人核對，沒寫的 FAIL；上線前逐筆核對過的列在 `HISTORY_PAIR_REVIEWED`；4 種反例與停用比對的負向測試 | 規範變更由使用者決定、條文與決定同一個 commit（F51）；分兩次提交之後只看得到規則變了、看不到為什麼（使用者 2026-12-08 選定訊息分流） |
+| 本 repo 協作文件 | 部署後 `check_system.py` 第 11、13 項的同一份函式查本 repo：必備文件、段落標題、沒列進 `ARCHITECTURE.md` 的文件、`HANDOFF.md` 提到卻不在路線圖項目表的 ID；另查最近改 `docs/history.md` 的 commit 有沒有動舊筆內容（補狀態標記、改連結路徑放行）；4 個負向測試 | 2026-12-13 拿同一組反例比過：部署專案擋得下孤兒文件與不存在的項目 ID，本 repo 擋不到，保護低於產物（F46） |
 | 來源例外可見性（F46 部分） | 每輪印出已宣告減項（handoff skill、check_system.py 兩項）；確認來源缺、產物有，並對漏宣告／來源增項／產物缺項跑負向變異 | 減項從驗證輸出中靜默消失；這只驗可見性 |
 | 來源／產物交接快照同組情境（F46 部分） | 同一組 13 種合成快照在來源檢查與部署後 `check_system.py` 各跑一次：有效、整份缺失、占用欄缺失／重複、章節缺失、超行數、機器／工具欄正反例、主題含「無」、已交棒前後有空白均須一致；來源檢查遇整份缺失須明確報錯 | 來源少了整份 `HANDOFF.md` 時只拋例外，或產物與來源對相同缺陷給出矛盾結論；實際接手流程仍待驗 |
 | 部署後文件檢查情境 | 部署後 `check_system.py` 跑 20 種正反例：根目錄及巢狀文件的缺檔、死連結、程式碼、角括號加 title、片段、日期（含 `ARCHITECTURE.md`）及佔位符；本 repo 用同一份函式查自己，所以同時守來源 | 部署後的文件檢查漏擋或誤報；本 repo 的文件檢查也跟著壞 |
@@ -103,6 +104,7 @@ import argparse
 import atexit
 import concurrent.futures
 import datetime
+import difflib
 import hashlib
 import json
 import os
@@ -1776,6 +1778,82 @@ def step_rule_refs():
     record('OK', title, '%d 個現行檔沒有不帶「共用／專用」前綴的規則編號；%d 個負向測試、%d 個放行樣本'
            % (scanned, len(must_flag), len(must_pass)))
     return True
+
+# 本 repo 跟部署結構刻意不同的地方（AGENTS.md 例外 1、2，ARCHITECTURE.md「共用結構」）：結構核對報這幾樣不算問題。
+REPO_STRUCTURE_OK = (
+    '.claude/hooks/git-freshness.sh', '.claude/hooks/pre-push-handoff.sh', '.claude/skills/handoff/',
+    '.agents/skills/handoff/', 'tools/verify_state.py', 'tools/check_system.py')
+REPO_HEADINGS_OK = (('docs/rationale.md', '## 共用規則的理由'), ('docs/rationale.md', '## 專用規則的理由'),
+                    ('docs/history.md', '## 決定紀錄'))
+# 舊筆文字被改、逐筆核對過可以放行的 commit：{完整 hash: 理由}；已推送的 commit 改不掉，只能核對後列在這裡。
+HISTORY_EDITS_REVIEWED = {}
+HISTORY_EDITS_LOOKBACK = 30
+
+
+def history_edit_problems(before, after):
+    """歷史紀錄的舊筆有沒有被改掉內容或刪掉。只准兩種改法：換連結網址（搬檔要跟著改）、插入狀態標記
+    （插入的字含「取代」或「更正」）；動到任何原有的字都算改了舊筆。"""
+    def entries(text):
+        return [re.sub(r'\]\([^)]*\)', ']', l) for l in text.split('\n') if l.startswith('- **')]
+
+    def only_marked(old, new):
+        steps = difflib.SequenceMatcher(None, old, new, autojunk=False).get_opcodes()
+        return all(kind == 'equal' or kind == 'insert' and re.search('取代|更正', new[c:d])
+                   for kind, _a, _b, c, d in steps)
+    kept = entries(after)
+    known = set(kept)
+    return [e for e in entries(before) if e not in known
+            and not any(k.split('**')[1] == e.split('**')[1] and only_marked(e, k) for k in kept)]
+
+
+def repo_structure_problems(checker, files):
+    """部署後的結構核對（第 11 項）用在本 repo，扣掉已宣告的差異。"""
+    allowed = {'缺必備的 %s（共用結構要每個專案都有）' % rel for rel in checker.REQUIRED_PATHS
+               if rel.startswith(REPO_STRUCTURE_OK)}
+    allowed |= {'%s 缺段落標題「%s」' % pair for pair in REPO_HEADINGS_OK}
+    return [p for p in checker.check_structure(files) if p not in allowed]
+
+
+def step_repo_documents():
+    """孤兒文件、必備文件、項目 ID、歷史紀錄舊筆：部署專案由 check_system.py 第 11、13 項守，本 repo 用同一份函式（F46）。"""
+    title = '本 repo 協作文件'
+    checker = product_checker()
+    roadmap = (ROOT / 'docs/roadmap.md').read_text(encoding='utf-8')
+    ids = checker.roadmap_ids(roadmap)
+    with pushd(ROOT):
+        files = [p for p in checker.tracked_md() if p.is_file() and not p.as_posix().startswith('src/kit/files/')]
+        problems = repo_structure_problems(checker, files)
+        stray = repo_structure_problems(checker, files + [pathlib.Path('docs/no-such-index-entry.md')])
+    problems += ['HANDOFF.md 提到項目 %s，docs/roadmap.md 的項目表沒有這個 ID' % i for i in
+                 checker.handoff_unknown_ids((ROOT / 'HANDOFF.md').read_text(encoding='utf-8'), ids)]
+    for c in git(['log', '--no-merges', '-%d' % HISTORY_EDITS_LOOKBACK, '--format=%H', '--', HISTORY_FILE], ROOT).stdout.split():
+        before = git(['show', c + '^:' + HISTORY_FILE], ROOT)
+        if before.returncode or c in HISTORY_EDITS_REVIEWED:
+            continue
+        lost = history_edit_problems(before.stdout, git(['show', c + ':' + HISTORY_FILE], ROOT).stdout)
+        if lost:
+            problems.append('%s 改了 %s 的舊筆：%s' % (c[:7], HISTORY_FILE, lost[0][:40]))
+    staged = history_edit_problems(git(['show', 'HEAD:' + HISTORY_FILE], ROOT).stdout,
+                                   (ROOT / HISTORY_FILE).read_text(encoding='utf-8'))
+    problems += ['還沒提交的修改動了 %s 的舊筆：%s' % (HISTORY_FILE, e[:40]) for e in staged[:1]]
+    if not any('docs/no-such-index-entry.md' in p for p in stray):
+        problems.append('負向測試未擋：孤兒文件')
+    if checker.handoff_unknown_ids('先做 I1 與 I99。', {'I1'}) != ['I99']:
+        problems.append('負向測試未擋：不存在的項目 ID')
+    old = '- **甲**：見[檔](a.md)。\n- **乙**：選 (a)。\n'
+    if len(history_edit_problems(old, old.replace('選 (a)', '選 (b)'))) != 1 \
+            or len(history_edit_problems(old, '- **甲**：見[檔](a.md)。\n')) != 1:
+        problems.append('負向測試未擋：改掉或刪掉舊筆')
+    if history_edit_problems(old, old.replace('a.md', 'docs/a.md').replace('**乙**：', '**乙**（已取代 → 丙）：')
+                             .replace('選 (a)。', '選 (a)；部分被取代：丙。') + '- **丙**：x\n'):
+        problems.append('誤擋：補狀態標記、改連結路徑或往後加一筆')
+    if problems:
+        record('FAIL', title, '；'.join(problems[:8]))
+        return False
+    record('OK', title, '必備文件、段落標題、孤兒文件與 HANDOFF 的項目 ID 用部署後的同一份函式查（扣掉例外 1、2 的差異）；'
+           '最近 %d 次改 %s 的 commit 沒動舊筆內容；4 個負向測試、1 個放行對照' % (HISTORY_EDITS_LOOKBACK, HISTORY_FILE))
+    return True
+
 
 SOURCE_EXCEPTIONS = (
     ('handoff skill', '.claude/skills/handoff/SKILL.md'),
@@ -6322,6 +6400,7 @@ PLAN = (
     (None, None, 'step_reason_links', ()),
     (None, None, 'step_rule_refs', ()),
     (None, None, 'step_repo_history_pairs', ()),
+    (None, None, 'step_repo_documents', ()),
     ('seen', None, 'step_source_exceptions', ('dest', 'tmp')),
     ('seen', None, 'step_repo_pre_push', ('dest', 'tmp')),
     ('seen', None, 'step_repo_codex_rules', ('dest', 'tmp')),

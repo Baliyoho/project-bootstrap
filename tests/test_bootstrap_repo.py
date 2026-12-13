@@ -231,6 +231,34 @@ class BootstrapRepoTests(unittest.TestCase):
         self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
         self.assertIn('[entry]', check.stdout)
 
+    def test_every_answer_is_reachable_from_the_entries(self):
+        """F53：使用者從 README、接棒者從 AGENTS 循連結，找得到目的、規則、決策、進度、交接與歷史。"""
+        target, done = self.install('reach')
+        self.assertEqual(done.returncode, 0, done.stdout)
+        answers = {'README.md': '## 為什麼做', 'AGENTS.md': '### 共用規則', 'docs/history.md': '## 決定紀錄',
+                   'docs/roadmap.md': '## 項目', 'HANDOFF.md': '## 未完成／下一步', 'docs/rationale.md': '### 共用規則 1'}
+
+        def reach(entry):
+            seen, queue = set(), [entry]
+            while queue:
+                rel = queue.pop()
+                path = target / rel
+                if rel in seen or not path.is_file() or path.suffix != '.md':
+                    continue
+                seen.add(rel)
+                for link in re.findall(r'\]\(([^)#\s]+)', path.read_text(encoding='utf-8')):
+                    if '://' not in link:
+                        found = (path.parent / link).resolve()
+                        if found.is_relative_to(target.resolve()):
+                            queue.append(found.relative_to(target.resolve()).as_posix())
+            return seen
+        for entry in ('README.md', 'AGENTS.md'):
+            self.assertLessEqual(set(answers), reach(entry), entry)
+        for rel, head in answers.items():
+            self.assertIn(head, (target / rel).read_text(encoding='utf-8'), rel)
+        (target / 'README.md').write_text('# 沒有連結\n', encoding='utf-8')
+        self.assertFalse(set(answers) <= reach('README.md'), '反例：入口斷了就到不了')
+
     @staticmethod
     def lock_dir(path, locked):
         """讓資料夾裡不能新增檔案或子資料夾（安裝程式先在同資料夾開暫存檔再 os.replace，這樣就寫不進去）。

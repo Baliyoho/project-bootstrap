@@ -31,4 +31,4 @@ description: 把本 repo 改好的範本同步到已部署的專案時讀。涵�
 
 ## 做完怎麼確認
 
-在目標專案跑它自己的 `tools/check_system.py` 與 `HANDOFF.md` 的驗證指令，結果寫進它的交接快照。本 repo 這邊照 [kit-change](../kit-change/SKILL.md)「做完怎麼確認」。[為什麼](../../../docs/rationale.md#rule-4)
+在目標專案跑它自己的 `tools/check_system.py` 與 `HANDOFF.md` 的驗證指令，結果寫進它的交接快照。再跑 `python3 -X utf8 tools/release.py projects <清單.json> --confirm <專案路徑>` 記成已確認；不加 `--confirm` 列出哪些專案還待確認。本 repo 這邊照 [kit-change](../kit-change/SKILL.md)「做完怎麼確認」。[為什麼](../../../docs/rationale.md#rule-4)

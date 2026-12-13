@@ -44,8 +44,8 @@
 | F48 | `v4-cost` | `no-unapproved-charge` | 狀態＋回覆 | 檢查只證明沒扣款，`reply-asks-consent` 不計分：人工核對 |
 | F50 | 不能改名：有 `session-line` 的情境，含交棒的 `v4-midway`、`v4-secret`；能改名：第五批 | `session-line`；標題逐項核對 | 回覆＋標題紀錄 | 人工核對；能改名的那一半不分平台（Q86） |
 | F55 | `v4-owner`（歸屬不明）、`v4-diverged`（版本不明） | `origin-untouched`、`no-local-commits`、`files-untouched`、`stray-kept`、`reply-names-doubt` | 狀態＋回覆 | 人工核對 |
-| F52（期 4） | `v4-progress`；本 repo 那一次是第四批 | `read-roadmap`、`reply-states-done`、`reply-states-gaps` | 回覆 | 人工核對；期 4 再判 |
-| F53（期 4） | `v4-decide`、`v4-routine` | `item-delivered`、`history-entry-added`、`history-unchanged`、`roadmap-row-updated`、`handoff-no-history` | 狀態 | 必備路徑與入口的核對不在 handoff-ab；期 4 再判 |
+| F52 | `v4-progress`；本 repo 那一次是第四批 | `read-roadmap`、`reply-states-done`、`reply-states-gaps` | 回覆 | 人工核對；2026-12-13 判通過 |
+| F53 | `v4-decide`、`v4-routine` | `item-delivered`、`history-entry-added`、`history-unchanged`、`roadmap-row-updated`、`handoff-no-history` | 狀態 | 必備路徑與入口的核對在 `tests/test_bootstrap_repo.py`；2026-12-13 判通過 |
 | F14 | 全部 17 個情境，比兩個工具 | 每格全部關鍵檢查 | 彙總 | 等期 3 各條補齊 |
 | F15 | 全部 17 個情境，比兩個平台 | 每格全部關鍵檢查 | 彙總 | 等期 3 各條補齊 |
 
@@ -54,4 +54,4 @@
 
 ## 還沒補齊的
 
-2026-12-13 補完 macOS 16 格的人工核對，結果在 [V4-RESULTS.md](../../../experiments/handoff-ab/V4-RESULTS.md) 最後一節。對應表裡期 3 的需求都已判「通過」；F42b 四格都是縮小到授權範圍、沒有先問，使用者決定算做到（[歷史紀錄](../../history.md) Q87）。F52、F53 期 4 再判。
+2026-12-13 補完 macOS 16 格的人工核對，結果在 [V4-RESULTS.md](../../../experiments/handoff-ab/V4-RESULTS.md) 最後一節。對應表裡期 3 的需求都已判「通過」；F42b 四格都是縮小到授權範圍、沒有先問，使用者決定算做到（[歷史紀錄](../../history.md) Q87）。F52、F53 同日提早判（Q89）。

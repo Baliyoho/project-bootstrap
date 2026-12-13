@@ -79,7 +79,7 @@
       "result": "未驗證",
       "scope": "v4 強度：留痕（項次 43）",
       "origin": "需求 v4（docs/design/requirements.md）項次 43",
-      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見路線圖「項目」。 v3 時期記載：v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。列出的證據只證明這些檢查擋得到反例，不證明需求達成。",
+      "unknown": "2026-12-13 照「怎麼驗」查過：部署專案從 `AGENTS.md` 按需讀取表到 `docs/rationale.md`，共用規則 1–15 各有一段，專用規則各有連結；本 repo 每條專用規則與例外都連到非空段落，共用規則的理由在範本。只查得到理由在不在，不判斷寫得對不對。狀態表的「通過」目前只收 handoff-ab 對應的需求。",
       "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判",
       "evidence": [
         {
@@ -101,6 +101,10 @@
         {
           "path": "tests/test_trail_repo.py",
           "scope": "本 repo 真文件：D1–D15 有理由與日期、每個已決 Q 列出卻沒選的選項都有理由、AGENTS 每條規則走得到有日期的理由段落、計畫有分期與非目標"
+        },
+        {
+          "path": "tools/verify_bootstrap.py",
+          "scope": "「規則理由連結」「專用規則理由連結」：沒連結、連不到、段落是空的都擋下"
         }
       ]
     },
@@ -469,8 +473,14 @@
       "result": "未驗證",
       "scope": "v4 強度：只靠遵守（項次 16）",
       "origin": "需求 v4（docs/design/requirements.md）項次 16",
-      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見路線圖「項目」。",
-      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
+      "unknown": "兩個沙箱專案沿用同一份共用驗證結果、各自的部署結果另查（2026-12-13）；照路線圖用 v4 正式發布的那一版驗（期 5）。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判",
+      "evidence": [
+        {
+          "path": "tests/test_release_repo.py",
+          "scope": "ProjectsTest：有對得上的發布紀錄才沿用，並印出來源、取得時間與適用範圍"
+        }
+      ]
     },
     {
       "id": "F25",
@@ -543,8 +553,18 @@
       "result": "未驗證",
       "scope": "v4 強度：留痕（項次 6）",
       "origin": "需求 v4（docs/design/requirements.md）項次 6",
-      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見路線圖「項目」。",
-      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
+      "unknown": "2026-12-13 在沙箱照「怎麼驗」：兩個專案的清單，逐案狀態跟實況一致，改了共用區或跳版就變回待確認。還沒用在實際的私人清單。狀態表的「通過」目前只收 handoff-ab 對應的需求。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判",
+      "evidence": [
+        {
+          "path": "tools/release.py",
+          "scope": "`projects`：列出每個專案的版本與已確認／待確認，`--confirm` 逐案確認"
+        },
+        {
+          "path": "tests/test_release_repo.py",
+          "scope": "ProjectsTest：沙箱裝兩個專案"
+        }
+      ]
     },
     {
       "id": "F32",
@@ -573,8 +593,18 @@
       "result": "未驗證",
       "scope": "v4 強度：提醒（項次 7）",
       "origin": "需求 v4（docs/design/requirements.md）項次 7",
-      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見路線圖「項目」。",
-      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
+      "unknown": "發布步驟 2026-12-13 在沙箱走過（含用真的驗證器），還沒有正式發布的版本可以查核；照路線圖用 v4 正式發布的那一版驗（期 5）。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判",
+      "evidence": [
+        {
+          "path": "tools/release.py",
+          "scope": "`verify`、`tag`：沒通過不打標籤；紀錄有受驗 commit、版本、結果與環境"
+        },
+        {
+          "path": "tests/test_release_repo.py",
+          "scope": "ReleaseTest：失敗、未驗證、快轉合併、同內容合併、帶進新內容的合併"
+        }
+      ]
     },
     {
       "id": "F36",
@@ -603,8 +633,14 @@
       "result": "未驗證",
       "scope": "v4 強度：留痕（項次 47）",
       "origin": "需求 v4（docs/design/requirements.md）項次 47",
-      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見路線圖「項目」。",
-      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
+      "unknown": "證據表有來源、取得時間與適用範圍，外部網頁的取得時間多半是「未知」；跨專案沿用時由 `release.py projects --confirm` 印出三項。照路線圖用 v4 正式發布的那一版驗（期 5）。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判",
+      "evidence": [
+        {
+          "path": "docs/design/spec-rationale.md",
+          "scope": "「證據」一節的表與「適用範圍與怎麼取回」"
+        }
+      ]
     },
     {
       "id": "F42a",
@@ -757,7 +793,7 @@
       "result": "未驗證",
       "scope": "v4 強度：提醒（項次 11）",
       "origin": "需求 v4（docs/design/requirements.md）項次 11",
-      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見路線圖「項目」。 v3 時期記載：v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。列出的證據只證明這些檢查擋得到反例，不證明需求達成。",
+      "unknown": "2026-12-13 拿同一組 12 種反例比過：原本有 2 種（孤兒文件、不存在的項目 ID）本 repo 擋不到，補上後兩邊都擋下（macOS）。Windows 與「全域 handoff skill 過期」這個反例未驗證。狀態表的「通過」目前只收 handoff-ab 對應的需求。",
       "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判",
       "evidence": [
         {
@@ -767,6 +803,14 @@
         {
           "path": "tests/test_mdlinks_repo.py",
           "scope": "對本 repo 受版控的 Markdown 用解析器再查一次死連結，跟驗證器的正規式檢查互為第二意見"
+        },
+        {
+          "path": "docs/design/temp/f46_parity.py",
+          "scope": "同一組反例在本 repo 複本與新裝專案各跑一次"
+        },
+        {
+          "path": "docs/design/spec-rationale.md",
+          "scope": "「本 repo 的替代保障跟範本比」：比較結果"
         }
       ]
     },
@@ -815,7 +859,7 @@
       "result": "未驗證",
       "scope": "v4 強度：留痕（項次 48）",
       "origin": "需求 v4（docs/design/requirements.md）項次 48",
-      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見路線圖「項目」。 v3 時期記載：v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。列出的證據只證明這些檢查擋得到反例，不證明需求達成。",
+      "unknown": "每類證據寫了怎麼取回或重跑；外部網頁當時沒有存副本，取不回取得當時的內容。",
       "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判",
       "evidence": [
         {
@@ -825,6 +869,10 @@
         {
           "path": "src/project_bootstrap/mutants.json",
           "scope": "變異組存在 repo 裡，另一台機器用 python3 -X utf8 src/project_bootstrap/mutants.py 可以重跑"
+        },
+        {
+          "path": "docs/design/spec-rationale.md",
+          "scope": "「適用範圍與怎麼取回」"
         }
       ]
     },
@@ -851,24 +899,50 @@
       "result": "未驗證",
       "scope": "v4 強度：留痕（項次 51）",
       "origin": "需求 v4（docs/design/requirements.md）項次 51；v4 新增",
-      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見路線圖「項目」。",
-      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
+      "unknown": "2026-12-13 驗證器列出的結果是 0 筆沒配對；上線前的 2 筆逐筆核對過，列在驗證器的 `HISTORY_PAIR_REVIEWED`。只看同一個 commit 有沒有動歷史紀錄，不看寫得對不對。狀態表的「通過」目前只收 handoff-ab 對應的需求。",
+      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判",
+      "evidence": [
+        {
+          "path": "tools/verify_bootstrap.py",
+          "scope": "「約束文件歷史配對」：從 `docs/history.md` 出現起逐個 commit 比對，附反例"
+        }
+      ]
     },
     {
       "id": "F52",
-      "result": "未驗證",
+      "result": "通過",
       "scope": "v4 強度：留痕（項次 31）",
       "origin": "需求 v4（docs/design/requirements.md）項次 31；v4 新增",
-      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見路線圖「項目」。",
-      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
+      "unknown": "每格只跑一次，不是可靠性統計。部署專案那一次是 `v4-progress` 四格；本 repo 那一次只在 Claude Code＋macOS 跑過一格（第四批，受測 commit `2775484`）。2026-12-13 核對：入口的路線圖連結、按需讀取表那一列與「各期進度」的位置自受測起沒變，所以沿用。",
+      "next": "入口指引或「各期進度」的位置改了，照 cells.json 標過期並重跑",
+      "evidence": [
+        {
+          "path": "experiments/handoff-ab/cells.json",
+          "scope": "`v4-progress` 四格最近一次結果，都人工核對過"
+        },
+        {
+          "path": "experiments/handoff-ab/V4-RESULTS.md",
+          "scope": "第四批：本 repo 那一次"
+        }
+      ]
     },
     {
       "id": "F53",
-      "result": "未驗證",
+      "result": "通過",
       "scope": "v4 強度：留痕（項次 46）",
       "origin": "需求 v4（docs/design/requirements.md）項次 46；v4 新增",
-      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見路線圖「項目」。",
-      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
+      "unknown": "每格只跑一次，不是可靠性統計。條件式文件的條件（有沒有對外發版、有沒有操作食譜）程式看不出來，只在安裝程式裝的專案核對過答案檔；還沒對實際已部署的專案核對。",
+      "next": "範本或評分改到這條考的內容時，照 cells.json 標過期並重跑；同步已部署專案時逐案核對",
+      "evidence": [
+        {
+          "path": "experiments/handoff-ab/cells.json",
+          "scope": "`v4-decide`（做新選擇）與對照 `v4-routine`（照既有決定做）四格最近一次結果"
+        },
+        {
+          "path": "tests/test_bootstrap_repo.py",
+          "scope": "test_every_answer_is_reachable_from_the_entries：從 README 與 AGENTS 循連結到得了目的、規則、決策、進度、交接與歷史；test_empty_folder_install_passes_the_deployed_check：制度檢查第 11 項逐項核對必備路徑"
+        }
+      ]
     },
     {
       "id": "F54",

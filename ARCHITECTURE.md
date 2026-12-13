@@ -23,6 +23,8 @@
 | 寫本 repo 的交接快照 | 操作食譜 [repo-handoff-snapshot](.claude/skills/repo-handoff-snapshot/SKILL.md) |
 | 某條規則為什麼這樣 | [理由檔](docs/rationale.md)；v4 以前被取代的理由已封存（見[封存索引](archive/docs/README.md)） |
 | 改本 repo 自己的檢查 | 程式在 `src/project_bootstrap/`、測試在 `tests/`，入口 `tools/run_tests.py`；部署包的檢查是 `tools/verify_bootstrap.py` |
+| 怎麼發布一版、各專案更新到哪 | [tools/release.py](tools/release.py) 的檔頭 |
+| 每條規則有沒有反例與對照、本 repo 的替代保障夠不夠強 | [spec-rationale.md](docs/design/spec-rationale.md)「規則帳」「本 repo 的替代保障跟範本比」 |
 | 部署包每一版改了什麼 | [CHANGELOG.md](CHANGELOG.md) |
 | 有哪些檔、副本在哪 | 本檔「專案本體」的檔案地圖與副本拓撲 |
 | handoff-ab 情境對應哪條需求、狀態表何時能標通過 | [status-mapping.md](docs/design/temp/status-mapping.md)；各格最近一次結果在 [cells.json](experiments/handoff-ab/cells.json) |
@@ -32,7 +34,7 @@
 
 ## 共用結構
 
-部署專案的這一段由安裝與更新程式照範本產生；v4 範本還沒有這段的產生程式，本 repo 也不是部署出去的專案，所以這裡不放副本。共用結構的權威是[範本說明](src/kit/kit.md)第 2 節「檔案結構與文件規定」。本 repo 照它對齊的情形：
+部署專案的這一段由安裝與更新程式照範本產生；本 repo 不是部署出去的專案，所以這裡不放副本。共用結構的權威是[範本說明](src/kit/kit.md)第 2 節「檔案結構與文件規定」。本 repo 照它對齊的情形：
 
 | 部署結構的路徑 | 本 repo |
 |---|---|
@@ -99,6 +101,7 @@
 | [tools/skill_split_baseline.json](tools/skill_split_baseline.json) | 拆分前單檔 `SKILL.md` 每一行的雜湊，加上刻意改寫的行與去處；「skill 拆分」用它確認沒有行被弄丟 |
 | [tools/verify_mutants.py](tools/verify_mutants.py)、`tools/verify_mutants.json` | **驗證器的停用證明**（F29）：清單每一筆停用驗證器的一項檢查，在 repo 複本上重跑驗證，那一項要變 FAIL；每筆一分多鐘，不在驗證器裡跑，驗證器只核對清單沒過期 |
 | [tools/repo_handoff.py](tools/repo_handoff.py) | **本 repo 接棒、提交與交棒的機械步驟**：`takeover` 一次印 git 狀態、origin 的 `HANDOFF.md` 並跑驗證器，加 `--claim` 再寫開工標記並 push；`commit` 逐檔 stage、照專用規則 7 決定要不要 `--staged` 驗證、commit、push、再 fetch 確認；`handoff` 核對標記是自己、改回已交棒、填交接時間後照 `commit` 做。效率改進方案在 [docs/design/temp/](docs/design/temp/plan.md) |
+| [tools/release.py](tools/release.py) | **發布步驟與專案清單**：`verify` 記錄受驗 commit，`tag` 在 main 上打標籤、寫 `docs/releases.json`、不推送；`projects` 列各專案的版本與確認狀態 |
 | [tools/run_tests.py](tools/run_tests.py) | **測試入口**：核對需求狀態表與需求 v4 的 F ID，跑全套 unittest；驗證器每輪背景跑它 |
 | [src/project_bootstrap/](src/project_bootstrap/__init__.py) | **本 repo 自己的檢查**：`mdlinks`、`trail`／`trail_sources`、`surfaces`、`resume`、`capabilities`、`contradictions`、`registry`／`schema_check` 與 `mutants.py`／`mutants.json`（變異測試） |
 | [tests/](tests/test_layout.py) | 上面那些檢查的測試，加上開發骨架與驗證器自己的測試；讀本 repo 真文件的叫 `*_repo.py`，不放進變異組 |
