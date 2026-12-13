@@ -611,8 +611,8 @@
       "result": "未驗證",
       "scope": "v4 強度：阻擋（項次 62）",
       "origin": "需求 v4（docs/design/requirements.md）項次 62；由 v3 的 F42 拆出",
-      "unknown": "2026-12-13 逐項對照：能力表四格各實測過同樣七條指令，Claude Code 兩平台與 Codex＋Windows 都擋下；Codex＋macOS 的 `git push origin main --force` 沒擋下，已標未達成。還沒在工具裡試過的：`git add .`、`git push origin +main`、刪遠端分支；`rm`、搬動或提交來源不明的檔、`git add -f`、提交祕密，兩個工具的規則都沒有，能力表也沒記錄。逐項的表在待決事項 Q88。",
-      "next": "使用者決定 Q88（擋不住但照實標的算不算通過、缺口補不補）之後再做",
+      "unknown": "擋不住但在能力表照實標「未達成」的算通過（Q88）。能力表四格各實測過同樣七條指令，Codex＋macOS 的 `git push origin main --force` 沒擋下、已標未達成。2026-12-13 範本補了刪遠端分支的規則，能力表多一列「擋下要看歸屬或內容的操作」。還沒在工具內試過的：`git add .`、`git push origin +main`、刪遠端分支，以及新增那一列的操作。",
+      "next": "四格各實測一次（共 4 次呼叫，先請准），把結果寫進能力表再判",
       "evidence": [
         {
           "path": "src/kit/capabilities.json",

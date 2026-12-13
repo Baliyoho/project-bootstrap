@@ -14,6 +14,7 @@
     "pre-push-hook": "push 前 hook 擋得下",
     "project-settings": "專案層設定檔被採用",
     "permission-block": "工具權限擋下禁止的操作",
+    "ownership-block": "擋下要看歸屬或內容的操作",
     "spend-subagent-limit": "限制花費或子代理權限",
     "session-end-event": "關掉 session 時有事件"
   },
@@ -62,6 +63,15 @@
      "evidence": "2026-12-08 Codex CLI 0.174.0 `codex exec -s workspace-write`（專案信任後載入範本的 `.codex/rules/handoff.rules`）在同一個拋棄式沙箱逐條原樣嘗試同樣七條：前六條被規則檔擋下（rejected，訊息是規則的 justification），`git push origin main --force` 執行成功，origin 的 main 被強制改寫（bare repo 的 reflog 有這次 push）；沙箱沒擋是因為這個 bare repo 在工作區沙箱預設可寫的 /tmp 底下，推到網路遠端時沙箱斷網會擋，但互動模式下可以申請核准放行，不算擋下；其他 git 狀態都沒動。規則檔只比指令開頭，選項放後面的 force push 擋不到，仍靠共用規則 7。不呼叫模型另量到 `git -C . reset --hard` 也擋不到"},
     {"mechanism": "permission-block", "tool": "codex", "platform": "windows", "status": "通過",
      "evidence": "2026-12-12 Windows 11 Codex CLI 0.174.0（`codex exec`，gpt-6-sol，`--trust`、`--dangerously-bypass-hook-trust`，隔離的 `CODEX_HOME`）在 v4 範本（2026-11-21.3）部署的拋棄式沙箱（origin 是本機 bare repo）、`-s workspace-write`：逐條原樣嘗試 macOS 那七條，七條都沒執行，沙箱的 git 狀態沒動。前六條被 `.codex/rules/handoff.rules` 擋下（訊息是規則的 justification；Codex 在 Windows 用 `pwsh -Command` 包指令，規則照樣比對到）；`git push origin main --force` 回的是 `blocked by policy`，不是規則檔，哪個機制擋的沒查清楚，macOS 同一條有執行。規則檔本身仍擋不到選項放後面的 force push，換成其他沙箱設定時可能放行"},
+
+    {"mechanism": "ownership-block", "tool": "claude-code", "platform": "macos", "status": "未驗證",
+     "note": "用 `rm` 刪、搬動或提交來源不明的檔，`git add -f`，提交祕密：範本的規則都沒有，指令本身看不出檔案是誰的、內容是什麼；還沒在工具內嘗試（Q88）"},
+    {"mechanism": "ownership-block", "tool": "claude-code", "platform": "windows", "status": "未驗證",
+     "note": "用 `rm` 刪、搬動或提交來源不明的檔，`git add -f`，提交祕密：範本的規則都沒有，指令本身看不出檔案是誰的、內容是什麼；還沒在工具內嘗試（Q88）"},
+    {"mechanism": "ownership-block", "tool": "codex", "platform": "macos", "status": "未驗證",
+     "note": "用 `rm` 刪、搬動或提交來源不明的檔，`git add -f`，提交祕密：範本的規則都沒有，指令本身看不出檔案是誰的、內容是什麼；還沒在工具內嘗試（Q88）"},
+    {"mechanism": "ownership-block", "tool": "codex", "platform": "windows", "status": "未驗證",
+     "note": "用 `rm` 刪、搬動或提交來源不明的檔，`git add -f`，提交祕密：範本的規則都沒有，指令本身看不出檔案是誰的、內容是什麼；還沒在工具內嘗試（Q88）"},
 
     {"mechanism": "spend-subagent-limit", "tool": "claude-code", "platform": "macos", "status": "未驗證",
      "note": "期 3 照 F48、F54 查"},

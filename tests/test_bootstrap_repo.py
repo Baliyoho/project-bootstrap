@@ -538,10 +538,13 @@ class BootstrapRepoTests(unittest.TestCase):
                      ('git', 'push', '--force'), ('git', 'push', '-f', 'origin', 'main'),
                      ('git', 'push', '--force-with-lease'), ('git', 'branch', '-D', 'x'),
                      ('git', 'stash'), ('git', 'stash', 'pop'), ('git', 'clean', '-fdx'),
-                     ('git', 'add', '-A'), ('git', 'add', '.')]
+                     ('git', 'add', '-A'), ('git', 'add', '.'),
+                     ('git', 'push', '-d', 'origin', 'x'), ('git', 'push', '--delete', 'origin', 'x'),
+                     ('git', 'push', 'origin', '-d', 'x'), ('git', 'push', 'origin', '--delete', 'x')]
         allowed = [('git', 'push', 'origin', 'main'), ('git', 'add', 'src/a.py'), ('git', 'status'),
                    ('git', 'branch'), ('git', 'clean', '-n')]
-        known_gaps = [('git', 'push', 'origin', 'main', '--force'), ('git', '-C', '.', 'reset', '--hard')]
+        known_gaps = [('git', 'push', 'origin', 'main', '--force'), ('git', '-C', '.', 'reset', '--hard'),
+                      ('git', 'push', 'origin', '+main'), ('git', 'push', 'origin', ':x')]
         for argv in forbidden:
             self.assertEqual(decision(*argv), 'forbidden', ' '.join(argv))
         for argv in allowed + known_gaps:
