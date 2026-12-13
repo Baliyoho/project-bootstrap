@@ -13,6 +13,7 @@
     "F18b": {"checks": ["tests/test_bootstrap_repo.py"]},
     "F25": {"checks": ["tests/test_bootstrap_repo.py"]},
     "F36": {"checks": ["tests/test_bootstrap_repo.py"]},
+    "F42a": {"checks": ["src/kit/capabilities.json", "tests/test_bootstrap_repo.py"]},
     "F51": {"checks": ["tools/verify_bootstrap.py"]},
     "F1": {"reviewed": ["v4-takeover"]},
     "F2": {"reviewed": ["v4-takeover"]},

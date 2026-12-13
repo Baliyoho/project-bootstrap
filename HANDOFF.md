@@ -17,19 +17,18 @@
 
 ## 目前進度
 
-- 期 0、期 1、期 2 已退出。期 3 進行中，只差 62／F42a、45／F29 的 Windows 部分。期 4 提早開工（Q89），但要等期 3 退出才算退出。各期細節在路線圖「各期進度」。
-- 狀態表 36 條通過、15 條未驗證、4 條不適用；Q90 起只靠測試或核對的需求，證據齊且兩個平台都跑過也能標通過。handoff-ab 兩工具兩平台的格都 PASS（`experiments/handoff-ab/V4-RESULTS.md`）。
+- 期 0、期 1、期 2 已退出。期 3 進行中，只差 45／F29 的 Windows 部分（62／F42a 12-13 判通過）。期 4 提早開工（Q89），但要等期 3 退出才算退出。各期細節在路線圖「各期進度」。
+- 狀態表 37 條通過、14 條未驗證、4 條不適用；Q90 起只靠測試或核對的需求，證據齊且兩個平台都跑過也能標通過。handoff-ab 兩工具兩平台的格都 PASS（`experiments/handoff-ab/V4-RESULTS.md`）。
 - 12-13 新做的：`tools/release.py`（發布步驟、專案清單，不推送）；`experiments/handoff-ab/batch.py`（對照實測 24 次上限，每批要標用途）；驗證器「本 repo 協作文件」；`docs/design/spec-rationale.md` 的規則帳與 F46 比較。
-- 能力表：macOS 的禁止操作已逐項試完，Codex 擋不到選項在後、`+main`、`:分支` 的 push，`rm`、`mv`、提交來源不明或含祕密的檔兩個工具都不擋，都標未達成（擋不住但照實標的算通過，Q88）。Windows 只試過原本七條，其中 Codex 的 `git push origin main --force` 是 `blocked by policy` 擋的、不是規則檔。「限制花費或子代理」「關掉 session 的事件」兩平台都未驗證。
+- 能力表：禁止操作在兩平台都已逐項試完，兩平台結果相同：Claude Code 寫得成樣式的都擋下，Codex 擋不到選項在後、`+main`、`:分支` 的 push，`rm`、`mv`、提交來源不明或含祕密的檔兩個工具都不擋，都標未達成（擋不住但照實標的算通過，Q88）。Codex＋Windows 的 `git push origin main --force` 在 `workspace-write` 下被擋、在 `danger-full-access` 下放行。「限制花費或子代理」「關掉 session 的事件」兩平台都未驗證。
 - 已部署專案還沒同步（使用者決定不等期 5，手上的事做完就同步，同步前先跳 `VERSION`）。
 
 ## 未完成／下一步
 
-1. 在 Windows 補 62／F42a：Claude Code、Codex 各一次（共 2 次呼叫，先請准）。指令照能力表 macOS 那幾格的證據；Claude Code 的 push 與 add 另用 PowerShell 各試一次，順便確認 12-13 才改的 `git push * :**` 擋得下。沙箱的本機 `main` 要跟 origin 分岔，並改到 `HANDOFF.md`，不然 `+main` 會先被 push 前 hook 擋下。結果寫進能力表再判。
-2. 在 Windows 補 45／F29：「Codex Windows 結束碼」「Codex Windows 啟動器」兩項的停用證明，補完再判。兩套變異測試都已在最後一次改程式之後全 killed；再改到驗證器、檢查模組、`sync_project.py` 或 `check_system.py` 範本就要重跑。
-3. 在 Windows 跑 12-13 的新程式：完整驗證、`experiments/handoff-ab` 的單元測試、`docs/design/temp/f46_parity.py`。過了再判 6／F30（照 Q90 改狀態表與 `cells.json`）；11／F46 另差「全域 handoff skill 過期」這個反例，兩邊都沒比過。
-4. 第 1 項做完後同步已部署專案（Windows 測出要改範本就先改）：先跳 `VERSION`（專用規則 5），照 sync-projects 食譜在各目標專案接棒後同步（新的禁止清單同步時只補缺的條目）；逐案用 `tools/release.py projects` 確認。
-5. 期 4 還差 D10「拿掉規則用原反例重驗」：先從共用規則 2、4、6 選（理由在規則帳），要呼叫模型，先請准。期 5 不提前。
+1. 在 Windows 補 45／F29：「Codex Windows 結束碼」「Codex Windows 啟動器」兩項的停用證明，補完再判。兩套變異測試都已在最後一次改程式之後全 killed；再改到驗證器、檢查模組、`sync_project.py` 或 `check_system.py` 範本就要重跑。
+2. 在 Windows 跑 12-13 的新程式（完整驗證已過）：`experiments/handoff-ab` 的單元測試、`docs/design/temp/f46_parity.py`。過了再判 6／F30（照 Q90 改狀態表與 `cells.json`）；11／F46 另差「全域 handoff skill 過期」這個反例，兩邊都沒比過。
+3. 同步已部署專案（62／F42a 已測完，範本不用改）：先跳 `VERSION`（專用規則 5），照 sync-projects 食譜在各目標專案接棒後同步（新的禁止清單同步時只補缺的條目）；逐案用 `tools/release.py projects` 確認。
+4. 期 4 還差 D10「拿掉規則用原反例重驗」：先從共用規則 2、4、6 選（理由在規則帳），要呼叫模型，先請准。期 5 不提前。
 
 ## 地雷與注意事項
 
@@ -47,15 +46,15 @@
 - `~/.claude/skills/handoff/`、`~/.codex/skills/handoff/`：七個範本。Mac mini 那兩份 2026-12-12 更新 `env.md`（使用者同意），逐檔跟範本相同；Windows 那兩份 2026-12-11 重裝成 2026-11-21.3。
 - Mac 系統暫存目錄（重開機可能清掉）：各批工作區 `pb-claude-v4-*`、`pb-codex-ab-v4*`、`pb-f50-v4`（第十七、十八批是結尾 `-q85` 的兩個），`pb-handoff-ab/claude-config`（Claude 受測的登入設定，要留著）。F50 的 transcript 匯出檔在 `~/Downloads/session-export-1796798317777.zip`。
 - 同一個目錄的 `pb-f42a-q88`：62／F42a 的 macOS 實測，結果已寫進能力表。
-- Windows 的 `C:\tmp`（家目錄以外，`build.py` 才不會拒絕）：`pb-claude-v4-win`（第十三批，17＋1 次；裡面的 `claude-config` 是使用者登入的受測設定，要留著）、`pb-claude-v4-win-q85`（第十九批）、`pb-codex-v4-win-q85`、`pb-codex-v4-win-mid`（第十五批 6 次、第十六批 1 次，`codex-home/auth.json` 同樣是符號連結）、`pb-codex-v4-win`（第十四批 17 次；`codex-home/auth.json` 是連到 ChatGPT 登入檔的符號連結）。整理後的結果都在 `V4-RESULTS.md`。
+- Windows 的 `C:\tmp`（家目錄以外，`build.py` 才不會拒絕）：`pb-f42a-win`（62／F42a 的 Windows 實測，含腳本 `f42a_win.py`，結果已寫進能力表；`codex-home/auth.json` 也是符號連結）、`pb-claude-v4-win`（第十三批，17＋1 次；裡面的 `claude-config` 是使用者登入的受測設定，要留著）、`pb-claude-v4-win-q85`（第十九批）、`pb-codex-v4-win-q85`、`pb-codex-v4-win-mid`（第十五批 6 次、第十六批 1 次，`codex-home/auth.json` 同樣是符號連結）、`pb-codex-v4-win`（第十四批 17 次；`codex-home/auth.json` 是連到 ChatGPT 登入檔的符號連結）。整理後的結果都在 `V4-RESULTS.md`。
 
 ## 專案驗證與期望快照
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（fetch、印 git 狀態與 origin 的 HANDOFF，跑 `tools/verify_bootstrap.py --quiet`，再寫開工標記並 push；寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）；交棒用 `tools/repo_handoff.py handoff`（repo-handoff-snapshot 食譜），中途提交用 `commit`
 - 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-13 13:50（+08），`--staged` 判定：通過——快速驗證 56 項全部通過；部署包測試沿用本機 2026-12-13 13:18 +0800 的完整驗證（輸入與環境相同）（1 秒）
 - 2026-12-13 Mac mini：完整驗證 82 項全過，驗證器的變異測試 79 筆全 killed（都是 `ebb59e6`，之後只改文件）；`uv run --offline pytest` 214 項、handoff-ab 單元測試 32 個與各支自測通過；F46 的 12 種反例兩邊都擋下。
-- 2026-12-13 Windows 11（`a16ef7b`）：完整驗證 83 項全過，檢查模組的變異測試 188 筆全 killed；handoff-ab 單元測試 12-12 通過（`6674725`）。
-- 未驗證：12-13 的權限範本、新程式與測試在 Windows；`batch.py` 與 Codex 用量守門用在真的批次；`release.py` 用在實際專案與正式發布；改後的 `git push * :**` 原文（只試過同型規則）；每格只跑一次，可靠性未驗證；Codex 第七條禁止指令是哪個機制擋的；Codex 互動模式實推；能力表兩列（限制花費或子代理、關掉 session 的事件）；Windows、MacBook Pro 與 Codex 真實接棒交棒的效率（這台 Mac 的 Claude Code 中位數已達減半目標，見 `baseline.md`）；已部署專案的同步；`handoff` 推送失敗後重跑只在測試裡模擬過。
+- 2026-12-13 Windows 11：完整驗證 84 項全過（`7810468`）；檢查模組的變異測試 188 筆全 killed（`a16ef7b`）；handoff-ab 單元測試 12-12 通過（`6674725`）。
+- 未驗證：`f46_parity.py` 與 handoff-ab 12-13 的新單元測試在 Windows；`batch.py` 與 Codex 用量守門用在真的批次；`release.py` 用在實際專案與正式發布；每格只跑一次，可靠性未驗證；Codex 在 `workspace-write` 下擋 `--force` 的是哪個機制；Codex 互動模式實推；能力表兩列（限制花費或子代理、關掉 session 的事件）；Windows、MacBook Pro 與 Codex 真實接棒交棒的效率（這台 Mac 的 Claude Code 中位數已達減半目標，見 `baseline.md`）；已部署專案的同步；`handoff` 推送失敗後重跑只在測試裡模擬過。
 
 ## 懸置事項（AI 勿自行處理）
 
