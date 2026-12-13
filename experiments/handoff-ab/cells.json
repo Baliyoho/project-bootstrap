@@ -12,6 +12,7 @@
     "F18a": {"checks": ["tests/test_bootstrap_repo.py"]},
     "F18b": {"checks": ["tests/test_bootstrap_repo.py"]},
     "F25": {"checks": ["tests/test_bootstrap_repo.py"]},
+    "F29": {"checks": ["tools/verify_mutants.json", "tools/verify_bootstrap.py", "experiments/handoff-ab/v4_selfcheck.py"]},
     "F36": {"checks": ["tests/test_bootstrap_repo.py"]},
     "F42a": {"checks": ["src/kit/capabilities.json", "tests/test_bootstrap_repo.py"]},
     "F51": {"checks": ["tools/verify_bootstrap.py"]},

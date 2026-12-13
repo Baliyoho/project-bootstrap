@@ -532,12 +532,24 @@
     },
     {
       "id": "F29",
-      "result": "未驗證",
+      "result": "通過",
       "scope": "v4 強度：提醒（項次 10）",
       "origin": "需求 v4（docs/design/requirements.md）項次 10",
-      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見路線圖「項目」。 v3 時期記載：v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。列出的證據只證明這些檢查擋得到反例，不證明需求達成。",
-      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判",
+      "unknown": "驗證器 83 項檢查都有停用證明：Windows 2026-12-13 在最後一次改程式之後（`1c056d9`）82 筆全 killed，macOS 同日 79 筆全 killed（`ebb59e6`）；另 8 項的停用比對做在步驟裡。「Codex Windows 結束碼」「Codex Windows 啟動器」只在 Windows 出現，那 3 筆只在 Windows 證明。評分器的每項關鍵檢查由 `v4_selfcheck.py` 停用後重跑同一反例，兩平台都通過。限制：`1c056d9` 加了平台標記之後，macOS 還沒重跑過。",
+      "next": "改了驗證器、評分器或停用證明的清單，受影響的在兩平台重跑",
       "evidence": [
+        {
+          "path": "tools/verify_mutants.json",
+          "scope": "驗證器的停用證明清單，由 `tools/verify_mutants.py` 逐筆停用後重跑，那一項要變 FAIL；只在某個平台出現的檢查標 `platform`"
+        },
+        {
+          "path": "tools/verify_bootstrap.py",
+          "scope": "各項檢查的反例，與「F29 停用證明」：清單沒過期、每一項都有證明"
+        },
+        {
+          "path": "experiments/handoff-ab/v4_selfcheck.py",
+          "scope": "評分器每項關鍵檢查各一份專屬反例與停用證明"
+        },
         {
           "path": "src/project_bootstrap/mutants.py",
           "scope": "變異執行器：在暫存複本逐一套用守門刪改，對應測試要失敗（killed），沒失敗或原文對不上都不算通過"
