@@ -7,6 +7,7 @@ killed whether or not it was caught. 2026-12-07 (v4 phase 1): the fixture is in
 the v4 shape, requirement rows ``| 項次 | ID | …`` spread over sections.
 """
 import copy
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -113,6 +114,62 @@ class RegistryTests(unittest.TestCase):
                        'evidence-unscoped'):
             with self.subTest(change=change):
                 self.assertTrue(validate(mutate(change), BOOK, self.root))
+
+
+class PassClaimTests(unittest.TestCase):
+    """Q86: 「通過」 needs the cell ledger behind it; each way it can fall short is a counterexample."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        (self.root / 'evidence.txt').write_text('x', encoding='utf-8')
+        self.ledger = {
+            'needs': {'F1': {'state': ['s'], 'reviewed': ['r'], 'checks': ['evidence.txt']}},
+            'cells': [{'scenario': s, 'tool': t, 'platform': p, 'verdict': 'PASS', 'reviewed': s == 'r'}
+                      for s in ('s', 'r') for t in ('claude', 'codex') for p in ('macos', 'windows')]}
+        self.row = row('F1', result='通過')
+
+    def errors(self, text=None):
+        path = self.root / registry.CELLS
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(self.ledger) if text is None else text, encoding='utf-8')
+        return validate({'requirements': [self.row, row('F11', parts={})]}, BOOK, self.root)
+
+    def test_backed_claim_is_accepted(self):
+        self.assertEqual(self.errors(), [])
+
+    def test_each_gap_is_named(self):
+        cells = self.ledger['cells']
+        changes = {
+            '缺格': lambda: cells.pop(0),
+            '重複的格': lambda: cells.append(dict(cells[0])),
+            '不是 PASS': lambda: cells[0].update(verdict='FAIL'),
+            '範本已過期': lambda: cells[0].update(stale='範本改了'),
+            '沒有人工核對': lambda: cells[-1].update(reviewed=False),
+            '證據沒列': lambda: self.row.update(evidence=[]),
+            '對應表沒有這個 ID': lambda: self.ledger['needs'].pop('F1'),
+        }
+        base, base_row = copy.deepcopy(self.ledger), copy.deepcopy(self.row)
+        for word, change in changes.items():
+            with self.subTest(gap=word):
+                self.ledger, self.row = copy.deepcopy(base), copy.deepcopy(base_row)
+                cells = self.ledger['cells']
+                change()
+                errors = self.errors()
+                self.assertEqual(len(errors), 1, errors)
+                self.assertIn(word, errors[0])
+
+    def test_missing_or_broken_ledger_blocks_the_claim(self):
+        self.assertTrue(validate({'requirements': [self.row, row('F11', parts={})]}, BOOK, self.root))
+        for text in ('not json', '[]'):
+            with self.subTest(text=text):
+                self.assertEqual(len(self.errors(text)), 1)
+
+    def test_sub_item_cannot_claim_a_pass(self):
+        with mock.patch.dict(registry.SUBITEMS, {'F1': ('a',)}, clear=True):
+            self.row['parts'] = {'a': {'result': '通過', 'scope': '合成'}}
+            self.assertEqual(len(self.errors()), 1)
 
 
 if __name__ == '__main__':

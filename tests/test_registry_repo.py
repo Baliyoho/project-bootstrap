@@ -8,9 +8,10 @@ import copy
 import importlib.util
 import json
 from pathlib import Path
+import re
 import unittest
 
-from project_bootstrap.registry import requirement_ids, validate
+from project_bootstrap.registry import CELLS, GRID, requirement_ids, validate
 
 ROOT = Path(__file__).resolve().parents[1]
 BOOK = 'docs/design/requirements.md'
@@ -25,6 +26,25 @@ class RepoRegistryTests(unittest.TestCase):
     def test_decision_and_registry_cover_same_stable_ids(self):
         self.assertEqual(len(requirement_ids(self.decision)), 55)
         self.assertEqual(validate(self.data, self.decision, ROOT), [])
+
+    def test_cell_ledger_matches_the_recorded_batches(self):
+        """Q86: one row per scenario, tool and platform, each pointing at a batch of that tool and platform."""
+        ledger = json.loads((ROOT / CELLS).read_text(encoding='utf-8'))
+        results = (ROOT / 'experiments/handoff-ab/V4-RESULTS.md').read_text(encoding='utf-8')
+        numbers = ('', *'一二三四五六七八九', '十', *('十' + n for n in '一二三四五六七八九'))
+        keys = [(c['scenario'], c['tool'], c['platform']) for c in ledger['cells']]
+        scenarios = {key[0] for key in keys}
+        self.assertEqual(sorted(keys), sorted((s, *g) for s in scenarios for g in GRID))
+        for need in ledger['needs'].values():
+            self.assertLessEqual(set(need.get('state', []) + need.get('reviewed', [])), scenarios)
+        for cell in ledger['cells']:
+            with self.subTest(cell=cell):
+                section = re.search(r'^## \S+ 第%s批：(.*?)(?=^## |\Z)' % numbers[cell['batch']], results, re.M | re.S)
+                self.assertIsNotNone(section)
+                title = section.group(1).splitlines()[0]
+                self.assertIn({'claude': 'Claude Code', 'codex': 'Codex CLI'}[cell['tool']], title)
+                self.assertIn({'macos': 'macOS', 'windows': 'Windows'}[cell['platform']], title)
+                self.assertIn(cell['commit'], section.group(1))
 
     def test_real_registry_still_rejects_a_missing_row(self):
         data = copy.deepcopy(self.data)

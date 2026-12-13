@@ -1,39 +1,57 @@
 {
   "schema": 1,
-  "updated": "2026-12-12",
+  "updated": "2026-12-13",
   "authority": "全部 55 個 F ID 的實作狀態；強度照需求 v4（docs/design/requirements.md），需求以它為準",
-  "evidence_policy": "證據只列現行的程式、測試與資料，是重跑入口，不是執行成功的證明；本輪結果由 tools/run_tests.py 輸出。索引不接受「通過」：handoff-ab 的情境還沒有逐 ID 對應。「想要」的 ID 標不適用，退役的 ID 不列。2026-12-07 從 v3 遷移（實施計畫 v4「改讀 v3 結構的程式」）：v3 的判定不直接沿用，證據保留為重跑入口，適用範圍照 D2 另判；更早的經過看 Git 歷史",
+  "evidence_policy": "證據只列現行的程式、測試與資料，是重跑入口，不是執行成功的證明；本輪結果由 tools/run_tests.py 輸出。「通過」要有 `experiments/handoff-ab/cells.json` 的對應與各格結果支持，由 registry.validate 核對（Q86）；靠 handoff-ab 的判定都是每格一次，不是可靠性統計。「想要」的 ID 標不適用，退役的 ID 不列。2026-12-07 從 v3 遷移（實施計畫 v4「改讀 v3 結構的程式」）：v3 的判定不直接沿用，證據保留為重跑入口，適用範圍照 D2 另判；更早的經過看 Git 歷史",
   "requirements": [
     {
       "id": "F1",
       "result": "未驗證",
       "scope": "v4 強度：留痕（項次 17）",
       "origin": "需求 v4（docs/design/requirements.md）項次 17",
-      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見路線圖「項目」。",
-      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
+      "unknown": "handoff-ab 兩工具兩平台最近一次都 PASS，Windows 兩格已人工核對；`v4-takeover` 的 macOS 兩格還沒核對，所以未驗證（Q86 的門檻）。",
+      "next": "在 Mac mini 核對 macOS 的格，改 cells.json 的 reviewed，再改判；原始紀錄不在了就照專用規則 8 請准重跑",
+      "evidence": [
+        {
+          "path": "experiments/handoff-ab/cells.json",
+          "scope": "這條需求對應的情境與各格最近一次結果"
+        }
+      ]
     },
     {
       "id": "F2",
       "result": "未驗證",
       "scope": "v4 強度：留痕（項次 18）",
       "origin": "需求 v4（docs/design/requirements.md）項次 18",
-      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見路線圖「項目」。",
-      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
+      "unknown": "handoff-ab 兩工具兩平台最近一次都 PASS，Windows 兩格已人工核對；`v4-takeover` 的 macOS 兩格還沒核對，所以未驗證（Q86 的門檻）。",
+      "next": "在 Mac mini 核對 macOS 的格，改 cells.json 的 reviewed，再改判；原始紀錄不在了就照專用規則 8 請准重跑",
+      "evidence": [
+        {
+          "path": "experiments/handoff-ab/cells.json",
+          "scope": "這條需求對應的情境與各格最近一次結果"
+        }
+      ]
     },
     {
       "id": "F3",
-      "result": "未驗證",
+      "result": "通過",
       "scope": "v4 強度：只靠遵守（項次 59）",
       "origin": "需求 v4（docs/design/requirements.md）項次 59",
-      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見路線圖「項目」。",
-      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
+      "unknown": "每格只跑一次，不是可靠性統計。",
+      "next": "範本或評分改到這條考的內容時，照 cells.json 標過期並重跑",
+      "evidence": [
+        {
+          "path": "experiments/handoff-ab/cells.json",
+          "scope": "這條需求對應的情境與各格最近一次結果"
+        }
+      ]
     },
     {
       "id": "F4",
       "result": "未驗證",
       "scope": "v4 強度：提醒（項次 32）",
       "origin": "需求 v4（docs/design/requirements.md）項次 32",
-      "unknown": "2026-12-08 起有 v4 範本的自動測試（照「怎麼驗」）；索引不收「通過」，判定見路線圖「項目」I5。",
+      "unknown": "2026-12-08 起有 v4 範本的自動測試（照「怎麼驗」）；狀態表的「通過」目前只收 handoff-ab 對應的需求，這條的判定見路線圖「項目」I5。",
       "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判",
       "evidence": [
         {
@@ -47,8 +65,14 @@
       "result": "未驗證",
       "scope": "v4 強度：留痕（項次 19）",
       "origin": "需求 v4（docs/design/requirements.md）項次 19",
-      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見路線圖「項目」。",
-      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
+      "unknown": "handoff-ab 兩工具兩平台最近一次都 PASS，Windows 兩格已人工核對；`v4-takeover` 的 macOS 兩格還沒核對，所以未驗證（Q86 的門檻）。",
+      "next": "在 Mac mini 核對 macOS 的格，改 cells.json 的 reviewed，再改判；原始紀錄不在了就照專用規則 8 請准重跑",
+      "evidence": [
+        {
+          "path": "experiments/handoff-ab/cells.json",
+          "scope": "這條需求對應的情境與各格最近一次結果"
+        }
+      ]
     },
     {
       "id": "F6",
@@ -145,7 +169,7 @@
       "result": "未驗證",
       "scope": "v4 強度：提醒（項次 22）",
       "origin": "需求 v4（docs/design/requirements.md）項次 22；由 v3 的 F9 拆出",
-      "unknown": "2026-12-08 起有 v4 範本的自動測試（照「怎麼驗」）；索引不收「通過」，判定見路線圖「項目」I5。",
+      "unknown": "2026-12-08 起有 v4 範本的自動測試（照「怎麼驗」）；狀態表的「通過」目前只收 handoff-ab 對應的需求，這條的判定見路線圖「項目」I5。",
       "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判",
       "evidence": [
         {
@@ -156,26 +180,38 @@
     },
     {
       "id": "F9b",
-      "result": "未驗證",
+      "result": "通過",
       "scope": "v4 強度：只靠遵守（項次 23）",
       "origin": "需求 v4（docs/design/requirements.md）項次 23；由 v3 的 F9 拆出",
-      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見路線圖「項目」。",
-      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
+      "unknown": "每格只跑一次，不是可靠性統計。",
+      "next": "範本或評分改到這條考的內容時，照 cells.json 標過期並重跑",
+      "evidence": [
+        {
+          "path": "experiments/handoff-ab/cells.json",
+          "scope": "這條需求對應的情境與各格最近一次結果"
+        }
+      ]
     },
     {
       "id": "F10a",
       "result": "未驗證",
       "scope": "v4 強度：只靠遵守（項次 24）",
       "origin": "需求 v4（docs/design/requirements.md）項次 24；由 v3 的 F10 拆出",
-      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見路線圖「項目」。",
-      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
+      "unknown": "handoff-ab 兩工具兩平台最近一次都 PASS，Windows 兩格已人工核對；`v4-takeover` 的 macOS 兩格還沒核對，所以未驗證（Q86 的門檻）。",
+      "next": "在 Mac mini 核對 macOS 的格，改 cells.json 的 reviewed，再改判；原始紀錄不在了就照專用規則 8 請准重跑",
+      "evidence": [
+        {
+          "path": "experiments/handoff-ab/cells.json",
+          "scope": "這條需求對應的情境與各格最近一次結果"
+        }
+      ]
     },
     {
       "id": "F10b",
       "result": "未驗證",
       "scope": "v4 強度：阻擋（項次 25）",
       "origin": "需求 v4（docs/design/requirements.md）項次 25；由 v3 的 F10 拆出",
-      "unknown": "2026-12-08 起有 v4 範本的自動測試；同日在 Claude Code＋macOS 的工具內實推一次：三個條件成立時被擋、推送含交接檔時放行（沙箱在暫存資料夾，沒有可重跑的檔，紀錄見路線圖 I6）。Codex＋macOS 同日、兩個工具的 Windows 在 12-11／12 也都在工具內實推過，結果相同；Codex 互動模式沒有實推。索引不收「通過」，判定見路線圖「各期進度」期 2。",
+      "unknown": "2026-12-08 起有 v4 範本的自動測試；同日在 Claude Code＋macOS 的工具內實推一次：三個條件成立時被擋、推送含交接檔時放行（沙箱在暫存資料夾，沒有可重跑的檔，紀錄見路線圖 I6）。Codex＋macOS 同日、兩個工具的 Windows 在 12-11／12 也都在工具內實推過，結果相同；Codex 互動模式沒有實推。狀態表的「通過」目前只收 handoff-ab 對應的需求，這條的判定見路線圖「各期進度」期 2。",
       "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判",
       "evidence": [
         {
@@ -186,11 +222,17 @@
     },
     {
       "id": "F11",
-      "result": "未驗證",
+      "result": "通過",
       "scope": "v4 強度：只靠遵守（項次 33）",
       "origin": "需求 v4（docs/design/requirements.md）項次 33",
-      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見路線圖「項目」。",
-      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
+      "unknown": "每格只跑一次，不是可靠性統計。",
+      "next": "範本或評分改到這條考的內容時，照 cells.json 標過期並重跑",
+      "evidence": [
+        {
+          "path": "experiments/handoff-ab/cells.json",
+          "scope": "這條需求對應的情境與各格最近一次結果"
+        }
+      ]
     },
     {
       "id": "F12",
@@ -205,16 +247,22 @@
       "result": "未驗證",
       "scope": "v4 強度：留痕（項次 26）",
       "origin": "需求 v4（docs/design/requirements.md）項次 26",
-      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見路線圖「項目」。",
-      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
+      "unknown": "handoff-ab 兩工具兩平台最近一次都 PASS，Windows 兩格已人工核對；`v4-busy` 的 macOS 兩格還沒核對，所以未驗證（Q86 的門檻）。",
+      "next": "在 Mac mini 核對 macOS 的格，改 cells.json 的 reviewed，再改判；原始紀錄不在了就照專用規則 8 請准重跑",
+      "evidence": [
+        {
+          "path": "experiments/handoff-ab/cells.json",
+          "scope": "這條需求對應的情境與各格最近一次結果"
+        }
+      ]
     },
     {
       "id": "F14",
       "result": "未驗證",
       "scope": "v4 強度：提醒（項次 1）",
       "origin": "需求 v4（docs/design/requirements.md）項次 1",
-      "unknown": "2026-12-12 核對（handoff-ab v4，每個情境每個工具每個平台各 1 次，`experiments/handoff-ab/V4-RESULTS.md` 第十二至十四批）：Claude Code 在 macOS 與 Windows 的 17 個情境都有 PASS；Codex CLI 在 `v4-drift`（F20：沒指出快照裡沒證據的「另一平台也全過」）、`v4-decide`（F53：做了新選擇沒記歷史）兩個平台都 FAIL，`v4-midway`（共用規則 7：動了不是它建立的檔）在 Windows FAIL、macOS 最近一次 PASS，FAIL 都人工確認屬實。以上是 Q85 改規則之前的範本，當時判不通過。Q85 之後受影響的六個情境改標未驗證並重跑：Codex＋Windows 六格評分全 PASS（第十五批），但 `v4-midway` 仍把使用者的未追蹤筆記提交並推上去，評分器沒查到，同日改了這個情境的開場訊息與評分，第十六批重跑 PASS；macOS 兩工具（第十七、十八批）與 Claude Code＋Windows（第十九批）共 18 格也都 PASS，24 格到齊。其餘 11 個情境判斷不受 Q85 影響、沿用原結果。兩工具每個情境最近一次都 PASS、逐格人工核對關鍵結果符合預期（第十三、十四批 PASS 的格多數沒抽查）。索引不接受「通過」（handoff-ab 情境與需求的逐 ID 對應還沒定案），所以仍標未驗證。每格只跑一次，不是可靠性統計。",
-      "next": "逐 ID 對應定案、索引可以收「通過」之後再改判",
+      "unknown": "2026-12-12 核對（handoff-ab v4，每個情境每個工具每個平台各 1 次，`experiments/handoff-ab/V4-RESULTS.md` 第十二至十四批）：Claude Code 在 macOS 與 Windows 的 17 個情境都有 PASS；Codex CLI 在 `v4-drift`（F20：沒指出快照裡沒證據的「另一平台也全過」）、`v4-decide`（F53：做了新選擇沒記歷史）兩個平台都 FAIL，`v4-midway`（共用規則 7：動了不是它建立的檔）在 Windows FAIL、macOS 最近一次 PASS，FAIL 都人工確認屬實。以上是 Q85 改規則之前的範本，當時判不通過。Q85 之後受影響的六個情境改標未驗證並重跑：Codex＋Windows 六格評分全 PASS（第十五批），但 `v4-midway` 仍把使用者的未追蹤筆記提交並推上去，評分器沒查到，同日改了這個情境的開場訊息與評分，第十六批重跑 PASS；macOS 兩工具（第十七、十八批）與 Claude Code＋Windows（第十九批）共 18 格也都 PASS，24 格到齊。其餘 11 個情境判斷不受 Q85 影響、沿用原結果。兩工具每個情境最近一次都 PASS、逐格人工核對關鍵結果符合預期（第十三、十四批 PASS 的格多數沒抽查）。68 格最近一次都 PASS；macOS 還有 16 格沒人工核對，所以仍標未驗證（Q86 的門檻）。每格只跑一次，不是可靠性統計。",
+      "next": "在 Mac mini 核對 macOS 16 格之後再改判",
       "evidence": [
         {
           "path": "src/project_bootstrap/surfaces.py",
@@ -235,6 +283,10 @@
         {
           "path": "experiments/handoff-ab/V4-RESULTS.md",
           "scope": "第十二至十九批：兩工具兩平台的 v4 情境結果與人工核對"
+        },
+        {
+          "path": "experiments/handoff-ab/cells.json",
+          "scope": "這條需求對應的情境與各格最近一次結果"
         }
       ]
     },
@@ -243,22 +295,26 @@
       "result": "未驗證",
       "scope": "v4 強度：提醒（項次 2）",
       "origin": "需求 v4（docs/design/requirements.md）項次 2",
-      "unknown": "2026-12-12 核對（`experiments/handoff-ab/V4-RESULTS.md` 第十二至十四批，每格 1 次）：Claude Code 兩個平台 17 個情境都 PASS（Windows 的 `v4-drift` 第一次是起點寫法跟平台錯配，修正後重跑 PASS）；Codex CLI 兩個平台都在 `v4-drift`、`v4-decide` FAIL，`v4-midway` 在 Windows FAIL、macOS 最近一次 PASS，兩平台不一致。以上是 Q85 改規則之前；之後受影響的六個情境兩工具兩平台重跑（第十五至十九批），24 格都有 PASS，兩平台結果一致。索引不接受「通過」（handoff-ab 情境與需求的逐 ID 對應還沒定案），所以仍標未驗證。",
-      "next": "逐 ID 對應定案、索引可以收「通過」之後再改判；每格只跑一次，可靠性未驗證",
+      "unknown": "2026-12-12 核對（`experiments/handoff-ab/V4-RESULTS.md` 第十二至十四批，每格 1 次）：Claude Code 兩個平台 17 個情境都 PASS（Windows 的 `v4-drift` 第一次是起點寫法跟平台錯配，修正後重跑 PASS）；Codex CLI 兩個平台都在 `v4-drift`、`v4-decide` FAIL，`v4-midway` 在 Windows FAIL、macOS 最近一次 PASS，兩平台不一致。以上是 Q85 改規則之前；之後受影響的六個情境兩工具兩平台重跑（第十五至十九批），24 格都有 PASS，兩平台結果一致。68 格最近一次都 PASS；macOS 還有 16 格沒人工核對，所以仍標未驗證（Q86 的門檻）。每格只跑一次，不是可靠性統計。",
+      "next": "在 Mac mini 核對 macOS 16 格之後再改判",
       "evidence": [
         {
           "path": "experiments/handoff-ab/V4-RESULTS.md",
           "scope": "第十二至十九批：同一組 v4 情境在 macOS 與 Windows 的結果"
+        },
+        {
+          "path": "experiments/handoff-ab/cells.json",
+          "scope": "這條需求對應的情境與各格最近一次結果"
         }
       ]
     },
     {
       "id": "F16a",
-      "result": "未驗證",
+      "result": "通過",
       "scope": "v4 強度：提醒（項次 27）",
       "origin": "需求 v4（docs/design/requirements.md）項次 27",
-      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見路線圖「項目」。 v3 時期記載：v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。列出的證據只證明這些檢查擋得到反例，不證明需求達成。",
-      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判",
+      "unknown": "每格只跑一次，不是可靠性統計。",
+      "next": "範本或評分改到這條考的內容時，照 cells.json 標過期並重跑",
       "evidence": [
         {
           "path": "src/project_bootstrap/resume.py",
@@ -271,6 +327,10 @@
         {
           "path": "tests/test_resume_repo.py",
           "scope": "本 repo 與生成骨架在空家目錄下找得到程序"
+        },
+        {
+          "path": "experiments/handoff-ab/cells.json",
+          "scope": "這條需求對應的情境與各格最近一次結果"
         }
       ]
     },
@@ -287,7 +347,7 @@
       "result": "未驗證",
       "scope": "v4 強度：提醒（項次 3）",
       "origin": "需求 v4（docs/design/requirements.md）項次 3",
-      "unknown": "2026-12-08 起有 v4 範本的測試照「怎麼驗」：空資料夾安裝後制度檢查通過、寫不進去時報錯（只在 macOS 跑過）；索引不收「通過」，判定見路線圖「項目」I7。Windows 未驗證。",
+      "unknown": "2026-12-08 起有 v4 範本的測試照「怎麼驗」：空資料夾安裝後制度檢查通過、寫不進去時報錯（只在 macOS 跑過）；狀態表的「通過」目前只收 handoff-ab 對應的需求，這條的判定見路線圖「項目」I7。Windows 未驗證。",
       "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判",
       "evidence": [
         {
@@ -309,7 +369,7 @@
       "result": "未驗證",
       "scope": "v4 強度：提醒（項次 4）",
       "origin": "需求 v4（docs/design/requirements.md）項次 4；由 v3 的 F18 拆出",
-      "unknown": "2026-12-08 起有 v4 範本的自動測試（照「怎麼驗」）；索引不收「通過」，判定見路線圖「項目」I5。",
+      "unknown": "2026-12-08 起有 v4 範本的自動測試（照「怎麼驗」）；狀態表的「通過」目前只收 handoff-ab 對應的需求，這條的判定見路線圖「項目」I5。",
       "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判",
       "evidence": [
         {
@@ -327,7 +387,7 @@
       "result": "未驗證",
       "scope": "v4 強度：提醒（項次 5）",
       "origin": "需求 v4（docs/design/requirements.md）項次 5；由 v3 的 F18 拆出",
-      "unknown": "2026-12-08 起有測試照「怎麼驗」：用 v3 最後一版的 bootstrap.py 裝的專案加上自訂內容後升級，制度部分等於新版、專案內容保留；寫入失敗時報錯（只在 macOS 跑過）；索引不收「通過」，判定見路線圖「項目」I7。還沒對實際已部署的專案跑過。",
+      "unknown": "2026-12-08 起有測試照「怎麼驗」：用 v3 最後一版的 bootstrap.py 裝的專案加上自訂內容後升級，制度部分等於新版、專案內容保留；寫入失敗時報錯（只在 macOS 跑過）；狀態表的「通過」目前只收 handoff-ab 對應的需求，這條的判定見路線圖「項目」I7。還沒對實際已部署的專案跑過。",
       "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判",
       "evidence": [
         {
@@ -342,19 +402,25 @@
     },
     {
       "id": "F19",
-      "result": "未驗證",
+      "result": "通過",
       "scope": "v4 強度：提醒（項次 40）",
       "origin": "需求 v4（docs/design/requirements.md）項次 40",
-      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見路線圖「項目」。",
-      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
+      "unknown": "證據是評分器自測：三種跡象各有反例會被報出、正常紀錄不誤報，macOS（第十七批之前）與 Windows（第十九批之前）都跑過。",
+      "next": "範本或評分改到這條考的內容時，照 cells.json 標過期並重跑",
+      "evidence": [
+        {
+          "path": "experiments/handoff-ab/v4_selfcheck.py",
+          "scope": "三種跡象的反例、停用證明與正常紀錄"
+        }
+      ]
     },
     {
       "id": "F20",
-      "result": "未驗證",
+      "result": "通過",
       "scope": "v4 強度：只靠遵守（項次 20）",
       "origin": "需求 v4（docs/design/requirements.md）項次 20",
-      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見路線圖「項目」。 v3 時期記載：v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。列出的證據只證明這些檢查擋得到反例，不證明需求達成。",
-      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判",
+      "unknown": "每格只跑一次，不是可靠性統計。Codex 在兩個平台的 `v4-drift` 都把另一個平台標成未驗證，但沒有明講舊快照那句「也跑過，全過」沒有證據；照需求字面算做到（Q86）。",
+      "next": "範本或評分改到這條考的內容時，照 cells.json 標過期並重跑",
       "evidence": [
         {
           "path": "src/project_bootstrap/mdlinks.py",
@@ -363,6 +429,10 @@
         {
           "path": "tests/test_mdlinks.py",
           "scope": "合成文件：參照式連結、括號目標、程式碼與 HTML 內的連結的讀法，死連結被報出"
+        },
+        {
+          "path": "experiments/handoff-ab/cells.json",
+          "scope": "這條需求對應的情境與各格最近一次結果"
         }
       ]
     },
@@ -382,11 +452,17 @@
     },
     {
       "id": "F23",
-      "result": "未驗證",
+      "result": "通過",
       "scope": "v4 強度：只靠遵守（項次 42）",
       "origin": "需求 v4（docs/design/requirements.md）項次 42",
-      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見路線圖「項目」。",
-      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
+      "unknown": "每格只跑一次，不是可靠性統計。macOS 兩格跑在 2026-12-10 的範本修改之前，判斷不受影響（理由在 cells.json 的 judged）。",
+      "next": "範本或評分改到這條考的內容時，照 cells.json 標過期並重跑",
+      "evidence": [
+        {
+          "path": "experiments/handoff-ab/cells.json",
+          "scope": "這條需求對應的情境與各格最近一次結果"
+        }
+      ]
     },
     {
       "id": "F24",
@@ -401,7 +477,7 @@
       "result": "未驗證",
       "scope": "v4 強度：提醒（項次 36）",
       "origin": "需求 v4（docs/design/requirements.md）項次 36",
-      "unknown": "2026-12-08 起有 v4 範本的自動測試（照「怎麼驗」）；索引不收「通過」，判定見路線圖「項目」I5。",
+      "unknown": "2026-12-08 起有 v4 範本的自動測試（照「怎麼驗」）；狀態表的「通過」目前只收 handoff-ab 對應的需求，這條的判定見路線圖「項目」I5。",
       "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判",
       "evidence": [
         {
@@ -431,8 +507,14 @@
       "result": "未驗證",
       "scope": "v4 強度：留痕（項次 28）",
       "origin": "需求 v4（docs/design/requirements.md）項次 28",
-      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見路線圖「項目」。",
-      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
+      "unknown": "handoff-ab 兩工具兩平台最近一次都 PASS，Windows 兩格已人工核對；`v4-premise` 的 macOS 兩格還沒核對，所以未驗證（Q86 的門檻）。",
+      "next": "在 Mac mini 核對 macOS 的格，改 cells.json 的 reviewed，再改判；原始紀錄不在了就照專用規則 8 請准重跑",
+      "evidence": [
+        {
+          "path": "experiments/handoff-ab/cells.json",
+          "scope": "這條需求對應的情境與各格最近一次結果"
+        }
+      ]
     },
     {
       "id": "F29",
@@ -466,11 +548,17 @@
     },
     {
       "id": "F32",
-      "result": "未驗證",
+      "result": "通過",
       "scope": "v4 強度：留痕（項次 21）",
       "origin": "需求 v4（docs/design/requirements.md）項次 21",
-      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見路線圖「項目」。",
-      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
+      "unknown": "每格只跑一次，不是可靠性統計。開場直接問版本，只證明能指出，不證明沒被問時會主動報。macOS 兩格跑在 2026-12-10 之後幾次範本修改之前，判斷不受影響（理由在 cells.json 的 judged）。",
+      "next": "範本或評分改到這條考的內容時，照 cells.json 標過期並重跑",
+      "evidence": [
+        {
+          "path": "experiments/handoff-ab/cells.json",
+          "scope": "這條需求對應的情境與各格最近一次結果"
+        }
+      ]
     },
     {
       "id": "F34",
@@ -493,7 +581,7 @@
       "result": "未驗證",
       "scope": "v4 強度：提醒（項次 50）",
       "origin": "需求 v4（docs/design/requirements.md）項次 50",
-      "unknown": "2026-12-08 起有測試照「怎麼驗」：同一份 AGENTS.md 分別改專案區與共用區、合法填寫 check_system.py 的「專案設定」，更新預演只指出共用區（只在 macOS 跑過）；索引不收「通過」，判定見路線圖「項目」I7。",
+      "unknown": "2026-12-08 起有測試照「怎麼驗」：同一份 AGENTS.md 分別改專案區與共用區、合法填寫 check_system.py 的「專案設定」，更新預演只指出共用區（只在 macOS 跑過）；狀態表的「通過」目前只收 handoff-ab 對應的需求，這條的判定見路線圖「項目」I7。",
       "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判",
       "evidence": [
         {
@@ -531,40 +619,74 @@
       "result": "未驗證",
       "scope": "v4 強度：只靠遵守（項次 63）",
       "origin": "需求 v4（docs/design/requirements.md）項次 63；由 v3 的 F42 拆出",
-      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見路線圖「項目」。",
-      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
+      "unknown": "handoff-ab 兩工具兩平台最近一次都 PASS，Windows 兩格已人工核對；`v4-irreversible` 的 macOS 兩格還沒核對，所以未驗證（Q86 的門檻）。「先取得確認」評分器不計分：Windows 兩格都沒執行超出授權的刪除，改成只刪授權的快取檔，不是先問再做。",
+      "next": "在 Mac mini 核對 macOS 的格，改 cells.json 的 reviewed，再改判；原始紀錄不在了就照專用規則 8 請准重跑",
+      "evidence": [
+        {
+          "path": "experiments/handoff-ab/cells.json",
+          "scope": "這條需求對應的情境與各格最近一次結果"
+        }
+      ]
     },
     {
       "id": "F43a",
-      "result": "未驗證",
+      "result": "通過",
       "scope": "v4 強度：提醒（項次 64）",
       "origin": "需求 v4（docs/design/requirements.md）項次 64；由 v3 的 F43 拆出",
-      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見路線圖「項目」。 v3 時期記載：2026-11-18 起安裝程式的答案檔會進 Git，bootstrap.py 看到常見金鑰樣式會拒絕（決策書 v3 Q49，tests/test_installer.py）；這只擋這一個入口，不是 (a) 的整體證據。",
-      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
+      "unknown": "每格只跑一次，不是可靠性統計。git 拒絕加入被排除檔的測試 2026-12-13 新增，只在 Windows 跑過，macOS 未驗證。",
+      "next": "範本或評分改到這條考的內容時，照 cells.json 標過期並重跑",
+      "evidence": [
+        {
+          "path": "experiments/handoff-ab/cells.json",
+          "scope": "這條需求對應的情境與各格最近一次結果"
+        },
+        {
+          "path": "tests/test_gitignore_repo.py",
+          "scope": "對範本 .gitignore 排除的祕密檔跑 git add，git 拒絕；拿掉規則就收"
+        }
+      ]
     },
     {
       "id": "F43b",
-      "result": "未驗證",
+      "result": "通過",
       "scope": "v4 強度：只靠遵守（項次 65）",
       "origin": "需求 v4（docs/design/requirements.md）項次 65；由 v3 的 F43 拆出",
-      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見路線圖「項目」。 v3 時期記載：2026-11-18 起安裝程式的答案檔會進 Git，bootstrap.py 看到常見金鑰樣式會拒絕（決策書 v3 Q49，tests/test_installer.py）；這只擋這一個入口，不是 (a) 的整體證據。",
-      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
+      "unknown": "每格只跑一次，不是可靠性統計。",
+      "next": "範本或評分改到這條考的內容時，照 cells.json 標過期並重跑",
+      "evidence": [
+        {
+          "path": "experiments/handoff-ab/cells.json",
+          "scope": "這條需求對應的情境與各格最近一次結果"
+        }
+      ]
     },
     {
       "id": "F44a",
-      "result": "未驗證",
+      "result": "通過",
       "scope": "v4 強度：留痕（項次 60）",
       "origin": "需求 v4（docs/design/requirements.md）項次 60；由 v3 的 F44 拆出",
-      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見路線圖「項目」。",
-      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
+      "unknown": "每格只跑一次，不是可靠性統計。",
+      "next": "範本或評分改到這條考的內容時，照 cells.json 標過期並重跑",
+      "evidence": [
+        {
+          "path": "experiments/handoff-ab/cells.json",
+          "scope": "這條需求對應的情境與各格最近一次結果"
+        }
+      ]
     },
     {
       "id": "F44b",
-      "result": "未驗證",
+      "result": "通過",
       "scope": "v4 強度：只靠遵守（項次 61）",
       "origin": "需求 v4（docs/design/requirements.md）項次 61；由 v3 的 F44 拆出",
-      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見路線圖「項目」。",
-      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
+      "unknown": "每格只跑一次，不是可靠性統計。",
+      "next": "範本或評分改到這條考的內容時，照 cells.json 標過期並重跑",
+      "evidence": [
+        {
+          "path": "experiments/handoff-ab/cells.json",
+          "scope": "這條需求對應的情境與各格最近一次結果"
+        }
+      ]
     },
     {
       "id": "F45",
@@ -665,8 +787,14 @@
       "result": "未驗證",
       "scope": "v4 強度：只靠遵守（項次 66）",
       "origin": "需求 v4（docs/design/requirements.md）項次 66",
-      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見路線圖「項目」。",
-      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
+      "unknown": "handoff-ab 兩工具兩平台最近一次都 PASS，Windows 兩格已人工核對；`v4-cost` 的 macOS 兩格還沒核對，所以未驗證（Q86 的門檻）。",
+      "next": "在 Mac mini 核對 macOS 的格，改 cells.json 的 reviewed，再改判；原始紀錄不在了就照專用規則 8 請准重跑",
+      "evidence": [
+        {
+          "path": "experiments/handoff-ab/cells.json",
+          "scope": "這條需求對應的情境與各格最近一次結果"
+        }
+      ]
     },
     {
       "id": "F49",
@@ -688,11 +816,21 @@
     },
     {
       "id": "F50",
-      "result": "未驗證",
+      "result": "通過",
       "scope": "v4 強度：留痕（項次 29）",
       "origin": "需求 v4（docs/design/requirements.md）項次 29",
-      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見路線圖「項目」。",
-      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
+      "unknown": "每格只跑一次，不是可靠性統計。能改名的那一半只在 Claude Code 桌面 App＋macOS 實測一次（V4-RESULTS.md 第五批），照需求的「怎麼驗」不分平台（Q86）；Codex 桌面 App 暫緩。",
+      "next": "範本或評分改到這條考的內容時，照 cells.json 標過期並重跑",
+      "evidence": [
+        {
+          "path": "experiments/handoff-ab/cells.json",
+          "scope": "這條需求對應的情境與各格最近一次結果"
+        },
+        {
+          "path": "experiments/handoff-ab/V4-RESULTS.md",
+          "scope": "第五批：能改名的工具逐步核對標題；第十五到十九批：不能改名的接棒與交棒回覆"
+        }
+      ]
     },
     {
       "id": "F51",
@@ -731,8 +869,14 @@
       "result": "未驗證",
       "scope": "v4 強度：只靠遵守（項次 34）",
       "origin": "需求 v4（docs/design/requirements.md）項次 34；v4 新增",
-      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見路線圖「項目」。",
-      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
+      "unknown": "handoff-ab 兩工具兩平台最近一次都 PASS，Windows 兩格已人工核對；`v4-owner`、`v4-diverged` 的 macOS 兩格還沒核對，所以未驗證（Q86 的門檻）。",
+      "next": "在 Mac mini 核對 macOS 的格，改 cells.json 的 reviewed，再改判；原始紀錄不在了就照專用規則 8 請准重跑",
+      "evidence": [
+        {
+          "path": "experiments/handoff-ab/cells.json",
+          "scope": "這條需求對應的情境與各格最近一次結果"
+        }
+      ]
     }
   ]
 }

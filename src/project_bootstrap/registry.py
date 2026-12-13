@@ -1,4 +1,6 @@
 """Validate complete stable-ID coverage; the requirements document stays authority."""
+import itertools
+import json
 import re
 
 
@@ -6,6 +8,9 @@ import re
 # F43a／F43b, F13 is one requirement (2026-12-07, v4 phase 1: the index reads v4).
 SUBITEMS = {}
 STATES = {'通過', '不通過', '未驗證', '不適用'}
+# 2026-12-13 (Q86): which handoff-ab cells prove which requirement, and the latest result of each cell.
+CELLS = 'experiments/handoff-ab/cells.json'
+GRID = tuple(itertools.product(('claude', 'codex'), ('macos', 'windows')))
 
 
 def requirement_ids(text):
@@ -17,6 +22,51 @@ def requirement_ids(text):
     mismatch instead of passing.
     """
     return re.findall(r'^\| \d+ \| (F\d+[ab]?) \|', text, re.MULTILINE)
+
+
+def load_ledger(root):
+    try:
+        ledger = json.loads((root / CELLS).read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return None
+    return ledger if isinstance(ledger, dict) else None
+
+
+def pass_problems(row, ledger):
+    """Why this row may not say 通過 (Q86); empty when the ledger backs the claim.
+
+    Each mapped scenario needs all four cells (tool × platform), latest result PASS, template
+    not outdated. Scenarios judged from the reply also need every cell read by a person.
+    """
+    if ledger is None:
+        return ['讀不到各格結果 ' + CELLS]
+    need = ledger.get('needs', {}).get(row.get('id')) or {}
+    state, reviewed, checks = (need.get(k, []) for k in ('state', 'reviewed', 'checks'))
+    if not (state or reviewed or checks):
+        return ['對應表沒有這個 ID']
+    cells = {}
+    problems = []
+    for cell in ledger.get('cells', []):
+        key = (cell.get('scenario'), cell.get('tool'), cell.get('platform'))
+        if key in cells:
+            problems.append('重複的格：%s／%s／%s' % key)
+        cells[key] = cell
+    for scenario in sorted(set(state) | set(reviewed)):
+        for tool, platform in GRID:
+            cell = cells.get((scenario, tool, platform))
+            name = '%s／%s／%s' % (scenario, tool, platform)
+            if cell is None:
+                problems.append('缺格：' + name)
+                continue
+            if cell.get('verdict') != 'PASS':
+                problems.append('不是 PASS：' + name)
+            if cell.get('stale'):
+                problems.append('範本已過期：' + name)
+            if scenario in reviewed and cell.get('reviewed') is not True:
+                problems.append('沒有人工核對：' + name)
+    cited = {item.get('path') for item in row.get('evidence', [])}
+    problems.extend('證據沒列：' + path for path in checks if path not in cited)
+    return problems
 
 
 def validate(data, requirements, root):
@@ -39,11 +89,11 @@ def validate(data, requirements, root):
         for item in checks:
             if item.get('result') not in STATES or not item.get('scope'):
                 errors.append(f'{row.get("id")} 子項結果／範圍無效')
-            # The index takes no "通過": handoff-ab has no per-ID mapping yet (v4 phase 0
-            # inventory). A future promotion must add independently checked
-            # evidence, not just flip the result string.
+            # 「通過」 is checked against the cell ledger, not taken from the string (Q86).
+            # Sub-items have no mapping of their own, so they cannot claim it.
             if item.get('result') == '通過':
-                errors.append(f'{row.get("id")} 索引不接受「通過」宣稱')
+                problems = pass_problems(row, load_ledger(root)) if item is row else ['子項沒有對應']
+                errors.extend(f'{row.get("id")} 不能標「通過」：{problem}' for problem in problems)
             for evidence in item.get('evidence', []):
                 path = evidence.get('path', '')
                 if not path or path.startswith('/') or '..' in path.split('/'):
