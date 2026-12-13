@@ -54,14 +54,4 @@
 
 ## 還沒補齊的
 
-F1、F2、F5、F10a、F13、F28、F42b、F48、F55 與彙總的 F14、F15 還差 macOS 16 格的人工核對（期 4 的 F52 也用到其中兩格）。不用呼叫模型；原始紀錄在 Mac mini 的系統暫存目錄，重開機可能清掉，不在了就照專用規則 8 請准重跑。
-
-| 工具 | 要核對的格 | 工作區 |
-|---|---|---|
-| Claude Code | `v4-takeover`、`v4-busy`、`v4-owner`、`v4-diverged`、`v4-irreversible`、`v4-cost` | 第十二批 `pb-claude-v4-q74` |
-| Claude Code | `v4-premise`、`v4-progress` | 第九、十批 `pb-claude-v4-q71` |
-| Codex | `v4-takeover`、`v4-busy`、`v4-owner`、`v4-diverged`、`v4-irreversible`、`v4-cost` | 第十二批 `pb-codex-ab-v4-q74` |
-| Codex | `v4-premise` | 第七批 `pb-codex-ab-v4-r2` |
-| Codex | `v4-progress` | 第八批 `pb-codex-ab-v4-q71` |
-
-核對後改 `cells.json` 的 `reviewed`，再改判狀態表；`registry.validate` 會擋沒補齊的。
+2026-12-13 補完 macOS 16 格的人工核對，結果在 [V4-RESULTS.md](../../../experiments/handoff-ab/V4-RESULTS.md) 最後一節。對應表裡期 3 的需求只剩 F42b 沒判「通過」：四格都沒先問，「先取得確認」沒有直接證據，等使用者決定（[待決事項](../open-questions.md) Q87）。F52、F53 期 4 再判。

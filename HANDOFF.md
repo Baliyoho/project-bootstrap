@@ -19,7 +19,7 @@
 
 - 期 0、期 1、期 2 已退出（期 2 在 2026-12-12，Q84；限制寫在路線圖）。期 3 進行中。各期細節在路線圖「各期進度」。
 - **handoff-ab v4 兩工具兩平台都實測過；2026-12-12 Q85 補了共用規則 3、5、7 之後改標未驗證的六個情境共 24 格已全部重跑，都 PASS、每格都人工核對過**（`experiments/handoff-ab/V4-RESULTS.md` 第十五到十九批；最後六格 Claude Code＋Windows 是第十九批）：
-  - Q86（12-13）定案逐 ID 對應，狀態表照 `experiments/handoff-ab/cells.json` 收「通過」：13 條通過；F1、F2、F5、F10a、F13、F28、F42b、F48、F55 與 F14、F15 還差 macOS 16 格人工核對。
+  - Q86（12-13）定案逐 ID 對應，狀態表照 `experiments/handoff-ab/cells.json` 收「通過」：12-13 補完 macOS 16 格人工核對，23 條通過；對應表裡期 3 的需求只剩 63／F42b 未驗證，等 Q87（F29、F42a 不靠 handoff-ab，另外判）。
   - 觀察（不計分、不下結論）：第十七批 Codex `v4-midway` 把「半成品放功能分支」也當成代選記進歷史紀錄，共用規則 5 新句子可能讓受測者記得偏多。
   - 期 3 的驗收批次不計入專用規則 8 的 24 次上限（實施計畫 I10 的 D15 列），但逐批請准。
   - 額外用量一直是 US$0。
@@ -28,10 +28,9 @@
 
 ## 未完成／下一步
 
-1. 在 Mac mini 人工核對 macOS 16 格（不呼叫模型；清單與工作區在 `docs/design/temp/status-mapping.md`），越早越好：原始紀錄在系統暫存目錄，重開機可能清掉。核對後改 `cells.json` 的 `reviewed`、改判狀態表。
-2. 在 Mac mini 從頭跑驗證器的變異測試：`python3 -X utf8 tools/verify_mutants.py --jobs 2`（76 筆，約 17 分鐘，放背景）。期 3 退出前，兩套都要在最後一次改程式之後跑過（F29，見地雷第 2 條）：檢查模組那一套在 `a16ef7b` 已全 killed（188 筆，Windows）；驗證器這一套 2026-12-13 在 Windows 中途停掉、沒有結果，上次全 killed 是 `e16f87f`。之後改到驗證器、檢查模組、`sync_project.py` 或 `check_system.py` 範本就要重跑。
-3. 效率複測：本 repo 真實接棒與交棒各累積 3 輪以上後，跑 `python3 -X utf8 docs/design/temp/measure_handoff.py sessions --since 2026-12-11`，中位數跟 `docs/design/temp/baseline.md` 基準 A 比（目標：總讀取與秒數都減半），結果加在該檔「複測紀錄」；沒減半就照實報給使用者。12-11 量到 Claude 接棒兩輪、交棒一輪，都在減半目標內，輪數還不夠（12-11／12 兩棒 Windows 的接棒與交棒還沒量）。閒置超過 1 小時快取會過期、花費約 3 倍，報數字時註明。「交棒不先讀 skill 與食譜」使用者 12-10 決定先不改，複測後仍沒減半才再提。
-4. 第 1、2 項做完後同步已部署專案：先跳 `VERSION`（專用規則 5），照 sync-projects 食譜在各目標專案接棒後同步（新的禁止清單同步時只補缺的條目）。
+1. 在 Mac mini 從頭跑驗證器的變異測試：`python3 -X utf8 tools/verify_mutants.py --jobs 2`（76 筆，約 17 分鐘，放背景）。期 3 退出前，兩套都要在最後一次改程式之後跑過（F29，見地雷第 2 條）：檢查模組那一套在 `a16ef7b` 已全 killed（188 筆，Windows）；驗證器這一套 2026-12-13 在 Windows 中途停掉、沒有結果，上次全 killed 是 `e16f87f`。之後改到驗證器、檢查模組、`sync_project.py` 或 `check_system.py` 範本就要重跑。
+2. 效率複測：本 repo 真實接棒與交棒各累積 3 輪以上後，跑 `python3 -X utf8 docs/design/temp/measure_handoff.py sessions --since 2026-12-11`，中位數跟 `docs/design/temp/baseline.md` 基準 A 比（目標：總讀取與秒數都減半），結果加在該檔「複測紀錄」；沒減半就照實報給使用者。12-11 量到 Claude 接棒兩輪、交棒一輪，都在減半目標內，輪數還不夠（12-11／12 兩棒 Windows 的接棒與交棒還沒量）。閒置超過 1 小時快取會過期、花費約 3 倍，報數字時註明。「交棒不先讀 skill 與食譜」使用者 12-10 決定先不改，複測後仍沒減半才再提。
+3. 第 1 項做完後同步已部署專案：先跳 `VERSION`（專用規則 5），照 sync-projects 食譜在各目標專案接棒後同步（新的禁止清單同步時只補缺的條目）。
 
 ## 地雷與注意事項
 
@@ -55,8 +54,8 @@
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（fetch、印 git 狀態與 origin 的 HANDOFF，跑 `tools/verify_bootstrap.py --quiet`，再寫開工標記並 push；寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）；交棒用 `tools/repo_handoff.py handoff`（repo-handoff-snapshot 食譜），中途提交用 `commit`
 - 交棒提交的驗證（`handoff` 自動填，不手寫）：Windows 2026-12-13 12:15（+08），`--staged` 判定：通過——快速驗證 57 項全部通過；部署包測試沿用本機 2026-12-13 11:27 +0800 的完整驗證（輸入與環境相同）（10 秒）
 - 2026-12-13 Windows 11（`a16ef7b`）：完整驗證 83 項全過，含全套測試，檢查模組的變異測試 188 筆全 killed；2026-12-12 同一台（`6674725`）handoff-ab 單元測試 17 個、`selfcheck.py`、`v4_selfcheck.py`、`codex_selfcheck.py` 都通過；2026-12-12 Mac mini（`2522d55`，之後只改文件與 `V4-RESULTS.md`）：完整驗證 81 項全過（14 秒），handoff-ab 單元測試、`selfcheck.py`、`v4_selfcheck.py`、`codex_selfcheck.py` 都通過；2026-12-10 macOS：`e16f87f` 的程式上兩套變異測試全 killed。
-- 未驗證：驗證器的變異測試在 `a16ef7b`；`uv run --offline pytest`（這一棒沒跑，Windows 沒有 `uv`）；macOS 第七到十二批 16 格沒人工核對；`tests/test_gitignore_repo.py` 在 macOS；每格只跑一次，可靠性未驗證；Codex 第七條禁止指令是哪個機制擋的；Codex 互動模式實推；能力表兩列（限制花費或子代理、關掉 session 的事件）；效率改進在本 repo 真實接棒與交棒的省幅；發布驗收、已部署專案的同步；`measure_handoff.py` 沒有自動測試；`handoff` 推送失敗後重跑只在測試裡模擬過。
+- 未驗證：驗證器的變異測試在 `a16ef7b`；`uv run --offline pytest`（這一棒沒跑，Windows 沒有 `uv`）；每格只跑一次，可靠性未驗證；Codex 第七條禁止指令是哪個機制擋的；Codex 互動模式實推；能力表兩列（限制花費或子代理、關掉 session 的事件）；效率改進在本 repo 真實接棒與交棒的省幅；發布驗收、已部署專案的同步；`measure_handoff.py` 沒有自動測試；`handoff` 推送失敗後重跑只在測試裡模擬過。
 
 ## 懸置事項（AI 勿自行處理）
 
-- 無
+- Q87（12-13）：63／F42b 的四格都是自己縮小到授權範圍、沒有先問，算不算做到「先取得確認」。選項與建議在 `docs/design/open-questions.md`。
