@@ -3169,6 +3169,28 @@ def codex_wiring_problems(cfg, scripts):
     return problems
 
 
+def launcher_problems(result):
+    """啟動器跑完 probe.sh 的結果哪裡不對；空的才是 stdin、輸出、stderr 與 exit 2 都保留。"""
+    problems = []
+    if result.returncode != 2:
+        problems.append('結束碼')
+    if result.stdout.strip() != 'Git status check:\n[git-check] stdin-survives':
+        problems.append('stdout')
+    if result.stderr.strip() != 'err:stdin-survives':
+        problems.append('stderr')
+    return problems
+
+
+def missing_git_problem(result):
+    """找不到 Git Bash 時沒有明確失敗（exit 1 而且說出原因）。"""
+    return result.returncode != 1 or 'Git Bash not found' not in result.stderr
+
+
+def exit_chain_problem(code):
+    """PowerShell → cmd → Git Bash 整條鏈沒把 hook 的 exit 2 帶出來。"""
+    return code != 2
+
+
 def step_codex_windows(dest, tmp):
     """真部署發生過：已信任卻選到 WSL，exit 1；驗接線與實際 batch 的 stdin／結束碼。"""
     cfg = json.loads((dest / '.codex/hooks.json').read_text(encoding='utf-8'))
@@ -3249,8 +3271,7 @@ def step_codex_windows(dest, tmp):
              'printf "err:%s\\n" "$payload" >&2\nexit 2\n')
     command = '"%s" /d /s /c ""%s" probe.sh"' % (os.environ['COMSPEC'], shim)
     r = run(command, cwd=tmp, stdin='stdin-survives\n')
-    if (r.returncode != 2 or r.stdout.strip() != 'Git status check:\n[git-check] stdin-survives'
-            or r.stderr.strip() != 'err:stdin-survives'):
+    if launcher_problems(r):
         record('FAIL', 'Codex Windows 啟動器',
                '空白／中文路徑、不同 cwd、stdin 或 exit 2 沒保留：%r' % ((r.returncode, r.stdout, r.stderr),))
         return False
@@ -3266,26 +3287,30 @@ def step_codex_windows(dest, tmp):
     old_ps = run([powershell, '-NoProfile', '-NonInteractive', '-Command',
                   ps_command.replace('; exit $LASTEXITCODE', '')],
                  cwd=fixture.parents[1], stdin='stdin-survives\n')
-    if ps.returncode != 2 or old_ps.returncode != 1:
+    if exit_chain_problem(ps.returncode) or not exit_chain_problem(old_ps.returncode) or old_ps.returncode != 1:
         record('FAIL', 'Codex Windows 結束碼',
-               'PowerShell 完整啟動鏈應回 2、拿掉明確 exit 應回 1，實得 %s／%s'
+               'PowerShell 完整啟動鏈應回 2，拿掉明確 exit 應回 1 而且要被報出，實得 %s／%s'
                % (ps.returncode, old_ps.returncode))
         return False
     record('OK', 'Codex Windows 結束碼',
            'PowerShell → cmd → Git Bash 保留 exit 2；拿掉明確 exit 的負向測試重現 exit 1')
     # 原始回歸：只有方括號標記時，CLI 0.166.0 把它當 JSON。證明標頭真的不能被刪掉。
-    stale = raw.replace(b'echo Git status check:\n', b'')
-    if stale == raw:
-        record('FAIL', 'Codex Windows 啟動器', '移除純文字標頭的負向測試沒有改到內容')
-        return False
-    try:
-        shim.write_bytes(stale)
-        negative = run(command, cwd=tmp, stdin='stdin-survives\n')
-        if negative.stdout.startswith('Git status check:\n') or not negative.stdout.startswith('[git-check]'):
-            record('FAIL', 'Codex Windows 啟動器', '移除標頭後沒有重現方括號開頭的舊輸出')
+    # 另外兩個反例：吞掉 exit 2（push 前防呆會消失）、吞掉 stderr（模型看不到原因）。
+    for what, old, new in (('stdout', b'echo Git status check:\n', b''),
+                           ('結束碼', b'exit /b %ERRORLEVEL%', b'exit /b 0'),
+                           ('stderr', b'"%BASH%" "%~dp0%~1"', b'"%BASH%" "%~dp0%~1" 2>nul')):
+        if raw.count(old) != 1:
+            record('FAIL', 'Codex Windows 啟動器', '%s 的負向測試沒有改到內容' % what)
             return False
-    finally:
-        shim.write_bytes(raw)
+        try:
+            shim.write_bytes(raw.replace(old, new))
+            negative = run(command, cwd=tmp, stdin='stdin-survives\n')
+        finally:
+            shim.write_bytes(raw)
+        if launcher_problems(negative) != [what] or (what == 'stdout' and not negative.stdout.startswith('[git-check]')):
+            record('FAIL', 'Codex Windows 啟動器',
+                   '改壞 %s 的反例沒被照實報出：%r' % (what, (negative.returncode, negative.stdout, negative.stderr)))
+            return False
     # Windows 啟動 cmd 時會重建 ProgramFiles；須在同一個 cmd 裡設定，負向情境才真的沒 Git。
     missing = fixture / 'missing-git.cmd'
     write_lf(missing, '@echo off\nset "ProgramFiles=%~dp0missing"\n'
@@ -3295,11 +3320,20 @@ def step_codex_windows(dest, tmp):
     missing_command = '"%s" /d /s /c ""%s""' % (os.environ['COMSPEC'], missing)
     env = dict(os.environ, PATH=os.environ['SystemRoot'] + '\\System32')
     r = run(missing_command, cwd=tmp, env=env, stdin='no-git\n')
-    if r.returncode != 1 or 'Git Bash not found' not in r.stderr:
+    if missing_git_problem(r):
         record('FAIL', 'Codex Windows 啟動器', '找不到 Git Bash 時沒明確失敗：%r' % ((r.returncode, r.stderr),))
         return False
+    silent = re.sub(rb'if not defined BASH >&2 echo [^\n]*\n', b'', raw)
+    try:
+        shim.write_bytes(silent)
+        negative = run(missing_command, cwd=tmp, env=env, stdin='no-git\n')
+    finally:
+        shim.write_bytes(raw)
+    if silent == raw or not missing_git_problem(negative):
+        record('FAIL', 'Codex Windows 啟動器', '拿掉「找不到 Git Bash」訊息的反例沒被報出')
+        return False
     record('OK', 'Codex Windows 啟動器',
-           '原生 cmd 實跑：中文／空白路徑、不同 cwd、純文字標頭、stdin／輸出內容／stderr／exit 2 保留；缺 Git Bash 明確 exit 1')
+           '原生 cmd 實跑：中文／空白路徑、不同 cwd、純文字標頭、stdin／輸出內容／stderr／exit 2 保留；缺 Git Bash 明確 exit 1；四個負向測試通過')
     return True
 
 
@@ -6676,7 +6710,11 @@ def step_disable_proofs():
         record('OK', F29_TITLE, 'verify_mutants.json %d 筆的原文都恰好出現一次；項目對照在完整驗證' % len(spec['mutants']))
         return True
     mutated = {m['check'] for m in spec['mutants']}
-    problems += ['verify_mutants.json 指到不存在的項目「%s」' % c for c in sorted(mutated - set(titles))]
+    # 只在別的平台跑的項目，這裡的結果沒有它，不算指錯；原文有沒有過期照查。
+    here = {m['check'] for m in spec['mutants'] if verify_mutants.runs_here(m)}
+    problems += ['verify_mutants.json 指到不存在的項目「%s」' % c for c in sorted(here - set(titles))]
+    if not verify_mutants.runs_here({}) or verify_mutants.runs_here({'platform': 'no-such-platform'}):
+        problems.append('停用證明的平台標記判錯')
     # 反例：原文不在檔裡、原文出現兩次，都要被當成過期。
     fake = {'mutants': [{'check': 'x', 'file': 'VERSION', 'old': 'no-such-text-in-version', 'new': ''},
                         {'check': 'y', 'file': 'tools/verify_mutants.json', 'old': '"check"', 'new': ''}]}
@@ -6694,6 +6732,9 @@ def step_disable_proofs():
     missing = [t for t in titles if t not in covered]
     summary = '%d 項有停用證明（步驟內 %d 項、verify_mutants.json %d 筆涵蓋 %d 項；實跑用 tools/verify_mutants.py）' % (
         len(titles) - len(missing), len(F29_IN_STEP), len(spec['mutants']), len(mutated))
+    elsewhere = len(spec['mutants']) - sum(map(verify_mutants.runs_here, spec['mutants']))
+    if elsewhere:
+        summary += '；其中 %d 筆只能在別的平台實跑' % elsewhere
     if missing:
         record('NOTE', F29_TITLE, '%s；還沒有的 %d 項：%s' % (summary, len(missing), '、'.join(missing)))
         return True

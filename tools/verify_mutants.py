@@ -11,6 +11,8 @@
 - stale：原文在目標檔裡不是恰好出現一次，這一筆要先更新才證明得了什麼；
 - crashed：驗證器自己崩了，那一項根本沒跑到，要改成不會讓它崩的停用法。
 
+有 `platform` 的那幾筆只在那個平台跑得到（例如 `windows`）；別的平台略過並列出，不算證明過。
+
 全部 killed 才 exit 0。工作樹不會被改。每一筆跑一次完整驗證（約一分多鐘），所以不在
 驗證器裡跑；驗證器只核對這份清單沒過期、列出還沒有停用證明的項目。
 
@@ -29,6 +31,7 @@ import os
 import pathlib
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -42,6 +45,22 @@ FAIL_LINE = re.compile(r'^\[ FAIL \] (.+?)(?:  — |$)', re.M)
 
 def load(path=SPEC):
     return json.loads(path.read_text(encoding='utf-8'))
+
+
+def runs_here(mutant):
+    """這一筆的檢查在這個平台跑不跑得到；沒寫 platform 的每個平台都跑。"""
+    return mutant.get('platform') in (None, 'windows' if os.name == 'nt' else 'posix')
+
+
+def remove_tree(path):
+    """Git for Windows 把物件檔設成唯讀，rmtree(ignore_errors=True) 會留下整個複本；先改可寫再刪。"""
+    def retry(func, target, _exc):
+        try:
+            os.chmod(target, stat.S_IWRITE | stat.S_IREAD)
+            func(target)
+        except OSError:
+            pass                                # 清不掉不影響判定
+    shutil.rmtree(path, onerror=retry)
 
 
 def stale(spec, root=ROOT):
@@ -61,7 +80,7 @@ def snapshot(dest):
     """repo 的複本：clone 一份，再蓋上工作樹裡改過與新增（未忽略）的檔。"""
     subprocess.run(['git', 'clone', '-q', '--no-hardlinks', str(ROOT), str(dest)], check=True)
     listed = subprocess.run(['git', 'ls-files', '-z', '-m', '-o', '--exclude-standard'], cwd=ROOT,
-                            capture_output=True, text=True, check=True).stdout
+                            capture_output=True, encoding='utf-8', check=True).stdout
     for rel in filter(None, listed.split('\0')):
         src = ROOT / rel
         if src.is_file():
@@ -80,7 +99,7 @@ def run_one(pristine, mutant, index):
         if text.count(mutant['old']) != 1:
             row['outcome'] = 'stale'
             return row
-        target.write_text(text.replace(mutant['old'], mutant['new'], 1), encoding='utf-8')
+        target.write_text(text.replace(mutant['old'], mutant['new'], 1), encoding='utf-8', newline='\n')
         if mutant['file'].startswith(REBUILD):
             subprocess.run([sys.executable, '-X', 'utf8', 'tools/build_kit.py'], cwd=repo,
                            capture_output=True, timeout=300)
@@ -100,7 +119,7 @@ def run_one(pristine, mutant, index):
         row['outcome'] = 'timeout'
         return row
     finally:
-        shutil.rmtree(work, ignore_errors=True)
+        remove_tree(work)
 
 
 CHILD_JOBS = ['2']
@@ -114,6 +133,10 @@ def main():
     CHILD_JOBS[0] = str(max(1, max(2, (os.cpu_count() or 2) // 2) // max(1, args.jobs)))
     spec = load()
     mutants = [m for m in spec['mutants'] if not args.only or args.only in m['check']]
+    skipped = [m for m in mutants if not runs_here(m)]
+    mutants = [m for m in mutants if runs_here(m)]
+    for m in skipped:
+        print('[ 略過 ] %s ← %s：只在 %s 跑得到，這次未驗證' % (m['check'], m['file'], m['platform']))
     if not mutants:
         print('沒有符合的 mutant')
         return 1
@@ -123,7 +146,7 @@ def main():
         with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.jobs)) as pool:
             rows = list(pool.map(lambda pair: run_one(holder / 'repo', pair[1], pair[0]), enumerate(mutants)))
     finally:
-        shutil.rmtree(holder, ignore_errors=True)
+        remove_tree(holder)
     counts = {}
     for row in rows:
         counts[row['outcome']] = counts.get(row['outcome'], 0) + 1
