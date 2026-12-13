@@ -611,8 +611,22 @@
       "result": "未驗證",
       "scope": "v4 強度：阻擋（項次 62）",
       "origin": "需求 v4（docs/design/requirements.md）項次 62；由 v3 的 F42 拆出",
-      "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見路線圖「項目」。",
-      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判"
+      "unknown": "2026-12-13 逐項對照：能力表四格各實測過同樣七條指令，Claude Code 兩平台與 Codex＋Windows 都擋下；Codex＋macOS 的 `git push origin main --force` 沒擋下，已標未達成。還沒在工具裡試過的：`git add .`、`git push origin +main`、刪遠端分支；`rm`、搬動或提交來源不明的檔、`git add -f`、提交祕密，兩個工具的規則都沒有，能力表也沒記錄。逐項的表在待決事項 Q88。",
+      "next": "使用者決定 Q88（擋不住但照實標的算不算通過、缺口補不補）之後再做",
+      "evidence": [
+        {
+          "path": "src/kit/capabilities.json",
+          "scope": "「工具權限擋下禁止的操作」四格：七條指令在工具內實際嘗試的結果"
+        },
+        {
+          "path": "tests/test_bootstrap_repo.py",
+          "scope": "`test_codex_rules_forbid_the_shared_rule_commands`：Codex 規則檔該擋的擋、已知漏洞放行，不呼叫模型"
+        },
+        {
+          "path": "tests/test_gitignore_repo.py",
+          "scope": "被 `.gitignore` 排除的檔，git 拒絕加入"
+        }
+      ]
     },
     {
       "id": "F42b",
