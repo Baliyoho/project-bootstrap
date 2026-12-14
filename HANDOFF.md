@@ -18,7 +18,7 @@
 ## 目前進度
 
 - 期 0 到期 3 已退出，期 4 進行中；各期細節在路線圖「各期進度」，需求逐條的狀態在 `docs/status.json`。
-- [改進建議261214.md](docs/design/temp/改進建議261214.md) 的 17 項都已做好，兩個平台都驗過。
+- [改進建議261214.md](archive/docs/改進建議261214.md) 的 17 項都已做好，兩個平台都驗過。
 - 驗證器拆成入口 `tools/verify_bootstrap.py`（只有 `PLAN` 排程與兩層的判斷）加 `tools/verification/` 的模組，指令與判定文字不變；每項檢查的分層、先後與停用證明寫在 `PLAN` 一筆，各模組放什麼在入口檔檔頭。
 - 維護與支援平台分開（Q94）：本 repo 只在 macOS 改與驗，Windows 只為部署驗證或產品實測接棒。發出去之前要有兩個平台對同一份部署內容的紀錄，`tools/deploy_records.py` 看現況：`2026-12-14.2` 這份 macOS 已通過，等 Windows。
 - 7 個已部署專案都同步到 `2026-12-14.2` 並已交棒，7 個都已確認（專案清單在 Mac mini 的 `.git/deployed-projects.json`，不提交）。
