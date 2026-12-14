@@ -254,6 +254,31 @@ class ProjectsTest(Sandbox):
             code, found = self.states()
             self.assertEqual((found['one'][0], found['two'][0]), ('待確認', '待確認'))
 
+    def test_missing_or_misplaced_files_after_confirmation_are_pending(self):
+        """2026-12-14：更新預演略過缺檔、搬移也沒算進去，HANDOFF.md 不見都還是「已確認」。"""
+        one = self.lab / 'one'
+        self.assertEqual(self.call('projects', self.inventory, '--confirm', one)[0], 0)
+        self.assertEqual(self.states()[1]['one'][0], '已確認')
+        for rel, why in (('.claude/hooks/pre-push-handoff.sh', 'check_system.py 沒通過'),
+                         ('.claude/skills/handoff/mode-b.md', 'check_system.py 沒通過'),
+                         ('HANDOFF.md', 'check_system.py 沒通過'),
+                         ('tools/check_system.py', '沒有 tools/check_system.py')):
+            with self.subTest(missing=rel):
+                (one / rel).unlink()
+                state, line = self.states()[1]['one']
+                self.assertEqual(state, '待確認')
+                self.assertIn(why, line)
+                self.git('checkout', '-q', '--', rel, cwd=one)
+        (one / 'ARCHITECTURE.md').rename(one / 'ARCHITECT.md')
+        state, line = self.states()[1]['one']
+        self.assertEqual(state, '待確認')
+        self.assertIn('ARCHITECT.md（要搬到新位置）', line)
+        code, shown = self.call('projects', self.inventory, '--confirm', one)
+        self.assertEqual(code, 2, shown)
+        self.assertIn('ARCHITECT.md（要搬到新位置）', shown)
+        (one / 'ARCHITECT.md').rename(one / 'ARCHITECTURE.md')
+        self.assertEqual(self.states()[1]['one'][0], '已確認', '復原後不必重新確認')
+
     def test_shared_result_is_not_reused_without_a_matching_record(self):
         for more in (None, {'bootstrap_sha256': '0'}, {'version': '2000-01-01.1'}, {'result': '未驗證'}):
             if more is not None:

@@ -12,7 +12,8 @@ tag：標籤要指的是 main 的 HEAD。它跟受驗的 commit 相同、或兩�
   記下兩個 hash；不同就對 HEAD 重驗。沒通過就報錯、不打標籤。紀錄寫進標籤訊息，並加進 `docs/releases.json`
   （標籤之後的 commit 才提交它，所以標籤指的內容就是受驗的內容）。推送標籤是對外發布，要使用者另外同意，本程式不推。
 projects：清單就是 `sync_project.py --inventory` 那一份私人清單，不進公開 repo；確認結果記在同一列的 `confirmed`。
-  已確認＝確認時的版本、專案現在的版本與本 repo 的 VERSION 都相同，而且現在更新預演沒有東西要改；其餘都是待確認。
+  已確認＝確認時的版本、專案現在的版本與本 repo 的 VERSION 都相同，而且現在更新預演沒有東西要改或搬、
+  專案自己的 check_system.py 現在也通過；其餘都是待確認。更新預演遇到缺檔只略過不報（同步不做補裝），缺檔靠後者抓。
   --confirm 只查各專案自己的部分：版本、更新預演、它自己的 check_system.py。共用部分的驗證沿用發布紀錄，並印出
   來源、取得時間與適用範圍；沒有對得上的發布紀錄時，共用部分標未驗證。不改專案的任何檔。
 
@@ -33,6 +34,7 @@ import tempfile
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MAIN = 'main'
 RELEASES = 'docs/releases.json'
+CHECKER = 'tools/check_system.py'
 LOCAL = 'release-verified.json'
 VERSION_FORM = re.compile(r'\d{4}-\d{2}-\d{2}(\.\d+)?')
 DEPLOYED = re.compile(r'<!-- 共用制度開始 source: \S+ v(\S+)')
@@ -177,10 +179,21 @@ def deployed_version(project):
 
 
 def preview(project, gen):
-    """更新預演：有哪些共用內容跟本版不同。"""
+    """更新預演：有哪些共用內容跟本版不同，或還在舊位置、等著搬。"""
     import sync_project
     plan = sync_project.sync(project, gen)
-    return list(plan.errors) + [rel for _, _, rel in plan.writes]
+    return (list(plan.errors) + [rel for _, _, rel in plan.writes]
+            + ['%s（要搬到新位置）' % old.relative_to(project).as_posix() for old, _, _ in plan.moves])
+
+
+def own_check(project):
+    """跑專案自己的 check_system.py（只讀）→ (通過與否, 最後一行或沒過的原因)。"""
+    if not (project / CHECKER).is_file():
+        return False, '沒有 ' + CHECKER
+    done = subprocess.run([sys.executable, '-X', 'utf8', '-B', CHECKER], cwd=project,
+                          capture_output=True, text=True, encoding='utf-8', errors='replace')
+    last = (done.stdout.strip().splitlines() or done.stderr.strip().splitlines() or ['沒有輸出'])[-1]
+    return not done.returncode, last if not done.returncode else '結束碼 %d，%s' % (done.returncode, last)
 
 
 def look(project, row, gen):
@@ -200,6 +213,9 @@ def look(project, row, gen):
         changed = preview(project, gen)
         if changed:
             why.append('更新預演還有 %d 項要改：%s' % (len(changed), '、'.join(changed[:5])))
+        passed, last = own_check(project)
+        if not passed:
+            why.append('專案自己的 check_system.py 沒通過：%s' % last)
     return mine, why
 
 
@@ -210,11 +226,9 @@ def confirm(project, row, gen):
     changed = preview(project, gen)
     if changed:
         raise Stop('更新預演還有東西要改，部署結果不等於這一版：%s' % '、'.join(changed))
-    done = subprocess.run([sys.executable, '-X', 'utf8', '-B', 'tools/check_system.py'], cwd=project,
-                          capture_output=True, text=True, encoding='utf-8', errors='replace')
-    last = (done.stdout.strip().splitlines() or [done.stderr.strip()])[-1]
-    if done.returncode:
-        raise Stop('專案自己的 check_system.py 沒通過（結束碼 %d）：%s' % (done.returncode, last))
+    passed, last = own_check(project)
+    if not passed:
+        raise Stop('專案自己的 check_system.py 沒通過：%s' % last)
     shared, why = published(current)
     if shared:
         print('[共用部分] 沿用：來源 %s（受驗 %s）、取得時間 %s\n  適用範圍：%s\n  環境：%s' % (

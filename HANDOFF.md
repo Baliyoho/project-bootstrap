@@ -25,8 +25,8 @@
 
 ## 未完成／下一步
 
-1. 改進建議第一批（發現 1、2、3、7，`tools/repo_handoff.py`）2026-12-14 在 macOS 修好，`commit` 起要帶 `--claim`；Windows 未驗證。其餘發現的順序由使用者決定。
-2. 6／F30 核對專案清單的搬移與缺檔情境（建議 4）。11／F46 在 Windows 補驗，先核對比較腳本起點與失敗原因（建議 12），兩平台都還缺全域 handoff skill 過期的反例。兩項分開判定。
+1. 改進建議第一批（發現 1、2、3、7，`tools/repo_handoff.py`）2026-12-14 在 macOS 修好，`commit` 起要帶 `--claim`；第二批（發現 4、12，`tools/release.py`、`f46_parity.py`）同日在 macOS 修好。兩批 Windows 都未驗證。其餘發現的順序由使用者決定。
+2. 在 Windows 補驗，兩項分開判定：6／F30 跑 `tests/test_release_repo.py`；11／F46 跑 `docs/design/temp/f46_parity.py`（結束碼 0 才算，2 是起點或對照不合、結果不算數）。
 3. 已部署專案清單在 Mac mini 的 `.git/deployed-projects.json`（不提交）。`check_system.py` 範本兩個待修見地雷，下一批範本更新後同步前跳版。
 4. 期 4 還差 D10「拿掉規則用原反例重驗」：先從共用規則 2、4、6 選（理由在規則帳），先核對用量守門（建議 5），模型批次逐批請准。期 5 不提前。
 
