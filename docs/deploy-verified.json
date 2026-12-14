@@ -1,1 +1,18 @@
-[]
+[
+ {
+  "platform": "macOS",
+  "scope": "完整驗證",
+  "bootstrap_sha256": "82453e838c77ab620ed3c063d6879bf0a4fd26d39bb628e20a2ddc2b09375357",
+  "version": "2026-12-14.2",
+  "result": "通過",
+  "verdict": "判定：通過——部署包驗證 85 項全部通過",
+  "verified_commit": "02308b6d7ff502cc603e59f7a2840fb70137a3af",
+  "verified_at": "2026-12-14T22:09:16+08:00",
+  "environment": {
+   "os": "Darwin 27.2.0 arm64",
+   "python": "3.15.2",
+   "git": "git version 2.54.0 (Apple Git-157)"
+  },
+  "command": "python3 -X utf8 tools/verify_bootstrap.py --full --quiet"
+ }
+]
