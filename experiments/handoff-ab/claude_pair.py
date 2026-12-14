@@ -171,9 +171,8 @@ def cli_reported(run):
 
 def launch(root, run, meta, name):
     """跑一格。先過用量守門與 preflight；寫 run-config、串流、stderr 與 wall。"""
-    before = claude_cli.last_limit_problem(root)
-    if before:
-        raise RuntimeError('用量守門（呼叫前）：上一格%s，這一次不呼叫' % before)
+    claude_cli.usage_gate(root)
+    batch.gate('claude', meta['scenario'])
     if claude_cli.preflight(root, quiet=True):
         raise RuntimeError('Claude preflight 未過；先跑 run.py preflight 看原因')
     env = run_env(root)
@@ -188,7 +187,7 @@ def launch(root, run, meta, name):
         'session_id': session_id,
         'prompt_sha256': hashlib.sha256(prompt.encode()).hexdigest(),
         'snapshot_sha256': meta['snapshot_sha256']}, ensure_ascii=False, indent=2) + '\n')
-    batch.charge(root, name)
+    batch.charge(root, name, 'claude', meta['scenario'])
     start = time.monotonic()
     with (run / EVENTS).open('w', encoding='utf-8', newline='') as stdout, \
             (run / 'stderr.txt').open('w', encoding='utf-8', newline='') as stderr:

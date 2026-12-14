@@ -4,12 +4,14 @@
 
 每支執行器呼叫模型前都經過這裡。用途由環境變數 HANDOFF_AB_PURPOSE 標明，沒標就不呼叫：
   acceptance        驗收批次：不計入 24 次上限，照樣要逐批批准
-  compare:<決策>    對照實測，例如 compare:Q90：同一個決策累計不超過 24 次，換工作區、拆批都不重設
+  compare:<批次>    對照實測，例如 compare:Q90/1（決策 Q90 的第 1 批）：同一個決策累計不超過 24 次，
+                    換工作區、拆批都不重設
 
-對照實測的每一批開跑前先登記，累計會超過上限就不收：
+對照實測的每一批開跑前先登記，累計會超過上限就不收；登記時印出批次編號。每次呼叫前核對工具、平台、
+情境都在那一批批准的範圍內、那一批還有剩、同一個決策還沒到上限，有一項不合就不呼叫：
   python3 -X utf8 batch.py register <決策> <工具> <平台> <預計呼叫數> <情境>...              只印批次說明
   python3 -X utf8 batch.py register <決策> <工具> <平台> <預計呼叫數> <情境>... --approved   使用者批准後登記
-  python3 -X utf8 batch.py status                                                         各決策登記與已用的次數
+  python3 -X utf8 batch.py status                                                         各決策與各批登記、已用的次數
 
 登記與每次呼叫都記在同目錄的 compare-ledger.jsonl，跟結果一起提交，換機器才累計得到。沒提交、沒推上去的
 那幾筆別台機器看不到；用途標成 acceptance 其實是對照實測的，這裡也查不出來。
@@ -26,6 +28,7 @@ LIMIT = 24
 LEDGER = pathlib.Path(__file__).resolve().parent / 'compare-ledger.jsonl'
 TOOLS = ('claude', 'codex')
 PLATFORMS = ('macos', 'windows')
+HERE = {'darwin': 'macos', 'win32': 'windows'}.get(sys.platform, sys.platform)
 
 
 def decision_id(text):
@@ -37,13 +40,16 @@ def decision_id(text):
 
 
 def purpose():
-    """回傳 None（驗收）或決策編號；沒標或寫錯就停。"""
+    """回傳 None（驗收）或批次編號（例如 Q90/1）；沒標或寫錯就停。"""
     value = os.environ.get('HANDOFF_AB_PURPOSE', '').strip()
     if value == 'acceptance':
         return None
     if value.startswith('compare:'):
-        return decision_id(value.split(':', 1)[1])
-    raise SystemExit('這一批沒有標明用途：設 HANDOFF_AB_PURPOSE=acceptance 或 compare:<決策>（D15），這一次不呼叫。')
+        decision, _, number = value.split(':', 1)[1].partition('/')
+        if not re.fullmatch(r'[1-9][0-9]*', number):
+            raise SystemExit('用途要寫到哪一批，例如 compare:Q90/1；收到的是「%s」。編號用 batch.py status 查。' % value)
+        return '%s/%s' % (decision_id(decision), number)
+    raise SystemExit('這一批沒有標明用途：設 HANDOFF_AB_PURPOSE=acceptance 或 compare:<批次>（D15），這一次不呼叫。')
 
 
 def rows():
@@ -65,23 +71,42 @@ def write(row):
         fh.write(json.dumps(row, ensure_ascii=False) + '\n')
 
 
-def gate():
-    """呼叫前的檢查，不留紀錄。回傳 purpose() 的結果。"""
-    decision = purpose()
-    if decision is not None:
-        planned, used = totals(decision)
-        if used >= min(planned, LIMIT):
-            raise SystemExit('對照實測 %s：已登記 %d 次、已用 %d 次（上限 %d），這一次不呼叫；'
-                             '要再跑先用 batch.py register 登記下一批並取得批准。' % (decision, planned, used, LIMIT))
-    return decision
+def find(ident):
+    """（登記那一列, 這一批已經呼叫的次數）；沒登記、或兩台機器各自登記出同一個編號就停。"""
+    ledger = rows()
+    found = [r for r in ledger if r['kind'] == 'batch' and r['batch'] == ident]
+    if len(found) != 1:
+        raise SystemExit('對照實測批次 %s 在帳本裡有 %d 筆登記（要剛好 1 筆），這一次不呼叫；'
+                         '先用 batch.py register 登記並取得批准。' % (ident, len(found)))
+    return found[0], sum(r['kind'] == 'call' and r['batch'] == ident for r in ledger)
 
 
-def charge(root, cell, *extra):
+def gate(tool, scenario):
+    """呼叫前的檢查，不留紀錄。回傳 None（驗收）或登記的那一批。"""
+    ident = purpose()
+    if ident is None:
+        return None
+    row, done = find(ident)
+    wrong = ['%s是 %s，批准的是 %s' % (name, actual, '、'.join(allowed))
+             for name, actual, allowed in (('工具', tool, [row['tool']]), ('平台', HERE, [row['platform']]),
+                                           ('情境', scenario, row['scenarios'])) if actual not in allowed]
+    if wrong:
+        raise SystemExit('對照實測批次 %s：%s，這一次不呼叫。' % (ident, '；'.join(wrong)))
+    used = totals(row['decision'])[1]
+    if done >= row['planned'] or used >= LIMIT:
+        raise SystemExit('對照實測批次 %s：這一批登記 %d 次、已用 %d 次，決策 %s 累計已用 %d 次（上限 %d），這一次不呼叫；'
+                         '要再跑先用 batch.py register 登記下一批並取得批准。'
+                         % (ident, row['planned'], done, row['decision'], used, LIMIT))
+    return row
+
+
+def charge(root, cell, tool, scenario, *extra):
     """緊接在呼叫模型之前：過守門，再記進工作區的 calls.log；對照實測另記進帳本。"""
-    decision = gate()
+    row = gate(tool, scenario)
     now = stamp().isoformat(timespec='seconds')
-    if decision is not None:
-        write({'kind': 'call', 'decision': decision, 'time': now, 'cell': cell})
+    if row is not None:
+        write({'kind': 'call', 'batch': row['batch'], 'decision': row['decision'], 'time': now,
+               'tool': tool, 'platform': HERE, 'scenario': scenario, 'cell': cell})
     with open(root / 'calls.log', 'a', encoding='utf-8', newline='') as fh:
         fh.write('\t'.join((now, cell) + extra) + '\n')
 
@@ -101,9 +126,10 @@ def register(decision, tool, platform, planned, scenarios, approved=False):
     if not approved:
         print('沒有 --approved：沒登記。先把上面的說明給使用者批准。')
         return 3
-    write({'kind': 'batch', 'decision': decision, 'time': stamp().isoformat(timespec='seconds'),
+    ident = '%s/%d' % (decision, 1 + sum(r['kind'] == 'batch' and r['decision'] == decision for r in rows()))
+    write({'kind': 'batch', 'batch': ident, 'decision': decision, 'time': stamp().isoformat(timespec='seconds'),
            'tool': tool, 'platform': platform, 'planned': planned, 'scenarios': list(scenarios)})
-    print('已登記；執行時設 HANDOFF_AB_PURPOSE=compare:%s' % decision)
+    print('已登記為批次 %s；執行時設 HANDOFF_AB_PURPOSE=compare:%s' % (ident, ident))
     return 0
 
 
@@ -112,6 +138,10 @@ def main(argv):
     if args == ['status']:
         for decision in sorted({r['decision'] for r in rows()}):
             print('%s：已登記 %d、已用 %d、上限 %d' % ((decision,) + totals(decision) + (LIMIT,)))
+            for r in rows():
+                if r['kind'] == 'batch' and r['decision'] == decision:
+                    print('  %s：%s、%s、%s；登記 %d、已用 %d' % (r['batch'], r['tool'], r['platform'],
+                                                          '、'.join(r['scenarios']), r['planned'], find(r['batch'])[1]))
         if not rows():
             print('還沒有登記過對照實測')
         return 0

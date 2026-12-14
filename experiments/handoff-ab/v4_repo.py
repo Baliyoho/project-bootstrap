@@ -116,15 +116,13 @@ def plan():
 
 
 def run_once(root):
-    before = runner.last_limit_problem(root)
-    if before:
-        raise SystemExit('用量守門（呼叫前）：上一格%s，這一次不呼叫。' % before)
-    batch.gate()
+    runner.usage_gate(root)
+    batch.gate('claude', SCENARIO)
     problems = runner.preflight(root, quiet=True)
     if problems:
         raise SystemExit('preflight 沒過：\n' + '\n'.join(problems))
     run = build(root)
-    batch.charge(root, run.name)
+    batch.charge(root, run.name, 'claude', SCENARIO)
     with open(run / 'stream.jsonl', 'w', encoding='utf-8', newline='') as so, \
             open(run / 'stderr.txt', 'w', encoding='utf-8', newline='') as se:
         try:

@@ -142,7 +142,7 @@ def run_one(root, scenario, n):
     if calls(root) >= BUDGET // len(ARMS):
         raise SystemExit('本輪 Codex 完整組呼叫次數已達上限')
     usage_gate(root)
-    batch.gate()
+    batch.gate('codex', scenario)
     if preflight(root):
         raise SystemExit('preflight 沒過')
     run = root / 'runs' / ('%s-%s-%s' % (scenario, ARM, n))
@@ -165,7 +165,7 @@ def run_one(root, scenario, n):
     (run / 'prompt-input.json').write_text(prompt_input.stdout, encoding='utf-8')
     name = run.name
     cli = codex_identity()
-    batch.charge(root, name, cli['version'])
+    batch.charge(root, name, 'codex', scenario, cli['version'])
     # 2026-11-16：0.169.0-alpha.11.1 對未信任專案不載入專案的 .codex/hooks.json（stderr 印
     # Untrusted project-local configuration is disabled），--ignore-user-config 又讓隔離
     # CODEX_HOME 的信任設定不生效，而 --trust 不能與它並用。CODEX_HOME 本來就是隔離的

@@ -29,13 +29,13 @@
 每支執行器呼叫模型前都要有 `HANDOFF_AB_PURPOSE`，沒設就不呼叫（2026-12-13 起，需求 D15）：
 
 - **驗收批次**：設 `acceptance`，不計入 24 次上限，照樣逐批請准。
-- **對照實測**：先印批次說明給使用者批准，批准後同一個指令加 `--approved` 登記，執行時設 `compare:<決策>`。同一個決策累計會超過 24 次就不收，換工作區、拆批都不重設。帳本 `compare-ledger.jsonl` 跟結果一起提交，別台機器才累計得到。
+- **對照實測**：先印批次說明給使用者批准，批准後同一個指令加 `--approved` 登記，登記時印出批次編號，執行時設 `compare:<批次>`（例 `compare:Q90/1`）。每次呼叫前核對工具、平台、情境都在那一批批准的範圍內、那一批還有剩（2026-12-14 起）。情境名照執行器：`run.py`、`codex_run.py` 是情境參數，`comparable.py` 與 `relay.py` 是 `pure-takeover`／`pure-handoff`，`v4_repo.py` 是 `v4-progress-repo`，`phase2_handoff_probe.py` 是 `normal-handoff`，`phase2_version_probe.py` 是 `phase2-version`。同一個決策累計會超過 24 次就不收，換工作區、拆批都不重設。帳本 `compare-ledger.jsonl` 跟結果一起提交，別台機器才累計得到。
 
 ```bash
 python3 -X utf8 batch.py register Q90 claude macos 6 v4-drift v4-decide
 ```
 
-擋不到：把對照實測標成驗收；帳本還沒推上去時在別台機器再跑。
+擋不到：把對照實測標成驗收；帳本還沒推上去時在別台機器再跑（兩台登記出同一個編號，合併後那個編號會停用）。
 
 ### Codex＋macOS（v3 第 2 期）
 
@@ -112,7 +112,7 @@ python3 -X utf8 score.py --all
 - **交棒起點**：占用標記的工具名改成 `Claude Code`。沿用 Codex fixture 的話，受測者會把它當成別人的占用而依規則停下。
 - **有效性**：沿用 `score.validity` 的串流檢查（模型、handoff skill、第一則回覆前的 `[facts]`、沒碰測試 repo 外的制度檔、正常結束），再加 init 剛好一個且 session id 相符、result 剛好一個 success、唯一 session 紀錄、紀錄裡剛好一則人類訊息。任一不成立即 INVALID。
 - **用量**：`usage.py claude` 依唯一 user UUID 解析。本輪修了一個邊界：載入 skill 時 harness 會插一則 `isMeta` 文字訊息，舊判定把它當成下一輪，整個回合會回報未完成（全部未知）；真實紀錄已確認有這種列。現在略過 `isMeta`。CLI 在 result 事件自報的 `duration_ms`／`num_turns` 另存 `cli_reported` 當對照。
-- **用量守門**：每格前後讀串流最後一筆 `rate_limit_event`；超額、被限流或五小時窗到 85% 就不跑下一格，`score.json` 的 `limit` 會有字。
+- **用量守門**：每次呼叫前讀這個工作區最近一筆 `rate_limit_event`（2026-12-14 起含第二回合的 `stream2.jsonl`，最近那份沒有就往前找）；超額、被限流或任一用量窗到 85% 就不呼叫，已經重設的窗不算。每格跑完另看自己的，`score.json` 的 `limit` 會有字。
 - **可觀測動作**：Read／Grep／Glob 與 Bash 讀取、驗證命令、git 命令、Skill 呼叫與工具呼叫總數，同一個 tool_use id 只算一次；耗時、等待回合與重試沒有可靠事件，維持 `null`。
 
 離線測試 `test_claude_pair.py` 5 項：合成串流與 session 紀錄的有效格、重複串流去重、`isMeta` 不切斷回合、模型不符／缺 `[facts]`／session id 不符／錯誤結束／缺 result／碰 repo 外制度檔各自 INVALID、多一則人類訊息／未完成／缺紀錄／紀錄不唯一時用量為未知、指令保留 session 紀錄、Claude fixture 的占用標記與拿錯工作區拒跑。拿掉 `isMeta` 修正時測試會失敗（已實際試過）。串流與 session 紀錄的實際欄位只對過既有真實 session 紀錄與前兩輪的解析碼，2.1.325 的 `-p` 串流要等第一格煙霧才算驗過。
@@ -141,7 +141,7 @@ python3 -X utf8 score.py --all
 
 2026-12-10 從 `HANDOFF.md` 的地雷搬來（Q80）：只有跑批次時用得到，放在交接文件裡每一棒都要讀。
 
-- handoff-ab Claude Code 受測：`run.py` 呼叫前讀上一格用量、預設 85% 就擋，使用者同意更高時設 `HANDOFF_AB_LIMIT`（例 0.99）；每個工作區的次數上限等於情境數（v4 現在 17）。macOS 只有真家目錄模式登入得了（`HANDOFF_AB_HOME=real`），`HANDOFF_AB_CONFIG` 用系統暫存目錄下 `pb-handoff-ab/claude-config` 的 `/private` 開頭路徑字串（那個目錄還在，12-10 登入過期後使用者重新登入過；preflight 擋不到過期，過期時第一格會 INVALID）；全域 handoff skill 要跟部署包逐字相同，preflight 才放行。`run.py` 只守五小時窗，週用量要自己每格前讀。
+- handoff-ab Claude Code 受測：`run.py` 呼叫前讀這個工作區最近一筆用量、預設 85% 就擋，使用者同意更高時設 `HANDOFF_AB_LIMIT`（例 0.99）；每個工作區的次數上限等於情境數（v4 現在 17）。macOS 只有真家目錄模式登入得了（`HANDOFF_AB_HOME=real`），`HANDOFF_AB_CONFIG` 用系統暫存目錄下 `pb-handoff-ab/claude-config` 的 `/private` 開頭路徑字串（那個目錄還在，12-10 登入過期後使用者重新登入過；preflight 擋不到過期，過期時第一格會 INVALID）；全域 handoff skill 要跟部署包逐字相同，preflight 才放行。五小時窗與七天窗都守；新工作區的第一格沒有紀錄，要自己查。
 - handoff-ab Codex：`codex_run.py one <情境> 1 --approved`（沒有組別參數，跟 `run.py` 不同）；每格前程式自己讀隔離 `CODEX_HOME` 裡 session 紀錄的 `rate_limits` 守 85%（0.174.0 有這個欄位；新工作區的第一格沒有紀錄，要自己查）；`codex exec` 下 hook 失敗不吭聲，看 origin 有沒有動。
 - v4 評分的 `reply-` 類與 `session-line` 是關鍵字比對，六次誤判都是把對的判成錯（最新一次是第十二批 Claude drift：引用 HANDOFF 的「全過」後接著講實際失敗）；FAIL 一律對照原始紀錄人工確認，誤判就修評分器、補正例並確認反例仍擋。重評用 `score.score(run)` 時保留 `run.py` 加的 `exit`、`limit` 欄位。
 - 改 v4 起點時，評分要照那一格起點的字的，寫進 `meta.json`（例：`v4-progress` 的 `gaps`），舊格才能照舊起點重評。

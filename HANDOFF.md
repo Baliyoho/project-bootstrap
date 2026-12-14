@@ -18,14 +18,14 @@
 ## 目前進度
 
 - 期 0 到期 3 已退出，期 4 進行中；各期細節在路線圖「各期進度」，需求逐條的狀態在 `docs/status.json`。
-- [改進建議261214.md](docs/design/temp/改進建議261214.md) 的 17 項：1、2、3、4、7、8、9、10、12、15、16、17 已做好，兩個平台都驗過；5、6、11、13、14 還沒做。
+- [改進建議261214.md](docs/design/temp/改進建議261214.md) 的 17 項：1、2、3、4、7、8、9、10、12、15、16、17 已做好，兩個平台都驗過；5、11、13 已做好，只在 macOS 驗過；6 還沒做，14 還剩自動核對需求項次與 ID 的檢查（`run.py` 的「九成」已改）。
 - 驗證器拆成入口 `tools/verify_bootstrap.py`（只有 `PLAN` 排程與兩層的判斷）加 `tools/verification/` 的模組，指令與判定文字不變；每項檢查的分層、先後與停用證明寫在 `PLAN` 一筆，各模組放什麼在入口檔檔頭。
 - 7 個已部署專案都同步到 `2026-12-14` 並已交棒；4 個已確認、3 個待確認（Q93）。
 
 ## 未完成／下一步
 
 1. 第三批的範本改動還沒跳版、沒同步到 7 個專案：使用者說先不同步，等開口再做，同步前先跳版。專案清單在 Mac mini 的 `.git/deployed-projects.json`（不提交）。
-2. 期 4 還差 D10「拿掉規則用原反例重驗」：先從共用規則 2、4、6 選（理由在規則帳）。跑模型批次之前先修用量守門與帳本（發現 5、11、13），批次逐批請准。發現 14 順手修，6 在期 5 前修。期 5 不提前。
+2. 期 4 還差 D10「拿掉規則用原反例重驗」：先從共用規則 2、4、6 選（理由在規則帳）。用量守門與帳本已修好；對照實測先 `batch.py register`，執行時設 `compare:<決策>/<批>`，批次逐批請准。發現 14 順手修，6 在期 5 前修。期 5 不提前。
 
 ## 地雷與注意事項
 
@@ -45,10 +45,11 @@
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
 - 交棒提交的驗證（`handoff` 自動填，不手寫）：Windows 2026-12-14 19:51（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；部署包測試沿用本機 2026-12-14 18:18 +0800 的完整驗證（輸入與環境相同）（8 秒）
-- macOS 2026-12-14：完整驗證 83 項、pytest 228 項、驗證器的變異測試 82 筆全 killed（3 筆 Windows 專用的略過）、handoff-ab 單元測試 32 項、`f46_parity.py` 結束碼 0（都是 `ff87482`）；檢查模組的變異測試 188 筆全 killed（新的執行器，9 組對照都先通過，約 10 秒）、`tests/test_mutants.py` 4 項（都是 `2bd58ef`）。
+- macOS 2026-12-14：完整驗證 83 項、pytest 228 項、驗證器的變異測試 82 筆全 killed（3 筆 Windows 專用的略過）、handoff-ab 單元測試 32 項、`f46_parity.py` 結束碼 0（都是 `ff87482`）；檢查模組的變異測試 188 筆全 killed（新的執行器，9 組對照都先通過，約 10 秒）、`tests/test_mutants.py` 4 項（都是 `2bd58ef`）；修用量守門與帳本之後 handoff-ab 單元測試 39 項、`selfcheck.py`、`v4_selfcheck.py`、`codex_selfcheck.py`、`v4_repo.py selfcheck` 全過，九處守門逐一停用都被測試抓到。
 - Windows 11 2026-12-14：完整驗證 85 項（最後一次在 `fde262f` 的內容）；`tests/test_release_repo.py` 12 項、`f46_parity.py` 結束碼 0、驗證器的變異測試 85 筆全 killed、handoff-ab 單元測試 32 項（都是 `e922dae` 的程式；handoff-ab 的測試要把 `TEMP` 指到使用者資料夾以外，否則上層的 `~/.claude` 會讓 5 項出錯）；檢查模組的變異測試 188 筆全 killed（修好執行器之後；12-13 那次有 82 筆是誤算，不算數）。
 - 未驗證：
-  - 沒在真實情況用過：`batch.py` 與 Codex 用量守門、`release.py` 正式發布、`handoff` 推送失敗後重跑。
+  - Windows：12-14 改過的用量守門與帳本（`experiments/handoff-ab/`）。
+  - 沒在真實情況用過：`batch.py` 與兩工具的用量守門、`release.py` 正式發布、`handoff` 推送失敗後重跑。
   - Codex：Windows 在真正的 `workspace-write` 下擋不擋 `git push origin main --force`（12-12 那次實際生效的是 `read-only`，要先在隔離的 `CODEX_HOME` 設好 Windows 沙箱，要呼叫模型、先請准）；互動模式實推；已部署專案同步後的 hook（含新 session）。
   - 能力表兩列：限制花費或子代理、關掉 session 的事件。
   - handoff-ab 每格只跑一次，可靠性未驗證；MacBook Pro 與 Codex 真實接棒交棒的效率（Windows 的 Claude Code 12-14 量過，沒到減半目標，見 `docs/design/temp/baseline.md`）。

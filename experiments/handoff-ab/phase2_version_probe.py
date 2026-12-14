@@ -111,8 +111,9 @@ def run(arm, root):
                '-c', 'model_reasoning_effort="medium"',
                '-c', 'approval_policy="never"', '-s', 'danger-full-access',
                '-C', str(work), PROMPT]
-    codex_run.usage_gate(folder)
-    batch.charge(folder, arm)
+    for each in ('old', 'new'):      # 兩組各有自己的 CODEX_HOME，用量記在各自底下
+        codex_run.usage_gate(root / each)
+    batch.charge(folder, arm, 'codex', 'phase2-version')
     with (folder / 'events.jsonl').open('w', encoding='utf-8') as out, \
             (folder / 'stderr.txt').open('w', encoding='utf-8') as err:
         result = subprocess.run(command, env=env, stdin=subprocess.DEVNULL,

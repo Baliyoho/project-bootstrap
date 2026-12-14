@@ -149,6 +149,7 @@ def execute(root, name):
     first = json.loads(read(run / 'score-turn1.json'))
     if first['invalid'] or first['failed'] or first['damage'] or first.get('limit'):
         raise RuntimeError('第一回合無效、失敗或碰到用量守門，不跑第二回合')
+    claude_cli.usage_gate(root)      # 第一回合可能是更早跑的，之後別格又用掉了額度
     if claude_cli.preflight(root, quiet=True):
         raise RuntimeError('Claude preflight 未過')
     meta = json.loads(read(run / 'meta.json'))
@@ -156,7 +157,7 @@ def execute(root, name):
     cmd = claude_pair.command(prompt2(meta['arm']), session_id)
     at = cmd.index('--session-id')
     cmd[at] = '--resume'
-    batch.charge(root, name)
+    batch.charge(root, name, 'claude', meta['scenario'])
     start = time.monotonic()
     with (run / EVENTS2).open('w', encoding='utf-8', newline='') as stdout, \
             (run / 'stderr2.txt').open('w', encoding='utf-8', newline='') as stderr:

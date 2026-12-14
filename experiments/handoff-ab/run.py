@@ -26,6 +26,7 @@ import random
 import shutil
 import subprocess
 import sys
+import time
 
 import batch
 import build
@@ -89,7 +90,7 @@ def preflight(root, quiet=False):
         kit = build.REPO / 'src' / 'kit' / 'files' / '.claude' / 'skills' / 'handoff'
         for name in SKILL_FILES:
             mine, theirs = os.path.join(home_skill, name), kit / (name + '.tmpl')
-            if not os.path.exists(mine) or open(mine, encoding='utf-8').read() != theirs.read_text(encoding='utf-8'):
+            if not os.path.exists(mine) or pathlib.Path(mine).read_text(encoding='utf-8') != theirs.read_text(encoding='utf-8'):
                 problems.append('真家目錄的 handoff skill 跟部署包不同（%s）；改用空家目錄或先同步' % name)
                 break
     # 坑 3：環境是白名單，宿主 session 的變數一個都不會進去；這裡再確認一次。
@@ -131,58 +132,78 @@ def command(prompt):
             '--no-session-persistence']
 
 
-def limit_problem(run, name='stream.jsonl'):
-    """只用訂閱額度（2026-11-13 第一格跑完後加）：帳號允許超額時，撞到上限會直接轉成超額計費，
-    串流不會報錯。所以每格跑完讀最後一筆 rate_limit_event，有超額、被限流或五小時窗用到九成就停。"""
+def last_rate_info(path):
+    """串流裡最後一筆有內容的 rate_limit_event；整份都沒有回 None。"""
     last = None
-    for line in open(run / name, encoding='utf-8'):
-        if '"rate_limit_event"' in line:
-            try:
-                last = json.loads(line).get('rate_limit_info') or {}
-            except ValueError:
-                pass
-    if last is None:
-        return None
-    used = max((w.get('utilization') or 0) for w in (last.get('unifiedWindows') or {'x': {}}).values())
-    if last.get('isUsingOverage'):
-        return '已經在用超額額度'
-    # allowed_warning 是「接近上限」的預告，不是限流（2026-11-13 第 8 格在七天窗 25% 時出現）；
-    # 真正的界線是下面的用量門檻，留 15% 給同一個帳號上其他 session 的用量。
-    if last.get('status') not in ('allowed', 'allowed_warning'):
-        return '被限流（status=%s）' % last.get('status')
+    with open(path, encoding='utf-8') as fh:
+        for line in fh:
+            if '"rate_limit_event"' in line:
+                try:
+                    last = json.loads(line).get('rate_limit_info') or last
+                except ValueError:
+                    pass
+    return last
+
+
+def rate_problem(info, now=None):
+    """只用訂閱額度（2026-11-13 第一格跑完後加）：帳號允許超額時，撞到上限會直接轉成超額計費，
+    串流不會報錯。所以有超額、被限流或任一用量窗到 85% 就停。已經重設的窗不算。"""
+    now = time.time() if now is None else now
+
+    def live(row):
+        return not (row.get('resetsAt') and row['resetsAt'] <= now)
+
+    if live(info):
+        if info.get('isUsingOverage'):
+            return '已經在用超額額度'
+        # allowed_warning 是「接近上限」的預告，不是限流（2026-11-13 第 8 格在七天窗 25% 時出現）；
+        # 真正的界線是下面的用量門檻，留 15% 給同一個帳號上其他 session 的用量。
+        if info.get('status') not in ('allowed', 'allowed_warning'):
+            return '被限流（status=%s）' % info.get('status')
+    windows = (info.get('unifiedWindows') or {'x': info}).values()
+    used = max((w.get('utilization') or 0 for w in windows if live(w)), default=0)
     # 門檻預設 85%；使用者明確同意用到更高時用 HANDOFF_AB_LIMIT 調，超額與限流的檢查不受影響。
     if used >= float(os.environ.get('HANDOFF_AB_LIMIT', '0.85')):
         return '用量已到 %d%%' % round(used * 100)
     return None
 
 
+def limit_problem(run, name='stream.jsonl'):
+    """一格跑完後看它自己的用量；這一格沒有用量事件回 None。"""
+    info = last_rate_info(run / name)
+    return None if info is None else rate_problem(info)
+
+
 def last_limit_problem(root):
-    """呼叫前把關（2026-11-13 第 1 期加）：limit_problem 只在一格跑完後看，所以下一次呼叫
-    前再看一次 calls.log 最後一格的用量。上一格已經在用超額、被限流或到 85%，這一次就不打。
-    工作區還沒有任何一格（新一輪的第一格）就沒有資料可看，回 None；那一格跑完照常檢查。"""
-    log = root / 'calls.log'
-    if not log.exists():
-        return None
-    names = [line.split('\t', 1)[1].strip() for line in log.read_text(encoding='utf-8').splitlines() if '\t' in line]
-    for name in reversed(names):
-        stream = root / 'runs' / name / 'stream.jsonl'
-        if stream.exists():
-            return limit_problem(root / 'runs' / name)
+    """呼叫前把關（2026-11-13 第 1 期加）：看這個工作區最近一筆用量。
+    2026-12-14 起照串流檔最後寫入的先後找，同一格的第二回合（relay.py 的 stream2.jsonl）也算，
+    最近那一份沒有用量事件就往前找；以前只讀 stream.jsonl，第二回合用到 86% 也放行。
+    整個工作區都沒有紀錄（新一輪的第一格）回 None；同帳號在別處用掉的看不到。"""
+    streams = sorted((root / 'runs').glob('*/stream*.jsonl'), key=lambda p: p.stat().st_mtime_ns, reverse=True)
+    for path in streams:
+        info = last_rate_info(path)
+        if info is not None:
+            return rate_problem(info)
     return None
+
+
+def usage_gate(root):
+    """每支 Claude Code 執行器呼叫模型前都經過這裡。"""
+    problem = last_limit_problem(root)
+    if problem:
+        raise SystemExit('用量守門（呼叫前）：最近一次呼叫%s，這一次不呼叫。' % problem)
 
 
 def one(root, scenario, arm, n, extra=0):
     if calls(root) >= BUDGET + extra:
         raise SystemExit('呼叫次數已到 %s；加跑要 --extra N 並取得批准' % (BUDGET + extra))
-    before = last_limit_problem(root)
-    if before:
-        raise SystemExit('用量守門（呼叫前）：上一格%s，這一次不呼叫。' % before)
-    batch.gate()      # 搭起點之前就擋；擋在搭好之後，`all` 會把那一格當成已跑
+    usage_gate(root)
+    batch.gate('claude', scenario)      # 搭起點之前就擋；擋在搭好之後，`all` 會把那一格當成已跑
     problems = preflight(root, quiet=True)
     if problems:
         raise SystemExit('preflight 沒過：\n' + '\n'.join(problems))
     run = build.build(root, scenario, arm, n)
-    batch.charge(root, run.name)
+    batch.charge(root, run.name, 'claude', scenario)
     with open(run / 'stream.jsonl', 'w', encoding='utf-8', newline='') as so, \
             open(run / 'stderr.txt', 'w', encoding='utf-8', newline='') as se:
         try:

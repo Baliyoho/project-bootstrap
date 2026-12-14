@@ -1,4 +1,5 @@
 """批次守門（D15）：沒標用途、沒登記、超過 24 次、Codex 用量到 85% 都不呼叫模型。全部離線。"""
+import ast
 import contextlib
 import io
 import json
@@ -23,6 +24,7 @@ class BatchTest(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = pathlib.Path(tmp.name)
         for patch in (mock.patch.object(batch, 'LEDGER', self.root / 'ledger.jsonl'),
+                      mock.patch.object(batch, 'HERE', 'macos'),
                       mock.patch.dict(os.environ)):
             patch.start()
             self.addCleanup(patch.stop)
@@ -34,15 +36,15 @@ class BatchTest(unittest.TestCase):
             code = batch.register(decision, 'claude', 'macos', planned, ['v4-drift'], approved)
         return code, shown.getvalue()
 
-    def charge(self, times, area='a'):
+    def charge(self, times, area='a', tool='claude', scenario='v4-drift'):
         folder = self.root / area
         folder.mkdir(exist_ok=True)
         for _ in range(times):
-            batch.charge(folder, 'cell')
+            batch.charge(folder, 'cell', tool, scenario)
         return folder
 
     def test_purpose_is_required(self):
-        for value in ('', 'compare:', 'compare:看看', 'other'):
+        for value in ('', 'compare:', 'compare:看看', 'compare:看看/1', 'compare:Q90', 'compare:Q90/0', 'other'):
             os.environ['HANDOFF_AB_PURPOSE'] = value
             with self.assertRaises(SystemExit):
                 self.charge(1)
@@ -55,19 +57,69 @@ class BatchTest(unittest.TestCase):
         self.assertEqual(batch.rows(), [])
 
     def test_comparison_needs_registration(self):
-        os.environ['HANDOFF_AB_PURPOSE'] = 'compare:Q90'
-        with self.assertRaises(SystemExit):
+        os.environ['HANDOFF_AB_PURPOSE'] = 'compare:Q90/1'
+        with self.assertRaisesRegex(SystemExit, '0 筆登記'):
             self.charge(1)
 
     def test_calls_stop_at_registered_number_across_areas_and_spelling(self):
         self.register(3)
-        os.environ['HANDOFF_AB_PURPOSE'] = 'compare:Q90'
+        os.environ['HANDOFF_AB_PURPOSE'] = 'compare:Q90/1'
         self.charge(2, 'a')
-        os.environ['HANDOFF_AB_PURPOSE'] = 'compare:q90'
+        os.environ['HANDOFF_AB_PURPOSE'] = 'compare:q90/1'
         self.charge(1, 'b')
-        with self.assertRaises(SystemExit):
+        with self.assertRaisesRegex(SystemExit, '已用 3 次'):
             self.charge(1, 'c')
+        self.assertFalse((self.root / 'c' / 'calls.log').exists())
         self.assertEqual(batch.totals('Q90'), (3, 3))
+
+    def test_call_must_match_the_approved_batch(self):
+        self.register(3)
+        os.environ['HANDOFF_AB_PURPOSE'] = 'compare:Q90/1'
+        with self.assertRaisesRegex(SystemExit, '工具是 codex'):
+            self.charge(1, tool='codex')
+        with self.assertRaisesRegex(SystemExit, '情境是 v4-cost'):
+            self.charge(1, scenario='v4-cost')
+        with mock.patch.object(batch, 'HERE', 'windows'), self.assertRaisesRegex(SystemExit, '平台是 windows'):
+            self.charge(1)
+        self.assertEqual(batch.totals('Q90'), (3, 0))
+        self.charge(1)
+        self.assertEqual(batch.totals('Q90'), (3, 1))
+
+    def test_a_batch_cannot_use_another_batchs_calls(self):
+        self.register(1)
+        self.register(2)
+        os.environ['HANDOFF_AB_PURPOSE'] = 'compare:Q90/1'
+        self.charge(1)
+        with self.assertRaises(SystemExit):      # 決策還剩 2 次，但那是第 2 批的
+            self.charge(1)
+        os.environ['HANDOFF_AB_PURPOSE'] = 'compare:Q90/2'
+        self.charge(2)
+
+    def test_decision_limit_holds_even_if_the_batch_has_calls_left(self):
+        # 兩台機器各自登記、合併後的帳本可能超過 24 次。
+        self.register(24)
+        os.environ['HANDOFF_AB_PURPOSE'] = 'compare:Q90/1'
+        self.charge(24)
+        batch.write({'kind': 'batch', 'batch': 'Q90/2', 'decision': 'Q90', 'tool': 'claude',
+                     'platform': 'macos', 'planned': 5, 'scenarios': ['v4-drift']})
+        os.environ['HANDOFF_AB_PURPOSE'] = 'compare:Q90/2'
+        with self.assertRaisesRegex(SystemExit, '累計已用 24 次'):
+            self.charge(1)
+
+    def test_duplicate_batch_number_is_an_error(self):
+        self.register(1)
+        batch.write(batch.rows()[0])
+        os.environ['HANDOFF_AB_PURPOSE'] = 'compare:Q90/1'
+        with self.assertRaisesRegex(SystemExit, '2 筆登記'):
+            self.charge(1)
+
+    def test_status_lists_each_batch(self):
+        self.register(3)
+        os.environ['HANDOFF_AB_PURPOSE'] = 'compare:Q90/1'
+        self.charge(2)
+        with contextlib.redirect_stdout(io.StringIO()) as shown:
+            self.assertEqual(batch.main(['status']), 0)
+        self.assertIn('Q90/1：claude、macos、v4-drift；登記 3、已用 2', shown.getvalue())
 
     def test_split_batches_do_not_reset_the_limit(self):
         self.register(12)
@@ -86,9 +138,9 @@ class BatchTest(unittest.TestCase):
 
     def test_broken_ledger_is_an_error(self):
         batch.LEDGER.write_text('{broken\n', encoding='utf-8')
-        os.environ['HANDOFF_AB_PURPOSE'] = 'compare:Q90'
+        os.environ['HANDOFF_AB_PURPOSE'] = 'compare:Q90/1'
         with self.assertRaises(ValueError):
-            batch.gate()
+            batch.gate('claude', 'v4-drift')
 
     def test_runners_stop_before_building_anything(self):
         touched = mock.Mock(side_effect=AssertionError('守門沒擋住'))
@@ -104,6 +156,20 @@ class BatchTest(unittest.TestCase):
         writes = re.compile(r"""calls\.log'\)?(\.open\(|, )'a'""")
         self.assertEqual([p.name for p in sorted(HERE.glob('*.py')) if writes.search(p.read_text(encoding='utf-8'))],
                          ['batch.py'])
+
+    def test_every_runner_checks_usage_and_names_tool_and_scenario(self):
+        callers = []
+        for path in sorted(HERE.glob('*.py')):
+            if path.name in ('batch.py', 'test_batch.py'):
+                continue
+            calls = [node for node in ast.walk(ast.parse(path.read_text(encoding='utf-8')))
+                     if isinstance(node, ast.Call)]
+            charges = [node for node in calls if ast.unparse(node.func) == 'batch.charge']
+            if charges:
+                callers.append(path.name)
+                self.assertTrue(all(len(node.args) >= 4 for node in charges), path.name)
+                self.assertTrue(any(ast.unparse(node.func).split('.')[-1] == 'usage_gate' for node in calls), path.name)
+        self.assertEqual(len(callers), 8, callers)      # 新執行器也要列進來
 
 
 class CodexUsageTest(unittest.TestCase):

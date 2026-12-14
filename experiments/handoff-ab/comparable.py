@@ -352,7 +352,7 @@ def execute(root, name):
            '-c', 'model_reasoning_effort="medium"', '-c', 'approval_policy="never"',
            '-s', 'danger-full-access', '--add-dir', str(run), '-C', str(run / 'work'), prompt]
     codex_run.usage_gate(root)
-    batch.charge(root, name)
+    batch.charge(root, name, 'codex', meta['scenario'])
     start = time.monotonic()
     with (run / 'codex-events.jsonl').open('w', encoding='utf-8', newline='') as stdout, \
             (run / 'codex-stderr.txt').open('w', encoding='utf-8', newline='') as stderr:

@@ -66,7 +66,7 @@ def execute(root):
            '-c', 'model_reasoning_effort="medium"', '-c', 'approval_policy="never"',
            '-s', 'danger-full-access', '--add-dir', str(run), '-C', str(run / 'work'), PROMPT]
     codex_run.usage_gate(root)
-    batch.charge(root, run.name)
+    batch.charge(root, run.name, 'codex', 'normal-handoff')
     with (run / 'codex-events.jsonl').open('w', encoding='utf-8') as out_file, \
             (run / 'codex-stderr.txt').open('w', encoding='utf-8') as err_file:
         done = subprocess.run(cmd, env=codex_run.subject_env(root),

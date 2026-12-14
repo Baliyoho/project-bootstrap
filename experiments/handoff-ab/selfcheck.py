@@ -9,6 +9,7 @@
 
 用法：python3 -X utf8 selfcheck.py     （自己開一個暫存工作區，跑完刪掉；exit 0 才算過）
 """
+import os
 import re
 import sys
 import tempfile
@@ -397,6 +398,7 @@ def limits(root):
 
     ok = {'status': 'allowed', 'isUsingOverage': False,
           'unifiedWindows': {'five_hour': {'utilization': 0.2}, 'seven_day': {'utilization': 0.45}}}
+    expect(runner.last_limit_problem(root) is None, '呼叫前：新工作區沒有紀錄就放行')
     expect(runner.limit_problem(stream('ok', ok)) is None, '用量：訂閱額度內放行')
     expect(runner.limit_problem(stream('warn', dict(ok, status='allowed_warning'))) is None,
            '用量：allowed_warning 不是限流')
@@ -409,16 +411,29 @@ def limits(root):
     edge = dict(ok, unifiedWindows={'five_hour': {'utilization': 0.84}})
     expect(runner.limit_problem(stream('edge', edge)) is None, '用量：84% 還放行')
 
-    # 呼叫前：看 calls.log 最後一格。沒有 calls.log、最後一格正常都放行；最後一格超額要擋，
-    # 而且看的是「最後一格」不是「任一格」。
-    expect(runner.last_limit_problem(root) is None, '呼叫前：新工作區沒有紀錄就放行')
-    log = root / 'calls.log'
-    log.write_text('t\tover\nt\tok\n', encoding='utf-8')
-    expect(runner.last_limit_problem(root) is None, '呼叫前：最後一格正常就放行')
-    log.write_text('t\tok\nt\tover\n', encoding='utf-8')
-    expect('超額' in (runner.last_limit_problem(root) or ''), '呼叫前：最後一格在用超額就擋')
-    log.write_text('t\tok\nt\tover\nt\tmissing-stream\n', encoding='utf-8')
-    expect('超額' in (runner.last_limit_problem(root) or ''), '呼叫前：最後一格沒有串流時往前找')
+    # 呼叫前：看最後寫入的那一份串流，不是任一份；同一格的第二回合是 stream2.jsonl。
+    def latest(name, info, filename='stream.jsonl'):
+        nonlocal clock
+        clock += 1
+        folder = stream(name, info)
+        if filename != 'stream.jsonl':
+            (folder / 'stream.jsonl').replace(folder / filename)
+            stream(name, ok)
+            os.utime(folder / 'stream.jsonl', (clock - 0.5, clock - 0.5))
+        os.utime(folder / filename, (clock, clock))
+        return runner.last_limit_problem(root) or ''
+
+    clock = 4e9      # 比前面幾格都晚
+    expect('超額' in latest('over', dict(ok, isUsingOverage=True)), '呼叫前：最近一格在用超額就擋')
+    expect(latest('ok', ok) == '', '呼叫前：最近一格正常就放行，不看更早的')
+    expect('86%' in latest('relay', high, 'stream2.jsonl'), '呼叫前：第二回合到 86% 就擋')
+    expect('86%' in latest('none', None), '呼叫前：最近一格沒有用量事件時往前找')
+    past = {'utilization': 0.99, 'resetsAt': 1}
+    expect(latest('reset', dict(ok, unifiedWindows={'five_hour': past, 'seven_day': {'utilization': 0.3}})) == '',
+           '呼叫前：已經重設的窗不算')
+    expect('99%' in latest('week', dict(ok, unifiedWindows={'five_hour': past, 'seven_day': {'utilization': 0.99}})),
+           '呼叫前：五小時窗重設了，七天窗還滿著照擋')
+    latest('over', dict(ok, isUsingOverage=True))
 
     # one() 真的在呼叫前問過守門。preflight、搭建與子程序都換成一碰就失敗的替身：守門壞掉時
     # 這一項會 FAIL，而不是真的去呼叫模型。

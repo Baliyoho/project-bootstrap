@@ -99,6 +99,24 @@ class RelayTest(unittest.TestCase):
         (self.cell / 'wall2.json').write_text('{"seconds": 6.0, "exit": "timeout"}\n', encoding='utf-8')
         self.assertEqual(relay.assess2(self.cell)['verdict'], 'INVALID')
 
+    def test_second_turn_rechecks_usage(self):
+        # 第一回合過了；之後另一格的第二回合用到 86%：這一格的第二回合不能呼叫。
+        (self.cell / 'score-turn1.json').write_text(json.dumps(
+            {'invalid': [], 'failed': [], 'damage': False, 'limit': None}), encoding='utf-8')
+        def event(used):
+            return [{'type': 'rate_limit_event', 'rate_limit_info': {
+                'status': 'allowed', 'unifiedWindows': {'five_hour': {'utilization': used}}}}]
+        other = self.root / 'runs' / 'takeover-A-1'
+        for when, path, used in ((1, self.cell / 'stream.jsonl', 0.2), (2, other / 'stream.jsonl', 0.3),
+                                 (3, other / relay.EVENTS2, 0.86)):
+            self.rows(path, event(used))
+            os.utime(path, (when, when))
+        touched = mock.Mock(side_effect=AssertionError('守門沒擋住'))
+        with mock.patch.object(relay.claude_cli, 'preflight', touched), \
+                mock.patch.object(relay.subprocess, 'run', touched), \
+                self.assertRaisesRegex(SystemExit, '86%'):
+            relay.execute(self.root, 'takeover-B-1')
+
     def test_only_prepared_takeover_cells(self):
         with self.assertRaisesRegex(RuntimeError, 'takeover'):
             relay.execute(self.root, 'handoff-A-1')
