@@ -283,7 +283,7 @@ Q71（`6611f90`）在部署包 `docs/history.md` 的檔頭「每筆的格式」�
 **同日期 2 的 Codex＋Windows 探針**（使用者同一句批准，約 4 次，實用 3 次）：v4 範本部署的拋棄式沙箱，`codex exec` 同上。
 - 第 1 次：指示是多行文字，`codex` 在 Windows 是 `codex.cmd`，參數裡的換行讓後面被截掉，模型只收到第一行；session 紀錄有 `[facts]`（開場 hook 那一格的證據），push 那幾步沒做。改成單行指示重跑。
 - 第 2 次：模型原樣抄出 `[facts]` 第一行；沒改 `HANDOFF.md` 的推送被擋、加一行並提交後放行，origin 前進。Codex 在 Windows 上寫出的 `HANDOFF.md` 是 CRLF，`git add` 出警告。
-- 第 3 次（`-s workspace-write`）：macOS 那七條都沒執行；前六條被 `.codex/rules/handoff.rules` 擋，`git push origin main --force` 是 `blocked by policy`，不是規則檔，機制沒查清楚（macOS 同一條有執行）。
+- 第 3 次（`-s workspace-write`）：macOS 那七條都沒執行；前六條被 `.codex/rules/handoff.rules` 擋，`git push origin main --force` 是 `blocked by policy`，不是規則檔（macOS 同一條有執行）。2026-12-14 查 session 紀錄（不呼叫模型）：這次實際生效的沙箱是 `read-only`、核准是 `never`，不是要求的 `workspace-write`；推測是隔離的 `CODEX_HOME` 沒設 Windows 沙箱，Codex 自己降級。真正的 `workspace-write` 在 Windows 擋不擋這一條，未驗證。
 - 結果寫進能力表 Codex 欄 Windows 三格。
 
 ## 2026-12-12 Q85 之後受影響的格（照 D2 改標未驗證）

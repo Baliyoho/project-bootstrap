@@ -51,9 +51,9 @@
 - 未驗證：
   - macOS：新的變異執行器（`src/project_bootstrap/mutants.py`）與它的測試。
   - 沒在真實情況用過：`batch.py` 與 Codex 用量守門、`release.py` 正式發布、`handoff` 推送失敗後重跑。
-  - Codex：`workspace-write` 下擋 `--force` 的是哪個機制；互動模式實推；已部署專案同步後的 hook（含新 session）。
+  - Codex：Windows 在真正的 `workspace-write` 下擋不擋 `git push origin main --force`（12-12 那次實際生效的是 `read-only`，要先在隔離的 `CODEX_HOME` 設好 Windows 沙箱，要呼叫模型、先請准）；互動模式實推；已部署專案同步後的 hook（含新 session）。
   - 能力表兩列：限制花費或子代理、關掉 session 的事件。
-  - handoff-ab 每格只跑一次，可靠性未驗證；Windows、MacBook Pro 與 Codex 真實接棒交棒的效率。
+  - handoff-ab 每格只跑一次，可靠性未驗證；MacBook Pro 與 Codex 真實接棒交棒的效率（Windows 的 Claude Code 12-14 量過，沒到減半目標，見 `docs/design/temp/baseline.md`）。
 
 ## 懸置事項（AI 勿自行處理）
 
