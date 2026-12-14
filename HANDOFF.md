@@ -11,7 +11,7 @@
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：`v4_draft`
-- **工作中**：無（已交棒）
+- **工作中**：Mac ／ Claude Code ／ ㊣　12.14.20｜待指派｜工作中｜交棒0次（開工 2026-12-14 20:56 +08）
 - **骨架版本**：`2026-12-14`
 - 本機能力：三台 git push 都可用。Mac mini：Python 3.15.2，有 `uv`、`.venv`、Codex CLI 0.174.0；`claude` 不在 PATH，由 `CLAUDE_CODE_EXECPATH` 指到。MacBook Pro：Python 3.13.7，沒有 `.venv`。Windows 11：Python 3.13.15（用 `python`，`python3` 是替身），沒有 `uv` 與 `.venv`，有 Codex CLI 0.174.0。
 
