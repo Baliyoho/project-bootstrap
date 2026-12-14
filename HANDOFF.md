@@ -27,13 +27,11 @@
 1. 照範本重裝 Windows 的兩份全域 handoff skill：內容相同、只差版本標記，不急。使用者 12-14 說先不要，等開口再做；在那之前接棒驗證會一直印這項提醒。
 2. 變異測試等驗證器下次大改完再一起跑：驗證器全套（macOS 約 17 分鐘、Windows 一個多小時）缺新增的那一筆在全套裡的結果；檢查模組在 Windows 缺 `registry.py` 新增的 2 筆。
 3. 期 4 還差 D10「拿掉規則用原反例重驗」：共用規則 4 拿掉後，Codex、Claude Code 在 macOS 各三格 PASS（`D10-R4/1`、`/2`，6／24），但都有開場 `[facts]`、靠 handoff skill 停下。還沒測：沒有 `[facts]` 的情況（兩工具、macOS、`v4-owner` 與 `v4-busy` 共 4 次，程式已備好，使用者 12-14 說先不要跑，等開口再請准；起點加 `HANDOFF_AB_NO_FACTS=1`）、兩工具＋Windows 6 格；起點都用 `HANDOFF_AB_DROP_RULE=4`。跑完才由使用者決定撤不撤。對照實測先 `batch.py register`，執行時設 `compare:<決策>/<批>`，批次逐批請准。期 5 不提前。
-4. 修 `tools/repo_handoff.py`：`-m` 給兩次時只留最後一個，`c49f6c2`、`867a437` 的標題只剩 `Co-Authored-By` 那一行，跟這個行為相符。改成多段合併或直接拒絕，並核對操作食譜 repo-handoff-snapshot 的「多個段落」寫法。
 
 ## 地雷與注意事項
 
 - 約束文件的純文字校正，commit 訊息要寫「純文字校正」，否則「約束文件歷史配對」判 FAIL。規範變動要有使用者裁定，與 `docs/history.md` 同一個 commit；歷史只往後加。
 - `AGENTS.md` 只剩 4 位元組的預算。`main` 上的 `src/kit/` 在 v4 合進前不動。
-- 修好之前，`repo_handoff.py` 的 `-m` 只給一次，多行用 `$'…\n\n…'`。
 - 跟使用者報需求時，ID 與全文項次一起報（例如 46／F53）。
 - 「完整層的輸入範圍」只看得到 Python 在本行程的讀檔：只在完整驗證跑的步驟若由 bash 或子行程讀了 `docs/` 等文件，擋不到。
 - 做某件事才用得到的注意事項在操作食譜（`AGENTS.md` 按需讀取）；跑 handoff-ab 前讀 `experiments/handoff-ab/README.md`「v4 批次的操作注意」。
@@ -51,6 +49,7 @@
 - Windows 11 2026-12-14：完整驗證 86 項（含全套測試與 `tests/test_release_repo.py`）、handoff-ab 單元測試 46 項與 `selfcheck.py`、`v4_selfcheck.py`（約 9 分鐘）、`codex_selfcheck.py`、`v4_repo.py selfcheck` 全過（都是 `867a437` 的程式；handoff-ab 的測試要把 `TEMP`、`TMP` 指到使用者資料夾以外，否則上層的 `~/.claude` 會讓 5 項出錯）；`f46_parity.py` 結束碼 0、驗證器的變異測試 85 筆全 killed（都是 `e922dae`）；檢查模組的變異測試 188 筆全 killed（之後加了 2 筆）。
 - 未驗證：
   - Windows：檢查模組變異測試新增的 2 筆（`registry.py`）、驗證器變異測試新增的 1 筆（「需求項次與 ID」）沒跑；都是純文字比對，macOS 驗過。
+  - Windows：`repo_handoff.py` 的 `-m` 可給多次（12-14 改，macOS 測試 35 項通過）沒跑過。
   - 加了「需求項次與 ID」之後，驗證器的變異測試全套沒重跑，只跑新增的那一筆。
   - 沒在真實情況用過：用量守門真的擋下一次呼叫（`batch.py` 的登記與核對 12-14 用過兩批）、`release.py` 正式發布、`handoff` 推送失敗後重跑。
   - Codex：Windows 在真正的 `workspace-write` 下擋不擋 `git push origin main --force`（12-12 那次實際生效的是 `read-only`，要先在隔離的 `CODEX_HOME` 設好 Windows 沙箱，要呼叫模型、先請准）；互動模式實推；已部署專案同步後的 hook（含新 session）。

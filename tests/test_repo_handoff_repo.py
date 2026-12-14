@@ -365,6 +365,30 @@ class RepoHandoffTests(unittest.TestCase):
                 self.assert_refused(done, before)
                 self.assertIn('[commit] 沒提交', done.stdout)
 
+    def test_repeated_m_keeps_every_paragraph(self):
+        self.claimed_with_stamp()
+        (self.work / 'notes.md').write_text('x', encoding='utf-8')
+        done = self.run_tool('commit', '--claim', ME, '-m', 'fix: 標題', '-m', 'Co-Authored-By: a', 'notes.md')
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual(self.git(self.work, 'log', '-1', '--format=%B'), 'fix: 標題\n\nCo-Authored-By: a')
+        done = self.run_tool('handoff', '--claim', ME, '-m', 'chore: 交棒', '-m', '內文')
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual(self.git(self.work, 'log', '-1', '--format=%B'), 'chore: 交棒\n\n內文')
+        done = self.run_tool('takeover', '--claim', ME, '-m', 'chore: 接棒', '-m', '內文')
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual(self.git(self.work, 'log', '-1', '--format=%B'), 'chore: 接棒\n\n內文')
+
+    def test_message_sources_that_would_be_dropped_are_refused(self):
+        self.claimed()
+        before = self.git(self.work, 'rev-parse', 'HEAD')
+        (self.work / 'notes.md').write_text('x', encoding='utf-8')
+        for source in (['-m', 'x', '-F', '-'], ['-F', '-', '-F', '-'], ['-m', ' ']):
+            with self.subTest(source=source):
+                done = self.run_tool('commit', '--claim', ME, *source, 'notes.md', stdin='y\n')
+                self.assertNotEqual(done.returncode, 0, done.stdout)
+                self.assertEqual(self.git(self.work, 'rev-parse', 'HEAD'), before)
+                self.assertEqual(self.git(self.work, 'diff', '--cached', '--name-only'), '')
+
     def test_commit_requires_claim(self):
         done = self.run_tool('commit', '-m', 'x', 'HANDOFF.md')
         self.assertEqual(done.returncode, 2)

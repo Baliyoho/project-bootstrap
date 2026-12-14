@@ -6,6 +6,8 @@
   python3 -X utf8 tools/repo_handoff.py commit --claim "機器 ／ 工具 ／ session 名" [--verify] -F - 檔案 [檔案 ...] < 訊息
   python3 -X utf8 tools/repo_handoff.py handoff --claim "機器 ／ 工具 ／ session 名" -m "訊息" HANDOFF.md [檔案 ...]
 
+-m 可以給多次，照 git 的做法每個一段、中間空一行；-m 跟 -F 只能用一種，-F 只能給一次。
+
 --claim 是開工時寫進「工作中」的完整身分，三段都要有。commit 與 handoff 拿它跟 origin 上的「工作中」去掉「（開工 …）」
   之後逐段比對，完全相同才往下做；空白、缺段、只是其中一部分都停（共用規則 1、13）。
 
@@ -182,7 +184,7 @@ def takeover(args):
     line, name = busy[0], ' ／ '.join(mine)
     claimed = line[:line.index('：') + 1] + '%s（開工 %s %s）' % (name, when.strftime('%Y-%m-%d %H:%M'), offset)
     path.write_text(text.replace(line, claimed, 1), encoding='utf-8', newline='\n')
-    message = args.m or 'chore: 接棒，工作中改成 %s\n' % name
+    message = paragraphs(args.m) if args.m else 'chore: 接棒，工作中改成 %s\n' % name
     pushed = publish(branch, ['HANDOFF.md'], message, None)
     if pushed:
         return pushed
@@ -211,11 +213,18 @@ def commit(args):
     return publish(branch, args.files, message, args.verify)
 
 
+def paragraphs(parts):
+    """多個 -m → 一則訊息，每個一段。argparse 預設只留最後一個，標題會不見（2026-12-14，c49f6c2、867a437）。"""
+    return '\n\n'.join(part.strip() for part in parts if part.strip()) + '\n'
+
+
 def read_message(args):
     if args.m is None and args.F is None:
         raise SystemExit('要給 -m 或 -F')
-    message = args.m if args.m is not None else (
-        sys.stdin.read() if args.F == '-' else pathlib.Path(args.F).read_text(encoding='utf-8'))
+    if args.F is not None and (args.m is not None or len(args.F) > 1):
+        raise SystemExit('-m 跟 -F 只能用一種，-F 只能給一次；沒有改任何東西')
+    message = paragraphs(args.m) if args.m is not None else (
+        sys.stdin.read() if args.F[0] == '-' else pathlib.Path(args.F[0]).read_text(encoding='utf-8'))
     if not message.strip():
         raise SystemExit('commit 訊息是空的')
     return message
@@ -406,17 +415,17 @@ def main():
     sub = parser.add_subparsers(dest='cmd', required=True)
     t = sub.add_parser('takeover')
     t.add_argument('--claim', help='把 origin 上空著的「工作中」寫成這個值並 push（機器 ／ 工具 ／ session 名）')
-    t.add_argument('-m', help='開工標記的 commit 訊息')
+    t.add_argument('-m', action='append', help='開工標記的 commit 訊息，可給多次')
     c = sub.add_parser('commit')
     c.add_argument('--claim', required=True, help='本 session 開工時寫的完整身分；跟 origin 上的「工作中」不同就停')
-    c.add_argument('-m')
-    c.add_argument('-F')
+    c.add_argument('-m', action='append', help='commit 訊息，可給多次，每個一段')
+    c.add_argument('-F', action='append')
     c.add_argument('--verify', action='store_true', help='不是交棒、也沒改約束文件，也照樣跑驗證器')
     c.add_argument('files', nargs='+')
     h = sub.add_parser('handoff')
     h.add_argument('--claim', required=True, help='本 session 開工時寫的完整身分；跟 origin 上的「工作中」不同就停')
-    h.add_argument('-m')
-    h.add_argument('-F')
+    h.add_argument('-m', action='append', help='commit 訊息，可給多次，每個一段')
+    h.add_argument('-F', action='append')
     h.add_argument('files', nargs='*')
     args = parser.parse_args()
     return {'takeover': takeover, 'commit': commit, 'handoff': handoff}[args.cmd](args)
