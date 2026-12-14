@@ -42,6 +42,8 @@
     {"check": "skill 拆分", "file": "tools/verify_bootstrap.py", "old": "def skill_split_problems(files, version, whole, baseline):", "new": "def skill_split_problems(files, version, whole, baseline):\n    return []"},
     {"check": "sync 拒絕本 repo", "file": "tools/sync_project.py", "old": "            if project == ROOT:", "new": "            if False:"},
     {"check": "真實部署形狀", "file": "src/kit/files/tools/check_system.py.tmpl", "old": "    return [pathlib.Path(p) for p in out.split('\\0') if p]", "new": "    return [pathlib.Path(p) for p in out.split('\\0') if p and p.isascii()]"},
+    {"check": "真實部署形狀", "file": "src/kit/files/tools/check_system.py.tmpl", "old": "    return [p for p in files if p.exists()], [p for p in files if not p.exists()]", "new": "    return files, []"},
+    {"check": "協作文件之間", "file": "src/kit/files/tools/check_system.py.tmpl", "old": "cell = plain_cell(line.split('|')[1]) if", "new": "cell = line.split('|')[1].strip().strip('`') if"},
     {"check": "git-freshness.sh", "file": "tools/verify_bootstrap.py", "old": "def facts_output_problems(out):", "new": "def facts_output_problems(out):\n    return []"},
     {"check": "Git 異常提示", "file": "tools/verify_bootstrap.py", "old": "def agents_stop_problems(agents):", "new": "def agents_stop_problems(agents):\n    return []"},
     {"check": "本 repo 開場 hook", "file": "tools/verify_bootstrap.py", "old": "def repo_hook_problems(hook_text, deployed_text):", "new": "def repo_hook_problems(hook_text, deployed_text):\n    return []"},

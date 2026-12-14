@@ -67,7 +67,7 @@
                   留下理由、改寫過去的決定，都不會有別的徵兆。只查 ID、連結與文字有沒有變，
                   不查內容對不對；淺層 clone 看不到歷史，歷史那一半算未驗證
 
-每行保留細的狀態，最後一行用三種判定彙總：有問題是未達成（結束碼 2），有項目跳過或沒跑成是未驗證（結束碼 1），全部查過而且乾淨才是通過（結束碼 0）。`--docs-only` 跳過第 7 項，所以至多是未驗證。本工具唯讀，絕不修改任何檔案。
+每行保留細的狀態，最後一行用三種判定彙總：有問題是未達成（結束碼 2），有項目跳過或沒跑成是未驗證（結束碼 1），全部查過而且乾淨才是通過（結束碼 0）。`--docs-only` 跳過第 7 項，所以至多是未驗證。Git 還在追蹤、工作樹上卻沒有的檔（搬走或刪掉還沒 stage）先列出來，算未達成。本工具唯讀，絕不修改任何檔案。
 
 source: src/kit v2026-12-14 — 權威版在部署包，改這裡之前先改部署包再同步各專案。
 「專案設定」區塊以外的內容應與權威版一致；副本落後時用這一行辨識。
@@ -198,6 +198,15 @@ def tracked(*globs):
 
 def tracked_md():
     return tracked('*.md')
+
+
+def split_missing(files):
+    """→ (工作樹上有的, Git 還在追蹤、工作樹上卻沒有的)。
+
+    檔案搬走或刪掉、還沒 stage 時就是這樣。照開會丟 FileNotFoundError，跟上面的非 ASCII 檔名
+    一樣，看起來像環境壞了而不是檔案狀態沒整理好（2026-12-14）。
+    """
+    return [p for p in files if p.exists()], [p for p in files if not p.exists()]
 
 
 FENCE_RE = re.compile(r'^\s*(```+|~~~+)')
@@ -571,14 +580,21 @@ def check_history_pairs():
     return bad, noted, None
 
 
+def plain_cell(cell):
+    """表格欄去掉裝飾後的字：HTML 標籤、連結的網址、頭尾的標點、Markdown 記號與圖示（`~~R1~~ ✅` → R1）。"""
+    cell = re.sub(r'<[^>]*>', '', cell)
+    cell = re.sub(r'\[([^\]]*)\]\([^)]*\)', r'\1', cell)
+    return re.sub(r'^[\W_]+|[\W_]+$', '', cell)
+
+
 def roadmap_ids(text):
-    """roadmap「## 項目」表第一欄的 ID。"""
+    """roadmap「## 項目」表第一欄的 ID；欄裡除了裝飾還有別的字就不當成 ID。"""
     ids = set()
     if ROADMAP_ITEMS not in text:
         return ids
     body = text.split(ROADMAP_ITEMS, 1)[1].split('\n## ', 1)[0]
     for line in body.split('\n'):
-        cell = line.split('|')[1].strip().strip('`') if line.startswith('|') and line.count('|') > 2 else ''
+        cell = plain_cell(line.split('|')[1]) if line.startswith('|') and line.count('|') > 2 else ''
         if ROADMAP_ID_RE.match(cell):
             ids.add(cell)
     return ids
@@ -836,7 +852,9 @@ def main():
         if partial:
             print('[index] 🔴 本次文件／檢查器有未暫存變更，請先核對並重新 stage：' + '、'.join(partial))
             return 2
-    files = tracked_md()
+    files, gone = split_missing(tracked_md())
+    others, gone_others = split_missing(tracked(*PLACEHOLDER_GLOBS))
+    gone = sorted(set(gone) | set(gone_others))
     if not files:
         print('找不到 tracked markdown——請在專案根目錄執行，且檔案已 git add')
         print('判定：未驗證——一項都沒查到')
@@ -844,6 +862,13 @@ def main():
 
     problems = 0
     skipped = []
+    if gone:
+        problems += len(gone)
+        print(f'[files]   🔴 {len(gone)} 個檔 Git 還在追蹤、工作樹上卻沒有，其餘各項沒查到它們：')
+        for p in gone:
+            print(f'            {p.as_posix()}')
+        print('            搬走或刪掉的，先 git add 舊路徑與新路徑再跑；誤刪的用 git restore 還原')
+
     total, dead = check_links(files)
     if not args.quiet:
         print(f'[links]   檢查 {total} 個相對連結')
@@ -869,7 +894,7 @@ def main():
     elif not args.quiet:
         print('[dates]   受管目錄全部有「最後更新」標頭')
 
-    left = check_placeholders(tracked(*PLACEHOLDER_GLOBS))
+    left = check_placeholders(others)
     if left:
         problems += len(left)
         print(f'[holes]   🔴 {len(left)} 處殘留佔位符（部署訪談沒填完，照文件做會失敗）：')

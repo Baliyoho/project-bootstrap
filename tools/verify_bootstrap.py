@@ -620,7 +620,25 @@ def step_deploy_shape(dest):
             head = '\n           '.join(r.stdout.strip().splitlines()[:6])
             record('FAIL', '真實部署形狀', f'exit {r.returncode}\n           {head}')
             return False
-        record('OK', '真實部署形狀', '非 ASCII 檔名沒進索引時照原名報成孤兒文件，進了索引 exit 0，不崩潰')
+        # 2026-12-14：搬走或刪掉、還沒 stage 的檔照開會丟 FileNotFoundError。.md 與受管的非 .md 各一個。
+        moved = dest / '讀我-搬走.md'
+        os.replace(noise, moved)
+        script = dest / 'tools/verify_state.py'
+        script_bytes = script.read_bytes()
+        script.unlink()
+        try:
+            r = run([sys.executable, '-X', 'utf8', 'tools/check_system.py'], cwd=dest)
+        finally:
+            moved.unlink()
+            script.write_bytes(script_bytes)
+        if r.returncode != 2 or 'Traceback' in r.stderr or '2 個檔 Git 還在追蹤' not in r.stdout \
+                or '\n            %s\n' % noise.name not in r.stdout \
+                or '\n            tools/verify_state.py\n' not in r.stdout:
+            record('FAIL', '真實部署形狀', '搬走還沒 stage 的檔要列出檔名、不崩潰：exit %d\n           %s'
+                   % (r.returncode, (r.stderr or r.stdout).strip()[-300:]))
+            return False
+        record('OK', '真實部署形狀', '非 ASCII 檔名沒進索引時照原名報成孤兒文件，進了索引 exit 0；'
+               '搬走還沒 stage 的檔照檔名報出來，不崩潰')
         return True
     finally:
         noise.unlink(missing_ok=True)
@@ -3672,11 +3690,11 @@ def step_sync_safety(tmp):
         bad.append('壞 JSON 的目標竟然 exit 0（F03 的原始缺陷）')
     if skill.read_text(encoding='utf-8') != 'stale skill':
         bad.append('算不出來卻已經寫了別的檔——preflight 沒有擋住部分寫入')
-    if '全部都已經是' in r.stdout:
+    if '都已經是 v' in r.stdout:
         bad.append('失敗卻宣稱「全部都已經是最新版」')
 
     r = cli(str(tmp / 'sync-safety' / 'absent'))
-    if r.returncode == 0 or '全部都已經是' in r.stdout:
+    if r.returncode == 0 or '都已經是 v' in r.stdout:
         bad.append('不存在的目標竟然 exit 0 或宣稱最新版')
 
     # 修好之後要真的寫得進去、而且 exit 0——修法不能嚴到什麼都不敢改
@@ -3685,8 +3703,9 @@ def step_sync_safety(tmp):
     if r.returncode != 0 or skill.read_text(encoding='utf-8') == 'stale skill':
         bad.append('正常的目標沒同步成功（exit %d）' % r.returncode)
     r = cli(str(proj), '--allow-dirty')
-    if r.returncode != 0 or '全部都已經是' not in r.stdout:
-        bad.append('重跑沒有回到「全部都已經是」且 exit 0')
+    # 這個沙箱專案只放了幾個檔：要說「專案裡有的檔」而不是「全部」，缺的講出個數（2026-12-14）。
+    if r.returncode != 0 or '專案裡有的檔都已經是 v' not in r.stdout or '個檔專案裡沒有，沒更新也沒比對' not in r.stdout:
+        bad.append('重跑沒有回到「專案裡有的檔都已經是最新版」且 exit 0，或沒講出缺檔')
 
     if bad:
         record('FAIL', '同步安全', '；'.join(bad))
@@ -4854,7 +4873,7 @@ def step_deployed_documents(dest, tmp):
     title = '協作文件之間'
     problems, cases = [], []
     checker = dest / 'tools/check_system.py'
-    files = {n: dest / n for n in ('HANDOFF.md', 'docs/rationale.md', 'CLAUDE.md')}
+    files = {n: dest / n for n in ('HANDOFF.md', 'docs/rationale.md', 'CLAUDE.md', 'docs/roadmap.md')}
     saved = {f: read_lf(f) for f in list(files.values()) + [checker]}
 
     def case(name, want_rc, want_in=None, cwd=dest):
@@ -4874,6 +4893,14 @@ def step_deployed_documents(dest, tmp):
         case('HANDOFF 提到存在的項目', 0)
         write_lf(files['HANDOFF.md'], handoff.replace(mark, '- 下一步接 R9。\n\n' + mark, 1))
         case('HANDOFF 提到不存在的項目', 2, '提到項目 R9')
+        # 2026-12-14：編號欄加了刪除線、圖示或連結仍是同一個 ID；裝飾以外還有字的不算。
+        roadmap = files['docs/roadmap.md']
+        for shape in ('~~R9~~ ✅', '**[R9](#r9)**', '<a id="r9"></a>`R9`', '⏸️ R9'):
+            write_lf(roadmap, saved[roadmap].rstrip('\n') + '\n| %s | 第九件事 | 通過 | — | P2 | 🤝 |\n' % shape)
+            case('編號欄寫成 %s' % shape, 0)
+        write_lf(roadmap, saved[roadmap].rstrip('\n') + '\n| R9 之後的事 | 第九件事 | 通過 | — | P2 | 🤝 |\n')
+        case('編號欄還有別的字', 2, '提到項目 R9')
+        write_lf(roadmap, saved[roadmap])
         write_lf(files['HANDOFF.md'], handoff)
         write_lf(files['docs/rationale.md'], orphan)
         case('理由檔有沒人連的段落', 2, '「撤銷的舊規則」沒有 AGENTS.md 的規則連進來')
@@ -4905,7 +4932,7 @@ def step_deployed_documents(dest, tmp):
         record('FAIL', title, '；'.join(problems[:4]))
         return False
     record('OK', title, '部署的 check_system 第 13 項與 CLAUDE.md 一行：%d 個情境（HANDOFF 提到不存在的項目、理由檔有沒人連的段落、'
-           'CLAUDE.md 多寫一行、歷史紀錄舊筆被改了內容擋下；部署原樣、提到存在的項目、舊筆只改狀態放行），'
+           'CLAUDE.md 多寫一行、歷史紀錄舊筆被改了內容擋下；部署原樣、提到存在的項目、編號欄有裝飾的項目、舊筆只改狀態放行），'
            '停用後同一反例不再報出（只查 ID、連結與文字有沒有變，不查內容對不對）' % len(cases))
     return True
 
@@ -5347,7 +5374,7 @@ def inventory_cli_problems(cli, folder, normal):
     for i, (items, success) in enumerate(cases):
         write_lf(inv, json.dumps(items))
         r = run(cli + ['--inventory', str(inv)])
-        if (r.returncode == 0) != success or (not success and '全部都已經是' in r.stdout):
+        if (r.returncode == 0) != success or (not success and '都已經是 v' in r.stdout):
             bad.append('R05 inventory CLI 結果錯誤 ' + str(i))
         if i == 0 and ('FAIL' not in r.stdout or '沒有完成' not in r.stdout):
             bad.append('R05 混合 active 失敗未列入彙總')

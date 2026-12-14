@@ -25,9 +25,9 @@
 
 ## 未完成／下一步
 
-1. 改進建議第一批（發現 1、2、3、7，`tools/repo_handoff.py`）2026-12-14 在 macOS 修好，`commit` 起要帶 `--claim`；第二批（發現 4、12，`tools/release.py`、`f46_parity.py`）同日在 macOS 修好。兩批 Windows 都未驗證。其餘發現的順序由使用者決定。
+1. 改進建議第一批（發現 1、2、3、7，`tools/repo_handoff.py`）2026-12-14 在 macOS 修好，`commit` 起要帶 `--claim`；第二批（發現 4、12，`tools/release.py`、`f46_parity.py`）同日在 macOS 修好；第三批（發現 8、9、10，範本與 `bootstrap.py`）也修好，還沒跳版、還沒同步到各專案。三批 Windows 都未驗證。其餘發現的順序由使用者決定。
 2. 在 Windows 補驗，兩項分開判定：6／F30 跑 `tests/test_release_repo.py`；11／F46 跑 `docs/design/temp/f46_parity.py`（結束碼 0 才算，2 是起點或對照不合、結果不算數）。
-3. 已部署專案清單在 Mac mini 的 `.git/deployed-projects.json`（不提交）。`check_system.py` 範本兩個待修見地雷，下一批範本更新後同步前跳版。
+3. 已部署專案清單在 Mac mini 的 `.git/deployed-projects.json`（不提交）。第三批的範本改動要跳版再同步，等使用者同意。
 4. 期 4 還差 D10「拿掉規則用原反例重驗」：先從共用規則 2、4、6 選（理由在規則帳），先核對用量守門（建議 5），模型批次逐批請准。期 5 不提前。
 
 ## 地雷與注意事項
@@ -39,7 +39,7 @@
 - 驗證器第一行 `[mode]` 說走快速還是完整；分層名單（`FULL_ONLY`、`FULL_INPUT_EXEMPT`、`QUICK_TESTS`）新增步驟或測試時照 verifier-change 食譜判斷。本機紀錄 `.git/verify-bootstrap-full.json`、`.git/sync-published-cache.json` 壞了就刪。行程數上限核心一半（`VERIFY_JOBS` 可改）。
 - 改範本或 `installer.py`、`sync_project.py` 後跑 `python3 -X utf8 tools/build_kit.py` 重生 `bootstrap.py`，同一個 commit；本 repo 的兩支 repo hook 與 `AGENTS.md` 共用制度是範本的逐字副本，改範本後重貼。
 - `docs/history.md` 只往後加，舊筆只准插入含「取代」或「更正」的狀態標記、換連結網址（驗證器會擋）；規範變動須有使用者裁定，與它同一個 commit。`main` 上的 `src/kit/` 在 v4 合進前不動。`AGENTS.md` 只剩 4 位元組的預算。跟使用者報需求時，ID 與全文項次一起報（例如 46／F53）。
-- `check_system.py` 範本兩個待修：檔案搬走但還沒 stage 時會丟 `FileNotFoundError`（先 stage 再跑）；路線圖編號欄混了 `~~` 或圖示（例 `~~R1~~ ✅`）就認不出 ID，`HANDOFF.md` 提到它會被誤報。
+- 已部署專案的 `check_system.py` 還是舊版（同步後才換）：檔案搬走還沒 stage 會丟 `FileNotFoundError`，先 stage 再跑；路線圖編號欄寫 `~~R1~~ ✅` 認不出 ID。
 - zsh 不會把 `$變數` 拆成多個參數，迴圈要用 bash。Windows：文件裡的 `python3` 改用 `python`，不要把空的 heredoc 餵給 `python -`（會卡成背景 REPL）。公開 repo：結果檔不寫本機絕對路徑。
 
 ## repo 外成果

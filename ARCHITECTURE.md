@@ -65,7 +65,7 @@
 
 | 路徑 | 是什麼 |
 |---|---|
-| [bootstrap.py](bootstrap.py) | **安裝程式**，唯一產出物：訪談、寫檔（同名檔不覆寫，寫成 `.bootstrap-new`）、逐檔雜湊、`git init`、寫 HANDOFF 的第一批工作；`update` 依 `owners.json` 只換骨架的部分。內嵌全部範本與 `sync_project.py` 的合併函式，由 `tools/build_kit.py` 生成 |
+| [bootstrap.py](bootstrap.py) | **安裝程式**，唯一產出物：訪談、寫檔（同名檔不覆寫，寫成 `.bootstrap-new`）、逐檔雜湊、`git init`、寫 HANDOFF 的第一批工作；`update` 依 `owners.json` 只換骨架的部分，專案缺的檔只列出來、不補裝。內嵌全部範本與 `sync_project.py` 的合併函式，由 `tools/build_kit.py` 生成 |
 | [src/kit/](src/kit/kit.md) | **制度的權威來源**：`kit.md` 是部署包說明：第 1 節是訪談與安裝程式規格，第 2 節是共用協作文件結構（約束，見 `AGENTS.md` 專用規則 1），第 3 節是各範本；`files/<部署路徑>.tmpl` 是範本；`owners.json` 是每個範本的歸屬，`sync_project.py` 的檔案清單由它算出；`capabilities.json` 是能力矩陣，「跨工具與跨平台」兩張表由它生成 |
 | [src/project_bootstrap/installer.py](src/project_bootstrap/installer.py) | 安裝程式的安裝與更新邏輯原始碼；測試直接 import 它 |
 | [tools/build_kit.py](tools/build_kit.py) | 由 `src/kit/` 生成 `bootstrap.py`；`kit_text()` 在記憶體組出部署包全文給驗證器與同步器；`--check` 只比對 |

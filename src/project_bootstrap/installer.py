@@ -432,6 +432,13 @@ def read_preset(path, pairs):
 
 # ── 更新 ────────────────────────────────────────────────────────
 
+def missing_files(target, kit, plan):
+    """範本有、專案沒有，而且這次計畫也不會寫或搬過去的檔。"""
+    coming = {path for path, _, _ in plan.writes} | {new for _, new, _ in plan.moves}
+    return [rel for rel in sorted(kit['templates'])
+            if not (target / rel).exists() and target / rel not in coming]
+
+
 def update(target, kit, lib, write=False, out=print):
     """只動 core 與 adapter 擁有的部分（owners.json），project 的內容不碰。
 
@@ -461,11 +468,20 @@ def update(target, kit, lib, write=False, out=print):
     out('骨架 v%s → %s' % (data.get('kit_version', '?'), target))
     for line in plan.msgs:
         out(line)
+
+    def report_missing():
+        # 合併函式遇到缺檔只印一行 skip；不在結尾再講一次，人只看得到「全部相符」（2026-12-14）。
+        missing = missing_files(target, kit, plan)
+        if missing:
+            out('缺檔   範本有、這個專案沒有的 %d 個檔，沒更新也沒比對：%s' % (len(missing), '、'.join(missing)))
+            out('       update 不補裝：誤刪的用 git 還原；新版才有的另在空資料夾安裝一份再搬過來。補完跑 tools/check_system.py')
+
     if plan.errors:
         out('FAIL   有 %d 個檔算不出來，整個專案零寫入' % len(plan.errors))
         return 2
     if not write:
         out('預演：%d 個檔要改；加 --write 才寫入' % plan.changed)
+        report_missing()
         return 0
     done, error = lib.apply_plan(plan)
     if error:
@@ -483,8 +499,9 @@ def update(target, kit, lib, write=False, out=print):
             out('FAIL   %s 寫入失敗：%s；其他 %d 個檔已更新，只有版本紀錄沒寫上，排除原因後再跑一次 update --write'
                 % (ANSWERS_FILE, e.strerror or e, len(done)))
             return 2
-    out('已更新 %d 個檔；逐檔雜湊%s。不 commit、不 push：照 handoff 的模式 B 收尾。'
-        % (len(done), '有 %d 個不符' % len(bad) if bad else '全部相符'))
+    out('已更新 %d 個檔；寫入的 %d 個逐檔讀回比對，雜湊%s。不 commit、不 push：照 handoff 的模式 B 收尾。'
+        % (len(done), len(expected), '有 %d 個不符' % len(bad) if bad else '全部相符'))
+    report_missing()
     return 1 if bad else 0
 
 

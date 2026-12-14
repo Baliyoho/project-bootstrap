@@ -560,12 +560,14 @@ class Plan:
         self.errors = []
         self.writes = []                      # [(path, text, rel)]
         self.moves = []                       # [(舊 path, 新 path, 說明)]
+        self.skips = []                       # [rel]：專案沒有，沒更新也沒比對
 
     def ok(self, rel):
         self.msgs.append('  ok     %s' % rel)
 
     def skip(self, rel, why):
         self.msgs.append('  skip   %s（%s）' % (rel, why))
+        self.skips.append(rel)
 
     def fail(self, rel, why):
         self.msgs.append('  FAIL   %s：%s' % (rel, why))
@@ -1111,7 +1113,7 @@ def main():
 
     version = (ROOT / 'VERSION').read_text(encoding='utf-8').strip()
     tmp = pathlib.Path(tempfile.mkdtemp(prefix='sync-project-'))
-    planned = applied = 0
+    planned = applied = absent = 0
     try:
         extract(tmp)
         print('權威版 v%s（%d 個目標）\n' % (version, len(targets)))
@@ -1147,6 +1149,7 @@ def main():
                 print()
                 continue
             planned += plan.changed
+            absent += len(plan.skips)
             if args.write and plan.writes:
                 # 漂移檢查可能耗時；套用前再次 fetch／核對，不把 preflight 的舊值當新證據。
                 try:
@@ -1172,8 +1175,11 @@ def main():
         print('🔴 %d 個目標沒有完成：' % len(failures))
         for f in failures:
             print('   ' + f)
+    if absent:
+        print('🟡 有 %d 個檔專案裡沒有，沒更新也沒比對（上面的 skip）；本工具不補裝，'
+              '到專案跑 tools/check_system.py 看是不是必備。' % absent)
     if not planned and not failures:
-        print('全部都已經是 v%s，沒有東西要改。' % version)
+        print('%s都已經是 v%s，沒有東西要改。' % ('專案裡有的檔' if absent else '全部', version))
         return 0
     if planned:
         if args.write:

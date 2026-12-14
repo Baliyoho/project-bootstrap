@@ -159,6 +159,24 @@ class BootstrapRepoTests(unittest.TestCase):
         template = json.loads((ROOT / 'src/kit/files/.claude/settings.json.tmpl').read_text(encoding='utf-8'))
         self.assertEqual(merged['permissions']['deny'], template['permissions']['deny'])   # 範本的禁止規則補上
 
+    def test_update_lists_files_it_did_not_restore(self):
+        """2026-12-14：hook 不見時，update 只說雜湊全部相符，看不出有檔沒更新也沒比對。"""
+        target, done = self.install('absent')
+        self.assertEqual(done.returncode, 0, done.stdout)
+        for args in ((), ('--write',)):
+            self.assertNotIn('缺檔', self.bootstrap('update', '--target', str(target), *args).stdout)
+        gone = ('.claude/hooks/pre-push-handoff.sh', 'docs/glossary.md')
+        for rel in gone:
+            (target / rel).unlink()
+        (target / '.claude/skills/handoff/mode-a.md').unlink()      # update 會補的不算缺
+        os.replace(target / 'ARCHITECTURE.md', target / 'ARCHITECT.md')   # 會搬回來的也不算缺
+        for args in ((), ('--write',)):
+            done = self.bootstrap('update', '--target', str(target), *args)
+            self.assertEqual(done.returncode, 0, done.stdout)
+            self.assertIn('沒更新也沒比對：%s\n' % '、'.join(gone), done.stdout)
+        self.assertIn('寫入的 1 個逐檔讀回比對，雜湊全部相符', done.stdout)
+        self.assertFalse((target / gone[0]).exists())
+
     def test_update_over_a_crlf_checkout(self):
         """A Windows checkout with core.autocrlf: same text, CRLF bytes. Update must not churn it."""
         target, done = self.install('crlf')
