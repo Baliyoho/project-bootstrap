@@ -535,7 +535,7 @@
       "result": "通過",
       "scope": "v4 強度：提醒（項次 10）",
       "origin": "需求 v4（docs/design/requirements.md）項次 10",
-      "unknown": "驗證器 83 項檢查都有停用證明：Windows 2026-12-13 在最後一次改程式之後（`1c056d9`）82 筆全 killed，macOS 2026-12-14 加了平台標記之後 79 筆全 killed（`c411cdd`）；另 8 項的停用比對做在步驟裡。「Codex Windows 結束碼」「Codex Windows 啟動器」只在 Windows 出現，那 3 筆只在 Windows 證明。評分器的每項關鍵檢查由 `v4_selfcheck.py` 停用後重跑同一反例，兩平台都通過。",
+      "unknown": "驗證器 83 項檢查都有停用證明：macOS 2026-12-14 在最後一次改程式之後（`e839460`）81 筆全 killed；Windows 2026-12-13 82 筆全 killed（`1c056d9`），之後新增的 2 筆與改過的檢查還沒在 Windows 跑；另 8 項的停用比對做在步驟裡。「Codex Windows 結束碼」「Codex Windows 啟動器」只在 Windows 出現，那 3 筆只在 Windows 證明。評分器的每項關鍵檢查由 `v4_selfcheck.py` 停用後重跑同一反例，兩平台都通過。",
       "next": "改了驗證器、評分器或停用證明的清單，受影響的在兩平台重跑",
       "evidence": [
         {

@@ -52,7 +52,7 @@
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（fetch、印 git 狀態與 origin 的 HANDOFF，跑 `tools/verify_bootstrap.py --quiet`，再寫開工標記並 push；寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）；交棒用 `tools/repo_handoff.py handoff`（repo-handoff-snapshot 食譜），中途提交用 `commit`
 - 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-14 09:34（+08），`--staged` 判定：通過——部署包驗證 82 項全部通過（14 秒）
-- 2026-12-14 macOS：完整驗證 82 項、pytest 214 項與 135 個子測試、handoff-ab 單元測試 32 項通過（有未關檔警告）。本棒只改文件，未重跑變異測試（前次 `c411cdd` 79 筆通過），未跑模型批次、部署或發布。
+- 2026-12-14 macOS：完整驗證 82 項、pytest 225 項與 159 個子測試、驗證器的變異測試 81 筆全 killed（`e839460`）；`f46_parity.py` 結束碼 0（`c237801` 的內容）；handoff-ab 單元測試 32 項是上一棒跑的。未跑模型批次、部署或發布。
 - 2026-12-13 Windows 11：完整驗證 84 項全過、驗證器的變異測試 82 筆全 killed（`1c056d9`）；檢查模組的變異測試 188 筆全 killed（`a16ef7b`）；handoff-ab 單元測試 32 個與各支自測通過（`1c056d9`）。
 - 未驗證：`f46_parity.py` 在 Windows；`batch.py` 與 Codex 用量守門用在真的批次；`release.py` 用在正式發布；每格只跑一次，可靠性未驗證；Codex 在 `workspace-write` 下擋 `--force` 的是哪個機制；Codex 互動模式實推；能力表兩列（限制花費或子代理、關掉 session 的事件）；Windows、MacBook Pro 與 Codex 真實接棒交棒的效率（這台 Mac 的 Claude Code 中位數已達減半目標，見 `baseline.md`）；已部署專案同步後的 hook 在 Codex 端與新 session 的實際執行；Q92 改過的驗證器在 Windows；`handoff` 推送失敗後重跑只在測試裡模擬過。
 
