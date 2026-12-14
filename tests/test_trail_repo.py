@@ -78,7 +78,7 @@ class RepoTrailTests(unittest.TestCase):
 
     def test_plan_deferrals_each_carry_a_condition(self):
         decisions = deferrals_from_plan(read(PLAN), '2026-12-05')
-        self.assertGreaterEqual(len(decisions), 3)
+        self.assertTrue(decisions, '讀不到「暫緩與另案」的任何一列')   # 做完的會刪掉，不寫死筆數
         self.assertEqual(check_decisions(decisions)[0], [])
 
 

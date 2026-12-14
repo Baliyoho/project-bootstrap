@@ -1,6 +1,6 @@
 # AGENTS.md — 改這個 repo 之前先讀
 
-> 最後更新：2026-12-13
+> 最後更新：2026-12-14
 
 <!-- 共用制度開始 source: src/kit v2026-12-14.2 — 到下方的結束標記為止由部署包管理；專案只能加嚴或填空，要改回部署包改再同步 -->
 ## 共用制度
@@ -50,11 +50,11 @@
 3. 這是公開 repo（MIT）：不寫客戶／單位名稱、內部代號、本機絕對路徑。部署包會發到每個專案，只放通用制度與佔位符，不放專案專屬內容（網址、docId、憑證檔名、業務規則）。
     - 擋不到：部署包內容是不是專案專屬；本 repo 自己文件裡的絕對路徑、名稱與代號。提交前自己看 staged 內容。[為什麼](docs/rationale.md#rule-6)
 4. 部署包的權威是 `src/kit/`。本檔共用制度標記之間是 `src/kit/files/AGENTS.md.tmpl` 的逐字副本，改範本後手動重貼，不要就地改。改 `src/kit/` 的來源、`src/project_bootstrap/installer.py` 或 `tools/sync_project.py` 的合併函式後，跑 `python3 -X utf8 tools/build_kit.py` 重生 `bootstrap.py`，來源與產物同一個 commit；不要手改 `bootstrap.py`，不要把 `PROJECT-BOOTSTRAP.md` 放回來。[為什麼](docs/rationale.md#rule-1)
-5. `VERSION` 是發布的版本號：要把共用檔的改動發給各專案時才跳；v4 分支上平常不跳，要同步到已部署專案之前先跳一次，期 5 發布時再跳。每個共用檔檔頭的 `source:` 標記一律等於 `VERSION`，由 `tools/build_kit.py` 照 `VERSION` 寫入，不手寫。
+5. `VERSION` 是發布的版本號：要把共用檔的改動發給各專案時才跳；v4 分支上平常不跳，要同步到已部署專案之前先跳一次，期 5 發布時再跳。跳版後的部署內容，macOS 完整驗證與 Windows 部署驗證都有通過紀錄，才推上 `main`、打標籤或同步。每個共用檔檔頭的 `source:` 標記一律等於 `VERSION`，由 `tools/build_kit.py` 寫入，不手寫。
     - 擋不到：該發布卻沒跳版。[為什麼](docs/rationale.md#rule-2)
 6. 別處引用規則一律寫「共用規則 N」或「專用規則 N」，例外寫「例外 N」。[為什麼](docs/rationale.md#shared)
-7. 驗證入口是 `python3 -X utf8 tools/verify_bootstrap.py`，不是部署出去的 `verify_state.py`。它分兩層：快速驗證查本 repo 現況與範本文字，每次都跑；完整驗證加上部署包的情境測試與全套測試，部署包或工具的程式、或這台機器的作業系統、Python、git、bash 版本跟本機上次完整驗證通過時不同才跑，相同就沿用，判定寫明沿用哪一次（`--full` 強制完整）。接棒跑一次，只記錄不修：直接跑 `python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`，它會印出 `HANDOFF.md` 全文，不必先讀；例：`--claim "Mac ／ Claude Code ／ ㊣　12.10.20｜待指派｜工作中｜交棒0次"`，要先載入改名工具的跟它同一次送出（Codex 桌面版的改名工具是 `set_thread_title`，直接用，不必先找）。交棒提交與改到約束文件的提交，提交前跑一次 `--staged`，exit 0 才提交（有項目印 `skip` 時是 1）。其他中途提交不必跑：改了程式或範本要證明改對，就自己跑，沒跑的照共用規則 12 報未驗證。`tools/repo_handoff.py` 的 `commit` 與交棒用的 `handoff` 照這條自動決定跑不跑。
-    - 擋不到：手動提交時忘了跑；完整驗證的輸入漏列了會改變結果的檔。[為什麼](docs/rationale.md#rule-4)
+7. 本 repo 只在 macOS 上修改與驗證。Windows 只為部署驗證（`tools/verify_bootstrap.py --deployed`）或使用者批准的產品實測接棒，只提交結果與 `HANDOFF.md`。驗證入口是 `python3 -X utf8 tools/verify_bootstrap.py`，不是部署出去的 `verify_state.py`；它自己決定跑快速或完整驗證，`--full` 強制完整。接棒跑一次，只記錄不修：直接跑 `python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`，它會印出 `HANDOFF.md` 全文，不必先讀；例：`--claim "Mac ／ Claude Code ／ ㊣　12.10.20｜待指派｜工作中｜交棒0次"`，要先載入改名工具的跟它同一次送出（Codex 桌面版直接用 `set_thread_title`）。交棒提交與改到約束文件的提交，提交前跑一次 `--staged`，exit 0 才提交。其他中途提交不必跑：要證明改對就自己跑，沒跑的照共用規則 12 報未驗證。`tools/repo_handoff.py` 的 `commit` 與 `handoff` 照這條自動決定。
+    - 擋不到：Windows 上直接用 git 提交別的檔；手動提交時忘了跑；完整驗證漏列會改變結果的檔。[為什麼](docs/rationale.md#rule-4)
 8. 跑 handoff-ab 或其他拿模型實測制度的批次之前，每批標明用途、情境、工具、平台與預計呼叫數，等使用者批准才跑；同一個決策的對照實測累計不超過 24 次呼叫，拆批不重設；只用訂閱額度；任一用量窗到 85% 就停；不為制度維護常態並行多個 agent。
     - 擋不到：用途標錯、帳本沒推、Codex 首格用量。[為什麼](docs/rationale.md#cost)
 
