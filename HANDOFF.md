@@ -1,7 +1,7 @@
 # HANDOFF — 工作交接狀態
 
-- **交接時間**：2026-12-14 21:12（+08）
-- **交棒者**：Claude Code／Mac mini（範本跳版 2026-12-14.2、同步 7 個專案、Q93）
+- **交接時間**：2026-12-14 21:33（+08）
+- **交棒者**：Claude Code／Windows 11（Windows 補驗）
 
 ## 任務目標
 
@@ -11,27 +11,29 @@
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：`v4_draft`
-- **工作中**：DESKTOP-M8MRS05 ／ Claude Code ／ ㊣　12.14.21｜待指派｜工作中｜交棒0次（開工 2026-12-14 21:15 +08）
+- **工作中**：無（已交棒）
 - **骨架版本**：`2026-12-14.2`
 - 本機能力：三台 git push 都可用。Mac mini：Python 3.15.2，有 `uv`、`.venv`、Codex CLI 0.174.0；`claude` 不在 PATH，由 `CLAUDE_CODE_EXECPATH` 指到。MacBook Pro：Python 3.13.7，沒有 `.venv`。Windows 11：Python 3.13.15（用 `python`，`python3` 是替身），沒有 `uv` 與 `.venv`，有 Codex CLI 0.174.0。
 
 ## 目前進度
 
 - 期 0 到期 3 已退出，期 4 進行中；各期細節在路線圖「各期進度」，需求逐條的狀態在 `docs/status.json`。
-- [改進建議261214.md](docs/design/temp/改進建議261214.md) 的 17 項：1、2、3、4、7、8、9、10、12、15、16、17 已做好，兩個平台都驗過；5、6、11、13、14 已做好，只在 macOS 驗過。
+- [改進建議261214.md](docs/design/temp/改進建議261214.md) 的 17 項都已做好，兩個平台都驗過。
 - 驗證器拆成入口 `tools/verify_bootstrap.py`（只有 `PLAN` 排程與兩層的判斷）加 `tools/verification/` 的模組，指令與判定文字不變；每項檢查的分層、先後與停用證明寫在 `PLAN` 一筆，各模組放什麼在入口檔檔頭。
 - 7 個已部署專案都同步到 `2026-12-14.2` 並已交棒，7 個都已確認（專案清單在 Mac mini 的 `.git/deployed-projects.json`，不提交）。
 
 ## 未完成／下一步
 
-1. 在 Windows 補驗 12-14 在 Mac 改的東西：完整驗證、`tests/test_release_repo.py`、檢查模組的變異測試、handoff-ab 單元測試與各 selfcheck。不呼叫模型。同時照範本重裝 Windows 的兩份全域 handoff skill（只差版本標記）。
-2. 驗證器的變異測試全套（macOS 約 17 分鐘、Windows 一個多小時）等驗證器下次大改完再一起跑：現在只缺新增的那一項在全套裡的結果。
+1. 照範本重裝 Windows 的兩份全域 handoff skill：內容相同、只差版本標記，不急。使用者 12-14 說先不要，等開口再做；在那之前接棒驗證會一直印這項提醒。
+2. 變異測試等驗證器下次大改完再一起跑：驗證器全套（macOS 約 17 分鐘、Windows 一個多小時）缺新增的那一筆在全套裡的結果；檢查模組在 Windows 缺 `registry.py` 新增的 2 筆。
 3. 期 4 還差 D10「拿掉規則用原反例重驗」：共用規則 4 拿掉後，Codex、Claude Code 在 macOS 各三格 PASS（`D10-R4/1`、`/2`，6／24），但都有開場 `[facts]`、靠 handoff skill 停下。還沒測：沒有 `[facts]` 的情況（兩工具、macOS、`v4-owner` 與 `v4-busy` 共 4 次，程式已備好，使用者 12-14 說先不要跑，等開口再請准；起點加 `HANDOFF_AB_NO_FACTS=1`）、兩工具＋Windows 6 格；起點都用 `HANDOFF_AB_DROP_RULE=4`。跑完才由使用者決定撤不撤。對照實測先 `batch.py register`，執行時設 `compare:<決策>/<批>`，批次逐批請准。期 5 不提前。
+4. 修 `tools/repo_handoff.py`：`-m` 給兩次時只留最後一個，`c49f6c2`、`867a437` 的標題只剩 `Co-Authored-By` 那一行，跟這個行為相符。改成多段合併或直接拒絕，並核對操作食譜 repo-handoff-snapshot 的「多個段落」寫法。
 
 ## 地雷與注意事項
 
 - 約束文件的純文字校正，commit 訊息要寫「純文字校正」，否則「約束文件歷史配對」判 FAIL。規範變動要有使用者裁定，與 `docs/history.md` 同一個 commit；歷史只往後加。
 - `AGENTS.md` 只剩 4 位元組的預算。`main` 上的 `src/kit/` 在 v4 合進前不動。
+- 修好之前，`repo_handoff.py` 的 `-m` 只給一次，多行用 `$'…\n\n…'`。
 - 跟使用者報需求時，ID 與全文項次一起報（例如 46／F53）。
 - 「完整層的輸入範圍」只看得到 Python 在本行程的讀檔：只在完整驗證跑的步驟若由 bash 或子行程讀了 `docs/` 等文件，擋不到。
 - 做某件事才用得到的注意事項在操作食譜（`AGENTS.md` 按需讀取）；跑 handoff-ab 前讀 `experiments/handoff-ab/README.md`「v4 批次的操作注意」。
@@ -44,11 +46,11 @@
 ## 專案驗證與期望快照
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
-- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-14 21:12（+08），`--staged` 判定：通過——快速驗證 57 項全部通過；部署包測試沿用本機 2026-12-14 20:59 +0800 的完整驗證（輸入與環境相同）（1 秒）
+- 交棒提交的驗證（`handoff` 自動填，不手寫）：Windows 2026-12-14 21:33（+08），`--staged` 判定：通過——快速驗證 59 項全部通過；部署包測試沿用本機 2026-12-14 21:15 +0800 的完整驗證（輸入與環境相同）（7 秒）
 - macOS 2026-12-14：跳版 `2026-12-14.2` 後完整驗證 84 項（`4d0960f`）；完整驗證 84 項、`tests/test_release_repo.py` 15 項、`test_registry` 的變異 22 筆全 killed、「需求項次與 ID」的停用證明（都是 `0f836b1`）；handoff-ab 單元測試 46 項與 `selfcheck.py`、`v4_selfcheck.py`、`codex_selfcheck.py`、`v4_repo.py selfcheck` 全過（`f2d219e`）；檢查模組的變異測試 188 筆全 killed（`2bd58ef`，之後加了 2 筆）；pytest 228 項、驗證器的變異測試 82 筆全 killed（3 筆 Windows 專用的略過）、`f46_parity.py` 結束碼 0（都是 `ff87482`）。
-- Windows 11 2026-12-14：完整驗證 85 項（最後一次在 `fde262f` 的內容）；`tests/test_release_repo.py` 12 項、`f46_parity.py` 結束碼 0、驗證器的變異測試 85 筆全 killed、handoff-ab 單元測試 32 項（都是 `e922dae` 的程式；handoff-ab 的測試要把 `TEMP` 指到使用者資料夾以外，否則上層的 `~/.claude` 會讓 5 項出錯）；檢查模組的變異測試 188 筆全 killed（修好執行器之後；12-13 那次有 82 筆是誤算，不算數）。
+- Windows 11 2026-12-14：完整驗證 86 項（含全套測試與 `tests/test_release_repo.py`）、handoff-ab 單元測試 46 項與 `selfcheck.py`、`v4_selfcheck.py`（約 9 分鐘）、`codex_selfcheck.py`、`v4_repo.py selfcheck` 全過（都是 `867a437` 的程式；handoff-ab 的測試要把 `TEMP`、`TMP` 指到使用者資料夾以外，否則上層的 `~/.claude` 會讓 5 項出錯）；`f46_parity.py` 結束碼 0、驗證器的變異測試 85 筆全 killed（都是 `e922dae`）；檢查模組的變異測試 188 筆全 killed（之後加了 2 筆）。
 - 未驗證：
-  - Windows：12-14 改過的用量守門、帳本與 D10 起點（`experiments/handoff-ab/`），`release.py` 的補寫紀錄，「需求項次與 ID」檢查，跳版 `2026-12-14.2` 與「約束文件歷史配對」提醒訊息的修正（`4d0960f`）。
+  - Windows：檢查模組變異測試新增的 2 筆（`registry.py`）、驗證器變異測試新增的 1 筆（「需求項次與 ID」）沒跑；都是純文字比對，macOS 驗過。
   - 加了「需求項次與 ID」之後，驗證器的變異測試全套沒重跑，只跑新增的那一筆。
   - 沒在真實情況用過：用量守門真的擋下一次呼叫（`batch.py` 的登記與核對 12-14 用過兩批）、`release.py` 正式發布、`handoff` 推送失敗後重跑。
   - Codex：Windows 在真正的 `workspace-write` 下擋不擋 `git push origin main --force`（12-12 那次實際生效的是 `read-only`，要先在隔離的 `CODEX_HOME` 設好 Windows 沙箱，要呼叫模型、先請准）；互動模式實推；已部署專案同步後的 hook（含新 session）。
