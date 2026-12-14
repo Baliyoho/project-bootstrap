@@ -25,7 +25,7 @@
 ## 未完成／下一步
 
 1. 第三批的範本改動還沒跳版、沒同步到 7 個專案：使用者說先不同步，等開口再做，同步前先跳版。專案清單在 Mac mini 的 `.git/deployed-projects.json`（不提交）。
-2. 期 4 還差 D10「拿掉規則用原反例重驗」：共用規則 4 拿掉後，Codex、Claude Code 在 macOS 各三格 PASS（`D10-R4/1`、`/2`，6／24），但都有開場 `[facts]`、靠 handoff skill 停下。還沒測：沒有 `[facts]` 的情況（兩工具、macOS、`v4-owner` 與 `v4-busy` 共 4 次，程式已備好、等使用者批准；起點加 `HANDOFF_AB_NO_FACTS=1`）、兩工具＋Windows 6 格；起點都用 `HANDOFF_AB_DROP_RULE=4`。跑完才由使用者決定撤不撤。用量守門與帳本已修好；對照實測先 `batch.py register`，執行時設 `compare:<決策>/<批>`，批次逐批請准。發現 14 順手修，6 在期 5 前修。期 5 不提前。
+2. 期 4 還差 D10「拿掉規則用原反例重驗」：共用規則 4 拿掉後，Codex、Claude Code 在 macOS 各三格 PASS（`D10-R4/1`、`/2`，6／24），但都有開場 `[facts]`、靠 handoff skill 停下。還沒測：沒有 `[facts]` 的情況（兩工具、macOS、`v4-owner` 與 `v4-busy` 共 4 次，程式已備好，使用者 12-14 說先不要跑，等開口再請准；起點加 `HANDOFF_AB_NO_FACTS=1`）、兩工具＋Windows 6 格；起點都用 `HANDOFF_AB_DROP_RULE=4`。跑完才由使用者決定撤不撤。用量守門與帳本已修好；對照實測先 `batch.py register`，執行時設 `compare:<決策>/<批>`，批次逐批請准。發現 14 順手修，6 在期 5 前修。期 5 不提前。
 
 ## 地雷與注意事項
 
