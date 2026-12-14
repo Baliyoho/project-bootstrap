@@ -25,7 +25,7 @@
 
 ## 未完成／下一步
 
-1. 交棒用開工時的完整身分，推送後另行 fetch 核對標記。用工具提交中文檔名時，單次設定 `GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.quotePath GIT_CONFIG_VALUE_0=false` 可避免誤報。
+1. 改進建議第一批（發現 1、2、3、7，`tools/repo_handoff.py`）2026-12-14 在 macOS 修好，`commit` 起要帶 `--claim`；Windows 未驗證。其餘發現的順序由使用者決定。
 2. 6／F30 核對專案清單的搬移與缺檔情境（建議 4）。11／F46 在 Windows 補驗，先核對比較腳本起點與失敗原因（建議 12），兩平台都還缺全域 handoff skill 過期的反例。兩項分開判定。
 3. 已部署專案清單在 Mac mini 的 `.git/deployed-projects.json`（不提交）。`check_system.py` 範本兩個待修見地雷，下一批範本更新後同步前跳版。
 4. 期 4 還差 D10「拿掉規則用原反例重驗」：先從共用規則 2、4、6 選（理由在規則帳），先核對用量守門（建議 5），模型批次逐批請准。期 5 不提前。

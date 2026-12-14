@@ -2,6 +2,7 @@
 照專用規則 7 只在交棒提交與改到約束文件時驗證、接棒可一併寫開工標記（Q78）；
 交棒一次核對標記、改回已交棒、填交接時間並提交（Q80）；交棒提交的驗證結果由程式寫進 HANDOFF.md、
 寫完再驗證一次才提交；接棒寫完標記提示改名跟回報同一次送出。
+提交與交棒都要 origin 上的「工作中」逐段等於 --claim、中文檔名照常提交、推送後的 fetch 失敗要講出來（2026-12-14）。
 
 在暫存資料夾建一個有 bare origin 的 repo，放進本程式的副本與一支假的驗證器（結束碼由環境變數決定，
 每次被呼叫就在 repo 外留一行紀錄），實跑各情境。
@@ -15,6 +16,7 @@ import tempfile
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+ME = 'Mac ／ Claude Code ／ s1'
 FAKE_VERIFY = '''import os, sys
 log = os.environ['FAKE_VERIFY_LOG']
 n = len(open(log).read().splitlines()) if os.path.exists(log) else 0
@@ -78,21 +80,23 @@ class RepoHandoffTests(unittest.TestCase):
         self.assertEqual(self.calls(), [])
 
     def test_commit_pushes_only_named_files(self):
-        (self.work / 'HANDOFF.md').write_text('- **工作中**：我\n', encoding='utf-8')
+        self.claimed()
+        (self.work / 'HANDOFF.md').write_text('- **工作中**：%s（開工）\n\n進度。\n' % ME, encoding='utf-8')
         (self.work / 'other.txt').write_text('not mine', encoding='utf-8')
-        done = self.run_tool('commit', '-F', '-', 'HANDOFF.md', stdin='chore: 標記\n')
+        done = self.run_tool('commit', '--claim', ME, '-F', '-', 'HANDOFF.md', stdin='chore: 標記\n')
         self.assertEqual(done.returncode, 0, done.stdout)
         self.assertEqual(self.calls(), [])
         self.assertIn('沒跑驗證器', done.stdout)
         self.assertEqual(self.git(self.work, 'rev-parse', 'HEAD'), self.git(self.origin, 'rev-parse', 'main'))
         self.assertEqual(self.git(self.work, 'show', '--name-only', '--format=', 'HEAD'), 'HANDOFF.md')
         self.assertIn('?? other.txt', self.git(self.work, 'status', '--porcelain'))
-        self.assertIn('**工作中**：我', done.stdout)
+        self.assertIn('**工作中**：' + ME, done.stdout)
 
     def test_commit_stops_when_verifier_fails(self):
+        self.claimed()
         before = self.git(self.work, 'rev-parse', 'HEAD')
         (self.work / 'HANDOFF.md').write_text('changed\n', encoding='utf-8')
-        done = self.run_tool('commit', '--verify', '-m', 'x', 'HANDOFF.md', FAKE_VERIFY_EXIT='2')
+        done = self.run_tool('commit', '--claim', ME, '--verify', '-m', 'x', 'HANDOFF.md', FAKE_VERIFY_EXIT='2')
         self.assertEqual(done.returncode, 2, done.stdout)
         self.assertEqual(self.calls(), ['--quiet --staged'])
         self.assertEqual(self.git(self.work, 'rev-parse', 'HEAD'), before)
@@ -100,11 +104,12 @@ class RepoHandoffTests(unittest.TestCase):
         self.assertEqual(self.git(self.work, 'diff', '--cached', '--name-only'), 'HANDOFF.md')
 
     def test_commit_stops_on_unnamed_staged_file(self):
+        self.claimed()
         before = self.git(self.work, 'rev-parse', 'HEAD')
         (self.work / 'other.txt').write_text('staged by someone else', encoding='utf-8')
         self.git(self.work, 'add', 'other.txt')
         (self.work / 'HANDOFF.md').write_text('changed\n', encoding='utf-8')
-        done = self.run_tool('commit', '-m', 'x', 'HANDOFF.md')
+        done = self.run_tool('commit', '--claim', ME, '-m', 'x', 'HANDOFF.md')
         self.assertEqual(done.returncode, 3, done.stdout)
         self.assertIn('other.txt', done.stdout)
         self.assertEqual(self.calls(), [])
@@ -120,36 +125,37 @@ class RepoHandoffTests(unittest.TestCase):
         self.git(peer, 'commit', '-qm', 'peer')
         self.git(peer, 'push', '-q', 'origin', 'main')
         (self.work / 'HANDOFF.md').write_text('changed\n', encoding='utf-8')
-        done = self.run_tool('commit', '-m', 'x', 'HANDOFF.md')
+        done = self.run_tool('commit', '--claim', ME, '-m', 'x', 'HANDOFF.md')
         self.assertEqual(done.returncode, 3, done.stdout)
         self.assertIn('落後', done.stdout)
         self.assertEqual(self.git(self.work, 'diff', '--cached', '--name-only'), '')
 
     def claimed(self):
-        (self.work / 'HANDOFF.md').write_text('- **工作中**：我（開工）\n', encoding='utf-8')
+        (self.work / 'HANDOFF.md').write_text('- **工作中**：%s（開工）\n' % ME, encoding='utf-8')
         self.git(self.work, 'commit', '-qam', 'claim')
         self.git(self.work, 'push', '-q', 'origin', 'main')
 
     def test_commit_verifies_handoff_commit(self):
         self.claimed()
         (self.work / 'HANDOFF.md').write_text('- **工作中**：無（已交棒）\n', encoding='utf-8')
-        done = self.run_tool('commit', '-m', 'x', 'HANDOFF.md')
+        done = self.run_tool('commit', '--claim', ME, '-m', 'x', 'HANDOFF.md')
         self.assertEqual(done.returncode, 0, done.stdout)
         self.assertIn('交棒提交', done.stdout)
         self.assertEqual(self.calls(), ['--quiet --staged'])
 
     def test_commit_skips_verifier_mid_session(self):
         self.claimed()
-        (self.work / 'HANDOFF.md').write_text('- **工作中**：我（開工）\n\n進度。\n', encoding='utf-8')
+        (self.work / 'HANDOFF.md').write_text('- **工作中**：%s（開工）\n\n進度。\n' % ME, encoding='utf-8')
         (self.work / 'notes.md').write_text('x', encoding='utf-8')
-        done = self.run_tool('commit', '-m', 'x', 'HANDOFF.md', 'notes.md')
+        done = self.run_tool('commit', '--claim', ME, '-m', 'x', 'HANDOFF.md', 'notes.md')
         self.assertEqual(done.returncode, 0, done.stdout)
         self.assertEqual(self.calls(), [])
 
     def test_commit_verifies_constraint_documents(self):
+        self.claimed()
         (self.work / 'docs').mkdir()
         (self.work / 'docs/roadmap.md').write_text('期 1。\n', encoding='utf-8')
-        done = self.run_tool('commit', '-m', 'x', 'docs/roadmap.md')
+        done = self.run_tool('commit', '--claim', ME, '-m', 'x', 'docs/roadmap.md')
         self.assertEqual(done.returncode, 0, done.stdout)
         self.assertIn('docs/roadmap.md', done.stdout)
         self.assertEqual(self.calls(), ['--quiet --staged'])
@@ -208,7 +214,7 @@ class RepoHandoffTests(unittest.TestCase):
         self.assertEqual(self.git(self.origin, 'rev-parse', 'main'), before)
 
     def test_handoff_stops_when_nobody_holds_it(self):
-        done = self.run_tool('handoff', '--claim', '無', '-m', 'x')
+        done = self.run_tool('handoff', '--claim', ME, '-m', 'x')
         self.assertEqual(done.returncode, 3, done.stdout)
         self.assertEqual(self.calls(), [])
         self.assertEqual(self.git(self.work, 'status', '--porcelain'), '')
@@ -216,7 +222,7 @@ class RepoHandoffTests(unittest.TestCase):
     def test_handoff_stops_when_verifier_fails(self):
         self.claimed_with_stamp()
         before = self.git(self.work, 'rev-parse', 'HEAD')
-        done = self.run_tool('handoff', '--claim', 's1', '-m', 'x', FAKE_VERIFY_EXIT='1')
+        done = self.run_tool('handoff', '--claim', ME, '-m', 'x', FAKE_VERIFY_EXIT='1')
         self.assertEqual(done.returncode, 1, done.stdout)
         self.assertEqual(self.calls(), ['--quiet --staged'])
         self.assertEqual(self.git(self.origin, 'rev-parse', 'main'), before)
@@ -224,14 +230,14 @@ class RepoHandoffTests(unittest.TestCase):
 
     def claimed_with_snapshot(self, extra=''):
         (self.work / 'HANDOFF.md').write_text(
-            '- **交接時間**：2000-01-01 00:00（+08）\n- **工作中**：s1（開工）\n\n## 專案驗證與期望快照\n\n'
+            '- **交接時間**：2000-01-01 00:00（+08）\n- **工作中**：' + ME + '（開工）\n\n## 專案驗證與期望快照\n\n'
             '- **驗證指令**：`x`\n' + extra + '- 未驗證：無。\n', encoding='utf-8')
         self.git(self.work, 'commit', '-qam', 'claim')
         self.git(self.work, 'push', '-q', 'origin', 'main')
 
     def test_handoff_records_verdict_and_verifies_again(self):
         self.claimed_with_snapshot()
-        done = self.run_tool('handoff', '--claim', 's1', '-m', 'x')
+        done = self.run_tool('handoff', '--claim', ME, '-m', 'x')
         self.assertEqual(done.returncode, 0, done.stdout)
         self.assertEqual(self.calls(), ['--quiet --staged', '--quiet --staged'])
         lines = self.git(self.work, 'show', 'origin/main:HANDOFF.md').splitlines()
@@ -243,7 +249,7 @@ class RepoHandoffTests(unittest.TestCase):
 
     def test_handoff_replaces_old_verdict(self):
         self.claimed_with_snapshot('- 交棒提交的驗證（`handoff` 自動填，不手寫）：舊的\n')
-        done = self.run_tool('handoff', '--claim', 's1', '-m', 'x')
+        done = self.run_tool('handoff', '--claim', ME, '-m', 'x')
         self.assertEqual(done.returncode, 0, done.stdout)
         remote = self.git(self.work, 'show', 'origin/main:HANDOFF.md')
         self.assertNotIn('舊的', remote)
@@ -252,7 +258,7 @@ class RepoHandoffTests(unittest.TestCase):
     def test_handoff_stops_when_second_verify_fails(self):
         self.claimed_with_snapshot()
         before = self.git(self.work, 'rev-parse', 'HEAD')
-        done = self.run_tool('handoff', '--claim', 's1', '-m', 'x', FAKE_VERIFY_EXIT='0,2')
+        done = self.run_tool('handoff', '--claim', ME, '-m', 'x', FAKE_VERIFY_EXIT='0,2')
         self.assertEqual(done.returncode, 2, done.stdout)
         self.assertEqual(self.calls(), ['--quiet --staged', '--quiet --staged'])
         self.assertEqual(self.git(self.origin, 'rev-parse', 'main'), before)
@@ -271,14 +277,14 @@ class RepoHandoffTests(unittest.TestCase):
         self.claimed_with_snapshot()
         before = self.git(self.work, 'rev-parse', 'HEAD')
         self.reject_pushes(True)
-        done = self.run_tool('handoff', '--claim', 's1', '-m', 'chore: 交棒')
+        done = self.run_tool('handoff', '--claim', ME, '-m', 'chore: 交棒')
         self.assertEqual(done.returncode, 3, done.stdout)
         self.assertIn('[push] 失敗', done.stdout)
         made = self.git(self.work, 'rev-parse', 'HEAD')
         self.assertNotEqual(made, before)
         self.assertEqual(self.git(self.origin, 'rev-parse', 'main'), before)
         self.reject_pushes(False)
-        again = self.run_tool('handoff', '--claim', 's1', '-m', 'chore: 交棒')
+        again = self.run_tool('handoff', '--claim', ME, '-m', 'chore: 交棒')
         self.assertEqual(again.returncode, 0, again.stdout)
         self.assertIn('重推', again.stdout)
         self.assertEqual(self.git(self.work, 'rev-parse', 'HEAD'), made)
@@ -290,11 +296,11 @@ class RepoHandoffTests(unittest.TestCase):
     def test_handoff_rerun_after_push_landed_reports_done(self):
         self.claimed_with_snapshot()
         self.reject_pushes(True)
-        self.run_tool('handoff', '--claim', 's1', '-m', 'x')
+        self.run_tool('handoff', '--claim', ME, '-m', 'x')
         self.reject_pushes(False)
         made = self.git(self.work, 'rev-parse', 'HEAD')
         self.git(self.work, 'push', '-q', 'origin', 'main')
-        again = self.run_tool('handoff', '--claim', 's1', '-m', 'x')
+        again = self.run_tool('handoff', '--claim', ME, '-m', 'x')
         self.assertEqual(again.returncode, 0, again.stdout)
         self.assertIn('已交棒完成', again.stdout)
         self.assertEqual(self.git(self.origin, 'rev-parse', 'main'), made)
@@ -305,13 +311,104 @@ class RepoHandoffTests(unittest.TestCase):
         self.claimed_with_snapshot()
         before = self.git(self.work, 'rev-parse', 'HEAD')
         self.reject_pushes(True)
-        self.run_tool('handoff', '--claim', 's1', '-m', 'x')
+        self.run_tool('handoff', '--claim', ME, '-m', 'x')
         self.reject_pushes(False)
         (self.work / 'notes.md').write_text('x', encoding='utf-8')
-        again = self.run_tool('handoff', '--claim', 's1', '-m', 'x', 'notes.md')
+        again = self.run_tool('handoff', '--claim', ME, '-m', 'x', 'notes.md')
         self.assertEqual(again.returncode, 3, again.stdout)
         self.assertIn('notes.md', again.stdout)
         self.assertEqual(self.git(self.origin, 'rev-parse', 'main'), before)
+
+    def held_by(self, owner):
+        (self.work / 'HANDOFF.md').write_text(
+            '- **交接時間**：2000-01-01 00:00（+08）\n- **工作中**：%s\n' % owner, encoding='utf-8')
+        self.git(self.work, 'commit', '-qam', 'held')
+        self.git(self.work, 'push', '-q', 'origin', 'main')
+        return self.git(self.work, 'rev-parse', 'HEAD')
+
+    def assert_refused(self, done, before):
+        self.assertEqual(done.returncode, 3, done.stdout + done.stderr)
+        self.assertEqual(self.calls(), [])
+        self.assertEqual(self.git(self.origin, 'rev-parse', 'main'), before)
+        self.assertEqual(self.git(self.work, 'rev-parse', 'HEAD'), before)
+        self.assertEqual(self.git(self.work, 'diff', '--cached', '--name-only'), '')
+
+    def test_partial_or_blank_claim_is_not_mine(self):
+        """2026-12-14：原本用字串包含比對，s1 或空白都能替 s10 交棒。"""
+        before = self.held_by('Mac ／ Claude Code ／ s10（開工 2026-12-14 11:42 +08）')
+        (self.work / 'notes.md').write_text('x', encoding='utf-8')
+        for claim in (ME, ' ', '', 's10', 'Mac ／ Claude Code', 'Mac ／  ／ s10', 'Claude Code ／ s10 ／ Mac'):
+            for command in ('handoff', 'commit'):
+                with self.subTest(claim=claim, command=command):
+                    self.assert_refused(self.run_tool(command, '--claim', claim, '-m', 'x', 'notes.md'), before)
+        self.assertEqual(self.git(self.work, 'status', '--porcelain'), '?? notes.md')
+
+    def test_exact_claim_is_mine_with_or_without_start_time(self):
+        self.held_by('Mac ／ Claude Code ／ s10（開工 2026-12-14 11:42 +08）')
+        for n, claim in enumerate(('Mac ／ Claude Code ／ s10', 'Mac／Claude Code ／ s10（開工 2026-12-14 11:42 +08）')):
+            (self.work / 'notes.md').write_text(str(n), encoding='utf-8')
+            done = self.run_tool('commit', '--claim', claim, '-m', 'x', 'notes.md')
+            self.assertEqual(done.returncode, 0, done.stdout)
+
+    def test_commit_stops_when_nobody_or_someone_else_holds_it(self):
+        for owner in ('無（已交棒）', 'Windows ／ Codex CLI ／ s1（開工）'):
+            with self.subTest(owner=owner):
+                before = self.git(self.work, 'rev-parse', 'HEAD') if owner.startswith('無') else self.held_by(owner)
+                (self.work / 'notes.md').write_text('x', encoding='utf-8')
+                done = self.run_tool('commit', '--claim', ME, '-m', 'x', 'notes.md')
+                self.assert_refused(done, before)
+                self.assertIn('[commit] 沒提交', done.stdout)
+
+    def test_commit_requires_claim(self):
+        done = self.run_tool('commit', '-m', 'x', 'HANDOFF.md')
+        self.assertEqual(done.returncode, 2)
+        self.assertIn('--claim', done.stderr)
+
+    def test_takeover_rejects_incomplete_claim(self):
+        before = self.git(self.work, 'rev-parse', 'HEAD')
+        for claim in (' ', 's1', 'Mac ／ Claude Code ／ ', '無（已交棒）'):
+            with self.subTest(claim=claim):
+                self.assert_refused(self.run_tool('takeover', '--claim', claim), before)
+
+    def test_rerun_by_another_session_does_not_push_my_handoff(self):
+        self.claimed_with_snapshot()
+        before = self.git(self.work, 'rev-parse', 'HEAD')
+        self.reject_pushes(True)
+        self.run_tool('handoff', '--claim', ME, '-m', 'x')
+        self.reject_pushes(False)
+        done = self.run_tool('handoff', '--claim', ME[:-1], '-m', 'x')
+        self.assertEqual(done.returncode, 3, done.stdout)
+        self.assertEqual(self.git(self.origin, 'rev-parse', 'main'), before)
+
+    def test_commit_accepts_non_ascii_names(self):
+        self.claimed()
+        for name in ('中文.md', '資料/說明.md'):
+            (self.work / name).parent.mkdir(exist_ok=True)
+            (self.work / name).write_text('x', encoding='utf-8')
+        done = self.run_tool('commit', '--claim', ME, '-m', 'x', '中文.md', '資料')
+        self.assertEqual(done.returncode, 0, done.stdout)
+        self.assertIn('[staged] 中文.md、資料/說明.md', done.stdout)
+        self.assertEqual(self.git(self.work, 'status', '--porcelain'), '')
+
+    def test_push_reports_when_confirming_fetch_fails(self):
+        """push 成功後 origin 就不見了（post-receive 把它改名）：照實講沒能再確認，不說成沒推上。"""
+        self.claimed()
+        hook = self.origin / 'hooks/post-receive'
+        hook.write_text('#!/bin/sh\nmv HEAD HEAD.off\n', encoding='utf-8')
+        hook.chmod(0o755)
+        (self.work / 'notes.md').write_text('x', encoding='utf-8')
+        done = self.run_tool('commit', '--claim', ME, '-m', 'x', 'notes.md')
+        (self.origin / 'HEAD.off').rename(self.origin / 'HEAD')
+        self.assertEqual(done.returncode, 0, done.stdout)
+        self.assertIn('沒能再次確認', done.stdout)
+        self.assertEqual(self.git(self.work, 'rev-parse', 'HEAD'), self.git(self.origin, 'rev-parse', 'main'))
+
+    def test_push_stops_when_marker_is_gone(self):
+        self.claimed()
+        (self.work / 'HANDOFF.md').write_text('沒有那一行\n', encoding='utf-8')
+        done = self.run_tool('commit', '--claim', ME, '-m', 'x', 'HANDOFF.md')
+        self.assertEqual(done.returncode, 3, done.stdout)
+        self.assertIn('不是剛好一行', done.stdout)
 
     def test_constraint_files_match_verifier(self):
         sys.path.insert(0, str(ROOT / 'tools'))

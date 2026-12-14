@@ -2,9 +2,12 @@
 """本 repo 接棒、提交與交棒的機械步驟，一次做完，少來回幾次（2026-12-10 效率改進 A3、A4；Q78、Q80）。
 
   python3 -X utf8 tools/repo_handoff.py takeover [--claim "機器 ／ 工具 ／ session 名" [-m 訊息]]
-  python3 -X utf8 tools/repo_handoff.py commit [--verify] -m "訊息" 檔案 [檔案 ...]
-  python3 -X utf8 tools/repo_handoff.py commit [--verify] -F - 檔案 [檔案 ...] < 訊息
-  python3 -X utf8 tools/repo_handoff.py handoff --claim "開工標記裡的字" -m "訊息" HANDOFF.md [檔案 ...]
+  python3 -X utf8 tools/repo_handoff.py commit --claim "機器 ／ 工具 ／ session 名" [--verify] -m "訊息" 檔案 [檔案 ...]
+  python3 -X utf8 tools/repo_handoff.py commit --claim "機器 ／ 工具 ／ session 名" [--verify] -F - 檔案 [檔案 ...] < 訊息
+  python3 -X utf8 tools/repo_handoff.py handoff --claim "機器 ／ 工具 ／ session 名" -m "訊息" HANDOFF.md [檔案 ...]
+
+--claim 是開工時寫進「工作中」的完整身分，三段都要有。commit 與 handoff 拿它跟 origin 上的「工作中」去掉「（開工 …）」
+  之後逐段比對，完全相同才往下做；空白、缺段、只是其中一部分都停（共用規則 1、13）。
 
 takeover：fetch 一次，印 git 狀態、origin 上的 HANDOFF.md 全文；本機跟 origin 一致、工作樹乾淨時接著跑驗證器
   （--quiet），印結束碼與秒數。不加 --claim 時只讀，不 pull、不寫檔。結束碼：驗證器的結束碼；git 狀態不正常或
@@ -12,22 +15,24 @@ takeover：fetch 一次，印 git 狀態、origin 上的 HANDOFF.md 全文；本
   --claim：驗證器跑完（不論結果，接棒驗證只記錄不修）且 origin 上的「工作中」是「無（已交棒）」時，把那一行改成
   「<給的字>（開工 <當下時間>）」，只提交 HANDOFF.md 並 push，不跑驗證器（專用規則 7）。origin 上是別人就停、不寫。
   寫成功後印一行 [next]：改 session 名跟接棒回報同一次送出，不要為了改名多回一次話。
-commit：fetch 確認本機不落後；逐檔 git add 指定的檔（不用 -A），staged 清單裡有沒指定的檔就停；印 staged 清單；
+commit：fetch 確認本機不落後、origin 上的「工作中」是 --claim 給的身分；逐檔 git add 指定的檔（不用 -A），staged 清單裡有沒指定的檔就停；印 staged 清單；
   照專用規則 7 決定跑不跑驗證器：交棒提交（staged 的 HANDOFF.md 把「工作中」改回「無（已交棒）」）、staged 裡有
   約束文件、或加了 --verify 時跑 verify_bootstrap.py --staged --quiet，不是 0 就停（staged 保留）；其他提交不跑，
   印一行「沒跑驗證器」。然後 commit、push 到 origin 同名分支（push 前 hook 照跑）；再 fetch，印本機與 origin 的
-  commit 和 origin 上的「工作中」。任何一步失敗就停在那裡、結束碼非 0，不 reset、不 force、不 stash。
-handoff：交棒提交。fetch 確認本機不落後、origin 上的「工作中」含 --claim 給的字（是本 session 推上的）；
+  commit 和 origin 上的「工作中」。push 成功但這次 fetch 失敗時照樣算推上了（push 成功就會更新本機記的 origin），
+  另印一行沒能再 fetch 確認；讀不到剛好一行「工作中」就停。任何一步失敗就停在那裡、結束碼非 0，不 reset、不 force、不 stash。
+handoff：交棒提交。fetch 確認本機不落後、origin 上的「工作中」是 --claim 給的身分（本 session 推上的）；
   把本機 HANDOFF.md 的「工作中」改回「無（已交棒）」、交接時間改成當下，然後照 commit 做（一定是交棒提交，
   會跑 --staged 驗證）。其他欄位由呼叫者先改好。origin 上不是自己就停、不改檔。
   驗證通過後把判定寫進 HANDOFF.md 的「交棒提交的驗證」那一行（沒有就加在「驗證指令」下一行），重新 stage，
   再跑一次 --staged（輸入沒變，走快速驗證），過了才 commit：提交的內容一定是驗證過的那份。
-  重跑時 HEAD 已是本 session 的交棒 commit（把含 --claim 的「工作中」改回已交棒的那個）：還沒推上且工作樹乾淨、
+  重跑時 HEAD 已是本 session 的交棒 commit（把 --claim 的「工作中」改回已交棒的那個）：還沒推上且工作樹乾淨、
   origin 上仍是自己，就只重推同一個 commit，不另提交、不再驗證；origin 已是它，就回報已交棒完成。工作樹不乾淨就停。
 """
 import argparse
 import datetime
 import pathlib
+import re
 import subprocess
 import sys
 import time
@@ -46,7 +51,7 @@ CONSTRAINT_FILES = (
 
 
 def git(*args, check=False):
-    done = subprocess.run(['git', *args], cwd=ROOT, capture_output=True, text=True,
+    done = subprocess.run(['git', '-c', 'core.quotePath=false', *args], cwd=ROOT, capture_output=True, text=True,
                           encoding='utf-8', errors='replace')
     if check and done.returncode:
         raise SystemExit('git %s 失敗：%s' % (' '.join(args), (done.stderr or done.stdout).strip()))
@@ -82,6 +87,23 @@ def origin_busy(branch):
 
 def is_free(lines):
     return len(lines) == 1 and lines[0].rstrip().endswith('：' + FREE)
+
+
+def identity(text):
+    """「機器 ／ 工具 ／ session 名」→ 各段（去掉結尾的「（開工 …）」與段落前後空白）；缺段、空段或多行回傳 None。"""
+    text = text.strip()
+    parts = tuple(part.strip() for part in re.sub(r'（開工[^（）]*）$', '', text).split('／'))
+    return parts if len(parts) >= 3 and all(parts) and '\n' not in text else None
+
+
+def is_mine(lines, mine):
+    """「工作中」剛好一行，而且身分跟 mine（identity() 的結果）逐段相同。"""
+    return mine is not None and len(lines) == 1 and identity(lines[0].partition('：')[2]) == mine
+
+
+def bad_claim(text):
+    print('[claim] 停：--claim 要寫完整的「機器 ／ 工具 ／ session 名」，收到的是「%s」；沒有改任何東西' % text)
+    return STOP
 
 
 def why_verify(staged, force):
@@ -123,6 +145,9 @@ def stamp_now():
 
 
 def takeover(args):
+    mine = identity(args.claim) if args.claim is not None else None
+    if args.claim is not None and mine is None:
+        return bad_claim(args.claim)
     now = state()
     if now is None:
         return STOP
@@ -139,7 +164,7 @@ def takeover(args):
               + ('；也沒寫開工標記' if args.claim else ''))
         return STOP
     code = verify()[0]
-    if not args.claim:
+    if mine is None:
         return code
     busy = origin_busy(branch)
     if not is_free(busy):
@@ -149,10 +174,10 @@ def takeover(args):
     path = ROOT / 'HANDOFF.md'
     text = path.read_text(encoding='utf-8')
     when, offset = stamp_now()
-    line = busy[0]
-    claimed = line[:line.index('：') + 1] + '%s（開工 %s %s）' % (args.claim.strip(), when.strftime('%Y-%m-%d %H:%M'), offset)
+    line, name = busy[0], ' ／ '.join(mine)
+    claimed = line[:line.index('：') + 1] + '%s（開工 %s %s）' % (name, when.strftime('%Y-%m-%d %H:%M'), offset)
     path.write_text(text.replace(line, claimed, 1), encoding='utf-8', newline='\n')
-    message = args.m or 'chore: 接棒，工作中改成 %s\n' % args.claim.strip()
+    message = args.m or 'chore: 接棒，工作中改成 %s\n' % name
     pushed = publish(branch, ['HANDOFF.md'], message, None)
     if pushed:
         return pushed
@@ -162,12 +187,21 @@ def takeover(args):
 
 def commit(args):
     message = read_message(args)
+    mine = identity(args.claim)
+    if mine is None:
+        return bad_claim(args.claim)
     now = state()
     if now is None:
         return STOP
     branch, behind, _ahead, _dirty = now
     if behind:
         print('[git] 本機落後 origin %d 個 commit：先同步再提交，沒有改任何東西' % behind)
+        return STOP
+    busy = origin_busy(branch)
+    if not is_mine(busy, mine):
+        print('[commit] 沒提交：origin 上的「工作中」不是「%s」（%s），依共用規則 1、4 停下來；沒有改任何東西。'
+              '是「%s」就先用 takeover --claim 寫開工標記'
+              % (' ／ '.join(mine), '；'.join(busy) or '讀不到那一行', FREE))
         return STOP
     return publish(branch, args.files, message, args.verify)
 
@@ -184,6 +218,9 @@ def read_message(args):
 
 def handoff(args):
     message = read_message(args)
+    mine = identity(args.claim)
+    if mine is None:
+        return bad_claim(args.claim)
     now = state()
     if now is None:
         return STOP
@@ -191,14 +228,13 @@ def handoff(args):
     if behind:
         print('[git] 本機落後 origin %d 個 commit：先同步再交棒，沒有改任何東西' % behind)
         return STOP
-    mine = args.claim.strip()
     resumed = resume(branch, ahead, dirty, mine)
     if resumed is not None:
         return resumed
     busy = origin_busy(branch)
-    if len(busy) != 1 or is_free(busy) or mine not in busy[0]:
-        print('[handoff] 沒交棒：origin 上的「工作中」不是含「%s」的那一行（%s），依共用規則 4 停下來；沒有改任何東西'
-              % (mine, '；'.join(busy) or '讀不到那一行'))
+    if not is_mine(busy, mine):
+        print('[handoff] 沒交棒：origin 上的「工作中」不是「%s」（%s），依共用規則 4 停下來；沒有改任何東西'
+              % (' ／ '.join(mine), '；'.join(busy) or '讀不到那一行'))
         return STOP
     path = ROOT / 'HANDOFF.md'
     lines = path.read_text(encoding='utf-8').split('\n')
@@ -249,12 +285,11 @@ NEXT_HANDOFF = '[next] push 成功：照共用規則 15 把 session 名改成 �
 
 
 def is_handoff_commit(rev, mine):
-    """rev 是不是把含 mine 的「工作中」改回「無（已交棒）」的那個 commit（本 session 的交棒提交）。"""
+    """rev 是不是把 mine 的「工作中」改回「無（已交棒）」的那個 commit（本 session 的交棒提交）。"""
     after, before = git('show', '%s:HANDOFF.md' % rev), git('show', '%s~1:HANDOFF.md' % rev)
     if after.returncode or before.returncode:
         return False
-    old = busy_lines(before.stdout)
-    return (is_free(busy_lines(after.stdout)) and len(old) == 1 and not is_free(old) and mine in old[0])
+    return is_free(busy_lines(after.stdout)) and is_mine(busy_lines(before.stdout), mine)
 
 
 def resume(branch, ahead, dirty, mine):
@@ -276,9 +311,9 @@ def resume(branch, ahead, dirty, mine):
               % (out('rev-parse', '--short', 'HEAD'), '；'.join(dirty[:10])))
         return STOP
     busy = origin_busy(branch)
-    if len(busy) != 1 or is_free(busy) or mine not in busy[0]:
-        print('[handoff] 本機已有沒推上的交棒 commit，但 origin 上的「工作中」不是含「%s」的那一行（%s），依共用規則 4 停下來'
-              % (mine, '；'.join(busy) or '讀不到那一行'))
+    if not is_mine(busy, mine):
+        print('[handoff] 本機已有沒推上的交棒 commit，但 origin 上的「工作中」不是「%s」（%s），依共用規則 4 停下來'
+              % (' ／ '.join(mine), '；'.join(busy) or '讀不到那一行'))
         return STOP
     print('[handoff] 上一次的交棒 commit 還沒推上，重推（已驗證過，不另提交、不再驗證）：')
     print(out('log', '--oneline', 'origin/%s..HEAD' % branch))
@@ -298,7 +333,8 @@ def publish(branch, files, message, force, record=None):
             print('[git] git add %s 失敗' % name)
             return STOP
         wanted.add(path.relative_to(ROOT).as_posix())
-    staged = out('diff', '--cached', '--name-only').splitlines()
+    # -z：檔名原樣輸出；不加時含特殊字元的檔名會被加引號跳脫，跟指定的檔名對不上。
+    staged = [name for name in git('diff', '--cached', '--name-only', '-z', check=True).stdout.split('\0') if name]
     extra = [name for name in staged if name not in wanted
              and not any(name.startswith(w.rstrip('/') + '/') for w in wanted)]
     print('[staged] ' + ('、'.join(staged) if staged else '（空）'))
@@ -342,11 +378,15 @@ def push_and_confirm(branch):
     if push.returncode:
         print('[push] 失敗，commit 留在本機：' + (push.stderr or push.stdout).strip())
         return STOP
-    git('fetch', '--quiet', 'origin')
+    fetched = git('fetch', '--quiet', 'origin').returncode == 0
     head, remote = out('rev-parse', '--short', 'HEAD'), out('rev-parse', '--short', 'origin/' + branch)
     print('[push] HEAD %s，origin/%s %s%s' % (head, branch, remote, '' if head == remote else '（不一致）'))
-    print('[handoff] origin 上的 ' + ('；'.join(origin_busy(branch)) or '讀不到「工作中」那一行'))
-    return 0 if head == remote else STOP
+    if not fetched:
+        print('[push] push 已回報成功，但之後的 fetch 失敗：沒能再次確認 origin 現況')
+    busy = origin_busy(branch)
+    print('[handoff] origin 上的 ' + ('；'.join(busy) if len(busy) == 1 else
+                                      '「工作中」不是剛好一行（%d 行），停下來查' % len(busy)))
+    return 0 if head == remote and len(busy) == 1 else STOP
 
 
 def main():
@@ -356,12 +396,13 @@ def main():
     t.add_argument('--claim', help='把 origin 上空著的「工作中」寫成這個值並 push（機器 ／ 工具 ／ session 名）')
     t.add_argument('-m', help='開工標記的 commit 訊息')
     c = sub.add_parser('commit')
+    c.add_argument('--claim', required=True, help='本 session 開工時寫的完整身分；跟 origin 上的「工作中」不同就停')
     c.add_argument('-m')
     c.add_argument('-F')
     c.add_argument('--verify', action='store_true', help='不是交棒、也沒改約束文件，也照樣跑驗證器')
     c.add_argument('files', nargs='+')
     h = sub.add_parser('handoff')
-    h.add_argument('--claim', required=True, help='origin 上的「工作中」要含這段字（本 session 開工時寫的）')
+    h.add_argument('--claim', required=True, help='本 session 開工時寫的完整身分；跟 origin 上的「工作中」不同就停')
     h.add_argument('-m')
     h.add_argument('-F')
     h.add_argument('files', nargs='*')
