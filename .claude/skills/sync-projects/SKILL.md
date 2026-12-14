@@ -1,6 +1,6 @@
 ---
 name: sync-projects
-description: 把本 repo 改好的範本同步到已部署的專案時讀。涵蓋 tools/sync_project.py 的 --all、--root、--exclude、--inventory、--owner、--write、--codex-only、--allow-dirty、--accept-drift，跨專案寫入前先在目標專案接棒，同步後在目標專案收尾，以及 Codex 的 Windows 接線與 Git Bash 啟動器。
+description: 把本 repo 改好的範本同步到已部署的專案時讀。涵蓋 tools/sync_project.py 的 --all、--root、--exclude、--inventory、--owner、--write、--codex-only、--allow-dirty、--accept-drift，同步前先用 tools/deploy_records.py 確認 macOS 與 Windows 都驗過同一份部署內容，跨專案寫入前先在目標專案接棒，同步後在目標專案收尾，以及 Codex 的 Windows 接線與 Git Bash 啟動器。
 ---
 
 # 同步到已部署的專案
@@ -11,15 +11,21 @@ description: 把本 repo 改好的範本同步到已部署的專案時讀。涵�
 
 ## 步驟
 
-1. 預演：`python3 -X utf8 tools/sync_project.py --all`（預設只掃 Desktop 下一層；`--root <目錄>` 改掃描根目錄、`--exclude <目錄名>` 排除已完結專案），或用私人清單 `--inventory <清單.json>`。工具列出每個候選的納入／排除原因。
-2. 要寫入的專案，先照它的 `AGENTS.md` 共用規則接棒：在目標專案推送本 session 的「工作中」標記。
-3. 寫入：只能指定單一專案，加 `--write --owner '<工作中欄位完整值>'`。同步器會 fetch origin、確認 HEAD 與 `origin/<目前分支>` 完全一致，並核對本機與遠端的標記都精確等於 owner；套用前再查一次。
-4. 同步後留在該專案完成交棒的最終檔案檢查、發布與清標記；要中途安全點就走中途同步，保留占用。
+1. 確認部署內容兩個平台都驗過（`AGENTS.md` 專用規則 5）：`python3 -X utf8 tools/deploy_records.py` 結束碼 0 才往下。缺紀錄時照這個順序補：
+   - macOS：要發的內容先跳版、重生並提交（[kit-change](../kit-change/SKILL.md)），再跑 `python3 -X utf8 tools/deploy_records.py verify`，把 `docs/deploy-verified.json` 提交；`HANDOFF.md` 下一步寫「在 Windows 跑部署驗證」，請使用者決定交棒。
+   - Windows：接棒的 `python -X utf8 tools/repo_handoff.py takeover --claim "…"` 會自動跑部署驗證並寫進同一份紀錄；照實更新 `HANDOFF.md` 後用 `handoff` 交棒，沒通過也交棒，不就地修。
+   - macOS：接棒後重跑第一行確認。沒通過的在 macOS 修好，部署內容變了就兩個平台都重驗。
+2. 預演：`python3 -X utf8 tools/sync_project.py --all`（預設只掃 Desktop 下一層；`--root <目錄>` 改掃描根目錄、`--exclude <目錄名>` 排除已完結專案），或用私人清單 `--inventory <清單.json>`。工具列出每個候選的納入／排除原因。
+3. 要寫入的專案，先照它的 `AGENTS.md` 共用規則接棒：在目標專案推送本 session 的「工作中」標記。
+4. 寫入：只能指定單一專案，加 `--write --owner '<工作中欄位完整值>'`。同步器先核對第 1 步的紀錄，缺一筆就不寫；同步器會 fetch origin、確認 HEAD 與 `origin/<目前分支>` 完全一致，並核對本機與遠端的標記都精確等於 owner；套用前再查一次。
+5. 同步後留在該專案完成交棒的最終檔案檢查、發布與清標記；要中途安全點就走中途同步，保留占用。
 
 [為什麼](../../../docs/rationale.md#copy-6)
 
 ## 坑
 
+- 紀錄以 `bootstrap.py` 的雜湊認內容，只認已提交的；版本號也算內容，跳版之後要重驗，只改文件或維護工具不用。拿本 repo 的 `bootstrap.py update --write` 直接更新專案、或直接用 git 打標籤與推 `main`，工具擋不到，也要先過第 1 步。
+- handoff-ab 過期的格子不在這道核對裡，發布前另外列出來標「未驗證」。
 - inventory 內容如 `[{"path":"../project-a","status":"active"},{"path":"../project-b","status":"archived"}]`，相對路徑以清單所在目錄為準；清單不要提交到公開 repo。
 - 透過 Git 的 git-dir／common-dir 排除 linked worktree。
 - 預演與寫入都檢查 dirty、工作中標記、整份覆蓋檔與 `check_system.py` 共用程式區的客製漂移。看過的 dirty 只能在單一專案加 `--allow-dirty`；不認得的共用內容要人工比對後逐檔加 `--accept-drift <路徑>`；占用不能略過。工具不 stash、不 commit；這些檢查也不是並行鎖（2026-11-02／F13）。

@@ -12,7 +12,7 @@ description: 改本 repo 的驗證器、檢查模組或測試時讀。涵蓋 too
 ## 步驟
 
 1. 改了 `src/project_bootstrap/` 的檢查，同時更新 `mutants.json` 對應的變異組，並實跑 `cd src && python3 -X utf8 -m project_bootstrap.mutants --only tests.test_x`（給測試模組名）。
-2. 改了被 `tools/verify_mutants.json` 指到的程式行，照實改那一筆的 `old`；新增檢查要補一筆，或在 `PLAN` 那一筆寫 `proves`（步驟內自己停用重跑反例的項目名稱）。單筆用 `python3 -X utf8 tools/verify_mutants.py --only <項目名>` 實跑；全部 `--jobs 3` 在 macOS 約 17 分鐘、Windows 一個多小時，背景跑。只在某個平台出現的檢查在清單標 `platform`，別的平台會略過並印「未驗證」。驗證器、檢查模組、`sync_project.py` 或 `check_system.py` 範本改了就要重跑。
+2. 改了被 `tools/verify_mutants.json` 指到的程式行，照實改那一筆的 `old`；新增檢查要補一筆，或在 `PLAN` 那一筆寫 `proves`（步驟內自己停用重跑反例的項目名稱）。單筆用 `python3 -X utf8 tools/verify_mutants.py --only <項目名>` 實跑；全部 `--jobs 3` 約 17 分鐘，背景跑；只在 macOS 跑（專用規則 7）。只有 Windows 跑得到的檢查，把判讀結果的部分拆成函式，在每個平台都跑的步驟裡餵改壞的輸出來證明（例：`step_codex_windows_judges`），不要留到 Windows 才證明。驗證器、檢查模組、`sync_project.py` 或 `check_system.py` 範本改了就要重跑。
 3. 新增守門要附負向測試。
 
 [為什麼](../../../docs/rationale.md#dev-notes)
@@ -50,6 +50,13 @@ description: 改本 repo 的驗證器、檢查模組或測試時讀。涵蓋 too
 - 新增讀本 repo 真文件的測試，加進 `tools/run_tests.py` 的 `QUICK_TESTS`；漏加的，完整驗證會判那個測試錯誤。
 - 本機紀錄 `.git/verify-bootstrap-full.json`、`.git/sync-published-cache.json` 壞了就刪。
 - 變異測試（`verify_mutants.py`）一律用 `--full`。要確定某項在完整層跑過，自己加 `--full`。
+
+[為什麼](../../../docs/rationale.md#rule-4)
+
+### 部署驗證
+
+- `--deployed` 只跑 `PLAN` 標 `deployed=True` 的步驟與 `run_tests.DEPLOYED_TESTS`，是 Windows 唯一跑的驗證。新增步驟或測試時判斷：驗的是部署出去的東西在這個平台實際執行的結果（hook、安裝更新、啟動器、檢查程式），就加進去；查文字、查本 repo 或檢查程式自己的反例，不加。
+- 改了這一組，已有的 Windows 紀錄不會失效（只認部署內容的雜湊）；新加的步驟要 Windows 也驗過才算數時，在 Windows 跑 `python -X utf8 tools/deploy_records.py verify --force`。
 
 [為什麼](../../../docs/rationale.md#rule-4)
 

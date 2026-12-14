@@ -25,6 +25,7 @@ description: 在本 repo 交棒、覆寫 HANDOFF.md 時讀。涵蓋本 repo 交�
 
 ## 坑
 
+- Windows 上（專用規則 7）：`takeover --claim` 只在部署內容等著驗時跑部署驗證；`commit`、`handoff` 只收 `HANDOFF.md`、`docs/deploy-verified.json` 與 handoff-ab 的結果檔，其他檔拒絕；`handoff` 自動帶上驗證紀錄，驗證只查 `HANDOFF.md`。macOS 要請 Windows 驗時，先跑 `tools/deploy_records.py verify` 並提交，否則 Windows 接棒不會跑。
 - `--claim` 要寫開工標記裡的完整三段，逐段相同才算自己（2026-12-14 以前用包含比對，`s1` 能替 `s10` 交棒）。session 後來改過名的，照 origin 上「工作中」那一行寫，不照新標題；中途提交的 `commit` 也要帶。
 - `handoff` 在 `HANDOFF.md` 超過 9,840 位元組時停：上限 10,240，留 400 給下一棒的開工標記與驗證判定（2026-12-14 交出時沒超過，下一棒寫完標記就超過）。平常寫到 7 KB 左右：做某件事才用得到的注意事項放操作食譜，歷次測試只留最新一次。
 - 驗證器只守必要欄位，不判斷待辦是否真的完成；`骨架版本` 要有且只有一列，等於 `VERSION`。

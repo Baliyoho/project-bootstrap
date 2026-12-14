@@ -35,6 +35,8 @@ NEEDS_UV_MARKER = "raise unittest.SkipTest('needs "
 # 讀本 repo 真文件的測試（2026-12-10 逐檔稽核）：verify_bootstrap.py 的快速驗證只跑這幾支與需求狀態表，
 # 其餘測試的結果只隨程式而變，留給完整驗證。新增讀 repo 文件的測試要加進來；漏加的，run_unit 判那一個測試錯誤。
 QUICK_TESTS = ('test_contradictions_repo', 'test_registry_repo', 'test_resume_repo', 'test_trail_repo')
+# 部署驗證跑的測試：在暫存資料夾實跑建好的 bootstrap.py、部署出去的 hook 與 .gitignore（Q94）。
+DEPLOYED_TESTS = ('test_bootstrap_repo', 'test_gitignore_repo')
 BOOK = 'docs/design/requirements.md'
 INDEX = 'docs/status.json'
 
@@ -91,13 +93,14 @@ def run_unit(unit):
 SPLIT_MODULES = ('test_bootstrap_repo', 'test_surfaces_repo', 'test_repo_handoff_repo')
 
 
-def discover(quick=False):
-    """→ (要跑的測試檔, 要外部套件、這裡不跑的測試檔)。"""
+def discover(scope='full'):
+    """scope：full 全部、quick 只有 QUICK_TESTS、deployed 只有 DEPLOYED_TESTS。→ (要跑的測試檔, 要外部套件、這裡不跑的測試檔)。"""
+    only = {'quick': QUICK_TESTS, 'deployed': DEPLOYED_TESTS}.get(scope)
     needs_uv, paths = [], []
     for path in sorted((ROOT / 'tests').glob('test_*.py')):
         if NEEDS_UV_MARKER in path.read_text(encoding='utf-8'):
             needs_uv.append('tests/' + path.name)
-        elif not quick or path.stem in QUICK_TESTS:
+        elif only is None or path.stem in only:
             paths.append(path)
     return paths, needs_uv
 
@@ -119,13 +122,13 @@ def registry_errors():
     return validate(data, (ROOT / BOOK).read_text(encoding='utf-8'), ROOT)
 
 
-def build_report(parts, errors, needs_uv, quick=False):
+def build_report(parts, errors, needs_uv, scope='full'):
     run, failed, errored, skipped = (sum(part[i] for part in parts) for i in range(4))
     passed = not errors and all(part[4] for part in parts)
     return {'schema': 2, 'acquired_at': datetime.now(timezone.utc).isoformat(),
             'passed': passed, 'registry_errors': errors,
             'tests': {'run': run, 'failed': failed, 'errors': errored, 'skipped': skipped,
-                      'needs_uv': [] if quick else needs_uv, 'scope': 'quick' if quick else 'full'}}
+                      'needs_uv': needs_uv if scope == 'full' else [], 'scope': scope}}
 
 
 def main(argv=None):
@@ -142,7 +145,8 @@ def main(argv=None):
         return 0
     errors = registry_errors()
     stream = io.StringIO()
-    paths, needs_uv = discover(args.quick)
+    scope = 'quick' if args.quick else 'full'
+    paths, needs_uv = discover(scope)
     if args.jobs > 1:
         # 2026-12-10：分到多個行程跑，縮短的是等待；每個單位照樣跑完，結果照原順序合起來。
         with concurrent.futures.ProcessPoolExecutor(
@@ -157,7 +161,7 @@ def main(argv=None):
                   result.wasSuccessful(), '')]
     for part in parts:
         stream.write(part[5])
-    report = build_report(parts, errors, needs_uv, args.quick)
+    report = build_report(parts, errors, needs_uv, scope)
     passed = report['passed']
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))

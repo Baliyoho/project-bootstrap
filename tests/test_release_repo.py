@@ -4,6 +4,7 @@
 帶進新內容的合併對標籤要指的 commit 重驗；兩個專案沿用同一份共用驗證結果、各自的部署結果另查。
 """
 import contextlib
+import hashlib
 import io
 import json
 import os
@@ -64,8 +65,9 @@ class ReleaseTest(Sandbox):
         self.git('init', '-q', '--bare', str(self.lab / 'origin.git'))
         self.git('remote', 'add', 'origin', str(self.lab / 'origin.git'))
         for rel, text in (('VERSION', '2030-01-02.1\n'), ('bootstrap.py', 'x = 1\n'),
-                          ('tools/verify_bootstrap.py', STUB), ('docs/note.md', 'a\n')):
+                          ('tools/verify_bootstrap.py', STUB), ('docs/note.md', 'a\n'), ('tools/build_kit.py', '')):
             self.write(rel, text)
+        self.deployed()
         self.commit('init')
         self.git('push', '-q', 'origin', 'main')
         self.verdict(0)
@@ -73,6 +75,28 @@ class ReleaseTest(Sandbox):
             patch = mock.patch.object(release, name, value)
             patch.start()
             self.addCleanup(patch.stop)
+
+    def deployed(self, names=('macOS', 'Windows'), result='通過', content=b'x = 1\n'):
+        """兩個平台對這份部署內容的驗證紀錄（F35）。"""
+        self.write('docs/deploy-verified.json', json.dumps([
+            {'platform': name, 'scope': release.deploy_records.SCOPES[name][0], 'result': result,
+             'bootstrap_sha256': hashlib.sha256(content).hexdigest(), 'verified_at': 't'} for name in names]))
+
+    def test_tag_needs_both_platforms_for_the_same_content(self):
+        for names, more, word in ((('macOS',), {}, '沒有 Windows'), (('Windows',), {}, '沒有 macOS'),
+                                  (('macOS', 'Windows'), {'result': '未達成'}, '未達成'),
+                                  (('macOS', 'Windows'), {'content': b'y'}, '沒有 macOS')):
+            with self.subTest(names=names, more=more):
+                self.deployed(names, **more)
+                self.commit('records')
+                status, shown = self.call('tag')
+                self.assertEqual(status, 2)
+                self.assertIn(word, shown)
+        self.assertEqual((self.git('tag'), self.runs()), ('', []), '沒打標籤，也不先跑驗證')
+        self.deployed()
+        self.commit('records')
+        self.assertEqual(self.call('tag')[0], 0)
+        self.assertEqual([one['platform'] for one in self.records()[0]['platforms']], ['macOS', 'Windows'])
 
     def write(self, rel, text):
         path = self.repo / rel
@@ -276,7 +300,6 @@ class ProjectsTest(Sandbox):
         return code, found
 
     def publish(self, **more):
-        import hashlib
         row = {'version': release.version(), 'tag': 'v' + release.version(), 'verified_commit': 'c' * 40,
                'verified_at': '2030-01-02T03:04:05+08:00', 'result': '通過', 'scope': release.SCOPE,
                'environment': {'os': 'TestOS 1'},

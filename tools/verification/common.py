@@ -86,6 +86,7 @@ RUN = types.SimpleNamespace(
     full=True,              # False＝快速驗證：只查本 repo 現況與範本文字，部署包的情境測試與昂貴的反例留給完整驗證（2026-12-10 Q79）
     full_completed=False,   # 完整驗證的排程真的跑完才設，main 才寫本機紀錄
     staged=False,
+    deployed=False,         # True＝部署驗證：只跑 PLAN 標 deployed 的步驟（Q94）
 )
 
 

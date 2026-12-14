@@ -10,6 +10,8 @@
   python -X utf8 tools/verify_bootstrap.py --staged  # B7：驗提交候選與工作樹一致
   python -X utf8 tools/verify_bootstrap.py --keep   # 保留產生的骨架供人工檢查
   python -X utf8 tools/verify_bootstrap.py --full   # 一定跑完整驗證（變異測試用）
+  python -X utf8 tools/verify_bootstrap.py --deployed  # 部署驗證：只驗部署內容在這個平台能不能用（Windows 用，Q94）
+  python -X utf8 tools/verify_bootstrap.py --handoff   # 只查本 repo 的 HANDOFF.md（repo_handoff.py 在 Windows 交棒用）
 
 程式分在 tools/verification/：`common` 共用工具、`deployed` 重生骨架與部署後情境、`hooks` hook 與接線、`documents`
 本 repo 的文件、`wording` 規則與 skill 的文字、`syncing` 同步工具、`development` 開發環境與產物、`reads` 完整驗證的
@@ -62,6 +64,7 @@
 | 跨工具表保鮮期 | 「跨工具與跨平台」那節的「查證日期」不得超過 90 天（`BOOTSTRAP_FRESHNESS=off` 可跳過） | 對外部工具能力的斷言在無聲中過期。這一項只保證有人看過日期，**不保證有人真的重查**——買到的是「必須有意識地決定」。會做成 fail 而不是警告，是因為上一次的對策就是一句警告，而警告沒擋住第二次（Antigravity 的 hooks、Codex 桌面 App 的 hooks，兩次同一種錯） |
 | 跨工具過期敘述 | 部署包正文、本 repo 結構說明、重生的結構範本與 handoff skill，不得復活 CLI／2.0 測試狀態、Antigravity 接線、skill 入口與 IDE 追查決定的已知舊斷言；附回歸負向測試與範圍測試 | 同一份文件的表改對了，散文卻仍教下一棒照舊事實行動。只檢查已知回歸，不做通用語意判讀、不代替外部查證；表頭的歷史變更記錄與 IDE 未解結果仍保留 |
 | Codex Windows 接線 | `commandWindows` 經 Git Bash 啟動器，兩個事件與本 repo 都指向原本那支 `.sh`；三個負向測試 | 真部署的已信任 hook 曾選到 WSL 而 exit 1 |
+| Codex Windows 判讀 | 判讀啟動鏈結果的三個函式：改壞一項的輸出要照實報出、正常輸出不誤報；每個平台都跑 | Windows 部署驗證會把壞掉的啟動鏈當成通過 |
 | Codex Windows 結束碼 | 實跑 PowerShell → cmd → Git Bash；保留 exit 2，拿掉明確 exit 時必須重現 exit 1 | 只測原生 cmd 會把工具仍放行的版本誤報成功；此項只在 Windows 執行 |
 | Codex 接線升級 | 舊專案補齊啟動器與執行規則、保留專案 hook 與 SKILL、預演零寫入、重跑零變更、不替沒有接線的專案補裝 | 只更新 JSON 卻漏掉新依賴會再度靜默失效 |
 | Codex Windows 啟動器 | Windows 原生 cmd 實跑中文／空白路徑、不同 cwd、stdin／stdout／stderr／exit 2 與缺少 Git Bash 的情境 | 轉接層若吞掉 exit 2，pre-push 防呆會消失；此項只在 Windows 執行 |
@@ -92,6 +95,7 @@
 | 開發骨架 | pyproject 依賴都在 `uv.lock`、外部套件都有 sha256 與授權、最低 Python 3.12、`package = false`；`tools/` 與 `src/project_bootstrap` 的程式除 `DEV_EXTRAS` 列的模組外不 import 鎖檔裡的套件，也不 import 那些模組；import 它們的測試缺套件時 SkipTest；10 個負向測試。不需要 uv，鎖檔是否最新要另跑 `uv lock --check` | 依賴沒鎖或沒審授權；A4 在沒裝 uv 的機器跑不起來 |
 | 全域 handoff skill 跟部署包同版 | 家目錄 `~/.claude/skills/handoff/`、`~/.codex/skills/handoff/` 的七個檔跟 `src/kit` 範本逐字相同（不只比 `source:` 版本號）；不同只印「提醒」、不影響結束碼，兩份都沒裝印 skip；4 個負向測試 | 改了部署包卻忘了重裝全域副本，沒有專案層 skill 的 session 讀到舊程序（2026-11-18 使用者指定） |
 | 完整層的輸入範圍 | `PLAN` 標 `tier='full'` 的步驟，跑的時候沒有讀 `FULL_INPUT_EXEMPT` 的文件；只看得到本行程的 Python 讀檔。不在 `QUICK_TESTS` 的測試讀了，那一個測試算錯誤（`run_tests.py`） | 那份文件改了不會重跑它，之後沿用的是過期的結果 |
+| 部署後實跑 | 只在部署驗證出現：`run_tests.DEPLOYED_TESTS` 在暫存資料夾實跑安裝、更新與兩支 hook；完整驗證時這些測試算在「測試套件與需求狀態表」 | 部署內容在這個平台裝不起來、升不上去或 hook 不動作 |
 | F29 停用證明 | 每一項檢查要有停用證明：步驟內自己停用再重跑反例（`PLAN` 那一筆的 `proves`，紀錄要寫到「停用」），或 `tools/verify_mutants.json` 有一筆停用它的 mutant（`tools/verify_mutants.py` 實跑，慢，不在這裡跑）；這裡只核對 mutant 的原文在檔裡恰好一次、指到的項目存在，列出還沒有證明的項目（提醒） | F29：反例被抓到不證明是那項檢查抓的；停用之後抓不到，才證明報告來自它 |
 | 行末與雜項 | 全 LF、JSON 合法、腳本可執行 | Windows 寫出 CRLF、設定檔打錯字 |
 
@@ -101,6 +105,9 @@ Python 版本下限：兩支維護工具、安裝程式與開發環境都是 3.1
 兩層（2026-12-10 Q79，AGENTS.md 專用規則 7）：快速驗證每次跑上表查本 repo 現況與範本文字的項目；完整驗證另跑
 `PLAN` 標 `tier='full'` 的部署包情境、昂貴的反例與全套測試，只在輸入（扣掉 `FULL_INPUT_EXEMPT` 的檔）或環境版本跟本機
 上次完整驗證通過時不同、或加 `--full` 時跑。紀錄在 `.git/verify-bootstrap-full.json`，只在本機。
+
+部署驗證（2026-12-14 Q94）：只跑 `PLAN` 標 `deployed=True` 的步驟與 `run_tests.DEPLOYED_TESTS`，每次都真的跑、不沿用，也不寫
+完整驗證的本機紀錄；結果由 `tools/deploy_records.py` 記錄。不查本 repo 的文件、同步工具與檢查程式自己的反例，那些只在 macOS 驗。
 
 結束碼：0＝全過；1＝有跳過項（缺 bash 之類）但無失敗，或 `--quick` 時完整驗證需要卻沒跑；2＝有失敗。印「提醒」的項目不影響結束碼。
 本工具唯讀本 repo，只在系統暫存區寫檔。
@@ -188,20 +195,22 @@ class Step(typing.NamedTuple):
     tier: str = 'quick'     # 'quick'＝每次都跑、'full'＝只在完整驗證跑。部署包程式的情境模擬放 'full'（2026-12-10 Q79），
                             # 結果只隨部署包與工具的程式或機器環境而變，所以不能讀 FULL_INPUT_EXEMPT 列的文件
     slow: int = None        # 慢的先送出，免得最後才開跑、拖長總時間；數字小的先（2026-12-10 實測秒數排的）
+    deployed: bool = False  # 部署驗證也跑：部署出去的東西在這個平台實際執行的那幾步（Q94）
     proves: tuple = ()      # 步驟自己停用檢查、重跑反例的項目名稱（F29），紀錄裡要寫到「停用」
 
 
 PLAN = (
     Step('step_placeholder_list', ('dest', 'seen'), when='gate'),
-    Step('step_deploy_shape', ('dest',), when='gate', tier='full'),
-    Step('step_codex_windows', ('dest', 'tmp'), when='gate'),
-    Step('step_wiring_cwd', ('dest', 'tmp'), when='gate', tier='full'),
+    Step('step_deploy_shape', ('dest',), when='gate', tier='full', deployed=True),
+    Step('step_codex_windows', ('dest', 'tmp'), when='gate', deployed=True),
+    Step('step_codex_windows_judges', ()),
+    Step('step_wiring_cwd', ('dest', 'tmp'), when='gate', tier='full', deployed=True),
     Step('step_portability', ('dest',), when='gate'),
     Step('step_bash32_multibyte', ('dest',), when='gate'),
-    Step('step_hook', ('dest', 'tmp'), when='gate', group='hook', tier='full', slow=2),
-    Step('step_busy', ('dest', 'work'), when='gate', group='hook', tier='full'),
+    Step('step_hook', ('dest', 'tmp'), when='gate', group='hook', tier='full', slow=2, deployed=True),
+    Step('step_busy', ('dest', 'work'), when='gate', group='hook', tier='full', deployed=True),
     Step('step_repo_busy', ('dest',), when='gate'),
-    Step('step_version_check', ('work',), when='gate', group='hook', tier='full'),
+    Step('step_version_check', ('work',), when='gate', group='hook', tier='full', deployed=True),
     Step('step_rename_line', ('dest',), when='gate'),
     Step('step_session_resume', ('dest',), when='gate'),
     Step('step_eol', ('dest',)),
@@ -234,7 +243,7 @@ PLAN = (
     Step('step_tool_prose', ('dest',)),
     Step('step_python_floor', ('dest',)),
     Step('step_claims', ('dest',)),
-    Step('step_state_exit', ('dest',), tier='full', slow=10),
+    Step('step_state_exit', ('dest',), tier='full', slow=10, deployed=True),
     Step('step_snapshot_guard', ('dest',), tier='full', slow=7),
     Step('step_deployed_reason_links', ('dest',), tier='full', proves=('專用規則理由連結',)),
     Step('step_deployed_history_pairs', ('dest',), tier='full', slow=6, proves=('專用規則歷史配對',)),
@@ -242,7 +251,7 @@ PLAN = (
     Step('step_deployed_recipes', ('dest',), tier='full', slow=9, proves=('操作食譜格式',)),
     Step('step_deployed_documents', ('dest', 'tmp'), tier='full', proves=('協作文件之間',)),
     Step('step_verify_state_unfilled', ('dest',)),
-    Step('step_git_freshness', ('dest', 'work'), group='hook', tier='full'),
+    Step('step_git_freshness', ('dest', 'work'), group='hook', tier='full', deployed=True),
     Step('step_flow_contract', ('dest', 'tmp'), tier='full'),
     Step('step_core_priority', ('dest', 'tmp')),
     Step('step_coordination', ('dest',)),
@@ -256,8 +265,8 @@ PLAN = (
     Step('step_sync_scope', ('pre', 'tmp'), tier='full', slow=1),
     Step('step_sync_mode', ('dest', 'tmp'), tier='full'),
     Step('step_architecture_summary', ('dest',)),
-    Step('step_deployment_lifecycle', ('tmp',), tier='full'),
-    Step('step_tests', ('collect',), group='main'),
+    Step('step_deployment_lifecycle', ('tmp',), tier='full', deployed=True),
+    Step('step_tests', ('collect',), group='main', deployed=True),
     Step('step_dev_layout', (), tier='full'),
     Step('step_kit_source', ()),
     Step('step_generated_copies', ()),
@@ -416,14 +425,15 @@ def _run_checks(dest, tmp, jobs):
     gate = bool(seen) and step_check_system(dest)
     allowed = {None: True, 'seen': bool(seen), 'gate': gate}
     steps = [(index, step.group, step.name, step.args) for index, step in enumerate(PLAN)
-             if allowed[step.when] and (RUN.full or step.tier == 'quick')]
+             if allowed[step.when] and (step.deployed if RUN.deployed else RUN.full or step.tier == 'quick')]
     groups = {}
     for index, group, name, args in steps:
         if group != 'main':
             groups.setdefault(group or name, []).append((index, name, args))
     pooled = sorted(groups, key=lambda key: min(PLAN[index].slow or len(PLAN) for index, _name, _args in groups[key]))
     import run_tests  # tools/ 在 sys.path 上（本檔就在 tools/）
-    paths, needs_uv = run_tests.discover(quick=not RUN.full)
+    scope = 'deployed' if RUN.deployed else 'full' if RUN.full else 'quick'
+    paths, needs_uv = run_tests.discover(scope)
     test_batches = run_tests.batches(paths) if RUN.full else [['tests.' + p.stem for p in paths]]
     pool = concurrent.futures.ProcessPoolExecutor(
         max_workers=jobs, mp_context=multiprocessing.get_context('spawn'))
@@ -436,11 +446,11 @@ def _run_checks(dest, tmp, jobs):
                                        str(tmp / ('step-%02d' % number)), seen, RUN.quiet, RUN.staged, RUN.full)
         if not test_futures:
             test_futures = [pool.submit(_run_test_batch, batch) for batch in test_batches]
-        errors = run_tests.registry_errors()
+        errors = [] if RUN.deployed else run_tests.registry_errors()
 
         def collect():
             parts = [part for future in test_futures for part in future.result()]
-            report = run_tests.build_report(parts, errors, needs_uv, quick=not RUN.full)
+            report = run_tests.build_report(parts, errors, needs_uv, scope)
             return subprocess.CompletedProcess(['run_tests.py'], 0 if report['passed'] else 1,
                                                json.dumps(report, ensure_ascii=False),
                                                '' if report['passed'] else ''.join(p[5] for p in parts))
@@ -543,10 +553,13 @@ def main():
     ap.add_argument('--keep', action='store_true', help='保留產生的骨架，印出路徑')
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument('--full', action='store_true', help='一定跑完整驗證（變異測試用）')
+    mode.add_argument('--deployed', action='store_true', help='部署驗證：只驗部署內容在這個平台能不能用')
+    mode.add_argument('--handoff', action='store_true', help='只查本 repo 的 HANDOFF.md')
     mode.add_argument('--quick', action='store_true', help='只跑快速驗證；完整驗證需要卻沒跑時判定未驗證')
     args = ap.parse_args()
     RUN.quiet = args.quiet
     RUN.staged = args.staged
+    RUN.deployed = args.deployed
     results.clear()
 
     if not (ROOT / 'src/kit/kit.md').exists():
@@ -561,13 +574,21 @@ def main():
             return 2
         print('[index] staged 提交候選與工作樹一致，無未追蹤檔')
 
+    if args.handoff:
+        print('[mode] 只查 HANDOFF.md，其他項目沒跑')
+        passed = documents.step_repo_handoff()
+        print('判定：通過——交接文件檢查，其他項目沒查' if passed else '判定：未達成——交接文件檢查沒過')
+        return 0 if passed else 2
+
     RUN.full_completed = False
     inputs, env = full_inputs_digest(), environment_fingerprint()
     stamp_path = full_stamp_path()
     stamp = read_stamp(stamp_path) if stamp_path else None
     reason = '加了 --full' if args.full else why_full(stamp, inputs, env)
-    RUN.full = reason is not None and not args.quick
-    if RUN.full:
+    RUN.full = args.deployed or (reason is not None and not args.quick)
+    if args.deployed:
+        print('[mode] 部署驗證：只驗部署內容，不查本 repo 的文件與維護工具')
+    elif RUN.full:
         print('[mode] 完整驗證：%s' % reason)
     elif reason:
         print('[mode] 快速驗證（--quick）；完整驗證需要卻沒跑：%s' % reason)
@@ -601,6 +622,9 @@ def main():
     if skipped:
         print(f'判定：未驗證——{len(skipped)} 項跳過（{"、".join(skipped)}）')
         return 1
+    if args.deployed:
+        print('判定：通過——部署驗證 %d 項全部通過' % len(results))
+        return 0
     if not RUN.full and reason:
         print('判定：未驗證——快速驗證 %d 項全部通過，但完整驗證需要卻沒跑（%s）' % (len(results), reason))
         return 1

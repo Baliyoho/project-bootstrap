@@ -46,7 +46,9 @@ class RepoHandoffTests(unittest.TestCase):
         self.git(self.work, 'config', 'user.name', 't')
         self.git(self.work, 'config', 'user.email', 't@example.invalid')
         (self.work / 'tools').mkdir()
-        shutil.copy(ROOT / 'tools/repo_handoff.py', self.work / 'tools/repo_handoff.py')
+        for name in ('repo_handoff.py', 'deploy_records.py'):
+            shutil.copy(ROOT / 'tools' / name, self.work / 'tools' / name)
+        (self.work / '.gitignore').write_text('__pycache__/\n', encoding='utf-8')
         (self.work / 'tools/verify_bootstrap.py').write_text(FAKE_VERIFY, encoding='utf-8')
         (self.work / 'HANDOFF.md').write_text('- **工作中**：無（已交棒）\n', encoding='utf-8')
         self.git(self.work, 'add', '.')

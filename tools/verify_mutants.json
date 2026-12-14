@@ -98,9 +98,9 @@
     {"check": "跨工具表保鮮期", "file": "tools/verification/wording.py", "old": "def freshness_problem(kit, today):", "new": "def freshness_problem(kit, today):\n    return '', None, None"},
     {"check": "verify_state.py", "file": "src/kit/files/tools/verify_state.py.tmpl", "old": "    unverified = [n for n, s in results if s in ('ERROR', 'SKIP', 'NOT_CONFIGURED')]", "new": "    unverified = []"},
     {"check": "測試套件與需求狀態表", "file": "tools/verification/development.py", "old": "def tests_report_problem(report):", "new": "def tests_report_problem(report):\n    return ''"},
-    {"check": "Codex Windows 啟動器", "platform": "windows", "file": "tools/verification/hooks.py", "old": "def launcher_problems(result):", "new": "def launcher_problems(result):\n    return []"},
-    {"check": "Codex Windows 啟動器", "platform": "windows", "file": "tools/verification/hooks.py", "old": "def missing_git_problem(result):", "new": "def missing_git_problem(result):\n    return False"},
-    {"check": "Codex Windows 結束碼", "platform": "windows", "file": "tools/verification/hooks.py", "old": "def exit_chain_problem(code):", "new": "def exit_chain_problem(code):\n    return False"},
+    {"check": "Codex Windows 判讀", "file": "tools/verification/hooks.py", "old": "def launcher_problems(result):", "new": "def launcher_problems(result):\n    return []"},
+    {"check": "Codex Windows 判讀", "file": "tools/verification/hooks.py", "old": "def missing_git_problem(result):", "new": "def missing_git_problem(result):\n    return False"},
+    {"check": "Codex Windows 判讀", "file": "tools/verification/hooks.py", "old": "def exit_chain_problem(code):", "new": "def exit_chain_problem(code):\n    return False"},
     {"check": "接線 cwd 定位", "file": "tools/verification/hooks.py", "old": "def cwd_wiring_problems(name, cfg):", "new": "def cwd_wiring_problems(name, cfg):\n    return []"}
   ]
 }

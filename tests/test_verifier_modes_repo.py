@@ -87,6 +87,12 @@ class PlanTests(unittest.TestCase):
                 self.assertIn(step.when, (None, 'seen', 'gate'))
                 self.assertLessEqual(set(step.args), {'dest', 'pre', 'tmp', 'work', 'seen', 'collect', 'misread'})
                 self.assertIsInstance(step.proves, tuple)
+        # 部署驗證（Q94）：只有標 deployed 的步驟；少了這幾步，Windows 的通過就沒驗到 hook、安裝與啟動器。
+        deployed = {step.name for step in vb.PLAN if step.deployed}
+        self.assertLessEqual({'step_hook', 'step_git_freshness', 'step_wiring_cwd', 'step_codex_windows', 'step_deploy_shape',
+                              'step_state_exit', 'step_deployment_lifecycle', 'step_tests'}, deployed)
+        self.assertFalse({name for name in deployed if 'repo' in name or 'sync' in name}, '不驗維護本 repo 的項目')
+        self.assertEqual([p.stem for p in run_tests.discover('deployed')[0]], list(run_tests.DEPLOYED_TESTS))
         for stem in run_tests.QUICK_TESTS:
             self.assertTrue((ROOT / 'tests' / (stem + '.py')).exists(), stem)
         # 讀 results 的步驟要留在主行程，不能只在完整層。

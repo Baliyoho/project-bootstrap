@@ -31,17 +31,31 @@ handoff：交棒提交。fetch 確認本機不落後、origin 上的「工作中
   再跑一次 --staged（輸入沒變，走快速驗證），過了才 commit：提交的內容一定是驗證過的那份。
   重跑時 HEAD 已是本 session 的交棒 commit（把 --claim 的「工作中」改回已交棒的那個）：還沒推上且工作樹乾淨、
   origin 上仍是自己，就只重推同一個 commit，不另提交、不再驗證；origin 已是它，就回報已交棒完成。工作樹不乾淨就停。
+
+Windows（專用規則 7，Q94）：只為部署驗證或使用者批准的產品實測接棒。
+  takeover 不跑本 repo 的驗證；加 --claim 時先推開工標記，這份部署內容有 macOS 完整驗證的通過紀錄、Windows 還沒通過，
+  就跑一次部署驗證並寫進 docs/deploy-verified.json，其他情形不跑、印原因。commit 與 handoff 只收 WINDOWS_FILES 列的檔，
+  其他檔（含本機還沒推上的 commit 帶的）都拒絕；要驗證時只查 HANDOFF.md。handoff 會一併提交紀錄檔的改動。
+推上 main：bootstrap.py 跟 origin/main 不同時，要兩個平台的紀錄都齊才推（需求 F35）。
 """
 import argparse
 import datetime
+import os
 import pathlib
 import re
 import subprocess
 import sys
 import time
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import deploy_records  # noqa: E402
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 STOP = 3
+WINDOWS = os.name == 'nt'
+# Windows 上的 session 只能提交這些：交接文件、部署驗證的紀錄、產品實測（handoff-ab）的結果。
+WINDOWS_FILES = ('HANDOFF.md', deploy_records.RECORDS, 'experiments/handoff-ab/cells.json',
+                 'experiments/handoff-ab/V4-RESULTS.md', 'experiments/handoff-ab/compare-ledger.jsonl')
 FREE = '無（已交棒）'
 VERIFIED = '- 交棒提交的驗證（`handoff` 自動填，不手寫）：'
 # HANDOFF.md 的位元組上限跟 check_system.py 範本的 HANDOFF_MAX_BYTES 同一個數字，測試會比。交棒時要留下
@@ -151,6 +165,38 @@ def stamp_now():
     return when, offset[:3] if offset.endswith('00') else offset[:3] + ':' + offset[3:]
 
 
+def relative(name):
+    path = pathlib.Path(name).resolve()
+    return path.relative_to(ROOT).as_posix() if path.is_relative_to(ROOT) else str(path)
+
+
+def windows_refuses(branch, files):
+    """在 Windows 上：要提交的檔、或本機還沒推上的 commit 帶的檔，有不該由 Windows 提交的就印原因。"""
+    if not WINDOWS:
+        return False
+    waiting = git('diff', '--name-only', '-z', 'origin/%s...HEAD' % branch, check=True).stdout.split('\0')
+    names = {relative(name) for name in files} | set(filter(None, waiting))
+    wrong = sorted(names - set(WINDOWS_FILES))
+    if wrong:
+        print('[windows] 停：Windows 上只提交結果與 HANDOFF.md，這些要在 macOS 上改：%s；沒有改任何東西' % '、'.join(wrong))
+    return bool(wrong)
+
+
+def windows_deploy_check():
+    """接棒後：這份部署內容等著 Windows 驗就驗一次、寫進紀錄檔；→ 結束碼。"""
+    rows, wanted = deploy_records.committed(ROOT), deploy_records.digest(ROOT)
+    if deploy_records.passed(rows, 'Windows', wanted):
+        print('[deploy] 不用跑：這份部署內容在 Windows 已經通過')
+        return 0
+    if not deploy_records.passed(rows, 'macOS', wanted):
+        print('[deploy] 沒跑：這份部署內容還沒有 macOS 完整驗證的通過紀錄，不是準備發出去的內容；'
+              '要先在 macOS 跑 tools/deploy_records.py verify 並提交')
+        return 0
+    code = deploy_records.verify(ROOT, 'Windows')
+    print('[next] 結果在 %s：照實寫 HANDOFF.md 後用 handoff 交棒，它會一併提交；沒通過也交棒，由 macOS 修' % deploy_records.RECORDS)
+    return code
+
+
 def takeover(args):
     mine = identity(args.claim) if args.claim is not None else None
     if args.claim is not None and mine is None:
@@ -166,11 +212,16 @@ def takeover(args):
     print(out('log', '--oneline', '-3', 'origin/' + branch))
     print('[handoff] 以下是 origin/%s 的 HANDOFF.md' % branch)
     print(git('show', 'origin/%s:HANDOFF.md' % branch).stdout.rstrip())
+    print(deploy_records.describe(ROOT))
     if behind or ahead or dirty:
         print('[verify] 沒跑：本機跟 origin 不一致或有未提交的檔，先依共用規則 4 判讀'
               + ('；也沒寫開工標記' if args.claim else ''))
         return STOP
-    code = verify()[0]
+    if WINDOWS:
+        print('[verify] Windows 上不跑本 repo 的驗證（專用規則 7）：維護的檢查只在 macOS 跑')
+        code = 0
+    else:
+        code = verify()[0]
     if mine is None:
         return code
     busy = origin_busy(branch)
@@ -188,6 +239,8 @@ def takeover(args):
     pushed = publish(branch, ['HANDOFF.md'], message, None)
     if pushed:
         return pushed
+    if WINDOWS:
+        code = windows_deploy_check()
     print('[next] 開工標記已推上：改 session 名（共用規則 15）跟接棒回報同一次送出，不要為了改名多回一次話')
     return code
 
@@ -203,6 +256,8 @@ def commit(args):
     branch, behind, _ahead, _dirty = now
     if behind:
         print('[git] 本機落後 origin %d 個 commit：先同步再提交，沒有改任何東西' % behind)
+        return STOP
+    if windows_refuses(branch, args.files):
         return STOP
     busy = origin_busy(branch)
     if not is_mine(busy, mine):
@@ -242,6 +297,8 @@ def handoff(args):
     if behind:
         print('[git] 本機落後 origin %d 個 commit：先同步再交棒，沒有改任何東西' % behind)
         return STOP
+    if windows_refuses(branch, args.files):
+        return STOP
     resumed = resume(branch, ahead, dirty, mine)
     if resumed is not None:
         return resumed
@@ -273,6 +330,8 @@ def handoff(args):
     files = list(args.files)
     if not any(pathlib.Path(name).resolve() == path for name in files):
         files.append('HANDOFF.md')
+    if WINDOWS and any(line[3:] == deploy_records.RECORDS for line in dirty) and deploy_records.RECORDS not in files:
+        files.append(deploy_records.RECORDS)
 
     def record(verdict, seconds):
         """把交棒提交的驗證結果寫進 HANDOFF.md；→ 有沒有寫。"""
@@ -368,7 +427,8 @@ def publish(branch, files, message, force, record=None):
     reason = None if force is None else why_verify(staged, force)
     if reason:
         print('[verify] 要跑：' + reason)
-        code, verdict, seconds = verify('--staged')
+        flags = ('--handoff', '--staged') if WINDOWS else ('--staged',)
+        code, verdict, seconds = verify(*flags)
         if code:
             print('[commit] 驗證沒過，沒有 commit；staged 保留')
             return code
@@ -377,7 +437,7 @@ def publish(branch, files, message, force, record=None):
                 print('[git] git add HANDOFF.md 失敗')
                 return STOP
             print('[verify] HANDOFF.md 寫了驗證結果，再驗證一次提交的內容')
-            code = verify('--staged')[0]
+            code = verify(*flags)[0]
             if code:
                 print('[commit] 驗證沒過，沒有 commit；staged 保留')
                 return code
@@ -395,6 +455,11 @@ def publish(branch, files, message, force, record=None):
 
 def push_and_confirm(branch):
     """push 到 origin 同名分支（push 前 hook 照跑），再 fetch 印本機與 origin 的 commit 和「工作中」。"""
+    if branch == 'main' and git('diff', '--quiet', 'origin/main', 'HEAD', '--', 'bootstrap.py').returncode:
+        reasons = deploy_records.missing(ROOT)
+        if reasons:
+            print('[push] 沒推，commit 留在本機：推上 main 等於發出去，這份部署內容還不行：' + '；'.join(reasons))
+            return STOP
     push = git('push', 'origin', 'HEAD:refs/heads/' + branch)
     if push.returncode:
         print('[push] 失敗，commit 留在本機：' + (push.stderr or push.stdout).strip())
@@ -428,7 +493,11 @@ def main():
     h.add_argument('-F', action='append')
     h.add_argument('files', nargs='*')
     args = parser.parse_args()
-    return {'takeover': takeover, 'commit': commit, 'handoff': handoff}[args.cmd](args)
+    try:
+        return {'takeover': takeover, 'commit': commit, 'handoff': handoff}[args.cmd](args)
+    except deploy_records.Stop as error:
+        print('[deploy] 停：%s' % error)
+        return STOP
 
 
 if __name__ == '__main__':

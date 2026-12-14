@@ -16,6 +16,9 @@
   python -X utf8 tools/sync_project.py --inventory ../private-projects.json
   python -X utf8 tools/sync_project.py --all                 # 批次僅預演；逐專案 A1–A5 後寫入
 
+**寫入前核對部署內容的驗證紀錄**（F35，Q94）：現在這份部署內容要有已提交的 macOS 完整驗證與 Windows 部署驗證通過
+紀錄（`docs/deploy-verified.json`），缺一筆就不寫；預演照跑，只印提醒。
+
 **本工具只改檔案，不 commit、不 push。** 那是交接程序（skill B7／B8）的事：專案的工作樹
 可能有別人未提交的變更，替它 commit 會把那些一起包進去——而「明確 stage 需要的檔案」正是
 B7 存在的理由。跑完請到各專案照 B 模式收尾。
@@ -51,6 +54,7 @@ if sys.version_info < MIN_PY:
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from verify_bootstrap import extract  # noqa: E402  重用範本抽取，不另寫一份
+import deploy_records  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
@@ -1060,6 +1064,14 @@ def preflight(project, gen, plan, allow_dirty=False, accept_drift=(), owner=None
                 plan.msgs.append('  REVIEW drift：明確接受覆蓋 ' + rel)
 
 
+def deploy_gate():
+    """→ 這份部署內容還不能寫進專案的原因；空清單才可以。讀不到紀錄也算不可以。"""
+    try:
+        return deploy_records.missing(ROOT)
+    except (deploy_records.Stop, OSError) as e:
+        return [str(e)]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('project', nargs='?', help='要同步的專案路徑')
@@ -1095,6 +1107,12 @@ def main():
     except (ValueError, OSError) as e:
         print('目標清單錯誤：' + str(e))
         return 2
+    blocked = deploy_gate()
+    if blocked:
+        print('%s這份部署內容還不能發出去：%s。看現況：python3 -X utf8 tools/deploy_records.py'
+              % ('🔴 沒有寫入任何東西，' if args.write else '🟡 只能預演，', '；'.join(blocked)))
+        if args.write:
+            return 2
     print('範圍：只含以下專案；全域 skill 副本須另行同步，不在 --all 內。')
     # 明列 active 的目標失效是失敗，不是掃描時的正常排除（R05）。
     failures = ['%s：%s' % (p, reason) for p, reason in decisions

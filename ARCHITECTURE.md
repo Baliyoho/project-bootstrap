@@ -69,7 +69,7 @@
 | [src/kit/](src/kit/kit.md) | **制度的權威來源**：`kit.md` 是部署包說明：第 1 節是訪談與安裝程式規格，第 2 節是共用協作文件結構（約束，見 `AGENTS.md` 專用規則 1），第 3 節是各範本；`files/<部署路徑>.tmpl` 是範本；`owners.json` 是每個範本的歸屬，`sync_project.py` 的檔案清單由它算出；`capabilities.json` 是能力矩陣，「跨工具與跨平台」兩張表由它生成 |
 | [src/project_bootstrap/installer.py](src/project_bootstrap/installer.py) | 安裝程式的安裝與更新邏輯原始碼；測試直接 import 它 |
 | [tools/build_kit.py](tools/build_kit.py) | 由 `src/kit/` 生成 `bootstrap.py`；`kit_text()` 在記憶體組出部署包全文給驗證器與同步器；`--check` 只比對 |
-| [tools/sync_project.py](tools/sync_project.py) | **部署包的發佈工具**：把最新內容推到已部署的專案，保留專案自己的設定；`AGENTS.md` 只換共用制度標記之間。只改檔案，不 commit |
+| [tools/sync_project.py](tools/sync_project.py) | **部署包的發佈工具**：把最新內容推到已部署的專案，保留專案自己的設定；`AGENTS.md` 只換共用制度標記之間。寫入前核對兩個平台的驗證紀錄；只改檔案，不 commit |
 | [VERSION](VERSION) | 一行版本號，等於部署包的版本行；各專案的開場 hook 抓它判斷自己落後沒有 |
 | [CHANGELOG.md](CHANGELOG.md) | 部署包的逐版變更與每一版的理由，新的在上面 |
 
@@ -98,12 +98,13 @@
 
 | 路徑 | 是什麼 |
 |---|---|
-| [tools/verify_bootstrap.py](tools/verify_bootstrap.py) | **部署包的測試**，也守本 repo 的文件與接線；分快速與完整兩層（專用規則 7）；每一項守什麼、失敗代表什麼列在它的檔頭；檔裡只有入口、`PLAN` 排程與兩層的判斷 |
+| [tools/verify_bootstrap.py](tools/verify_bootstrap.py) | **部署包的測試**，也守本 repo 的文件與接線；分快速與完整兩層，另有 Windows 用的部署驗證 `--deployed`（專用規則 7）；每一項守什麼、失敗代表什麼列在它的檔頭；檔裡只有入口、`PLAN` 排程與兩層的判斷 |
 | [tools/verification/](tools/verification/__init__.py) | **驗證器各項檢查的程式**：`common` 共用工具、`deployed` 重生骨架與部署後情境、`hooks` hook 與接線、`documents` 本 repo 的文件、`wording` 規則與 skill 的文字、`syncing` 同步工具、`development` 開發環境與產物、`reads` 完整驗證的輸入範圍 |
 | [tools/skill_split_baseline.json](tools/skill_split_baseline.json) | 拆分前單檔 `SKILL.md` 每一行的雜湊，加上刻意改寫的行與去處；「skill 拆分」用它確認沒有行被弄丟 |
 | [tools/verify_mutants.py](tools/verify_mutants.py)、`tools/verify_mutants.json` | **驗證器的停用證明**（F29）：清單每一筆停用驗證器的一項檢查，在 repo 複本上重跑驗證，那一項要變 FAIL；每筆一分多鐘，不在驗證器裡跑，驗證器只核對清單沒過期 |
-| [tools/repo_handoff.py](tools/repo_handoff.py) | **本 repo 接棒、提交與交棒的機械步驟**：`takeover` 一次印 git 狀態、origin 的 `HANDOFF.md` 並跑驗證器，加 `--claim` 再寫開工標記並 push；`commit` 核對 origin 上的「工作中」是自己、逐檔 stage、照專用規則 7 決定要不要 `--staged` 驗證、commit、push、再 fetch 確認；`handoff` 核對標記是自己、改回已交棒、填交接時間後照 `commit` 做。效率改進方案在 [docs/design/temp/](docs/design/temp/plan.md) |
-| [tools/release.py](tools/release.py) | **發布步驟與專案清單**：`verify` 記錄受驗 commit，`tag` 在 main 上打標籤、寫 `docs/releases.json`、不推送，標籤已在而紀錄沒寫進去時重跑就補寫；`projects` 列各專案的版本與確認狀態 |
+| [tools/repo_handoff.py](tools/repo_handoff.py) | **本 repo 接棒、提交與交棒的機械步驟**：`takeover` 一次印 git 狀態、origin 的 `HANDOFF.md` 並跑驗證器，加 `--claim` 再寫開工標記並 push；`commit` 核對 origin 上的「工作中」是自己、逐檔 stage、照專用規則 7 決定要不要 `--staged` 驗證、commit、push、再 fetch 確認；`handoff` 核對標記是自己、改回已交棒、填交接時間後照 `commit` 做；在 Windows 只跑部署驗證、只收結果檔與 `HANDOFF.md`。效率改進方案在 [docs/design/temp/](docs/design/temp/plan.md) |
+| [tools/deploy_records.py](tools/deploy_records.py)、`docs/deploy-verified.json` | **部署內容的驗證紀錄**（F35）：在 macOS 跑完整驗證、在 Windows 跑部署驗證，結果連同 `bootstrap.py` 的雜湊寫進紀錄檔；打標籤、同步寫入與推上 `main` 前由它核對兩筆都通過 |
+| [tools/release.py](tools/release.py) | **發布步驟與專案清單**：`verify` 記錄受驗 commit，`tag` 核對兩個平台的紀錄後在 main 上打標籤、寫 `docs/releases.json`、不推送，標籤已在而紀錄沒寫進去時重跑就補寫；`projects` 列各專案的版本與確認狀態 |
 | [tools/run_tests.py](tools/run_tests.py) | **測試入口**：核對需求狀態表與需求 v4 的 F ID，跑全套 unittest；驗證器每輪背景跑它 |
 | [src/project_bootstrap/](src/project_bootstrap/__init__.py) | **本 repo 自己的檢查**：`mdlinks`、`trail`／`trail_sources`、`surfaces`、`resume`、`capabilities`、`contradictions`、`registry`／`schema_check` 與 `mutants.py`／`mutants.json`（變異測試） |
 | [tests/](tests/test_layout.py) | 上面那些檢查的測試，加上開發骨架與驗證器自己的測試；讀本 repo 真文件的叫 `*_repo.py`，不放進變異組 |

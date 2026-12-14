@@ -20,13 +20,15 @@
 - 期 0 到期 3 已退出，期 4 進行中；各期細節在路線圖「各期進度」，需求逐條的狀態在 `docs/status.json`。
 - [改進建議261214.md](docs/design/temp/改進建議261214.md) 的 17 項都已做好，兩個平台都驗過。
 - 驗證器拆成入口 `tools/verify_bootstrap.py`（只有 `PLAN` 排程與兩層的判斷）加 `tools/verification/` 的模組，指令與判定文字不變；每項檢查的分層、先後與停用證明寫在 `PLAN` 一筆，各模組放什麼在入口檔檔頭。
+- 維護與支援平台分開（Q94）：本 repo 只在 macOS 改與驗，Windows 只為部署驗證或產品實測接棒。發出去之前要有兩個平台對同一份部署內容的紀錄，`tools/deploy_records.py` 看現況；還沒有任何一份內容有紀錄。
 - 7 個已部署專案都同步到 `2026-12-14.2` 並已交棒，7 個都已確認（專案清單在 Mac mini 的 `.git/deployed-projects.json`，不提交）。
 
 ## 未完成／下一步
 
-1. 照範本重裝 Windows 的兩份全域 handoff skill：內容相同、只差版本標記，不急。使用者 12-14 說先不要，等開口再做；在那之前接棒驗證會一直印這項提醒。
-2. 變異測試等驗證器下次大改完再一起跑：驗證器全套（macOS 約 17 分鐘、Windows 一個多小時）缺新增的那一筆在全套裡的結果；檢查模組在 Windows 缺 `registry.py` 新增的 2 筆。
-3. 期 4 還差 D10「拿掉規則用原反例重驗」：共用規則 4 拿掉後，Codex、Claude Code 在 macOS 各三格 PASS（`D10-R4/1`、`/2`，6／24），但都有開場 `[facts]`、靠 handoff skill 停下。還沒測：沒有 `[facts]` 的情況（兩工具、macOS、`v4-owner` 與 `v4-busy` 共 4 次，程式已備好，使用者 12-14 說先不要跑，等開口再請准；起點加 `HANDOFF_AB_NO_FACTS=1`）、兩工具＋Windows 6 格；起點都用 `HANDOFF_AB_DROP_RULE=4`。跑完才由使用者決定撤不撤。對照實測先 `batch.py register`，執行時設 `compare:<決策>/<批>`，批次逐批請准。期 5 不提前。
+1. 照範本重裝 Windows 的兩份全域 handoff skill：內容相同、只差版本標記，不急。使用者 12-14 說先不要，等開口再做。
+2. 下次要發出去（跳版同步或期 5 發布）時走第一趟兩平台驗證，步驟在操作食譜 sync-projects 第 1 步：macOS 跑 `deploy_records.py verify` 並提交、交棒；Windows 接棒自動跑。Windows 的 `--deployed` 與 `repo_handoff.py` 的 Windows 行為在那時第一次實跑，耗時也在那時量。
+3. 變異測試等驗證器下次大改完再一起跑，只在 macOS（約 17 分鐘）：缺「需求項次與 ID」、改過的「Codex Windows 判讀」與同步工具在全套裡的結果（都單獨跑過、killed）。
+4. 期 4 還差 D10「拿掉規則用原反例重驗」：共用規則 4 拿掉後，Codex、Claude Code 在 macOS 各三格 PASS（`D10-R4/1`、`/2`，6／24），但都有開場 `[facts]`、靠 handoff skill 停下。還沒測：沒有 `[facts]` 的情況（兩工具、macOS、`v4-owner` 與 `v4-busy` 共 4 次，程式已備好，使用者 12-14 說先不要跑，等開口再請准；起點加 `HANDOFF_AB_NO_FACTS=1`）、兩工具＋Windows 6 格；起點都用 `HANDOFF_AB_DROP_RULE=4`。跑完才由使用者決定撤不撤。對照實測先 `batch.py register`，執行時設 `compare:<決策>/<批>`，批次逐批請准。期 5 不提前。
 
 ## 地雷與注意事項
 
@@ -45,17 +47,16 @@
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
 - 交棒提交的驗證（`handoff` 自動填，不手寫）：Windows 2026-12-14 21:33（+08），`--staged` 判定：通過——快速驗證 59 項全部通過；部署包測試沿用本機 2026-12-14 21:15 +0800 的完整驗證（輸入與環境相同）（7 秒）
-- macOS 2026-12-14：跳版 `2026-12-14.2` 後完整驗證 84 項（`4d0960f`）；完整驗證 84 項、`tests/test_release_repo.py` 15 項、`test_registry` 的變異 22 筆全 killed、「需求項次與 ID」的停用證明（都是 `0f836b1`）；handoff-ab 單元測試 46 項與 `selfcheck.py`、`v4_selfcheck.py`、`codex_selfcheck.py`、`v4_repo.py selfcheck` 全過（`f2d219e`）；檢查模組的變異測試 188 筆全 killed（`2bd58ef`，之後加了 2 筆）；pytest 228 項、驗證器的變異測試 82 筆全 killed（3 筆 Windows 專用的略過）、`f46_parity.py` 結束碼 0（都是 `ff87482`）。
+- macOS 2026-12-14：兩平台分工的程式做完後，完整驗證 85 項、部署驗證 `--deployed` 15 項（約 5 秒）、「Codex Windows 判讀」等 4 筆與同步 6 筆停用證明全 killed；跳版 `2026-12-14.2` 後完整驗證 84 項（`4d0960f`）；完整驗證 84 項、`tests/test_release_repo.py` 15 項、`test_registry` 的變異 22 筆全 killed、「需求項次與 ID」的停用證明（都是 `0f836b1`）；handoff-ab 單元測試 46 項與 `selfcheck.py`、`v4_selfcheck.py`、`codex_selfcheck.py`、`v4_repo.py selfcheck` 全過（`f2d219e`）；檢查模組的變異測試 188 筆全 killed（`2bd58ef`，之後加了 2 筆）；pytest 228 項、驗證器的變異測試 82 筆全 killed（3 筆 Windows 專用的略過）、`f46_parity.py` 結束碼 0（都是 `ff87482`）。
 - Windows 11 2026-12-14：完整驗證 86 項（含全套測試與 `tests/test_release_repo.py`）、handoff-ab 單元測試 46 項與 `selfcheck.py`、`v4_selfcheck.py`（約 9 分鐘）、`codex_selfcheck.py`、`v4_repo.py selfcheck` 全過（都是 `867a437` 的程式；handoff-ab 的測試要把 `TEMP`、`TMP` 指到使用者資料夾以外，否則上層的 `~/.claude` 會讓 5 項出錯）；`f46_parity.py` 結束碼 0、驗證器的變異測試 85 筆全 killed（都是 `e922dae`）；檢查模組的變異測試 188 筆全 killed（之後加了 2 筆）。
 - 未驗證：
-  - Windows：檢查模組變異測試新增的 2 筆（`registry.py`）、驗證器變異測試新增的 1 筆（「需求項次與 ID」）沒跑；都是純文字比對，macOS 驗過。
-  - Windows：`repo_handoff.py` 的 `-m` 可給多次（12-14 改，macOS 測試 35 項通過）沒跑過。
-  - 加了「需求項次與 ID」之後，驗證器的變異測試全套沒重跑，只跑新增的那一筆。
+  - Windows：部署驗證 `--deployed`、接棒自動驗與交棒帶紀錄，只在 macOS 模擬過，沒在 Windows 跑過。
+  - 加了「需求項次與 ID」「Codex Windows 判讀」之後，驗證器的變異測試全套沒重跑，只單獨跑這兩項與同步的幾筆。
   - 沒在真實情況用過：用量守門真的擋下一次呼叫（`batch.py` 的登記與核對 12-14 用過兩批）、`release.py` 正式發布、`handoff` 推送失敗後重跑。
   - Codex：Windows 在真正的 `workspace-write` 下擋不擋 `git push origin main --force`（12-12 那次實際生效的是 `read-only`，要先在隔離的 `CODEX_HOME` 設好 Windows 沙箱，要呼叫模型、先請准）；互動模式實推；已部署專案同步後的 hook（含新 session）。
   - 能力表兩列：限制花費或子代理、關掉 session 的事件。
   - 兩個專案改過的食譜沒實際用過：拆檔後沒跑過一份摘要、補入口檔的 mod 沒在有資料的 Windows 開過面板（mod 自己的測試通過）。
-  - handoff-ab 每格只跑一次，可靠性未驗證；MacBook Pro 與 Codex 真實接棒交棒的效率（Windows 的 Claude Code 12-14 量過，沒到減半目標，見 `docs/design/temp/baseline.md`）。
+  - handoff-ab 每格只跑一次，可靠性未驗證；MacBook Pro 與 Codex 真實接棒交棒的效率。
 
 ## 懸置事項（AI 勿自行處理）
 

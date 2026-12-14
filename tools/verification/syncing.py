@@ -13,6 +13,14 @@ from verification.common import (
 from verification.deployed import step_fill
 
 
+def ungated_cli():
+    """真的 sync_project.py CLI，只跳過部署內容的驗證紀錄核對：開發途中的內容還沒有紀錄，而這裡要驗的是寫入沙箱專案的
+    行為。紀錄核對本身由 tests/test_deploy_records_repo.py 用真的 CLI 驗。"""
+    code = ('import sys; sys.path.insert(0, %r); import sync_project; sync_project.deploy_gate = list; '
+            'sys.exit(sync_project.main())' % str(ROOT / 'tools'))
+    return [sys.executable, '-X', 'utf8', '-c', code]
+
+
 def step_sync_self_guard():
     """`sync_project.py <本 repo 路徑>` 必須拒絕，而且預演輸出裡一個 `UPDATE` 都沒有。
 
@@ -219,8 +227,7 @@ def step_sync_safety(tmp):
 
     def cli(*args):
         extra = ['--owner', owner] if str(proj) in args else []
-        return run([sys.executable, '-X', 'utf8', 'tools/sync_project.py'] + list(args) + extra,
-                   cwd=ROOT)
+        return run(ungated_cli() + list(args) + extra, cwd=ROOT)
 
     for group in (
         {'matcher': 'Bash|PowerShell', 'hooks': [own, {'type': 'command',
@@ -605,7 +612,7 @@ def step_sync_scope(dest, tmp):
                              {'path': archived.name, 'status': 'archived'}]))
     if dict(sp.inventory_decisions(inv)).get(archived) != 'inventory 已完結':
         bad.append('已完結專案未排除')
-    cli = [sys.executable, '-X', 'utf8', str(ROOT / 'tools/sync_project.py')]
+    cli = ungated_cli()
     r = run(cli + ['--inventory', str(inv)])
     if r.returncode or 'INCLUDE' not in r.stdout or 'EXCLUDE' not in r.stdout or '全域' not in r.stdout:
         bad.append('inventory CLI 範圍／排除原因未列出')
@@ -624,7 +631,8 @@ def step_sync_scope(dest, tmp):
     first = source.index('def sync_owner_check(')
     last = source.index('\n\ndef preflight(', first)
     write_lf(owner_mutant, source[:first] +
-             "def sync_owner_check(project, owner=None, writing=False):\n    return git_output(project, 'rev-parse', 'HEAD')\n" + source[last:])
+             "def sync_owner_check(project, owner=None, writing=False):\n    return git_output(project, 'rev-parse', 'HEAD')\n"
+             + source[last:].replace('blocked = deploy_gate()', 'blocked = []'))
     owner_wrapper = ('import sys; sys.path.insert(0, %r); __file__=%r; '
                      'exec(compile(open(%r, encoding="utf-8").read(), __file__, "exec"))'
                      % (str(ROOT / 'tools'), str(ROOT / 'tools/sync_project.py'), str(owner_mutant)))

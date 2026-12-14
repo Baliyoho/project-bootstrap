@@ -4,6 +4,7 @@ import os
 import pathlib
 import re
 import shutil
+import subprocess
 import sys
 
 from verification.common import find_bash, git, GIT_ENV, read_lf, record, ROOT, run, tool_env, write_lf
@@ -608,6 +609,28 @@ def missing_git_problem(result):
 def exit_chain_problem(code):
     """PowerShell → cmd → Git Bash 整條鏈沒把 hook 的 exit 2 帶出來。"""
     return code != 2
+
+
+def step_codex_windows_judges():
+    """上面三個判讀函式的反例與停用證明（Q94）。啟動鏈只有 Windows 跑得到，判讀不必：拿真的輸出形狀改壞一項，
+    該報的要報出來；`verify_mutants.json` 停用任一個，這一項就變 FAIL。真的啟動鏈與它的反例在 step_codex_windows。"""
+    def shown(code, out='Git status check:\n[git-check] stdin-survives\n', err='err:stdin-survives\n'):
+        return subprocess.CompletedProcess([], code, out, err)
+    bad = []
+    if launcher_problems(shown(2)):
+        bad.append('啟動器正常的輸出被誤報')
+    for want, got in (('結束碼', shown(0)), ('stdout', shown(2, out='[git-check] stdin-survives\n')), ('stderr', shown(2, err=''))):
+        if launcher_problems(got) != [want]:
+            bad.append('啟動器改壞%s沒被照實報出' % want)
+    if missing_git_problem(shown(1, '', 'Git Bash not found\n')):
+        bad.append('找不到 Git Bash 而且明確失敗，被誤報')
+    if not (missing_git_problem(shown(1, '', '')) and missing_git_problem(shown(0, '', 'Git Bash not found\n'))):
+        bad.append('找不到 Git Bash 卻沒說原因或回 0，沒被報出')
+    if exit_chain_problem(2) or not exit_chain_problem(1):
+        bad.append('PowerShell 把 2 折成 1 沒被報出，或正常的 2 被誤報')
+    record('FAIL' if bad else 'OK', 'Codex Windows 判讀', '；'.join(bad) if bad else
+           '啟動器三種改壞、缺 Git Bash 兩種、結束碼被折成 1 都報得出來，正常輸出不誤報；真的啟動鏈由 Windows 部署驗證跑')
+    return not bad
 
 
 def step_codex_windows(dest, tmp):

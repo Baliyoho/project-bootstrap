@@ -184,12 +184,13 @@ def step_tests(result=None):
         valid = result.returncode == 0 and not problem
         needs_uv = report['tests'].get('needs_uv', [])
         scope = '讀本 repo 文件的' if report['tests'].get('scope') == 'quick' else ''
-        detail = problem or ('%s 個%s測試通過、需求狀態表與需求文件一致%s' % (
+        deployed = report['tests'].get('scope') == 'deployed'
+        detail = problem or ('%s 個測試通過' % report['tests']['run'] if deployed else '%s 個%s測試通過、需求狀態表與需求文件一致%s' % (
             report['tests']['run'], scope,
             '（另有 %d 個測試檔要外部套件，A4 不跑、要 uv run pytest：%s）' % (
                 len(needs_uv), '、'.join(needs_uv)) if needs_uv else ''))
     except (ValueError, KeyError, TypeError):
-        valid, detail = False, '測試報告缺失或無效'
+        valid, detail, deployed = False, '測試報告缺失或無效', False
     # 反例：測試失敗、有跳過、測試為空、報告缺欄位，都要被擋（F29：測試全過時這項本來沒有東西可抓）。
     good = {'passed': True, 'registry_errors': [],
             'tests': {'run': 3, 'failed': 0, 'errors': 0, 'skipped': 0, 'needs_uv': []}}
@@ -205,7 +206,7 @@ def step_tests(result=None):
         detail += '；%d 個反例' % len(probes)
     if not valid and result.stderr:
         detail += '\n' + result.stderr[-12000:]
-    record('OK' if valid else 'FAIL', '測試套件與需求狀態表', detail)
+    record('OK' if valid else 'FAIL', '部署後實跑' if deployed else '測試套件與需求狀態表', detail)
 
 
 # 鎖檔裡的套件名 → import 名，名字不一樣的才列

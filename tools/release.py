@@ -8,7 +8,8 @@
 
 verify：工作樹要乾淨，跑 `verify_bootstrap.py --full`。結束碼 0 才算通過；結果連同 commit、tree、版本、時間與
   環境記在 `.git/release-verified.json`（只在本機，換機器就重驗）。
-tag：標籤要指的是 main 的 HEAD。它跟受驗的 commit 相同、或兩者的 tree 相同（合併沒帶進新內容），就沿用那筆紀錄並
+tag：先核對兩個平台的紀錄（F35，Q94）：現在這份部署內容要有已提交的 macOS 完整驗證與 Windows 部署驗證通過紀錄，
+  由 `tools/deploy_records.py` 寫在 `docs/deploy-verified.json`，缺一筆就不打。標籤要指的是 main 的 HEAD。它跟受驗的 commit 相同、或兩者的 tree 相同（合併沒帶進新內容），就沿用那筆紀錄並
   記下兩個 hash；不同就對 HEAD 重驗。沒通過就報錯、不打標籤。紀錄寫進標籤訊息，並加進 `docs/releases.json`
   （標籤之後的 commit 才提交它，所以標籤指的內容就是受驗的內容）。標籤打好、紀錄卻沒寫進去時，重跑 tag：
   核對既有標籤裡的紀錄，對得上就只補寫 `docs/releases.json`，不重打、不重驗。推送標籤是對外發布，要使用者另外同意，本程式不推。
@@ -32,6 +33,9 @@ import subprocess
 import sys
 import tempfile
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import deploy_records  # noqa: E402
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MAIN = 'main'
 RELEASES = 'docs/releases.json'
@@ -39,7 +43,7 @@ CHECKER = 'tools/check_system.py'
 LOCAL = 'release-verified.json'
 VERSION_FORM = re.compile(r'\d{4}-\d{2}-\d{2}(\.\d+)?')
 DEPLOYED = re.compile(r'<!-- 共用制度開始 source: \S+ v(\S+)')
-SCOPE = '共用部分（範本與 bootstrap.py）在 environment 所列的環境；其他平台、各專案的部署結果與專案差異另查'
+SCOPE = '共用部分（範本與 bootstrap.py）在 environment 與 platforms 所列的環境；各專案的部署結果與專案差異另查'
 
 
 class Stop(Exception):
@@ -183,6 +187,9 @@ def tag():
     if remote:
         raise Stop('origin 已經有標籤 %s；同一個版本號不重發，先跳 VERSION。如果是發布紀錄沒寫進去，'
                    '先 git fetch origin tag %s 再重跑' % (name, name))
+    reasons = deploy_records.missing(ROOT)
+    if reasons:
+        raise Stop('這份部署內容還不能發出去，不打標籤：%s。看現況：python3 -X utf8 tools/deploy_records.py' % '；'.join(reasons))
     commit = git('rev-parse', 'HEAD')
     found = reusable(commit)
     if found:
@@ -192,7 +199,7 @@ def tag():
     else:
         print('[release] 標籤要指的 %s 沒有通過的受驗紀錄，現在驗證' % commit[:12])
         found = verify()
-    row = dict(found, tag=name, tagged_commit=commit, scope=SCOPE)
+    row = dict(found, tag=name, tagged_commit=commit, scope=SCOPE, platforms=deploy_records.pair(ROOT))
     git('tag', '-a', name, commit, '-m', '%s\n\n%s' % (name, json.dumps(row, ensure_ascii=False, indent=1)))
     path = ROOT / RELEASES
     save(path, load(path) + [row])
@@ -278,6 +285,8 @@ def confirm(project, row, gen):
         print('[共用部分] 沿用：來源 %s（受驗 %s）、取得時間 %s\n  適用範圍：%s\n  環境：%s' % (
             shared['tag'], shared['verified_commit'][:12], shared['verified_at'], shared['scope'],
             '、'.join('%s %s' % kv for kv in shared['environment'].items())))
+        for one in shared.get('platforms', ()):
+            print('  %s %s：%s（%s）' % (one['platform'], one['scope'], one['result'], one['verified_at']))
     else:
         print('[共用部分] 未驗證：%s，不能沿用' % why)
     print('[專案部分] 版本 v%s、更新預演 0 項、check_system.py：%s' % (mine, last))
@@ -335,7 +344,7 @@ def main(argv=None):
             verify()
             return 0
         return tag() if args.command == 'tag' else projects(args.inventory, args.confirm)
-    except (Stop, OSError, ValueError) as error:
+    except (Stop, deploy_records.Stop, OSError, ValueError) as error:
         print('🔴 %s' % error)
         return 2
 

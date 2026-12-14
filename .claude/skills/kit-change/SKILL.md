@@ -15,7 +15,7 @@ description: 改本 repo 的範本或安裝程式時讀。涵蓋 src/kit/（kit.
 2. 跑 `python3 -X utf8 tools/build_kit.py`：重生 `bootstrap.py`、照 `VERSION` 改寫每個範本的 `source:` 標記、重生 ARCHITECTURE 範本的共用結構段。來源與產物同一個 commit。
 3. 有逐字副本的手動重貼：本 repo `AGENTS.md` 的共用制度（`AGENTS.md.tmpl`）、`.claude/hooks/repo-git-check.sh`、`repo-pre-push.sh`（範本 3.10、3.11）、`.codex/rules/handoff.rules`（範本 3.25）、`.gitignore` 與 `.gitattributes` 標記之間的產生區段。改了 handoff skill 範本，重新覆蓋這台的 `~/.claude/skills/handoff/`、`~/.codex/skills/handoff/`。
 4. 動到結構（根目錄增刪檔案、增刪一份範本、驗證項增減、副本拓撲改變）就更新 [ARCHITECTURE.md](../../../ARCHITECTURE.md) 和它檔頭的「最後更新」，同一個 commit；增刪範本時同步 `EXPECTED`。
-5. 在 [CHANGELOG.md](../../../CHANGELOG.md) 最上面記一條。要跳版時 `VERSION` 跟 `kit.md` 開頭的「版本」行一起改，舊的那一行改寫成「前一版」移到 CHANGELOG 最上面。
+5. 在 [CHANGELOG.md](../../../CHANGELOG.md) 最上面記一條。要跳版時 `VERSION` 跟 `kit.md` 開頭的「版本」行一起改，舊的那一行改寫成「前一版」移到 CHANGELOG 最上面。跳版是為了發出去，提交後接著跑 `python3 -X utf8 tools/deploy_records.py verify`，再照 [sync-projects](../sync-projects/SKILL.md) 第 1 步請 Windows 驗。
 
 [為什麼](../../../docs/rationale.md#rule-2)
 
@@ -75,7 +75,7 @@ description: 改本 repo 的範本或安裝程式時讀。涵蓋 src/kit/（kit.
 
 - 要證明改對了就跑 `python3 -X utf8 tools/verify_bootstrap.py --quiet`，exit 0 才算通過（有 `skip` 是 1）。改了範本或程式，它會自己判斷要跑完整驗證（第一行印 `[mode] 完整驗證`）；只改文件時是快速驗證，沿用本機上次的完整驗證。印「提醒」的項目不影響結束碼，但要轉告使用者；`--quiet` 只隱藏成功的明細。
 - 提交用 `python3 -X utf8 tools/repo_handoff.py commit --claim "<開工標記裡的機器 ／ 工具 ／ session 名>" -F - <檔…>`：照專用規則 7，交棒提交與改到約束文件時它自己跑 `--staged`，其他提交不跑、印「沒跑驗證器」；剛跑過全套、之後沒再改就不必加 `--verify` 重跑。沒跑過的照共用規則 12 報未驗證。
-- 完整驗證在 macOS 約 12 秒、快速驗證約 1 秒（2026-12-10；Windows 還沒重量），原生 Windows 約 3–4 分鐘，會超過指令工具預設的 120 秒上限，逾時不等於失敗。Windows 上 `python3` 是 WindowsApps 別名，要用 `python`。
+- 完整驗證在 macOS 約 12 秒、快速驗證約 1 秒（2026-12-10）。Windows 只跑部署驗證 `--deployed`（專用規則 7），在 macOS 試跑約 5 秒，Windows 要多久還沒量，以前的完整驗證要 2–4 分鐘；可能超過指令工具預設的 120 秒上限，逾時不等於失敗。Windows 上 `python3` 是 WindowsApps 別名，要用 `python`。
 - 提交指令用 `&&` 綁住驗證的結束碼。macOS 的 zsh 跟 bash 不同的寫法（管線結束碼、`echo =====`、未加引號的 `$變數`）在 handoff skill 的 `env.md`「macOS」一節，本 repo 讀全域那份或 `src/kit/files/.claude/skills/handoff/env.md.tmpl`。
 
 [為什麼](../../../docs/rationale.md#rule-4)
