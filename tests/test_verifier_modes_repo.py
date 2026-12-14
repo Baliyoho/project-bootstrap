@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
@@ -73,15 +74,46 @@ class WhyFullTests(unittest.TestCase):
         self.assertIsNotNone(vb.why_full(stamp, None, env))
 
 
-class TierListTests(unittest.TestCase):
-    def test_lists_point_at_real_steps_and_tests(self):
+class PlanTests(unittest.TestCase):
+    def test_plan_rows_are_well_formed(self):
+        """寫錯字不會報錯的欄位：tier 打錯會讓步驟在快速層消失，名稱打錯要到跑那一步才炸。"""
         vb, run_tests = load()
-        names = {name for _when, _group, name, _args in vb.PLAN}
-        self.assertEqual(sorted(vb.FULL_ONLY - names), [])
+        names = [step.name for step in vb.PLAN]
+        self.assertEqual(len(names), len(set(names)))
+        for step in vb.PLAN:
+            with self.subTest(step=step.name):
+                self.assertTrue(callable(getattr(vb, step.name, None)))
+                self.assertIn(step.tier, ('quick', 'full'))
+                self.assertIn(step.when, (None, 'seen', 'gate'))
+                self.assertLessEqual(set(step.args), {'dest', 'pre', 'tmp', 'work', 'seen', 'collect', 'misread'})
+                self.assertIsInstance(step.proves, tuple)
         for stem in run_tests.QUICK_TESTS:
             self.assertTrue((ROOT / 'tests' / (stem + '.py')).exists(), stem)
         # 讀 results 的步驟要留在主行程，不能只在完整層。
         self.assertNotIn('step_disable_proofs', vb.FULL_ONLY)
+
+
+class ExemptReadTests(unittest.TestCase):
+    def test_unlisted_test_reading_a_document_is_an_error(self):
+        """沒列進 QUICK_TESTS 的測試讀了範圍外的文件 → 錯誤；列了、或讀的是範圍內的檔 → 照常。"""
+        _, run_tests = load()
+
+        def unit(stem, rel):
+            class Reads(unittest.TestCase):
+                def runTest(self):
+                    (root / rel).read_text(encoding='utf-8')
+            with patch.object(run_tests.unittest.defaultTestLoader, 'loadTestsFromName', lambda name: Reads()), \
+                    patch.object(run_tests, 'ROOT', root):
+                return run_tests.run_unit('tests.%s.Reads' % stem)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            for rel in ('HANDOFF.md', 'README.md'):
+                (root / rel).write_text('x', encoding='utf-8')
+            result = unit('test_other', 'HANDOFF.md')
+            self.assertEqual((result[2], result[4]), (1, False))
+            self.assertIn('HANDOFF.md', result[5])
+            self.assertTrue(unit('test_other', 'README.md')[4])
+            self.assertTrue(unit(run_tests.QUICK_TESTS[0], 'HANDOFF.md')[4])
 
 
 if __name__ == '__main__':

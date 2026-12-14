@@ -12,7 +12,7 @@ description: 改本 repo 的驗證器、檢查模組或測試時讀。涵蓋 too
 ## 步驟
 
 1. 改了 `src/project_bootstrap/` 的檢查，同時更新 `mutants.json` 對應的變異組，並實跑 `cd src && python3 -X utf8 -m project_bootstrap.mutants --only tests.test_x`（給測試模組名）。
-2. 改了被 `tools/verify_mutants.json` 指到的程式行，照實改那一筆的 `old`；新增檢查要補一筆或列進 `F29_IN_STEP`。單筆用 `python3 -X utf8 tools/verify_mutants.py --only <項目名>` 實跑；全部 `--jobs 3` 在 macOS 約 17 分鐘、Windows 一個多小時，背景跑。只在某個平台出現的檢查在清單標 `platform`，別的平台會略過並印「未驗證」。驗證器、檢查模組、`sync_project.py` 或 `check_system.py` 範本改了就要重跑。
+2. 改了被 `tools/verify_mutants.json` 指到的程式行，照實改那一筆的 `old`；新增檢查要補一筆，或在 `PLAN` 那一筆寫 `proves`（步驟內自己停用重跑反例的項目名稱）。單筆用 `python3 -X utf8 tools/verify_mutants.py --only <項目名>` 實跑；全部 `--jobs 3` 在 macOS 約 17 分鐘、Windows 一個多小時，背景跑。只在某個平台出現的檢查在清單標 `platform`，別的平台會略過並印「未驗證」。驗證器、檢查模組、`sync_project.py` 或 `check_system.py` 範本改了就要重跑。
 3. 新增守門要附負向測試。
 
 [為什麼](../../../docs/rationale.md#dev-notes)
@@ -31,14 +31,14 @@ description: 改本 repo 的驗證器、檢查模組或測試時讀。涵蓋 too
 
 ### 並行的步驟
 
-- `tools/verify_bootstrap.py` 的步驟照 `PLAN` 排程：骨架重生、填寫與 `check_system` 在主行程跑，其餘每一步在另一個行程用自己那份骨架與暫存資料夾跑，結果照 `PLAN` 的順序回放。要共用狀態的步驟（例如 `step_hook` 建的工作區）給同一個組名；讀 `results` 的步驟組名寫 `main`。新增步驟就在 `PLAN` 對的位置加一筆，不要直接在 `_run_checks` 裡叫。改了排程用非 `--quiet` 的完整輸出跟改前逐行比對。同時跑的行程數預設核心數的一半（`VERIFY_JOBS` 可改），檢查步驟與測試套件共用這一個行程池：測試按 `run_tests.batches()` 分批，每批照舊開一個 `run_tests.py --units` 子程序（環境與 cwd 跟以前相同）；`SPLIT_MODULES` 只影響快慢，新增很慢的測試檔可以加進去。
+- `tools/verify_bootstrap.py` 的步驟照 `PLAN` 排程：骨架重生、填寫與 `check_system` 在主行程跑，其餘每一步在另一個行程用自己那份骨架與暫存資料夾跑，結果照 `PLAN` 的順序回放。要共用狀態的步驟（例如 `step_hook` 建的工作區）給同一個組名；讀 `results` 的步驟組名寫 `main`。新增步驟就在 `PLAN` 對的位置加一筆 `Step`（排程、分層、先後、停用證明都寫在這一筆），不要直接在 `_run_checks` 裡叫。改了排程用非 `--quiet` 的完整輸出跟改前逐行比對。同時跑的行程數預設核心數的一半（`VERIFY_JOBS` 可改），檢查步驟與測試套件共用這一個行程池：測試按 `run_tests.batches()` 分批，每批照舊開一個 `run_tests.py --units` 子程序（環境與 cwd 跟以前相同）；`SPLIT_MODULES` 只影響快慢，新增很慢的測試檔可以加進去。
 
 [為什麼](../../../docs/rationale.md#dev-notes)
 
 ### 快速與完整兩層
 
-- 新增步驟先判斷它查的是什麼：查本 repo 現況或範本文字、又便宜的，留在快速層；部署包程式的情境模擬或要建臨時 repo 的，名字加進 `FULL_ONLY`。只在完整層的步驟不能讀 `FULL_INPUT_EXEMPT` 列的文件，讀了就要拆出快速路徑（照 `step_handoff_refresh`、`step_repo_history_pairs` 用 `FULL` 判斷），或把那份文件從 `FULL_INPUT_EXEMPT` 拿掉。
-- 新增讀本 repo 真文件的測試，加進 `tools/run_tests.py` 的 `QUICK_TESTS`。
+- 新增步驟先判斷它查的是什麼：查本 repo 現況或範本文字、又便宜的，留在快速層；部署包程式的情境模擬或要建臨時 repo 的，那一筆寫 `tier='full'`。只在完整層的步驟不能讀 `FULL_INPUT_EXEMPT` 列的文件，讀了就要拆出快速路徑（照 `step_handoff_refresh`、`step_repo_history_pairs` 用 `FULL` 判斷），或把那份文件從 `FULL_INPUT_EXEMPT`（`tools/verification/reads.py`）拿掉；讀了會被「完整層的輸入範圍」擋，但子行程（bash、git、另開的 python）讀的擋不到，要自己看。
+- 新增讀本 repo 真文件的測試，加進 `tools/run_tests.py` 的 `QUICK_TESTS`；漏加的，完整驗證會判那個測試錯誤。
 - 本機紀錄 `.git/verify-bootstrap-full.json`、`.git/sync-published-cache.json` 壞了就刪。
 - 變異測試（`verify_mutants.py`）一律用 `--full`。要確定某項在完整層跑過，自己加 `--full`。
 

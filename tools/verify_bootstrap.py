@@ -87,14 +87,15 @@
 | 共用檔版本標記 | `src/kit/files` 每個範本的 `source:` 標記都等於 `VERSION`，制度擁有（core、adapter，JSON 接線除外）的檔與 `AGENTS.md` 都有標記；3 個負向測試（hook 標記落後、制度擁有的檔拿掉標記、專案擁有的檔帶舊標記）與 1 個放行對照（JSON 接線沒有標記） | 標記跟版本號不同時，接棒者報不出依循哪一版（F32），也看不出哪份副本落後；2026-12-07 起由 `tools/build_kit.py` 照 `VERSION` 寫入（專用規則 5） |
 | 開發骨架 | pyproject 依賴都在 `uv.lock`、外部套件都有 sha256 與授權、最低 Python 3.12、`package = false`；`tools/` 與 `src/project_bootstrap` 的程式除 `DEV_EXTRAS` 列的模組外不 import 鎖檔裡的套件，也不 import 那些模組；import 它們的測試缺套件時 SkipTest；10 個負向測試。不需要 uv，鎖檔是否最新要另跑 `uv lock --check` | 依賴沒鎖或沒審授權；A4 在沒裝 uv 的機器跑不起來 |
 | 全域 handoff skill 跟部署包同版 | 家目錄 `~/.claude/skills/handoff/`、`~/.codex/skills/handoff/` 的七個檔跟 `src/kit` 範本逐字相同（不只比 `source:` 版本號）；不同只印「提醒」、不影響結束碼，兩份都沒裝印 skip；4 個負向測試 | 改了部署包卻忘了重裝全域副本，沒有專案層 skill 的 session 讀到舊程序（2026-11-18 使用者指定） |
-| F29 停用證明 | 每一項檢查要有停用證明：步驟內自己停用再重跑反例（`F29_IN_STEP`，紀錄要寫到「停用」），或 `tools/verify_mutants.json` 有一筆停用它的 mutant（`tools/verify_mutants.py` 實跑，慢，不在這裡跑）；這裡只核對 mutant 的原文在檔裡恰好一次、指到的項目存在，列出還沒有證明的項目（提醒） | F29：反例被抓到不證明是那項檢查抓的；停用之後抓不到，才證明報告來自它 |
+| 完整層的輸入範圍 | `PLAN` 標 `tier='full'` 的步驟，跑的時候沒有讀 `FULL_INPUT_EXEMPT` 的文件；只看得到本行程的 Python 讀檔。不在 `QUICK_TESTS` 的測試讀了，那一個測試算錯誤（`run_tests.py`） | 那份文件改了不會重跑它，之後沿用的是過期的結果 |
+| F29 停用證明 | 每一項檢查要有停用證明：步驟內自己停用再重跑反例（`PLAN` 那一筆的 `proves`，紀錄要寫到「停用」），或 `tools/verify_mutants.json` 有一筆停用它的 mutant（`tools/verify_mutants.py` 實跑，慢，不在這裡跑）；這裡只核對 mutant 的原文在檔裡恰好一次、指到的項目存在，列出還沒有證明的項目（提醒） | F29：反例被抓到不證明是那項檢查抓的；停用之後抓不到，才證明報告來自它 |
 | 行末與雜項 | 全 LF、JSON 合法、腳本可執行 | Windows 寫出 CRLF、設定檔打錯字 |
 
 Python 版本下限：兩支維護工具、安裝程式與開發環境都是 3.12（MIN_PY），在檔頭就檢查、清楚報錯。
 「Python 版本下限」那一項只查各處宣告同號，不掃有沒有用到更新的 API。
 
 兩層（2026-12-10 Q79，AGENTS.md 專用規則 7）：快速驗證每次跑上表查本 repo 現況與範本文字的項目；完整驗證另跑
-`FULL_ONLY` 列的部署包情境、昂貴的反例與全套測試，只在輸入（扣掉 `FULL_INPUT_EXEMPT` 的檔）或環境版本跟本機
+`PLAN` 標 `tier='full'` 的部署包情境、昂貴的反例與全套測試，只在輸入（扣掉 `FULL_INPUT_EXEMPT` 的檔）或環境版本跟本機
 上次完整驗證通過時不同、或加 `--full` 時跑。紀錄在 `.git/verify-bootstrap-full.json`，只在本機。
 
 結束碼：0＝全過；1＝有跳過項（缺 bash 之類）但無失敗，或 `--quick` 時完整驗證需要卻沒跑；2＝有失敗。印「提醒」的項目不影響結束碼。
@@ -122,6 +123,7 @@ import platform
 import tempfile
 import threading
 import types
+import typing
 from contextlib import contextmanager, redirect_stdout, redirect_stderr
 from unittest.mock import patch
 from datetime import date
@@ -135,6 +137,9 @@ if sys.version_info < MIN_PY:
              % (MIN_PY + sys.version_info[:2]))
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+if str(ROOT / 'tools') not in sys.path:   # 用檔案路徑載入本檔時（測試），tools/ 不在 sys.path 上
+    sys.path.insert(0, str(ROOT / 'tools'))
+from verification.reads import exempt_reads, is_exempt  # noqa: E402
 # 部署包的全文（kit.md＋範本）每次從 src/kit 在記憶體生成（v3 Q50）；KIT 只剩一個名字，
 # 用來擋有人把 PROJECT-BOOTSTRAP.md 放回來。
 KIT = ROOT / 'PROJECT-BOOTSTRAP.md'
@@ -6443,100 +6448,96 @@ def step_sync_shared_section(dest, tmp):
 # 主線排程（2026-12-10，Q78 之後的效率改進）：骨架重生、填寫與 check_system 先在主行程跑；其餘每一步在另一個
 # 行程用自己那份骨架與暫存資料夾跑，結果照 PLAN 的順序回放，輸出跟依序跑時逐行相同。要共用狀態的步驟給同一個組名，
 # 在同一個行程依序跑、共用同一份骨架與暫存資料夾（step_hook 建的工作區要給後面三步用）。讀 results 的步驟留在主行程。
-# 每筆：(條件, 組名, 步驟名, 參數)。條件 'gate'＝骨架與 check_system 都過才跑、'seen'＝骨架過才跑、None＝一定跑。
-# 參數是記號：'dest' 自己那份 check_system 之後的骨架、'pre' 填寫後還沒跑 check_system 的骨架、'tmp' 自己的
-# 暫存資料夾、'work' 同組 step_hook 的回傳、'seen' 主行程填寫的結果、'collect' 測試套件的結果（測試跟檢查共用行程池）。
-# 組名 None 表示自成一組，'main' 表示在主行程回放到那裡時才跑。
+# 每項檢查的排程與分層都寫在這一筆（2026-12-14）；加檢查只改 PLAN 一處，下面的名單都由它算出來。
+# 哪一項有停用證明的 mutant、限定哪個平台，在 tools/verify_mutants.json。
+class Step(typing.NamedTuple):
+    name: str               # 步驟的函式名
+    args: tuple             # 記號：'dest' 自己那份 check_system 之後的骨架、'pre' 填寫後還沒跑 check_system 的骨架、'tmp' 自己的
+                            # 暫存資料夾、'work' 同組 step_hook 的回傳、'seen' 主行程填寫的結果、'collect' 測試套件的結果
+                            # （測試跟檢查共用行程池）、'misread' 只在完整層的步驟讀了哪些範圍外的文件
+    when: str = None        # 'gate'＝骨架與 check_system 都過才跑、'seen'＝骨架過才跑、None＝一定跑
+    group: str = None       # None＝自成一組、'main'＝在主行程回放到那裡時才跑、其他＝同名的在同一個行程依序跑
+    tier: str = 'quick'     # 'quick'＝每次都跑、'full'＝只在完整驗證跑。部署包程式的情境模擬放 'full'（2026-12-10 Q79），
+                            # 結果只隨部署包與工具的程式或機器環境而變，所以不能讀 FULL_INPUT_EXEMPT 列的文件
+    slow: int = None        # 慢的先送出，免得最後才開跑、拖長總時間；數字小的先（2026-12-10 實測秒數排的）
+    proves: tuple = ()      # 步驟自己停用檢查、重跑反例的項目名稱（F29），紀錄裡要寫到「停用」
+
+
 PLAN = (
-    ('gate', None, 'step_placeholder_list', ('dest', 'seen')),
-    ('gate', None, 'step_deploy_shape', ('dest',)),
-    ('gate', None, 'step_codex_windows', ('dest', 'tmp')),
-    ('gate', None, 'step_wiring_cwd', ('dest', 'tmp')),
-    ('gate', None, 'step_portability', ('dest',)),
-    ('gate', None, 'step_bash32_multibyte', ('dest',)),
-    ('gate', 'hook', 'step_hook', ('dest', 'tmp')),
-    ('gate', 'hook', 'step_busy', ('dest', 'work')),
-    ('gate', None, 'step_repo_busy', ('dest',)),
-    ('gate', 'hook', 'step_version_check', ('work',)),
-    ('gate', None, 'step_rename_line', ('dest',)),
-    ('gate', None, 'step_session_resume', ('dest',)),
-    (None, None, 'step_eol', ('dest',)),
-    (None, None, 'step_self', ()),
-    (None, None, 'step_archive', ('tmp',)),
-    (None, None, 'step_version_names', ('tmp',)),
-    (None, None, 'step_retired_names', ()),
-    (None, None, 'step_template_references', ()),
-    (None, None, 'step_repo_regions', ()),
-    (None, None, 'step_repo_handoff', ()),
-    (None, None, 'step_reason_links', ()),
-    (None, None, 'step_rule_refs', ()),
-    (None, None, 'step_repo_history_pairs', ()),
-    (None, None, 'step_repo_documents', ()),
-    ('seen', None, 'step_source_exceptions', ('dest', 'tmp')),
-    ('seen', None, 'step_repo_pre_push', ('dest', 'tmp')),
-    ('seen', None, 'step_repo_codex_rules', ('dest', 'tmp')),
-    ('seen', None, 'step_handoff_parity', ('dest',)),
-    ('seen', None, 'step_product_documents', ('dest',)),
-    ('seen', None, 'step_product_document_policy', ('dest',)),
-    ('seen', None, 'step_source_staged_parity', ('dest', 'tmp')),
-    ('seen', None, 'step_product_handoff_flow', ('dest', 'tmp')),
-    ('seen', None, 'step_handoff_refresh', ('dest', 'tmp')),
-    (None, None, 'step_sync_coverage', ('dest',)),
-    (None, None, 'step_sync_self_guard', ()),
-    (None, None, 'step_sync_safety', ('tmp',)),
-    (None, None, 'step_misc', ('dest',)),
-    (None, None, 'step_table_freshness', ()),
-    (None, None, 'step_tool_prose', ('dest',)),
-    (None, None, 'step_python_floor', ('dest',)),
-    (None, None, 'step_claims', ('dest',)),
-    (None, None, 'step_state_exit', ('dest',)),
-    (None, None, 'step_snapshot_guard', ('dest',)),
-    (None, None, 'step_deployed_reason_links', ('dest',)),
-    (None, None, 'step_deployed_history_pairs', ('dest',)),
-    (None, None, 'step_deployed_structure', ('dest',)),
-    (None, None, 'step_deployed_recipes', ('dest',)),
-    (None, None, 'step_deployed_documents', ('dest', 'tmp')),
-    (None, None, 'step_verify_state_unfilled', ('dest',)),
-    (None, 'hook', 'step_git_freshness', ('dest', 'work')),
-    (None, None, 'step_flow_contract', ('dest', 'tmp')),
-    (None, None, 'step_core_priority', ('dest', 'tmp')),
-    (None, None, 'step_coordination', ('dest',)),
-    (None, None, 'step_skill_split', ('dest',)),
-    (None, None, 'step_shared_rules', ('dest',)),
-    (None, None, 'step_entry_budget', ('dest', 'tmp')),
-    (None, None, 'step_skill_rule_map', ('dest',)),
-    (None, None, 'step_sync_skill_parts', ('dest', 'tmp')),
-    (None, None, 'step_sync_shared_section', ('dest', 'tmp')),
-    (None, None, 'step_sync_regions', ('dest', 'tmp')),
-    (None, None, 'step_sync_scope', ('pre', 'tmp')),
-    (None, None, 'step_sync_mode', ('dest', 'tmp')),
-    (None, None, 'step_architecture_summary', ('dest',)),
-    (None, None, 'step_deployment_lifecycle', ('tmp',)),
-    (None, 'main', 'step_tests', ('collect',)),
-    (None, None, 'step_dev_layout', ()),
-    (None, None, 'step_kit_source', ()),
-    (None, None, 'step_generated_copies', ()),
-    (None, None, 'step_global_skill', ()),
-    (None, 'main', 'step_disable_proofs', ()),
+    Step('step_placeholder_list', ('dest', 'seen'), when='gate'),
+    Step('step_deploy_shape', ('dest',), when='gate', tier='full'),
+    Step('step_codex_windows', ('dest', 'tmp'), when='gate'),
+    Step('step_wiring_cwd', ('dest', 'tmp'), when='gate', tier='full'),
+    Step('step_portability', ('dest',), when='gate'),
+    Step('step_bash32_multibyte', ('dest',), when='gate'),
+    Step('step_hook', ('dest', 'tmp'), when='gate', group='hook', tier='full', slow=2),
+    Step('step_busy', ('dest', 'work'), when='gate', group='hook', tier='full'),
+    Step('step_repo_busy', ('dest',), when='gate'),
+    Step('step_version_check', ('work',), when='gate', group='hook', tier='full'),
+    Step('step_rename_line', ('dest',), when='gate'),
+    Step('step_session_resume', ('dest',), when='gate'),
+    Step('step_eol', ('dest',)),
+    Step('step_self', ()),
+    Step('step_archive', ('tmp',)),
+    Step('step_version_names', ('tmp',)),
+    Step('step_retired_names', ()),
+    Step('step_template_references', (), proves=('範本不引用不部署的東西',)),
+    Step('step_repo_regions', ()),
+    Step('step_repo_handoff', ()),
+    Step('step_reason_links', ()),
+    Step('step_rule_refs', ()),
+    Step('step_repo_history_pairs', (), proves=('約束文件歷史配對',)),
+    Step('step_repo_documents', ()),
+    Step('step_source_exceptions', ('dest', 'tmp'), when='seen'),
+    Step('step_repo_pre_push', ('dest', 'tmp'), when='seen'),
+    Step('step_repo_codex_rules', ('dest', 'tmp'), when='seen'),
+    Step('step_handoff_parity', ('dest',), when='seen', tier='full', slow=8),
+    Step('step_product_documents', ('dest',), when='seen', tier='full', slow=4),
+    Step('step_product_document_policy', ('dest',), when='seen', tier='full'),
+    Step('step_source_staged_parity', ('dest', 'tmp'), when='seen', tier='full'),
+    Step('step_product_handoff_flow', ('dest', 'tmp'), when='seen', tier='full', slow=5),
+    Step('step_handoff_refresh', ('dest', 'tmp'), when='seen', proves=('交棒時交接時間更新',)),
+    Step('step_sync_coverage', ('dest',)),
+    Step('step_sync_self_guard', ()),
+    Step('step_sync_safety', ('tmp',), tier='full', slow=3),
+    Step('step_misc', ('dest',)),
+    Step('step_table_freshness', ()),
+    Step('step_tool_prose', ('dest',)),
+    Step('step_python_floor', ('dest',)),
+    Step('step_claims', ('dest',)),
+    Step('step_state_exit', ('dest',), tier='full', slow=10),
+    Step('step_snapshot_guard', ('dest',), tier='full', slow=7),
+    Step('step_deployed_reason_links', ('dest',), tier='full', proves=('專用規則理由連結',)),
+    Step('step_deployed_history_pairs', ('dest',), tier='full', slow=6, proves=('專用規則歷史配對',)),
+    Step('step_deployed_structure', ('dest',), tier='full', proves=('結構核對',)),
+    Step('step_deployed_recipes', ('dest',), tier='full', slow=9, proves=('操作食譜格式',)),
+    Step('step_deployed_documents', ('dest', 'tmp'), tier='full', proves=('協作文件之間',)),
+    Step('step_verify_state_unfilled', ('dest',)),
+    Step('step_git_freshness', ('dest', 'work'), group='hook', tier='full'),
+    Step('step_flow_contract', ('dest', 'tmp'), tier='full'),
+    Step('step_core_priority', ('dest', 'tmp')),
+    Step('step_coordination', ('dest',)),
+    Step('step_skill_split', ('dest',)),
+    Step('step_shared_rules', ('dest',)),
+    Step('step_entry_budget', ('dest', 'tmp')),
+    Step('step_skill_rule_map', ('dest',)),
+    Step('step_sync_skill_parts', ('dest', 'tmp')),
+    Step('step_sync_shared_section', ('dest', 'tmp')),
+    Step('step_sync_regions', ('dest', 'tmp')),
+    Step('step_sync_scope', ('pre', 'tmp'), tier='full', slow=1),
+    Step('step_sync_mode', ('dest', 'tmp'), tier='full'),
+    Step('step_architecture_summary', ('dest',)),
+    Step('step_deployment_lifecycle', ('tmp',), tier='full'),
+    Step('step_tests', ('collect',), group='main'),
+    Step('step_dev_layout', (), tier='full'),
+    Step('step_kit_source', ()),
+    Step('step_generated_copies', ()),
+    Step('step_global_skill', ()),
+    Step('step_tier_reads', ('misread',), group='main', tier='full'),
+    Step('step_disable_proofs', (), group='main'),
 )
-# 只在完整驗證跑的步驟（2026-12-10 Q79）：部署包程式的情境模擬，結果只隨部署包與工具的程式、或機器環境而變。
-# 2026-12-10 逐步稽核過：這些步驟不讀 FULL_INPUT_EXEMPT 列的文件，所以只改那些文件不必重跑它們。
-FULL_ONLY = frozenset((
-    'step_deploy_shape', 'step_wiring_cwd', 'step_hook', 'step_busy', 'step_version_check', 'step_git_freshness',
-    'step_handoff_parity', 'step_product_documents', 'step_product_document_policy', 'step_source_staged_parity',
-    'step_product_handoff_flow', 'step_sync_safety', 'step_state_exit', 'step_snapshot_guard',
-    'step_deployed_reason_links', 'step_deployed_history_pairs', 'step_deployed_structure', 'step_deployed_recipes',
-    'step_deployed_documents', 'step_flow_contract', 'step_sync_scope', 'step_sync_mode',
-    'step_deployment_lifecycle', 'step_dev_layout',
-))
-# 改了不會改變完整層結果的路徑：快速層的步驟與 run_tests.py 的 QUICK_TESTS 讀它們，每次都查。
-# 其餘所有追蹤與未追蹤（不含 ignore）的檔都是完整驗證的輸入，改了就要重跑。
-FULL_INPUT_EXEMPT = ('HANDOFF.md', 'AGENTS.md', 'CLAUDE.md', 'CHANGELOG.md', 'docs/', 'experiments/', 'archive/')
+FULL_ONLY = frozenset(step.name for step in PLAN if step.tier == 'full')
 FULL_STAMP = 'verify-bootstrap-full.json'
-# 先送出最慢的組，免得它最後才開跑、拖長總時間（2026-12-10 實測秒數）。
-SLOW_FIRST = ('step_sync_scope', 'hook', 'step_sync_safety', 'step_product_documents',
-              'step_product_handoff_flow', 'step_deployed_history_pairs', 'step_snapshot_guard',
-              'step_handoff_parity', 'step_deployed_recipes', 'step_state_exit')
 
 
 def verify_jobs():
@@ -6560,7 +6561,8 @@ def _run_test_batch(units):
 
 
 def _run_group(calls, pre, post, root, seen, quiet, staged, full=True):
-    """在另一個行程依序跑同一組的步驟；每步的 results 與輸出分開收，回傳 [(PLAN 序號, results, 輸出)]。"""
+    """在另一個行程依序跑同一組的步驟；每步的 results 與輸出分開收，回傳 [(PLAN 序號, results, 輸出, 只在完整層的步驟讀了
+    哪些範圍外的文件)]。"""
     global QUIET, STAGED, FULL
     QUIET, STAGED, FULL = quiet, staged, full
     root = pathlib.Path(root)
@@ -6593,11 +6595,11 @@ def _run_group(calls, pre, post, root, seen, quiet, staged, full=True):
                 raise ValueError('PLAN 參數記號不認得：%s' % arg)
         results.clear()
         text = io.StringIO()
-        with redirect_stdout(text):
+        with redirect_stdout(text), exempt_reads(ROOT) as read:
             value = globals()[name](*values)
         if name == 'step_hook':
             work = value if isinstance(value, pathlib.Path) else None
-        out.append((index, list(results), text.getvalue()))
+        out.append((index, list(results), text.getvalue(), sorted(read) if PLAN[index].tier == 'full' else []))
     return out
 
 
@@ -6608,7 +6610,7 @@ def full_inputs_digest(root=ROOT):
         return None
     digest = hashlib.sha256()
     for rel in sorted(set(p for p in listed.stdout.split('\0') if p)):
-        if rel in FULL_INPUT_EXEMPT or rel.startswith(tuple(e for e in FULL_INPUT_EXEMPT if e.endswith('/'))):
+        if is_exempt(rel):
             continue
         path = root / rel
         if not path.is_file():
@@ -6674,13 +6676,13 @@ def _run_checks(dest, tmp, jobs):
         pre.mkdir()
     gate = bool(seen) and step_check_system(dest)
     allowed = {None: True, 'seen': bool(seen), 'gate': gate}
-    steps = [(index, group, name, args) for index, (when, group, name, args) in enumerate(PLAN)
-             if allowed[when] and (FULL or name not in FULL_ONLY)]
+    steps = [(index, step.group, step.name, step.args) for index, step in enumerate(PLAN)
+             if allowed[step.when] and (FULL or step.tier == 'quick')]
     groups = {}
     for index, group, name, args in steps:
         if group != 'main':
             groups.setdefault(group or name, []).append((index, name, args))
-    pooled = sorted(groups, key=lambda k: SLOW_FIRST.index(k) if k in SLOW_FIRST else len(SLOW_FIRST))
+    pooled = sorted(groups, key=lambda key: min(PLAN[index].slow or len(PLAN) for index, _name, _args in groups[key]))
     import run_tests  # tools/ 在 sys.path 上（本檔就在 tools/）
     paths, needs_uv = run_tests.discover(quick=not FULL)
     test_batches = run_tests.batches(paths) if FULL else [['tests.' + p.stem for p in paths]]
@@ -6703,15 +6705,17 @@ def _run_checks(dest, tmp, jobs):
             return subprocess.CompletedProcess(['run_tests.py'], 0 if report['passed'] else 1,
                                                json.dumps(report, ensure_ascii=False),
                                                '' if report['passed'] else ''.join(p[5] for p in parts))
-        replayed = {}
-        for index, group, name, _args in steps:
+        replayed, misread = {}, []
+        for index, group, name, args in steps:
             if group == 'main':
-                globals()[name](collect()) if name == 'step_tests' else globals()[name]()
+                given = {'collect': collect, 'misread': lambda: misread}
+                globals()[name](*(given[arg]() for arg in args))
                 continue
             if index not in replayed:
                 for got in futures[group or name].result():
                     replayed[got[0]] = got
-            _index, found, text = replayed.pop(index)
+            _index, found, text, read = replayed.pop(index)
+            misread += ['%s 讀了 %s' % (name, rel) for rel in read]
             sys.stdout.write(text)
             results.extend(found)
         global FULL_COMPLETED
@@ -6721,11 +6725,24 @@ def _run_checks(dest, tmp, jobs):
 
 
 # F29：每項檢查都要能證明「停用它，它的反例就不再被抓到」。有兩種證明：
-# (1) 那一項自己在步驟裡停用檢查重跑反例（列在這裡，紀錄裡要寫到「停用」）；
+# (1) 那一項自己在步驟裡停用檢查重跑反例（列在 PLAN 那一筆的 proves，紀錄裡要寫到「停用」）；
 # (2) tools/verify_mutants.json 有一筆停用它的 mutant，由 tools/verify_mutants.py 實跑（慢，不在這裡跑）。
-F29_IN_STEP = ('交棒時交接時間更新', '範本不引用不部署的東西', '專用規則理由連結', '專用規則歷史配對', '結構核對', '操作食譜格式', '協作文件之間',
-               '約束文件歷史配對')
+F29_IN_STEP = tuple(title for step in PLAN for title in step.proves)
 F29_TITLE = 'F29 停用證明'
+
+
+def step_tier_reads(misread):
+    """只在完整驗證跑的步驟不能讀 FULL_INPUT_EXEMPT 的文件；測試那一半由 run_tests.run_unit 擋。"""
+    bad = list(misread)
+    with exempt_reads(ROOT) as read:      # 反例：讀範圍外的文件要看得到，讀範圍內的不算
+        read_lf(ROOT / 'HANDOFF.md')
+        read_lf(ROOT / 'docs/rationale.md')
+        read_lf(ROOT / 'VERSION')
+    if read != {'HANDOFF.md', 'docs/rationale.md'}:
+        bad.append('反例沒判對：讀了 HANDOFF.md、docs/rationale.md、VERSION，偵測到的是 %s' % (sorted(read) or '無'))
+    record('FAIL' if bad else 'OK', '完整層的輸入範圍', '；'.join(bad[:5]) if bad else
+           '%d 個只在完整驗證跑的步驟都沒讀範圍外的文件（改了那些文件不會重跑它們）；'
+           '反例偵測得到。只看得到 Python 在本行程的讀檔，子行程讀的看不到' % (len(FULL_ONLY) - 1))
 
 
 def step_disable_proofs():
@@ -6759,7 +6776,7 @@ def step_disable_proofs():
         problems.append('過期偵測的反例沒被抓到')
     for title in F29_IN_STEP:
         if title not in details:
-            problems.append('F29_IN_STEP 列了不存在的項目「%s」' % title)
+            problems.append('PLAN 的 proves 列了不存在的項目「%s」' % title)
         elif '停用' not in details[title]:
             problems.append('「%s」列為步驟內停用證明，紀錄裡卻沒寫到停用' % title)
     if problems:
@@ -6783,7 +6800,7 @@ def step_disable_proofs():
 DEV_IMPORT_NAMES = {'attrs': ('attr', 'attrs'), 'markdown-it-py': ('markdown_it',),
                    'pytest': ('pytest', '_pytest'), 'rpds-py': ('rpds',)}
 # A4 會跑到的程式：只能用標準函式庫，沒裝 uv 的機器也要能驗
-DEV_STDLIB_ONLY = ('tools', 'src/project_bootstrap')
+DEV_STDLIB_ONLY = ('tools', 'tools/verification', 'src/project_bootstrap')
 # 只有這幾支可以用鎖檔裡的套件。其他程式不能 import 它們（A4 才碰不到），
 # import 它們的測試要以 raise unittest.SkipTest('needs …') 開頭：run_tests 憑這個標記不跑它們並在報告列出。
 # 要多一支就加在這裡，這是刻意留的關卡。

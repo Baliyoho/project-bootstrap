@@ -25,12 +25,15 @@ sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / 'src'))
+if str(ROOT / 'tools') not in sys.path:
+    sys.path.insert(0, str(ROOT / 'tools'))
 
 from project_bootstrap.registry import validate  # noqa: E402
+from verification.reads import exempt_reads  # noqa: E402
 
 NEEDS_UV_MARKER = "raise unittest.SkipTest('needs "
 # 讀本 repo 真文件的測試（2026-12-10 逐檔稽核）：verify_bootstrap.py 的快速驗證只跑這幾支與需求狀態表，
-# 其餘測試的結果只隨程式而變，留給完整驗證。新增讀 repo 文件的測試要加進來。
+# 其餘測試的結果只隨程式而變，留給完整驗證。新增讀 repo 文件的測試要加進來；漏加的，run_unit 判那一個測試錯誤。
 QUICK_TESTS = ('test_contradictions_repo', 'test_registry_repo', 'test_resume_repo', 'test_trail_repo')
 BOOK = 'docs/design/requirements.md'
 INDEX = 'docs/status.json'
@@ -73,7 +76,13 @@ def run_unit(unit):
         suite = unittest.defaultTestLoader.loadTestsFromName(unit)
     except Exception as e:  # 載入失敗算一個錯誤，不讓整批崩掉
         return (0, 0, 1, 0, False, '%s 載入失敗：%r\n' % (unit, e))
-    result = unittest.TextTestRunner(stream=stream, verbosity=2).run(suite)
+    with exempt_reads(ROOT) as read:
+        result = unittest.TextTestRunner(stream=stream, verbosity=2).run(suite)
+    if read and unit.split('.')[1] not in QUICK_TESTS:
+        # 改了這些文件不會重跑完整驗證，這個測試的結果會被當成沒過期而沿用。
+        stream.write('%s 讀了 %s：改讀暫存 fixture，或把這支測試加進 QUICK_TESTS\n' % (unit, '、'.join(sorted(read))))
+        return (result.testsRun, len(result.failures), len(result.errors) + 1, len(result.skipped),
+                False, stream.getvalue())
     return (result.testsRun, len(result.failures), len(result.errors), len(result.skipped),
             result.wasSuccessful(), stream.getvalue())
 

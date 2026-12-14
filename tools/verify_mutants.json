@@ -59,6 +59,7 @@
     {"check": "核心與實例優先序", "file": "tools/verify_bootstrap.py", "old": "def core_priority_problems(skill, protocol=None, readme=None):", "new": "def core_priority_problems(skill, protocol=None, readme=None):\n    return []"},
     {"check": "接力協調邊界", "file": "tools/verify_bootstrap.py", "old": "def coordination_problems(skill):", "new": "def coordination_problems(skill):\n    return []"},
     {"check": "skill 規則對照表", "file": "tools/verify_bootstrap.py", "old": "def rule_map_problems(files):", "new": "def rule_map_problems(files):\n    return []"},
+    {"check": "完整層的輸入範圍", "file": "tools/verification/reads.py", "old": "def is_exempt(rel):", "new": "def is_exempt(rel):\n    return False"},
     {"check": "開發骨架", "file": "tools/verify_bootstrap.py", "old": "def dev_layout_problems(pyproject, lock, sources, tests=None, extras=DEV_EXTRAS):", "new": "def dev_layout_problems(pyproject, lock, sources, tests=None, extras=DEV_EXTRAS):\n    return []"},
     {"check": "安裝程式由來源生成", "file": "tools/verify_bootstrap.py", "old": "def bootstrap_source_problems(build_kit, files, installer, sync, current):", "new": "def bootstrap_source_problems(build_kit, files, installer, sync, current):\n    return []"},
     {"check": "部署包由來源生成", "file": "tools/verify_bootstrap.py", "old": "def kit_source_problems(build_kit, prose, files, retired_exists):", "new": "def kit_source_problems(build_kit, prose, files, retired_exists):\n    return []"},
