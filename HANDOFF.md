@@ -1,7 +1,7 @@
 # HANDOFF — 工作交接狀態
 
-- **交接時間**：2026-12-14 08:22（+08）
-- **交棒者**：Claude Code／Mac mini（已部署專案同步完；接著做期 4 剩下的）
+- **交接時間**：2026-12-14 09:34（+08）
+- **交棒者**：Codex／Mac（專案審查與改進建議）
 
 ## 任務目標
 
@@ -11,7 +11,7 @@
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：`v4_draft`（本機與 origin 一致、沒有未提交的東西）
-- **工作中**：Mac ／ Codex CLI ／ ㊣　12.14.08｜待指派｜工作中｜交棒0次（開工 2026-12-14 08:36 +08）
+- **工作中**：無（已交棒）
 - **骨架版本**：`2026-12-14`
 - 本機能力：Mac mini（2026-12-13 核對過），git push 可用，Python 3.15.2，有 `uv` 與 `.venv`，Codex CLI 0.174.0（Homebrew，已登入 ChatGPT）；`claude` 不在 PATH，桌面 App 內附的 CLI 由 `CLAUDE_CODE_EXECPATH` 指到。MacBook Pro：git push 可用，Python 3.13.7，沒有 `.venv`。Windows 11：git push 可用，Git for Windows 2.56.0，Python 3.13.15（用 `python`，`python3` 是 Store 替身、exit 49），沒有 `uv` 與 `.venv`，Codex CLI 0.174.0（npm，已登入 ChatGPT），開發人員模式已開（建得了符號連結），桌面 App 內附 Claude Code 2.1.345。
 
@@ -19,16 +19,16 @@
 
 - 期 0 到期 3 已退出（期 3 是 2026-12-14，Q91）。期 4 進行中。各期細節在路線圖「各期進度」。
 - 狀態表 38 條通過、13 條未驗證、4 條不適用；Q90 起只靠測試或核對的需求，證據齊且兩個平台都跑過也能標通過。handoff-ab 兩工具兩平台的格都 PASS（`experiments/handoff-ab/V4-RESULTS.md`）。
-- 12-13 新做的：`tools/release.py`（發布步驟、專案清單，不推送）；`experiments/handoff-ab/batch.py`（對照實測 24 次上限，每批要標用途）；驗證器「本 repo 協作文件」；`docs/design/spec-rationale.md` 的規則帳與 F46 比較。
+- [改進建議261214.md](docs/design/temp/改進建議261214.md)（`2213daf`）依使用者要求保留完整審查對話，含 17 項發現、六批建議。僅提案，未實作。沙箱重現交棒身分誤認與清單漏報，模擬重現第二回合用量漏讀。
 - 能力表：禁止操作在兩平台都已逐項試完，兩平台結果相同：Claude Code 寫得成樣式的都擋下，Codex 擋不到選項在後、`+main`、`:分支` 的 push，`rm`、`mv`、提交來源不明或含祕密的檔兩個工具都不擋，都標未達成（擋不住但照實標的算通過，Q88）。Codex＋Windows 的 `git push origin main --force` 在 `workspace-write` 下被擋、在 `danger-full-access` 下放行。「限制花費或子代理」「關掉 session 的事件」兩平台都未驗證。
 - 7 個已部署專案 2026-12-14 都同步到 `2026-12-14`，「鐵律」也搬成專用規則，成果都在各自的 origin。`tools/release.py projects` 4 個已確認、3 個待確認：只剩專案原有的操作食譜不合四段格式（2 個專案）與一個沒有 `SKILL.md` 的工具目錄。7 個專案都已交棒。
 
 ## 未完成／下一步
 
-1. 期 3 退出時留的 macOS 限制已補完（2026-12-14），不必再跑；驗證器、檢查模組或範本程式改了才重跑 `tools/verify_mutants.py`。
-2. 在 Windows 跑 `docs/design/temp/f46_parity.py`（12-13 的其他新程式在 Windows 都跑過了）。過了再判 6／F30（照 Q90 改狀態表與 `cells.json`）；11／F46 另差「全域 handoff skill 過期」這個反例，兩邊都沒比過。
-3. 已部署專案收尾：3 個待確認的專案要不要改寫原有食譜、補入口檔，由使用者決定；`check_system.py` 範本的兩個待修（見地雷）跟下一批範本改動一起做，改完要跳 `VERSION` 再同步。專案清單在 Mac mini 的 `.git/deployed-projects.json`（含本機路徑，不提交）。
-4. 期 4 還差 D10「拿掉規則用原反例重驗」：先從共用規則 2、4、6 選（理由在規則帳），要呼叫模型，先請准。期 5 不提前。
+1. 交棒用開工時的完整身分，推送後另行 fetch 核對標記。用工具提交中文檔名時，單次設定 `GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.quotePath GIT_CONFIG_VALUE_0=false` 可避免誤報。
+2. 6／F30 核對專案清單的搬移與缺檔情境（建議 4）。11／F46 在 Windows 補驗，先核對比較腳本起點與失敗原因（建議 12），兩平台都還缺全域 handoff skill 過期的反例。兩項分開判定。
+3. 已部署專案清單在 Mac mini 的 `.git/deployed-projects.json`（不提交）。`check_system.py` 範本兩個待修見地雷，下一批範本更新後同步前跳版。
+4. 期 4 還差 D10「拿掉規則用原反例重驗」：先從共用規則 2、4、6 選（理由在規則帳），先核對用量守門（建議 5），模型批次逐批請准。期 5 不提前。
 
 ## 地雷與注意事項
 
@@ -51,11 +51,11 @@
 ## 專案驗證與期望快照
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（fetch、印 git 狀態與 origin 的 HANDOFF，跑 `tools/verify_bootstrap.py --quiet`，再寫開工標記並 push；寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）；交棒用 `tools/repo_handoff.py handoff`（repo-handoff-snapshot 食譜），中途提交用 `commit`
-- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-14 08:22（+08），`--staged` 判定：通過——快速驗證 56 項全部通過；部署包測試沿用本機 2026-12-14 08:03 +0800 的完整驗證（輸入與環境相同）（1 秒）
-- 2026-12-14 Mac mini：完整驗證 82 項全過（跳版後），驗證器的變異測試 79 筆全 killed（`c411cdd`）。2026-12-13（`ebb59e6`）：`uv run --offline pytest` 214 項、handoff-ab 單元測試 32 個與各支自測通過；F46 的 12 種反例兩邊都擋下。
+- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-14 09:34（+08），`--staged` 判定：通過——部署包驗證 82 項全部通過（14 秒）
+- 2026-12-14 macOS：完整驗證 82 項、pytest 214 項與 135 個子測試、handoff-ab 單元測試 32 項通過（有未關檔警告）。本棒只改文件，未重跑變異測試（前次 `c411cdd` 79 筆通過），未跑模型批次、部署或發布。
 - 2026-12-13 Windows 11：完整驗證 84 項全過、驗證器的變異測試 82 筆全 killed（`1c056d9`）；檢查模組的變異測試 188 筆全 killed（`a16ef7b`）；handoff-ab 單元測試 32 個與各支自測通過（`1c056d9`）。
 - 未驗證：`f46_parity.py` 在 Windows；`batch.py` 與 Codex 用量守門用在真的批次；`release.py` 用在正式發布；每格只跑一次，可靠性未驗證；Codex 在 `workspace-write` 下擋 `--force` 的是哪個機制；Codex 互動模式實推；能力表兩列（限制花費或子代理、關掉 session 的事件）；Windows、MacBook Pro 與 Codex 真實接棒交棒的效率（這台 Mac 的 Claude Code 中位數已達減半目標，見 `baseline.md`）；已部署專案同步後的 hook 在 Codex 端與新 session 的實際執行；Q92 改過的驗證器在 Windows；`handoff` 推送失敗後重跑只在測試裡模擬過。
 
 ## 懸置事項（AI 勿自行處理）
 
-- 無。
+- [Q93](docs/design/open-questions.md)：三個待確認專案是否改寫原有食譜或補入口檔。

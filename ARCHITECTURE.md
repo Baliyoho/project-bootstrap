@@ -1,6 +1,6 @@
 # ARCHITECTURE — 這個 repo 的結構
 
-> 最後更新：2026-12-09
+> 最後更新：2026-12-14
 > 本檔回答「這個 repo 由什麼組成、東西放哪、要找什麼看哪份、哪一份是權威版」，照部署結構的五段排（[範本說明](src/kit/kit.md)第 2 節的 `ARCHITECTURE.md` 一小節）。規則在 [AGENTS.md](AGENTS.md)，做法在 `.claude/skills/` 的操作食譜（入口見下方「找什麼看哪份」），理由在[理由檔](docs/rationale.md)，這一棒的狀態在 [HANDOFF.md](HANDOFF.md)。結構怎麼變成這樣看 Git 歷史；2026-11-17 前的逐次紀錄封存在 `archive/docs/architect-log.md`（冷區，回溯先經使用者同意）。
 
 ## 找什麼看哪份
@@ -28,6 +28,7 @@
 | 部署包每一版改了什麼 | [CHANGELOG.md](CHANGELOG.md) |
 | 有哪些檔、副本在哪 | 本檔「專案本體」的檔案地圖與副本拓撲 |
 | handoff-ab 情境對應哪條需求、狀態表何時能標通過 | [status-mapping.md](docs/design/temp/status-mapping.md)；各格最近一次結果在 [cells.json](experiments/handoff-ab/cells.json) |
+| 2026-12-14 審查的 17 項發現與六批建議 | [改進建議261214.md](docs/design/temp/改進建議261214.md) |
 | 接交棒效率的 r1 Q 方案與節省估算 | [optimisation.md](docs/design/temp/optimisation.md) |
 | 本 repo 跟部署結構差在哪 | 本檔「共用結構」 |
 | 回溯已封存的東西 | [封存索引](archive/docs/README.md)；**平常不讀，要回溯先經使用者同意** |
