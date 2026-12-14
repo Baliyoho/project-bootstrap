@@ -82,7 +82,7 @@ class PlanTests(unittest.TestCase):
         self.assertEqual(len(names), len(set(names)))
         for step in vb.PLAN:
             with self.subTest(step=step.name):
-                self.assertTrue(callable(getattr(vb, step.name, None)))
+                self.assertTrue(callable(vb.step_function(step.name)))
                 self.assertIn(step.tier, ('quick', 'full'))
                 self.assertIn(step.when, (None, 'seen', 'gate'))
                 self.assertLessEqual(set(step.args), {'dest', 'pre', 'tmp', 'work', 'seen', 'collect', 'misread'})
