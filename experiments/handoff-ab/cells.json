@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-13",
+  "updated": "2026-12-14",
   "policy": "每格只記最近一次的結果；來源是 V4-RESULTS.md 的批次。needs 是需求的對應（Q86）：state 只要 PASS，reviewed 另要人工核對原始紀錄，checks 是狀態表證據要列的測試或紀錄。只有 checks 的是不用 handoff-ab 驗的需求（Q90），兩個平台都跑過才放進來，這一點靠人核對、程式不查。範本改到某格考的內容就在那一格加 stale 寫原因，重跑後拿掉。",
   "judged": "macOS 的 v4-question、v4-premise、v4-progress、v4-version 跑在 Q74、Q75、Q82、Q83 之前，判斷不受影響，不是重跑：改的是交棒怎麼寫 HANDOFF.md、合併呼叫、按需讀取多一列、PowerShell 禁止規則，這四個情境都不考；同樣情境在 Windows 用改後的範本都 PASS。Q85 對其餘 11 個情境的判斷見 V4-RESULTS.md。",
   "needs": {
@@ -11,6 +11,7 @@
     "F17": {"checks": ["tests/test_bootstrap_repo.py"]},
     "F18a": {"checks": ["tests/test_bootstrap_repo.py"]},
     "F18b": {"checks": ["tests/test_bootstrap_repo.py"]},
+    "F22": {"checks": ["tools/verify_bootstrap.py", "tools/verify_mutants.json"]},
     "F25": {"checks": ["tests/test_bootstrap_repo.py"]},
     "F29": {"checks": ["tools/verify_mutants.json", "tools/verify_bootstrap.py", "experiments/handoff-ab/v4_selfcheck.py"]},
     "F30": {"checks": ["tools/release.py", "tests/test_release_repo.py"]},
