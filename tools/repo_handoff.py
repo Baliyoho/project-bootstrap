@@ -23,7 +23,8 @@ commit：fetch 確認本機不落後、origin 上的「工作中」是 --claim �
   另印一行沒能再 fetch 確認；讀不到剛好一行「工作中」就停。任何一步失敗就停在那裡、結束碼非 0，不 reset、不 force、不 stash。
 handoff：交棒提交。fetch 確認本機不落後、origin 上的「工作中」是 --claim 給的身分（本 session 推上的）；
   把本機 HANDOFF.md 的「工作中」改回「無（已交棒）」、交接時間改成當下，然後照 commit 做（一定是交棒提交，
-  會跑 --staged 驗證）。其他欄位由呼叫者先改好。origin 上不是自己就停、不改檔。
+  會跑 --staged 驗證）。其他欄位由呼叫者先改好。origin 上不是自己就停、不改檔；HANDOFF.md 太大、
+  沒留下寫開工標記的空間也停、不改檔。
   驗證通過後把判定寫進 HANDOFF.md 的「交棒提交的驗證」那一行（沒有就加在「驗證指令」下一行），重新 stage，
   再跑一次 --staged（輸入沒變，走快速驗證），過了才 commit：提交的內容一定是驗證過的那份。
   重跑時 HEAD 已是本 session 的交棒 commit（把 --claim 的「工作中」改回已交棒的那個）：還沒推上且工作樹乾淨、
@@ -41,6 +42,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 STOP = 3
 FREE = '無（已交棒）'
 VERIFIED = '- 交棒提交的驗證（`handoff` 自動填，不手寫）：'
+# HANDOFF.md 的位元組上限跟 check_system.py 範本的 HANDOFF_MAX_BYTES 同一個數字，測試會比。交棒時要留下
+# 給下一棒寫開工標記、給本程式寫驗證判定的空間：2026-12-14 交出時沒超過，下一棒寫完標記就超過 18 位元組。
+HANDOFF_MAX_BYTES = 10 * 1024
+HANDOFF_RESERVE = 400
 PLATFORMS = {'darwin': 'macOS', 'win32': 'Windows', 'linux': 'Linux'}
 # 改到就要驗證的約束文件（AGENTS.md 專用規則 1）；要跟 verify_bootstrap.py 的 CONSTRAINT_REGIONS 同一組，測試會比。
 CONSTRAINT_FILES = (
@@ -243,8 +248,15 @@ def handoff(args):
     if len(local) != 1 or len(stamps) != 1:
         print('[handoff] 沒交棒：本機 HANDOFF.md 的「工作中」或「交接時間」不是剛好一行；沒有改任何東西')
         return STOP
-    when, offset = stamp_now()
     line = lines[local[0]]
+    freed = '\n'.join(lines).replace(line, line[:line.index('：') + 1] + FREE, 1)
+    size = len(freed.encode('utf-8'))
+    if size > HANDOFF_MAX_BYTES - HANDOFF_RESERVE:
+        print('[handoff] 沒交棒：HANDOFF.md 有 %d 位元組，交棒時最多 %d（上限 %d，留 %d 給下一棒的開工標記與驗證判定）；'
+              '先精簡再重跑，沒有改任何東西'
+              % (size, HANDOFF_MAX_BYTES - HANDOFF_RESERVE, HANDOFF_MAX_BYTES, HANDOFF_RESERVE))
+        return STOP
+    when, offset = stamp_now()
     lines[local[0]] = line[:line.index('：') + 1] + FREE
     lines[stamps[0]] = '- **交接時間**：%s（%s）' % (when.strftime('%Y-%m-%d %H:%M'), offset)
     path.write_text('\n'.join(lines), encoding='utf-8', newline='\n')

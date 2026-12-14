@@ -9,6 +9,7 @@
 """
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -16,6 +17,11 @@ import tempfile
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tools'))
+try:
+    import repo_handoff
+finally:
+    sys.path.remove(str(ROOT / 'tools'))
 ME = 'Mac ／ Claude Code ／ s1'
 FAKE_VERIFY = '''import os, sys
 log = os.environ['FAKE_VERIFY_LOG']
@@ -409,6 +415,32 @@ class RepoHandoffTests(unittest.TestCase):
         done = self.run_tool('commit', '--claim', ME, '-m', 'x', 'HANDOFF.md')
         self.assertEqual(done.returncode, 3, done.stdout)
         self.assertIn('不是剛好一行', done.stdout)
+
+    def test_handoff_keeps_room_for_the_next_claim(self):
+        """交棒時要留空間給下一棒的開工標記：剛好在界線上可以交，多一個位元組就停、不改檔。"""
+        self.claimed()
+        path = self.work / 'HANDOFF.md'
+        head = '- **交接時間**：舊\n- **工作中**：%s（開工 x）\n- **驗證指令**：x\n'
+        room = repo_handoff.HANDOFF_MAX_BYTES - repo_handoff.HANDOFF_RESERVE
+        used = len(head.replace('%s（開工 x）', repo_handoff.FREE).encode('utf-8'))
+        over = head % ME + 'a' * (room - used + 1)
+        path.write_text(over, encoding='utf-8', newline='\n')
+        done = self.run_tool('handoff', '--claim', ME, '-m', 'x', 'HANDOFF.md')
+        self.assertEqual(done.returncode, 3, done.stdout)
+        self.assertIn('先精簡再重跑', done.stdout)
+        self.assertEqual(path.read_text(encoding='utf-8'), over)
+        self.assertEqual(self.calls(), [])
+        path.write_text(over[:-1], encoding='utf-8', newline='\n')
+        done = self.run_tool('handoff', '--claim', ME, '-m', 'x', 'HANDOFF.md')
+        self.assertEqual(done.returncode, 0, done.stdout)
+        long_claim = 'MacBook Pro ／ Claude Code ／ ㊣　12.14.12｜十個字的主題名稱喔｜工作中｜交棒10次'
+        self.assertEqual(self.run_tool('takeover', '--claim', long_claim).returncode, 0)
+        self.assertLessEqual(len(path.read_bytes()), repo_handoff.HANDOFF_MAX_BYTES)
+
+    def test_handoff_limit_matches_checker(self):
+        checker = (ROOT / 'src/kit/files/tools/check_system.py.tmpl').read_text(encoding='utf-8')
+        found = re.search(r'^HANDOFF_MAX_LINES, HANDOFF_MAX_BYTES = \d+, (\d+) \* 1024$', checker, re.M)
+        self.assertEqual(int(found.group(1)) * 1024, repo_handoff.HANDOFF_MAX_BYTES)
 
     def test_constraint_files_match_verifier(self):
         sys.path.insert(0, str(ROOT / 'tools'))
