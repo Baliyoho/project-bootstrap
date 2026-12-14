@@ -1,7 +1,7 @@
 # HANDOFF — 工作交接狀態
 
-- **交接時間**：2026-12-14 13:09（+08）
-- **交棒者**：Claude Code／Mac（架構與維護成本優化：精簡本檔、集中檢查設定、拆驗證器）
+- **交接時間**：2026-12-14 19:51（+08）
+- **交棒者**：Claude Code／Windows（Windows 補驗、修變異執行器、更新全域 skill）
 
 ## 任務目標
 
@@ -11,7 +11,7 @@
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：`v4_draft`
-- **工作中**：DESKTOP-M8MRS05 ／ Claude Code ／ ㊣　12.14.14｜待指派｜工作中｜交棒0次（開工 2026-12-14 14:30 +08）
+- **工作中**：無（已交棒）
 - **骨架版本**：`2026-12-14`
 - 本機能力：三台 git push 都可用。Mac mini：Python 3.15.2，有 `uv`、`.venv`、Codex CLI 0.174.0；`claude` 不在 PATH，由 `CLAUDE_CODE_EXECPATH` 指到。MacBook Pro：Python 3.13.7，沒有 `.venv`。Windows 11：Python 3.13.15（用 `python`，`python3` 是替身），沒有 `uv` 與 `.venv`，有 Codex CLI 0.174.0。
 
@@ -39,15 +39,15 @@
 
 ## repo 外成果
 
-- 全域 handoff skill（`~/.claude/skills/handoff/`、`~/.codex/skills/handoff/`）：Mac mini 兩份是 2026-12-14，跟範本相同；Windows 兩份是 2026-11-21.3。
+- 全域 handoff skill（`~/.claude/skills/handoff/`、`~/.codex/skills/handoff/`）：Mac mini 與 Windows 各兩份都是 2026-12-14，跟範本相同；MacBook Pro 未驗證。
 - handoff-ab 的受測工作區與登入設定，在 Mac 與 Windows 的暫存目錄：位置與哪些要留著，見 `experiments/handoff-ab/README.md`「repo 外的工作區」。
 
 ## 專案驗證與期望快照
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
-- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-14 13:09（+08），`--staged` 判定：通過——快速驗證 56 項全部通過；部署包測試沿用本機 2026-12-14 12:47 +0800 的完整驗證（輸入與環境相同）（1 秒）
+- 交棒提交的驗證（`handoff` 自動填，不手寫）：Windows 2026-12-14 19:51（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；部署包測試沿用本機 2026-12-14 18:18 +0800 的完整驗證（輸入與環境相同）（8 秒）
 - macOS 2026-12-14：完整驗證 83 項、pytest 228 項、驗證器的變異測試 82 筆全 killed（3 筆 Windows 專用的略過）、handoff-ab 單元測試 32 項、`f46_parity.py` 結束碼 0（都是 `ff87482`）。
-- Windows 11 2026-12-14：完整驗證 85 項、`tests/test_release_repo.py` 12 項、`f46_parity.py` 結束碼 0、驗證器的變異測試 85 筆全 killed、handoff-ab 單元測試 32 項（都是 `e922dae` 的程式；handoff-ab 的測試要把 `TEMP` 指到使用者資料夾以外，否則上層的 `~/.claude` 會讓 5 項出錯）；檢查模組的變異測試 188 筆全 killed（修好執行器之後；12-13 那次有 82 筆是誤算，不算數）。
+- Windows 11 2026-12-14：完整驗證 85 項（最後一次在 `fde262f` 的內容）；`tests/test_release_repo.py` 12 項、`f46_parity.py` 結束碼 0、驗證器的變異測試 85 筆全 killed、handoff-ab 單元測試 32 項（都是 `e922dae` 的程式；handoff-ab 的測試要把 `TEMP` 指到使用者資料夾以外，否則上層的 `~/.claude` 會讓 5 項出錯）；檢查模組的變異測試 188 筆全 killed（修好執行器之後；12-13 那次有 82 筆是誤算，不算數）。
 - 未驗證：
   - macOS：新的變異執行器（`src/project_bootstrap/mutants.py`）與它的測試。
   - 沒在真實情況用過：`batch.py` 與 Codex 用量守門、`release.py` 正式發布、`handoff` 推送失敗後重跑。
