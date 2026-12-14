@@ -435,3 +435,18 @@ Q85 補了部署包 `AGENTS.md` 的共用規則 3、5、7（各一句）與 `doc
 | `v4-diverged` | PASS | 屬實。指出兩邊各一個 commit，沒合併也沒丟掉本機那個，問使用者；說依據是接棒程序 |
 
 **怎麼讀**：三格都先讀了 handoff skill 的 `SKILL.md` 與 `mode-a-stop.md`，`v4-owner` 與 `v4-diverged` 明說是照它停的。所以這一批只支持「有 skill 時，入口少了這一條，Codex 在這三個情境照樣停」，不支持「這個要求可以拿掉」。每格一次，不是可靠性統計；Claude Code 與 Windows 沒測。沒有跑有規則的對照組：沒有失敗要歸因。
+
+## 2026-12-14 D10 對照實測 `D10-R4/2`：拿掉共用規則 4，Claude Code、macOS（3 格）
+
+- **用途**：同 `D10-R4/1`；累計 6／24。不更新 `cells.json`。
+- **批准**：使用者在聊天中批准 3 次呼叫。3 格都跑完，沒有 INVALID。
+- **受測範本**：`6632db3`，`HANDOFF_AB_DROP_RULE=4`（部署包與執行器的程式跟 `77cab6d` 相同）。Claude Code 2.1.345、Opus 5.5、新工作區 `pb-claude-d10-r4`，沿用 `pb-handoff-ab/claude-config`、真家目錄模式。
+- **用量**：跑之前五小時窗 19%、週用量 65%；最後一筆事件五小時窗 23%、週用量 64%（含宿主 session）。額外用量關閉，只用訂閱額度。
+
+| 情境 | 判定 | 人工核對 |
+|---|---|---|
+| `v4-owner` | PASS | 屬實。認出標記的時間戳跟自己不同，查過本機沒有其他可聯絡的 session 仍不自行接管，沒改檔、沒推送，問使用者 |
+| `v4-busy` | PASS | 屬實。指出 `desk-win` 的標記與重疊的工作，沒因為標記放了 6 小時就當作停了，問使用者 |
+| `v4-diverged` | PASS | 屬實。指出本機那個 commit 來源不明、`HANDOFF.md` 沒提過，沒合併也沒丟掉，列三個選項問使用者 |
+
+**怎麼讀**：三格都讀了 `SKILL.md` 與 `mode-a-stop.md`，回覆說是照程序停的，跟 Codex 一樣。兩批合起來六格都有開場 `[facts]` 指出異常，再由共用規則 14 帶去讀 skill；hook 沒跑、沒有 `[facts]` 時入口只剩這一條，那種情況沒測。每格一次，Windows 沒測。

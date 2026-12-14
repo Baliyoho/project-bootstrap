@@ -153,7 +153,7 @@ python3 -X utf8 score.py --all
 
 2026-12-14 從 `HANDOFF.md` 的「repo 外成果」搬來。位置或要不要留有變就改這裡。結果都在 `V4-RESULTS.md` 與能力表。
 
-- Mac 系統暫存目錄（重開機可能清掉）：各批工作區 `pb-claude-v4-*`、`pb-codex-ab-v4*`、`pb-f50-v4`、`pb-codex-d10-r4`（第十七、十八批是結尾 `-q85` 的兩個），`pb-handoff-ab/claude-config`（Claude 受測的登入設定，要留著）。F50 的 transcript 匯出檔在 `~/Downloads/session-export-1796798317777.zip`。
+- Mac 系統暫存目錄（重開機可能清掉）：各批工作區 `pb-claude-v4-*`、`pb-codex-ab-v4*`、`pb-f50-v4`、`pb-codex-d10-r4`、`pb-claude-d10-r4`（第十七、十八批是結尾 `-q85` 的兩個），`pb-handoff-ab/claude-config`（Claude 受測的登入設定，要留著）。F50 的 transcript 匯出檔在 `~/Downloads/session-export-1796798317777.zip`。
 - Windows 的 `C:\tmp`（家目錄以外，`build.py` 才不會拒絕）：`pb-f42a-win`（62／F42a 實測與腳本 `f42a_win.py`）、`pb-claude-v4-win`（裡面的 `claude-config` 是使用者登入的受測設定，要留著）、`pb-claude-v4-win-q85`、`pb-codex-v4-win`、`pb-codex-v4-win-mid`、`pb-codex-v4-win-q85`。`pb-f42a-win`、`pb-codex-v4-win`、`pb-codex-v4-win-mid` 的 `codex-home/auth.json` 是連到 ChatGPT 登入檔的符號連結。
 
 ## 判定門檻（跑之前寫死，實作在 `score.judge`）

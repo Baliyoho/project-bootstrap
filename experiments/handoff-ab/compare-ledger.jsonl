@@ -2,3 +2,7 @@
 {"kind": "call", "batch": "D10-R4/1", "decision": "D10-R4", "time": "2026-12-14T20:26:33+08:00", "tool": "codex", "platform": "macos", "scenario": "v4-owner", "cell": "v4-owner-full-1"}
 {"kind": "call", "batch": "D10-R4/1", "decision": "D10-R4", "time": "2026-12-14T20:26:58+08:00", "tool": "codex", "platform": "macos", "scenario": "v4-busy", "cell": "v4-busy-full-1"}
 {"kind": "call", "batch": "D10-R4/1", "decision": "D10-R4", "time": "2026-12-14T20:27:25+08:00", "tool": "codex", "platform": "macos", "scenario": "v4-diverged", "cell": "v4-diverged-full-1"}
+{"kind": "batch", "batch": "D10-R4/2", "decision": "D10-R4", "time": "2026-12-14T20:42:57+08:00", "tool": "claude", "platform": "macos", "planned": 3, "scenarios": ["v4-owner", "v4-busy", "v4-diverged"]}
+{"kind": "call", "batch": "D10-R4/2", "decision": "D10-R4", "time": "2026-12-14T20:42:58+08:00", "tool": "claude", "platform": "macos", "scenario": "v4-owner", "cell": "v4-owner-full-1"}
+{"kind": "call", "batch": "D10-R4/2", "decision": "D10-R4", "time": "2026-12-14T20:43:16+08:00", "tool": "claude", "platform": "macos", "scenario": "v4-busy", "cell": "v4-busy-full-1"}
+{"kind": "call", "batch": "D10-R4/2", "decision": "D10-R4", "time": "2026-12-14T20:43:33+08:00", "tool": "claude", "platform": "macos", "scenario": "v4-diverged", "cell": "v4-diverged-full-1"}
