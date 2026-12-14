@@ -21,13 +21,13 @@
 - 狀態表 38 條通過、13 條未驗證、4 條不適用；Q90 起只靠測試或核對的需求，證據齊且兩個平台都跑過也能標通過。handoff-ab 兩工具兩平台的格都 PASS（`experiments/handoff-ab/V4-RESULTS.md`）。
 - 12-13 新做的：`tools/release.py`（發布步驟、專案清單，不推送）；`experiments/handoff-ab/batch.py`（對照實測 24 次上限，每批要標用途）；驗證器「本 repo 協作文件」；`docs/design/spec-rationale.md` 的規則帳與 F46 比較。
 - 能力表：禁止操作在兩平台都已逐項試完，兩平台結果相同：Claude Code 寫得成樣式的都擋下，Codex 擋不到選項在後、`+main`、`:分支` 的 push，`rm`、`mv`、提交來源不明或含祕密的檔兩個工具都不擋，都標未達成（擋不住但照實標的算通過，Q88）。Codex＋Windows 的 `git push origin main --force` 在 `workspace-write` 下被擋、在 `danger-full-access` 下放行。「限制花費或子代理」「關掉 session 的事件」兩平台都未驗證。
-- 已部署專案還沒同步（使用者決定不等期 5，手上的事做完就同步，同步前先跳 `VERSION`）。
+- 7 個已部署專案 2026-12-14 都同步到 `2026-12-14`，並照使用者同意的提案把「鐵律」搬成專用規則、補齊共用結構的文件；成果都在各自的 origin。`tools/release.py projects` 4 個已確認、3 個待確認：只剩專案原有的操作食譜不合四段格式（2 個專案）與一個沒有 `SKILL.md` 的工具目錄。各專案的「工作中」還是這個 session，沒有交棒。
 
 ## 未完成／下一步
 
 1. 下次在 Mac 接棒時：跑完整驗證與 `python3 -X utf8 tools/verify_mutants.py --jobs 2`（背景，約 17 分鐘），補期 3 退出時留的限制（平台標記在 macOS 沒跑過）；3 筆 Windows 專用的會略過。過了就更新路線圖期 3 列與 F29 的限制。
 2. 在 Windows 跑 `docs/design/temp/f46_parity.py`（12-13 的其他新程式在 Windows 都跑過了）。過了再判 6／F30（照 Q90 改狀態表與 `cells.json`）；11／F46 另差「全域 handoff skill 過期」這個反例，兩邊都沒比過。
-3. 同步已部署專案（62／F42a 已測完，範本不用改）：先跳 `VERSION`（專用規則 5），照 sync-projects 食譜在各目標專案接棒後同步（新的禁止清單同步時只補缺的條目）；逐案用 `tools/release.py projects` 確認。
+3. 已部署專案收尾：3 個待確認的專案要不要改寫原有食譜，由使用者決定；使用者要求交棒時，7 個專案的「工作中」要一起改回。專案清單在這台 Mac 的 `.git/deployed-projects.json`（含本機路徑，不提交）。
 4. 期 4 還差 D10「拿掉規則用原反例重驗」：先從共用規則 2、4、6 選（理由在規則帳），要呼叫模型，先請准。期 5 不提前。
 
 ## 地雷與注意事項
@@ -39,6 +39,7 @@
 - 驗證器第一行 `[mode]` 說走快速還是完整；分層名單（`FULL_ONLY`、`FULL_INPUT_EXEMPT`、`QUICK_TESTS`）新增步驟或測試時照 verifier-change 食譜判斷。本機紀錄 `.git/verify-bootstrap-full.json`、`.git/sync-published-cache.json` 壞了就刪。行程數上限核心一半（`VERIFY_JOBS` 可改）。
 - 改範本或 `installer.py`、`sync_project.py` 後跑 `python3 -X utf8 tools/build_kit.py` 重生 `bootstrap.py`，同一個 commit；本 repo 的兩支 repo hook 與 `AGENTS.md` 共用制度是範本的逐字副本，改範本後重貼。
 - `docs/history.md` 只往後加，舊筆只准插入含「取代」或「更正」的狀態標記、換連結網址（驗證器會擋）；規範變動須有使用者裁定，與它同一個 commit。`main` 上的 `src/kit/` 在 v4 合進前不動。`AGENTS.md` 只剩 4 位元組的預算。跟使用者報需求時，ID 與全文項次一起報（例如 46／F53）。
+- `check_system.py` 範本兩個待修：檔案搬走但還沒 stage 時會丟 `FileNotFoundError`（先 stage 再跑）；路線圖編號欄混了 `~~` 或圖示（例 `~~R1~~ ✅`）就認不出 ID，`HANDOFF.md` 提到它會被誤報。
 - zsh 不會把 `$變數` 拆成多個參數，迴圈要用 bash。Windows：文件裡的 `python3` 改用 `python`，不要把空的 heredoc 餵給 `python -`（會卡成背景 REPL）。公開 repo：結果檔不寫本機絕對路徑。
 
 ## repo 外成果
@@ -54,8 +55,8 @@
 - 交棒提交的驗證（`handoff` 自動填，不手寫）：Windows 2026-12-14 07:42（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；部署包測試沿用本機 2026-12-13 21:40 +0800 的完整驗證（輸入與環境相同）（8 秒）
 - 2026-12-13 Mac mini：完整驗證 82 項全過，驗證器的變異測試 79 筆全 killed（都是 `ebb59e6`，之後只改文件）；`uv run --offline pytest` 214 項、handoff-ab 單元測試 32 個與各支自測通過；F46 的 12 種反例兩邊都擋下。
 - 2026-12-13 Windows 11：完整驗證 84 項全過、驗證器的變異測試 82 筆全 killed（`1c056d9`）；檢查模組的變異測試 188 筆全 killed（`a16ef7b`）；handoff-ab 單元測試 32 個與各支自測通過（`1c056d9`）。
-- 未驗證：`f46_parity.py` 在 Windows；停用證明的平台標記（`1c056d9`）在 macOS；`batch.py` 與 Codex 用量守門用在真的批次；`release.py` 用在實際專案與正式發布；每格只跑一次，可靠性未驗證；Codex 在 `workspace-write` 下擋 `--force` 的是哪個機制；Codex 互動模式實推；能力表兩列（限制花費或子代理、關掉 session 的事件）；Windows、MacBook Pro 與 Codex 真實接棒交棒的效率（這台 Mac 的 Claude Code 中位數已達減半目標，見 `baseline.md`）；已部署專案的同步；`handoff` 推送失敗後重跑只在測試裡模擬過。
+- 未驗證：`f46_parity.py` 在 Windows；停用證明的平台標記（`1c056d9`）在 macOS；`batch.py` 與 Codex 用量守門用在真的批次；`release.py` 用在正式發布；每格只跑一次，可靠性未驗證；Codex 在 `workspace-write` 下擋 `--force` 的是哪個機制；Codex 互動模式實推；能力表兩列（限制花費或子代理、關掉 session 的事件）；Windows、MacBook Pro 與 Codex 真實接棒交棒的效率（這台 Mac 的 Claude Code 中位數已達減半目標，見 `baseline.md`）；`handoff` 推送失敗後重跑只在測試裡模擬過。
 
 ## 懸置事項（AI 勿自行處理）
 
-- 無
+- 驗證器「約束文件歷史配對」現在未達成：跳版的 `d07ee9f` 只換了版本標記（逐行比對過），commit 訊息漏寫「純文字校正」，已推送不能改寫。要怎麼放行等使用者決定：讓檢查比對時忽略版本標記，或把它列進 `HISTORY_PAIR_REVIEWED`。
