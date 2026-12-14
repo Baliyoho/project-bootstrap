@@ -10,7 +10,8 @@ verify：工作樹要乾淨，跑 `verify_bootstrap.py --full`。結束碼 0 才
   環境記在 `.git/release-verified.json`（只在本機，換機器就重驗）。
 tag：標籤要指的是 main 的 HEAD。它跟受驗的 commit 相同、或兩者的 tree 相同（合併沒帶進新內容），就沿用那筆紀錄並
   記下兩個 hash；不同就對 HEAD 重驗。沒通過就報錯、不打標籤。紀錄寫進標籤訊息，並加進 `docs/releases.json`
-  （標籤之後的 commit 才提交它，所以標籤指的內容就是受驗的內容）。推送標籤是對外發布，要使用者另外同意，本程式不推。
+  （標籤之後的 commit 才提交它，所以標籤指的內容就是受驗的內容）。標籤打好、紀錄卻沒寫進去時，重跑 tag：
+  核對既有標籤裡的紀錄，對得上就只補寫 `docs/releases.json`，不重打、不重驗。推送標籤是對外發布，要使用者另外同意，本程式不推。
 projects：清單就是 `sync_project.py --inventory` 那一份私人清單，不進公開 repo；確認結果記在同一列的 `confirmed`。
   已確認＝確認時的版本、專案現在的版本與本 repo 的 VERSION 都相同，而且現在更新預演沒有東西要改或搬、
   專案自己的 check_system.py 現在也通過；其餘都是待確認。更新預演遇到缺檔只略過不報（同步不做補裝），缺檔靠後者抓。
@@ -86,9 +87,13 @@ def load(path):
 
 def save(path, rows):
     part = path.with_name(path.name + '.tmp')
-    with open(part, 'w', encoding='utf-8', newline='\n') as fh:
-        fh.write(json.dumps(rows, ensure_ascii=False, indent=1) + '\n')
-    os.replace(part, path)
+    try:
+        with open(part, 'w', encoding='utf-8', newline='\n') as fh:
+            fh.write(json.dumps(rows, ensure_ascii=False, indent=1) + '\n')
+        os.replace(part, path)
+    except OSError:
+        part.unlink(missing_ok=True)      # 留著會讓工作樹不乾淨，下一次重跑被擋
+        raise
 
 
 def verify():
@@ -129,16 +134,55 @@ def reusable(commit):
     return None
 
 
+def tagged_row(name):
+    """既有標籤訊息裡的發布紀錄；跟標籤本身對不上就停。"""
+    refuse = '本機已經有標籤 %s，%%s；同一個版本號不重發，先跳 VERSION' % name
+    if git('cat-file', '-t', 'refs/tags/' + name) != 'tag':
+        raise Stop(refuse % '但它不是 release.py 打的（沒有訊息）')
+    try:
+        row = json.loads(git('tag', '-l', '--format=%(contents:body)', name))
+        stated = [row[key] for key in ('tag', 'version', 'result', 'tagged_commit', 'tree')]
+    except (ValueError, KeyError, TypeError):
+        raise Stop(refuse % '但訊息裡沒有完整的發布紀錄')
+    commit = git('rev-parse', 'refs/tags/%s^{commit}' % name)
+    if stated != [name, version(), '通過', commit, git('rev-parse', commit + '^{tree}')]:
+        raise Stop(refuse % '但訊息裡的發布紀錄跟標籤指的內容對不上')
+    return row
+
+
+def recover(name, remote):
+    """標籤已經在、`docs/releases.json` 沒有那一筆：從標籤補寫（改進建議 6）。"""
+    row = tagged_row(name)
+    if remote and remote.split()[0] != git('rev-parse', 'refs/tags/' + name):
+        raise Stop('本機與 origin 的標籤 %s 不是同一個，不補寫；先查清楚哪一個是正式的' % name)
+    path = ROOT / RELEASES
+    rows = load(path)
+    same = [r for r in rows if r.get('tag') == name]
+    if same == [row]:
+        raise Stop('本機已經有標籤 %s，發布紀錄也在；同一個版本號不重發，先跳 VERSION' % name)
+    if same:
+        raise Stop('%s 已有 %s 的紀錄，但跟標籤裡的不同；不覆寫，先查清楚' % (RELEASES, name))
+    save(path, rows + [row])
+    print('[release] 標籤 %s 先前已打好（%s），發布紀錄沒寫進去；已從標籤補寫 %s，要另外提交。' % (
+        name, row['tagged_commit'][:12], RELEASES))
+    print('標籤%s' % ('已經在 origin 上。' if remote else
+                     '還沒推送；取得使用者同意後才跑：git push origin refs/tags/' + name))
+    return 0
+
+
 def tag():
-    clean()
     branch = git('rev-parse', '--abbrev-ref', 'HEAD')
     if branch != MAIN:
         raise Stop('只在 %s 上打正式標籤，現在在 %s' % (MAIN, branch))
     name = 'v' + version()
-    if git('tag', '--list', name):
-        raise Stop('本機已經有標籤 %s；同一個版本號不重發，先跳 VERSION' % name)
-    if git('ls-remote', '--tags', 'origin', 'refs/tags/' + name):
-        raise Stop('origin 已經有標籤 %s；同一個版本號不重發，先跳 VERSION' % name)
+    local = git('tag', '--list', name)
+    remote = git('ls-remote', '--tags', 'origin', 'refs/tags/' + name)
+    if local:
+        return recover(name, remote)      # 只寫紀錄檔、內容來自標籤，不要求工作樹乾淨
+    clean()
+    if remote:
+        raise Stop('origin 已經有標籤 %s；同一個版本號不重發，先跳 VERSION。如果是發布紀錄沒寫進去，'
+                   '先 git fetch origin tag %s 再重跑' % (name, name))
     commit = git('rev-parse', 'HEAD')
     found = reusable(commit)
     if found:

@@ -172,6 +172,60 @@ class ReleaseTest(Sandbox):
         self.assertEqual(self.call('tag')[0], 2)
         self.assertEqual(self.git('tag'), '')
 
+    def interrupted(self):
+        """標籤打好之後、寫發布紀錄時失敗。"""
+        real = release.os.replace
+
+        def broken(source, target):
+            if Path(target).name == 'releases.json':
+                raise OSError('磁碟滿了')
+            return real(source, target)
+        with mock.patch.object(release.os, 'replace', broken):
+            self.assertEqual(self.call('tag')[0], 2)
+        self.assertEqual(self.git('tag'), 'v2030-01-02.1')
+        self.assertFalse((self.repo / 'docs/releases.json').exists())
+        self.assertEqual(self.git('status', '--porcelain'), '', '失敗不留暫存檔')
+        return json.loads(self.git('tag', '-l', '--format=%(contents:body)', 'v2030-01-02.1'))
+
+    def test_interrupted_release_is_completed_from_the_tag(self):
+        row = self.interrupted()
+        before = self.git('rev-parse', 'refs/tags/v2030-01-02.1')
+        runs = self.runs()
+        self.write('docs/later.md', 'x\n')      # 之後 main 又往前走也補得回來
+        self.commit('later')
+        status, shown = self.call('tag')
+        self.assertEqual(status, 0, shown)
+        self.assertIn('補寫', shown)
+        self.assertEqual(self.records(), [row])
+        self.assertEqual((self.git('rev-parse', 'refs/tags/v2030-01-02.1'), self.runs()), (before, runs), '不重打、不重驗')
+        status, shown = self.call('tag')
+        self.assertEqual(status, 2)
+        self.assertIn('發布紀錄也在', shown)
+        self.assertEqual(self.records(), [row])
+
+    def test_recovery_after_the_tag_was_pushed(self):
+        row = self.interrupted()
+        self.git('push', '-q', 'origin', 'refs/tags/v2030-01-02.1')
+        status, shown = self.call('tag')
+        self.assertEqual((status, self.records()), (0, [row]), shown)
+        self.assertIn('已經在 origin 上', shown)
+
+    def test_recovery_refuses_what_does_not_match(self):
+        row = self.interrupted()
+        name = 'v2030-01-02.1'
+        self.git('push', '-q', 'origin', 'refs/tags/' + name)
+        for changed in (dict(row, result='未達成'), dict(row, version='2030-01-01.1'), dict(row, tagged_commit='0' * 40),
+                        dict(row, tree='0' * 40), {'tag': name}):
+            self.git('tag', '-f', '-a', name, '-m', name + '\n\n' + json.dumps(changed, ensure_ascii=False))
+            self.assertEqual(self.call('tag')[0], 2, changed)
+        self.git('tag', '-f', '-a', name, '-m', name + '\n\n' + json.dumps(row, ensure_ascii=False) + '\n')
+        self.assertIn('不是同一個', self.call('tag')[1])
+        self.assertFalse((self.repo / 'docs/releases.json').exists())
+        self.git('push', '-q', '-f', 'origin', 'refs/tags/' + name)
+        self.write('docs/releases.json', json.dumps([dict(row, verdict='別的')]))
+        self.assertIn('不覆寫', self.call('tag')[1])
+        self.assertEqual(self.records()[0]['verdict'], '別的')
+
     def test_preconditions(self):
         self.write('stray.txt', 'x\n')
         self.assertIn('不乾淨', self.call('verify')[1])

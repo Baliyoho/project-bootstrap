@@ -35,6 +35,7 @@
     {"check": "規則理由連結", "file": "tools/verification/documents.py", "old": "def reason_link_problems(agents, reasons, link=REASON_LINK, depth=3, need=('專用規則',)):", "new": "def reason_link_problems(agents, reasons, link=REASON_LINK, depth=3, need=('專用規則',)):\n    return []"},
     {"check": "規則理由連結", "file": "tools/verification/documents.py", "old": "def shared_copy_problems(agents, template):", "new": "def shared_copy_problems(agents, template):\n    return []"},
     {"check": "本 repo 交接狀態", "file": "tools/verification/documents.py", "old": "def repo_handoff_problems(text, version):", "new": "def repo_handoff_problems(text, version):\n    return []"},
+    {"check": "需求項次與 ID", "file": "src/project_bootstrap/registry.py", "old": "def pair_problems(text, numbers):", "new": "def pair_problems(text, numbers):\n    return []"},
     {"check": "規則引用有前綴", "file": "tools/verification/documents.py", "old": "def bare_rule_refs(text):", "new": "def bare_rule_refs(text):\n    return []"},
     {"check": "行末全 LF", "file": "tools/verification/documents.py", "old": "def crlf_count(path):", "new": "def crlf_count(path):\n    return 0"},
     {"check": "Python 版本下限", "file": "tools/verification/development.py", "old": "    return floor, problems", "new": "    return floor, []"},

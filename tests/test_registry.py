@@ -54,6 +54,23 @@ def row(rid, **extra):
     return item
 
 
+class ItemNumberTests(unittest.TestCase):
+    def test_number_and_id_must_be_on_the_same_row(self):
+        numbers = registry.item_numbers(BOOK)
+        self.assertEqual(numbers, {'F1': 1, 'D3': 2, 'F11': 3})
+        for text in ('1／F1', '（3／F11、2／D3）', '項次 3（F11）', '02／F1', 'F1／F11', '3／F11'):
+            self.assertEqual(registry.pair_problems(text, numbers), [], text)
+        for text in ('3／F1', '項次 1（F11）', '9／F98', '見 1／F11a'):
+            self.assertEqual(len(registry.pair_problems(text, numbers)), 1, text)
+
+    def test_status_row_must_carry_the_current_item_number(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for number, wrong in ((1, False), (3, True)):
+                rows = {'requirements': [row('F1', scope='強度（項次 %d）' % number), row('F11')]}
+                found = [e for e in validate(rows, BOOK, Path(tmp)) if '寫成項次' in e]
+                self.assertEqual(bool(found), wrong, found)
+
+
 class RegistryTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

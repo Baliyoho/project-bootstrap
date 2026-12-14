@@ -214,6 +214,7 @@ PLAN = (
     Step('step_repo_handoff', ()),
     Step('step_reason_links', ()),
     Step('step_rule_refs', ()),
+    Step('step_requirement_pairs', ()),
     Step('step_repo_history_pairs', (), proves=('約束文件歷史配對',)),
     Step('step_repo_documents', ()),
     Step('step_source_exceptions', ('dest', 'tmp'), when='seen'),

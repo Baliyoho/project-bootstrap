@@ -598,6 +598,16 @@
      "file": "src/project_bootstrap/registry.py",
      "old": "    return ledger if isinstance(ledger, dict) else None\n",
      "new": "    return ledger if isinstance(ledger, dict) else {'needs': {'F1': {'checks': ['evidence.txt']}}}\n"
+    },
+    {
+     "file": "src/project_bootstrap/registry.py",
+     "old": "        if numbers.get(ident) != int(number):\n",
+     "new": "        if False:\n"
+    },
+    {
+     "file": "src/project_bootstrap/registry.py",
+     "old": "            if numbers.get(row.get('id')) != int(number):\n",
+     "new": "            if False:\n"
     }
    ]
   },

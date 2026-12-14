@@ -595,6 +595,33 @@ def step_rule_refs():
            % (scanned, len(must_flag), len(must_pass)))
     return True
 
+# 歷史紀錄的舊筆與 docs/design/temp/ 的過程稿不改，寫錯的留在原處。
+PAIR_SKIP = ('docs/history.md', 'docs/design/temp/', 'archive/')
+
+
+def step_requirement_pairs():
+    """「46／F53」這種項次與 ID 併寫的，兩個要在需求表的同一列（改進建議 14）。狀態表的項次由 registry.validate 核對。"""
+    from project_bootstrap.registry import PAIR, item_numbers, pair_problems
+    title = '需求項次與 ID'
+    numbers = item_numbers(read_lf(ROOT / 'docs/design/requirements.md'))
+    hits, seen = [], 0
+    for rel in run(['git', 'ls-files', '-z', '--', '*.md'], cwd=ROOT).stdout.split('\0'):
+        if not rel or rel.startswith(PAIR_SKIP) or not (ROOT / rel).is_file():
+            continue
+        for n, line in enumerate(read_lf(ROOT / rel).split('\n'), 1):
+            seen += len(PAIR.findall(line))
+            hits.extend('%s:%d %s' % (rel, n, problem) for problem in pair_problems(line, numbers))
+    bad = [] if numbers else ['需求表讀不到任何一列']
+    if numbers:
+        first = min(numbers, key=numbers.get)
+        bad = [] if pair_problems('%d／%s' % (numbers[first] + 1, first), numbers) else ['負向測試未擋：項次差一']
+    if hits or bad:
+        record('FAIL', title, '；'.join(bad + hits[:8]))
+        return False
+    record('OK', title, '現行文件併寫的 %d 處都跟需求表同一列；1 個負向測試' % seen)
+    return True
+
+
 # 本 repo 跟部署結構刻意不同的地方（AGENTS.md 例外 1、2，ARCHITECTURE.md「共用結構」）：結構核對報這幾樣不算問題。
 REPO_STRUCTURE_OK = (
     '.claude/hooks/git-freshness.sh', '.claude/hooks/pre-push-handoff.sh', '.claude/skills/handoff/',

@@ -24,6 +24,27 @@ def requirement_ids(text):
     return re.findall(r'^\| \d+ \| (F\d+[ab]?) \|', text, re.MULTILINE)
 
 
+def item_numbers(text):
+    """{ID: 項次} of every numbered row, D rows included; the requirement tables are the authority."""
+    return {ident: int(number) for number, ident in
+            re.findall(r'^\| (\d+) \| ([FD]\d+[ab]?) \|', text, re.MULTILINE)}
+
+
+# 「46／F53」 or 「項次 46（F53）」. A zero-padded number (「02／F15」) is an old audit round, not an item number.
+PAIR = re.compile(r'(?<![0-9A-Za-z])([1-9]\d*)／([FD]\d+[ab]?)(?![0-9A-Za-z])|項次 ?([1-9]\d*)（([FD]\d+[ab]?)）')
+
+
+def pair_problems(text, numbers):
+    """Item number and ID written together but not on the same requirement row."""
+    problems = []
+    for found in PAIR.finditer(text):
+        number, ident = (found[1], found[2]) if found[1] else (found[3], found[4])
+        if numbers.get(ident) != int(number):
+            actual = numbers.get(ident)
+            problems.append('「%s」：%s' % (found[0], '%s 是項次 %d' % (ident, actual) if actual else '沒有 ' + ident))
+    return problems
+
+
 def load_ledger(root):
     try:
         ledger = json.loads((root / CELLS).read_text(encoding='utf-8'))
@@ -73,6 +94,7 @@ def validate(data, requirements, root):
     errors = []
     ids = requirement_ids(requirements)
     rows = data.get('requirements', [])
+    numbers = item_numbers(requirements)
     observed = [row.get('id') for row in rows]
     if len(ids) != len(set(ids)) or set(observed) != set(ids) or len(observed) != len(ids):
         errors.append('需求 ID 缺漏、重複或多出；以需求文件的需求表為準')
@@ -82,6 +104,9 @@ def validate(data, requirements, root):
                 errors.append(f'{row.get("id")} 缺 {key}')
         if row.get('result') not in STATES:
             errors.append(f'{row.get("id")} 結果無效')
+        for number in re.findall(r'項次 ?(\d+)', '%s %s' % (row.get('origin'), row.get('scope'))):
+            if numbers.get(row.get('id')) != int(number):
+                errors.append(f'{row.get("id")} 寫成項次 {number}，需求表是 {numbers.get(row.get("id"))}')
         expected = set(SUBITEMS.get(row.get('id'), ()))
         if set(row.get('parts', {})) != expected:
             errors.append(f'{row.get("id")} 子項缺漏或多出')
