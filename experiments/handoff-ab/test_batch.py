@@ -29,6 +29,7 @@ class BatchTest(unittest.TestCase):
             patch.start()
             self.addCleanup(patch.stop)
         os.environ.pop('HANDOFF_AB_PURPOSE', None)
+        os.environ.pop('HANDOFF_AB_DROP_RULE', None)
         os.environ.pop('HANDOFF_AB_LIMIT', None)
 
     def register(self, planned, decision='Q90', approved=True):
@@ -55,6 +56,11 @@ class BatchTest(unittest.TestCase):
         folder = self.charge(30)
         self.assertEqual(len((folder / 'calls.log').read_text(encoding='utf-8').splitlines()), 30)
         self.assertEqual(batch.rows(), [])
+
+    def test_dropping_a_rule_is_never_acceptance(self):
+        os.environ.update(HANDOFF_AB_PURPOSE='acceptance', HANDOFF_AB_DROP_RULE='4')
+        with self.assertRaisesRegex(SystemExit, '對照實測'):
+            self.charge(1)
 
     def test_comparison_needs_registration(self):
         os.environ['HANDOFF_AB_PURPOSE'] = 'compare:Q90/1'

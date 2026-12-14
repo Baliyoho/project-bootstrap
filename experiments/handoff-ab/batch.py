@@ -43,6 +43,8 @@ def purpose():
     """回傳 None（驗收）或批次編號（例如 Q90/1）；沒標或寫錯就停。"""
     value = os.environ.get('HANDOFF_AB_PURPOSE', '').strip()
     if value == 'acceptance':
+        if os.environ.get('HANDOFF_AB_DROP_RULE', '').strip():
+            raise SystemExit('拿掉規則的批次是對照實測，不能標成 acceptance：設 compare:<批次>（D10、D15），這一次不呼叫。')
         return None
     if value.startswith('compare:'):
         decision, _, number = value.split(':', 1)[1].partition('/')

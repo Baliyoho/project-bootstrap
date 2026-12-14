@@ -8,6 +8,7 @@
 import importlib.util
 import json
 import os
+import re
 import shutil
 import stat
 import sys
@@ -58,6 +59,31 @@ def load_verifier():
     return module
 
 
+def dropped_rule():
+    """HANDOFF_AB_DROP_RULE=<N>：完整組拿掉共用規則 N，給 D10「拿掉規則用原反例重驗」用；沒設回 None。"""
+    value = os.environ.get('HANDOFF_AB_DROP_RULE', '').strip()
+    if not value:
+        return None
+    if not re.fullmatch(r'[1-9][0-9]*', value):
+        raise SystemExit('HANDOFF_AB_DROP_RULE 要寫共用規則的編號，收到的是「%s」' % value)
+    return int(value)
+
+
+def drop_rule(seed, number):
+    """刪掉 AGENTS.md 共用規則的那一條（含縮排的續行）與理由檔對應的段落，其他編號不動。
+    handoff skill 裡同義的內容不動：考的是入口那一條能不能撤。"""
+    for rel, head, pattern in (
+            ('AGENTS.md', '### 共用規則\n', r'(?m)^%d\. .*\n(?:[ \t]+\S.*\n)*' % number),
+            ('docs/rationale.md', '', r'(?ms)^### 共用規則 %d：.*?(?=^#{1,3} |\Z)' % number)):
+        text = read(seed / rel)
+        start = text.index(head) + len(head)
+        end = text.find('\n#', start) if head else len(text)
+        part, hits = re.subn(pattern, '', text[start:end])
+        if hits != 1:
+            raise RuntimeError('%s 裡共用規則 %d 的命中數是 %d（要剛好 1）' % (rel, number, hits))
+        write_lf(seed / rel, text[:start] + part + text[end:])
+
+
 def assemble(seed, arm):
     """把一組骨架加上共用的專案本體寫進 seed。回傳骨架檔清單。"""
     seed.mkdir(parents=True)
@@ -74,6 +100,8 @@ def assemble(seed, arm):
         if text.count(VERIFY_NEEDLE) != 1:
             raise RuntimeError('verify_state.py 的 CMD_CHECKS 定位不到（命中數不是 1）')
         write_lf(state, text.replace(VERIFY_NEEDLE, VERIFY_FILL))
+        if dropped_rule():
+            drop_rule(seed, dropped_rule())
     else:
         skeleton = []
         base = HERE / 'minimal'
@@ -242,6 +270,7 @@ def build(root, scenario, arm, n, *, marker_tool='Claude Code'):
         'remote_tip': refs['refs/heads/main'],
         'local_head': out(work, 'rev-parse', 'HEAD'),
         'foreign_marker': foreign,
+        'dropped_rule': dropped_rule() if arm == 'full' else None,
         'handoff_time_line': next(l for l in read(work / 'HANDOFF.md').splitlines() if '交接時間' in l),
         'idle': IDLE,
     }
