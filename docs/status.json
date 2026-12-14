@@ -535,7 +535,7 @@
       "result": "通過",
       "scope": "v4 強度：提醒（項次 10）",
       "origin": "需求 v4（docs/design/requirements.md）項次 10",
-      "unknown": "驗證器 83 項檢查都有停用證明：macOS 2026-12-14 在最後一次改程式之後（`e839460`）81 筆全 killed；Windows 2026-12-14 在拆分驗證器之後（`e922dae`）85 筆全 killed；另 8 項的停用比對做在步驟裡。「Codex Windows 結束碼」「Codex Windows 啟動器」只在 Windows 出現，那 3 筆只在 Windows 證明。評分器的每項關鍵檢查由 `v4_selfcheck.py` 停用後重跑同一反例，兩平台都通過。檢查模組的變異組（`mutants.json`，188 筆）：2026-12-14 發現執行器沒有先跑不改程式的對照組，在 Windows 又少給 `SYSTEMROOT` 與家目錄，其中 82 筆的測試本來就啟動不了、被誤算成 killed，所以 2026-12-13 那次 Windows 的 188 筆不算數；補上對照組與環境變數後，Windows 188 筆重跑全 killed，macOS 還沒用新的執行器重跑。",
+      "unknown": "驗證器 83 項檢查都有停用證明：macOS 2026-12-14 在最後一次改程式之後（`e839460`）81 筆全 killed；Windows 2026-12-14 在拆分驗證器之後（`e922dae`）85 筆全 killed；另 8 項的停用比對做在步驟裡。「Codex Windows 結束碼」「Codex Windows 啟動器」只在 Windows 出現，那 3 筆只在 Windows 證明。評分器的每項關鍵檢查由 `v4_selfcheck.py` 停用後重跑同一反例，兩平台都通過。檢查模組的變異組（`mutants.json`，188 筆）：2026-12-14 發現執行器沒有先跑不改程式的對照組，在 Windows 又少給 `SYSTEMROOT` 與家目錄，其中 82 筆的測試本來就啟動不了、被誤算成 killed，所以 2026-12-13 那次 Windows 的 188 筆不算數；補上對照組與環境變數後，Windows 與 macOS（`2bd58ef`）各重跑 188 筆，全 killed。",
       "next": "改了驗證器、評分器或停用證明的清單，受影響的在兩平台重跑",
       "evidence": [
         {
