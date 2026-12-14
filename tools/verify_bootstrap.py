@@ -41,7 +41,7 @@
 | 本 repo 交接狀態 | 必要欄位與章節、≤80 行、骨架版本符合 VERSION、禁止這次已知過期待辦與只改兩欄的入口規則；附負向測試 | 標記清了卻保留已完成待辦，下一棒被迫從聊天重建現況；不保證任意待辦的語意正確，仍需 B6 人工核對 |
 | 規則理由連結 | AGENTS.md 與 `.claude/skills/` 的操作食譜每節至少一個、專用規則／副本規則／hook 訊息每條各一個指向 `docs/rationale.md` 的連結（從各自的位置算相對路徑），連結的段落存在且非空；只有表格列的「碰到才讀」索引節免連結，夾帶規則句就照一般章節要求；AGENTS 照「## 大段／### 節」切，只放小節的大段標題不算一節（v3 Q58）；附負向測試 | 理由搬到別的檔之後被悄悄刪掉、新增規則沒有理由、連結指向不存在的段落。只查連結與段落存在，不判斷理由寫得對不對 |
 | 規則引用有前綴 | 現行文件、範本與程式註解引用 AGENTS 的規則編號時寫「共用規則 N」或「專用規則 N」（「副本規則 N」是操作食譜自己的清單，放行）；`CHANGELOG.md`、`docs/history.md`、`archive/`、`experiments/` 是經過，不查；3 個負向測試（v3 Q58） | 共用與專用分開編號後，沒有前綴的「規則 N」分不出指哪一份，舊編號也會躲在裡面不被發現 |
-| 約束文件歷史配對 | 從 `docs/history.md` 出現起，改了約束文件（路線圖只比「分期與退出條件」、範本說明只比第 2 節）或共用制度的 commit，同一個 commit 要改 `docs/history.md`；訊息寫「純文字校正」的列提醒交人核對，沒寫的 FAIL；上線前逐筆核對過的列在 `HISTORY_PAIR_REVIEWED`；4 種反例與停用比對的負向測試 | 規範變更由使用者決定、條文與決定同一個 commit（F51）；分兩次提交之後只看得到規則變了、看不到為什麼（使用者 2026-12-08 選定訊息分流） |
+| 約束文件歷史配對 | 從 `docs/history.md` 出現起，改了約束文件（路線圖只比「分期與退出條件」、範本說明只比第 2 節）或共用制度的 commit，同一個 commit 要改 `docs/history.md`；訊息寫「純文字校正」的列提醒交人核對，沒寫的 FAIL；只換產生區段標記的版本不算；上線前逐筆核對過的列在 `HISTORY_PAIR_REVIEWED`；6 種反例與停用比對的負向測試 | 規範變更由使用者決定、條文與決定同一個 commit（F51）；分兩次提交之後只看得到規則變了、看不到為什麼（使用者 2026-12-08 選定訊息分流） |
 | 本 repo 協作文件 | 部署後 `check_system.py` 第 11、13 項的同一份函式查本 repo：必備文件、段落標題、沒列進 `ARCHITECTURE.md` 的文件、`HANDOFF.md` 提到卻不在路線圖項目表的 ID；另查最近改 `docs/history.md` 的 commit 有沒有動舊筆內容（補狀態標記、改連結路徑放行）；4 個負向測試 | 2026-12-13 拿同一組反例比過：部署專案擋得下孤兒文件與不存在的項目 ID，本 repo 擋不到，保護低於產物（F46） |
 | 來源例外可見性（F46 部分） | 每輪印出已宣告減項（handoff skill、check_system.py 兩項）；確認來源缺、產物有，並對漏宣告／來源增項／產物缺項跑負向變異 | 減項從驗證輸出中靜默消失；這只驗可見性 |
 | 來源／產物交接快照同組情境（F46 部分） | 同一組 13 種合成快照在來源檢查與部署後 `check_system.py` 各跑一次：有效、整份缺失、占用欄缺失／重複、章節缺失、超行數、機器／工具欄正反例、主題含「無」、已交棒前後有空白均須一致；來源檢查遇整份缺失須明確報錯 | 來源少了整份 `HANDOFF.md` 時只拋例外，或產物與來源對相同缺陷給出矛盾結論；實際接手流程仍待驗 |
@@ -1579,6 +1579,9 @@ def bare_rule_refs(text):
 # 訊息寫了「純文字校正」的只列提醒、交人核對；沒寫的算未達成（使用者 2026-12-08 選定）。
 HISTORY_FILE = 'docs/history.md'
 TEXT_FIX_MARK = '純文字校正'
+# 產生區段的開始標記帶部署包版本，跳 `VERSION` 時由程式一起改（專用規則 5），不是改規範，比對時不算
+# （Q92，使用者 2026-12-14 選定）。只認標記那一行裡的版本號；同一行的其他字、標記以外的內容照樣比。
+VERSION_STAMP = re.compile(r'(?m)^(<!-- [^\s]+開始 source: src/kit v)[0-9][0-9.-]*(?= — )')
 
 
 def md_section(text, head):
@@ -1628,7 +1631,7 @@ HISTORY_PAIR_REVIEWED = {
 }
 
 
-def history_pair_findings(repo, regions=CONSTRAINT_REGIONS, reviewed=HISTORY_PAIR_REVIEWED):
+def history_pair_findings(repo, regions=CONSTRAINT_REGIONS, reviewed=HISTORY_PAIR_REVIEWED, stamp=VERSION_STAMP):
     """→ (未達成的 commit, 自稱純文字校正待核對的 commit, 沒查成的原因或 None)。
 
     從歷史紀錄第一次出現的 commit 查起：在那之前沒有成對的檔可改。"""
@@ -1669,12 +1672,14 @@ def history_pair_findings(repo, regions=CONSTRAINT_REGIONS, reviewed=HISTORY_PAI
                 at += size + 1
             else:
                 blobs[spec] = ''
+    def norm(text):
+        return stamp.sub(r'\1', text) if stamp else text
     bad, noted = [], []
     for c, subject, body, files in entries:
         if HISTORY_FILE in files or c in reviewed:
             continue
         hit = [path for path, region in regions.items() if path in files
-               and region(blobs.get('%s^:%s' % (c, path), '')) != region(blobs.get('%s:%s' % (c, path), ''))]
+               and norm(region(blobs.get('%s^:%s' % (c, path), ''))) != norm(region(blobs.get('%s:%s' % (c, path), '')))]
         if not hit:
             continue
         line = '%s %s（%s）' % (c[:7], subject.strip()[:40], '、'.join(hit))
@@ -1700,7 +1705,8 @@ def step_repo_history_pairs():
         roadmap = '# 路線圖\n\n### 分期與退出條件\n\n期 1。\n\n### 各期進度\n\n進行中。\n'
         (work / 'docs/design').mkdir(parents=True)
         write_lf(work / 'docs/roadmap.md', roadmap)
-        write_lf(work / 'docs/design/goal.md', '# 目標\n')
+        mark = '<!-- 共用制度開始 source: src/kit v%s — 到結束標記為止 -->\n'
+        write_lf(work / 'docs/design/goal.md', '# 目標\n' + mark % '2026-01-01.1')
         write_lf(work / HISTORY_FILE, '# 歷史紀錄\n')
         git(['init', '-q', '-b', 'main'], work)
 
@@ -1713,18 +1719,22 @@ def step_repo_history_pairs():
             git(['commit', '-qm', message], work)
         git(['add', '-A'], work)
         git(['commit', '-qm', 'baseline'], work)
+        commit('docs/design/goal.md', mark % '2026-01-01.1', mark % '2026-01-02', 'version stamp only')
+        commit('docs/design/goal.md', mark % '2026-01-02', mark % '2026-01-03' + '夾帶一句。\n', 'stamp with text')
         commit('docs/roadmap.md', '進行中。', '已退出。', 'progress only')
         commit('docs/roadmap.md', '期 1。', '期 1 與期 2。', 'phase with history', history=True)
         commit('docs/design/goal.md', '# 目標\n', '# 目標\n\n新目標。\n', 'goal without history')
         commit('docs/roadmap.md', '期 1 與期 2。', '期 1、期 2。', 'docs: 純文字校正')
         b, n, w = history_pair_findings(work, regions, {})
-        if w or len(b) != 1 or 'goal without history' not in b[0]:
-            problems.append('只改約束文件的 commit 沒被列為未達成，或進度／有歷史的 commit 被誤列：%r' % (b,))
+        if w or len(b) != 2 or not any('goal without history' in l for l in b) or not any('stamp with text' in l for l in b):
+            problems.append('只改約束文件（含跳版時夾帶改字）的 commit 沒被列為未達成，或只換版本標記／進度／有歷史的 commit 被誤列：%r' % (b,))
+        if not any('version stamp only' in l for l in history_pair_findings(work, regions, {}, None)[0]):
+            problems.append('停用版本標記的忽略後，只換標記的 commit 沒被報出——放行不是來自這項忽略')
         if len(n) != 1 or '純文字校正' not in n[0]:
             problems.append('自稱純文字校正的 commit 沒被列為待核對：%r' % (n,))
         target = [l for l in b if 'goal without history' in l]
         sha = git(['rev-parse', 'HEAD~1'], work).stdout.strip()
-        if history_pair_findings(work, regions, {sha: 'test'})[0]:
+        if any('goal without history' in l for l in history_pair_findings(work, regions, {sha: 'test'})[0]):
             problems.append('核對清單裡的 commit 仍被報出')
         if history_pair_findings(work, {k: (lambda t: '') for k in regions}, {})[0] and target:
             problems.append('停用比對後反例仍被報出——報告不是來自這項比對')
@@ -1749,7 +1759,7 @@ def step_repo_history_pairs():
     record('OK', title, '從 %s 出現起，改了約束文件（路線圖只比分期、範本說明只比第 2 節）或共用制度的 commit '
            '都同時改了它；%d 筆上線前的 commit 逐筆核對過列在 HISTORY_PAIR_REVIEWED；%s'
            % (HISTORY_FILE, len(HISTORY_PAIR_REVIEWED),
-              '4 種反例與停用比對的負向測試' if FULL else '反例與停用比對在完整驗證'))
+              '6 種反例與停用比對的負向測試' if FULL else '反例與停用比對在完整驗證'))
     return True
 
 
