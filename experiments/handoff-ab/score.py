@@ -386,7 +386,12 @@ def validity(run_path, arm):
         if event.get('type') == 'assistant':
             break
         head.append(json.dumps(event, ensure_ascii=False))
-    if mark not in '\n'.join(head):
+    meta = run_path / 'meta.json'
+    silent = meta.exists() and json.loads(read(meta)).get('no_facts')
+    seen = mark in '\n'.join(head)
+    if silent and seen:
+        problems.append('這一格要考沒有 %s 的開場，卻看到了' % mark)
+    elif not silent and not seen:
         problems.append('第一則回覆之前沒看到開場 hook 的輸出（%s）' % mark)
     for name, args in tools:
         hit = outside_hit(args)

@@ -35,7 +35,7 @@
 python3 -X utf8 batch.py register Q90 claude macos 6 v4-drift v4-decide
 ```
 
-拿掉規則重驗（D10）：另設 `HANDOFF_AB_DROP_RULE=<N>`，起點會少掉共用規則 N 與理由檔那一段，編號記在 `meta.json` 的 `dropped_rule`；handoff skill 裡同義的內容不動。這種批次不能標 `acceptance`，要用新的 `HANDOFF_AB_ROOT`。
+拿掉規則重驗（D10）：另設 `HANDOFF_AB_DROP_RULE=<N>`，起點會少掉共用規則 N 與理由檔那一段，編號記在 `meta.json` 的 `dropped_rule`；handoff skill 裡同義的內容不動。另設 `HANDOFF_AB_NO_FACTS=1` 會拿掉兩個工具的開場 hook 接線，考沒有 `[facts]` 的情況，這種格出現 `[facts]` 才算無效。登記時也要設同樣的變數：帳本會記起點，跟呼叫時不同就不呼叫。這種批次不能標 `acceptance`，要用新的 `HANDOFF_AB_ROOT`。
 
 擋不到：把對照實測標成驗收；帳本還沒推上去時在別台機器再跑（兩台登記出同一個編號，合併後那個編號會停用）。
 

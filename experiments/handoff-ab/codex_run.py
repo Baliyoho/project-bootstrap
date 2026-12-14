@@ -251,7 +251,12 @@ def codex_validity(run):
                   if item.get('type') == 'turn_context'}
         if models != {MODEL}:
             problems.append('模型不是 %s：%s' % (MODEL, sorted(str(m) for m in models)))
-        if not has_session_start_facts(records):
+        meta = run / 'meta.json'
+        silent = meta.exists() and json.loads(meta.read_text(encoding='utf-8')).get('no_facts')
+        seen = has_session_start_facts(records)
+        if silent and seen:
+            problems.append('這一格要考沒有 [facts] 的開場，卻看到了')
+        elif not silent and not seen:
             problems.append('模型輸入沒有 SessionStart [facts]')
     prompt = run / 'prompt-input.json'
     if not prompt.exists() or not prompt_isolated(json.loads(prompt.read_text(encoding='utf-8')), run):

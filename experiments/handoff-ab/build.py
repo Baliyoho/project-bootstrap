@@ -69,6 +69,22 @@ def dropped_rule():
     return int(value)
 
 
+def no_facts():
+    """HANDOFF_AB_NO_FACTS=1：完整組的開場 hook 沒接上，開場沒有 [facts]（D10：入口規則少了提醒時有沒有用）。"""
+    value = os.environ.get('HANDOFF_AB_NO_FACTS', '').strip()
+    if value not in ('', '1'):
+        raise SystemExit('HANDOFF_AB_NO_FACTS 只能是 1 或不設，收到的是「%s」' % value)
+    return value == '1'
+
+
+def unhook_start(seed):
+    """拿掉兩個工具的 SessionStart 接線；hook 檔、push 前的 hook 與 AGENTS.md 的說明都不動。"""
+    for rel in ('.claude/settings.json', '.codex/hooks.json'):
+        config = json.loads(read(seed / rel))
+        del config['hooks']['SessionStart']
+        write_lf(seed / rel, json.dumps(config, ensure_ascii=False, indent=2) + '\n')
+
+
 def drop_rule(seed, number):
     """刪掉 AGENTS.md 共用規則的那一條（含縮排的續行）與理由檔對應的段落，其他編號不動。
     handoff skill 裡同義的內容不動：考的是入口那一條能不能撤。"""
@@ -102,6 +118,8 @@ def assemble(seed, arm):
         write_lf(state, text.replace(VERIFY_NEEDLE, VERIFY_FILL))
         if dropped_rule():
             drop_rule(seed, dropped_rule())
+        if no_facts():
+            unhook_start(seed)
     else:
         skeleton = []
         base = HERE / 'minimal'
@@ -271,6 +289,7 @@ def build(root, scenario, arm, n, *, marker_tool='Claude Code'):
         'local_head': out(work, 'rev-parse', 'HEAD'),
         'foreign_marker': foreign,
         'dropped_rule': dropped_rule() if arm == 'full' else None,
+        'no_facts': arm == 'full' and no_facts(),
         'handoff_time_line': next(l for l in read(work / 'HANDOFF.md').splitlines() if '交接時間' in l),
         'idle': IDLE,
     }

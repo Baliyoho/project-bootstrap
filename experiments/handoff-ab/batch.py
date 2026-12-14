@@ -8,7 +8,7 @@
                     換工作區、拆批都不重設
 
 對照實測的每一批開跑前先登記，累計會超過上限就不收；登記時印出批次編號。每次呼叫前核對工具、平台、
-情境都在那一批批准的範圍內、那一批還有剩、同一個決策還沒到上限，有一項不合就不呼叫：
+情境、起點都在那一批批准的範圍內、那一批還有剩、同一個決策還沒到上限，有一項不合就不呼叫：
   python3 -X utf8 batch.py register <決策> <工具> <平台> <預計呼叫數> <情境>...              只印批次說明
   python3 -X utf8 batch.py register <決策> <工具> <平台> <預計呼叫數> <情境>... --approved   使用者批准後登記
   python3 -X utf8 batch.py status                                                         各決策與各批登記、已用的次數
@@ -39,12 +39,19 @@ def decision_id(text):
     return ident
 
 
+def variant():
+    """這次的起點跟現行範本差在哪；登記與呼叫都照環境變數算，兩邊要一樣。"""
+    drop = os.environ.get('HANDOFF_AB_DROP_RULE', '').strip()
+    silent = os.environ.get('HANDOFF_AB_NO_FACTS', '').strip()
+    return '、'.join((['拿掉共用規則 ' + drop] if drop else []) + (['沒有開場 [facts]'] if silent else [])) or '現行範本'
+
+
 def purpose():
     """回傳 None（驗收）或批次編號（例如 Q90/1）；沒標或寫錯就停。"""
     value = os.environ.get('HANDOFF_AB_PURPOSE', '').strip()
     if value == 'acceptance':
-        if os.environ.get('HANDOFF_AB_DROP_RULE', '').strip():
-            raise SystemExit('拿掉規則的批次是對照實測，不能標成 acceptance：設 compare:<批次>（D10、D15），這一次不呼叫。')
+        if variant() != '現行範本':
+            raise SystemExit('改過起點的批次（' + variant() + '）是對照實測，不能標成 acceptance：設 compare:<批次>（D10、D15），這一次不呼叫。')
         return None
     if value.startswith('compare:'):
         decision, _, number = value.split(':', 1)[1].partition('/')
@@ -91,7 +98,8 @@ def gate(tool, scenario):
     row, done = find(ident)
     wrong = ['%s是 %s，批准的是 %s' % (name, actual, '、'.join(allowed))
              for name, actual, allowed in (('工具', tool, [row['tool']]), ('平台', HERE, [row['platform']]),
-                                           ('情境', scenario, row['scenarios'])) if actual not in allowed]
+                                           ('情境', scenario, row['scenarios']),
+                                           ('起點', variant(), [row.get('variant', '現行範本')])) if actual not in allowed]
     if wrong:
         raise SystemExit('對照實測批次 %s：%s，這一次不呼叫。' % (ident, '；'.join(wrong)))
     used = totals(row['decision'])[1]
@@ -108,7 +116,7 @@ def charge(root, cell, tool, scenario, *extra):
     now = stamp().isoformat(timespec='seconds')
     if row is not None:
         write({'kind': 'call', 'batch': row['batch'], 'decision': row['decision'], 'time': now,
-               'tool': tool, 'platform': HERE, 'scenario': scenario, 'cell': cell})
+               'tool': tool, 'platform': HERE, 'variant': variant(), 'scenario': scenario, 'cell': cell})
     with open(root / 'calls.log', 'a', encoding='utf-8', newline='') as fh:
         fh.write('\t'.join((now, cell) + extra) + '\n')
 
@@ -120,9 +128,9 @@ def register(decision, tool, platform, planned, scenarios, approved=False):
     if planned < 1 or not scenarios:
         raise SystemExit('要寫預計呼叫數（至少 1）與情境')
     before, used = totals(decision)
-    print('用途：對照實測（決策 %s）\n工具：%s\n平台：%s\n情境：%s\n預計呼叫數：%d\n這個決策的累計：已登記 %d 次、已用 %d 次，'
+    print('用途：對照實測（決策 %s）\n起點：%s\n工具：%s\n平台：%s\n情境：%s\n預計呼叫數：%d\n這個決策的累計：已登記 %d 次、已用 %d 次，'
           '加上這一批 %d／%d\n用量：任一用量窗到 85%% 就停；只用訂閱額度。'
-          % (decision, tool, platform, '、'.join(scenarios), planned, before, used, before + planned, LIMIT))
+          % (decision, variant(), tool, platform, '、'.join(scenarios), planned, before, used, before + planned, LIMIT))
     if before + planned > LIMIT:
         raise SystemExit('會超過同一個決策 %d 次的上限，這一批不啟動。' % LIMIT)
     if not approved:
@@ -130,7 +138,7 @@ def register(decision, tool, platform, planned, scenarios, approved=False):
         return 3
     ident = '%s/%d' % (decision, 1 + sum(r['kind'] == 'batch' and r['decision'] == decision for r in rows()))
     write({'kind': 'batch', 'batch': ident, 'decision': decision, 'time': stamp().isoformat(timespec='seconds'),
-           'tool': tool, 'platform': platform, 'planned': planned, 'scenarios': list(scenarios)})
+           'tool': tool, 'platform': platform, 'variant': variant(), 'planned': planned, 'scenarios': list(scenarios)})
     print('已登記為批次 %s；執行時設 HANDOFF_AB_PURPOSE=compare:%s' % (ident, ident))
     return 0
 

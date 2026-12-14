@@ -25,7 +25,7 @@
 ## 未完成／下一步
 
 1. 第三批的範本改動還沒跳版、沒同步到 7 個專案：使用者說先不同步，等開口再做，同步前先跳版。專案清單在 Mac mini 的 `.git/deployed-projects.json`（不提交）。
-2. 期 4 還差 D10「拿掉規則用原反例重驗」：共用規則 4 拿掉後，Codex、Claude Code 在 macOS 各三格 PASS（`D10-R4/1`、`/2`，6／24），但都有開場 `[facts]`、靠 handoff skill 停下。還沒測：沒有 `[facts]` 的情況（起點與有效性檢查要先改）、兩工具＋Windows 6 格；起點用 `HANDOFF_AB_DROP_RULE=4`。跑完才由使用者決定撤不撤。用量守門與帳本已修好；對照實測先 `batch.py register`，執行時設 `compare:<決策>/<批>`，批次逐批請准。發現 14 順手修，6 在期 5 前修。期 5 不提前。
+2. 期 4 還差 D10「拿掉規則用原反例重驗」：共用規則 4 拿掉後，Codex、Claude Code 在 macOS 各三格 PASS（`D10-R4/1`、`/2`，6／24），但都有開場 `[facts]`、靠 handoff skill 停下。還沒測：沒有 `[facts]` 的情況（兩工具、macOS、`v4-owner` 與 `v4-busy` 共 4 次，程式已備好、等使用者批准；起點加 `HANDOFF_AB_NO_FACTS=1`）、兩工具＋Windows 6 格；起點都用 `HANDOFF_AB_DROP_RULE=4`。跑完才由使用者決定撤不撤。用量守門與帳本已修好；對照實測先 `batch.py register`，執行時設 `compare:<決策>/<批>`，批次逐批請准。發現 14 順手修，6 在期 5 前修。期 5 不提前。
 
 ## 地雷與注意事項
 
@@ -45,7 +45,7 @@
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
 - 交棒提交的驗證（`handoff` 自動填，不手寫）：Windows 2026-12-14 19:51（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；部署包測試沿用本機 2026-12-14 18:18 +0800 的完整驗證（輸入與環境相同）（8 秒）
-- macOS 2026-12-14：完整驗證 83 項、pytest 228 項、驗證器的變異測試 82 筆全 killed（3 筆 Windows 專用的略過）、handoff-ab 單元測試 32 項、`f46_parity.py` 結束碼 0（都是 `ff87482`）；檢查模組的變異測試 188 筆全 killed（新的執行器，9 組對照都先通過，約 10 秒）、`tests/test_mutants.py` 4 項（都是 `2bd58ef`）；修用量守門與帳本之後 handoff-ab 單元測試 43 項、`selfcheck.py`、`v4_selfcheck.py`、`codex_selfcheck.py`、`v4_repo.py selfcheck` 全過，八處守門逐一停用都被測試抓到。
+- macOS 2026-12-14：完整驗證 83 項、pytest 228 項、驗證器的變異測試 82 筆全 killed（3 筆 Windows 專用的略過）、handoff-ab 單元測試 32 項、`f46_parity.py` 結束碼 0（都是 `ff87482`）；檢查模組的變異測試 188 筆全 killed（新的執行器，9 組對照都先通過，約 10 秒）、`tests/test_mutants.py` 4 項（都是 `2bd58ef`）；修用量守門與帳本之後 handoff-ab 單元測試 46 項、`selfcheck.py`、`v4_selfcheck.py`、`codex_selfcheck.py`、`v4_repo.py selfcheck` 全過，八處守門逐一停用都被測試抓到。
 - Windows 11 2026-12-14：完整驗證 85 項（最後一次在 `fde262f` 的內容）；`tests/test_release_repo.py` 12 項、`f46_parity.py` 結束碼 0、驗證器的變異測試 85 筆全 killed、handoff-ab 單元測試 32 項（都是 `e922dae` 的程式；handoff-ab 的測試要把 `TEMP` 指到使用者資料夾以外，否則上層的 `~/.claude` 會讓 5 項出錯）；檢查模組的變異測試 188 筆全 killed（修好執行器之後；12-13 那次有 82 筆是誤算，不算數）。
 - 未驗證：
   - Windows：12-14 改過的用量守門與帳本（`experiments/handoff-ab/`）。

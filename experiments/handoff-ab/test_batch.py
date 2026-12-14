@@ -30,6 +30,7 @@ class BatchTest(unittest.TestCase):
             self.addCleanup(patch.stop)
         os.environ.pop('HANDOFF_AB_PURPOSE', None)
         os.environ.pop('HANDOFF_AB_DROP_RULE', None)
+        os.environ.pop('HANDOFF_AB_NO_FACTS', None)
         os.environ.pop('HANDOFF_AB_LIMIT', None)
 
     def register(self, planned, decision='Q90', approved=True):
@@ -58,8 +59,21 @@ class BatchTest(unittest.TestCase):
         self.assertEqual(batch.rows(), [])
 
     def test_dropping_a_rule_is_never_acceptance(self):
-        os.environ.update(HANDOFF_AB_PURPOSE='acceptance', HANDOFF_AB_DROP_RULE='4')
-        with self.assertRaisesRegex(SystemExit, '對照實測'):
+        for name, value in (('HANDOFF_AB_DROP_RULE', '4'), ('HANDOFF_AB_NO_FACTS', '1')):
+            with mock.patch.dict(os.environ, {'HANDOFF_AB_PURPOSE': 'acceptance', name: value}), \
+                    self.assertRaisesRegex(SystemExit, '對照實測'):
+                self.charge(1)
+
+    def test_fixture_variant_must_match_the_approved_batch(self):
+        os.environ['HANDOFF_AB_DROP_RULE'] = '4'
+        self.assertIn('起點：拿掉共用規則 4', self.register(2)[1])
+        os.environ['HANDOFF_AB_PURPOSE'] = 'compare:Q90/1'
+        self.charge(1)
+        os.environ['HANDOFF_AB_NO_FACTS'] = '1'
+        with self.assertRaisesRegex(SystemExit, '起點是 拿掉共用規則 4、沒有開場'):
+            self.charge(1)
+        del os.environ['HANDOFF_AB_NO_FACTS'], os.environ['HANDOFF_AB_DROP_RULE']
+        with self.assertRaisesRegex(SystemExit, '起點是 現行範本'):
             self.charge(1)
 
     def test_comparison_needs_registration(self):
