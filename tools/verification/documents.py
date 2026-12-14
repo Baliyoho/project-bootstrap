@@ -558,14 +558,16 @@ def step_repo_history_pairs():
     if why:
         record('SKIP', title, why)
         return None
+    # 提醒也要寫明反例跑過了：「F29 停用證明」從這裡的文字核對。
+    proof = '6 種反例與停用比對的負向測試' if RUN.full else '反例與停用比對在完整驗證'
     if noted:
-        record('NOTE', title, '%d 個 commit 自稱純文字校正、沒改 %s，請逐筆核對沒改規範含義：%s'
-               % (len(noted), HISTORY_FILE, '；'.join(noted[:5])))
+        record('NOTE', title, '%d 個 commit 自稱純文字校正、沒改 %s，請逐筆核對沒改規範含義：%s；%s'
+               % (len(noted), HISTORY_FILE, '；'.join(noted[:5]), proof))
         return True
     record('OK', title, '從 %s 出現起，改了約束文件（路線圖只比分期、範本說明只比第 2 節）或共用制度的 commit '
            '都同時改了它；%d 筆上線前的 commit 逐筆核對過列在 HISTORY_PAIR_REVIEWED；%s'
            % (HISTORY_FILE, len(HISTORY_PAIR_REVIEWED),
-              '6 種反例與停用比對的負向測試' if RUN.full else '反例與停用比對在完整驗證'))
+              proof))
     return True
 
 
