@@ -27,8 +27,8 @@
 | 每條規則有沒有反例與對照、本 repo 的替代保障夠不夠強 | [spec-rationale.md](docs/design/spec-rationale.md)「規則帳」「本 repo 的替代保障跟範本比」 |
 | 部署包每一版改了什麼 | [CHANGELOG.md](CHANGELOG.md) |
 | 有哪些檔、副本在哪 | 本檔「專案本體」的檔案地圖與副本拓撲 |
-| handoff-ab 情境對應哪條需求、狀態表何時能標通過 | [status-mapping.md](docs/design/temp/status-mapping.md)；各格最近一次結果在 [cells.json](experiments/handoff-ab/cells.json) |
-| 接交棒效率的 r1、r2 Q 方案與節省估算（r2 未裁定） | [optimisation.md](docs/design/temp/optimisation.md) |
+| handoff-ab 情境對應哪條需求、狀態表何時能標通過 | [status-mapping.md](experiments/handoff-ab/status-mapping.md)；各格最近一次結果在 [cells.json](experiments/handoff-ab/cells.json) |
+| 接棒、交棒效率的基準、複測與怎麼量 | [baseline.md](experiments/handoff-efficiency/baseline.md) |
 | 本 repo 跟部署結構差在哪 | 本檔「共用結構」 |
 | 回溯已封存的東西 | [封存索引](archive/docs/README.md)；**平常不讀，要回溯先經使用者同意** |
 
@@ -90,7 +90,8 @@
 | [docs/glossary.md](docs/glossary.md) | **名詞表**（v4 約束文件）：定義約束全套文件的用語；部署結構每個專案都有，所以不放 `docs/design/` |
 | [docs/history.md](docs/history.md) | 本 repo 的歷史紀錄；不是約束文件 |
 | [docs/status.json](docs/status.json) | **需求狀態表**：逐 ID 的實作狀態與現行證據。`registry.validate`、`schema_check`、`tools/run_tests.py` 與 `test_registry_repo` 讀它 |
-| [experiments/handoff-ab/](experiments/handoff-ab/README.md) | 完整版與極簡版骨架的對照實測，v3 的依據 E1；v4 期 3 的驗收情境與評分（`V4-SCENARIOS.md`）；原始資料在 gitignored 的 `dist/` |
+| [experiments/handoff-ab/](experiments/handoff-ab/README.md) | 完整版與極簡版骨架的對照實測，v3 的依據 E1；v4 期 3 的驗收情境與評分（`V4-SCENARIOS.md`）；情境對應哪條需求在 `status-mapping.md`。原始紀錄沒進 Git |
+| [experiments/handoff-efficiency/](experiments/handoff-efficiency/baseline.md) | 接棒、交棒的效率基準與複測，量測程式 `measure_handoff.py` 和它的測試 |
 | [LICENSE](LICENSE) | MIT |
 
 #### 檢查與測試
@@ -101,7 +102,8 @@
 | [tools/verification/](tools/verification/__init__.py) | **驗證器各項檢查的程式**：`common` 共用工具、`deployed` 重生骨架與部署後情境、`hooks` hook 與接線、`documents` 本 repo 的文件、`wording` 規則與 skill 的文字、`syncing` 同步工具、`development` 開發環境與產物、`reads` 完整驗證的輸入範圍 |
 | [tools/skill_split_baseline.json](tools/skill_split_baseline.json) | 拆分前單檔 `SKILL.md` 每一行的雜湊，加上刻意改寫的行與去處；「skill 拆分」用它確認沒有行被弄丟 |
 | [tools/verify_mutants.py](tools/verify_mutants.py)、`tools/verify_mutants.json` | **驗證器的停用證明**（F29）：清單每一筆停用驗證器的一項檢查，在 repo 複本上重跑驗證，那一項要變 FAIL；每筆一分多鐘，不在驗證器裡跑，驗證器只核對清單沒過期 |
-| [tools/repo_handoff.py](tools/repo_handoff.py) | **本 repo 接棒、提交與交棒的機械步驟**：`takeover` 一次印 git 狀態、origin 的 `HANDOFF.md` 並跑驗證器，加 `--claim` 再寫開工標記並 push；`commit` 核對 origin 上的「工作中」是自己、逐檔 stage、照專用規則 7 決定要不要 `--staged` 驗證、commit、push、再 fetch 確認；`handoff` 核對標記是自己、改回已交棒、填交接時間後照 `commit` 做；在 Windows 只跑部署驗證、只收結果檔與 `HANDOFF.md`。效率改進方案在 [docs/design/temp/](archive/docs/handoff-efficiency-plan.md) |
+| [tools/f46_parity.py](tools/f46_parity.py) | **F46 的比較**：同一組反例在本 repo 複本與新裝專案各跑一次，看兩邊擋不擋得下；改了驗證器或 `check_system.py` 範本才手動跑 |
+| [tools/repo_handoff.py](tools/repo_handoff.py) | **本 repo 接棒、提交與交棒的機械步驟**：`takeover` 一次印 git 狀態、origin 的 `HANDOFF.md` 並跑驗證器，加 `--claim` 再寫開工標記並 push；`commit` 核對 origin 上的「工作中」是自己、逐檔 stage、照專用規則 7 決定要不要 `--staged` 驗證、commit、push、再 fetch 確認；`handoff` 核對標記是自己、改回已交棒、填交接時間後照 `commit` 做；在 Windows 只跑部署驗證、只收結果檔與 `HANDOFF.md`。效率改進方案在 [handoff-efficiency-plan.md](archive/docs/handoff-efficiency-plan.md)（已封存） |
 | [tools/deploy_records.py](tools/deploy_records.py)、`docs/deploy-verified.json` | **部署內容的驗證紀錄**（F35）：在 macOS 跑完整驗證、在 Windows 跑部署驗證，結果連同 `bootstrap.py` 的雜湊寫進紀錄檔；打標籤、同步寫入與推上 `main` 前由它核對兩筆都通過 |
 | [tools/release.py](tools/release.py) | **發布步驟與專案清單**：`verify` 記錄受驗 commit，`tag` 核對兩個平台的紀錄後在 main 上打標籤、寫 `docs/releases.json`、不推送，標籤已在而紀錄沒寫進去時重跑就補寫；`projects` 列各專案的版本與確認狀態 |
 | [tools/run_tests.py](tools/run_tests.py) | **測試入口**：核對需求狀態表與需求 v4 的 F ID，跑全套 unittest；驗證器每輪背景跑它 |
@@ -196,11 +198,10 @@ check_system.py
 - **範本到專案**：`src/kit/` 的範本與 `owners.json` →（`tools/build_kit.py`）→ `bootstrap.py` →（安裝或 `update`）→ 各部署專案；已部署專案另可由 `tools/sync_project.py` 推最新內容。
 - **需求到判定**：[需求](docs/design/requirements.md)的 F ID → `docs/status.json`（需求狀態表）→ `registry`、`schema_check` 與 `tools/run_tests.py` 讀它核對；`tools/verify_bootstrap.py` 每輪背景跑測試入口。
 - **交接**：開場 hook `repo-git-check.sh` fetch 後讀 origin 上 `HANDOFF.md` 的「工作中」；push 前 hook `repo-pre-push.sh` 讀同一行與這次推送的內容。
-- **實驗**：`experiments/handoff-ab/` 的程式跑出原始資料到 gitignored 的 `dist/`，整理後的結果寫回同目錄的 `.md`。
+- **實驗**：`experiments/handoff-ab/` 的程式把原始資料寫到 repo 外的暫存工作區（`HANDOFF_AB_ROOT`），整理後的結果寫回同目錄的 `.md`。
 
 ## 不在 Git 的東西
 
-- `dist/`：`verify_bootstrap.py --zip` 的建置產物與 handoff-ab 的原始資料；換機器不會跟過去，要的話重跑。
 - `.venv/`：本機的開發環境，照 `pyproject.toml` 與 `uv.lock` 重建。
 - `.claude/settings.local.json`：各機器自己的 Claude Code 設定。
 - `.claude/.bootstrap-version`：開場 hook 的上游版本快取，hook 自己會重寫。

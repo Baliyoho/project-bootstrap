@@ -184,7 +184,7 @@ D10 要每條規則記反例、模型、工具與日期，常態入口的規則�
 
 ## 本 repo 的替代保障跟範本比（F46）
 
-例外 1、2 的替代保障跟範本各有多強，用同一組反例比。重跑：`python3 -X utf8 docs/design/temp/f46_parity.py`。
+例外 1、2 的替代保障跟範本各有多強，用同一組反例比。重跑：`python3 -X utf8 tools/f46_parity.py`。
 
 | 反例 | 範本（`check_system.py`） | 本 repo（`verify_bootstrap.py`） |
 |---|---|---|

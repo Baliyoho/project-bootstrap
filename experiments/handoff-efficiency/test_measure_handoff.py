@@ -1,6 +1,6 @@
 """measure_handoff.py 怎麼切輪次、怎麼加總：用合成的對話紀錄，不讀真的紀錄。
 
-跑法：python3 -X utf8 docs/design/temp/test_measure_handoff.py
+跑法：python3 -X utf8 experiments/handoff-efficiency/test_measure_handoff.py
 """
 import json
 import pathlib

@@ -1,6 +1,6 @@
 # 封存索引
 
-> 最後更新：2026-12-14（封存三份 v4 過程稿）；前次 2026-11-18（資料夾從 `docs/archive/` 搬到根目錄冷區 `archive/docs/`，需求決策書 v3 Q45）；前次同日（資料夾從 `docs/history/` 改名 `docs/archive/`，需求決策書 v3 Q44；`docs/history/` 改放可以自由查的熱歷史）；前次 2026-11-17（加 handoff-ab 的改進計畫與 ARCHITECT 的結構變更紀錄）；前次同日（建立：根目錄 19 份結案或被取代的需求與計畫類文件封存到這裡）
+> 最後更新：2026-12-14（封存四份 v4 過程稿）；前次 2026-11-18（資料夾從 `docs/archive/` 搬到根目錄冷區 `archive/docs/`，需求決策書 v3 Q45）；前次同日（資料夾從 `docs/history/` 改名 `docs/archive/`，需求決策書 v3 Q44；`docs/history/` 改放可以自由查的熱歷史）；前次 2026-11-17（加 handoff-ab 的改進計畫與 ARCHITECT 的結構變更紀錄）；前次同日（建立：根目錄 19 份結案或被取代的需求與計畫類文件封存到這裡）
 > **平常不讀，要回溯歷史先經使用者同意**（需求決策書 v3 Q39）。程式與測試不得引用這裡任何檔，`verify_bootstrap.py`「封存原件」會擋。現行的約束文件是 v4 那組，見 [AGENTS.md](../../AGENTS.md) 專用規則 3（2026-12-07 起；v3 的決策書與計畫也已封存在這裡）。
 > 除了 v2 決策書逐位元組凍結，其餘檔搬來時只把連到根目錄的相對連結改成 `../../`，內文不改；檔內的「權威版」「待決」「未採納」都是當時的狀態。
 
@@ -55,6 +55,7 @@
 | [governance.md](governance.md) | v4 草稿零件「文件權威與變更」，從需求決策書 v3 檔頭與第 7、8 節拆出 | 2026-12-06 封存，內容已併進 v4 文件組 | v4 的設計原則、需求與歷史紀錄（2026-11-23「設計原則整理時丟掉的內容」） |
 | [design-principles.md](design-principles.md) | v4 草稿零件「協作系統的設計原則」，從原則草稿拆出 | 2026-12-06 封存，由 v4 的設計原則取代 | v4 的設計原則 |
 | [collaboration-system-principles-draft.md](collaboration-system-principles-draft.md) | 協作系統的前提、效用與設計原則（共識草稿），原放根目錄 | 2026-12-07 封存，已整合進 v4 | v4 的目標與設計原則；整合時丟掉的內容記在 v4 歷史紀錄「整合時移出的內容」 |
-| [handoff-efficiency-plan.md](handoff-efficiency-plan.md) | 接棒、交棒效率改進方案（原 `docs/design/temp/plan.md`） | 2026-12-11 各項做完或決定不做，2026-12-14 封存 | 歷史紀錄 Q76–Q81；基準與複測在 `docs/design/temp/baseline.md` |
+| [handoff-efficiency-plan.md](handoff-efficiency-plan.md) | 接棒、交棒效率改進方案（原 `docs/design/temp/plan.md`） | 2026-12-11 各項做完或決定不做，2026-12-14 封存 | 歷史紀錄 Q76–Q81；基準與複測在 `experiments/handoff-efficiency/baseline.md` |
 | [verifier-layering-plan.md](verifier-layering-plan.md) | 驗證器分快速與完整兩層的規劃（原 `docs/design/temp/verifier-plan.md`） | 2026-12-10 兩階段做完，2026-12-14 封存 | 歷史紀錄 Q79、`AGENTS.md` 專用規則 7；使用者決定先不做的加速方向只記在這份的「以後可以改進的方向」 |
 | [改進建議261214.md](改進建議261214.md) | 2026-12-14 整體審查的 17 項發現（原在 `docs/design/temp/`） | 2026-12-14 17 項都做好，同日封存 | 歷史紀錄 2026-12-14 各筆；修正在程式與測試裡 |
+| [handoff-efficiency-optimisation.md](handoff-efficiency-optimisation.md) | Codex 提的接棒、交棒效率方案 r1、r2（原 `docs/design/temp/optimisation.md`） | 2026-12-14 使用者決定 r2 不做，同日封存 | r1 在歷史紀錄 Q81，r2 在 Q95 |

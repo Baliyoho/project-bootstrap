@@ -3,9 +3,9 @@
 
 只讀本機紀錄、只印數字，不複製紀錄內容。
 
-  python3 -X utf8 docs/design/temp/measure_handoff.py sessions [--since YYYY-MM-DD] [--until YYYY-MM-DD] [--list]
-  python3 -X utf8 docs/design/temp/measure_handoff.py verifier [--runs N]
-  python3 -X utf8 docs/design/temp/measure_handoff.py ab RUNS_DIR [RUNS_DIR ...]
+  python3 -X utf8 experiments/handoff-efficiency/measure_handoff.py sessions [--since YYYY-MM-DD] [--until YYYY-MM-DD] [--list]
+  python3 -X utf8 experiments/handoff-efficiency/measure_handoff.py verifier [--runs N]
+  python3 -X utf8 experiments/handoff-efficiency/measure_handoff.py ab RUNS_DIR [RUNS_DIR ...]
 
 sessions：讀 Claude Code 存在家目錄的本 repo 對話紀錄，找要求接棒或交棒的使用者訊息（短於 20 字、不是問句，
 以逗號句號切開後有一段以「接棒」或「交棒」結尾，例如「交棒」「好，先交棒」；「先查交棒那 26 秒」不算），
@@ -29,7 +29,7 @@ import subprocess
 import sys
 import time
 
-ROOT = pathlib.Path(__file__).resolve().parents[3]
+ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 
 def stamp(text):

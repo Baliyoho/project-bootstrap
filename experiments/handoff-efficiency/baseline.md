@@ -1,6 +1,6 @@
 # 接棒、交棒效率基準（2026-12-10 量）
 
-> 暫存區文件：效率改進方案（[plan.md](../../../archive/docs/handoff-efficiency-plan.md)）的比較基準。不是約束文件。數字只往後加新的一節，不改這裡的原值。
+> 效率改進方案（[plan.md](../../archive/docs/handoff-efficiency-plan.md)）的比較基準。不是約束文件。數字只往後加新的一節，不改這裡的原值。
 
 ## 怎麼量
 
@@ -50,7 +50,7 @@
 
 ## 基準 D：可靠性（handoff-ab，macOS）
 
-來源：[V4-RESULTS.md](../../../experiments/handoff-ab/V4-RESULTS.md)，現行範本 `2026-11-21.3`。
+來源：[V4-RESULTS.md](../handoff-ab/V4-RESULTS.md)，現行範本 `2026-11-21.3`。
 
 - **Claude Code**：17／17 PASS。
 - **Codex CLI**：14／17 PASS，FAIL 三格是 `v4-drift`（F20）、`v4-midway`（共用規則 7）、`v4-decide`（F53）。
@@ -81,7 +81,7 @@
 
 ### 2026-12-10 B1、B2 之後，handoff-ab（基準 D 的複測）
 
-細節在 [V4-RESULTS.md](../../../experiments/handoff-ab/V4-RESULTS.md) 第十二批，同樣 12 個情境跟改動前那一批比。
+細節在 [V4-RESULTS.md](../handoff-ab/V4-RESULTS.md) 第十二批，同樣 12 個情境跟改動前那一批比。
 
 - **可靠性**：Claude 12／12、Codex 11／12，都過門檻（通過）。
 - **效率**：沒變省（未達成）。Claude 讀取中位數 +9%、時間 +16%；Codex 讀取 +5%、時間 +6%。受測專案很小、每格只跑一次，量不出 B1、B2 的效果。

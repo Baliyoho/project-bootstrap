@@ -597,8 +597,8 @@ def step_rule_refs():
            % (scanned, len(must_flag), len(must_pass)))
     return True
 
-# 歷史紀錄的舊筆與 docs/design/temp/ 的過程稿不改，寫錯的留在原處。
-PAIR_SKIP = ('docs/history.md', 'docs/design/temp/', 'archive/')
+# 歷史紀錄的舊筆與封存的文件不改，寫錯的留在原處。
+PAIR_SKIP = ('docs/history.md', 'archive/')
 
 
 def step_requirement_pairs():

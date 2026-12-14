@@ -1,6 +1,6 @@
 """F46：同一組反例分別放進本 repo 的複本與新裝的部署專案，看兩邊的檢查各擋不擋得下。
 
-  python3 -X utf8 docs/design/temp/f46_parity.py
+  python3 -X utf8 tools/f46_parity.py
 
 複製的是本 repo 已提交的內容；只在系統暫存資料夾寫檔，macOS 約 1 分鐘。
 
@@ -21,7 +21,7 @@ import subprocess
 import sys
 import tempfile
 
-ROOT = pathlib.Path(__file__).resolve().parents[3]
+ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 sys.path.insert(0, str(ROOT / 'src'))
 import verify_bootstrap  # noqa: E402  只用 find_bash：Windows 上要避開 WSL 的 bash

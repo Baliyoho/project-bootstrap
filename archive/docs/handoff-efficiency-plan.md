@@ -1,10 +1,10 @@
 # 接棒、交棒效率改進方案
 
-> 暫存區文件，不是約束文件。基準在 [baseline.md](../../docs/design/temp/baseline.md)。2026-12-10 使用者要求：可靠性至少保留 80%，接棒、交棒的時間與 token 都砍半。
+> 暫存區文件，不是約束文件。基準在 [baseline.md](../../experiments/handoff-efficiency/baseline.md)。2026-12-10 使用者要求：可靠性至少保留 80%，接棒、交棒的時間與 token 都砍半。
 
 ## 目標與門檻
 
-- **效率**：本 repo 真實接棒與交棒的中位數，跟[基準 A](../../docs/design/temp/baseline.md#基準-a本-repo-真實的接棒與交棒主要基準) 比：
+- **效率**：本 repo 真實接棒與交棒的中位數，跟[基準 A](../../experiments/handoff-efficiency/baseline.md#基準-a本-repo-真實的接棒與交棒主要基準) 比：
   - 總讀取與秒數都降到一半以下。
   - 新讀進與輸出也要降，但不設門檻。
 - **可靠性**：「保留 80%」是以下兩件事（2026-12-10 使用者確認，Q76）：
@@ -14,7 +14,7 @@
 
 ## 成本從哪來
 
-細節在[基準 C](../../docs/design/temp/baseline.md#基準-c一輪裡時間花在哪抽-3-次接棒3-次交棒的逐步時間軸)。三個來源：
+細節在[基準 C](../../experiments/handoff-efficiency/baseline.md#基準-c一輪裡時間花在哪抽-3-次接棒3-次交棒的逐步時間軸)。三個來源：
 
 1. **驗證器慢又重複跑**：一次 36 秒，接棒常跑 2–3 次。
 2. **來回次數多**：每回一次話就重讀整段對話。交棒時 session 已長，每回話約 30 萬 token。
@@ -42,7 +42,7 @@
 1. **第一步做完**：
    - 跑 `measure_handoff.py verifier`，跟基準 B 比。
    - 跑 `tools/verify_mutants.py` 全套與 `project_bootstrap.mutants` 全套（背景，約 20 分鐘），全部 killed 才算驗證器沒變弱。
-2. **之後實際接棒、交棒各至少 3 輪**：跑 `measure_handoff.py sessions --since <第一步上線日>`，中位數跟基準 A 比，結果加在 [baseline.md](../../docs/design/temp/baseline.md) 末尾新的一節。
+2. **之後實際接棒、交棒各至少 3 輪**：跑 `measure_handoff.py sessions --since <第一步上線日>`，中位數跟基準 A 比，結果加在 [baseline.md](../../experiments/handoff-efficiency/baseline.md) 末尾新的一節。
 3. **第二步若採用**：照專用規則 8 請准後跑 handoff-ab，挑跟接棒、交棒相關的情境，Claude 與 Codex 各一輪，同一決策合計不超過 24 次呼叫，跟基準 D 比。
 
 ## 進度
@@ -77,7 +77,7 @@
   - `tools/repo_handoff.py handoff`：核對標記、改回已交棒、填交接時間、驗證、提交、推送一次做完；repo-handoff-snapshot 食譜寫明合成三次呼叫。交棒 6–10 → 3–4 次回話。
   - `HANDOFF.md` 的 handoff-ab 操作細節搬到 `experiments/handoff-ab/README.md`，HANDOFF 10.1 → 8.8 KB。
   - 預估接棒讀取約 27 萬、交棒約 90–100 萬：未驗證，跟效率複測一起量。
-- 2026-12-11：評估 [optimisation.md](../../docs/design/temp/optimisation.md) 的 r1 Q，使用者只採用 Codex 改名工具名（Q81）：專用規則 7 寫明 Codex 桌面版用 `set_thread_title`，省掉接棒第一次只為找工具的回話（12-11 那輪約 2.4 萬 token、6 秒）。效果未驗證，看下一次真實 Codex 接棒。
+- 2026-12-11：評估 [optimisation.md](handoff-efficiency-optimisation.md) 的 r1 Q，使用者只採用 Codex 改名工具名（Q81）：專用規則 7 寫明 Codex 桌面版用 `set_thread_title`，省掉接棒第一次只為找工具的回話（12-11 那輪約 2.4 萬 token、6 秒）。效果未驗證，看下一次真實 Codex 接棒。
 
 ## handoff-ab 驗證批次（2026-12-10 已跑）
 

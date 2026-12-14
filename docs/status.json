@@ -837,7 +837,7 @@
           "scope": "對本 repo 受版控的 Markdown 用解析器再查一次死連結，跟驗證器的正規式檢查互為第二意見"
         },
         {
-          "path": "docs/design/temp/f46_parity.py",
+          "path": "tools/f46_parity.py",
           "scope": "同一組反例在本 repo 複本與新裝專案各跑一次"
         },
         {

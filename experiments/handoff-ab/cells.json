@@ -17,7 +17,7 @@
     "F30": {"checks": ["tools/release.py", "tests/test_release_repo.py"]},
     "F36": {"checks": ["tests/test_bootstrap_repo.py"]},
     "F42a": {"checks": ["src/kit/capabilities.json", "tests/test_bootstrap_repo.py"]},
-    "F46": {"checks": ["tools/verify_bootstrap.py", "tests/test_mdlinks_repo.py", "docs/design/temp/f46_parity.py"]},
+    "F46": {"checks": ["tools/verify_bootstrap.py", "tests/test_mdlinks_repo.py", "tools/f46_parity.py"]},
     "F51": {"checks": ["tools/verify_bootstrap.py"]},
     "F1": {"reviewed": ["v4-takeover"]},
     "F2": {"reviewed": ["v4-takeover"]},

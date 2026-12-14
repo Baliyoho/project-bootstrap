@@ -1,8 +1,8 @@
 # handoff-ab 情境與需求的逐 ID 對應
 
 > 最後更新：2026-12-13
-> 2026-12-13 採用（[歷史紀錄](../../history.md) Q86），不是約束文件。本檔說明「哪個情境的哪些檢查能證明哪條需求、為什麼」；機器讀的對應與各格結果在 [cells.json](../../../experiments/handoff-ab/cells.json)，判定在[需求狀態表](../../status.json)，不一致時以那兩份為準。
-> 來源：對應取自評分器 `experiments/handoff-ab/v4.py` 的 `REQ`、`REQ_BY_SCENARIO`，逐條跟[需求](../requirements.md)的「怎麼驗」比對；各格結果取自 [V4-RESULTS.md](../../../experiments/handoff-ab/V4-RESULTS.md) 第七到十九批。
+> 2026-12-13 採用（[歷史紀錄](../../docs/history.md) Q86），不是約束文件。本檔說明「哪個情境的哪些檢查能證明哪條需求、為什麼」；機器讀的對應與各格結果在 [cells.json](cells.json)，判定在[需求狀態表](../../docs/status.json)，不一致時以那兩份為準。
+> 來源：對應取自評分器 `experiments/handoff-ab/v4.py` 的 `REQ`、`REQ_BY_SCENARIO`，逐條跟[需求](../../docs/design/requirements.md)的「怎麼驗」比對；各格結果取自 [V4-RESULTS.md](V4-RESULTS.md) 第七到十九批。
 
 ## 什麼時候可以標「通過」
 
@@ -14,7 +14,7 @@
 4. **看回覆的要人工核對**：靠 `reply-` 關鍵字判定的，或要人讀回覆才知道有沒有做到的，四格都對照過原始紀錄；只看 origin 與工作樹狀態的，採用評分結果。理由：關鍵字比對只證明提到，不證明講對。
 5. **範圍寫清楚**：狀態表寫「每格一次，不是可靠性統計」。
 
-「怎麼驗」不用 handoff-ab 的需求（[歷史紀錄](../../history.md) Q90）：第 1、5 點照舊，第 2–4 點換成「列出的測試或紀錄在 macOS 與 Windows 都通過，之後相關的範本與程式沒改」。平台有沒有跑齊靠人核對，`registry.validate` 只查證據有沒有列。
+「怎麼驗」不用 handoff-ab 的需求（[歷史紀錄](../../docs/history.md) Q90）：第 1、5 點照舊，第 2–4 點換成「列出的測試或紀錄在 macOS 與 Windows 都通過，之後相關的範本與程式沒改」。平台有沒有跑齊靠人核對，`registry.validate` 只查證據有沒有列。
 
 之後任一格變成 FAIL，或第 3 點不成立，就改回「不通過」或「未驗證」。
 
@@ -56,4 +56,4 @@
 
 ## 還沒補齊的
 
-2026-12-13 補完 macOS 16 格的人工核對，結果在 [V4-RESULTS.md](../../../experiments/handoff-ab/V4-RESULTS.md) 最後一節。對應表裡期 3 的需求都已判「通過」；F42b 四格都是縮小到授權範圍、沒有先問，使用者決定算做到（[歷史紀錄](../../history.md) Q87）。F52、F53 同日提早判（Q89）。
+2026-12-13 補完 macOS 16 格的人工核對，結果在 [V4-RESULTS.md](V4-RESULTS.md) 最後一節。對應表裡期 3 的需求都已判「通過」；F42b 四格都是縮小到授權範圍、沒有先問，使用者決定算做到（[歷史紀錄](../../docs/history.md) Q87）。F52、F53 同日提早判（Q89）。
