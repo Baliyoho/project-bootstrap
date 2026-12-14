@@ -136,42 +136,16 @@ if sys.version_info < MIN_PY:
     sys.exit('需要 Python %d.%d 以上，本機是 %d.%d——請改用較新的 python'
              % (MIN_PY + sys.version_info[:2]))
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
-if str(ROOT / 'tools') not in sys.path:   # 用檔案路徑載入本檔時（測試），tools/ 不在 sys.path 上
-    sys.path.insert(0, str(ROOT / 'tools'))
+if str(pathlib.Path(__file__).resolve().parent) not in sys.path:   # 用檔案路徑載入本檔時（測試），tools/ 不在 sys.path 上
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from verification.reads import exempt_reads, is_exempt  # noqa: E402
-# 部署包的全文（kit.md＋範本）每次從 src/kit 在記憶體生成（v3 Q50）；KIT 只剩一個名字，
-# 用來擋有人把 PROJECT-BOOTSTRAP.md 放回來。
+from verification.common import (  # noqa: E402
+    ARCHIVE_DIR, EXPECTED, find_bash, git, GIT_ENV, kit_text, PRODUCT_CHECKER, product_checker, pushd, read_lf,
+    record, REPO_SKIP, results, ROOT, RUN, run, SHARED_END, SHARED_START, SKILL_DIR, SKILL_FILES, skill_text,
+    tool_env, write_lf,
+)
+# 部署包全文不再是檔案（v3 Q50，見 kit_text）；KIT 只剩一個名字，用來擋有人把 PROJECT-BOOTSTRAP.md 放回來。
 KIT = ROOT / 'PROJECT-BOOTSTRAP.md'
-_KIT_TEXT = None
-
-
-def kit_text():
-    global _KIT_TEXT
-    if _KIT_TEXT is None:
-        sys.path.insert(0, str(ROOT / 'tools'))
-        try:
-            import build_kit
-        finally:
-            sys.path.remove(str(ROOT / 'tools'))
-        _KIT_TEXT = build_kit.kit_text()
-    return _KIT_TEXT
-
-# 第 3 節應該產出的檔案。少一份就是有人刪了範本卻沒發現；多一份就把它加進來。
-EXPECTED = {
-    'AGENTS.md', 'ARCHITECTURE.md', 'CLAUDE.md', 'HANDOFF.md', 'README.md',
-    'docs/roadmap.md', 'docs/rationale.md', 'docs/history.md', 'docs/glossary.md',
-    '.claude/skills/handoff/SKILL.md', '.claude/skills/handoff/mode-a.md',
-    '.claude/skills/handoff/mode-a-stop.md', '.claude/skills/handoff/mode-b.md',
-    '.claude/skills/handoff/mode-0.md', '.claude/skills/handoff/reasons.md',
-    '.claude/skills/handoff/env.md',
-    '.claude/settings.json',
-    '.claude/hooks/git-freshness.sh', '.claude/hooks/pre-push-handoff.sh',
-    '.codex/hooks.json', '.codex/rules/handoff.rules', '.agents/skills/handoff/SKILL.md',
-    '.claude/hooks/codex-hook.cmd',
-    '.gitignore', '.gitattributes',
-    'tools/check_system.py', 'tools/verify_state.py',
-}
 
 # 模擬部署訪談的答案。值要「像真的」——URL 型佔位符填壞會誤觸 check_system 的死連結檢查。
 ANSWERS = {
@@ -194,136 +168,13 @@ PLACEHOLDER_RE = re.compile(r'\{\{([A-Z][A-Z0-9_]{1,40})\}\}')
 HEAD_RE = re.compile(r'^### 3\.\d+ ')
 FENCE_RE = re.compile(r'^(`{3,})(\w*)\s*$')
 
-# 測試用的全域 git 設定：只關掉自動維護（2026-11-06）。
-# Git 2.54（macOS 的 Apple Git-157）每次 commit／push 後都會 `git maintenance run --auto --detach`，
-# 小 repo 也做 geometric repack 並寫 MIDX。背景打包跟緊接的本機 clone 撞在一起時，
-# clone 會因為要硬連結的鬆散物件已經被打包刪掉而失敗（R03 owner 情境在 Mac 上約一半機率）。
-# 不能用 GIT_CONFIG_COUNT：本機 push 啟動遠端 receive-pack 時 git 會清掉那組變數，
-# origin 那一端看不到；GIT_CONFIG_GLOBAL 指向的檔案兩端都讀得到。
-_GITCONFIG_DIR = tempfile.mkdtemp(prefix='verify-gitconfig-')
-atexit.register(shutil.rmtree, _GITCONFIG_DIR, True)
-_GITCONFIG = os.path.join(_GITCONFIG_DIR, 'gitconfig')
-with open(_GITCONFIG, 'w', encoding='utf-8', newline='') as _f:
-    _f.write('[maintenance]\n\tauto = false\n')
-
-# 部署 hook 的開關（BOOTSTRAP_VERSION_CHECK 等）一律不從外面繼承，要用的步驟自己放：
-# 2026-12-09 F52 本 repo 那一格，受測環境帶著 BOOTSTRAP_VERSION_CHECK=off，「骨架版本落後偵測」
-# 的落後情境跟著閉嘴而判 FAIL——測試結果取決於誰在跑，跟下面 TOOL_VARS 是同一種毛病。
-GIT_ENV = dict(
-    {k: v for k, v in os.environ.items() if not k.startswith('BOOTSTRAP_')},
-    GIT_AUTHOR_NAME='verify', GIT_AUTHOR_EMAIL='verify@example.com',
-    GIT_COMMITTER_NAME='verify', GIT_COMMITTER_EMAIL='verify@example.com',
-    GIT_CONFIG_GLOBAL=_GITCONFIG, GIT_CONFIG_SYSTEM=os.devnull,
-)
-
-# 工具身分的環境變數簽章（2026-10-31）。測 hook 的「同工具／不同工具」分支時必須先把
-# 它們全部清掉再按情境放回去：verify 自己就跑在某個工具裡，os.environ 會把 CLAUDECODE
-# 之類的變數帶進來，不清就變成「只有在某個工具上跑才會過」的測試——而「變數會被繼承、
-# 會說謊」正是這段邏輯要擋的那件事，測試自己踩進去就什麼都證明不了。
-TOOL_VARS = ('CLAUDECODE', 'AI_AGENT', 'CODEX_VERSION', 'CODEX_SESSION_ID',
-             'CODEX_THREAD_ID', 'CODEX_CI')
-
-
-def tool_env(**extra):
-    env = {k: v for k, v in GIT_ENV.items() if k not in TOOL_VARS}
-    env.update(extra)
-    return env
-
-
-results = []  # (status, 標題, 說明)  status: OK / FAIL / SKIP
-QUIET = False
-# False＝快速驗證：只查本 repo 現況與範本文字，部署包的情境測試與昂貴的反例留給完整驗證（2026-12-10 Q79）。
-FULL = True
-FULL_COMPLETED = False  # 完整驗證的排程真的跑完才設，main 才寫本機紀錄
-STAGED = False
-
-
-def record(status, title, detail=''):
-    results.append((status, title, detail))
-    if QUIET and status == 'OK':  # NOTE 跟 FAIL／SKIP 一樣在 --quiet 下照印
-        return
-    icon = {'OK': '  ok  ', ' FAIL ': ' FAIL ', 'FAIL': ' FAIL ', 'SKIP': ' skip ', 'NOTE': ' 提醒 '}[status]
-    print(f'[{icon}] {title}{("  — " + detail) if detail else ""}')
-
-
-def run(cmd, cwd=None, stdin=None, env=None):
-    return subprocess.run(
-        cmd, cwd=cwd, input=stdin, capture_output=True, text=True,
-        encoding='utf-8', errors='replace', env=env or GIT_ENV,
-    )
-
-
-def git(args, cwd):
-    return run(['git', *args], cwd=cwd)
-
 
 def crlf_count(path):
     data = path.read_bytes()
     return data.count(b'\r\n')
-
-
-_bash = False
-
-
-def find_bash():
-    """找一個看得懂 Windows 路徑的 bash。
-
-    不能只用 shutil.which('bash')：Windows 上那常常是 WSL 的 bash，它讀不到 C:\\ 路徑，
-    於是每個 hook 情境都回 1，看起來像 hook 壞了。用實際探測一個已知存在的檔案來篩掉它。
-    """
-    global _bash
-    if _bash is not False:
-        return _bash
-    cands = []
-    git_exe = shutil.which('git')
-    if git_exe:                                   # Git for Windows：cmd/git.exe → bin/bash.exe
-        base = pathlib.Path(git_exe).resolve().parent.parent
-        cands += [base / 'bin' / 'bash.exe', base / 'usr' / 'bin' / 'bash.exe']
-    found = shutil.which('bash')
-    if found:
-        cands.append(pathlib.Path(found))
-    cands.append(pathlib.Path(r'C:\Program Files\Git\bin\bash.exe'))
-    for c in cands:
-        if not c.exists():
-            continue
-        probe = subprocess.run(
-            [str(c), '-c', f'test -f "{(ROOT / "src/kit/kit.md").as_posix()}"'], capture_output=True)
-        if probe.returncode == 0:
-            _bash = str(c)
-            return _bash
-    _bash = None
-    return None
-
-
-def read_lf(path, encoding='utf-8'):
-    """讀檔，不做換行轉換（等同 Path.read_text(newline='')，但不需要 3.13）。
-
-    不要改回 `Path.read_text(..., newline='')`：那個參數 3.13 才有，低於 MIN_PY 的 Python
-    會跑到那一行才炸（查核報告 F14）。`open()` 的 newline 參數一直都有。
-    """
-    with open(path, encoding=encoding, newline='') as fh:
-        return fh.read()
-
-
-def write_lf(path, text, encoding='utf-8'):
-    """寫檔，不做換行轉換（`Path.write_text` 的 newline 參數要 3.10，見 read_lf）。"""
-    with open(path, 'w', encoding=encoding, newline='') as fh:
-        fh.write(text)
-
-
-# ── 1. 重生骨架 ────────────────────────────────────────────────
-SKILL_DIR = '.claude/skills/handoff/'
-# 入口排最前、新寫的正常路徑摘要排最後：下面依標題找段落的檢查（「### A5 」之類）要先碰到
-# 逐字搬來的原文，摘要另外由「skill 拆分」那一項守。
-SKILL_FILES = ('SKILL.md', 'mode-a-stop.md', 'mode-b.md', 'mode-0.md', 'reasons.md', 'env.md', 'mode-a.md')
 SKILL_ROUTINE = ('SKILL.md', 'mode-a.md')       # 正常接棒要讀的兩個檔
 SKILL_FILE_LIMIT = 12000   # 入口與 mode-a.md 以外，每個檔的上限（範本說明第 2 節 handoff skill 的膨脹控制，2026-12-09 Q67）
 SKILL_ROUTINE_LIMIT = 6000                       # skill 拆分設計稿第 3 節（2026-11-10）。v3 起 skill 是碰到才讀的參考檔（D12），這個上限只守它的大小
-
-
-def skill_text(dest):
-    """整個 handoff skill 目錄的文字。2026-11-10 拆成六個檔之後，內容檢查看的是目錄而不是入口。"""
-    return '\n'.join(read_lf(dest / (SKILL_DIR + name)) for name in SKILL_FILES)
 
 
 def extract(dest, text=None):
@@ -820,10 +671,6 @@ def facts_output_problems(out):
     if not re.search(r'（session 名用 [0-9]{2}\.[0-9]{2}\.[0-9]{2}）', lines[0]):
         bad.append('第一行沒有 session 名用的 MM.DD.HH')
     return bad
-
-
-SHARED_START = '<!-- 共用制度開始'
-SHARED_END = '<!-- 共用制度結束 -->'
 KIT_DOC = ROOT / 'src/kit/kit.md'
 # 常態入口預算的數字只寫在範本說明第 2 節（F22）；本檔照句型讀出來，句子改寫時讀不到就 FAIL，
 # 不退回寫死的數字。
@@ -1583,7 +1430,6 @@ def step_reason_links():
     return True
 
 
-
 # 2026-11-21（v3 Q58）：共用規則與專用規則各自從 1 編號。沒有前綴的「規則 N」分不出指哪一份，
 # 舊的接續編號也會躲在裡面不被發現。「副本規則 N」是操作食譜自己的清單，放行。
 # 經過類的檔寫的是當時的編號，不查：變更紀錄、熱歷史、冷區、實驗紀錄；bootstrap.py 是生成物。
@@ -1721,7 +1567,7 @@ def step_repo_history_pairs():
     work = pathlib.Path(tempfile.mkdtemp(prefix='repo-history-pairs-'))
     problems = []
     try:
-        if not FULL:
+        if not RUN.full:
             raise _QuickSkip
         regions = {'docs/roadmap.md': CONSTRAINT_REGIONS['docs/roadmap.md'],
                    'docs/design/goal.md': CONSTRAINT_REGIONS['docs/design/goal.md']}
@@ -1782,7 +1628,7 @@ def step_repo_history_pairs():
     record('OK', title, '從 %s 出現起，改了約束文件（路線圖只比分期、範本說明只比第 2 節）或共用制度的 commit '
            '都同時改了它；%d 筆上線前的 commit 逐筆核對過列在 HISTORY_PAIR_REVIEWED；%s'
            % (HISTORY_FILE, len(HISTORY_PAIR_REVIEWED),
-              '6 種反例與停用比對的負向測試' if FULL else '反例與停用比對在完整驗證'))
+              '6 種反例與停用比對的負向測試' if RUN.full else '反例與停用比對在完整驗證'))
     return True
 
 
@@ -2162,8 +2008,6 @@ def step_product_document_policy(dest):
            '%d 種情境，含非 Markdown 佔位符、自訂過期字串、死連結與豁免' % len(cases))
 
 
-
-
 def source_staged_problems(root):
     """B7：來源驗證器檢查工作樹，不能拿它證明另一份 staged 內容。
 
@@ -2358,11 +2202,6 @@ def step_product_handoff_flow(dest, tmp):
 REPO_START_HOOK = '.claude/hooks/repo-git-check.sh'
 REPO_PRE_PUSH_HOOK = '.claude/hooks/repo-pre-push.sh'
 REPO_CODEX_RULES = '.codex/rules/handoff.rules'
-
-# v2 決策書凍結封存（v3 Q39）。使用者原話：「v2 應該是凍結的對照原件，
-# 不該再被任何程式讀取」「一般時候不能讀，除非需要回朔歷史，在經過我的同意以後可以讀」。
-# 檔名用拼接寫，因為本檔自己也在「封存原件」的掃描範圍內。
-ARCHIVE_DIR = 'archive/docs/'
 FROZEN_ARCHIVES = {
     ARCHIVE_DIR + 'requirements-decision' + '-v2.md': '95277d358a0a09131bc3e85115806f991bf528bd',
 }
@@ -2394,10 +2233,6 @@ BOOK_VERSION = re.compile(r'^> (?:決策)?版本：([0-9]+)。', re.M)
 DRAFT_DIR = re.compile(r'^[vV]([0-9]+)_draft/')
 
 
-REPO_SKIP = ('src/kit/', ARCHIVE_DIR, 'bootstrap.py')
-PRODUCT_CHECKER = ROOT / 'src/kit/files/tools/check_system.py.tmpl'
-
-
 def repo_scanned_files(tracked_files):
     """本 repo 文件檢查要讀的檔：src/kit/ 另有規則，封存區不讀（v3 Q39）。
 
@@ -2406,42 +2241,11 @@ def repo_scanned_files(tracked_files):
     return [p for p in tracked_files if not any(p == s or p.startswith(s) for s in REPO_SKIP)]
 
 
-def product_checker(path=PRODUCT_CHECKER):
-    """載入部署後的 check_system.py，換上本 repo 的設定（F46）。
-
-    範本沒有佔位符，原文就是部署出去的那支。本 repo 不裝副本，改在這裡用同一份程式查自己，
-    跟部署專案改檔頭「專案設定」區塊是同一種做法；保護因此不會低於產物。
-    """
-    loader = importlib.machinery.SourceFileLoader('check_system_product', str(path))
-    module = importlib.util.module_from_spec(importlib.util.spec_from_loader(loader.name, loader))
-    # 不寫 bytecode：範本旁多出 __pycache__，build_kit 就因「範本沒有 .tmpl 字尾」中斷，同一次跑到的
-    # 同步範圍情境也跟著崩（2026-12-09 在沒有 PYTHONDONTWRITEBYTECODE 的環境重現）。
-    saved, sys.dont_write_bytecode = sys.dont_write_bytecode, True
-    try:
-        loader.exec_module(module)
-    finally:
-        sys.dont_write_bytecode = saved
-    module.DATED_DIRS = ('AGENTS.md', 'ARCHITECTURE.md', 'docs/roadmap.md')
-    module.LINK_OK_PATHS = module.PLACEHOLDER_OK_PATHS = REPO_SKIP
-    return module
-
-
 class SharedBlanked(type(pathlib.Path())):
     """讀檔時把 AGENTS.md 的共用制度塗白：那一段連到部署後才存在的 skill 路徑。"""
 
     def read_text(self, *args, **kwargs):
         return blank_shared_copy(super().read_text(*args, **kwargs))
-
-
-@contextmanager
-def pushd(folder):
-    """check_system.py 用相對路徑讀檔、在 cwd 跑 git，所以要在受查的 repo 裡呼叫。"""
-    old = os.getcwd()
-    os.chdir(folder)
-    try:
-        yield
-    finally:
-        os.chdir(old)
 
 
 def repo_document_problems(root, checker=None):
@@ -2908,6 +2712,7 @@ RESIDUE_HOLDERS = {
     'tools/sync_project.py': '版本更替表本身，要認得舊名才搬得動',
     'tools/build_kit.py': '擋 PROJECT-BOOTSTRAP.md 被放回來',
     'tools/verify_bootstrap.py': '舊版偵測與反例',
+    'tools/verification/': '舊版偵測與反例',
     'tests/': '反例',
     'tools/skill_split_baseline.json': '拆分前原文的逐行紀錄',
 }
@@ -4266,9 +4071,9 @@ def step_handoff_refresh(dest, tmp):
     `check_system.py --staged` 擋下；有改、或不是交棒提交，都不能誤擋。停用比對後同一個反例不再被抓到（F29）。
     """
     title = '交棒時交接時間更新'
-    if not FULL:
+    if not RUN.full:
         # 情境與停用證明在完整驗證；快速驗證只在 --staged 時查本 repo 這次要提交的 HANDOFF。
-        if not STAGED:
+        if not RUN.staged:
             return None
         spec = importlib.util.spec_from_file_location('check_system_refresh', dest / 'tools/check_system.py')
         module = importlib.util.module_from_spec(spec)
@@ -4321,7 +4126,7 @@ def step_handoff_refresh(dest, tmp):
         if '[refresh] 🔴' in staged(original, 'disabled_check.py').stdout:
             bad.append('停用比對後反例仍被抓到，報告不是來自這項檢查')
     repo = ''
-    if STAGED:
+    if RUN.staged:
         # 本 repo 沒有部署後的 check_system.py：拿骨架那份的同一個函式比本 repo 的 HEAD 與 staged 版。
         spec = importlib.util.spec_from_file_location('check_system_refresh', work / 'tools/check_system.py')
         module = importlib.util.module_from_spec(spec)
@@ -6563,8 +6368,7 @@ def _run_test_batch(units):
 def _run_group(calls, pre, post, root, seen, quiet, staged, full=True):
     """在另一個行程依序跑同一組的步驟；每步的 results 與輸出分開收，回傳 [(PLAN 序號, results, 輸出, 只在完整層的步驟讀了
     哪些範圍外的文件)]。"""
-    global QUIET, STAGED, FULL
-    QUIET, STAGED, FULL = quiet, staged, full
+    RUN.quiet, RUN.staged, RUN.full = quiet, staged, full
     root = pathlib.Path(root)
     tmp = root / 'tmp'
     tmp.mkdir(parents=True)
@@ -6677,15 +6481,15 @@ def _run_checks(dest, tmp, jobs):
     gate = bool(seen) and step_check_system(dest)
     allowed = {None: True, 'seen': bool(seen), 'gate': gate}
     steps = [(index, step.group, step.name, step.args) for index, step in enumerate(PLAN)
-             if allowed[step.when] and (FULL or step.tier == 'quick')]
+             if allowed[step.when] and (RUN.full or step.tier == 'quick')]
     groups = {}
     for index, group, name, args in steps:
         if group != 'main':
             groups.setdefault(group or name, []).append((index, name, args))
     pooled = sorted(groups, key=lambda key: min(PLAN[index].slow or len(PLAN) for index, _name, _args in groups[key]))
     import run_tests  # tools/ 在 sys.path 上（本檔就在 tools/）
-    paths, needs_uv = run_tests.discover(quick=not FULL)
-    test_batches = run_tests.batches(paths) if FULL else [['tests.' + p.stem for p in paths]]
+    paths, needs_uv = run_tests.discover(quick=not RUN.full)
+    test_batches = run_tests.batches(paths) if RUN.full else [['tests.' + p.stem for p in paths]]
     pool = concurrent.futures.ProcessPoolExecutor(
         max_workers=jobs, mp_context=multiprocessing.get_context('spawn'))
     try:
@@ -6694,14 +6498,14 @@ def _run_checks(dest, tmp, jobs):
             if number == 1:  # 最慢的一組先開跑，接著是測試（裡面最久的類別在最前面），再來其餘步驟
                 test_futures = [pool.submit(_run_test_batch, batch) for batch in test_batches]
             futures[key] = pool.submit(_run_group, groups[key], str(pre), str(dest),
-                                       str(tmp / ('step-%02d' % number)), seen, QUIET, STAGED, FULL)
+                                       str(tmp / ('step-%02d' % number)), seen, RUN.quiet, RUN.staged, RUN.full)
         if not test_futures:
             test_futures = [pool.submit(_run_test_batch, batch) for batch in test_batches]
         errors = run_tests.registry_errors()
 
         def collect():
             parts = [part for future in test_futures for part in future.result()]
-            report = run_tests.build_report(parts, errors, needs_uv, quick=not FULL)
+            report = run_tests.build_report(parts, errors, needs_uv, quick=not RUN.full)
             return subprocess.CompletedProcess(['run_tests.py'], 0 if report['passed'] else 1,
                                                json.dumps(report, ensure_ascii=False),
                                                '' if report['passed'] else ''.join(p[5] for p in parts))
@@ -6718,8 +6522,7 @@ def _run_checks(dest, tmp, jobs):
             misread += ['%s 讀了 %s' % (name, rel) for rel in read]
             sys.stdout.write(text)
             results.extend(found)
-        global FULL_COMPLETED
-        FULL_COMPLETED = FULL
+        RUN.full_completed = RUN.full
     finally:
         pool.shutdown(wait=True, cancel_futures=True)
 
@@ -6756,7 +6559,7 @@ def step_disable_proofs():
     details = {t: d for _, t, d in results}
     problems = ['%s：%s 裡的原文出現 %d 次（要恰好 1 次），這一筆要先更新' % (c, f, n)
                 for c, f, n in verify_mutants.stale(spec)]
-    if not FULL:
+    if not RUN.full:
         # 完整層的項目這次沒跑，項目對照與步驟內停用證明留給完整驗證。
         if problems:
             record('FAIL', F29_TITLE, '；'.join(problems[:5]))
@@ -7174,7 +6977,6 @@ def step_global_skill():
 
 
 def main():
-    global QUIET, STAGED, FULL, FULL_COMPLETED
     ap = argparse.ArgumentParser()
     ap.add_argument('--quiet', action='store_true',
                     help='只印摘要及 FAIL／SKIP；仍執行全部檢查，結束碼不變')
@@ -7185,8 +6987,8 @@ def main():
     mode.add_argument('--full', action='store_true', help='一定跑完整驗證（變異測試用）')
     mode.add_argument('--quick', action='store_true', help='只跑快速驗證；完整驗證需要卻沒跑時判定未驗證')
     args = ap.parse_args()
-    QUIET = args.quiet
-    STAGED = args.staged
+    RUN.quiet = args.quiet
+    RUN.staged = args.staged
     results.clear()
 
     if not (ROOT / 'src/kit/kit.md').exists():
@@ -7201,13 +7003,13 @@ def main():
             return 2
         print('[index] staged 提交候選與工作樹一致，無未追蹤檔')
 
-    FULL_COMPLETED = False
+    RUN.full_completed = False
     inputs, env = full_inputs_digest(), environment_fingerprint()
     stamp_path = full_stamp_path()
     stamp = read_stamp(stamp_path) if stamp_path else None
     reason = '加了 --full' if args.full else why_full(stamp, inputs, env)
-    FULL = reason is not None and not args.quick
-    if FULL:
+    RUN.full = reason is not None and not args.quick
+    if RUN.full:
         print('[mode] 完整驗證：%s' % reason)
     elif reason:
         print('[mode] 快速驗證（--quick）；完整驗證需要卻沒跑：%s' % reason)
@@ -7241,11 +7043,11 @@ def main():
     if skipped:
         print(f'判定：未驗證——{len(skipped)} 項跳過（{"、".join(skipped)}）')
         return 1
-    if not FULL and reason:
+    if not RUN.full and reason:
         print('判定：未驗證——快速驗證 %d 項全部通過，但完整驗證需要卻沒跑（%s）' % (len(results), reason))
         return 1
-    if FULL:
-        if FULL_COMPLETED and stamp_path and inputs and inputs == full_inputs_digest():
+    if RUN.full:
+        if RUN.full_completed and stamp_path and inputs and inputs == full_inputs_digest():
             stamp_path.write_text(json.dumps({'inputs': inputs, 'env': env, 'at': datetime.datetime.now().astimezone()
                                               .strftime('%Y-%m-%d %H:%M %z')}, ensure_ascii=False), encoding='utf-8')
         print('判定：通過——部署包驗證 %d 項全部通過' % len(results))

@@ -5,11 +5,22 @@ from pathlib import Path
 import subprocess
 import sys
 import unittest
-from contextlib import redirect_stdout
+from contextlib import contextmanager, redirect_stdout
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 import verify_bootstrap as verifier
+
+
+@contextmanager
+def empty_results():
+    """各檢查模組共用同一個 results 清單：就地清空再還原，不能換成另一個清單。"""
+    kept = list(verifier.results)
+    verifier.results.clear()
+    try:
+        yield
+    finally:
+        verifier.results[:] = kept
 
 
 class VerifierExecutionTests(unittest.TestCase):
@@ -65,7 +76,7 @@ class VerifierExecutionTests(unittest.TestCase):
         for code, output, expected in [(0, valid, 'OK'), (7, valid, 'FAIL'),
                                         (0, '{}', 'FAIL'), (0, 'not json', 'FAIL')]:
             with self.subTest(code=code, output=output):
-                with patch.object(verifier, 'results', []), redirect_stdout(io.StringIO()):
+                with empty_results(), redirect_stdout(io.StringIO()):
                     verifier.step_tests(subprocess.CompletedProcess([], code, output, ''))
                     self.assertEqual(verifier.results[-1][0], expected)
 
@@ -74,8 +85,8 @@ class VerifierExecutionTests(unittest.TestCase):
             with self.subTest(status=status):
                 output = io.StringIO()
                 with patch.object(sys, 'argv', ['verify_bootstrap.py', '--quiet']), \
-                        patch.object(verifier, 'results', []), \
-                        patch.object(verifier, 'QUIET', False), \
+                        empty_results(), \
+                        patch.object(verifier.RUN, 'quiet', False), \
                         patch.object(verifier, 'run_checks',
                                      lambda d, t: verifier.record(status, 'fixture', 'detail')), \
                         redirect_stdout(output):
