@@ -11,6 +11,10 @@
   python -X utf8 tools/verify_bootstrap.py --keep   # 保留產生的骨架供人工檢查
   python -X utf8 tools/verify_bootstrap.py --full   # 一定跑完整驗證（變異測試用）
 
+程式分在 tools/verification/：`common` 共用工具、`deployed` 重生骨架與部署後情境、`hooks` hook 與接線、`documents`
+本 repo 的文件、`wording` 規則與 skill 的文字、`syncing` 同步工具、`development` 開發環境與產物、`reads` 完整驗證的
+輸入範圍；本檔只有入口、`PLAN` 排程與兩層的判斷（2026-12-14 拆分，指令與判定文字不變）。
+
 檢查項一覽（守什麼、失敗代表什麼；這是唯一的一份清單，增減檢查項時改這裡；
 取捨經過看 Git 歷史）：
 
@@ -102,31 +106,21 @@ Python 版本下限：兩支維護工具、安裝程式與開發環境都是 3.1
 本工具唯讀本 repo，只在系統暫存區寫檔。
 """
 import argparse
-import atexit
 import concurrent.futures
 import datetime
-import difflib
 import hashlib
+import io
 import json
+import multiprocessing
 import os
 import pathlib
-import re
+import platform
 import shutil
 import subprocess
 import sys
-import http.server
-import importlib.machinery
-import importlib.util
-import io
-import multiprocessing
-import platform
 import tempfile
-import threading
-import types
 import typing
-from contextlib import contextmanager, redirect_stdout, redirect_stderr
-from unittest.mock import patch
-from datetime import date
+from contextlib import contextmanager, redirect_stdout
 
 # Python 版本下限（查核報告 F14）。在檔頭就擋，訊息要說「版本太舊」：高於下限的 API 不會在
 # 啟動時失敗，而是執行到那一行才炸，那種形狀沒人會聯想到版本。跟安裝程式、開發環境同一個下限
@@ -139,23 +133,16 @@ if sys.version_info < MIN_PY:
 if str(pathlib.Path(__file__).resolve().parent) not in sys.path:   # 用檔案路徑載入本檔時（測試），tools/ 不在 sys.path 上
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from verification import deployed, development, documents, hooks, syncing, wording  # noqa: E402
+from verification.common import find_bash, GIT_ENV, read_lf, record, results, ROOT, RUN, run  # noqa: E402
+from verification.deployed import source_staged_problems, step_check_system, step_fill, step_regenerate  # noqa: E402
 from verification.reads import exempt_reads, is_exempt  # noqa: E402
-from verification.common import (  # noqa: E402
-    ARCHIVE_DIR, EXPECTED, find_bash, git, GIT_ENV, kit_text, PRODUCT_CHECKER, product_checker, pushd, read_lf,
-    record, REPO_SKIP, results, ROOT, RUN, run, SHARED_END, SHARED_START, SKILL_DIR, SKILL_FILES, skill_text,
-    tool_env, write_lf,
+# 本檔沒用到，給從這裡取用的程式：sync_project.py、experiments/handoff-ab/build.py 與 tests/。
+from verification.common import PRODUCT_CHECKER, product_checker  # noqa: E402,F401
+from verification.deployed import ANSWERS, extract  # noqa: E402,F401
+from verification.development import (  # noqa: E402,F401
+    DEV_STDLIB_ONLY, dev_layout_problems, step_tests, tests_report_problem,
 )
-from verification.hooks import (  # noqa: E402
-    FACTS_MAX_LINES, facts_output_problems, REPO_PRE_PUSH_HOOK, REPO_START_HOOK, REPO_WIRING,
-    repo_wiring_problems,
-)
-from verification.documents import (  # noqa: E402
-    CONSTRAINT_REGIONS, REPO_HANDOFF_HEADINGS, repo_handoff_problems, repo_scanned_files,
-)
-from verification.deployed import (  # noqa: E402
-    ANSWERS, extract, source_staged_problems, step_check_system, step_fill, step_regenerate,
-)
-from verification.development import dev_layout_problems, DEV_STDLIB_ONLY, step_tests, tests_report_problem  # noqa: E402
+from verification.documents import CONSTRAINT_REGIONS, repo_scanned_files  # noqa: E402,F401
 
 
 @contextmanager

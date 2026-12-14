@@ -195,7 +195,6 @@ def step_hook(dest, tmp):
     return work        # 有 origin、有 commit，git-freshness 才走得到比對邏輯
 
 
-# ── 6. 行末與雜項 ──────────────────────────────────────────────
 FACTS_MAX_LINES = 5   # 需求決策書 v3 第 5 節：開場 hook 輸出 ≤ 5 行
 
 

@@ -8,7 +8,6 @@ import re
 import shutil
 import types
 
-from verification import documents
 from verification.common import (
     find_bash, kit_text, product_checker, pushd, read_lf, record, ROOT, run, SHARED_END, SHARED_START,
     SKILL_DIR, SKILL_FILES, skill_text, tool_env, write_lf,
@@ -18,7 +17,7 @@ SKILL_ROUTINE = ('SKILL.md', 'mode-a.md')       # 正常接棒要讀的兩個檔
 SKILL_FILE_LIMIT = 12000   # 入口與 mode-a.md 以外，每個檔的上限（範本說明第 2 節 handoff skill 的膨脹控制，2026-12-09 Q67）
 SKILL_ROUTINE_LIMIT = 6000                       # skill 拆分設計稿第 3 節（2026-11-10）。v3 起 skill 是碰到才讀的參考檔（D12），這個上限只守它的大小
 KIT_DOC = ROOT / 'src/kit/kit.md'
-# 常態入口預算的數字只寫在範本說明第 2 節（F22）；本檔照句型讀出來，句子改寫時讀不到就 FAIL，
+# 常態入口預算的數字只寫在範本說明第 2 節（F22）；這裡照句型讀出來，句子改寫時讀不到就 FAIL，
 # 不退回寫死的數字。
 BUDGET_SENTENCES = (
     (('shared_lines', 'agents_lines', 'handoff_lines'),
@@ -52,7 +51,7 @@ def entry_budget(kit_text):
 
 
 def budget_constant_problems(budget, checker, facts_max=None):
-    """部署後 check_system.py 的預算常數、本檔的開場 hook 行數，要等於範本說明的數字。"""
+    """部署後 check_system.py 的預算常數、hooks.py 的開場 hook 行數，要等於範本說明的數字。"""
     bad = []
     for name, key, unit in BUDGET_CONSTANTS:
         want = budget[key] * unit

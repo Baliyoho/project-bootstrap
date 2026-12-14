@@ -371,7 +371,7 @@ def kit_source_problems(build_kit, prose, files, retired_exists):
     """src/kit 生得出部署包全文、範本集合等於 EXPECTED，而且 PROJECT-BOOTSTRAP.md 沒被放回來。
 
     部署包全文只在記憶體生成（kit_text，v3 Q50）；那個檔放回來就多一份會過期的範本副本。
-    範本內容對不對由本檔其他各項驗。
+    範本內容對不對由其他模組的各項驗。
     """
     try:
         build_kit.build(prose, files)

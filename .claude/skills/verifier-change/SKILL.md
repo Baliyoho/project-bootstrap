@@ -1,13 +1,13 @@
 ---
 name: verifier-change
-description: 改本 repo 的驗證器、檢查模組或測試時讀。涵蓋 tools/verify_bootstrap.py、tools/verify_mutants.py 與 verify_mutants.json（F29 停用證明）、src/project_bootstrap/ 的檢查模組與 mutants.json、src/kit/files/tools/check_system.py.tmpl、tests/ 與 *_repo.py、python -m project_bootstrap.mutants --only、PYTHONPATH=src、pyproject.toml 與 uv.lock、新增規則與理由連結。
+description: 改本 repo 的驗證器、檢查模組或測試時讀。涵蓋 tools/verify_bootstrap.py、tools/verification/、tools/verify_mutants.py 與 verify_mutants.json（F29 停用證明）、src/project_bootstrap/ 的檢查模組與 mutants.json、src/kit/files/tools/check_system.py.tmpl、tests/ 與 *_repo.py、python -m project_bootstrap.mutants --only、PYTHONPATH=src、pyproject.toml 與 uv.lock、新增規則與理由連結。
 ---
 
 # 改驗證器與測試
 
 ## 什麼時候用
 
-改 `tools/verify_bootstrap.py`、`src/project_bootstrap/` 的檢查、`check_system.py.tmpl` 或任何測試時。驗證入口與結束碼的規則在 [AGENTS.md](../../../AGENTS.md) 專用規則 7。[為什麼](../../../docs/rationale.md#rule-4)
+改 `tools/verify_bootstrap.py`、`tools/verification/`、`src/project_bootstrap/` 的檢查、`check_system.py.tmpl` 或任何測試時。驗證入口與結束碼的規則在 [AGENTS.md](../../../AGENTS.md) 專用規則 7。[為什麼](../../../docs/rationale.md#rule-4)
 
 ## 步驟
 
@@ -26,6 +26,15 @@ description: 改本 repo 的驗證器、檢查模組或測試時讀。涵蓋 too
 - `test_contradictions_repo`、`test_trail_repo` 讀本 repo 真文件。解析器按節名找節、不看節號（待決事項的 Q 標題、歷史紀錄的「決策紀錄」「放棄的路線」、需求表），改節名會讓它們讀不到東西，測試會失敗。測試不要寫死文件目前的內容（例如 `HANDOFF.md` 懸置事項是「無」）。
 - Windows 上不要把空的 heredoc 餵給 `python -`，會卡成背景 REPL。
 - 只用合成的暫存 fixture；原檔、票據、金鑰與合成 Git object 不進本 repo。
+
+[為什麼](../../../docs/rationale.md#dev-notes)
+
+### 檢查放在哪個模組
+
+- 步驟函式照主題放在 `tools/verification/` 的模組，各模組放什麼寫在 `tools/verify_bootstrap.py` 檔頭；入口檔只放 `PLAN`、排程與兩層的判斷。新增模組要加進入口檔的 `CHECK_MODULES`，否則 `PLAN` 找不到步驟。
+- 這一次怎麼跑（`--quiet`、`--staged`、快速或完整）一律讀 `common.RUN` 的欄位，不要把值 `import` 出來存成自己的旗標；`results` 只能就地改，不能換成另一個清單。各模組拿到的是同一個物件，換掉它別的模組看不到。
+- 模組之間只能往一個方向 import：`common` ← `hooks` ← `documents` ← `deployed`，其他模組也只從這幾個拿，避免互相 import。
+- 搬動檢查或改排程後，用非 `--quiet` 的完整輸出跟改前逐行比對；被 `tools/verify_mutants.json` 指到的，連 `file` 一起改。
 
 [為什麼](../../../docs/rationale.md#dev-notes)
 
