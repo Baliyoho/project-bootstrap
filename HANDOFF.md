@@ -24,9 +24,8 @@
 
 ## 未完成／下一步
 
-1. 在 macOS 用新的執行器重跑檢查模組的變異測試（`cd src && python3 -X utf8 -m project_bootstrap.mutants`，約一分鐘）：12-14 補了「不改程式先跑一次」的對照組，以前的結果沒有對照。
-2. 第三批的範本改動還沒跳版、沒同步到 7 個專案：使用者說先不同步，等開口再做，同步前先跳版。專案清單在 Mac mini 的 `.git/deployed-projects.json`（不提交）。
-3. 期 4 還差 D10「拿掉規則用原反例重驗」：先從共用規則 2、4、6 選（理由在規則帳）。跑模型批次之前先修用量守門與帳本（發現 5、11、13），批次逐批請准。發現 14 順手修，6 在期 5 前修。期 5 不提前。
+1. 第三批的範本改動還沒跳版、沒同步到 7 個專案：使用者說先不同步，等開口再做，同步前先跳版。專案清單在 Mac mini 的 `.git/deployed-projects.json`（不提交）。
+2. 期 4 還差 D10「拿掉規則用原反例重驗」：先從共用規則 2、4、6 選（理由在規則帳）。跑模型批次之前先修用量守門與帳本（發現 5、11、13），批次逐批請准。發現 14 順手修，6 在期 5 前修。期 5 不提前。
 
 ## 地雷與注意事項
 
@@ -46,10 +45,9 @@
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
 - 交棒提交的驗證（`handoff` 自動填，不手寫）：Windows 2026-12-14 19:51（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；部署包測試沿用本機 2026-12-14 18:18 +0800 的完整驗證（輸入與環境相同）（8 秒）
-- macOS 2026-12-14：完整驗證 83 項、pytest 228 項、驗證器的變異測試 82 筆全 killed（3 筆 Windows 專用的略過）、handoff-ab 單元測試 32 項、`f46_parity.py` 結束碼 0（都是 `ff87482`）。
+- macOS 2026-12-14：完整驗證 83 項、pytest 228 項、驗證器的變異測試 82 筆全 killed（3 筆 Windows 專用的略過）、handoff-ab 單元測試 32 項、`f46_parity.py` 結束碼 0（都是 `ff87482`）；檢查模組的變異測試 188 筆全 killed（新的執行器，9 組對照都先通過，約 10 秒）、`tests/test_mutants.py` 4 項（都是 `2bd58ef`）。
 - Windows 11 2026-12-14：完整驗證 85 項（最後一次在 `fde262f` 的內容）；`tests/test_release_repo.py` 12 項、`f46_parity.py` 結束碼 0、驗證器的變異測試 85 筆全 killed、handoff-ab 單元測試 32 項（都是 `e922dae` 的程式；handoff-ab 的測試要把 `TEMP` 指到使用者資料夾以外，否則上層的 `~/.claude` 會讓 5 項出錯）；檢查模組的變異測試 188 筆全 killed（修好執行器之後；12-13 那次有 82 筆是誤算，不算數）。
 - 未驗證：
-  - macOS：新的變異執行器（`src/project_bootstrap/mutants.py`）與它的測試。
   - 沒在真實情況用過：`batch.py` 與 Codex 用量守門、`release.py` 正式發布、`handoff` 推送失敗後重跑。
   - Codex：Windows 在真正的 `workspace-write` 下擋不擋 `git push origin main --force`（12-12 那次實際生效的是 `read-only`，要先在隔離的 `CODEX_HOME` 設好 Windows 沙箱，要呼叫模型、先請准）；互動模式實推；已部署專案同步後的 hook（含新 session）。
   - 能力表兩列：限制花費或子代理、關掉 session 的事件。
