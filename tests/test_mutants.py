@@ -62,6 +62,20 @@ class MutantRunnerTests(unittest.TestCase):
         # Filtering by test module skips other groups entirely.
         self.assertEqual(run(good, source_root=self.root, only=['tests.other'])['results'], [])
 
+    def test_tests_that_fail_without_a_mutant_prove_nothing(self):
+        # 2026-12-14: on Windows 82 mutants counted as killed because their tests could not even start.
+        path = self.root / 'tests' / 'test_guard.py'
+        path.write_text(TEST.replace("assertTrue(allowed('me'))", "assertFalse(allowed('me'))"))
+        report = run(self.spec(("    return owner != 'other'\n", "    return True\n")), source_root=self.root)
+        self.assertEqual(report['counts'], {'baseline-failed': 1})
+        self.assertFalse(report['ok'])
+
+    def test_subject_tests_can_use_mock_and_home(self):
+        path = self.root / 'tests' / 'test_guard.py'
+        path.write_text('from pathlib import Path\nfrom unittest import mock\nPath.home()\n' + TEST)
+        good = self.spec(("    return owner != 'other'\n", "    return True\n"))
+        self.assertTrue(run(good, source_root=self.root)['ok'])
+
 
 if __name__ == '__main__':
     unittest.main()

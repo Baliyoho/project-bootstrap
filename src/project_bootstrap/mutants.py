@@ -8,7 +8,9 @@ in a temporary directory, the group's tests run, and the result is:
 - killed: the tests fail, so the guard is really exercised;
 - survived: the tests still pass, so the guard is untested or redundant;
 - stale: the original text no longer occurs exactly once, so the spec must be
-  updated before it proves anything.
+  updated before it proves anything;
+- baseline-failed: the group's tests already fail without any mutant, so a failure
+  afterwards would prove nothing.
 
 Only an all-killed run exits 0. The working tree is never modified. This is
 slow (one test run per mutant) and therefore not part of tools/run_tests.py by default.
@@ -25,6 +27,11 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def passes(python, tests, work, env):
+    return subprocess.run([python, '-m', 'unittest', *tests], cwd=work, env=env,
+                          capture_output=True, timeout=600).returncode == 0
+
+
 def run(spec, source_root=ROOT, python=sys.executable, only=None):
     results = []
     with tempfile.TemporaryDirectory(prefix='bootstrap-mutants-') as directory:
@@ -33,9 +40,15 @@ def run(spec, source_root=ROOT, python=sys.executable, only=None):
             shutil.copytree(source_root / part, work / part,
                             ignore=shutil.ignore_patterns('__pycache__'))
         env = {'PATH': os.environ.get('PATH', os.defpath), 'PYTHONDONTWRITEBYTECODE': '1',
-               'HOME': directory, 'PYTHONPATH': str(work / 'src')}
+               'HOME': directory, 'USERPROFILE': directory, 'PYTHONPATH': str(work / 'src')}
+        if 'SYSTEMROOT' in os.environ:      # Windows: asyncio (unittest.mock) cannot load without it
+            env['SYSTEMROOT'] = os.environ['SYSTEMROOT']
         for group in spec['groups']:
             if only and not set(only) & set(group['tests']):
+                continue
+            if not passes(python, group['tests'], work, env):
+                results.extend({'file': mutant['file'], 'old': mutant['old'], 'tests': group['tests'],
+                                'outcome': 'baseline-failed'} for mutant in group['mutants'])
                 continue
             for mutant in group['mutants']:
                 target = work / mutant['file']
@@ -53,9 +66,7 @@ def run(spec, source_root=ROOT, python=sys.executable, only=None):
                 target.write_text(original.replace(mutant['old'], mutant['new'], 1),
                                   encoding='utf-8')
                 try:
-                    done = subprocess.run([python, '-m', 'unittest', *group['tests']], cwd=work,
-                                          env=env, capture_output=True, timeout=600)
-                    row['outcome'] = 'killed' if done.returncode else 'survived'
+                    row['outcome'] = 'survived' if passes(python, group['tests'], work, env) else 'killed'
                 except subprocess.TimeoutExpired:
                     row['outcome'] = 'killed-timeout'
                 finally:
@@ -79,7 +90,7 @@ def main():
         if not row['outcome'].startswith('killed'):
             first = row['old'].strip().splitlines()[0][:70]
             print(f"{row['outcome'].upper()}: {row['file']}: {first}")
-    print('結果：' + ('全部擋下' if report['ok'] else '有存活或過期的 mutant'),
+    print('結果：' + ('全部擋下' if report['ok'] else '有存活、過期或對照組就失敗的 mutant'),
           json.dumps(report['counts'], sort_keys=True))
     return 0 if report['ok'] else 1
 
