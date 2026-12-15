@@ -373,7 +373,7 @@ def install(target, kit, answers, now=None, init_git=True, out=print):
         mode = '.claude/skills/handoff/mode-0.md'
         if mode in conflicts:
             mode += SIDECAR
-        out('下一步：在這個資料夾開 Claude Code 或 Codex，說「請繼續首次建制，讀 %s，從 0-4 處理 %s 的第一批工作」。'
+        out('下一步：在這個資料夾開 Claude Code、Codex 或 Antigravity，說「請繼續首次建制，讀 %s，從 0-4 處理 %s 的第一批工作」。'
             % (mode, first))
     return 1 if bad or note.startswith('FAIL') else 0
 

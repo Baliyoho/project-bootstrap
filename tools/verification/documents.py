@@ -681,6 +681,7 @@ def step_requirement_pairs():
 
 # 本 repo 跟部署結構刻意不同的地方（AGENTS.md 例外 1、2，ARCHITECTURE.md「共用結構」）：結構核對報這幾樣不算問題。
 REPO_STRUCTURE_OK = (
+    '.agents/hooks.json', '.claude/hooks/ag-wrap.sh',
     '.claude/hooks/git-freshness.sh', '.claude/hooks/pre-push-handoff.sh', '.claude/skills/handoff/',
     '.agents/skills/handoff/', 'tools/verify_state.py', 'tools/check_system.py')
 REPO_HEADINGS_OK = (('docs/rationale.md', '## 共用規則的理由'), ('docs/rationale.md', '## 專用規則的理由'),
@@ -1472,7 +1473,8 @@ CLAIM_DENY = r'%s[^。\n]{0,20}(?:沒有|不支援)[^。\n]{0,16}skill'
 CLAIM_QUOTE = re.compile(r'「[^」]*」')
 # 各工具的 skill 載入器讀的入口（3.8、3.16）。部署包有這個檔，散文就不得說那個工具沒有 skill。
 # 2026-12-08 以前綁在能力表「自動載入程序檔」那一格；能力表改成兩欄後沒有這一列，改綁部署的檔。
-SKILL_ENTRIES = {'Claude Code': '.claude/skills/handoff/SKILL.md', 'Codex': '.agents/skills/handoff/SKILL.md'}
+SKILL_ENTRIES = {'Claude Code': '.claude/skills/handoff/SKILL.md', 'Codex': '.agents/skills/handoff/SKILL.md',
+                 'Antigravity': '.agents/skills/handoff/SKILL.md'}
 
 
 def claim_text(line):

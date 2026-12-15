@@ -14,8 +14,8 @@ from project_bootstrap.surfaces import AdapterError
 # Fixtures moved here from the archived selftest tests on 2026-11-18 (decision v3 Q46).
 SETTINGS = {'hooks': {'SessionStart': [{'hooks': [
     {'type': 'command', 'command': 'bash "$(git rev-parse --show-cdup).claude/hooks/git-freshness.sh"'}]}]}}
-# A tool the capability matrix does not list (Antigravity left the kit on 2026-11-13).
-UNLISTED = 'antigravity-cli'
+# A tool the capability matrix does not list.
+UNLISTED = 'unknown-cli'
 
 
 def write(root, relative, text, mode=0o644):
@@ -40,6 +40,20 @@ class CommandTests(unittest.TestCase):
 
     def tearDown(self):
         shutil.rmtree(self.root)
+
+    def test_antigravity_flat_handlers_and_disabled_group(self):
+        handler = {'type': 'command', 'command': 'bash ../ag-wrap.sh git-freshness.sh'}
+        group = {'enabled': True, 'SessionStart': [handler]}
+        data = {'project-handoff': group}
+        for surface in surfaces.AG:
+            self.assertEqual(surfaces.session_commands(surface, data), [handler['command']])
+            write(self.root, '.agents/hooks.json', json.dumps(data))
+            with mock.patch('subprocess.run', return_value=mock.Mock(stdout='{}', returncode=0, stderr='')):
+                with self.assertRaises(AdapterError):
+                    surfaces.session_start(surface, self.root, {})
+            group['enabled'] = False
+            self.assertIsNone(surfaces.session_commands(surface, data))
+            group['enabled'] = True
 
     def test_exactly_one_wired_command(self):
         write(self.root, '.claude/settings.json', json.dumps(SETTINGS))

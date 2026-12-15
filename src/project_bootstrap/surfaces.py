@@ -5,8 +5,8 @@ prints the ``[git-check]``／``[handoff]`` lines; that text is the whole result.
 Each surface reaches it through its own wiring file: Claude Code and Codex
 run the wiring's ``command`` with a shell, from the project root or any folder
 under it (``$(git rev-parse --show-cdup)``), and inject stdout as it is.
-Antigravity left the kit on 2026-11-13 (v3 D8); its adapter was removed on
-2026-12-08 (D16), and the capability matrix no longer lists it.
+Antigravity runs from .agents/ and carries the same context in injectSteps.
+Both transports are decoded before comparison.
 
 ``session_start`` runs one surface's real wiring for one project, and
 ``compare`` runs every surface on the same project state: the decoded texts
@@ -38,10 +38,15 @@ SKILL = 'skills/handoff/SKILL.md'
 # with a handoff skill in both places, the Skill tool and the skill list use the home
 # copy. The Codex order is the documented one, not measured. (Moved here from the
 # archived selftest module on 2026-11-18, decision v3 Q46.)
-SKILLS = {'claude-code': ('home:.claude/' + SKILL, 'project:.claude/' + SKILL),
+AG = ('antigravity-cli', 'antigravity-app')
+AG_SKILLS = ('home:.gemini/config/' + SKILL, 'home:.agents/' + SKILL)
+SKILLS = {'antigravity-cli': ('project:.agents/' + SKILL, 'home:.gemini/antigravity-cli/' + SKILL,
+                              'home:.gemini/' + SKILL) + AG_SKILLS,
+          'antigravity-app': ('project:.agents/' + SKILL,) + AG_SKILLS,
+          'claude-code': ('home:.claude/' + SKILL, 'project:.claude/' + SKILL),
           'codex-cli': ('project:.agents/' + SKILL, 'home:.codex/' + SKILL),
           'codex-app': ('project:.agents/' + SKILL, 'home:.codex/' + SKILL)}
-WIRING = {'claude-code': '.claude/settings.json', 'codex-cli': '.codex/hooks.json',
+WIRING = {**dict.fromkeys(AG, '.agents/hooks.json'), 'claude-code': '.claude/settings.json', 'codex-cli': '.codex/hooks.json',
           'codex-app': '.codex/hooks.json'}
 
 
@@ -63,13 +68,23 @@ def _instructions(surface, project):
     return {'ok': True, 'detail': 'AGENTS.md 在，指示檔指向它'}
 
 
-def session_entries(surface, data):
-    """The handler objects wired to SessionStart, or None when the shape is wrong."""
+def _hooks(surface, data):
     if not isinstance(data, dict):
         return None
-    hooks = data.get('hooks')
+    if surface in AG:
+        group = data.get('project-handoff')
+        return group if isinstance(group, dict) and group.get('enabled') is True else None
+    return data.get('hooks')
+
+
+def session_entries(surface, data):
+    """The handler objects wired to SessionStart, or None when the shape is wrong."""
+    hooks = _hooks(surface, data)
     if not isinstance(hooks, dict):
         return None
+    if surface in AG:
+        entries = hooks.get('SessionStart')
+        return entries if isinstance(entries, list) and all(isinstance(h, dict) for h in entries) else None
     return [h for g in (hooks.get('SessionStart') or []) if isinstance(g, dict)
             for h in (g.get('hooks') or []) if isinstance(h, dict)]
 
@@ -136,13 +151,26 @@ def session_start(surface, project, env, subdir=''):
     project = Path(project)
     cwd = project / subdir
     payload = json.dumps({'hook_event_name': 'SessionStart', 'cwd': str(cwd)})
+    if surface in AG:
+        payload = json.dumps({'hookEventName': 'SessionStart', 'cwd': str(cwd)})
+        cwd = project / '.agents'
     command = _command(surface, project)
     try:
         done = subprocess.run([_shell(), '-c', command], cwd=cwd, env=env,
                               input=payload, capture_output=True, text=True, timeout=60)
     except subprocess.TimeoutExpired:
         raise AdapterError('%s: 逾時' % surface)
-    return {'exit': done.returncode, 'raw': done.stdout, 'stderr': done.stderr, 'text': done.stdout}
+    result = {'exit': done.returncode, 'raw': done.stdout, 'stderr': done.stderr, 'text': done.stdout}
+    if surface in AG:
+        try:
+            result['text'] = json.loads(done.stdout)['injectSteps'][0]['systemMessage']['systemMessage']
+        except (ValueError, IndexError, KeyError, TypeError) as exc:
+            raise AdapterError('%s: SessionStart 沒有注入開場事實' % surface) from exc
+    elif done.stdout.startswith('{'):
+        envelope = json.loads(done.stdout)
+        if 'hookSpecificOutput' in envelope:
+            result['text'] = envelope['hookSpecificOutput']['additionalContext']
+    return result
 
 
 def normalise(text):
@@ -192,7 +220,7 @@ def _push_handler(surface, project):
         data = json.loads((Path(project) / wiring).read_text(encoding='utf-8'))
     except (OSError, ValueError, UnicodeDecodeError):
         raise AdapterError('%s: %s 讀不到或不是 JSON' % (surface, wiring))
-    hooks = data.get('hooks') if isinstance(data, dict) else None
+    hooks = _hooks(surface, data)
     groups = hooks.get('PreToolUse') if isinstance(hooks, dict) else None
     found = [(group.get('matcher'), handler['command'])
              for group in (groups if isinstance(groups, list) else []) if isinstance(group, dict)
@@ -213,15 +241,32 @@ def _matches(matcher, tool):
 def pre_tool_use(surface, project, env, payload, subdir=''):
     """Run one surface's push-reminder wiring for one tool call; {'ran', 'exit', 'stderr'}."""
     matcher, command = _push_handler(surface, project)
+    if surface in AG and payload.get('tool_name') in ('Bash', 'PowerShell'):
+        payload = dict(payload, tool_name='run_command')
     if not _matches(matcher, str(payload.get('tool_name', ''))):
         return {'ran': False, 'exit': 0, 'stderr': ''}
     cwd = Path(project) / subdir
     body = json.dumps(dict(payload, hook_event_name='PreToolUse', cwd=str(cwd)), ensure_ascii=False)
+    if surface in AG:
+        call = {'name': payload['tool_name'], 'args': {'CommandLine': payload['tool_input']['command']}}
+        body = json.dumps({'hookEventName': 'PreToolUse', 'cwd': str(cwd), 'toolCall': call})
+        cwd = Path(project) / '.agents'
     try:
         done = subprocess.run([_shell(), '-c', command], cwd=cwd, env=env, input=body,
                               capture_output=True, text=True, timeout=60)
     except subprocess.TimeoutExpired:
         raise AdapterError('%s: 逾時' % surface)
+    if surface in AG:
+        try:
+            reply = json.loads(done.stdout)
+        except ValueError as exc:
+            raise AdapterError('%s: PreToolUse 回傳無效 JSON' % surface) from exc
+        if done.returncode or done.stderr:
+            raise AdapterError('%s: PreToolUse 執行失敗' % surface)
+        if reply and reply.get('decision') == 'deny' and reply.get('reason'):
+            return {'ran': True, 'exit': 2, 'stderr': reply['reason']}
+        if reply != {}:
+            raise AdapterError('%s: PreToolUse 回傳未知判定' % surface)
     return {'ran': True, 'exit': done.returncode, 'stderr': done.stderr}
 
 

@@ -36,6 +36,7 @@ EXPECTED = {
     '.claude/skills/handoff/mode-0.md',
     '.claude/skills/handoff/env.md',
     '.claude/settings.json',
+    '.agents/hooks.json', '.claude/hooks/ag-wrap.sh',
     '.claude/hooks/git-freshness.sh', '.claude/hooks/pre-push-handoff.sh',
     '.codex/hooks.json', '.codex/rules/handoff.rules', '.agents/skills/handoff/SKILL.md',
     '.claude/hooks/codex-hook.cmd',

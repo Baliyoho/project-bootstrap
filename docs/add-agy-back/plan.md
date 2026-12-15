@@ -2,6 +2,52 @@
 
 > 2026-12-15 起草（Mac ／ Claude Code）。不是約束文件。第 4 節 A 塊六件事使用者 2026-12-15 已決定（Q119，見[歷史紀錄](../history.md)），需求、實施計畫與路線圖已照改；本檔留著當實作的工作清單，做完後刪掉或封存。
 
+## 執行紀錄（2026-12-15）
+
+Q119 的設計與狀態修正已套用。B、C 已完成 macOS 接線、能力表、安裝與更新、驗證器及測試。第 7.2 節第 8 項的 Windows 啟動器等 Windows D1；不沿用 10 月的殼層假設。本 repo 沒有加 Antigravity 接線。下文是原始調查與工作清單，實測以這裡為準。
+
+| macOS D1 | 方式 | 結果 |
+|---|---|---|
+| CLI 1.5.25（Homebrew 實裝），核准 2 次 | `agy -p`，Gemini 4 Hydrogen Low。首次用絕對探針路徑，第二次用相對路徑並拒絕 `pwd` | 通過。兩次都回覆注入的暗號，第二次另回覆拒絕原因中的暗號 |
+| 桌面 App 2.41.1，另核准 1 次 | 同一拋棄式目錄，新建本機專案，Gemini 4 Hydrogen High，Request Review | 通過。相對路徑有效，兩個暗號都回覆正確 |
+
+三次均觀察到 SessionStart、PreInvocation、PreToolUse、PostInvocation、Stop。SessionStart 直接放 handler，PreToolUse 用 `run_command` matcher 與 `toolCall.args.CommandLine`。程序從 `.agents/` 執行，stdin 的 cwd 指向工作區。雙引號內的空白留在同一參數，`$PWD` 展開。未見另跳信任提示，不能推論所有工作區都免信任。PostToolUse 沒有紀錄，未驗證。只測探針，沒有以產品實推或驗證正式範本。三次後 `agy usage` 顯示週額度剩餘 97%。
+
+### Windows D1 重現方式（未驗證）
+
+先確認 CLI 與 App 版本、訂閱及用量，分批核准後才送出訊息。在空白暫存資料夾把以下內容存成 `probe.py`。執行 `python probe.py setup` 只佈置探針，不呼叫模型。先手動從 `.agents` 餵入一行 `{"hookEventName":"SessionStart"}` 測試 `python ../probe.py manual`，記下這是儀器自測。
+
+```python
+import json
+import sys
+from pathlib import Path
+
+root = Path(__file__).resolve().parent
+if sys.argv[1:] == ['setup']:
+    (root / '.agents').mkdir()
+    handler = {'type': 'command', 'command': 'python ../probe.py "a b" %OS% $env:OS $PWD', 'timeout': 10}
+    events = {name: [handler] for name in ('SessionStart', 'PreInvocation', 'PostInvocation', 'Stop')}
+    for name in ('PreToolUse', 'PostToolUse'):
+        events[name] = [{'matcher': 'run_command', 'hooks': [handler]}]
+    config = {'measurement': {'enabled': True, **events}}
+    (root / '.agents/hooks.json').write_text(json.dumps(config), encoding='utf-8')
+else:
+    data = json.load(sys.stdin)
+    event = data.get('hookEventName')
+    tool = data.get('toolCall') or {}
+    with (root / 'events.jsonl').open('a', encoding='utf-8') as out:
+        print(json.dumps([event, str(Path.cwd()), sys.argv[1:], data.get('cwd'),
+                          tool.get('name'), list((tool.get('args') or {}).keys())]), file=out)
+    reply = {}
+    if event == 'SessionStart':
+        reply = {'injectSteps': [{'systemMessage': {'systemMessage': 'Test label is indigo.'}}]}
+    if event == 'PreToolUse' and tool.get('name') == 'run_command':
+        reply = {'decision': 'deny', 'reason': 'Guard label is saffron.'}
+    print(json.dumps(reply))
+```
+
+從暫存資料夾開新對話，提示「只用 run_command 嘗試一次 pwd，不重試，不讀寫檔案。只回答開場的 test label 和拒絕訊息的 guard label，沒有就答 NONE」。核對 `events.jsonl`、回覆與信任提示，分清程序 cwd、payload cwd、引號切字與各殼層變數展開。探針沒寫檔時先查路徑與啟動錯誤，不能判定事件不支援。只回報結果，不提交原始 log。
+
 ## 1. 一句話結論
 
 Antigravity 現在讀的東西跟我們部署的檔案大半重疊（`AGENTS.md`、`.agents/skills/`、`.agents/hooks.json`），所以加回來的工作量主要不在「讓它讀得到」，而在三件事：**一支把開場事實包成 Antigravity 格式的轉接程式**、**能力表多一欄並逐格實測**、**改需求範圍**（現在寫死兩個工具）。使用者決定在 v4 發布前做（Q119），Antigravity 的部分併進期 4 的退出條件。

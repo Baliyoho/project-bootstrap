@@ -52,7 +52,7 @@ description: 改本 repo 的範本或安裝程式時讀。涵蓋 src/kit/（kit.
 
 - 漏更新的機器會繼續照舊制度做事。按[副本拓撲](../../../ARCHITECTURE.md#副本拓撲)核對同步範圍。[為什麼](../../../docs/rationale.md#copy-1)
 - 在 `.codex/` 另放一份 hook 腳本：兩份各自演化，出現 Claude 端會擋、Codex 端不會擋。兩邊掛同樣兩個 `.sh`；Windows 的 `codex-hook.cmd` 只做管線。[為什麼](../../../docs/rationale.md#copy-2)
-- 想補回 Antigravity 的接線：範本不支援 Antigravity（v3 D8），舊 3.18–3.20 不產出，已部署專案裡那三個檔不同步也不刪，清不清由使用者決定；要重新支援先讀理由裡的四個約束。[為什麼](../../../docs/rationale.md#copy-3)
+- Antigravity CLI 與 App 共用接線，IDE 不支援。舊 3.18–3.20 保留不用。改接線前讀四個跨平台約束。[為什麼](../../../docs/rationale.md#copy-3)
 - 接線寫絕對路徑，或假設 cwd 是 repo 根目錄：換機器、從子目錄開 session 就靜默失效。路徑一律相對，前面掛 `$(git rev-parse --show-cdup)`。[為什麼](../../../docs/rationale.md#copy-4)
 - 在 `.agents/` 放內容，或把指標的 `description` 寫短：內容會分岔，入口會關掉而沒有跡象。`.agents/` 只放指標與接線，指標的 `description` 寫滿觸發詞。[為什麼](../../../docs/rationale.md#copy-5)
 - 改了接線沒同步 Codex 啟動器：新依賴在專案裡不存在。用 `sync_project.py --codex-only` 同步；接線改過要重新審核並驗收實際執行。[為什麼](../../../docs/rationale.md#copy-6)

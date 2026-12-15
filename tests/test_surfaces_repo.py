@@ -30,8 +30,7 @@ def force_rmtree(path):
         func(target)
     shutil.rmtree(path, onexc=retry)
 
-# Antigravity left the kit on 2026-11-13 (decision v3 D8).
-ALL = ('claude-code', 'codex-cli', 'codex-app')
+ALL = ('claude-code', 'codex-cli', 'codex-app', 'antigravity-cli', 'antigravity-app')
 FREE = '- **工作中**：無（已交棒）\n'
 
 
@@ -174,11 +173,11 @@ if __name__ == '__main__':
     unittest.main()
 
 
-PUSH_SURFACES = ('claude-code', 'codex-cli', 'codex-app', 'antigravity-cli', 'antigravity-2', 'antigravity-ide')
+PUSH_SURFACES = ALL + ('antigravity-ide',)
 
 
 class RepoPushTests(Fixture):
-    """The push reminder (3.11) on the same states; Antigravity is named unsupported (3.20)."""
+    """The push reminder (3.11) on the same states; only the IDE is unsupported."""
 
     def unpushed(self, touch_handoff=False):
         self.commits = getattr(self, 'commits', 0) + 1
@@ -190,7 +189,7 @@ class RepoPushTests(Fixture):
 
     def push_compare(self, payload):
         result = surfaces.compare_push(self.work, PUSH_SURFACES, self.env, payload, subdir='docs')
-        self.assertEqual(sorted(result['unsupported']), ['antigravity-2', 'antigravity-cli', 'antigravity-ide'])
+        self.assertEqual(sorted(result['unsupported']), ['antigravity-ide'])
         return result
 
     def bash(self, command):
@@ -250,6 +249,9 @@ class RepoProcedureTests(Fixture):
         # three trigger words the authoritative one gained, so Codex and Antigravity
         # would not load the procedure on words that load it in Claude Code.
         self.assertIn('幫我建 HANDOFF', codex['description'])
+        for surface in surfaces.AG:
+            self.assertEqual(result['runs'][surface]['entry'], codex['entry'])
+            self.assertLessEqual(len(result['runs'][surface]['description']), 1024)
 
     def test_a_stale_global_copy_is_not_the_same_procedure(self):
         # Without the project pointer Codex falls back to ~/.codex/skills/handoff/.

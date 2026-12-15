@@ -685,7 +685,7 @@
     },
     {
      "file": "src/project_bootstrap/capabilities.py",
-     "old": "    _need(len(tools) == 2, 'the matrix has exactly two tool columns')\n",
+     "old": "    _need(len(tools) == 4, 'the matrix has exactly four surfaces')\n",
      "new": ""
     },
     {
@@ -765,6 +765,11 @@
     "tests.test_surfaces"
    ],
    "mutants": [
+    {
+     "file": "src/project_bootstrap/surfaces.py",
+     "old": "and group.get('enabled') is True else None",
+     "new": "else None"
+    },
     {
      "file": "src/project_bootstrap/surfaces.py",
      "old": "    found = [c for c in (session_commands(surface, data) or []) if FRESHNESS in c]",
@@ -902,8 +907,8 @@
     },
     {
      "file": "src/project_bootstrap/surfaces.py",
-     "old": "SKILLS = {'claude-code': ('home:.claude/' + SKILL, 'project:.claude/' + SKILL),\n",
-     "new": "SKILLS = {'claude-code': ('project:.claude/' + SKILL, 'home:.claude/' + SKILL),\n"
+     "old": "          'claude-code': ('home:.claude/' + SKILL, 'project:.claude/' + SKILL),\n",
+     "new": "          'claude-code': ('project:.claude/' + SKILL, 'home:.claude/' + SKILL),\n"
     }
    ]
   },

@@ -97,7 +97,7 @@
 | [docs/glossary.md](docs/glossary.md) | **名詞表**（v4 約束文件）：定義約束全套文件的用語；部署結構每個專案都有，所以不放 `docs/design/` |
 | [docs/history.md](docs/history.md) | 本 repo 的歷史紀錄；不是約束文件 |
 | [docs/結構檢查待定.md](docs/結構檢查待定.md) | 2026-12-15 兩份結構檢查退役後還沒定論的項目；原報告在 `archive/docs/` |
-| [docs/add-agy-back/plan.md](docs/add-agy-back/plan.md) | 把 Antigravity 加回支援清單的計畫書（2026-12-15 提案，待使用者決定）：舊支援經過、現行規格、要做的事與驗證 |
+| [docs/add-agy-back/plan.md](docs/add-agy-back/plan.md) | 把 Antigravity 加回支援清單的計畫書（2026-12-15 Q119 已決定支援 CLI 與 App，不含 IDE）：舊支援經過、現行規格、要做的事與驗證 |
 | [docs/status.json](docs/status.json) | **需求狀態表**：逐 ID 的實作狀態與現行證據。`registry.validate`、`schema_check`、`tools/run_tests.py` 與 `test_registry_repo` 讀它 |
 | [experiments/handoff-ab/](experiments/handoff-ab/README.md) | 完整版與極簡版骨架的對照實測，v3 的依據 E1；v4 期 3 的驗收情境與評分（`V4-SCENARIOS.md`）；情境對應哪條需求在 `status-mapping.md`；`F50.md` 是 session 命名在互動 session 裡的驗證。原始紀錄沒進 Git |
 | [experiments/handoff-efficiency/](experiments/handoff-efficiency/baseline.md) | 接棒、交棒的效率基準與複測，量測程式 `measure_handoff.py` 和它的測試 |
@@ -155,6 +155,7 @@ handoff skill 目錄（六個檔，同版本，整個目錄一起覆蓋）
     └─→ 各專案 .claude/skills/handoff/
           ├─→ （選用）~/.claude/skills/handoff/   ← 模式 0 建制真正載入的地方；本 repo 沒有專案層 skill，也讀這份
           ├─→ （選用）~/.codex/skills/handoff/    ← Codex CLI 與桌面 App
+          ├─→ （選用）~/.gemini/config/skills/handoff/ ← Antigravity CLI 與桌面 App
           └─→ .agents/skills/handoff/SKILL.md     ← 只放指標，不複製內容；description 與權威版相同
 
 AGENTS.md 共用制度（開始與結束標記之間）
@@ -181,7 +182,10 @@ check_system.py
   部署包 3.14（權威，「專案設定」區塊除外）
     └─→ 各專案 tools/check_system.py
 
-兩份 hook 接線（JSON）
+Antigravity 接線（只部署到專案，本 repo 未啟用）
+  部署包 3.28 .agents/hooks.json → 3.27 .claude/hooks/ag-wrap.sh → 3.10／3.11 共用腳本
+
+Claude Code 與 Codex 兩份 hook 接線（JSON）
   部署包 3.9／3.17（權威，只管指向骨架腳本的那幾組；專案自己加的設定原樣保留）
     ├─→ 各專案 .claude/settings.json
     └─→ 各專案 .codex/hooks.json

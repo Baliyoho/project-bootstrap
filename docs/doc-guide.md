@@ -21,7 +21,7 @@
 
 | 路徑 | 用途（回答什麼問題） | 必備／條件式 | 擁有者 | 什麼時候寫 | 誰讀、何時讀 |
 |---|---|---|---|---|---|
-| `AGENTS.md` | AI 開工時自動讀：共用制度（必守條件）＋專案專用（專用規則、例外、按需讀取）；共用規則與專用規則各自從 1 編號，別處引用寫「共用規則 N」「專用規則 N」；連線資料不放這裡 | 必備 | 共用制度段 core，其餘 project | 共用制度段只由更新程式換；專案新增或修改規則、例外時改專案專用段 | 每個 session 開工時，工具自動讀 |
+| `AGENTS.md` | AI 開工時自動讀：共用制度（必守條件）＋專案專用（專用規則、例外、按需讀取）；共用規則與專用規則各自從 1 編號，別處引用寫「共用規則 N」「專用規則 N」；連線資料不放這裡 | 必備 | 共用制度段 core，其餘 project | 共用制度段只由更新程式換；專案新增或修改規則、例外時改專案專用段 | 每個 session 開工時，Claude Code 經 `CLAUDE.md` 匯入，Codex 與 Antigravity 直接讀 |
 | `CLAUDE.md` | 一行 `@AGENTS.md`，讓 Claude Code 讀得到 `AGENTS.md`（Claude Code 有 `CLAUDE.md` 就不自己讀 `AGENTS.md`，官方文件也說部分 session 讀不到） | 必備 | core | 安裝時建立；只由程式寫 | Claude Code 開工時自動載入 |
 | `HANDOFF.md` | 這一棒交給下一棒什麼 | 必備，每條分支一份 | project；欄位清單 core | 開工標記、交棒時逐欄改成當下狀態 | 每個接棒者開工時 |
 | `docs/roadmap.md` | 專案往哪走、每個項目做到哪 | 必備 | 檔頭段 core，其餘 project | 項目開始、完成、取消；分期調整 | 選下一件事、報進度時 |
@@ -86,9 +86,11 @@
 | `.claude/settings.json` | Claude Code 的 hook 接線與權限規則 | 必備 | 按鍵分：`hooks` 與權限的禁止清單由更新程式管，其他鍵 project | 更新程式換它管的鍵；專案可加其他鍵 |
 | `.claude/settings.local.json` | 各機器本地設定 | 選用，不進 Git | — | 各機器自己 |
 | `.codex/hooks.json` | Codex 的 hook 接線，掛同樣的腳本 | 必備 | adapter | 只由更新程式換 |
+| `.agents/hooks.json` | Antigravity CLI 與 App 的開場與 push 前接線 | 必備 | adapter | 只由更新程式換 |
+| `.claude/hooks/ag-wrap.sh` | Antigravity 事件與共用 hook 的格式轉換 | 必備 | adapter | 只由更新程式換 |
 | `.codex/rules/handoff.rules` | Codex 的執行規則：共用規則 6、7 寫得成指令開頭的禁止操作標 forbidden；只在專案的 `.codex/` 被信任時載入，只比指令開頭 | 必備 | adapter | 只由更新程式換；專案自己的規則寫同目錄另一個 `.rules` 檔 |
 | `.claude/skills/handoff/`（六個檔） | 交接程序的參考檔，按需讀取，不是制度成立的前提；不自帶寫入去處表，要提就連 `docs/doc-guide.md`（通則 4）；規則的理由與關鍵事故在 `docs/rationale.md` 的「共用規則的理由」段，skill 不另存理由與事故，做某一步要避開的錯誤寫成那一步旁的一句坑 | 必備部署，選讀 | core | 只由更新程式換 |
-| `.agents/skills/handoff/SKILL.md` | 給 Codex 的指標，指向上一列；description 由產生程式從權威版的 frontmatter 取得，驗證程式核對（通則 1） | 必備 | adapter | 只由更新程式換 |
+| `.agents/skills/handoff/SKILL.md` | 給 Codex 與 Antigravity 的指標，指向上一列；description 由產生程式從權威版的 frontmatter 取得，驗證程式核對（通則 1） | 必備 | adapter | 只由更新程式換 |
 | `.claude/skills/<名稱>/`、`.agents/skills/<名稱>/` | 專案自己的操作食譜；後者只放指標 | 條件式：同一操作做過兩次以上而且踩過坑 | project | 建立或修正食譜時 |
 | `tools/verify_state.py` | 專案驗證：`HANDOFF.md` 的專案驗證指令預設指向它，可包任意命令；查專案自己的服務、測試或要人工確認的項目 | 必備 | project（安裝給骨架，專案填檢查項） | 驗證項目增減時 |
 | `tools/check_system.py` | 制度檢查：每個專案都一樣的機械檢查，範圍見下 | 必備 | core（專案設定區 project） | 只由更新程式換 |

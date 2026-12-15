@@ -62,7 +62,7 @@ BOOTSTRAP = ROOT / 'bootstrap.py'
 SHARED = (
     'read', 'write', 'by_update', 'INSERTS', 'report_update', 'document_lines', 'repair_headings',
     'SKILL_DIR', 'SKILL_ENTRY', 'SKILL_PARTS', 'WHOLE', 'SURGICAL', 'SETTINGS_START', 'SETTINGS_END',
-    'WIRING', 'OWNED_SCRIPTS', 'CODEX_WIRING', 'CODEX_LAUNCHER', 'CODEX_RULES', 'PARTIAL', 'INSTANCE',
+    'WIRING', 'OWNED_SCRIPTS', 'CODEX_WIRING', 'CODEX_LAUNCHER', 'CODEX_RULES', 'AG_WIRING', 'AG_WRAPPER', 'PARTIAL', 'INSTANCE',
     'BUSY_FIELD', 'HANDOFF_RENAMES', 'VERIFY_FIELD', 'DEFAULT_VERIFY', 'OUTSIDE_SECTION', 'MOVES', 'REGIONS', 'SHARED_REGION', 'SHARED_START', 'SHARED_END',
     'LEGACY_HANDOFF_HEADINGS', 'LEGACY_RULES_HEADING',
     'split_settings', 'merge_check_system', 'known_hook_commands', 'handler_scripts', 'scripts_in',

@@ -41,10 +41,10 @@ class RepoMatrixTests(unittest.TestCase):
         cap.cell(changed, 'codex', 'macos', 'pre-push-hook')['evidence'] = '改過'
         self.assertNotEqual(build_kit.build(cap.render_tables(raw, changed), files), built)
 
-    def test_columns_are_the_two_tools_of_d8(self):
-        self.assertEqual(list(self.data['tools'].values()), ['Claude Code', 'Codex CLI'])
+    def test_columns_cover_q119(self):
+        self.assertEqual(list(self.data['tools'].values()), ['Claude Code', 'Codex CLI', 'Antigravity CLI', 'Antigravity App'])
         self.assertEqual(list(self.data['platforms'].values()), ['macOS', 'Windows'])
-        self.assertNotIn('Antigravity', cap.MATRIX.read_text(encoding='utf-8'))
+        self.assertEqual(cap.render_table(self.data)[0], '| 機制 | Claude Code | Codex CLI | Antigravity |')
 
     def test_no_windows_cell_passes_without_a_windows_run(self):
         # 期 2 寫入時 Windows 兩欄都還沒實跑；有人改成通過時，這裡提醒要附 Windows 的證據。

@@ -143,6 +143,7 @@ CLAUDE_LINE = '@AGENTS.md'
 REQUIRED_PATHS = (
     'AGENTS.md', 'CLAUDE.md', 'HANDOFF.md', 'README.md', 'ARCHITECTURE.md',
     'docs/roadmap.md', 'docs/rationale.md', 'docs/history.md', 'docs/glossary.md', 'docs/doc-guide.md',
+    '.agents/hooks.json', '.claude/hooks/ag-wrap.sh',
     '.claude/hooks/git-freshness.sh', '.claude/hooks/pre-push-handoff.sh', '.claude/hooks/codex-hook.cmd',
     '.claude/settings.json', '.codex/hooks.json', '.codex/rules/handoff.rules',
     '.claude/skills/handoff/SKILL.md', '.claude/skills/handoff/env.md', '.claude/skills/handoff/mode-0.md',
@@ -910,8 +911,14 @@ def check_counts(files):
 
 # build_kit.py 依 owners.json 重生。只比對部署包管理的部分，個別專案不用保存範本。
 MANAGED = {
+  ".agents/hooks.json": {
+    "whole": "62cab694e79c20f0c294e8809184c22c20357c9108284248cf5fbad05f0341e6"
+  },
   ".agents/skills/handoff/SKILL.md": {
     "whole": "0f1e1440187bf2e34b40b21876da3dea7d6341f76ade7c267149056b2e67ce62"
+  },
+  ".claude/hooks/ag-wrap.sh": {
+    "whole": "6a03524d75dae804a8a0af7efcdd9ced67a427e98a1be51ebddf94f11ca6822e"
   },
   ".claude/hooks/codex-hook.cmd": {
     "whole": "e06ea35d773f27d0f9c299c7413fae52ba39e1698fd90058ec12310f6b9539c2"
@@ -994,13 +1001,13 @@ MANAGED = {
     "whole": "368011b5d9d6bbe0db6e6dca9cd9ead7519423f6a8e18d9898fda559ade7c635"
   },
   ".claude/skills/handoff/env.md": {
-    "whole": "3f20a9074dc1fb9941ce6ebe0243afa829b4e6fc7e84c6d2ea46b40009732f2c"
+    "whole": "721f3d8f667e7473a545872318be23ba73b5f0a6deb621ffaa434f5e98ae9ae4"
   },
   ".claude/skills/handoff/mode-0.md": {
-    "whole": "3727af24b338c857d28aaa307c4ad17d7e5f5800ee2bb4dbe0bd50367db5c32c"
+    "whole": "fd387d23dfe6a379bb6713c1eba17e8378a919e3982c600fda7243f1c9b87b10"
   },
   ".claude/skills/handoff/mode-a-stop.md": {
-    "whole": "0f90fa2c31fb064076d45319ee2d3c785c7c3f0f562de4af024beb774a61a9b1"
+    "whole": "9352776d186e75924c0b199a423a285e459fdc6b460871ce1dc87bcbd070c7bc"
   },
   ".claude/skills/handoff/mode-a.md": {
     "whole": "3b663fc0489562e643e220d51eccac977bf49ea7c2d30b2abb6e2a8de05168d6"
@@ -1042,7 +1049,7 @@ MANAGED = {
   },
   "ARCHITECTURE.md": {
     "regions": {
-      "共用結構": "08b81f728806a7fed7f235773e98c1619a97df06f786f0623c413a34484cd850"
+      "共用結構": "9526307ec8d846805ccef366235cdfd91c1fb5f6326e833ecbed0e95316a79b2"
     }
   },
   "CLAUDE.md": {
@@ -1050,12 +1057,12 @@ MANAGED = {
   },
   "README.md": {
     "regions": {
-      "協作方式": "218352d08a13cd780c3864c3b8066be5f522267ece0896d1e5b4d853ba537dff"
+      "協作方式": "dbc36d1e138d9a7ebacf74f8bc4d48c990d0134c96f30b232f5adb70022caf05"
     }
   },
   "docs/doc-guide.md": {
     "regions": {
-      "共用文件規定": "8bbb7f47948d3c48c1c8f466ec41c4dc47f5846621d6e5b04cff26fc1178f1ff"
+      "共用文件規定": "bb78ee68d443eea4c9acca437f9b817047826a30328a832a54a5fb036c1ed8b2"
     }
   },
   "docs/glossary.md": {

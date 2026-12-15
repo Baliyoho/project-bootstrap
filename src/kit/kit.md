@@ -6,7 +6,7 @@
 > python3 bootstrap.py --target <新專案資料夾>
 > ```
 >
-> 它問完第 1 節的訪談，把第 3 節的每個檔寫進去（已存在的同名檔不覆寫，新內容寫成 `<路徑>.bootstrap-new`），逐檔比對雜湊，再把安裝後要由 agent 做的第一批工作寫進 `HANDOFF.md`。有同名檔時，第一批工作在 `HANDOFF.md.bootstrap-new`。依安裝輸出請 Claude Code 或 Codex 從模式 0 的 0-4 繼續首次建制。已部署的專案升級跑 `python3 bootstrap.py update --target <專案>`（先預演，加 `--write` 才寫入）。
+> 它問完第 1 節的訪談，把第 3 節的每個檔寫進去（已存在的同名檔不覆寫，新內容寫成 `<路徑>.bootstrap-new`），逐檔比對雜湊，再把安裝後要由 agent 做的第一批工作寫進 `HANDOFF.md`。有同名檔時，第一批工作在 `HANDOFF.md.bootstrap-new`。依安裝輸出請 Claude Code、Codex 或 Antigravity 從模式 0 的 0-4 繼續首次建制。已部署的專案升級跑 `python3 bootstrap.py update --target <專案>`（先預演，加 `--write` 才寫入）。
 > 本檔（`src/kit/kit.md`）是部署包的說明，範本全文在 `src/kit/files/`。不生成成 `PROJECT-BOOTSTRAP.md` 提交：驗證器與同步器需要全文時，由 `tools/build_kit.py` 在記憶體把兩者組起來；下面的「第 N 節」「3.x」指的就是組出來的全文。不複製進專案。
 > 版本：**2026-12-15**。每一版改了什麼在 project-bootstrap repo 的 `CHANGELOG.md`，理由與決定在它的 `docs/history.md`（部署後用不到）。
 > 萃取自兩個實際運行的專案：一個是表單資料庫＋NAS＋custom widget 的案件審核工作流，一個是文本識別系統。兩個都是多模型、多機器協作。
@@ -29,19 +29,19 @@
 
 ## 跨工具與跨平台
 
-> **查證日期：2026-10-30**（三邊官方文件全部重查，另在本機實測 Codex CLI `0.164.0`）。
+> **查證日期：2026-12-15**（重查三個工具的官方文件，實測狀態以能力表為準）。
 > **這張表有 90 天保鮮期**：`verify_bootstrap.py` 的「跨工具表保鮮期」檢查超過就 fail，理由見本節最後一段。
 
 本節只寫支援範圍、可用條件與限制。在某個工具或平台上怎麼操作、碰到怪癖怎麼辦，在 3.8 的 `env.md`；部署後怎麼驗收，在 `mode-0.md` 的 0-6；逐項的實測證據在能力表。查證與實測的經過見 project-bootstrap repo 的 `docs/history.md`（部署後用不到）。
 
-**支援範圍**：Claude Code 與 Codex CLI，各在 macOS 與 Windows；Codex 桌面 App 暫緩，不另列。不支援 Antigravity 與 Gemini（v3 D8）：轉接層、Windows shim 與 `.agents/hooks.json` 不在部署包，不產出 `GEMINI.md`。
+**支援範圍**：macOS 與 Windows 上的 Claude Code、Codex CLI、Antigravity CLI（`agy`）與 Antigravity 桌面 App。Codex 桌面 App 暫緩，Antigravity IDE 與 Gemini CLI 不支援。
 
 **把三層拆成兩種可靠度**，不要假設哪個工具一定有自動化：
 
 - **可攜層——不需要任何設定就讀得到**：`AGENTS.md` ＋ 純 Markdown 的程序檔。就算一個 hook 都沒掛，agent 讀 `AGENTS.md` 開頭那段就知道要先走交接程序。**正確性靠這一層，不靠 hook。** 但它保證的是「讀得到」，不是「做得到」（F15）：**載入、遵循、執行是三種不同的證據**，能力表量到的只有第一種。Codex 在未信任的專案照樣讀 `AGENTS.md`，卻整層跳過 `.codex/hooks.json`，所以可攜層在未信任的專案成立，工具層不成立。
 - **工具層——有就更省事**：hooks。它只是讓人不必記得，不是制度成立的前提。
 
-**能力表**：兩欄是兩個工具，每項機制分 macOS、Windows 兩列；每格只寫通過、未達成、未驗證三種之一，通過與未達成附證據（跑了什麼、哪天、哪個版本），只記機械手段，官方文件說有但沒實測的算未驗證。
+**能力表**：每個工具一欄，Antigravity 欄內分 CLI 與 App，每項機制分 macOS、Windows 兩列；每格只寫通過、未達成、未驗證三種之一，通過與未達成附證據（跑了什麼、哪天、哪個版本），只記機械手段，官方文件說有但沒實測的算未驗證。
 
 <!-- kit-table: tools -->
 
@@ -51,13 +51,14 @@
 - **Codex：hooks 要過兩道信任。** 專案的 `.codex/` 整層要先被信任，每一支非 managed 的 hook 還要按當前雜湊逐一審核；審核記錄的鍵含 `hooks.json` 的絕對路徑，所以每個專案各審一次，改過接線要重審。`codex exec` 不問、不印，直接跳過沒審過的 hook；互動模式開場會問。CLI 與桌面 App 共用 `~/.codex`，能力相同。接線與 Windows 啟動器見 3.17。
 - **Codex：`SessionStart` 的純文字 stdout 進模型的 context，不上畫面**；給人看的只有 `statusMessage`，而且只在互動模式顯示。互動 TUI 的 `SessionStart` 跟著第一個 turn 才跑。所以驗收要在互動模式送出一句話，問 agent 一個不必複述的是非題；叫它把注入背出來會被拒絕，得到的假陰性跟「hook 沒跑」看起來一樣。
 - **Codex：`project_doc_max_bytes` 會截 `AGENTS.md`**，所以共用制度那一節必須待在 `AGENTS.md` 最上面。
+- **Antigravity CLI 與 App**：依官方文件，`SessionStart` 在新對話首次送出時觸發，hook 執行失敗時放行。未列 `SessionEnd`、專案層權限檔或對話改名介面。macOS CLI 1.5.25 與 App 2.41.1 的開場注入和拒絕原因已用探針核對，正式接線仍待產品驗收。專案不設定禁止指令清單。全域 handoff 副本可放在 `~/.gemini/config/skills/handoff/`。
 - **Windows：兩支 hook 是 bash 腳本**，要 Git for Windows 附的 bash；PATH 上的 `bash` 可能是 WSL，所以 Codex 的接線經 3.17 的啟動器找 Git Bash。
 - **`SessionEnd` 救不了下一棒。** Claude Code 與 Codex 都有 `SessionEnd`（Codex 另在閒置 30 分鐘且沒有連線的 client 時觸發），但 Claude Code 的不能擋下結束、預設預算只有 1.5 秒，做不完一次 `git push`。所以「工作中」標記寫在開工（`mode-a.md` A5），不是收工。真要加 `SessionEnd` hook，明確寫上 `timeout`，只做本機寫檔或 stderr，不碰網路：被砍掉的 hook 看起來像防護，實際上不會完成。
 - **工具身分沒有共同的環境變數。** Claude Code 自報 `CLAUDECODE`、`AI_AGENT`，Codex 自報 `CODEX_*`、沒有 `AI_AGENT`；在一個工具的殼層裡啟動另一個工具，變數會被繼承。所以身分的權威是寫「工作中」標記的那一棒自己填的工具名，變數只用來加嚴，偵測不出來時永遠不放行。落地處：標記格式由 A5 寫，判讀表在 `mode-a-stop.md` A2.5，開場 hook 只印原文不猜身分（v3 D12），`check_system.py` 第 6 項擋沒填工具欄的標記。
 
 ### 這張表的保鮮期（為什麼要用工具擋）
 
-對外部工具能力的斷言會在無聲中過期：Antigravity 與 Codex 桌面 App 的 hooks 兩次都過時近三個月才發現，第一次之後加的警告沒擋住第二次。所以 `verify_bootstrap.py` 的「跨工具表保鮮期」讀本節開頭那個 `查證日期：`，超過 90 天就 fail；要暫時跳過是 `BOOTSTRAP_FRESHNESS=off`。這個檢查只保證有人看過日期，不保證有人真的重查。重查就是這幾頁：`code.claude.com/docs/en/hooks`、`code.claude.com/docs/en/memory`、`learn.chatgpt.com/docs/hooks`、`learn.chatgpt.com/docs/build-skills`。本節其他地方不寫 `查證日期：` 這串字：檢查只讀全檔第一個。
+對外部工具能力的斷言會在無聲中過期：Antigravity 與 Codex 桌面 App 的 hooks 兩次都過時近三個月才發現，第一次之後加的警告沒擋住第二次。所以 `verify_bootstrap.py` 的「跨工具表保鮮期」讀本節開頭那個 `查證日期：`，超過 90 天就 fail；要暫時跳過是 `BOOTSTRAP_FRESHNESS=off`。這個檢查只保證有人看過日期，不保證有人真的重查。重查就是這幾頁：`code.claude.com/docs/en/hooks`、`code.claude.com/docs/en/memory`、`learn.chatgpt.com/docs/hooks`、`learn.chatgpt.com/docs/build-skills`、`antigravity.google/docs/hooks.md`、`antigravity.google/docs/rules.md`、`antigravity.google/docs/skills.md`。本節其他地方不寫 `查證日期：` 這串字：檢查只讀全檔第一個。
 
 **本 repo 的 `README.md` 不抄這張表**：只寫兩三句摘要，連到這一節。
 
@@ -131,7 +132,7 @@
 
 | 路徑 | 用途（回答什麼問題） | 必備／條件式 | 擁有者 | 什麼時候寫 | 誰讀、何時讀 |
 |---|---|---|---|---|---|
-| `AGENTS.md` | AI 開工時自動讀：共用制度（必守條件）＋專案專用（專用規則、例外、按需讀取）；共用規則與專用規則各自從 1 編號，別處引用寫「共用規則 N」「專用規則 N」；連線資料不放這裡 | 必備 | 共用制度段 core，其餘 project | 共用制度段只由更新程式換；專案新增或修改規則、例外時改專案專用段 | 每個 session 開工時，工具自動讀 |
+| `AGENTS.md` | AI 開工時自動讀：共用制度（必守條件）＋專案專用（專用規則、例外、按需讀取）；共用規則與專用規則各自從 1 編號，別處引用寫「共用規則 N」「專用規則 N」；連線資料不放這裡 | 必備 | 共用制度段 core，其餘 project | 共用制度段只由更新程式換；專案新增或修改規則、例外時改專案專用段 | 每個 session 開工時，Claude Code 經 `CLAUDE.md` 匯入，Codex 與 Antigravity 直接讀 |
 | `CLAUDE.md` | 一行 `@AGENTS.md`，讓 Claude Code 讀得到 `AGENTS.md`（Claude Code 有 `CLAUDE.md` 就不自己讀 `AGENTS.md`，官方文件也說部分 session 讀不到） | 必備 | core | 安裝時建立；只由程式寫 | Claude Code 開工時自動載入 |
 | `HANDOFF.md` | 這一棒交給下一棒什麼 | 必備，每條分支一份 | project；欄位清單 core | 開工標記、交棒時逐欄改成當下狀態 | 每個接棒者開工時 |
 | `docs/roadmap.md` | 專案往哪走、每個項目做到哪 | 必備 | 檔頭段 core，其餘 project | 項目開始、完成、取消；分期調整 | 選下一件事、報進度時 |
@@ -196,9 +197,11 @@
 | `.claude/settings.json` | Claude Code 的 hook 接線與權限規則（I12） | 必備 | 按鍵分：`hooks` 與權限的禁止清單由更新程式管，其他鍵 project | 更新程式換它管的鍵；專案可加其他鍵 |
 | `.claude/settings.local.json` | 各機器本地設定 | 選用，不進 Git | — | 各機器自己 |
 | `.codex/hooks.json` | Codex 的 hook 接線，掛同樣的腳本 | 必備 | adapter | 只由更新程式換 |
+| `.agents/hooks.json` | Antigravity CLI 與 App 的開場與 push 前接線 | 必備 | adapter | 只由更新程式換 |
+| `.claude/hooks/ag-wrap.sh` | Antigravity 事件與共用 hook 的格式轉換 | 必備 | adapter | 只由更新程式換 |
 | `.codex/rules/handoff.rules` | Codex 的執行規則：共用規則 6、7 寫得成指令開頭的禁止操作標 forbidden（I12）；只在專案的 `.codex/` 被信任時載入，只比指令開頭 | 必備 | adapter | 只由更新程式換；專案自己的規則寫同目錄另一個 `.rules` 檔 |
 | `.claude/skills/handoff/`（六個檔） | 交接程序的參考檔，按需讀取，不是制度成立的前提；不自帶寫入去處表，要提就連 `docs/doc-guide.md`（通則 4）；規則的理由與關鍵事故在 `docs/rationale.md` 的「共用規則的理由」段，skill 不另存理由與事故，做某一步要避開的錯誤寫成那一步旁的一句坑 | 必備部署，選讀 | core | 只由更新程式換 |
-| `.agents/skills/handoff/SKILL.md` | 給 Codex 的指標，指向上一列；description 由產生程式從權威版的 frontmatter 取得，驗證程式核對（通則 1） | 必備 | adapter | 只由更新程式換 |
+| `.agents/skills/handoff/SKILL.md` | 給 Codex 與 Antigravity 的指標，指向上一列；description 由產生程式從權威版的 frontmatter 取得，驗證程式核對（通則 1） | 必備 | adapter | 只由更新程式換 |
 | `.claude/skills/<名稱>/`、`.agents/skills/<名稱>/` | 專案自己的操作食譜；後者只放指標 | 條件式：同一操作做過兩次以上而且踩過坑 | project | 建立或修正食譜時 |
 | `tools/verify_state.py` | 專案驗證：`HANDOFF.md` 的專案驗證指令預設指向它（F20），可包任意命令；查專案自己的服務、測試或要人工確認的項目 | 必備 | project（安裝給骨架，專案填檢查項） | 驗證項目增減時 |
 | `tools/check_system.py` | 制度檢查：每個專案都一樣的機械檢查，範圍見下 | 必備 | core（專案設定區 project） | 只由更新程式換 |
@@ -561,7 +564,7 @@ hook 腳本不搬出 `.claude/`。`.json` 與 `.toml` 不能加標記，按鍵�
 <!-- kit-file: CLAUDE.md -->
 ````
 
-> **不產出 `GEMINI.md`**：本專案不支援 Gemini（需求的「範圍」只認 Claude Code 與 Codex）。已部署專案裡那一份是專案自己的檔，同步不改寫也不刪，刪不刪由使用者決定。
+> **不產出 `GEMINI.md`**：Antigravity 直接讀取 `AGENTS.md`。已部署專案裡那一份是專案自己的檔，同步不改寫也不刪，刪不刪由使用者決定。
 
 ### 3.3 `HANDOFF.md`（初始狀態，之後每次交棒覆寫）
 
@@ -653,7 +656,7 @@ hook 腳本不搬出 `.claude/`。`.json` 與 `.toml` 不能加標記，按鍵�
 
 ### 3.10 `.claude/hooks/git-freshness.sh`
 
-> **只報事實**：fetch 一次，把最多五行 `[facts]` 放入 SessionStart 的 `hookSpecificOutput.additionalContext`，不下指示、不判讀。用兩個工具都支援的 JSON 外殼，因為 Codex 0.169.0 會把裸的 `[facts]` 開頭輸出誤認為壞 JSON，丟掉整段 context（2026-11-14 實測）。
+> **只報事實**：fetch 一次，把最多五行 `[facts]` 放入 SessionStart 的 `hookSpecificOutput.additionalContext`，不下指示、不判讀。用 Claude Code 與 Codex 都支援的 JSON 外殼，Antigravity 再經 3.27 轉成 `injectSteps`，因為 Codex 0.169.0 會把裸的 `[facts]` 開頭輸出誤認為壞 JSON，丟掉整段 context（2026-11-14 實測）。
 >
 > Windows 需要 Git for Windows 附的 bash（Claude Code 內建可用）。建立後在 macOS／Linux 上加執行權限：`chmod +x .claude/hooks/git-freshness.sh`。
 
@@ -698,9 +701,9 @@ hook 腳本不搬出 `.claude/`。`.json` 與 `.toml` 不能加標記，按鍵�
 <!-- kit-file: tools/verify_state.py -->
 ````
 
-### 3.16 `.agents/skills/handoff/SKILL.md`（給 Codex 的指標）
+### 3.16 `.agents/skills/handoff/SKILL.md`（給 Codex 與 Antigravity 的指標）
 
-> **這是 Codex 的專案層 skill 入口。** `codex debug prompt-input` 印的「Skill roots」表證實 Codex CLI `0.164.0` 把 repo 的 `.agents/skills/` 當成 skill 來源（官方另外列 `$CWD/../.agents/skills`、`$HOME/.agents/skills`、`/etc/codex/skills`）。
+> **這是 Codex 與 Antigravity 的專案層 skill 入口。** `codex debug prompt-input` 印的「Skill roots」表證實 Codex CLI `0.164.0` 把 repo 的 `.agents/skills/` 當成 skill 來源（官方另外列 `$CWD/../.agents/skills`、`$HOME/.agents/skills`、`/etc/codex/skills`）。
 > 仍然**只放指標、不放內容**——複製一份程序在這裡，兩份就會各自演化，最後一份說要先 fetch、另一份沒說。
 > ⚠️ **但既然它會被自動發現，`description` 就必須保持完整的觸發詞**：agent 是看 `description` 決定要不要去開那個檔的，把它寫短就等於把這個入口關掉，而關掉的時候毫無跡象。所以它跟權威版用同一個 `description`。
 > 只用得到 Claude Code 的專案可以不建這個檔；建了也不影響其他工具。
@@ -742,7 +745,7 @@ hook 腳本不搬出 `.claude/`。`.json` 與 `.toml` 不能加標記，按鍵�
 
 ### 3.18–3.20（空號）
 
-編號保留不用，免得舊紀錄裡的「3.18」「3.19」「3.20」指到別的東西（原本是 Antigravity 的轉接層、Windows shim 與 hook 接線，v3 D8 移出）。已部署的專案裡那三個檔不會被同步工具刪掉，要不要清掉由使用者決定。
+編號保留不用，免得舊紀錄裡的「3.18」「3.19」「3.20」指到別的東西（原本是 Antigravity 的轉接層、Windows shim 與 hook 接線，v3 D8 移出）。Q119 恢復 CLI 與 App，沿用舊編號會混淆不同格式。
 
 ### 3.21 其他 skills 慣例（有需要時才建，不要空建）
 
@@ -833,6 +836,22 @@ description: <跟權威版的 description 相同>
 
 ````markdown
 <!-- kit-file: docs/doc-guide.md -->
+````
+
+### 3.27 `.claude/hooks/ag-wrap.sh`（Antigravity 轉接程式）
+
+從腳本位置找專案根目錄。開場只轉送共用腳本的 additionalContext；push 只將共用腳本的 exit 2 轉成 deny。
+
+````bash
+<!-- kit-file: .claude/hooks/ag-wrap.sh -->
+````
+
+### 3.28 `.agents/hooks.json`（Antigravity 接線）
+
+macOS CLI 1.5.25 的 hook 從 `.agents/` 執行。Windows 的命令執行方式待驗，尚未提供專用啟動器。舊版或自訂的同名接線保留，更新時比對 `.bootstrap-new` 後手動整合。
+
+````json
+<!-- kit-file: .agents/hooks.json -->
 ````
 
 ## 4. 先本機驗收，再首次發布

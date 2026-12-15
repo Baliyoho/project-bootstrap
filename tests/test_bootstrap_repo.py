@@ -203,6 +203,29 @@ class BootstrapRepoTests(unittest.TestCase):
         self.assertFalse((target / '.git').exists())
         self.assertIn('已經在 Git 工作樹裡', done.stdout)
 
+    def test_update_preserves_foreign_antigravity_wiring(self):
+        target, done = self.install('agy-update')
+        self.assertEqual(done.returncode, 0, done.stdout)
+        wiring = target / '.agents/hooks.json'
+        wrapper = target / '.claude/hooks/ag-wrap.sh'
+        expected = wiring.read_bytes()
+        wrapper.unlink()
+        wiring.unlink()
+        args = ('update', '--target', str(target), '--write')
+        done = self.bootstrap(*args)
+        self.assertEqual(done.returncode, 0, done.stdout)
+        self.assertEqual(wiring.read_bytes(), expected)
+        self.assertTrue(wrapper.is_file())
+        wiring.write_bytes(b'{"custom": {}}')
+        done = self.bootstrap(*args)
+        self.assertIn('REVIEW', done.stdout)
+        self.assertEqual(wiring.read_bytes(), b'{"custom": {}}')
+        sidecar = target / '.agents/hooks.json.bootstrap-new'
+        self.assertEqual(sidecar.read_bytes(), expected)
+        sidecar.write_bytes(b'pending')
+        self.assertNotEqual(self.bootstrap(*args).returncode, 0)
+        self.assertEqual(sidecar.read_bytes(), b'pending')
+
     def test_update_restores_core_and_keeps_project_content(self):
         target, done = self.install('update')
         self.assertEqual(done.returncode, 0, done.stdout)

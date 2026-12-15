@@ -4,8 +4,8 @@
 renders the deployment package's table from it, so the table is a view, not a
 second copy.
 
-Shape (schema 2, implementation plan I12): two columns, one per tool (Claude
-Code, Codex CLI); each mechanism has one row per operating system (macOS,
+Shape (schema 2, implementation plan I12): one column per tool, grouping the two
+Antigravity surfaces; each mechanism has one row per operating system (macOS,
 Windows). Every tool × platform × mechanism has exactly one cell, and a cell
 holds one of the three verdicts of D2:
 
@@ -33,7 +33,8 @@ TABLE_RE = re.compile(r'^<!-- kit-table: (\S+) -->$')
 TABLE = 'tools'
 CELL_KEYS = {'mechanism', 'tool', 'platform', 'status', 'evidence', 'note'}
 # surfaces.py names surfaces by product; the matrix by tool. The desktop app is deferred (phase 3).
-SURFACE_TOOL = {'claude-code': 'claude-code', 'codex-cli': 'codex', 'codex-app': 'codex'}
+SURFACE_TOOL = {'claude-code': 'claude-code', 'codex-cli': 'codex', 'codex-app': 'codex',
+                'antigravity-cli': 'antigravity-cli', 'antigravity-app': 'antigravity-app'}
 
 
 class MatrixError(Exception):
@@ -65,7 +66,7 @@ def validate(data):
     _need(set(data) == {'schema', 'tools', 'platforms', 'mechanisms', 'cells'},
           'top-level keys must be schema, tools, platforms, mechanisms, cells')
     tools, platforms, mechanisms = (_names(data, k) for k in ('tools', 'platforms', 'mechanisms'))
-    _need(len(tools) == 2, 'the matrix has exactly two tool columns')
+    _need(len(tools) == 4, 'the matrix has exactly four surfaces')
     _need(isinstance(data['cells'], list), 'cells must be a list')
     seen = set()
     for cell in data['cells']:
@@ -114,12 +115,20 @@ def _cell_text(entry):
 
 def render_table(data):
     """Markdown lines: mechanism × platform rows, one column per tool."""
-    tools = list(data['tools'])
-    out = ['| 機制 | ' + ' | '.join(data['tools'][t] for t in tools) + ' |',
-           '|---|' + '---|' * len(tools)]
+    columns = {}
+    for tool, name in data['tools'].items():
+        label = 'Antigravity' if tool in ('antigravity-cli', 'antigravity-app') else name
+        columns.setdefault(label, []).append(tool)
+    out = ['| 機制 | ' + ' | '.join(columns) + ' |', '|---|' + '---|' * len(columns)]
     for mechanism, label in data['mechanisms'].items():
         for platform, name in data['platforms'].items():
-            row = [_cell_text(cell(data, t, platform, mechanism)) for t in tools]
+            row = []
+            for group in columns.values():
+                parts = []
+                for tool in group:
+                    prefix = data['tools'][tool].removeprefix('Antigravity ') + '：' if len(group) > 1 else ''
+                    parts.append(prefix + _cell_text(cell(data, tool, platform, mechanism)))
+                row.append('<br>'.join(parts))
             out.append('| %s（%s） | %s |' % (label, name, ' | '.join(row)))
     return out
 
@@ -148,7 +157,7 @@ def unsupported(data, surface, mechanism, platform=None):
     """Why this surface is not run for the mechanism, or None when it should be run."""
     tool = SURFACE_TOOL.get(surface)
     if tool is None or tool not in data['tools']:
-        return '能力表不列 %s（範圍內的工具照 D8 只有 Claude Code 與 Codex）' % surface
+        return '能力表不列 %s' % surface
     entry = cell(data, tool, platform or this_platform(), mechanism)
     if entry['status'] == '未達成':
         return '能力表標未達成：' + entry['evidence']

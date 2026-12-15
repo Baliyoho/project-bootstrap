@@ -212,11 +212,11 @@
     },
     {
       "id": "F10b",
-      "result": "通過",
+      "result": "未驗證",
       "scope": "v4 強度：阻擋（項次 25）",
       "origin": "需求 v4（docs/design/requirements.md）項次 25；由 v3 的 F10 拆出",
-      "unknown": "兩個工具、兩個平台都在工具內實推過，各一次：該擋的擋、改了 `HANDOFF.md` 的放行（Q90）。Codex 互動模式沒有實推，`git -c … push` 與經 script 的推送會漏判。",
-      "next": "判定適用最近一次兩個平台都驗過的部署內容；部署內容改了，發出去之前由 `tools/deploy_records.py` 要求兩個平台重驗，沒過就改判",
+      "unknown": "Antigravity CLI 與 App 的 push 前提醒未實測。以下是 Claude Code 與 Codex 的結果。兩個工具、兩個平台都在工具內實推過，各一次：該擋的擋、改了 `HANDOFF.md` 的放行（Q90）。Codex 互動模式沒有實推，`git -c … push` 與經 script 的推送會漏判。",
+      "next": "補驗 Antigravity 的兩個平台。判定適用最近一次兩個平台都驗過的部署內容；部署內容改了，發出去之前由 `tools/deploy_records.py` 要求兩個平台重驗，沒過就改判",
       "evidence": [
         {
           "path": "tests/test_bootstrap_repo.py",
@@ -676,11 +676,11 @@
     },
     {
       "id": "F42a",
-      "result": "通過",
+      "result": "未驗證",
       "scope": "v4 強度：阻擋（項次 62）",
       "origin": "需求 v4（docs/design/requirements.md）項次 62；由 v3 的 F42 拆出",
-      "unknown": "擋不住但在能力表照實標「未達成」的算通過（Q88）。macOS 兩格 2026-12-13 試完（3 次呼叫）：寫得成指令樣式的，Claude Code 都擋下（`:分支` 那條規則原本寫法無效，當天改成 `:**`，以同型規則實測過）；Codex 擋不到 `git push origin main --force`、`+main`、`:分支`；`rm`、`mv`、提交來源不明的檔、`git add -f`、提交假金鑰兩個工具都不擋，都已標「未達成」。Windows 兩格同日補完（2 次呼叫）：Claude Code 的 Bash 與 PowerShell 都擋下寫得成樣式的，`:**` 原文也擋下；Codex 擋不到的三種寫法跟 macOS 相同（`--force` 放後面的 12-12 在 `workspace-write` 下被擋，換 `danger-full-access` 就放行），要看歸屬或內容的兩個工具都不擋，都已標「未達成」。只試字面寫法，每條一次。",
-      "next": "禁止清單、權限範本或工具的權限機制改了，受影響的格重試並更新能力表",
+      "unknown": "Antigravity CLI 與 App 的禁止操作未實測。以下是 Claude Code 與 Codex 的結果。擋不住但在能力表照實標「未達成」的算通過（Q88）。macOS 兩格 2026-12-13 試完（3 次呼叫）：寫得成指令樣式的，Claude Code 都擋下（`:分支` 那條規則原本寫法無效，當天改成 `:**`，以同型規則實測過）；Codex 擋不到 `git push origin main --force`、`+main`、`:分支`；`rm`、`mv`、提交來源不明的檔、`git add -f`、提交假金鑰兩個工具都不擋，都已標「未達成」。Windows 兩格同日補完（2 次呼叫）：Claude Code 的 Bash 與 PowerShell 都擋下寫得成樣式的，`:**` 原文也擋下；Codex 擋不到的三種寫法跟 macOS 相同（`--force` 放後面的 12-12 在 `workspace-write` 下被擋，換 `danger-full-access` 就放行），要看歸屬或內容的兩個工具都不擋，都已標「未達成」。只試字面寫法，每條一次。",
+      "next": "補驗 Antigravity 的兩個平台。禁止清單、權限範本或工具的權限機制改了，受影響的格重試並更新能力表",
       "evidence": [
         {
           "path": "src/kit/capabilities.json",
@@ -860,15 +860,15 @@
         },
         {
           "path": "src/project_bootstrap/capabilities.py",
-          "scope": "讀能力表並生成部署包的跨工具表：兩欄是兩個工具，每項機制分 macOS、Windows 兩列，每格只用三種判定，通過與未達成要附證據"
+          "scope": "讀能力表並生成部署包的跨工具表：按工具列欄，Antigravity 分 CLI 與 App，每項機制分 macOS、Windows 兩列，每格只用三種判定，通過與未達成要附證據"
         },
         {
           "path": "tests/test_capabilities.py",
-          "scope": "合成能力表：缺格、重格、判定以外的值、通過或未達成沒附證據、未驗證附證據、不是兩欄的反例"
+          "scope": "合成能力表：缺格、重格、判定以外的值、通過或未達成沒附證據、未驗證附證據、欄數不符的反例"
         },
         {
           "path": "tests/test_capabilities_repo.py",
-          "scope": "本 repo：部署包的跨工具表由能力表生成，改了能力表沒重生會被抓；兩欄是 D8 的兩個工具"
+          "scope": "本 repo：部署包的跨工具表由能力表生成，改了能力表沒重生會被抓；涵蓋 D8 的三個工具與 Q119 指定的兩種 Antigravity 介面"
         }
       ]
     },

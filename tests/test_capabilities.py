@@ -1,4 +1,4 @@
-"""F47: the capability matrix — two tool columns, a row per mechanism and platform, D2 verdicts with evidence."""
+"""F47: the capability matrix — three tool columns, a row per mechanism and platform, D2 verdicts with evidence."""
 
 import copy
 import unittest
@@ -11,14 +11,15 @@ from project_bootstrap.capabilities import MatrixError
 def synthetic():
     cells = []
     for mechanism in ('hooks', 'push'):
-        for tool in ('a', 'b'):
+        for tool in ('a', 'b', 'antigravity-cli', 'antigravity-app'):
             for platform in ('mac', 'win'):
                 cells.append({'mechanism': mechanism, 'tool': tool, 'platform': platform, 'status': '未驗證'})
     cells[0].update(status='通過', evidence='measured on 1.2')
     cells[1]['note'] = 'not run on win'
     cells[6].update(status='未達成', evidence='hook never fired on 3.0')
     return {'schema': 2,
-            'tools': {'a': 'Tool A', 'b': 'Tool B'},
+            'tools': {'a': 'Tool A', 'b': 'Tool B',
+                      'antigravity-cli': 'Antigravity CLI', 'antigravity-app': 'Antigravity App'},
             'platforms': {'mac': 'Mac', 'win': 'Win'},
             'mechanisms': {'hooks': 'Hooks', 'push': 'Push guard'},
             'cells': cells}
@@ -35,7 +36,7 @@ class ValidateTests(unittest.TestCase):
         cap.validate(synthetic())
 
     def test_every_cell_exactly_once(self):
-        self.broken(lambda d: d['cells'].pop(), 'cells missing: push/b/win')
+        self.broken(lambda d: d['cells'].pop(), 'cells missing: push/antigravity-app/win')
         self.broken(lambda d: d['cells'].append(copy.deepcopy(d['cells'][0])), 'appears twice')
         self.broken(lambda d: d['cells'][0].update(tool='c'), 'unknown row or column')
 
@@ -48,8 +49,8 @@ class ValidateTests(unittest.TestCase):
         self.broken(lambda d: d['cells'][6].update(evidence=' '), 'evidence must be non-empty')
         self.broken(lambda d: d['cells'][2].update(evidence='docs say so'), 'cannot carry evidence')
 
-    def test_two_columns_and_known_keys(self):
-        self.broken(lambda d: d['tools'].update(c='Tool C'), 'exactly two tool columns')
+    def test_four_surfaces_and_known_keys(self):
+        self.broken(lambda d: d['tools'].update(c='Tool C'), 'exactly four surfaces')
         self.broken(lambda d: d['cells'][0].update(basis='docs'), 'unknown keys')
         self.broken(lambda d: d.update(schema=1), 'schema must be 2')
         self.broken(lambda d: d['cells'][0].update(evidence='a | b'), 'newline or \\|')
@@ -61,9 +62,9 @@ class ValidateTests(unittest.TestCase):
 class RenderTests(unittest.TestCase):
     def test_rows_are_mechanism_by_platform(self):
         lines = cap.render_table(cap.validate(synthetic()))
-        self.assertEqual(lines[:3], ['| 機制 | Tool A | Tool B |', '|---|---|---|',
-                                     '| Hooks（Mac） | 通過：measured on 1.2 | 未驗證 |'])
-        self.assertEqual(lines[3], '| Hooks（Win） | 未驗證：not run on win | 未驗證 |')
+        self.assertEqual(lines[:3], ['| 機制 | Tool A | Tool B | Antigravity |', '|---|---|---|---|',
+                                     '| Hooks（Mac） | 通過：measured on 1.2 | 未驗證 | CLI：未驗證<br>App：未達成：hook never fired on 3.0 |'])
+        self.assertEqual(lines[3], '| Hooks（Win） | 未驗證：not run on win | 未驗證 | CLI：未驗證<br>App：未驗證 |')
         self.assertEqual(len(lines), 2 + 4)
 
     def test_table_used_exactly_once(self):
@@ -81,8 +82,8 @@ class UnsupportedTests(unittest.TestCase):
         with mock.patch.dict(cap.SURFACE_TOOL, {'a-cli': 'a', 'b-cli': 'b'}):
             self.assertIsNone(cap.unsupported(data, 'a-cli', 'hooks', 'mac'))      # 通過
             self.assertIsNone(cap.unsupported(data, 'a-cli', 'hooks', 'win'))      # 未驗證 is still run
-            self.assertIn('hook never fired', cap.unsupported(data, 'b-cli', 'push', 'mac'))
-        self.assertIn('能力表不列', cap.unsupported(data, 'antigravity-cli', 'hooks', 'mac'))
+            self.assertIn('hook never fired', cap.unsupported(data, 'antigravity-app', 'hooks', 'mac'))
+        self.assertIn('能力表不列', cap.unsupported(data, 'unknown-cli', 'hooks', 'mac'))
         with mock.patch.dict(cap.SURFACE_TOOL, {'c-cli': 'c'}):                    # 對得到工具名、表裡卻沒有那一欄
             self.assertIn('能力表不列', cap.unsupported(data, 'c-cli', 'hooks', 'mac'))
 

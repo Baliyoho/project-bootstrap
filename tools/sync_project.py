@@ -133,8 +133,9 @@ CODEX_LAUNCHER = '.claude/hooks/codex-hook.cmd'
 # Codex 的執行規則（Q68 (a)）：有 Codex 接線的專案就補上，跟 Windows 啟動器同一個條件。
 CODEX_RULES = '.codex/rules/handoff.rules'
 
-# Antigravity 的接線（`.agents/hooks.json`）不在部署包（v3 D8）：已部署專案裡的那份
-# 不同步也不刪，要不要清掉由使用者決定。
+# Q119：有共用 hook 的專案補齊 Antigravity 接線。既有同名檔可能是舊版或專案自訂。
+AG_WIRING = '.agents/hooks.json'
+AG_WRAPPER = '.claude/hooks/ag-wrap.sh'
 
 # 只補單一欄位／單一行，其餘歸專案自己。
 PARTIAL = by_update(UPDATES, 'lines')
@@ -859,10 +860,21 @@ def sync(project, gen, codex_only=False):
             # 否則新入口會指向五個不存在的檔。
             adds_part = rel in SKILL_PARTS and (project / SKILL_ENTRY).is_file()
             adds_launcher = rel in (CODEX_LAUNCHER, CODEX_RULES) and (project / CODEX_WIRING).exists()
-            if not (adds_part or adds_launcher):
+            adds_ag = rel in (AG_WIRING, AG_WRAPPER) and all(
+                (project / '.claude/hooks' / name).is_file() for name in OWNED_SCRIPTS)
+            if not (adds_part or adds_launcher or adds_ag):
                 plan.skip(rel, '這個專案沒有這個檔')
                 continue
         new = read(src)
+        if rel == AG_WIRING and cur is not None and cur != new:
+            # JSON 沒有 source 標記，不能假定同名檔由部署包擁有。
+            rel += '.bootstrap-new'
+            dst = project / rel
+            plan.msgs.append('  REVIEW 保留 .agents/hooks.json，請比對 ' + rel)
+            cur = read(dst)
+            if cur is not None and cur != new:
+                plan.fail(rel, '已有不同的待合併內容')
+                continue
         if cur == new:
             plan.ok(rel)
         else:

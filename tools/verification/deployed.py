@@ -225,6 +225,39 @@ def step_check_system(dest):
     return True
 
 
+def ag_wiring_valid(data):
+    def handler(script):
+        return {'type': 'command', 'command': 'bash ../.claude/hooks/ag-wrap.sh ' + script, 'timeout': 30}
+
+    return data == {'project-handoff': {
+        'enabled': True,
+        'SessionStart': [handler('git-freshness.sh')],
+        'PreToolUse': [{'matcher': 'run_command', 'hooks': [handler('pre-push-handoff.sh')]}],
+    }}
+
+
+def step_ag_wiring(dest):
+    title = 'Antigravity 接線'
+    try:
+        raw = read_lf(dest / '.agents/hooks.json')
+        data = json.loads(raw)
+        if not ag_wiring_valid(data):
+            raise ValueError('事件、路徑、matcher 或啟用狀態不符')
+        for old, new in [('run_command', 'write_file'), ('SessionStart', 'Stop'),
+                         ('ag-wrap.sh', 'missing.sh'), ('true', 'false')]:
+            if ag_wiring_valid(json.loads(raw.replace(old, new))):
+                raise ValueError('沒擋下反例 ' + old)
+        for shim in (dest / '.agents').glob('*.cmd'):
+            shim.read_bytes().decode('ascii')
+        if not (dest / '.claude/hooks/ag-wrap.sh').is_file():
+            raise ValueError('缺轉接程式')
+    except (OSError, ValueError) as exc:
+        record('FAIL', title, str(exc))
+        return False
+    record('OK', title, '開場與 push 前接線、4 個反例；產品觸發另驗')
+    return True
+
+
 def step_deploy_shape(dest):
     """專案裡有非 ASCII 檔名時，check_system 要照常回報，不能崩潰。
 
