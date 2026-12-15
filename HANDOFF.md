@@ -1,7 +1,7 @@
 # HANDOFF — 工作交接狀態
 
-- **交接時間**：2026-12-15 13:15（+08）
-- **交棒者**：Codex CLI／Mac（檔案結構檢查與裁定紀錄）
+- **交接時間**：2026-12-15 14:14（+08）
+- **交棒者**：Codex CLI／Mac（落實 Q105–Q113 與 macOS 驗證）
 
 ## 任務目標
 
@@ -11,7 +11,7 @@
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：`v4_draft`
-- **工作中**：Mac ／ Codex CLI ／ ㊣　12.15.13｜待指派｜工作中｜交棒0次（開工 2026-12-15 13:22 +08）
+- **工作中**：無（已交棒）
 - **骨架版本**：`2026-12-14.2`
 - 本機能力：三台 git push 都可用。Mac mini：Python 3.15.2，有 `uv`、`.venv`、Codex CLI 0.174.0；`claude` 不在 PATH，由 `CLAUDE_CODE_EXECPATH` 指到。MacBook Pro：Python 3.13.7，沒有 `.venv`。Windows 11：Python 3.13.15（用 `python`，`python3` 是替身），沒有 `uv` 與 `.venv`，有 Codex CLI 0.174.0。
 
@@ -19,7 +19,7 @@
 
 - 期 4 文件結構整理中，見[路線圖的各期進度](docs/roadmap.md#各期進度)與[項目表](docs/roadmap.md#項目)。本棒依使用者指示先實作[決策紀錄](docs/history.md#決策紀錄) Q105–Q113，更新部署內容，尚未發布。
 - Windows 首次部署驗證改驗本棒的內容。紀錄見 [deploy-verified.json](docs/deploy-verified.json)。已部署專案未同步。
-- `docs/本 repo 檔案結構檢查.md` 保留原檢查與 Opus 回應，執行欄已更新。C3、C4 的 macOS 暫存專案複驗結果見報告 C 節。
+- `docs/本 repo 檔案結構檢查.md` 保留原檢查與 Opus 回應，執行欄 37 項中 30 項標「改了」。C3、C4 的 macOS 暫存專案複驗結果見報告 C 節。
 
 ## 未完成／下一步
 
@@ -38,14 +38,14 @@
 
 ## repo 外成果
 
-- 全域 handoff skill（`~/.claude/skills/handoff/`、`~/.codex/skills/handoff/`）：Mac mini 兩份是 2026-12-14.2，跟範本相同；Windows 兩份是 2026-12-14（內容相同、只差版本標記）；MacBook Pro 未驗證。
+- 全域 handoff skill（`~/.claude/skills/handoff/`、`~/.codex/skills/handoff/`）：Mac mini 兩份是 2026-12-14.2，跟範本相同；Windows 兩份上次核對是 2026-12-14，本棒新增的合併觸發詞未同步，重裝暫緩；MacBook Pro 未驗證。
 - 已部署專案清單：Mac mini 的 `.git/deployed-projects.json`（含本機路徑，不提交）。
 - handoff-ab 的受測工作區與登入設定，在 Mac 與 Windows 的暫存目錄：位置與哪些要留著，見 `experiments/handoff-ab/README.md`「repo 外的工作區」。
 
 ## 專案驗證與期望快照
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
-- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-15 13:15（+08），`--staged` 判定：通過——部署包驗證 85 項全部通過（18 秒）
+- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-15 14:14（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；部署包測試沿用本機 2026-12-15 13:38 +0800 的完整驗證（輸入與環境相同）（1 秒）
 - macOS 2026-12-15 完整驗證 85 項通過（`14e51ae`，部署內容 `4cc88bb24f06`）。暫存專案 36 個缺項案例複驗，25 例補回，11 例列出待確認。驗證器變異全套 90 筆通過，後續改動另跑單項，範圍見[需求狀態表](docs/status.json) 10／F29。
 - 未驗證：
   - Windows：部署驗證 `--deployed`、接棒自動驗與交棒帶紀錄，只在 macOS 模擬過，沒在 Windows 跑過。
