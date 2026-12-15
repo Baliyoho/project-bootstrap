@@ -81,9 +81,7 @@ class KitError(Exception):
     pass
 
 
-# 共用檔檔頭的版本標記（2026-12-07 專用規則 5）：一律等於 VERSION，由本程式照 VERSION 寫入，不手寫。
-# 字樣 2026-12-08 起是 src/kit（使用者決定；原本是已退役的 PROJECT-BOOTSTRAP.md）。開場 hook 照這串字面讀
-# 本機的版本，新舊兩種都認，所以還沒更新共用制度的專案照樣讀得到。
+# 開場 hook 依標記辨識本機版本，也相容舊專案的 PROJECT-BOOTSTRAP.md 標記。
 VERSION_FILE = ROOT / 'VERSION'
 MARKER = re.compile(r'(source: src/kit v)([0-9][0-9.-]*[0-9])')
 
@@ -206,7 +204,6 @@ def stamp_structure(files, prose):
 
 
 # ── Codex 指標檔的 description：從權威版的 frontmatter 取（通則 1）──────────
-# 原本是手抄的，抄完就各自演進：2026-12-08 盤點時指標檔的版本標記還停在 2026-11-13。
 POINTER = '.agents/skills/handoff/SKILL.md'
 AUTHORITY = '.claude/skills/handoff/SKILL.md'
 DESCRIPTION = re.compile(r'^description: (.*)$', re.M)
@@ -220,7 +217,7 @@ def pointer_description(files):
     match = DESCRIPTION.search(files[AUTHORITY])
     if not match:
         raise KitError('%s 的 frontmatter 沒有 description' % AUTHORITY)
-    # 2026-12-09（Q67）：跟權威版逐字相同，不再加「指標檔，權威版在…」前綴；操作食譜的指標也是這樣。
+    # 指標與權威版的 description 必須逐字相同。
     return 'description: ' + match.group(1)
 
 

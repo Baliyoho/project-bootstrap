@@ -31,7 +31,7 @@ description: 改本 repo 的驗證器、檢查模組或測試時讀。涵蓋 too
 
 ### 檢查放在哪個模組
 
-- 步驟函式照主題放在 `tools/verification/` 的模組，各模組放什麼寫在 `tools/verify_bootstrap.py` 檔頭；入口檔只放 `PLAN`、排程與兩層的判斷。新增模組要加進入口檔的 `CHECK_MODULES`，否則 `PLAN` 找不到步驟。
+- 步驟函式照主題放在 `tools/verification/` 的模組，分工見[檢查與測試](../../../ARCHITECTURE.md#檢查與測試)。新增模組要加進入口檔的 `CHECK_MODULES`，否則 `PLAN` 找不到步驟。
 - 這一次怎麼跑（`--quiet`、`--staged`、快速或完整）一律讀 `common.RUN` 的欄位，不要把值 `import` 出來存成自己的旗標；`results` 只能就地改，不能換成另一個清單。各模組拿到的是同一個物件，換掉它別的模組看不到。
 - 模組之間只能往一個方向 import：`common` ← `hooks` ← `documents` ← `deployed`，其他模組也只從這幾個拿，避免互相 import。
 - 搬動檢查或改排程後，用非 `--quiet` 的完整輸出跟改前逐行比對；被 `tools/verify_mutants.json` 指到的，連 `file` 一起改。
@@ -74,6 +74,8 @@ description: 改本 repo 的驗證器、檢查模組或測試時讀。涵蓋 too
 [為什麼](../../../docs/rationale.md#dev-notes)
 
 ### 新增或改規則
+
+- 約束文件只改文字時，commit 訊息寫「純文字校正」，以便「約束文件歷史配對」辨認。規範變更照 [AGENTS.md](../../../AGENTS.md) 共用規則 11。
 
 - 每個 session 都要守的寫進 `AGENTS.md`（要使用者決定）；只有做某件事時才用得到的做法寫進對應的操作食譜（`.claude/skills/<名稱>/`）。兩邊的「為什麼」都連到 `docs/rationale.md` 的錨點。
 - 理由改了就改寫理由檔那一節，舊理由記進 `docs/history.md`，寫明是理由檔哪個錨點。「為什麼」可以搬，不能刪；驗證器擋規則沒有理由連結、連結指不到段落、段落是空的，擋不到理由本身寫錯或過期。

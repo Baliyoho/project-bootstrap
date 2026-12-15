@@ -10,9 +10,12 @@
 | 想做的事或想知道的事 | 先讀 |
 |---|---|
 | 目標、需求、驗收或設計原則 | [目標](docs/design/goal.md)、[需求](docs/design/requirements.md)、[設計原則](docs/design/principles.md)；各份約束到哪見 `AGENTS.md` 專用規則 1 |
+| 檔案結構檢查、Opus 回應與執行註記 | [文件表](#文件)的「本 repo 檔案結構檢查.md」，裁定以[歷史紀錄](docs/history.md#決策紀錄)為準 |
 | 待決事項 | [待決事項](docs/design/open-questions.md) |
 | 部署專案有哪些文件與機制、每份寫什麼怎麼寫 | [範本說明](src/kit/kit.md)第 2 節 |
 | 某個需求 ID 做到哪 | [需求狀態表](docs/status.json) |
+| 需求狀態表和變異清單有哪些欄位 | [狀態表格式](src/project_bootstrap/status.schema.json)、[檢查模組變異清單格式](src/project_bootstrap/mutants.schema.json) |
+| 目前部署內容在哪些平台驗過 | [部署驗證紀錄](docs/deploy-verified.json)，用 [deploy_records.py](tools/deploy_records.py) 依部署內容雜湊核對 |
 | 分期、各期做到哪、每個實作項目的狀態 | [路線圖](docs/roadmap.md) |
 | 每項需求靠什麼實作、暫緩項目 | [實施計畫](docs/design/implementation.md) |
 | 什麼時候誰決定了什麼、v4 文件怎麼變成現在這樣、被取代的理由 | [歷史紀錄](docs/history.md)；熱歷史，碰到就讀，不用先問。v3 時期的決策書、計畫與兩份歷史已封存，見[封存索引](archive/docs/README.md) |
@@ -46,12 +49,12 @@
 | `docs/glossary.md` | 有 |
 | `docs/roadmap.md` | 有；上半「目標與分期」，下半「項目」是實施計畫的 I1–I14 |
 | `.claude/hooks/` 三支、`.claude/settings.json`、`.codex/hooks.json` | 接線有；hook 是本 repo 自己的兩支 `repo-*.sh`（例外 1），`codex-hook.cmd` 有 |
-| `.codex/rules/handoff.rules` | 有，部署包 3.25 的手貼逐字副本 |
+| `.codex/rules/handoff.rules` | 有 |
 | `.claude/skills/handoff/`、`.agents/skills/handoff/SKILL.md` | 沒有，讀全域副本（例外 2） |
 | `.claude/skills/<名稱>/`、`.agents/skills/<名稱>/`（條件式：專案操作食譜） | 有五份（見檔案地圖「操作食譜」），各有 `.agents/skills/` 的指標 |
 | `tools/check_system.py`、`tools/verify_state.py` | 沒有，由 `tools/verify_bootstrap.py` 做（例外 2、專用規則 7） |
 | `.bootstrap/answers.json`（條件式） | 不適用：本 repo 不是用安裝程式裝的 |
-| `.gitignore`、`.gitattributes` | 有，產生區段是範本的副本 |
+| `.gitignore`、`.gitattributes` | 有，區段來源見[副本拓撲](#副本拓撲) |
 | CI（不在部署結構裡） | 沒有：驗證是一個指令，什麼時候跑照專用規則 7 |
 
 ## 專案本體
@@ -79,7 +82,7 @@
 | 路徑 | 是什麼 |
 |---|---|
 | [README.md](README.md) | 照範本的段落：為什麼做、快速開始、開發與驗證、協作方式（手寫，例外 3）、授權 |
-| [AGENTS.md](AGENTS.md) | AI 開工時自動讀：「共用制度」是部署包的逐字副本（協作目標、環境事實、共用規則 1–15）；「專案專用」是本 repo 自己的專用規則 1–7、例外 1–3（各附擋不到）與按需讀取的索引表 |
+| [AGENTS.md](AGENTS.md) | 開工時讀的共用制度、專用規則、例外與按需讀取索引 |
 | [CLAUDE.md](CLAUDE.md) | Claude Code 用 `@AGENTS.md` import |
 | [HANDOFF.md](HANDOFF.md) | **當下交接快照與跨機器工作標記**：範本 3.3 的實例，不是副本；≤80 行、覆寫不累積 |
 | 本檔 | 結構 |
@@ -91,6 +94,7 @@
 | `docs/design/`：[spec-rationale.md](docs/design/spec-rationale.md)、[open-questions.md](docs/design/open-questions.md) | 設計文件的理由與依據、待決事項；不是約束文件 |
 | [docs/glossary.md](docs/glossary.md) | **名詞表**（v4 約束文件）：定義約束全套文件的用語；部署結構每個專案都有，所以不放 `docs/design/` |
 | [docs/history.md](docs/history.md) | 本 repo 的歷史紀錄；不是約束文件 |
+| `docs/本 repo 檔案結構檢查.md` | 結構檢查報告、Opus 回應與逐項執行註記 |
 | [docs/status.json](docs/status.json) | **需求狀態表**：逐 ID 的實作狀態與現行證據。`registry.validate`、`schema_check`、`tools/run_tests.py` 與 `test_registry_repo` 讀它 |
 | [experiments/handoff-ab/](experiments/handoff-ab/README.md) | 完整版與極簡版骨架的對照實測，v3 的依據 E1；v4 期 3 的驗收情境與評分（`V4-SCENARIOS.md`）；情境對應哪條需求在 `status-mapping.md`；`F50.md` 是 session 命名在互動 session 裡的驗證。原始紀錄沒進 Git |
 | [experiments/handoff-efficiency/](experiments/handoff-efficiency/baseline.md) | 接棒、交棒的效率基準與複測，量測程式 `measure_handoff.py` 和它的測試 |
@@ -103,7 +107,7 @@
 | [tools/verify_bootstrap.py](tools/verify_bootstrap.py) | **部署包的測試**，也守本 repo 的文件與接線；分快速與完整兩層，另有 Windows 用的部署驗證 `--deployed`（專用規則 7）；每一項守什麼、失敗代表什麼列在它的檔頭；檔裡只有入口、`PLAN` 排程與兩層的判斷 |
 | [tools/verification/](tools/verification/__init__.py) | **驗證器各項檢查的程式**：`common` 共用工具、`deployed` 重生骨架與部署後情境、`hooks` hook 與接線、`documents` 本 repo 的文件、`wording` 規則與 skill 的文字、`syncing` 同步工具、`development` 開發環境與產物、`reads` 完整驗證的輸入範圍 |
 | [tools/skill_split_baseline.json](tools/skill_split_baseline.json) | 拆分前單檔 `SKILL.md` 每一行的雜湊，加上刻意改寫的行與去處；「skill 拆分」用它確認沒有行被弄丟 |
-| [tools/verify_mutants.py](tools/verify_mutants.py)、`tools/verify_mutants.json` | **驗證器的停用證明**（F29）：清單每一筆停用驗證器的一項檢查，在 repo 複本上重跑驗證，那一項要變 FAIL；每筆一分多鐘，不在驗證器裡跑，驗證器只核對清單沒過期 |
+| [tools/verify_mutants.py](tools/verify_mutants.py)、`tools/verify_mutants.json` | **驗證器的停用證明**（F29）：清單每一筆停用驗證器的一項檢查，在 repo 複本上重跑驗證，那一項要變 FAIL；另行執行，驗證器只核對清單沒過期 |
 | [tools/f46_parity.py](tools/f46_parity.py) | **F46 的比較**：同一組反例在本 repo 複本與新裝專案各跑一次，看兩邊擋不擋得下；改了驗證器或 `check_system.py` 範本才手動跑 |
 | [tools/repo_handoff.py](tools/repo_handoff.py) | **本 repo 接棒、提交與交棒的機械步驟**：`takeover`、`commit`、`handoff` 三個子指令，各做什麼與在 Windows 的限制在它的檔頭；什麼時候用照 `AGENTS.md` 專用規則 7 |
 | [tools/deploy_records.py](tools/deploy_records.py)、`docs/deploy-verified.json` | **部署內容的驗證紀錄**（F35）：在 macOS 跑完整驗證、在 Windows 跑部署驗證，結果連同 `bootstrap.py` 的雜湊寫進紀錄檔；打標籤、同步寫入與推上 `main` 前由它核對兩筆都通過 |
@@ -117,11 +121,12 @@
 
 | 路徑 | 是什麼 |
 |---|---|
-| `.claude/settings.json`、`.codex/hooks.json` | 本 repo 的開場與 push 前接線，兩份都掛下面兩支腳本；不是部署包 3.9／3.17 的副本（見副本拓撲） |
-| `.claude/hooks/repo-git-check.sh` | 開場 hook，3.10 `git-freshness.sh` 的手貼逐字副本 |
-| `.claude/hooks/repo-pre-push.sh` | push 前 hook，3.11 `pre-push-handoff.sh` 的手貼逐字副本 |
-| `.codex/rules/handoff.rules` | Codex 的執行規則，3.25 的手貼逐字副本；只在本 repo 的 `.codex/` 被信任時載入 |
-| `.gitignore`、`.gitattributes` | 標記之間是範本產生區段的副本；標記外是本 repo 自己的排除（`dist/`、`.venv/`） |
+| `.claude/settings.json`、`.codex/hooks.json` | 本 repo 的 Claude Code 與 Codex 接線，來源關係見[副本拓撲](#副本拓撲) |
+| `.claude/hooks/repo-git-check.sh` | 開場時取得 Git 狀態與占用資訊 |
+| `.claude/hooks/repo-pre-push.sh` | 推送前核對交接狀態 |
+| [`.claude/hooks/codex-hook.cmd`](.claude/hooks/codex-hook.cmd) | Codex 在 Windows 呼叫 Git Bash 的啟動器，對照[啟動器範本](src/kit/files/.claude/hooks/codex-hook.cmd.tmpl) |
+| `.codex/rules/handoff.rules` | Codex 的執行規則，信任本專案的 `.codex/` 後載入 |
+| `.gitignore`、`.gitattributes` | 本機檔案排除與換行設定 |
 
 #### 冷區
 
