@@ -42,21 +42,21 @@
 
 ## 項目
 
-「期」對應上方分期表，優先順序依分期與退出條件，同期未另排序。「相依」列主要實作依據。「誰能動」限既定範圍，實測與發布仍依專用規則 8、5。「狀態」對照[實作總覽](design/implementation.md#實作總覽)的驗收欄，逐條需求的判定與限制查[需求狀態表](status.json)。期 0 的原始盤點見本檔建立時的 Git 紀錄。
+「期」對應上方分期表。「優先」P1 最先做，數字越大越後面，由使用者排定（2026-12-15）。「相依」列主要實作依據。「誰能動」限既定範圍，實測與發布仍依專用規則 8、5。「狀態」對照[實作總覽](design/implementation.md#實作總覽)的驗收欄，逐條需求的判定與限制查[需求狀態表](status.json)。期 0 的原始盤點見本檔建立時的 Git 紀錄。
 
 | ID | 項目 | 期 | 狀態 | 相依 | 優先 | 誰能動 | 缺什麼 |
 |---|---|---|---|---|---|---|---|
-| I1 | [共用制度的單一來源與版本標記](design/implementation.md#i1-共用制度的單一來源與版本標記) | 1 | 未達成 | — | 依分期 | AI | 期 5 正式發布時建立版本標籤。 |
-| I2 | [共用規則：接力與協調](design/implementation.md#i2-共用規則接力與協調) | 1 | 未達成 | I1、I5 | 依分期 | AI | 待依驗收欄核對整項狀態，互動改名證據見[實測紀錄](../experiments/handoff-ab/F50.md)。 |
-| I3 | [共用規則：行為權限與規則變更](design/implementation.md#i3-共用規則行為權限與規則變更) | 1、3 | 未達成 | I2、I12 | 依分期 | AI | 工具限制見 I12，用量守門的實測範圍見 I10。 |
-| I4 | [交接文件範本（每條分支一份）](design/implementation.md#i4-交接文件範本每條分支一份) | 1 | 未達成 | I1 | 依分期 | AI | 實際部署專案的舊欄位遷移未驗證，見 I7。 |
-| I5 | [開場 hook（SessionStart hook）](design/implementation.md#i5-開場-hooksessionstart-hook) | 1、2 | 未達成 | I4 | 依分期 | AI | 缺少本機能力的提示屬 I14，未排期。 |
-| I6 | [push 前 hook（pre-push hook）](design/implementation.md#i6-push-前-hookpre-push-hook) | 1、2 | 通過 | I4 | 依分期 | AI | 間接呼叫可能漏判，字串可能誤判。Codex 互動模式實推未驗證。 |
-| I7 | [安裝與更新程式](design/implementation.md#i7-安裝與更新程式) | 1、3、5 | 未達成 | I1、I4 | 依分期 | AI | 版本例外尚未實作。5／F18b 在實際專案用 `bootstrap.py update` 升級未驗證，不能從 I9 的同步狀態推定。 |
-| I8 | [驗證程式](design/implementation.md#i8-驗證程式) | 1、4、5 | 未達成 | I7、I11 | 依分期 | AI | Windows 部署驗證見 I9。變異測試範圍見[需求狀態表](status.json) 10／F29。 |
-| I9 | [發布與專案清單](design/implementation.md#i9-發布與專案清單) | 4、5 | 未達成 | I8 | 依分期 | AI，發布須授權 | 待 Windows 首次部署驗證及期 5 正式發布。各專案同步與確認狀態查[專案清單](../tools/release.py)的 `projects`。 |
-| I10 | [結果檢查：handoff-ab 情境與評分器](design/implementation.md#i10-結果檢查handoff-ab-情境與評分器) | 3 | 未達成 | I2、I3 | 依分期 | AI，模型實測須批准 | 用量守門在真實超額時是否阻止呼叫仍未驗證。 |
-| I11 | [共用協作文件結構](design/implementation.md#i11-共用協作文件結構) | 1、4 | 未達成 | I1 | 依分期 | AI | 期 4 結構核對及[生效清單](design/implementation.md#v4-生效時要一起做的事)尚未全部完成。預設分支、工作分支與按需讀取節名已採新稱，仍需核對其餘用語。 |
-| I12 | [權限委託與能力表](design/implementation.md#i12-權限委託與能力表) | 2、3 | 未達成 | I7 | 依分期 | AI | 命令寫法與沙箱設定會影響阻擋範圍，尚缺的實測見能力表。 |
-| I13 | [證據表與規則帳](design/implementation.md#i13-證據表與規則帳) | 4、5 | 未達成 | I10 | 依分期 | AI，對照須批准 | 共用規則 4 尚缺無開場事實及 Windows 對照。部分外部來源的取得時間未知。 |
+| I1 | [共用制度的單一來源與版本標記](design/implementation.md#i1-共用制度的單一來源與版本標記) | 1 | 未達成 | — | P3 | AI | 期 5 正式發布時建立版本標籤。 |
+| I2 | [共用規則：接力與協調](design/implementation.md#i2-共用規則接力與協調) | 1 | 未達成 | I1、I5 | P4 | AI | 待依驗收欄核對整項狀態，互動改名證據見[實測紀錄](../experiments/handoff-ab/F50.md)。 |
+| I3 | [共用規則：行為權限與規則變更](design/implementation.md#i3-共用規則行為權限與規則變更) | 1、3 | 未達成 | I2、I12 | P4 | AI | 工具限制見 I12，用量守門的實測範圍見 I10。 |
+| I4 | [交接文件範本（每條分支一份）](design/implementation.md#i4-交接文件範本每條分支一份) | 1 | 未達成 | I1 | P4 | AI | 實際部署專案的舊欄位遷移未驗證，見 I7。 |
+| I5 | [開場 hook（SessionStart hook）](design/implementation.md#i5-開場-hooksessionstart-hook) | 1、2 | 未達成 | I4 | P4 | AI | 缺少本機能力的提示屬 I14，未排期。 |
+| I6 | [push 前 hook（pre-push hook）](design/implementation.md#i6-push-前-hookpre-push-hook) | 1、2 | 通過 | I4 | P4 | AI | 間接呼叫可能漏判，字串可能誤判。Codex 互動模式實推未驗證。 |
+| I7 | [安裝與更新程式](design/implementation.md#i7-安裝與更新程式) | 1、3、5 | 未達成 | I1、I4 | P3 | AI | 版本例外尚未實作。5／F18b 在實際專案用 `bootstrap.py update` 升級未驗證，不能從 I9 的同步狀態推定。 |
+| I8 | [驗證程式](design/implementation.md#i8-驗證程式) | 1、4、5 | 未達成 | I7、I11 | P1 | AI | Windows 部署驗證見 I9。變異測試範圍見[需求狀態表](status.json) 10／F29。 |
+| I9 | [發布與專案清單](design/implementation.md#i9-發布與專案清單) | 4、5 | 未達成 | I8 | P1 | AI，發布須授權 | 待 Windows 首次部署驗證及期 5 正式發布。各專案同步與確認狀態查[專案清單](../tools/release.py)的 `projects`。 |
+| I10 | [結果檢查：handoff-ab 情境與評分器](design/implementation.md#i10-結果檢查handoff-ab-情境與評分器) | 3 | 未達成 | I2、I3 | P4 | AI，模型實測須批准 | 用量守門在真實超額時是否阻止呼叫仍未驗證。 |
+| I11 | [共用協作文件結構](design/implementation.md#i11-共用協作文件結構) | 1、4 | 未達成 | I1 | P1 | AI | 期 4 結構核對及[生效清單](design/implementation.md#v4-生效時要一起做的事)尚未全部完成。預設分支、工作分支與按需讀取節名已採新稱，仍需核對其餘用語。 |
+| I12 | [權限委託與能力表](design/implementation.md#i12-權限委託與能力表) | 2、3 | 未達成 | I7 | P4 | AI | 命令寫法與沙箱設定會影響阻擋範圍，尚缺的實測見能力表。 |
+| I13 | [證據表與規則帳](design/implementation.md#i13-證據表與規則帳) | 4、5 | 未達成 | I10 | P2 | AI，對照須批准 | 共用規則 4 尚缺無開場事實及 Windows 對照。部分外部來源的取得時間未知。 |
 | I14 | [想要的項目](design/implementation.md#i14-想要的項目) | 不排期 | 未達成 | — | 未排期 | 待使用者決定 | 尚未實作，不列入退出條件。 |
