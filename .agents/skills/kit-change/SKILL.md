@@ -5,6 +5,6 @@ description: 改本 repo 的範本或安裝程式時讀。涵蓋 src/kit/（kit.
 
 # 本檔只是指標，請讀權威版
 
-**權威版：[`.claude/skills/kit-change/SKILL.md`](../../../.claude/skills/kit-change/SKILL.md)**（改範本與安裝程式）
+**權威版：[`.claude/skills/kit-change/SKILL.md`](../../../.claude/skills/kit-change/SKILL.md)**
 
-**請勿在此複製內容。** 兩份副本會各自演進並產生矛盾；新知識一律寫進權威版。
+請勿在此複製內容，修改請直接寫進權威版。

@@ -71,6 +71,7 @@
 
 | 什麼時候 | 讀哪份 |
 |---|---|
+| 合併分支、併 main | [B1 合併權限](src/kit/files/.claude/skills/handoff/mode-b.md.tmpl#b1-收斂到安全點) |
 | 要改、質疑或想繞過某條規則 | [理由檔](docs/rationale.md) |
 | 改範本或安裝程式、改 hook 訊息、重生 `bootstrap.py` | 操作食譜 [kit-change](.claude/skills/kit-change/SKILL.md) |
 | 把範本同步到已部署的專案 | 操作食譜 [sync-projects](.claude/skills/sync-projects/SKILL.md) |

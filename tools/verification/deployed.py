@@ -1317,7 +1317,7 @@ def step_deployed_recipes(dest):
     """部署的 check_system 第 12 項（操作食譜與指標的格式），以及本 repo 自己的食譜。
 
     範本說明第 2 節「專案操作食譜」的機械檢查：frontmatter、name 等於目錄名、入口字元上限、
-    四個段落（入口或子檔）、指標指向的權威版存在且 name／description 相同、指標不放段落。
+    四個段落（入口或子檔）、指標指向的權威版存在且 name／description 相同、指標只放連結與一句提醒。
     在部署的骨架上跑正反情境，最後停用這項，同一個反例的報告要消失（F29）。
     """
     title = '操作食譜格式'
@@ -1345,7 +1345,8 @@ def step_deployed_recipes(dest):
     good = ('---\nname: deploy\n%s\n---\n\n# 部署\n\n## 什麼時候用\n\n部署時。\n\n## 步驟\n\n1. 跑 deploy.sh。\n\n'
             '## 坑\n\n- 無。\n\n## 做完怎麼確認\n\n看健康檢查。\n' % desc)
     point = ('---\nname: deploy\n%s\n---\n\n# 本檔只是指標，請讀權威版\n\n'
-             '**權威版：[`.claude/skills/deploy/SKILL.md`](../../../.claude/skills/deploy/SKILL.md)**\n' % desc)
+             '**權威版：[`.claude/skills/deploy/SKILL.md`](../../../.claude/skills/deploy/SKILL.md)**\n\n'
+             '請勿在此複製內容，修改請直接寫進權威版。\n' % desc)
     cases = []
 
     def put(folder, name, text):
@@ -1385,6 +1386,10 @@ def step_deployed_recipes(dest):
         case('指標的 description 跟權威版不同', 2, 'description 跟權威版')
         put(pointer, 'SKILL.md', point + '\n## 步驟\n\n1. 跑 deploy.sh。\n')
         case('指標複製了段落', 2, '是指標卻有段落標題')
+        put(pointer, 'SKILL.md', point + '\n這是多餘的理由。\n')
+        case('指標夾帶理由', 2, '指標只放權威版連結')
+        put(pointer, 'SKILL.md', point.split('請勿在此')[0])
+        case('指標缺提醒', 2, '指標只放權威版連結')
         # 不用 Markdown 連結：權威版刪了，連結會讓第 1 項（死連結）也報，停用證明就分不出是誰報的。
         put(pointer, 'SKILL.md', point.replace('[`.claude/skills/deploy/SKILL.md`](../../../.claude/skills/deploy/SKILL.md)',
                                                '`.claude/skills/deploy/SKILL.md`'))

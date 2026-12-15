@@ -177,6 +177,76 @@ class BootstrapRepoTests(unittest.TestCase):
         self.assertIn('寫入的 1 個逐檔讀回比對，雜湊全部相符', done.stdout)
         self.assertFalse((target / gone[0]).exists())
 
+    def test_update_reports_check_separately(self):
+        target, made = self.install('check-update')
+        self.assertEqual(made.returncode, 0, made.stdout)
+        for rel in sorted(owners()) + [installer.ANSWERS_FILE]:
+            self.git(target, 'add', '--', rel)
+
+        def update(expected):
+            done = self.bootstrap('update', '--target', str(target), '--write')
+            self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+            self.assertIn('更新：通過', done.stdout)
+            self.assertIn('制度檢查：' + expected, done.stdout)
+            return done.stdout
+
+        update('通過')
+        path = target / 'README.md'
+        with path.open('a', encoding='utf-8') as f:
+            f.write('\n[連結](missing.md)\n')
+        preview = self.bootstrap('update', '--target', str(target))
+        self.assertNotIn('制度檢查：', preview.stdout)
+        self.assertIn('missing.md', update('未達成'))
+        (target / 'tools/check_system.py').unlink()
+        update('未驗證')
+        self.assertFalse((target / 'tools/check_system.py').exists())
+
+    def test_update_ambiguous_heading_keeps_text(self):
+        target, made = self.install('ambiguous')
+        self.assertEqual(made.returncode, 0, made.stdout)
+        h = target / 'HANDOFF.md'
+        text = h.read_text(encoding='utf-8').replace('## repo 外成果\n\n- 無。', '原文可能屬於任何一節')
+        text = text.replace('## 目前進度', '## 自訂進度') + '\n```\n## 已完成\n```\n'
+        h.write_text(text, encoding='utf-8')
+        done = self.bootstrap('update', '--target', str(target), '--write')
+        self.assertEqual(done.returncode, 0, done.stdout)
+        self.assertIn('缺「## repo 外成果」', done.stdout)
+        self.assertIn('缺「## 目前進度」', done.stdout)
+        self.assertEqual(h.read_text(encoding='utf-8'), text)
+
+    def test_missing_document_structure_is_repaired_or_listed(self):
+        import runpy
+        import sync_project
+        target, made = self.install('structure')
+        self.assertEqual(made.returncode, 0, made.stdout)
+        gen = self.base / 'authority'
+        shutil.copytree(target, gen, ignore=shutil.ignore_patterns('.git'))
+        checker = runpy.run_path(str(gen / 'tools/check_system.py'))
+        required = dict(checker['REQUIRED_HEADINGS'])
+        required['HANDOFF.md'] = (['## ' + h for h in checker['HANDOFF_SECTIONS']]
+                                  + ['- **%s**' % f for f in checker['HANDOFF_FIELDS']])
+        for rel, labels in required.items():
+            path = target / rel
+            original = path.read_text(encoding='utf-8')
+            for label in labels:
+                key = label.split('|')[0]
+                with self.subTest(rel=rel, key=key):
+                    lines = original.splitlines(keepends=True)
+                    at = next(i for i, l in enumerate(lines) if l.startswith(key))
+                    del lines[at]
+                    partial = ''.join(lines)
+                    path.write_text(partial, encoding='utf-8')
+                    plan = sync_project.sync(target, gen)
+                    self.assertFalse(plan.errors, plan.errors)
+                    new = next((t for _, t, r in plan.writes if r == rel), partial)
+                    if key not in new:
+                        self.assertIn('缺「%s」' % key.removeprefix('- **').removesuffix('**'),
+                                      '\n'.join(plan.msgs))
+                        self.assertEqual(partial, new)
+                    else:
+                        self.assertEqual(new.split(), original.split())
+                    path.write_text(original, encoding='utf-8')
+
     def test_update_over_a_crlf_checkout(self):
         """A Windows checkout with core.autocrlf: same text, CRLF bytes. Update must not churn it."""
         target, done = self.install('crlf')

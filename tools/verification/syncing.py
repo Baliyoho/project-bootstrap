@@ -413,6 +413,8 @@ def sync_owner_cli_problems(cli, folder, gen, scenarios=None):
         if r.returncode or read_lf(wiring) != read_lf(gen / '.codex/hooks.json'):
             bad.append('R03 自身 A5 claim 無法同步')
             continue
+        if '更新：通過' not in r.stdout or '制度檢查：' not in r.stdout:
+            bad.append('同步寫入後沒有分開回報更新與制度檢查')
         # B7／B8：驗最終文件，明確 stage，發布清標記快照。
         write_lf(handoff, read_lf(handoff).replace(owner, '無（已交棒）'))
         must(['add', 'HANDOFF.md', '.codex/hooks.json'])

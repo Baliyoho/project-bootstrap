@@ -502,7 +502,11 @@ def update(target, kit, lib, write=False, out=print):
     out('已更新 %d 個檔；寫入的 %d 個逐檔讀回比對，雜湊%s。不 commit、不 push：照 handoff 的模式 B 收尾。'
         % (len(done), len(expected), '有 %d 個不符' % len(bad) if bad else '全部相符'))
     report_missing()
-    return 1 if bad else 0
+    if bad:
+        out('更新：未達成')
+        return 1
+    lib.report_update(target, out)
+    return 0
 
 
 # ── 入口 ────────────────────────────────────────────────────────

@@ -140,6 +140,9 @@
 同一份內容存在於多個地方的，只有下面這些。改權威的那一份，其餘照箭頭覆蓋；規則見 [AGENTS.md](AGENTS.md) 專用規則 4、5，動副本或接線的坑在操作食譜 kit-change。
 
 ```text
+docs/glossary.md 標為 deploy 的共用名詞
+  └─→ tools/build_kit.py → src/kit/files/docs/glossary.md.tmpl 的共用名詞段 → bootstrap.py
+
 handoff skill 目錄（七個檔，同版本，整個目錄一起覆蓋）
   src/kit/files/.claude/skills/handoff/（權威，部署包 3.8）
     ├─→ bootstrap.py（內嵌）

@@ -5,6 +5,6 @@ description: 把本 repo 改好的範本同步到已部署的專案時讀。涵�
 
 # 本檔只是指標，請讀權威版
 
-**權威版：[`.claude/skills/sync-projects/SKILL.md`](../../../.claude/skills/sync-projects/SKILL.md)**（同步到已部署的專案）
+**權威版：[`.claude/skills/sync-projects/SKILL.md`](../../../.claude/skills/sync-projects/SKILL.md)**
 
-**請勿在此複製內容。** 兩份副本會各自演進並產生矛盾；新知識一律寫進權威版。
+請勿在此複製內容，修改請直接寫進權威版。

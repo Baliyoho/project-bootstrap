@@ -59,7 +59,7 @@ BOOTSTRAP = ROOT / 'bootstrap.py'
 # Names bootstrap.py takes verbatim from sync_project.py, in that file's order.
 # sync() and apply_plan() are the update mode; the rest is what they call.
 SHARED = (
-    'read', 'write', 'by_update', 'INSERTS',
+    'read', 'write', 'by_update', 'INSERTS', 'report_update', 'document_lines', 'repair_headings',
     'SKILL_DIR', 'SKILL_ENTRY', 'SKILL_PARTS', 'WHOLE', 'SURGICAL', 'SETTINGS_START', 'SETTINGS_END',
     'WIRING', 'OWNED_SCRIPTS', 'CODEX_WIRING', 'CODEX_LAUNCHER', 'CODEX_RULES', 'PARTIAL', 'INSTANCE',
     'BUSY_FIELD', 'HANDOFF_RENAMES', 'VERIFY_FIELD', 'DEFAULT_VERIFY', 'OUTSIDE_SECTION', 'MOVES', 'REGIONS', 'SHARED_REGION', 'SHARED_START', 'SHARED_END',
@@ -219,6 +219,24 @@ def pointer_description(files):
         raise KitError('%s 的 frontmatter 沒有 description' % AUTHORITY)
     # 指標與權威版的 description 必須逐字相同。
     return 'description: ' + match.group(1)
+
+
+GLOSSARY = 'docs/glossary.md'
+
+
+def stamp_glossary(files, source):
+    """只取共用名詞中的部署條目，保留範本檔頭與專案填寫區。"""
+    shared = source.split('## 專案名詞', 1)[0].partition('## 共用名詞\n')[2]
+    tag = ' <!-- deploy -->'
+    rows = [line.removesuffix(tag) for line in shared.splitlines() if line.endswith(tag)]
+    if not rows or any(not row.startswith('- **') for row in rows):
+        raise KitError('共用名詞缺少部署條目或格式錯誤')
+    text = files[GLOSSARY]
+    start = re.search(r'^<!-- 共用名詞開始 .* -->\n', text, re.M)
+    end = '<!-- 共用名詞結束 -->'
+    if not start or text.count(end) != 1 or text.index(end) < start.end():
+        raise KitError('名詞表範本缺少成對的共用名詞標記')
+    return text[:start.end()] + '\n'.join(rows) + '\n' + text[text.index(end):]
 
 
 def stamp_pointer(files):
@@ -457,6 +475,13 @@ def main(argv=None):
             else:
                 write_lf(structure_path, structure)
                 print('build_kit: 已照 kit.md 第 2 節重生 %s 的共用結構段' % STRUCTURE_FILE)
+        glossary = stamp_glossary(raw_files, read_lf(ROOT / GLOSSARY))
+        if glossary != raw_files[GLOSSARY]:
+            if args.check:
+                print('build_kit: 部署共用名詞與 docs/glossary.md 不一致')
+            else:
+                write_lf(FILES / (GLOSSARY + SUFFIX), glossary)
+                print('build_kit: 已照 docs/glossary.md 重生部署共用名詞')
         pointer = stamp_pointer(raw_files)
         if pointer != raw_files[POINTER]:
             if args.check:
@@ -466,7 +491,8 @@ def main(argv=None):
                 write_lf(FILES / (POINTER + SUFFIX), pointer)
                 print('build_kit: 已照權威版重生 %s 的 description' % POINTER)
         structure_stale = sum(1 for changed in (structure != raw_files[STRUCTURE_FILE],
-                                                pointer != raw_files[POINTER])
+                                                pointer != raw_files[POINTER],
+                                                glossary != raw_files[GLOSSARY])
                               if args.check and changed)
         if not args.check:
             for rel in stamp_sources(version):

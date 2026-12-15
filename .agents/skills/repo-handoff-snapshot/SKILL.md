@@ -5,6 +5,6 @@ description: 在本 repo 交棒、覆寫 HANDOFF.md 時讀。涵蓋本 repo 交�
 
 # 本檔只是指標，請讀權威版
 
-**權威版：[`.claude/skills/repo-handoff-snapshot/SKILL.md`](../../../.claude/skills/repo-handoff-snapshot/SKILL.md)**（寫本 repo 的交接快照）
+**權威版：[`.claude/skills/repo-handoff-snapshot/SKILL.md`](../../../.claude/skills/repo-handoff-snapshot/SKILL.md)**
 
-**請勿在此複製內容。** 兩份副本會各自演進並產生矛盾；新知識一律寫進權威版。
+請勿在此複製內容，修改請直接寫進權威版。

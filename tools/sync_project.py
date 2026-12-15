@@ -39,6 +39,7 @@ import hashlib
 import json
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -400,16 +401,85 @@ def merge_wiring(authority, current):
     return json.dumps(want, ensure_ascii=False, indent=2) + '\n', note, None
 
 
+def report_update(project, out=print):
+    """寫入已完成。檢查的結束碼只決定第二項判定。"""
+    out('更新：通過')
+    if not (project / SURGICAL).is_file():
+        out('制度檢查：未驗證（缺少 %s）' % SURGICAL)
+        return
+    try:
+        result = subprocess.run([sys.executable, '-I', '-X', 'utf8', SURGICAL, '--quiet'],
+                                cwd=project, capture_output=True, encoding='utf-8', errors='replace')
+    except OSError as exc:
+        out('制度檢查：未驗證（%s）' % exc)
+        return
+    for line in (result.stdout + result.stderr).splitlines():
+        out('  ' + line)
+    verdict = {0: '通過', 2: '未達成'}.get(result.returncode, '未驗證')
+    out('制度檢查：%s（exit %d）' % (verdict, result.returncode))
+
+
+def document_lines(text):
+    """保留行號，忽略 Markdown 圍欄裡的範例。"""
+    lines, fence = [], ''
+    for line in text.split('\n'):
+        if fence:
+            if line.strip().startswith(fence) and not line.strip().strip(fence[0]):
+                fence = ''
+            lines.append('')
+        elif match := re.match(r'^ {0,3}(`{3,}|~{3,})', line):
+            fence = match[1]
+            lines.append('')
+        else:
+            lines.append(line.rstrip())
+    return lines
+
+
+def repair_headings(authority, text, rel, plan):
+    """由範本取標題。只用有唯一位置的範本原文或產生區段作錨點。"""
+    notes = []
+    source = document_lines(authority)
+    levels = ('## ', '### ') if rel == 'AGENTS.md' else ('## ',)
+    headings = [line for line in source if line.startswith(levels)]
+    for head in headings:
+        lines = document_lines(text)
+        if head in lines or (head == '## 開發與驗證' and '## 成果在哪、怎麼確認' in lines):
+            continue
+        if rel == 'HANDOFF.md' and any(line.startswith(head + '（') for line in lines):
+            continue
+        # 自訂同層標題可能就是改名後的原節。不能另立一節切走原文。
+        unknown = [l for l in lines if l.startswith(levels) and l not in headings]
+        start = source.index(head) + 1
+        anchor = next((l for l in source[start:] if l), '')
+        previous = headings[headings.index(head) - 1] if head != headings[0] else None
+        if (not unknown and (previous is None or previous in lines)
+                and len(anchor) >= 8 and not anchor.startswith(('#', '- **'))
+                and lines.count(anchor) == source.count(anchor) == 1):
+            at = lines.index(anchor)
+            if previous != next((l for l in reversed(lines[:at]) if l.startswith(levels)), None):
+                plan.msgs.append('  MIGRATE %s：缺「%s」，請確認段落順序' % (rel, head))
+                continue
+            raw = text.split('\n')
+            raw[at:at] = [head, '']
+            text = '\n'.join(raw)
+            notes.append('補上「%s」' % head)
+        else:
+            plan.msgs.append('  MIGRATE %s：缺「%s」，請確認名稱與原文歸屬' % (rel, head))
+    return text, notes
+
+
 def ensure_busy_field(text):
     """在「Git 狀態」那節補上「工作中」欄位。已經有就不動。"""
-    if '**工作中**' in text:
+    visible = document_lines(text)
+    if any(l.startswith('- **工作中**') for l in visible) or visible.count('## Git 狀態') != 1:
         return None
     lines = text.split('\n')
-    at = next((k for k, l in enumerate(lines) if l.startswith(('- **工作分支**', '- **待續分支**'))), None)
-    if at is None:
-        at = next((k for k, l in enumerate(lines) if l.strip() == '## Git 狀態'), None)
-    if at is None:
+    git = visible.index('## Git 狀態')
+    end = next((k for k in range(git + 1, len(lines)) if visible[k].startswith('## ')), len(lines))
+    fields = [k for k in range(git + 1, end) if visible[k].startswith('- **')]
+    if len(fields) != 1 or not visible[fields[0]].startswith('- **工作分支**：'):
         return None
+    at = fields[0]
     lines.insert(at + 1, BUSY_FIELD)
     return '\n'.join(lines)
 
@@ -417,30 +487,46 @@ def ensure_busy_field(text):
 def ensure_handoff_v4(text):
     """v4 的交接欄位：改舊欄位名，補「驗證指令」欄位與「## repo 外成果」一節。內容不動。
 
-    回傳 (新內容或 None, 註記)。驗證指令沿用那一節裡第一個以反引號開頭的指令，沒有才用預設；
+    回傳 (新內容或 None, 註記)。驗證指令只沿用單一明確的指令，舊範本空位用預設；
     repo 外成果補的是「未填」，不替專案說「無」——有沒有要下一棒交棒時照實寫。
     """
     notes = []
-    for old, new in HANDOFF_RENAMES:
-        if old in text:
-            text = text.replace(old, new)
-            notes.append('「%s」改名「%s」' % (old.strip('-*# ：'), new.strip('-*# ：')))
     lines = text.split('\n')
-    head = next((k for k, l in enumerate(lines) if l.startswith('## 專案驗證與期望快照')), None)
-    if '**驗證指令**' not in text and head is not None:
-        end = next((k for k in range(head + 1, len(lines)) if lines[k].startswith('## ')), len(lines))
-        found = next((l.split('`')[1] for l in lines[head + 1:end] if l.startswith('`') and l.count('`') >= 2), None)
+    visible = document_lines(text)
+    legacy = '## 服務查證與期望快照' in visible
+
+    def matches(line, key):
+        if key.endswith('分支：'):
+            return line.startswith('- Repo：') and key in line
+        return line == key or line.startswith((key + '：', key + '（'))
+
+    for old, new in HANDOFF_RENAMES:
+        hits = [k for k, line in enumerate(visible) if matches(line, old)]
+        if len(hits) == 1 and not any(matches(line, new) for line in visible):
+            at = hits[0]
+            lines[at] = lines[at].replace(old, new, 1)
+            notes.append('「%s」改名「%s」' % (old.strip('-*# ：'), new.strip('-*# ：')))
+    visible = document_lines('\n'.join(lines))
+    head = next((k for k, l in enumerate(visible) if l == '## 專案驗證與期望快照'), None)
+    if (head is not None and visible.count('## 專案驗證與期望快照') == 1
+            and not any(l.startswith('- **驗證指令**') for l in visible)):
+        end = next((k for k in range(head + 1, len(lines)) if visible[k].startswith('## ')), len(lines))
+        body = visible[head + 1:end]
+        commands = [l.split('`')[1] for l in body if l.startswith('`') and l.count('`') >= 2]
+        if (len(commands) > 1 or any(l.startswith('- **') for l in body)
+                or (not commands and any(l and not l.startswith(('- 期望快照：', '<')) for l in body))):
+            return ('\n'.join(lines) if notes else None), notes
+        found = commands[0] if commands else None
         field = VERIFY_FIELD % ('`%s`' % found if found else DEFAULT_VERIFY)
         at = head + 2 if head + 1 < len(lines) and lines[head + 1] == '' else head + 1
         lines.insert(at, field)
         notes.append('補上「驗證指令」欄位')
-    if not any(l.startswith('## repo 外成果') for l in lines):
-        before = next((k for k, l in enumerate(lines) if l.startswith('## 專案驗證與期望快照')), None)
-        if before is None:
-            before = next((k for k, l in enumerate(lines) if l.startswith('## 懸置事項')), None)
-        if before is not None:
-            lines[before:before] = OUTSIDE_SECTION
-            notes.append('補上「## repo 外成果」一節')
+    # 只有已知舊版且前節確實只有「無」時，才能認定原本沒有這一節。
+    if (legacy and not any(l.startswith('## repo 外成果') for l in visible)
+            and visible.count('## 地雷與注意事項') == 1 and head is not None and
+            [l for l in visible[visible.index('## 地雷與注意事項') + 1:head] if l] == ['- 無。']):
+        lines[head:head] = OUTSIDE_SECTION
+        notes.append('補上「## repo 外成果」一節')
     return ('\n'.join(lines) if notes else None), notes
 
 
@@ -451,8 +537,9 @@ def ensure_progress_heading(text):
     內容等該專案下次交棒時照 B6 整份重寫。
     """
     lines = text.split('\n')
-    old = [k for k, l in enumerate(lines) if l.startswith('## 已完成')]
-    if not old:
+    visible = document_lines(text)
+    old = [k for k, l in enumerate(visible) if l == '## 已完成' or l.startswith('## 已完成（')]
+    if len(old) != 1 or any(l.startswith('## 目前進度') for l in visible):
         return None
     for k in old:
         lines[k] = '## 目前進度' + lines[k][len('## 已完成'):]
@@ -509,6 +596,12 @@ def merge_region(authority, current, rel, name, insert):
             return None, None, None
         return current[:mine[0]] + block + current[mine[1]:], '換成權威版「%s」，標記外原樣保留' % name, None
     lines = current.split('\n')
+    heading = authority[:span[0]].rstrip().split('\n')[-1]
+    visible = document_lines(current)
+    if heading.startswith(('## ', '### ')) and visible.count(heading) == 1:
+        at = visible.index(heading) + 1
+        lines[at:at] = ['', block, '']
+        return '\n'.join(lines), '補上「%s」（原標題下）' % name, None
     at = None if insert == 'end' else next(
         (k for k, l in enumerate(lines) if l.startswith('## ')), None)
     if at is None:
@@ -710,10 +803,14 @@ def sync_region_file(project, gen, plan, rel):
     if cur is None:
         plan.skip(rel, '這個專案沒有這個檔')
         return None
-    text, notes, err = merge_all_regions(read(gen / rel) or '', cur, rel)
+    authority = read(gen / rel) or ''
+    text, notes, err = merge_all_regions(authority, cur, rel)
     if err:
         plan.fail(rel, err)
         return None
+    if rel.endswith('.md'):
+        text, repairs = repair_headings(authority, text, rel, plan)
+        notes.extend(repairs)
     if text == cur:
         plan.ok('%s（%s已是權威版）' % (rel, '、'.join('「%s」' % n for n, _ in REGIONS[rel])))
         return cur
@@ -805,23 +902,26 @@ def sync(project, gen, codex_only=False):
     if cur is None:
         plan.skip('HANDOFF.md', '不存在')
     else:
-        new = ensure_busy_field(cur)
-        if new is None and '**工作中**' not in cur:
-            plan.fail('HANDOFF.md', '找不到「工作分支」或「## Git 狀態」，無法插入欄位')
+        authority = read(gen / 'HANDOFF.md') or ''
+        new, notes = ensure_handoff_v4(cur)
+        text = new or cur
+        renamed = ensure_progress_heading(text)
+        if renamed is not None:
+            text = renamed
+            notes.append('「## 已完成」改名「## 目前進度」')
+        text, repairs = repair_headings(authority, text, 'HANDOFF.md', plan)
+        notes.extend(repairs)
+        busy = ensure_busy_field(text)
+        if busy is not None:
+            text = busy
+            notes.append('補上「工作中」欄位')
+        for field in re.findall(r'^- \*\*([^*]+)\*\*：', authority, re.M):
+            if not any(l.startswith('- **%s**：' % field) for l in document_lines(text)):
+                plan.msgs.append('  MIGRATE HANDOFF.md：缺「%s」，請確認欄位名稱與內容' % field)
+        if text != cur:
+            plan.update(h, 'HANDOFF.md', text, '、'.join(notes))
         else:
-            notes = [] if new is None else ['補上「工作中」欄位']
-            renamed = ensure_progress_heading(cur if new is None else new)
-            if renamed is not None:
-                new = renamed
-                notes.append('「## 已完成」改名「## 目前進度」')
-            v4, v4_notes = ensure_handoff_v4(cur if new is None else new)
-            if v4 is not None:
-                new = v4
-                notes.extend(v4_notes)
-            if notes:
-                plan.update(h, 'HANDOFF.md', new, '、'.join(notes))
-            else:
-                plan.ok('HANDOFF.md（「工作中」「工作分支」「驗證指令」欄位與「目前進度」「repo 外成果」章節已在）')
+            plan.ok('HANDOFF.md（無自動修改）')
 
     return plan
 
@@ -1168,7 +1268,7 @@ def main():
                 continue
             planned += plan.changed
             absent += len(plan.skips)
-            if args.write and plan.writes:
+            if args.write and plan.changed:
                 # 漂移檢查可能耗時；套用前再次 fetch／核對，不把 preflight 的舊值當新證據。
                 try:
                     if sync_owner_check(project, args.owner, True) != plan.claim_head:
@@ -1185,6 +1285,8 @@ def main():
                     print('  還沒套用：%s' % '、'.join(rest))
                     failures.append('%s：寫到 %s 失敗（%s），已套用 %d 項'
                                     % (project, failed[0], failed[1], len(done)))
+                else:
+                    report_update(project)
             print()
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
@@ -1202,7 +1304,7 @@ def main():
     if planned:
         if args.write:
             print('共套用 %d／%d 項。**還沒 commit**——到各專案照 skill 的 B 模式收尾：'
-                  '跑 check_system.py、明確 stage 這幾個檔、看過 staged 清單再 commit。'
+                  '核對制度檢查結果、明確 stage 這幾個檔、看過 staged 清單再 commit。'
                   % (applied, planned))
         else:
             print('預演：共 %d 項要改。加 --write 才寫入。' % planned)

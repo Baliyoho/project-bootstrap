@@ -5,6 +5,6 @@ description: 本 repo 換版（新版約束文件成為權威、舊版殘留要�
 
 # 本檔只是指標，請讀權威版
 
-**權威版：[`.claude/skills/version-archive/SKILL.md`](../../../.claude/skills/version-archive/SKILL.md)**（換版與封存）
+**權威版：[`.claude/skills/version-archive/SKILL.md`](../../../.claude/skills/version-archive/SKILL.md)**
 
-**請勿在此複製內容。** 兩份副本會各自演進並產生矛盾；新知識一律寫進權威版。
+請勿在此複製內容，修改請直接寫進權威版。

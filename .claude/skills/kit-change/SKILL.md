@@ -12,7 +12,7 @@ description: 改本 repo 的範本或安裝程式時讀。涵蓋 src/kit/（kit.
 ## 步驟
 
 1. 改來源：範本在 `src/kit/files/<部署路徑>.tmpl`，安裝與更新邏輯在 `installer.py`，`update` 用的合併函式是 `sync_project.py` 裡 `build_kit.SHARED` 列的那些。`bootstrap.py` 是產物，不手改。
-2. 跑 `python3 -X utf8 tools/build_kit.py`：重生 `bootstrap.py`、照 `VERSION` 改寫每個範本的 `source:` 標記、重生 ARCHITECTURE 範本的共用結構段。來源與產物同一個 commit。
+2. 跑 `python3 -X utf8 tools/build_kit.py`：重生 `bootstrap.py`、照 `VERSION` 改寫每個範本的 `source:` 標記、重生 ARCHITECTURE 範本的共用結構段、從 `docs/glossary.md` 標有 `<!-- deploy -->` 的條目重生部署共用名詞。來源與產物同一個 commit。
 3. 依[副本拓撲](../../../ARCHITECTURE.md#副本拓撲)重貼標為「手貼」的區段或檔案。改了 handoff skill 範本也要覆蓋本機的全域副本。
 4. 動到結構（根目錄增刪檔案、增刪一份範本、驗證項增減、副本拓撲改變）就更新 [ARCHITECTURE.md](../../../ARCHITECTURE.md) 和它檔頭的「最後更新」，同一個 commit；增刪範本時同步下方「新增一份範本」列的 `EXPECTED`。
 5. 在 [CHANGELOG.md](../../../CHANGELOG.md) 最上面記一條。要跳版時 `VERSION` 跟 `kit.md` 開頭的「版本」行一起改，舊的那一行改寫成「前一版」移到 CHANGELOG 最上面。跳版是為了發出去，提交後接著跑 `python3 -X utf8 tools/deploy_records.py verify`，再照 [sync-projects](../sync-projects/SKILL.md) 第 1 步請 Windows 驗。

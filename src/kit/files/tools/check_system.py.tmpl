@@ -58,7 +58,7 @@
  12. 操作食譜   ——`.claude/skills/<名稱>/`（handoff 以外）的 `SKILL.md` 有 frontmatter 的 `name` 與
                   `description`、`name` 等於目錄名、入口不超過字元上限、四個段落標題（入口或同目錄
                   子檔裡）齊全；`.agents/skills/<名稱>/SKILL.md` 指標（含 handoff 的，handoff 本身不套食譜格式）要有權威版、`name` 與
-                  `description` 跟權威版相同、連到權威版、自己不放段落。食譜長了沒人讀完，指標跟權威版
+                  `description` 跟權威版相同、內文只放權威版連結與一句提醒。食譜長了沒人讀完，指標跟權威版
                   一分岔，照指標做的那一棒就走舊步驟。只查格式，不查步驟對不對、坑寫全沒有；
                   孤兒與死連結由第 11、1 項查
  13. 協作文件   ——`HANDOFF.md` 提到的項目 ID（跟 `docs/roadmap.md` 項目表同字首的字樣）都要在項目表；
@@ -807,10 +807,17 @@ def check_recipes():
         for key in ('name', 'description'):
             if keys.get(key) != recipes[folder.name].get(key):
                 bad.append('%s 的 %s 跟權威版 %s 不同' % (rel, key, target))
-        if target not in body:
+        link = '../../../' + target
+        content = [line.strip() for line in body.splitlines() if line.strip()
+                   and not line.startswith('<!-- source: ') and line != '# 本檔只是指標，請讀權威版']
+        if not any('](' + link + ')' in line for line in content):
             bad.append('%s 沒連到權威版 %s' % (rel, target))
         if any(l.startswith('## ') for l in strip_code(body).split('\n')):
             bad.append('%s 是指標卻有段落標題——內容只寫在權威版' % rel)
+        elif (len(content) != 2 or not re.fullmatch(
+                r'(?:\*\*權威版：)?\[[^\]]+\]\(' + re.escape(link) + r'\)(?:\*\*)?', content[0])
+              or not re.fullmatch(r'[^。！？]*(?:勿|不要|禁止)[^。！？]*複製[^。！？]*(?:改|寫|更新)[^。！？]*權威版[。！]?', content[1])):
+            bad.append('%s 指標只放權威版連結與一句勿複製、直接改權威版的提醒' % rel)
     return bad
 
 

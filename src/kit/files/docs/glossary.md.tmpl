@@ -9,18 +9,16 @@
 ## 共用名詞
 
 <!-- 共用名詞開始 source: src/kit v2026-12-14.2 — 到下方的結束標記為止由範本管理；專案只改標記外，要改內容回範本改再同步 -->
-| 名詞 | 在這裡的意思 |
-|---|---|
-| 接棒 | 開工時確認現況、推上工作中標記、跑驗證指令的那一串動作 |
-| 交棒 | 使用者要求收工時，把成果推上 origin、把 `HANDOFF.md` 改成當下狀態、把工作中改回 `無（已交棒）` |
-| 工作中 | `HANDOFF.md` 的一行標記，寫現在是哪台機器、哪個工具、哪個 session 在這條分支上工作；`無（已交棒）` 表示沒人在做 |
-| 預設分支 | repo 的預設分支（多半是 `main`），測試要一直是過的 |
-| 工作分支 | 沒做完的工作放的分支，分支名寫在 `HANDOFF.md` 的「工作分支」 |
-| 常態入口 | 每個 session 開工都會載入的東西：`AGENTS.md`、`HANDOFF.md`、`CLAUDE.md` 與開場 hook 的輸出，有行數與位元組預算 |
-| 按需讀取 | 碰到特定情況才讀的參考檔，不是每次必讀；時機列在 `AGENTS.md` 的「按需讀取」 |
-| 制度檢查 | `tools/check_system.py`：每個專案都一樣的機械檢查，由範本管 |
-| 專案驗證 | `tools/verify_state.py`：這個專案自己的檢查項，由專案填 |
-| 通過／未達成／未驗證 | 回報檢查結果只用這三種；沒跑或跳過的算未驗證 |
+- **交棒**（handoff）：session 把 repo 內的成果推上 origin，在交接文件留下現況及 repo 外成果的位置與狀態後，釋出工作中標記。
+- **接棒**（pickup）：新的 session 從上一棒停下的地方接著做。
+- **工作中標記**（advisory lock）：origin 上 `HANDOFF.md` 的「工作中」一行；`無（已交棒）` 表示沒人在做。大家約好遵守，不強制。
+- **預設分支**（default branch）：測試要一直是過的那條分支，通常是 `main`。
+- **工作分支**（feature branch）：`HANDOFF.md` 指定下一棒要接著做的分支。
+- **常態入口**（always-loaded context）：每個 session 開場都會讀的文件，包括承載共用制度與專案規則的 `AGENTS.md`，以及 `HANDOFF.md`。
+- **按需讀取的參考檔**（progressive disclosure）：只有遇到特定情況才讀的檔，例如 handoff skill、操作食譜。
+- **制度檢查**（system check）：每個專案都一樣的機械檢查，查結構、產生的區段、欄位、預算與祕密，不管內容對錯；部署後是 `tools/check_system.py`。
+- **專案驗證**（project verification）：專案自己的檢查，查服務、測試或要人工確認的項目；部署後是 `tools/verify_state.py`，`HANDOFF.md` 的專案驗證指令預設指向它。
+- **通過／未達成／未驗證**（pass / fail / unverified）：分別表示有證據符合條件、有證據不符合、或證據不足（含未跑與跳過）。回報見 [`AGENTS.md`](../AGENTS.md) 共用規則 12。
 <!-- 共用名詞結束 -->
 
 ## 專案名詞

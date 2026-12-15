@@ -408,6 +408,13 @@ def step_generated_copies():
         bad.append('%s 的共用結構段跟 kit.md 第 2 節不一致：跑 tools/build_kit.py' % build_kit.STRUCTURE_FILE)
     if build_kit.stamp_pointer(files) != files[build_kit.POINTER]:
         bad.append('%s 的 description 跟權威版不一致：跑 tools/build_kit.py' % build_kit.POINTER)
+    source = (ROOT / build_kit.GLOSSARY).read_text(encoding='utf-8')
+    glossary = files[build_kit.GLOSSARY]
+    if build_kit.stamp_glossary(files, source) != glossary:
+        bad.append('部署共用名詞過期，跑 tools/build_kit.py')
+    changed = source.replace(' <!-- deploy -->', '新定義 <!-- deploy -->', 1)
+    if build_kit.stamp_glossary(files, changed) == glossary:
+        bad.append('負向測試未抓到部署名詞定義改動')
     copy = build_kit.structure_copy(prose)
     for token in ('owners.json', '見 3.'):
         if token in copy:
@@ -430,7 +437,7 @@ def step_generated_copies():
         pass
     record('FAIL' if bad else 'OK', '範本裡的產生副本', '；'.join(bad) if bad else
            'ARCHITECTURE 共用結構段是 kit.md 第 2 節的副本（%d 行，沒有需求編號、章節號與範本自己的檔名）、'
-           'Codex 指標檔的 description 取自權威版 frontmatter；3 個負向測試' % len(copy.split('\n')))
+           'Codex 指標檔的 description 取自權威版 frontmatter，部署共用名詞取自完整名詞表；4 個負向測試' % len(copy.split('\n')))
 
 
 def step_kit_source():

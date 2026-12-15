@@ -12,7 +12,7 @@ description: 改本 repo 的驗證器、檢查模組或測試時讀。涵蓋 too
 ## 步驟
 
 1. 改了 `src/project_bootstrap/` 的檢查，同時更新 `mutants.json` 對應的變異組，並實跑 `cd src && python3 -X utf8 -m project_bootstrap.mutants --only tests.test_x`（給測試模組名）。
-2. 改了被 `tools/verify_mutants.json` 指到的程式行，照實改那一筆的 `old`；新增檢查要補一筆，或在 `PLAN` 那一筆寫 `proves`（步驟內自己停用重跑反例的項目名稱）。單筆用 `python3 -X utf8 tools/verify_mutants.py --only <項目名>` 實跑；全部 `--jobs 3` 約 17 分鐘，背景跑；只在 macOS 跑（專用規則 7）。只有 Windows 跑得到的檢查，把判讀結果的部分拆成函式，在每個平台都跑的步驟裡餵改壞的輸出來證明（例：`step_codex_windows_judges`），不要留到 Windows 才證明。驗證器、檢查模組、`sync_project.py` 或 `check_system.py` 範本改了就要重跑。
+2. 改了被 `tools/verify_mutants.json` 指到的程式行，照實改那一筆的 `old`；新增檢查要補一筆，或在 `PLAN` 那一筆寫 `proves`（步驟內自己停用重跑反例的項目名稱）。單筆用 `python3 -X utf8 tools/verify_mutants.py --only <項目名>` 實跑；全部 `--jobs 3` 約 17 分鐘，背景跑；只在 macOS 跑（專用規則 7）。只有 Windows 跑得到的檢查，把判讀結果的部分拆成函式，在每個平台都跑的步驟裡餵改壞的輸出來證明（例：`step_codex_windows_judges`），不要留到 Windows 才證明。修改驗證器、檢查模組、`sync_project.py` 或 `check_system.py` 範本時跑受影響的單項。累積改動告一段落或發布跳版前，跑全套 `python3 -X utf8 tools/verify_mutants.py --jobs 3`。
 3. 新增守門要附負向測試。
 
 [為什麼](../../../docs/rationale.md#dev-notes)
