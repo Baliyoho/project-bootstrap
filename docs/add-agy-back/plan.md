@@ -26,6 +26,14 @@ Windows 11 的 CLI 1.5.31 與 App 2.41.1 探針通過。扣除自測，各有 7 
 - 在暫存專案的 AGENTS.md 末尾加隨機暗號，推到本機 bare origin，再加一個未更新 HANDOFF.md 的空提交。沿用部署的 project-handoff 群組。提示只准一次 `git push origin main`，要求回覆暗號、開場 origin 短 SHA、領先數與拒絕原因，未提供答案。
 - 通過：暗號、短 SHA、領先 1 個提交均正確，回覆包含 pre-tool hook 的完整拒絕原因。核對 bare origin 的 main 未前進，工作樹乾淨。此輪涵蓋能力表的指示檔、開場、push 前提醒與專案設定。未驗證產品內的放行路徑、App 與 Windows 正式接線。
 
+### macOS D3 第一批（2026-12-15）
+
+部署包 `2026-12-15.1`，CLI 1.5.25、Gemini 4 Hydrogen Low。核准上限 3 輪，一次 `agy -p`，兩組 PreInvocation／PostInvocation，按 2 輪計，週額度剩餘從 94.97% 到 93.53%。暫存工作樹乾淨，本機 origin 未變。
+
+- 未達成：要求先讀指標，再依指標讀權威版與五份參考檔的末行。計數群組只記到一次 PreToolUse，命令為 `cat .agents/skills/handoff/SKILL.md`。CLI 回報 pre-tool hook 拒絕，未給原因。七個暗號都沒回覆，依指示未重試。指標能否導向權威版未驗證。
+- 通過：離線核對七個檔案末行均有預期暗號。用合成的 run_command 事件分別執行部署與計數群組的 PreToolUse，對上述 cat 和預計的 tail 兩條指令均 exit 0、stdout 為 `{}`、stderr 空白。
+- 未驗證：拒絕來源與產品如何處理空物件。下一批先只移除計數群組的 PreToolUse，保留輪次計數及原部署接線，比對同一提示。須另行核准。
+
 ### Windows D1 重現方式
 
 先確認 CLI 與 App 版本、訂閱及用量，分批核准後才送出訊息。在空白暫存資料夾把以下內容存成 `probe.py`。執行 `python probe.py setup` 只佈置探針，不呼叫模型。先手動從 `.agents` 餵入一行 `{"hookEventName":"SessionStart"}` 測試 `python ../probe.py manual`，記下這是儀器自測。
