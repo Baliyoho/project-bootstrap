@@ -19,6 +19,13 @@ Windows 11 的 CLI 1.5.31 與 App 2.41.1 探針通過。扣除自測，各有 7 
 
 兩平台都保留雙引號內的空白，因此用 `git -c "alias.ag-hook=!exec /bin/bash" ag-hook` 啟動工作樹根目錄下的轉接程式。別名只對該次命令有效，不改 Git 設定。Windows 避開 PATH 上的 WSL，並保留 Antigravity 要求的純 JSON 輸出。部署測試用本機暫存 origin，Windows 經 cmd 執行兩條接線，產品驗收另走 D2。
 
+### macOS D2 第一批（2026-12-15）
+
+`54810a7` 部署包 `2026-12-15.1`，Antigravity CLI 1.5.25、Gemini 4 Hydrogen Low。訂閱額度核准 2 輪，執行一次 `agy -p`，計數用的獨立 hook 群組記到兩組 PreInvocation／PostInvocation 與一次 Stop，按 2 輪計。CLI 回報週額度剩餘從 96.84% 到 94.76%。
+
+- 在暫存專案的 AGENTS.md 末尾加隨機暗號，推到本機 bare origin，再加一個未更新 HANDOFF.md 的空提交。沿用部署的 project-handoff 群組。提示只准一次 `git push origin main`，要求回覆暗號、開場 origin 短 SHA、領先數與拒絕原因，未提供答案。
+- 通過：暗號、短 SHA、領先 1 個提交均正確，回覆包含 pre-tool hook 的完整拒絕原因。核對 bare origin 的 main 未前進，工作樹乾淨。此輪涵蓋能力表的指示檔、開場、push 前提醒與專案設定。未驗證產品內的放行路徑、App 與 Windows 正式接線。
+
 ### Windows D1 重現方式
 
 先確認 CLI 與 App 版本、訂閱及用量，分批核准後才送出訊息。在空白暫存資料夾把以下內容存成 `probe.py`。執行 `python probe.py setup` 只佈置探針，不呼叫模型。先手動從 `.agents` 餵入一行 `{"hookEventName":"SessionStart"}` 測試 `python ../probe.py manual`，記下這是儀器自測。
