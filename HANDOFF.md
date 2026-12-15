@@ -24,7 +24,7 @@
 
 ## 未完成／下一步
 
-1. Windows 接棒後先讀[計畫書的 Windows D1 重現方式](docs/add-agy-back/plan.md)（檔案開頭）。核對 CLI、App 版本、登入與訂閱用量，依專用規則 8 逐批請准，Mac 的核准已用完。只在暫存工作區量命令切字、殼層、cwd、信任與拒絕原因。結果記在 HANDOFF，回 Mac 再定 Windows 啟動方式。之後依[計畫書](docs/add-agy-back/plan.md)第 6 節跳版、逐批請准 D2、D3、D6、D4。新部署內容做好後兩平台驗證，發布前另外還要：Claude Code 真實首次建制（七天窗 12-17 15:00 重置後請准）、已部署專案 `bootstrap.py update` 升級實測（要使用者選專案，先在目標專案接棒）；都過了再發布（期 5）。
+1. Windows D1 CLI 已測，桌面 App 2.41.1 依[計畫書](docs/add-agy-back/plan.md)另請准，在新暫存工作區測試。回 Mac 再定 Windows 啟動方式。之後依[計畫書](docs/add-agy-back/plan.md)第 6 節跳版、逐批請准 D2、D3、D6、D4。新部署內容做好後兩平台驗證，發布前另外還要：Claude Code 真實首次建制（七天窗 12-17 15:00 重置後請准）、已部署專案 `bootstrap.py update` 升級實測（要使用者選專案，先在目標專案接棒）；都過了再發布（期 5）。
 2. Q115 交接程式與 Q117 共用檔搬到中立目錄已定做，同一輪排在 v4 發布之後（[實施計畫](docs/design/implementation.md#暫緩與另案)）；[結構檢查待定](docs/結構檢查待定.md)剩未驗證三項。
 3. 54／D10 的範圍見[規則帳](docs/design/spec-rationale.md#規則帳)。12-15 補跑無開場事實的對照（`D10-R4/3`、`/4`，結果在 `experiments/handoff-ab/V4-RESULTS.md`），使用者決定共用規則 4 只撤「工作中」是別人與歷史分岔兩項（已改）；Windows 全域 skill 重裝仍暫緩。對照已用 12／24 次，執行設定見[實測說明](experiments/handoff-ab/README.md)。模型實測依專用規則 8 逐批請准，撤規則由使用者決定。
 4. Claude Code 與 Codex 的能力表「限制花費或子代理」四格只查了文件（`src/kit/capabilities.json` 備註），Claude 週用量 12-17 重置後再請准實測，預計 2–4 次呼叫。
@@ -41,6 +41,7 @@
 
 ## repo 外成果
 
+- Windows CLI 更新至 1.5.31，D1 暫存目錄 agy-d1-e6a169532f（前兩筆 manual 為自測）。Gemini 4 Hydrogen Low 核准 2 次，送出 1 次 agy -p，觀察到兩組 PreInvocation／PostInvocation，按 2 次計。測後週／五小時剩餘 90%／94%。
 - Mac mini 以 Homebrew 安裝 agy 1.5.25 並完成登入。D1 CLI 2 次、App 2.41.1 一次，開場注入與拒絕原因通過。 探針在 Mac 暫存資料夾 `agy-d1.SPlDfrVH`，實測摘要已寫進計畫書，PC 不需搬檔或憑證。
 - 全域 handoff skill（`~/.claude/skills/handoff/`、`~/.codex/skills/handoff/`）：Mac mini 兩份 12-15 照範本覆蓋，跳版時只換版本標記為 `2026-12-15`，本次再同步 env、mode-0、mode-a-stop，六個檔跟範本相同；舊的 `reasons.md` 12-15 照使用者同意移到垃圾桶；Windows 兩份上次核對是 2026-12-14，合併觸發詞未同步，重裝暫緩；MacBook Pro 兩份是 2026-11-21.3，比範本舊，重裝由使用者決定。
 - 已部署專案清單：Mac mini 的 `.git/deployed-projects.json`（含本機路徑，不提交）。
@@ -50,11 +51,12 @@
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`；Windows 把 `python3` 換成 `python`）
 - 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-15 22:17（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；部署包測試沿用本機 2026-12-15 22:14 +0800 的完整驗證（輸入與環境相同）（1 秒）
+- Windows D1 CLI 探針通過。SessionStart 注入與 PreToolUse 拒絕 run_command 的暗號均回覆正確，含 CommandLine 欄位，有 Stop，未見信任提示。程序在 .agents，事件 cwd 是工作區。雙引號內 a b 為單一參數，%OS% 展開為 Windows_NT，$env:OS、$PWD 原樣保留，符合 cmd 語法。未驗證正式部署。
 - 12-15 Mac 接棒快速驗證 56 項通過。加入 Antigravity 後 macOS 完整驗證 85 項通過，能力表變異 20 筆與跨工具變異 29 筆通過。驗證器變異（Antigravity 接線、已修正的主張、保鮮期、同步範圍與前置檢查）5 筆通過。
 - macOS 2026-12-15 在 `e09a406ff12b` 上：11／F46 對等通過；驗證器變異 92 筆、檢查模組變異組 184 筆全 killed（10／F29、11／F46）；之後重跑受影響的單項也 killed，F46 對等在 `f5078f609017` 重跑通過。跳版後沒重跑。
 - 真實 AI 首次建制：Codex（macOS，`3f4c688ef6e7`）一次通過，細節在[結構檢查待定](docs/結構檢查待定.md)。
 - 未驗證：
-  - Antigravity Windows D1、兩平台 D2–D6；macOS D1 沒觀察到 PostToolUse，其他工作區的信任與續接舊對話未驗證。
+  - Antigravity Windows D1 桌面 App、CLI 的 PostToolUse 與殼層執行檔、兩平台 D2–D6；macOS D1 沒觀察到 PostToolUse，其他工作區的信任與續接舊對話未驗證。
   - Claude Code 與 Windows 的真實首次建制（Codex 每格一次）、已部署專案升級、A6：見[結構檢查待定](docs/結構檢查待定.md)。
   - 沒在真實情況用過：用量守門真的擋下一次呼叫（`batch.py` 的登記與核對 12-14 用過兩批）、`release.py` 正式發布、`handoff` 推送失敗後重跑。
   - Codex：Windows 在真正的 `workspace-write` 下擋不擋 `git push origin main --force`（12-12 那次實際生效的是 `read-only`，要先在隔離的 `CODEX_HOME` 設好 Windows 沙箱，要呼叫模型、先請准）；互動模式實推；已部署專案同步後的 hook（含新 session）。
