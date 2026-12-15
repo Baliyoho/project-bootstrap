@@ -51,7 +51,7 @@
 - macOS 2026-12-15 在 `e09a406ff12b` 上：11／F46 對等比對通過（12 種兩邊都擋下）；驗證器變異全套 92 筆、檢查模組變異組全套 184 筆全 killed，記在[需求狀態表](docs/status.json) 10／F29、11／F46。之後只改共用規則 4 的條文、理由與驗證器必備句，重跑受影響的停用證明單項「Git 異常提示」「AGENTS.md 共用制度」，都 killed；F46 對等在 `f5078f609017` 重跑通過。
 - macOS 2026-12-15 完整驗證 84 項通過（部署內容 `f5078f609017`，`e8cdc17`），已記進 deploy-verified.json。
 - 未驗證：
-  - 真實 AI 續作首次建制（使用者 12-15 定：Windows 驗證通過後、發布前用最終內容跑，先請准）、已部署專案升級、A6：見[結構檢查待定](docs/結構檢查待定.md)。
+  - 真實 AI 續作首次建制（使用者 12-15 定：Windows 驗證通過後、發布前用最終內容跑，先請准；已部署專案實際用 `bootstrap.py update` 升級排在同一時候，要先照專用規則 5 跳版）、已部署專案升級、A6：見[結構檢查待定](docs/結構檢查待定.md)。
   - Windows：部署驗證 `--deployed`、接棒自動驗與交棒帶紀錄，只在 macOS 模擬過，沒在 Windows 跑過。
   - 沒在真實情況用過：用量守門真的擋下一次呼叫（`batch.py` 的登記與核對 12-14 用過兩批）、`release.py` 正式發布、`handoff` 推送失敗後重跑。
   - Codex：Windows 在真正的 `workspace-write` 下擋不擋 `git push origin main --force`（12-12 那次實際生效的是 `read-only`，要先在隔離的 `CODEX_HOME` 設好 Windows 沙箱，要呼叫模型、先請准）；互動模式實推；已部署專案同步後的 hook（含新 session）。

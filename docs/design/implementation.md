@@ -130,7 +130,7 @@
 | F43a | `.gitignore` 裡範本給的祕密檔樣式是產生的區段，專案自己的排除寫在標記外；實際拒絕加入由 git 本身做。 |
 | D16 | 新穩定版生效時，依版本更替表把舊版檔名、目錄名與識別字改名或移除；有答案檔的專案由 `update` 做，沒有答案檔的已部署專案由 `sync_project.py` 做，兩者合併邏輯同一套。v4 這一次照 v3 已定（Q60，2026-12-03）：已部署專案的改名與搬檔都由 `sync_project.py` 處理，例如把 `ARCHITECT.md` 改名 `ARCHITECTURE.md`（Q60 的本題）、`docs/ai-notes/roadmap.md` 搬到 `docs/roadmap.md`、`tools/check_docs.py` 改名 `tools/check_system.py`。 |
 
-沿用 v3 的安裝程式規格（v4 還沒重新裁定，使用者還沒逐條看過；沒異議就照舊，不擋動工）寫在範本說明 `src/kit/kit.md` 第 1 節「部署前訪談」與「安裝與更新程式的規格」。
+沿用 v3 的安裝程式規格（使用者 2026-12-15 過目，照舊採用）寫在範本說明 `src/kit/kit.md` 第 1 節「部署前訪談」與「安裝與更新程式的規格」。
 
 ### I8 驗證程式
 
