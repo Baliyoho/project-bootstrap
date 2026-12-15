@@ -100,6 +100,26 @@ class RepoHandoffTests(unittest.TestCase):
         self.assertIn('?? other.txt', self.git(self.work, 'status', '--porcelain'))
         self.assertIn('**工作中**：' + ME, done.stdout)
 
+    def test_commit_records_a_named_deleted_file(self):
+        # 刪檔也要能照指定的路徑提交：git add 不存在的路徑會失敗，不指定又會被當成沒指定的 staged 檔。
+        self.claimed()
+        (self.work / 'gone.txt').write_text('old', encoding='utf-8')
+        self.git(self.work, 'add', 'gone.txt')
+        self.git(self.work, 'commit', '-qm', 'add gone')
+        self.git(self.work, 'push', '-q', 'origin', 'HEAD')
+        self.git(self.work, 'rm', '-q', 'gone.txt')
+        done = self.run_tool('commit', '--claim', ME, '-m', 'x', 'gone.txt')
+        self.assertEqual(done.returncode, 0, done.stdout)
+        self.assertEqual(self.git(self.work, 'show', '--name-status', '--format=', 'HEAD'), 'D\tgone.txt')
+        (self.work / 'kept.txt').write_text('x', encoding='utf-8')
+        self.git(self.work, 'add', 'kept.txt')
+        self.git(self.work, 'commit', '-qm', 'add kept')
+        self.git(self.work, 'push', '-q', 'origin', 'HEAD')
+        (self.work / 'kept.txt').unlink()
+        done = self.run_tool('commit', '--claim', ME, '-m', 'y', 'kept.txt')
+        self.assertEqual(done.returncode, 0, done.stdout)
+        self.assertEqual(self.git(self.work, 'show', '--name-status', '--format=', 'HEAD'), 'D\tkept.txt')
+
     def test_commit_stops_when_verifier_fails(self):
         self.claimed()
         before = self.git(self.work, 'rev-parse', 'HEAD')

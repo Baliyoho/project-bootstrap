@@ -21,7 +21,7 @@
 | **參考** | `.claude/skills/handoff/SKILL.md` | 碰到才讀：異常判讀、交棒步驟、建制、理由。必守的條件在 `AGENTS.md` 的共用制度一節 |
 | **AI push 提醒** | `.claude/hooks/pre-push-handoff.sh`（PreToolUse hook） | 有限字面判讀，缺已提交 HANDOFF 差異時提醒並阻擋；保障範圍見 3.11 |
 
-**分工**：`AGENTS.md` 的共用制度＝必守條件；skill＝**怎麼做**（指令、判讀表、模板）與理由（`reasons.md`）；專案自己的 override 寫在 `AGENTS.md` 共用制度結束標記後、接著編號的規則，只可加嚴。
+**分工**：`AGENTS.md` 的共用制度＝必守條件；skill＝**怎麼做**（指令、判讀表、模板）；理由在 `docs/rationale.md`；專案自己的 override 寫在 `AGENTS.md` 共用制度結束標記後、接著編號的規則，只可加嚴。
 不部署 `docs/ai-notes/handover-protocol.md`；舊專案留著的那一份是不同步的實例，程序細節上以同步的 skill 為準，這樣不同步的舊實例才不會推翻已升級的制度（F10）。
 
 **還沒有這套制度的資料夾走 skill 的模式 0（建制）**：使用者講一句「幫我把交接機制建起來」，agent 就跑 `bootstrap.py`，再處理它寫進 `HANDOFF.md` 的第一批工作，而不是憑印象重刻——憑印象生出來的版本缺的永遠是最貴的那部分（每條規則後面的「為什麼」、hook 的邊界條件），看起來像那套制度，實際擋不住任何事。寫檔也交給程式：讓 agent 逐檔照抄二十幾個檔最貴，也最容易抄錯。
@@ -661,10 +661,10 @@ hook 腳本不搬出 `.claude/`。`.json` 與 `.toml` 不能加標記，按鍵�
 <!-- kit-file: docs/roadmap.md -->
 ````
 
-### 3.8 `.claude/skills/handoff/SKILL.md`、`.claude/skills/handoff/mode-a.md`、`.claude/skills/handoff/mode-a-stop.md`、`.claude/skills/handoff/mode-b.md`、`.claude/skills/handoff/mode-0.md`、`.claude/skills/handoff/reasons.md`、`.claude/skills/handoff/env.md`（交接程序，本骨架的核心）
+### 3.8 `.claude/skills/handoff/SKILL.md`、`.claude/skills/handoff/mode-a.md`、`.claude/skills/handoff/mode-a-stop.md`、`.claude/skills/handoff/mode-b.md`、`.claude/skills/handoff/mode-0.md`、`.claude/skills/handoff/env.md`（交接程序，本骨架的核心）
 
 > **這一份就是「教 agent 自動交接同步」的東西。** 內容不要改（安裝程式與 update 原樣寫入），包含檔頭的 `source:` 版本標記——它讓你日後能一眼看出某個專案的副本是不是落後了。
-> **這支 skill 是七個檔的目錄**：正常接棒只需要入口與 `mode-a.md`，其餘碰到才讀（F22）。七個檔的 `source:` 標記必須是同一個版本，同步時整個目錄一起覆蓋。下面七個區塊依序對應標題上的七個檔名。
+> **這支 skill 是六個檔的目錄**：正常接棒只需要入口與 `mode-a.md`，其餘碰到才讀（F22）。六個檔的 `source:` 標記必須是同一個版本，同步時整個目錄一起覆蓋。下面六個區塊依序對應標題上的六個檔名。
 
 **`.claude/skills/handoff/SKILL.md`**——參考檔入口：碰到才讀。適用判斷、要細節時讀哪個檔、全程禁令、必須停下來問人的清單；session 命名指回 `AGENTS.md`。
 
@@ -696,19 +696,13 @@ hook 腳本不搬出 `.claude/`。`.json` 與 `.toml` 不能加標記，按鍵�
 <!-- kit-file: .claude/skills/handoff/mode-0.md -->
 ````
 
-**`.claude/skills/handoff/reasons.md`**——理由、事故與 session 命名細則。要改、質疑或想繞過規則之前才讀。
-
-````markdown
-<!-- kit-file: .claude/skills/handoff/reasons.md -->
-````
-
 **`.claude/skills/handoff/env.md`**——工具與平台差異。在 Codex 或 Windows 上碰到對應狀況才讀；只寫環境怪癖與操作提醒，不改變共用狀態的判讀，要加會讓交接結果不同的規則就不放這裡。
 
 ````markdown
 <!-- kit-file: .claude/skills/handoff/env.md -->
 ````
 
-**同步規則（重要）**：這個 skill 目錄（七個檔）會同時存在於 ①本部署包 ②每個專案的 `.claude/skills/handoff/` ③（選用）全域 `~/.claude/skills/handoff/`。
+**同步規則（重要）**：這個 skill 目錄（六個檔）會同時存在於 ①本部署包 ②每個專案的 `.claude/skills/handoff/` ③（選用）全域 `~/.claude/skills/handoff/`。
 ⚠️ **在 Claude Code 裡，③ 會蓋掉 ②**（2026-11-12 在 2.1.321 實測）：兩處都有同名 skill 時，skill 清單與 Skill 工具用的是家目錄那份，專案那份只靠入口一句「專案有就讀那裡」救回來。所以全域副本一定要跟部署包同版；不同時 3.10 的開場 hook 會印一行提醒，列出哪些檔不一樣。
 **權威版是本部署包**；要改就改這裡，再覆蓋下去，不要在單一專案裡就地改——那正是「同一個事實有多個家」的典型失控起點。
 
@@ -899,6 +893,14 @@ description: <跟權威版的 description 相同>
 
 ---
 
+### 3.26 `docs/doc-guide.md`（文件指南）
+
+> 「共用文件規定」是產生的區段，由建置程式從第 2 節產生；專案自己新增的文件寫在「專案文件」。
+
+````markdown
+<!-- kit-file: docs/doc-guide.md -->
+````
+
 ## 4. 先本機驗收，再首次發布
 
 這一步是安裝後 agent 的第一批工作，做法在 3.8 的 `mode-0.md`「0-5 本機驗收後才首次發布」：`.gitignore` 先就位再逐檔 `git add`、`git check-ignore` 逐一確認憑證與運行路徑、`check_system.py` 與 `verify_state.py` 通過才第一個 commit，建 GitHub repo 前先問使用者。安裝程式本身不 add、不 commit、不碰網路。指令寫在 `mode-0.md`，不寫在這裡：部署包不在專案裡，專案裡讀得到的只有 skill。
@@ -915,7 +917,7 @@ description: <跟權威版的 description 相同>
 
 **每次開工／收工**：跟 AI 說「接棒」或「交棒」（Claude Code 也可以打 `/handoff`）；工具沒自動找到 skill 時，指它讀 `.claude/skills/handoff/SKILL.md` 的 A 或 B 模式。**順序永遠是先交棒、後接棒**（舊 session 先把狀態寫進 `HANDOFF.md` 並 push，新 session 才讀得到）。
 
-**改到共用制度、skill 或 hook 時**：權威版在本部署包 → 改這裡 → 覆蓋各專案的共用制度與 `.claude/skills/handoff/` 整個目錄（七個檔一起，與選用的全域副本）→ 跑 `tools/build_kit.py`。專案那一端用 `python3 bootstrap.py update --target <專案>`：只換 core 與 adapter 擁有的部分（`owners.json`），專案自己的內容不動。
+**改到共用制度、skill 或 hook 時**：權威版在本部署包 → 改這裡 → 覆蓋各專案的共用制度與 `.claude/skills/handoff/` 整個目錄（六個檔一起，與選用的全域副本）→ 跑 `tools/build_kit.py`。專案那一端用 `python3 bootstrap.py update --target <專案>`：只換 core 與 adapter 擁有的部分（`owners.json`），專案自己的內容不動。
 
 `VERSION` 是發布的版本號，跟本檔開頭的「版本」行同一個值。每個共用檔檔頭的 `source:` 標記一律等於 `VERSION`，由 `tools/build_kit.py` 照 `VERSION` 寫入，不手寫（本 repo 的專用規則 5）。標記寫的是「這份副本來自哪一次發布」：看到比 `VERSION` 舊的標記，就是那份副本沒跟著更新。
 

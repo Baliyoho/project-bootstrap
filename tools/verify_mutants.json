@@ -63,7 +63,6 @@
     {"check": "協作狀態契約", "file": "tools/verification/wording.py", "old": "def flow_contract_problems(skill):", "new": "def flow_contract_problems(skill):\n    return []"},
     {"check": "核心與實例優先序", "file": "tools/verification/wording.py", "old": "def core_priority_problems(skill, protocol=None, readme=None):", "new": "def core_priority_problems(skill, protocol=None, readme=None):\n    return []"},
     {"check": "接力協調邊界", "file": "tools/verification/wording.py", "old": "def coordination_problems(skill):", "new": "def coordination_problems(skill):\n    return []"},
-    {"check": "skill 規則對照表", "file": "tools/verification/wording.py", "old": "def rule_map_problems(files):", "new": "def rule_map_problems(files):\n    return []"},
     {"check": "完整層的輸入範圍", "file": "tools/verification/reads.py", "old": "def is_exempt(rel):", "new": "def is_exempt(rel):\n    return False"},
     {"check": "開發骨架", "file": "tools/verification/development.py", "old": "def dev_layout_problems(pyproject, lock, sources, tests=None, extras=DEV_EXTRAS):", "new": "def dev_layout_problems(pyproject, lock, sources, tests=None, extras=DEV_EXTRAS):\n    return []"},
     {"check": "安裝程式由來源生成", "file": "tools/verification/development.py", "old": "def bootstrap_source_problems(build_kit, files, installer, sync, current):", "new": "def bootstrap_source_problems(build_kit, files, installer, sync, current):\n    return []"},
@@ -105,6 +104,9 @@
     {"check": "Codex Windows 判讀", "file": "tools/verification/hooks.py", "old": "def launcher_problems(result):", "new": "def launcher_problems(result):\n    return []"},
     {"check": "Codex Windows 判讀", "file": "tools/verification/hooks.py", "old": "def missing_git_problem(result):", "new": "def missing_git_problem(result):\n    return False"},
     {"check": "Codex Windows 判讀", "file": "tools/verification/hooks.py", "old": "def exit_chain_problem(code):", "new": "def exit_chain_problem(code):\n    return False"},
-    {"check": "接線 cwd 定位", "file": "tools/verification/hooks.py", "old": "def cwd_wiring_problems(name, cfg):", "new": "def cwd_wiring_problems(name, cfg):\n    return []"}
+    {"check": "接線 cwd 定位", "file": "tools/verification/hooks.py", "old": "def cwd_wiring_problems(name, cfg):", "new": "def cwd_wiring_problems(name, cfg):\n    return []"},
+    {"check": "範本裡的產生副本", "file": "tools/build_kit.py", "old": "    return stamp_region(files, GUIDE_FILE, GUIDE_REGION, GUIDE_HEAD + '\\n\\n' + structure_copy(prose))", "new": "    return stamp_region(files, GUIDE_FILE, GUIDE_REGION, structure_copy(prose))"},
+    {"check": "範本裡的產生副本", "file": "tools/build_kit.py", "old": "                        GUIDE_HEAD + '\\n\\n' + structure_copy(prose))", "new": "                        structure_copy(prose))"},
+    {"check": "範本裡的產生副本", "file": "tools/build_kit.py", "old": "        out += ['', heading, '', '| 路徑 | 回答什麼 | 必備／條件式 |', '|---|---|---|']", "new": "        out += ['', heading, '', '| 路徑 | 用途 | 必備／條件式 |', '|---|---|---|']"}
   ]
 }

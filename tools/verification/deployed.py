@@ -1246,11 +1246,16 @@ def step_deployed_structure(dest):
         return run([sys.executable, '-X', 'utf8', 'tools/check_system.py'], cwd=dest)
     arch, hist, readme = dest / 'ARCHITECTURE.md', dest / 'docs/history.md', dest / 'README.md'
     checker = dest / 'tools/check_system.py'
-    saved = {f: read_lf(f) for f in (arch, hist, readme, checker)}
+    guide_file = dest / 'docs/doc-guide.md'
+    saved = {f: read_lf(f) for f in (arch, hist, readme, checker, guide_file)}
     glossary = dest / 'docs/glossary.md'
     glossary_text = read_lf(glossary)
     extra = [dest / 'docs/new.md', dest / 'docs/notes/a.md', dest / 'archive/old.md']
     cases = []
+
+    def guide(*sections):
+        return saved[guide_file].replace('目前沒有。', '\n'.join(
+            '### `%s`\n\n- **回答什麼**：x\n- **放什麼**：x\n- **不放什麼**：x\n- **誰能寫**：AI\n' % s for s in sections), 1)
 
     def case(name, want_rc, want_in=None):
         r = check()
@@ -1274,11 +1279,16 @@ def step_deployed_structure(dest):
         write_lf(extra[0], '# 新文件\n\n> 最後更新：2026-12-08\n')
         case('沒列進索引的文件', 2, 'docs/new.md 沒出現在')
         write_lf(arch, saved[arch] + '\n| 新的事 | [docs/new.md](docs/new.md) |\n')
-        case('列進索引後', 0)
+        case('列進索引但文件指南沒有它', 2, 'docs/new.md 是專案自己的文件')
+        write_lf(guide_file, guide('docs/new.md').replace('- **誰能寫**：AI\n', '', 1))
+        case('文件指南那一節缺一欄', 2, '缺「誰能寫」一欄')
+        write_lf(guide_file, guide('docs/new.md'))
+        case('列進索引與文件指南後', 0)
         extra[1].parent.mkdir(parents=True, exist_ok=True)
         write_lf(extra[1], '# 筆記\n\n> 最後更新：2026-12-08\n')
         write_lf(arch, saved[arch] + '\n| 新的事 | [docs/new.md](docs/new.md) |\n| 筆記 | `docs/notes/` |\n')
-        case('所在資料夾列進索引', 0)
+        write_lf(guide_file, guide('docs/new.md', 'docs/notes/'))
+        case('所在資料夾列進索引與文件指南', 0)
         extra[2].parent.mkdir(parents=True, exist_ok=True)
         write_lf(extra[2], '# 舊\n')
         case('封存區的文件不算孤兒', 0)
@@ -1289,8 +1299,12 @@ def step_deployed_structure(dest):
         case('專案本體列了存在的路徑', 0)
         # F29：停用這項，同一個孤兒文件的報告要消失。
         write_lf(arch, saved[arch])
+        write_lf(guide_file, saved[guide_file])
         write_lf(checker, saved[checker].replace('structure = check_structure(files)', 'structure = []'))
         case('停用第 11 項後同一反例', 0)
+        write_lf(checker, saved[checker].replace('    return bad + guide_problems(files)', '    return bad', 1))
+        write_lf(arch, saved[arch] + '\n| 新的事 | [docs/new.md](docs/new.md) |\n| 筆記 | `docs/notes/` |\n')
+        case('停用文件指南那一半後同一反例', 0)
     finally:
         for f, text in saved.items():
             write_lf(f, text)
@@ -1307,8 +1321,9 @@ def step_deployed_structure(dest):
     gap = '；結構表標必備、範本還沒裝的：%s（不列進必備路徑，不然新裝的專案一跑就不過）' % '、'.join(not_installed) \
         if not_installed else ''
     record('OK', title, '部署的 check_system 第 11 項：必備路徑 %d 個等於結構表的必備（資料夾展開）、段落標題 %d 份與範本一致；'
-           '%d 個情境（缺檔、缺標題、孤兒文件、專案本體不存在的路徑擋下；擇一標題、列進索引、資料夾列進索引、封存區、'
-           '存在的路徑放行），停用後同一反例不再報出（只查在不在，不查內容）%s'
+           '%d 個情境（缺檔、缺標題、孤兒文件、文件指南沒有它的一節或缺一欄、專案本體不存在的路徑擋下；擇一標題、'
+           '列進索引與文件指南、資料夾列進索引、封存區、存在的路徑放行），停用後同一反例不再報出（整項與文件指南那一半各停一次）'
+           '（只查在不在，不查內容）%s'
            % (len(required), len(headings), len(cases), gap))
     return True
 

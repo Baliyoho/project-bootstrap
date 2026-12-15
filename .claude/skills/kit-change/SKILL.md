@@ -35,7 +35,6 @@ description: 改本 repo 的範本或安裝程式時讀。涵蓋 src/kit/（kit.
 
 - 改 `src/kit/files/.claude/skills/handoff/*.tmpl`；AGENTS 範本的共用制度標記跟 skill 同版本。
 - 改到拆分前逐字搬來的行，「skill 拆分」會擋：還原，或在 `tools/skill_split_baseline.json` 的 `rewritten` 用插入的方式寫明去處。
-- 改了模式檔的段落標題，「skill 規則對照表」會擋，要一起改 `reasons.md` 對照表。
 - 檔頭 `source: src/kit v…` 的字樣不要改：已部署專案的開場 hook 用這串字面比對版本。
 
 [為什麼](../../../docs/rationale.md#dev-notes)

@@ -409,7 +409,9 @@ def publish(branch, files, message, force, record=None):
     wanted = set()
     for name in files:
         path = pathlib.Path(name).resolve()
-        if git('add', '--', str(path)).returncode:
+        # 工作樹上已刪的檔照指定的路徑記成刪除；git add 一個不在 index 也不在工作樹的路徑會失敗。
+        stage = ('rm', '--cached', '--ignore-unmatch', '-q', '--') if not path.exists() else ('add', '--')
+        if git(*stage, str(path)).returncode:
             print('[git] git add %s 失敗' % name)
             return STOP
         wanted.add(path.relative_to(ROOT).as_posix())

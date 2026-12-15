@@ -167,7 +167,7 @@ def session_resume_problems(skill, agents):
     problems = []
     if SESSION_RESUME_RULE not in shared_rules(agents):
         problems.append('AGENTS.md 共用制度缺續聊恢復規則')
-    # 命名規則分散在入口（摘要）、mode-b.md（計數）與 reasons.md（細則），所以看整個 skill 目錄；
+    # 命名規則分散在入口（摘要）與 mode-b.md（計數與細則），所以看整個 skill 目錄；
     # 入口自己該有哪些句子由「skill 拆分」守。
     naming = skill
     required = (
@@ -804,7 +804,7 @@ def step_skill_split(dest):
     cases = []
     if not bad:
         cases.append(('少一個模式檔', {k: v for k, v in files.items() if k != 'mode-b.md'}, version, syncer.WHOLE, baseline))
-        cases.append(('入口不再指到 reasons.md', mutated('SKILL.md', files['SKILL.md'].replace('`reasons.md`', '理由檔')),
+        cases.append(('入口不再指到 env.md', mutated('SKILL.md', files['SKILL.md'].replace('`env.md`', '環境差異檔')),
                       version, syncer.WHOLE, baseline))
         cases.append(('模式檔不在 WHOLE', files, version,
                       tuple(rel for rel in syncer.WHOLE if not rel.endswith('mode-a-stop.md')), baseline))
@@ -812,7 +812,7 @@ def step_skill_split(dest):
                       mutated('mode-0.md', files['mode-0.md'].replace('src/kit v' + version, 'src/kit v2000-01-01', 1)),
                       version, syncer.WHOLE, baseline))
         cases.append(('模式檔沒有版本標記',
-                      mutated('reasons.md', files['reasons.md'].replace('source: src/kit v', 'from v', 1)),
+                      mutated('env.md', files['env.md'].replace('source: src/kit v', 'from v', 1)),
                       version, syncer.WHOLE, baseline))
         cases.append(('入口灌到超過上限', mutated('SKILL.md', files['SKILL.md'] + '字' * (SKILL_ROUTINE_LIMIT - size + 1)),
                       version, syncer.WHOLE, baseline))
@@ -822,11 +822,13 @@ def step_skill_split(dest):
         for token in MODE_A_MUST:
             cases.append(('mode-a.md 拿掉 ' + token, mutated('mode-a.md', files['mode-a.md'].replace(token, '')),
                           version, syncer.WHOLE, baseline))
-        # 理由檔少一行（任挑「反例」裡的一條）：覆蓋率必須擋下，理由可以搬不能消失。
-        victim = next((line for line in files['reasons.md'].split('\n') if line.startswith('- ❌ 開工沒 fetch')), '')
-        cases.append(('理由檔刪掉一條反例', mutated('reasons.md', files['reasons.md'].replace(victim + '\n', '', 1) if victim else files['reasons.md']),
+        # 拆分前留下的一行被刪掉：覆蓋率必須擋下，內容可以搬不能消失。
+        victim = next((line for line in files['mode-b.md'].split('\n') if line.strip()
+                       and line_key(line) in baseline['lines'] and line_key(line) not in baseline['rewritten']
+                       and sum(text.count(line.strip()) for text in files.values()) == 1), '')
+        cases.append(('模式檔刪掉一行拆分前的原文', mutated('mode-b.md', files['mode-b.md'].replace(victim + '\n', '', 1) if victim else files['mode-b.md']),
                       version, syncer.WHOLE, baseline))
-        cases.append(('理由檔超過每檔上限', mutated('reasons.md', files['reasons.md'] + '經' * SKILL_FILE_LIMIT),
+        cases.append(('模式檔超過每檔上限', mutated('mode-b.md', files['mode-b.md'] + '經' * SKILL_FILE_LIMIT),
                       version, syncer.WHOLE, baseline))
         ghost = dict(baseline, rewritten=dict(baseline['rewritten'], **{'0' * 16: '憑空多一筆'}))
         cases.append(('已改寫清單混進不存在的行', files, version, syncer.WHOLE, ghost))
@@ -840,108 +842,3 @@ def step_skill_split(dest):
            '拆分前 %d 行逐字留存、%d 行列為已改寫；%d 個負向測試（不代表模型會去讀模式檔）'
            % (len(SKILL_FILES), size, SKILL_ROUTINE_LIMIT, SKILL_FILE_LIMIT, len(ENTRY_MUST), len(MODE_A_MUST),
               len(baseline['lines']) - len(baseline['rewritten']), len(baseline['rewritten']), len(cases)))
-
-
-RULE_MAP_HEAD = '## 規則 → 理由在哪（對照表）'
-RULE_MAP_SOURCES = ('SKILL.md', 'mode-a.md', 'mode-a-stop.md', 'mode-b.md', 'mode-0.md', 'env.md')
-RULE_MAP_WORDS = ('本段內文', '沒有寫下理由', '分節標題')
-RULE_MAP_OUTSIDE = ('docs/rationale.md',)  # 共用規則的理由搬到部署文件，右欄指得到它的段落
-
-
-def skill_headings(text):
-    """## 與 ### 段落標題，略過圍欄裡的（mode-b.md 的 HANDOFF 範本也有 ## 標題）。"""
-    heads, fence = [], None
-    for line in text.split('\n'):
-        run = re.match(r'(`{3,})', line)
-        if run:
-            if fence is None:
-                fence = run[1]
-            elif line.strip() == fence:
-                fence = None
-            continue
-        if fence is None and re.match(r'#{2,3} ', line):
-            heads.append(line.split(' ', 1)[1].strip())
-    return heads
-
-
-def rule_map_problems(files):
-    """reasons.md 的對照表要涵蓋入口與四個模式檔的每個段落（決策書 Q17 (b)）。
-
-    只查涵蓋與指向：左欄每個段落都在、沒有多出不存在的段落；右欄指到的段落真的存在
-    （skill 自己的檔，或 `docs/rationale.md` 的「共用規則 N」段），或是三個固定字樣之一。
-    理由寫得對不對，這裡看不出來。
-    """
-    reasons = files.get('reasons.md', '')
-    if RULE_MAP_HEAD not in reasons:
-        return ['reasons.md 沒有「規則 → 理由在哪」對照表']
-    section = reasons.split(RULE_MAP_HEAD, 1)[1].split('\n## ', 1)[0]
-    heads = {name: skill_headings(files.get(name, ''))
-             for name in RULE_MAP_SOURCES + ('reasons.md',) + RULE_MAP_OUTSIDE}
-    rows, bad = {}, []
-    for line in section.split('\n'):
-        if not line.startswith('| ') or line.startswith('| 規則（'):
-            continue
-        cells = [cell.strip() for cell in line.strip().strip('|').split(' | ')]
-        if len(cells) != 2:
-            bad.append('對照表格式不對：' + line[:40])
-            continue
-        if cells[0] in rows:
-            bad.append('對照表重複列：' + cells[0])
-        rows[cells[0]] = [item.strip() for item in cells[1].split('<br>') if item.strip()]
-    for name in RULE_MAP_SOURCES:
-        for head in heads[name]:
-            if '%s § %s' % (name, head) not in rows:
-                bad.append('對照表缺：%s § %s' % (name, head))
-    for left, targets in rows.items():
-        name, _, head = left.partition(' § ')
-        if name not in RULE_MAP_SOURCES or head not in heads[name]:
-            bad.append('對照表左欄指到不存在的段落：' + left)
-        if not targets:
-            bad.append('對照表沒寫理由在哪：' + left)
-        for target in targets:
-            if target in RULE_MAP_WORDS:
-                continue
-            name, sep, head = target.partition(' § ')
-            if (not sep or name not in heads or head not in heads[name]
-                    or '## ' + head == RULE_MAP_HEAD):
-                bad.append('對照表右欄指到不存在的段落：' + target)
-    return bad
-
-
-def step_skill_rule_map(dest):
-    files = {name: read_lf(dest / (SKILL_DIR + name)) for name in SKILL_FILES
-             if (dest / (SKILL_DIR + name)).is_file()}
-    files.update({rel: read_lf(dest / rel) for rel in RULE_MAP_OUTSIDE if (dest / rel).is_file()})
-    bad = rule_map_problems(files)
-    rows = sum(len(skill_headings(files.get(name, ''))) for name in RULE_MAP_SOURCES)
-
-    def mutated(name, old, new):
-        copy = dict(files)
-        if old not in copy[name]:
-            return None
-        copy[name] = copy[name].replace(old, new, 1)
-        return copy
-    cases = []
-    if not bad:
-        a2_row = '| mode-a.md § A2 站對分支 | mode-a-stop.md § A2 站對分支 |\n'
-        cases = [
-            ('少一列', mutated('reasons.md', a2_row, '')),
-            ('模式檔段落改名', mutated('mode-b.md', '### B8 發布', '### B8 發佈')),
-            ('入口多一段沒列', mutated('SKILL.md', '## 全程禁令', '## 新規則\n\n## 全程禁令')),
-            ('右欄指錯段落', mutated('reasons.md', a2_row, a2_row.replace('§ A2 站對分支 |\n', '§ A2 換分支 |\n'))),
-            ('右欄空白', mutated('reasons.md', a2_row, '| mode-a.md § A2 站對分支 |  |\n')),
-            ('重複列', mutated('reasons.md', a2_row, a2_row * 2)),
-            ('右欄指到對照表自己', mutated('reasons.md', a2_row, a2_row.replace(
-                'mode-a-stop.md § A2 站對分支 |', 'reasons.md § 規則 → 理由在哪（對照表） |'))),
-            ('沒有對照表', mutated('reasons.md', RULE_MAP_HEAD, '## 別的標題')),
-            ('理由檔的段落改名', mutated('docs/rationale.md', '### 共用規則 13：',
-                                   '### 共用規則十三：')),
-            ('理由檔不在', {k: v for k, v in files.items() if k not in RULE_MAP_OUTSIDE}),
-        ]
-        for name, copy in cases:
-            if copy is None or not rule_map_problems(copy):
-                bad.append('負向測試未擋：' + name)
-    record('FAIL' if bad else 'OK', 'skill 規則對照表', '；'.join(bad) if bad else
-           'reasons.md 對照表涵蓋入口與四個模式檔共 %d 個段落，右欄都指到存在的段落（含 '
-           '`docs/rationale.md` 的共用規則段）；%d 個負向測試'
-           '（只查涵蓋與指向，不判斷理由寫得對不對）' % (rows, len(cases)))

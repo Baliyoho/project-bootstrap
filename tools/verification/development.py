@@ -390,7 +390,8 @@ def kit_source_problems(build_kit, prose, files, retired_exists):
 def step_generated_copies():
     """範本裡的兩份產生副本都還跟來源一致（通則 1、通則 4）。
 
-    `ARCHITECTURE.md` 的共用結構段是 kit.md 第 2 節的副本，Codex 指標檔的 description 是
+    `docs/doc-guide.md` 的共用文件規定是 kit.md 第 2 節的副本、`ARCHITECTURE.md` 的共用結構段是
+    從它的文件表與機制表產生的短表，Codex 指標檔的 description 是
     權威版 frontmatter 的副本。兩份都曾經是手抄的，抄完就各自演進——指標檔的版本標記
     2026-12-08 盤點時還停在 2026-11-13。這一項釘住「改了來源沒重生」會被看見。
     """
@@ -406,6 +407,13 @@ def step_generated_copies():
     bad = []
     if build_kit.stamp_structure(files, prose) != files[build_kit.STRUCTURE_FILE]:
         bad.append('%s 的共用結構段跟 kit.md 第 2 節不一致：跑 tools/build_kit.py' % build_kit.STRUCTURE_FILE)
+    if build_kit.stamp_guide(files, prose) != files[build_kit.GUIDE_FILE]:
+        bad.append('%s 的共用文件規定跟 kit.md 第 2 節不一致：跑 tools/build_kit.py' % build_kit.GUIDE_FILE)
+    if build_kit.stamp_repo_guide(prose) != (ROOT / build_kit.GUIDE_FILE).read_text(encoding='utf-8'):
+        bad.append('本 repo 的 %s 共用文件規定跟 kit.md 第 2 節不一致：跑 tools/build_kit.py' % build_kit.GUIDE_FILE)
+    short = build_kit.short_table(prose)
+    if '#### ' in short or '| 路徑 | 回答什麼 | 必備／條件式 |' not in short:
+        bad.append('ARCHITECTURE 共用結構段不是短表')
     if build_kit.stamp_pointer(files) != files[build_kit.POINTER]:
         bad.append('%s 的 description 跟權威版不一致：跑 tools/build_kit.py' % build_kit.POINTER)
     source = (ROOT / build_kit.GLOSSARY).read_text(encoding='utf-8')
@@ -423,8 +431,11 @@ def step_generated_copies():
         bad.append('共用結構段少了文件表或機制表')
     # 負向：來源改了而副本沒跟上，兩項都要看得出來
     stale_prose = prose.replace('### 放哪裡、怎麼命名', '### 放哪裡、怎麼命名（改過）', 1)
-    if build_kit.stamp_structure(files, stale_prose) == files[build_kit.STRUCTURE_FILE]:
-        bad.append('負向測試未重現：kit.md 第 2 節改了，共用結構段卻顯示一致')
+    if build_kit.stamp_guide(files, stale_prose) == files[build_kit.GUIDE_FILE]:
+        bad.append('負向測試未重現：kit.md 第 2 節改了，文件指南卻顯示一致')
+    stale_row = prose.replace('| `docs/glossary.md` | 名詞是什麼意思 |', '| `docs/glossary.md` | 名詞的意思（改過） |', 1)
+    if stale_row == prose or build_kit.stamp_structure(files, stale_row) == files[build_kit.STRUCTURE_FILE]:
+        bad.append('負向測試未重現：文件表改了，共用結構段卻顯示一致')
     stale = dict(files)
     stale[build_kit.AUTHORITY] = stale[build_kit.AUTHORITY].replace('description: ', 'description: 改過的 ', 1)
     if build_kit.stamp_pointer(stale) == files[build_kit.POINTER]:
@@ -436,8 +447,9 @@ def step_generated_copies():
     except Exception:
         pass
     record('FAIL' if bad else 'OK', '範本裡的產生副本', '；'.join(bad) if bad else
-           'ARCHITECTURE 共用結構段是 kit.md 第 2 節的副本（%d 行，沒有需求編號、章節號與範本自己的檔名）、'
-           'Codex 指標檔的 description 取自權威版 frontmatter，部署共用名詞取自完整名詞表；4 個負向測試' % len(copy.split('\n')))
+           '文件指南的共用文件規定是 kit.md 第 2 節的副本（%d 行，沒有需求編號、章節號與範本自己的檔名）、'
+           'ARCHITECTURE 共用結構段是 %d 行的短表、Codex 指標檔的 description 取自權威版 frontmatter，'
+           '部署共用名詞取自完整名詞表；5 個負向測試' % (len(copy.split('\n')), len(short.split('\n'))))
 
 
 def step_kit_source():
@@ -532,7 +544,7 @@ def global_skill_problems(home, templates):
     """家目錄的兩份全域 handoff skill 跟部署包範本比對（2026-11-18 使用者指定）。
 
     回傳 (已安裝的目錄, 問題)。templates 是 {檔名: 內容}，取自 src/kit 的
-    `.claude/skills/handoff/*.tmpl`（這七個範本沒有佔位符，部署出去就是原文）。
+    `.claude/skills/handoff/*.tmpl`（這六個範本沒有佔位符，部署出去就是原文）。
     比對整份內容而不只看 `source:` 版本號：同版號但內容不同也算過期。
     """
     installed, problems = [], []
@@ -588,6 +600,6 @@ def step_global_skill():
         record('SKIP', title, '本機沒有 ~/%s 也沒有 ~/%s' % GLOBAL_SKILL_DIRS)
     elif problems:
         record('NOTE', title, '；'.join(problems) + '。要重裝：把 src/kit/files/.claude/skills/handoff/ '
-               '的七個範本去掉 .tmpl 覆蓋過去（%d 個負向測試）' % len(cases))
+               '的六個範本去掉 .tmpl 覆蓋過去（%d 個負向測試）' % len(cases))
     else:
-        record('OK', title, '%s 七個檔跟部署包逐字相同；%d 個負向測試' % ('、'.join(installed), len(cases)))
+        record('OK', title, '%s 六個檔跟部署包逐字相同；%d 個負向測試' % ('、'.join(installed), len(cases)))

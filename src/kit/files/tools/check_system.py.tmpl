@@ -53,8 +53,10 @@
  11. 結構       ——共用結構的必備路徑都在；各文件的段落標題齊全（`HANDOFF.md` 在第 7 項）；
                   每份現行文件（`archive/` 以外的 Markdown）都出現在 `ARCHITECTURE.md`，
                   本身或所在資料夾都算；`ARCHITECTURE.md`「專案本體」表第一欄用 code 寫的路徑
-                  要真的存在。找不到的文件跟不存在一樣，寫了卻不存在的路徑會被下一棒照著去找。
-                  只查在不在，不查內容寫得對不對
+                  要真的存在；`docs/` 底下專案自己的文件在 `docs/doc-guide.md`「專案文件」有一節
+                  （資料夾一節也算），每節有回答什麼、放什麼、不放什麼、誰能寫四欄。找不到的文件跟
+                  不存在一樣，寫了卻不存在的路徑會被下一棒照著去找；沒寫規定的文件，下一棒不知道
+                  該往裡放什麼。只查在不在，不查內容寫得對不對
  12. 操作食譜   ——`.claude/skills/<名稱>/`（handoff 以外）的 `SKILL.md` 有 frontmatter 的 `name` 與
                   `description`、`name` 等於目錄名、入口不超過字元上限、四個段落標題（入口或同目錄
                   子檔裡）齊全；`.agents/skills/<名稱>/SKILL.md` 指標（含 handoff 的，handoff 本身不套食譜格式）要有權威版、`name` 與
@@ -135,12 +137,12 @@ CLAUDE_LINE = '@AGENTS.md'
 # 範本驗證程式核對這裡跟範本一致；改這裡之前先改範本。標題寫「A|B」表示兩種寫法擇一。
 REQUIRED_PATHS = (
     'AGENTS.md', 'CLAUDE.md', 'HANDOFF.md', 'README.md', 'ARCHITECTURE.md',
-    'docs/roadmap.md', 'docs/rationale.md', 'docs/history.md', 'docs/glossary.md',
+    'docs/roadmap.md', 'docs/rationale.md', 'docs/history.md', 'docs/glossary.md', 'docs/doc-guide.md',
     '.claude/hooks/git-freshness.sh', '.claude/hooks/pre-push-handoff.sh', '.claude/hooks/codex-hook.cmd',
     '.claude/settings.json', '.codex/hooks.json', '.codex/rules/handoff.rules',
     '.claude/skills/handoff/SKILL.md', '.claude/skills/handoff/env.md', '.claude/skills/handoff/mode-0.md',
     '.claude/skills/handoff/mode-a.md', '.claude/skills/handoff/mode-a-stop.md',
-    '.claude/skills/handoff/mode-b.md', '.claude/skills/handoff/reasons.md',
+    '.claude/skills/handoff/mode-b.md',
     '.agents/skills/handoff/SKILL.md', 'tools/verify_state.py', 'tools/check_system.py',
     '.gitignore', '.gitattributes',
 )
@@ -152,6 +154,7 @@ REQUIRED_HEADINGS = {
     'docs/rationale.md': ('## 共用規則的理由', '## 專用規則的理由'),
     'docs/history.md': ('## 決定紀錄', '## 前提變更'),
     'docs/glossary.md': ('## 共用名詞', '## 專案名詞'),
+    'docs/doc-guide.md': ('## 專案文件',),
 }
 # 第 12 項：專案操作食譜。段落標題與入口上限的權威是範本，範本驗證程式核對這裡跟範本一致；改這裡之前先改範本。
 RECIPE_DIR, RECIPE_POINTER_DIR, RECIPE_SKIP = '.claude/skills', '.agents/skills', ('handoff',)
@@ -160,6 +163,10 @@ RECIPE_MAX_CHARS = 6000
 ARCH_FILE = 'ARCHITECTURE.md'
 BODY_SECTION = '## 專案本體'
 INDEX_SECTION = '## 找什麼看哪份'
+# 文件指南「專案文件」：`docs/` 底下專案自己新增的文件各要一節（資料夾一節也算），每節有必寫的四欄。
+GUIDE_FILE = 'docs/doc-guide.md'
+GUIDE_SECTION = '## 專案文件'
+GUIDE_MUST = ('**回答什麼**', '**放什麼**', '**不放什麼**', '**誰能寫**')
 # 只認格式明確的金鑰，寧可漏也不誤報：誤報會教人無視這一項。
 SECRET_RE = re.compile(
     r'-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----'
@@ -734,6 +741,39 @@ def check_structure(files):
                     continue
                 if not pathlib.Path(target).exists():
                     bad.append('%s「專案本體」列了 %s，但它不存在' % (ARCH_FILE, raw.strip()))
+    return bad + guide_problems(files)
+
+
+def guide_problems(files):
+    """第 11 項的文件指南部分：專案自己的 `docs/` 文件在「專案文件」有一節，每節有必寫的四欄。
+
+    天花板：只查有沒有那一節、四欄的標籤在不在，不查寫得對不對。
+    """
+    path = pathlib.Path(GUIDE_FILE)
+    if not path.is_file():
+        return []          # 缺檔由必備路徑報
+    lines = path.read_text(encoding='utf-8').split('\n')     # 標題是 code 寫的路徑，不能先剝掉 code
+    start = next((i for i, l in enumerate(lines) if l.strip() == GUIDE_SECTION), None)
+    if start is None:
+        return []          # 缺標題由段落標題報
+    blocks, current = {}, None
+    for line in lines[start + 1:]:
+        if line.startswith('## '):
+            break
+        head = re.match(r'^###\s+`([^`]+)`', line)
+        if head:
+            current = head[1].strip().rstrip('/')
+            blocks[current] = ''
+        elif current is not None:
+            blocks[current] += line + '\n'
+    bad = ['%s「專案文件」的 %s 缺「%s」一欄' % (GUIDE_FILE, rel, col.strip('*'))
+           for rel, body in blocks.items() for col in GUIDE_MUST if col not in body]
+    for md in files:
+        rel = md.as_posix()
+        if not rel.startswith('docs/') or rel in REQUIRED_PATHS or 'archive/' in ('/' + rel):
+            continue
+        if not any(rel == b or rel.startswith(b + '/') for b in blocks):
+            bad.append('%s 是專案自己的文件，%s「專案文件」沒有它的一節' % (rel, GUIDE_FILE))
     return bad
 
 

@@ -30,10 +30,10 @@ def kit_text():
 # 第 3 節應該產出的檔案。少一份就是有人刪了範本卻沒發現；多一份就把它加進來。
 EXPECTED = {
     'AGENTS.md', 'ARCHITECTURE.md', 'CLAUDE.md', 'HANDOFF.md', 'README.md',
-    'docs/roadmap.md', 'docs/rationale.md', 'docs/history.md', 'docs/glossary.md',
+    'docs/roadmap.md', 'docs/rationale.md', 'docs/history.md', 'docs/glossary.md', 'docs/doc-guide.md',
     '.claude/skills/handoff/SKILL.md', '.claude/skills/handoff/mode-a.md',
     '.claude/skills/handoff/mode-a-stop.md', '.claude/skills/handoff/mode-b.md',
-    '.claude/skills/handoff/mode-0.md', '.claude/skills/handoff/reasons.md',
+    '.claude/skills/handoff/mode-0.md',
     '.claude/skills/handoff/env.md',
     '.claude/settings.json',
     '.claude/hooks/git-freshness.sh', '.claude/hooks/pre-push-handoff.sh',
@@ -161,7 +161,7 @@ def write_lf(path, text, encoding='utf-8'):
 SKILL_DIR = '.claude/skills/handoff/'
 # 入口排最前、新寫的正常路徑摘要排最後：下面依標題找段落的檢查（「### A5 」之類）要先碰到
 # 逐字搬來的原文，摘要另外由「skill 拆分」那一項守。
-SKILL_FILES = ('SKILL.md', 'mode-a-stop.md', 'mode-b.md', 'mode-0.md', 'reasons.md', 'env.md', 'mode-a.md')
+SKILL_FILES = ('SKILL.md', 'mode-a-stop.md', 'mode-b.md', 'mode-0.md', 'env.md', 'mode-a.md')
 
 
 def skill_text(dest):

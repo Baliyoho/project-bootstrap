@@ -124,15 +124,24 @@ def stamp_sources(version, folder=FILES):
     return changed
 
 
-# ── 共用結構段：ARCHITECTURE.md 範本裡的副本由 kit.md 第 2 節產生 ──────────
-# 結構表的家只有一個：kit.md 第 2 節。部署文件讀不到 kit.md，所以範本帶一份副本，
-# 由本程式從第 2 節抽出來寫進 ARCHITECTURE.md 範本的「共用結構」區段（--check 會報不一致）。
-# 抽的時候照共用協作文件結構的通則 2 去掉部署專案讀不到的東西：第 2 節自己的開場（提到
-# 本 repo 的路線圖）、需求與決策編號、範本說明的章節號。
+# ── 文件指南與共用結構段：由 kit.md 第 2 節產生 ──────────────────────────
+# 結構表與文件規定的家只有一個：kit.md 第 2 節。部署文件讀不到 kit.md，所以範本帶產生的副本：
+# docs/doc-guide.md 的「共用文件規定」區段是第 2 節全文，ARCHITECTURE.md 的「共用結構」區段是
+# 從文件表與機制表抽出的短表（--check 會報不一致）。抽的時候照通則 2 去掉部署專案讀不到的東西：
+# 第 2 節自己的開場（提到本 repo 的路線圖）、需求與決策編號、範本說明的章節號。
 STRUCTURE_SECTION = '## 2. 檔案結構與文件規定'
 STRUCTURE_MARK = '<!-- kit-structure -->'
 STRUCTURE_FILE = 'ARCHITECTURE.md'
 STRUCTURE_REGION = ('<!-- 共用結構開始', '<!-- 共用結構結束 -->')
+GUIDE_FILE = 'docs/doc-guide.md'
+GUIDE_REGION = ('<!-- 共用文件規定開始', '<!-- 共用文件規定結束 -->')
+GUIDE_HEAD = ('> **本檔回答**：新內容該寫進哪份文件；每份文件放什麼、不放什麼、怎麼寫、誰能寫。'
+              '東西在哪看 [`ARCHITECTURE.md`](../ARCHITECTURE.md)。本區段是範本的結構表與文件規定；'
+              '專案自己新增的文件寫在下方「專案文件」。')
+SHORT_HEAD = ('每個專案都有的共用文件與機制。每份放什麼、不放什麼、怎麼寫、誰能寫，見 '
+              '[`docs/doc-guide.md`](docs/doc-guide.md)。必備＝每個部署專案都有；條件式＝條件成立才建；'
+              '選用＝專案自己決定。')
+SHORT_TABLES = ('### 文件', '### 機制')
 # 編號只出現在括號裡的，整段或那幾個 token 去掉；散在句子裡的少數幾句逐句改寫，每句都要
 # 命中剛好一次——kit.md 第 2 節改到這些句子時，build_kit 會失敗而不是默默發出帶編號的副本。
 IDS = re.compile(r'(?:如\s*)?(?:(?:需求|決策書|查核報告)?\s*v?\d*\s*[FDIQR]\d+[ab]?|設計原則\s*\d+)(?:\s*[、，,；;]\s*)?')
@@ -154,8 +163,8 @@ STRUCTURE_REWRITES = (
 )
 
 
-def structure_copy(prose):
-    """kit.md 第 2 節，去掉部署專案讀不到的引用。"""
+def structure_body(prose):
+    """kit.md 第 2 節的行（不含節標題）。"""
     lines = prose.split('\n')
     try:
         start = next(i for i, line in enumerate(lines) if line.startswith(STRUCTURE_SECTION))
@@ -163,7 +172,12 @@ def structure_copy(prose):
         raise KitError('kit.md 找不到「%s」' % STRUCTURE_SECTION)
     end = next((i for i in range(start + 1, len(lines))
                 if lines[i].startswith('## ') and not lines[i].startswith(STRUCTURE_SECTION)), len(lines))
-    body = lines[start + 1:end]
+    return lines[start + 1:end]
+
+
+def structure_copy(prose):
+    """kit.md 第 2 節，去掉部署專案讀不到的引用。"""
+    body = structure_body(prose)
     while body and (not body[0].strip() or not body[0].startswith(('-', '#', '|'))):
         body.pop(0)          # 第 2 節的開場段只對本 repo 有意義（提到路線圖 I7、I11 的進度）
     while body and (not body[-1].strip() or body[-1].strip() == '---'):
@@ -174,6 +188,11 @@ def structure_copy(prose):
             raise KitError('共用結構段的改寫規則在 kit.md 第 2 節命中 %d 次，不是 1 次：%s'
                            % (text.count(before), before[:24]))
         text = text.replace(before, after)
+    return deployable(text)
+
+
+def deployable(text):
+    """去掉需求與決策編號、範本章節號；還留著部署專案讀不到的字就失敗。"""
     text = SECTION_REF.sub('', text)
     # 括號裡只有編號的整組去掉，其餘括號只去掉編號 token
     text = re.sub(r'[（(]([^（）()]*)[）)]',
@@ -190,17 +209,57 @@ def structure_copy(prose):
     return text
 
 
-def stamp_structure(files, prose):
-    """把共用結構段的副本寫進 ARCHITECTURE.md 範本；回傳新的範本內容（沒變就回原文）。"""
-    text = files.get(STRUCTURE_FILE)
+def short_table(prose):
+    """ARCHITECTURE.md 的共用結構段：文件表與機制表各取路徑、用途、必備或條件式三欄。"""
+    body = structure_body(prose)
+    out = [SHORT_HEAD]
+    for heading in SHORT_TABLES:
+        try:
+            i = body.index(heading)
+        except ValueError:
+            raise KitError('kit.md 第 2 節找不到「%s」' % heading)
+        rows = []
+        for line in body[i + 1:]:
+            if line.startswith('#'):
+                break
+            if line.startswith('|') and not line.startswith('|---'):
+                rows.append([c.strip() for c in line.strip().strip('|').split('|')])
+            elif rows and not line.strip():
+                break
+        if len(rows) < 2:
+            raise KitError('kit.md 第 2 節「%s」沒有表格' % heading)
+        out += ['', heading, '', '| 路徑 | 回答什麼 | 必備／條件式 |', '|---|---|---|']
+        out += ['| %s | %s | %s |' % (r[0], r[1], r[2]) for r in rows[1:]]
+    return deployable('\n'.join(out))
+
+
+def stamp_region(files, rel, region, content):
+    """把 content 寫進範本 rel 的 region 標記之間；回傳新的範本內容（沒變就回原文）。"""
+    text = files.get(rel)
     if text is None:
-        raise KitError('少了 %s 範本' % STRUCTURE_FILE)
-    begin, close = STRUCTURE_REGION
+        raise KitError('少了 %s 範本' % rel)
+    begin, close = region
     if text.count(begin) != 1 or text.count(close) != 1:
-        raise KitError('%s 範本的共用結構標記不是剛好一對' % STRUCTURE_FILE)
+        raise KitError('%s 範本的「%s」標記不是剛好一對' % (rel, begin[5:]))
     head, rest = text.split(begin, 1)
     marker, body = rest.split('-->', 1)
-    return head + begin + marker + '-->\n' + structure_copy(prose) + '\n' + close + body.split(close, 1)[1]
+    return head + begin + marker + '-->\n' + content + '\n' + close + body.split(close, 1)[1]
+
+
+def stamp_structure(files, prose):
+    """ARCHITECTURE.md 範本的共用結構段（短表）。"""
+    return stamp_region(files, STRUCTURE_FILE, STRUCTURE_REGION, short_table(prose))
+
+
+def stamp_repo_guide(prose):
+    """本 repo 自己的 docs/doc-guide.md：共用文件規定跟部署出去的那份相同（本 repo 照部署結構）。"""
+    return stamp_region({GUIDE_FILE: read_lf(ROOT / GUIDE_FILE)}, GUIDE_FILE, GUIDE_REGION,
+                        GUIDE_HEAD + '\n\n' + structure_copy(prose))
+
+
+def stamp_guide(files, prose):
+    """docs/doc-guide.md 範本的共用文件規定（第 2 節全文）。"""
+    return stamp_region(files, GUIDE_FILE, GUIDE_REGION, GUIDE_HEAD + '\n\n' + structure_copy(prose))
 
 
 # ── Codex 指標檔的 description：從權威版的 frontmatter 取（通則 1）──────────
@@ -475,6 +534,21 @@ def main(argv=None):
             else:
                 write_lf(structure_path, structure)
                 print('build_kit: 已照 kit.md 第 2 節重生 %s 的共用結構段' % STRUCTURE_FILE)
+        guide = stamp_guide(raw_files, raw_prose)
+        if guide != raw_files[GUIDE_FILE]:
+            if args.check:
+                print('build_kit: %s 的共用文件規定與 kit.md 第 2 節不一致；'
+                      '跑 python3 -X utf8 tools/build_kit.py 寫入' % GUIDE_FILE)
+            else:
+                write_lf(FILES / (GUIDE_FILE + SUFFIX), guide)
+                print('build_kit: 已照 kit.md 第 2 節重生 %s 的共用文件規定' % GUIDE_FILE)
+        repo_guide = stamp_repo_guide(raw_prose)
+        if repo_guide != read_lf(ROOT / GUIDE_FILE):
+            if args.check:
+                print('build_kit: 本 repo 的 %s 共用文件規定與 kit.md 第 2 節不一致' % GUIDE_FILE)
+            else:
+                write_lf(ROOT / GUIDE_FILE, repo_guide)
+                print('build_kit: 已照 kit.md 第 2 節重生本 repo 的 %s' % GUIDE_FILE)
         glossary = stamp_glossary(raw_files, read_lf(ROOT / GLOSSARY))
         if glossary != raw_files[GLOSSARY]:
             if args.check:
@@ -491,6 +565,8 @@ def main(argv=None):
                 write_lf(FILES / (POINTER + SUFFIX), pointer)
                 print('build_kit: 已照權威版重生 %s 的 description' % POINTER)
         structure_stale = sum(1 for changed in (structure != raw_files[STRUCTURE_FILE],
+                                                guide != raw_files[GUIDE_FILE],
+                                                repo_guide != read_lf(ROOT / GUIDE_FILE),
                                                 pointer != raw_files[POINTER],
                                                 glossary != raw_files[GLOSSARY])
                               if args.check and changed)

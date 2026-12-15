@@ -12,6 +12,7 @@
 | 目標、需求、驗收或設計原則 | [目標](docs/design/goal.md)、[需求](docs/design/requirements.md)、[設計原則](docs/design/principles.md)；各份約束到哪見 `AGENTS.md` 專用規則 1 |
 | 檔案結構檢查、Opus 回應與執行註記 | [文件表](#文件)的「本 repo 檔案結構檢查.md」，裁定以[歷史紀錄](docs/history.md#決策紀錄)為準 |
 | 待決事項 | [待決事項](docs/design/open-questions.md) |
+| 新內容該寫進哪份、每份文件怎麼寫 | [文件指南](docs/doc-guide.md)：共用部分由範本說明第 2 節產生，本 repo 自己的 `docs/` 文件在「專案文件」 |
 | 部署專案有哪些文件與機制、每份寫什麼怎麼寫 | [範本說明](src/kit/kit.md)第 2 節 |
 | 某個需求 ID 做到哪 | [需求狀態表](docs/status.json) |
 | 需求狀態表和變異清單有哪些欄位 | [狀態表格式](src/project_bootstrap/status.schema.json)、[檢查模組變異清單格式](src/project_bootstrap/mutants.schema.json) |
@@ -47,6 +48,7 @@
 | `docs/history.md` | 有；除了「決策紀錄」「前提變更」，還有 v4 文件組沿用的「修改紀錄」「退役的約束與需求」「放棄的路線」「整合時移出的內容」 |
 | 上面三列的差異 | 還沒遷移完，不是例外：照[實施計畫](docs/design/implementation.md)「v4 生效時要一起做的事」對齊 |
 | `docs/glossary.md` | 有 |
+| `docs/doc-guide.md` | 有；共用區段由 `tools/build_kit.py` 產生，跟部署出去的相同 |
 | `docs/roadmap.md` | 有；上半「目標與分期」，下半「項目」是實施計畫的 I1–I14 |
 | `.claude/hooks/` 三支、`.claude/settings.json`、`.codex/hooks.json` | 接線有；hook 是本 repo 自己的兩支 `repo-*.sh`（例外 1），`codex-hook.cmd` 有 |
 | `.codex/rules/handoff.rules` | 有 |
@@ -143,7 +145,7 @@
 docs/glossary.md 標為 deploy 的共用名詞
   └─→ tools/build_kit.py → src/kit/files/docs/glossary.md.tmpl 的共用名詞段 → bootstrap.py
 
-handoff skill 目錄（七個檔，同版本，整個目錄一起覆蓋）
+handoff skill 目錄（六個檔，同版本，整個目錄一起覆蓋）
   src/kit/files/.claude/skills/handoff/（權威，部署包 3.8）
     ├─→ bootstrap.py（內嵌）
     └─→ 各專案 .claude/skills/handoff/

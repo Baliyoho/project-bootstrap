@@ -77,7 +77,7 @@ def stale(spec, root=ROOT):
 
 
 def snapshot(dest):
-    """repo 的複本：clone 一份，再蓋上工作樹裡改過與新增（未忽略）的檔。"""
+    """repo 的複本：clone 一份，再蓋上工作樹裡改過與新增（未忽略）的檔，刪掉工作樹已刪的檔。"""
     subprocess.run(['git', 'clone', '-q', '--no-hardlinks', str(ROOT), str(dest)], check=True)
     listed = subprocess.run(['git', 'ls-files', '-z', '-m', '-o', '--exclude-standard'], cwd=ROOT,
                             capture_output=True, encoding='utf-8', check=True).stdout
@@ -86,6 +86,12 @@ def snapshot(dest):
         if src.is_file():
             (dest / rel).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(src, dest / rel)
+    # 刪掉的檔也要跟上：clone 帶著 HEAD 的版本，留著它，複本就不是工作樹的樣子。
+    gone = subprocess.run(['git', 'diff', '--name-only', '-z', '--diff-filter=D', 'HEAD'], cwd=ROOT,
+                          capture_output=True, encoding='utf-8', check=True).stdout
+    for rel in filter(None, gone.split('\0')):
+        if not (ROOT / rel).exists():
+            (dest / rel).unlink(missing_ok=True)
 
 
 def run_one(pristine, mutant, index):
