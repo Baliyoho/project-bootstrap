@@ -399,6 +399,7 @@ def step_generated_copies():
     try:
         import build_kit
         prose, files = build_kit.load_raw()
+        source = (ROOT / build_kit.GLOSSARY).read_text(encoding='utf-8')
     except Exception as exc:
         record('FAIL', '範本裡的產生副本', '讀不到來源：%s' % exc)
         return
@@ -416,7 +417,6 @@ def step_generated_copies():
         bad.append('ARCHITECTURE 共用結構段不是短表')
     if build_kit.stamp_pointer(files) != files[build_kit.POINTER]:
         bad.append('%s 的 description 跟權威版不一致：跑 tools/build_kit.py' % build_kit.POINTER)
-    source = (ROOT / build_kit.GLOSSARY).read_text(encoding='utf-8')
     glossary = files[build_kit.GLOSSARY]
     if build_kit.stamp_glossary(files, source) != glossary:
         bad.append('部署共用名詞過期，跑 tools/build_kit.py')
