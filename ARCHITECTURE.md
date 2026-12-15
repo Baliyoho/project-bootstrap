@@ -10,8 +10,7 @@
 | 想做的事或想知道的事 | 先讀 |
 |---|---|
 | 目標、需求、驗收或設計原則 | [目標](docs/design/goal.md)、[需求](docs/design/requirements.md)、[設計原則](docs/design/principles.md)；各份約束到哪見 `AGENTS.md` 專用規則 1 |
-| 部署到新專案的檔案有哪些缺口、如何重現 | [部署出檔案結構檢查](docs/部署出檔案結構檢查.md) |
-| 檔案結構檢查、Opus 回應與執行註記 | [文件表](#文件)的「本 repo 檔案結構檢查.md」，裁定以[歷史紀錄](docs/history.md#決策紀錄)為準 |
+| 結構檢查還沒定論的事 | [結構檢查待定](docs/結構檢查待定.md)；已裁定的以[歷史紀錄](docs/history.md#決策紀錄)為準 |
 | 待決事項 | [待決事項](docs/design/open-questions.md) |
 | 新內容該寫進哪份、每份文件怎麼寫 | [文件指南](docs/doc-guide.md)：共用部分由範本說明第 2 節產生，本 repo 自己的 `docs/` 文件在「專案文件」 |
 | 部署專案有哪些文件與機制、每份寫什麼怎麼寫 | [範本說明](src/kit/kit.md)第 2 節 |
@@ -97,8 +96,7 @@
 | `docs/design/`：[spec-rationale.md](docs/design/spec-rationale.md)、[open-questions.md](docs/design/open-questions.md) | 設計文件的理由與依據、待決事項；不是約束文件 |
 | [docs/glossary.md](docs/glossary.md) | **名詞表**（v4 約束文件）：定義約束全套文件的用語；部署結構每個專案都有，所以不放 `docs/design/` |
 | [docs/history.md](docs/history.md) | 本 repo 的歷史紀錄；不是約束文件 |
-| `docs/部署出檔案結構檢查.md` | 部署目錄逐檔審查、實測證據與改善建議 |
-| `docs/本 repo 檔案結構檢查.md` | 結構檢查報告、Opus 回應與逐項執行註記 |
+| [docs/結構檢查待定.md](docs/結構檢查待定.md) | 2026-12-15 兩份結構檢查退役後還沒定論的項目；原報告在 `archive/docs/` |
 | [docs/status.json](docs/status.json) | **需求狀態表**：逐 ID 的實作狀態與現行證據。`registry.validate`、`schema_check`、`tools/run_tests.py` 與 `test_registry_repo` 讀它 |
 | [experiments/handoff-ab/](experiments/handoff-ab/README.md) | 完整版與極簡版骨架的對照實測，v3 的依據 E1；v4 期 3 的驗收情境與評分（`V4-SCENARIOS.md`）；情境對應哪條需求在 `status-mapping.md`；`F50.md` 是 session 命名在互動 session 裡的驗證。原始紀錄沒進 Git |
 | [experiments/handoff-efficiency/](experiments/handoff-efficiency/baseline.md) | 接棒、交棒的效率基準與複測，量測程式 `measure_handoff.py` 和它的測試 |
