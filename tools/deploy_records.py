@@ -34,6 +34,11 @@ class Stop(Exception):
     """前提不符：印原因、結束碼 2。"""
 
 
+def interpreter():
+    """照實記這次用哪個指令名跑的：Windows 上是 `python`，`python3` 在那裡是 Store 替身。"""
+    return pathlib.PureWindowsPath(sys.executable).stem      # 兩種斜線都認得
+
+
 def run(command, root):
     return subprocess.run(command, cwd=root, capture_output=True, text=True, encoding='utf-8', errors='replace')
 
@@ -168,7 +173,7 @@ def verify(root=ROOT, name=HERE, force=False):
            'version': (root / 'VERSION').read_text(encoding='utf-8').strip(), 'result': RESULTS.get(code, '未達成'),
            'verdict': verdict[-1] if verdict else '（沒有判定行，結束碼 %d）' % done.returncode,
            'verified_commit': commit, 'verified_at': datetime.datetime.now().astimezone().isoformat(timespec='seconds'),
-           'environment': environment(root), 'command': 'python3 -X utf8 ' + ' '.join(command)}
+           'environment': environment(root), 'command': ' '.join([interpreter(), '-X', 'utf8', *command])}
     path = root / RECORDS
     path.parent.mkdir(exist_ok=True)
     path.write_text(json.dumps(rows + [row], ensure_ascii=False, indent=1) + '\n', encoding='utf-8', newline='\n')

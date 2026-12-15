@@ -147,6 +147,10 @@ class VerifyTests(Sandbox):
             for key in ('platform', 'scope', 'bootstrap_sha256', 'version', 'result', 'verdict', 'verified_commit',
                         'verified_at', 'environment', 'command'):
                 self.assertTrue(item[key], key)
+            self.assertTrue(item['command'].startswith(deploy_records.interpreter() + ' -X utf8 '), item['command'])
+        for path, name in ((r'C:\Python313\python.exe', 'python'), ('/usr/bin/python3', 'python3')):
+            with mock.patch.object(deploy_records.sys, 'executable', path):
+                self.assertEqual(deploy_records.interpreter(), name)
         ran = len(self.calls())
         self.assertIn('沿用', self.quiet(deploy_records.verify, self.repo, 'Windows')[1])
         self.assertEqual(len(self.calls()), ran)
