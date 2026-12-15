@@ -1,7 +1,7 @@
 # HANDOFF — 工作交接狀態
 
-- **交接時間**：2026-12-15 16:56（+08）
-- **交棒者**：Claude Code／Mac mini（照「內容放哪」收尾 A、B、E）
+- **交接時間**：2026-12-15 18:01（+08）
+- **交棒者**：Codex CLI／Mac（部署結構修正與審查複核）
 
 ## 任務目標
 
@@ -11,13 +11,13 @@
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：`v4_draft`
-- **工作中**：Mac ／ Codex CLI ／ ㊣　12.15.16｜部署結構修正｜工作中｜交棒0次（開工 2026-12-15 17:45 +08）
+- **工作中**：無（已交棒）
 - **骨架版本**：`2026-12-14.2`
 - 本機能力：三台 git push 都可用。Mac mini：Python 3.15.2，有 `uv`、`.venv`、Codex CLI 0.174.0；`claude` 不在 PATH，由 `CLAUDE_CODE_EXECPATH` 指到。MacBook Pro：Python 3.13.7，沒有 `uv` 與 `.venv`（驗證器不跑要 `markdown-it-py` 的三支測試，不影響）；12-15 用 Homebrew 裝了 Codex CLI 0.177.4，沒登入。Windows 11：Python 3.13.15（用 `python`，`python3` 是替身），沒有 `uv` 與 `.venv`，有 Codex CLI 0.174.0。
 
 ## 目前進度
 
-- 期 4 文件結構整理中，見[路線圖的各期進度](docs/roadmap.md#各期進度)與[項目表](docs/roadmap.md#項目)。[部署結構修正](docs/部署出檔案結構檢查.md#修正紀錄)已推到 `d454170`，含首次建制分流、理由核對、暫存必備檔、共用內容摘要、路線圖檢查與指南導覽。部署內容 `70965b66da9e`，尚未發布。
+- 期 4 文件結構整理中，見[路線圖的各期進度](docs/roadmap.md#各期進度)與[項目表](docs/roadmap.md#項目)。[部署結構修正](docs/部署出檔案結構檢查.md#修正紀錄)已推到 `d454170`，含首次建制分流、理由核對、暫存必備檔、共用內容摘要、路線圖檢查與指南導覽。報告已保留原審查與 Opus 意見，另加複核及「astra執行」欄。部署內容 `70965b66da9e`，尚未發布。
 - Windows 首次部署驗證改驗這份內容，macOS 紀錄已在 [deploy-verified.json](docs/deploy-verified.json)。已部署專案未同步。
 - `docs/本 repo 檔案結構檢查.md` 已補 C2 執行欄。前棒已做 B6、C9、C10，B11 部分改了。
 
@@ -25,7 +25,7 @@
 
 1. Windows 接棒試跑部署驗證，按[交接快照食譜](.claude/skills/repo-handoff-snapshot/SKILL.md#坑)核對紀錄與耗時。這次不發布，未達成也如實交棒，回 macOS 修。若交棒工具本身出錯就停下回報。
 2. 回 macOS 核對 `python3 -X utf8 tools/deploy_records.py`，依結果更新 7／F35 的說明及 I8、I9 的缺口。部署內容改變後兩平台重驗。
-3. 結構檢查剩 B7、B8（等 Q115）、B6、C9、C10 的執行欄待補；B11 的歷史紀錄與 CHANGELOG 併既定遷移。路線圖「優先」欄 14 列有 13 列填「依分期」，沒提供資訊，下次動路線圖時改成待裁定或請使用者排。
+3. 本 repo 結構檢查 B7、B8 暫緩，B6、C9、C10 的執行欄待補。B11 的歷史紀錄與 CHANGELOG 併既定遷移。路線圖「優先」欄 14 列有 13 列填「依分期」，沒提供資訊，下次動路線圖時改成待裁定或請使用者排。
 4. 54／D10 的範圍見[規則帳](docs/design/spec-rationale.md#規則帳)。使用者暫緩無開場事實的對照和 Windows 全域 skill 重裝。對照已用 6／24 次，執行設定見[實測說明](experiments/handoff-ab/README.md)。模型實測依專用規則 8 逐批請准，撤規則由使用者決定。
 
 ## 地雷與注意事項
@@ -46,9 +46,10 @@
 ## 專案驗證與期望快照
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
-- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-15 16:56（+08），`--staged` 判定：通過——快速驗證 57 項全部通過；部署包測試沿用本機 2026-12-15 16:52 +0800 的完整驗證（輸入與環境相同）（1 秒）
+- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-15 18:01（+08），`--staged` 判定：通過——快速驗證 57 項全部通過；部署包測試沿用本機 2026-12-15 17:55 +0800 的完整驗證（輸入與環境相同）（1 秒）
 - Mac 2026-12-15 17:45 經使用者授權接回 Opus 的審核成果（`dc12a26`），接棒快速驗證 56 項通過。
-- macOS 2026-12-15 17:53 完整驗證 84 項通過（部署內容 `70965b66da9e`），已記進 deploy-verified.json。安裝程式變異 14 筆、協作文件變異 4 筆通過。
+- macOS 2026-12-15 17:53 完整驗證 84 項通過（部署內容 `70965b66da9e`），已記進 deploy-verified.json。安裝程式變異 14 筆、協作文件變異 4 筆、產生副本變異 5 筆通過。
+- 11／F46：修正來源名詞表缺檔時的例外後，macOS 重跑 `tools/f46_parity.py` 通過。12 種反例兩邊都擋下，全域 skill 過期兩邊都提醒。
 - 未驗證：
   - 真實 AI 續作首次建制、已部署專案升級。部署審查 A6 兩次觀察不同，依使用者指示未改。
   - Windows：部署驗證 `--deployed`、接棒自動驗與交棒帶紀錄，只在 macOS 模擬過，沒在 Windows 跑過。
