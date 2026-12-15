@@ -11,7 +11,7 @@
 |---|---|
 | 目標、需求、驗收或設計原則 | [目標](docs/design/goal.md)、[需求](docs/design/requirements.md)、[設計原則](docs/design/principles.md)；各份約束到哪見 `AGENTS.md` 專用規則 1 |
 | 待決事項 | [待決事項](docs/design/open-questions.md) |
-| 部署專案有哪些文件與機制、每份寫什麼怎麼寫 | [範本說明](src/kit/kit.md)第 2 節；還在等裁定的提案在 [docs/design/structure.md](docs/design/structure.md) |
+| 部署專案有哪些文件與機制、每份寫什麼怎麼寫 | [範本說明](src/kit/kit.md)第 2 節 |
 | 某個需求 ID 做到哪 | [需求狀態表](docs/status.json) |
 | 分期、各期做到哪、每個實作項目的狀態 | [路線圖](docs/roadmap.md) |
 | 每項需求靠什麼實作、暫緩項目 | [實施計畫](docs/design/implementation.md) |
@@ -39,9 +39,10 @@
 | 部署結構的路徑 | 本 repo |
 |---|---|
 | `AGENTS.md`、`CLAUDE.md`、`HANDOFF.md`、`README.md`、`ARCHITECTURE.md` | 有；`README.md` 照範本的段落排，「協作方式」手寫本 repo 版（例外 3） |
-| `CHANGELOG.md`（條件式：有對外發版） | 有，是範本的逐版紀錄；近期條目還夾著少量理由與決策編號，照[實施計畫](docs/design/implementation.md)「v4 生效時要一起做的事」清掉 |
+| `CHANGELOG.md`（條件式：有對外發版） | 有，是範本的逐版紀錄；還夾著少量理由與決策編號 |
 | `docs/rationale.md` | 有，格式是 v3 的，沒有「共用規則的理由」段 |
 | `docs/history.md` | 有；除了「決策紀錄」「前提變更」，還有 v4 文件組沿用的「修改紀錄」「退役的約束與需求」「放棄的路線」「整合時移出的內容」 |
+| 上面三列的差異 | 還沒遷移完，不是例外：照[實施計畫](docs/design/implementation.md)「v4 生效時要一起做的事」對齊 |
 | `docs/glossary.md` | 有 |
 | `docs/roadmap.md` | 有；上半「目標與分期」，下半「項目」是實施計畫的 I1–I14 |
 | `.claude/hooks/` 三支、`.claude/settings.json`、`.codex/hooks.json` | 接線有；hook 是本 repo 自己的兩支 `repo-*.sh`（例外 1），`codex-hook.cmd` 有 |
@@ -51,6 +52,7 @@
 | `tools/check_system.py`、`tools/verify_state.py` | 沒有，由 `tools/verify_bootstrap.py` 做（例外 2、專用規則 7） |
 | `.bootstrap/answers.json`（條件式） | 不適用：本 repo 不是用安裝程式裝的 |
 | `.gitignore`、`.gitattributes` | 有，產生區段是範本的副本 |
+| CI（不在部署結構裡） | 沒有：驗證是一個指令，什麼時候跑照專用規則 7 |
 
 ## 專案本體
 
@@ -86,7 +88,7 @@
 | `.agents/skills/<名稱>/SKILL.md` | 給 Codex 的指標，指向上一列同名的食譜；description 跟權威版相同 |
 | [docs/rationale.md](docs/rationale.md) | **理由檔**：AGENTS 與操作食譜每條規則的現行理由；被取代的理由記進 v4 歷史紀錄 |
 | `docs/design/`：[goal.md](docs/design/goal.md)、[principles.md](docs/design/principles.md)、[requirements.md](docs/design/requirements.md)、[implementation.md](docs/design/implementation.md) | **設計文件**（v4 約束文件）：目標、設計原則、需求、實施計畫；現行版本寫在需求檔頭，資料夾與檔名不帶版本號 |
-| `docs/design/`：[spec-rationale.md](docs/design/spec-rationale.md)、[open-questions.md](docs/design/open-questions.md)、[structure.md](docs/design/structure.md) | 設計文件的理由與依據、待決事項，與共用協作文件結構待裁定的提案；不是約束文件 |
+| `docs/design/`：[spec-rationale.md](docs/design/spec-rationale.md)、[open-questions.md](docs/design/open-questions.md) | 設計文件的理由與依據、待決事項；不是約束文件 |
 | [docs/glossary.md](docs/glossary.md) | **名詞表**（v4 約束文件）：定義約束全套文件的用語；部署結構每個專案都有，所以不放 `docs/design/` |
 | [docs/history.md](docs/history.md) | 本 repo 的歷史紀錄；不是約束文件 |
 | [docs/status.json](docs/status.json) | **需求狀態表**：逐 ID 的實作狀態與現行證據。`registry.validate`、`schema_check`、`tools/run_tests.py` 與 `test_registry_repo` 讀它 |
@@ -130,7 +132,7 @@
 
 ### 副本拓撲
 
-同一份內容存在於多個地方的，只有下面這些。改權威的那一份，其餘照箭頭覆蓋；規則見 [AGENTS.md](AGENTS.md) 專用規則 4、5 與操作食譜 kit-change 的「副本規則」。
+同一份內容存在於多個地方的，只有下面這些。改權威的那一份，其餘照箭頭覆蓋；規則見 [AGENTS.md](AGENTS.md) 專用規則 4、5，動副本或接線的坑在操作食譜 kit-change。
 
 ```text
 handoff skill 目錄（七個檔，同版本，整個目錄一起覆蓋）
@@ -182,16 +184,6 @@ check_system.py
 **本 repo 的兩份接線不是副本**：路徑跟 3.9／3.17 同名，掛的卻是本 repo 自己的兩支腳本，沒有同步義務。路徑同名的風險由 `sync_project.py` 拒絕本 repo 擋下。[為什麼](docs/rationale.md#copy-7)
 
 **JSON 放不了 `source:` 標記**：兩份接線在落後偵測裡看不見，靠 `sync_project.py` 的 `WIRING` 清單與驗證器「同步清單涵蓋骨架」守。[為什麼](docs/rationale.md#copy-1)
-
-### 這個 repo 刻意沒有的東西
-
-第一條的兩項是 F46 的正式例外，宣告在[理由檔](docs/rationale.md#what)「這個 repo 是什麼」一段（需求 v4 的 F46 指向那裡）。
-
-- **沒有 handoff skill、沒有 `check_system.py`（2026-11-06 使用者宣告為例外）**：它是制度的來源，把這兩份套到自己身上，會出現權威版與副本互相同步的迴圈；接棒程序讀全域副本，`.md` 的檢查由 `verify_bootstrap.py` 做。[為什麼](docs/rationale.md#what)
-- **但有 `HANDOFF.md` 與跨機器「工作中」標記（2026-10-30 起）**：多機維護時 `git fetch` 看不到別台機器未提交的變更，所以沿用範本 3.3 的載體與同一個欄位，不發明第二種標記。[為什麼](docs/rationale.md#what)
-- **push 前 hook 原本不裝，2026-11-14 使用者決定補裝**：F10 擋的是沒寫開工標記就推權威分支，來源少這一層就比產物少一層保護。[為什麼](docs/rationale.md#what)
-- **有自己的開場 hook（2026-11-14 起是 3.10 的逐字副本）**：只印 `[facts]`，不經 `sync_project.py` 同步。[為什麼](docs/rationale.md#copy-7)
-- **沒有 CI（2026-09-13 起）**：驗證是一個指令，跑它是專用規則 7 的義務；現在本 repo 沒有任何 workflow。[為什麼](docs/rationale.md#rule-4)
 
 ## 資料流
 

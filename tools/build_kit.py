@@ -137,7 +137,7 @@ STRUCTURE_FILE = 'ARCHITECTURE.md'
 STRUCTURE_REGION = ('<!-- 共用結構開始', '<!-- 共用結構結束 -->')
 # 編號只出現在括號裡的，整段或那幾個 token 去掉；散在句子裡的少數幾句逐句改寫，每句都要
 # 命中剛好一次——kit.md 第 2 節改到這些句子時，build_kit 會失敗而不是默默發出帶編號的副本。
-IDS = re.compile(r'(?:如\s*)?(?:需求|決策書|查核報告)?\s*v?\d*\s*[FDIQR]\d+[ab]?(?:\s*[、，,；;]\s*)?')
+IDS = re.compile(r'(?:如\s*)?(?:(?:需求|決策書|查核報告)?\s*v?\d*\s*[FDIQR]\d+[ab]?|設計原則\s*\d+)(?:\s*[、，,；;]\s*)?')
 PAREN_IDS = re.compile(r'[（(]\s*[）)]')
 SECTION_REF = re.compile(r'[（(]?如?「?見\s*3\.\d+」?[）)]?')
 STRUCTURE_REWRITES = (
@@ -145,7 +145,11 @@ STRUCTURE_REWRITES = (
     ('- **判定與結束碼照 D2**：', '- **判定與結束碼**：'),
     ('只靠遵守：內容是否當下狀態；有沒有混進歷史由 F53 的 handoff-ab 情境驗。',
      '只靠遵守：內容是否當下狀態，有沒有混進歷史。'),
-    ('；設計原則照 12-03 只放連結', '；設計原則只放連結'),
+    # 設計原則不部署：部署專案讀不到，句中提到的改寫成不靠它也讀得懂，括號裡的編號下面整組去掉
+    ('；設計原則照 12-03 只放連結', ''),
+    ('設計原則 0 的「理解它所需的知識都有索引可循」不另開一份檔', '「理解文件所需的知識都有索引可循」不另開一份檔'),
+    ('- **設計原則**：不部署，範本說明與專案文件只放連結。\n', ''),
+    ('；設計原則的連結除外（通則 2）', '（通則 2）'),
     # 部署專案讀不到範本自己的檔：擁有者的分類照樣寫，檔名拿掉
     ('- **擁有者**照 `owners.json`：core', '- **擁有者**分三種：core'),
     ('- **`owners.json`**：留在範本裡、由安裝程式內嵌，不部署到專案。\n', ''),
@@ -180,7 +184,8 @@ def structure_copy(prose):
     text = PAREN_IDS.sub('', text).replace('  ', ' ')
     text = re.sub(r'[、，,；;]\s*(?=[）)])', '', text)   # 去掉編號後剩下的連接符號
     text = '\n'.join(line.rstrip() for line in text.split('\n'))
-    left = re.findall(r'[FDIQR]\d+[ab]?', text) + re.findall(r'owners\.json', text)
+    left = (re.findall(r'[FDIQR]\d+[ab]?', text) + re.findall(r'owners\.json', text)
+            + re.findall(r'設計原則', text))
     if left:
         raise KitError('共用結構段還留著部署專案讀不到的編號 %s：在 kit.md 第 2 節改寫那一句，'
                        '或把它加進 build_kit 的 STRUCTURE_REWRITES' % '、'.join(sorted(set(left))))

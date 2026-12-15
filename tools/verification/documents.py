@@ -162,7 +162,8 @@ REASON_LINK = reason_link_re(REASON_FILE)
 # 2026-11-21（v3 Q58）：AGENTS 分成共用與專用兩大段，規則各自編號；共用規則在標記之間、塗白不查，
 # 要逐條連理由的是「### 專用規則」。
 # 2026-12-07 起本 repo 的偏離放在「### 例外」，每項同樣要連理由。
-REASON_ITEM_SECTIONS = ('專用規則', '例外', '副本規則', '改兩支 hook 的訊息時')
+# 2026-12-15：kit-change 的兩節從「規則」改寫成「坑」，每個坑同樣要連理由。
+REASON_ITEM_SECTIONS = ('專用規則', '例外', '動副本或接線', '改兩支 hook 的訊息、用腳本改檔')
 # 「碰到才讀」是「什麼時候 → 讀哪份」的索引表（原則草稿第 4 節），不要求理由連結；但這一節只能有表格列，
 # 夾帶一句規則就照一般章節要求理由連結，免得規則躲進索引逃掉理由連結。
 # 2026-12-07 起本 repo 叫「按需讀取」（11-24 定的名稱）；範本改名前仍叫「碰到才讀」，兩個都認。
@@ -300,7 +301,7 @@ def step_reason_links():
                         reason_link_problems(text, reasons, CONTRIB_LINK, depth=3, need=()))
     contributing = next((t for t in recipes.values() if '#copy-1)' in t), '')
     if recipes and not contributing:
-        problems.append('找不到含副本規則的操作食譜，負向測試無從建立')
+        problems.append('找不到含副本坑的操作食譜，負向測試無從建立')
     template = read_lf(ROOT / 'src/kit/files/AGENTS.md.tmpl')
     problems.extend(shared_copy_problems(agents, template))
     copy_cases = (
@@ -337,12 +338,12 @@ def step_reason_links():
         ('專用規則寫回共用規則底下', agents.replace('\n### 專用規則\n', '\n', 1), reasons),
     )
     contrib_cases = () if not contributing else (
-        ('食譜副本規則拿掉理由連結',
+        ('食譜副本坑拿掉理由連結',
          contributing.replace('[為什麼](%s#copy-1)' % CONTRIB_REASON, '', 1)),
         ('食譜用根目錄的相對路徑連理由',
          contributing.replace('](%s#copy-1)' % CONTRIB_REASON, '](%s#copy-1)' % REASON_FILE, 1)),
-        ('食譜新增 hook 訊息規則沒有理由',
-         append_to_section(contributing, '### 改兩支 hook 的訊息時', '- 新規則。')),
+        ('食譜新增 hook 訊息的坑沒有理由',
+         append_to_section(contributing, '### 改兩支 hook 的訊息、用腳本改檔', '- 新的坑。')),
         ('食譜整節沒有理由連結', contributing + '\n## 新的一節\n\n只有規則，沒有理由。\n'),
     )
     for name, mutated in contrib_cases:
@@ -361,16 +362,16 @@ def step_reason_links():
         record('FAIL', title, '；'.join(problems))
         return False
     record('OK', title,
-           'AGENTS.md 與 %d 份操作食譜每節、專用規則／例外／副本規則／hook 訊息每條都連到 %s 的非空段落；%d 個負向測試通過'
+           'AGENTS.md 與 %d 份操作食譜每節、專用規則／例外／副本與 hook 訊息的坑每條都連到 %s 的非空段落；%d 個負向測試通過'
            '；共用制度副本與部署包逐字相同（3 個負向測試）'
            '（只查連結與段落存在，不判斷理由寫得對不對）' % (len(recipes), REASON_FILE, len(cases) + len(contrib_cases)))
     return True
 
 
 # 2026-11-21（v3 Q58）：共用規則與專用規則各自從 1 編號。沒有前綴的「規則 N」分不出指哪一份，
-# 舊的接續編號也會躲在裡面不被發現。「副本規則 N」是操作食譜自己的清單，放行。
+# 舊的接續編號也會躲在裡面不被發現。
 # 經過類的檔寫的是當時的編號，不查：變更紀錄、熱歷史、冷區、實驗紀錄；bootstrap.py 是生成物。
-BARE_RULE_REF = re.compile(r'(?<!共用)(?<!專用)(?<!副本)規則 ?[0-9]+|規則第 ?[0-9]+ ?條')
+BARE_RULE_REF = re.compile(r'(?<!共用)(?<!專用)規則 ?[0-9]+|規則第 ?[0-9]+ ?條')
 BARE_RULE_SKIP = ('CHANGELOG.md', 'docs/history.md', 'archive/', 'experiments/', 'bootstrap.py')
 BARE_RULE_SUFFIXES = ('.md', '.py', '.tmpl', '.json', '.sh')
 
@@ -586,7 +587,7 @@ def step_rule_refs():
             hits.extend('%s:%d「%s」' % (rel, n, ref) for ref in bare_rule_refs(line))
     # 樣本在執行時拼出來，本檔自己也在掃描範圍內。
     must_flag = ('見規則' + ' 9', '見規則' + '9', '規則第' + ' 12 條')
-    must_pass = ('共用規則 3', '專用規則 8', '副本規則 7', '規則 N', '每條規則')
+    must_pass = ('共用規則 3', '專用規則 8', '規則 N', '每條規則')
     bad = ['負向測試未擋：' + s for s in must_flag if not bare_rule_refs(s)]
     bad += ['誤擋：' + s for s in must_pass if bare_rule_refs(s)]
     if hits or bad:

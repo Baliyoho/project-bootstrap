@@ -11,11 +11,6 @@ records out of them so ``trail`` can check them:
   caller, because the phase table holds no progress (v4 F8);
 - ``deferrals_from_plan``: each row of the plan's ``暫緩與另案`` table is a
   route this plan does not take, its last column the condition and reason;
-- ``absences_from_architect``: each bullet of ARCHITECTURE's "deliberately
-  absent" section whose bold lead says something is not installed is an
-  accepted decision; the rest of the bullet is its rationale and the last
-  date in the bold lead (else the first in the bullet) its date. A bullet
-  with no date yields an empty date, which ``check_decisions`` reports.
 - ``rules_from_agents``: each "why" link in AGENTS.md or an operation recipe
   (``.claude/skills/<name>/``) is a rule citing the docs/rationale.md section it
   points to (2026-11-18, v3 Q48: the reasons file moved from the root
@@ -63,24 +58,7 @@ def _rows(block):
     return rows[1:]
 
 
-_ABSENT = re.compile(r'沒有|不裝|刻意不')
 _DAY = re.compile(r'\d{4}-\d{2}-\d{2}')
-
-
-def absences_from_architect(text):
-    body, _ = _section(text, r'這個 repo 刻意沒有的東西')
-    decisions = []
-    for item in re.findall(r'^- \*\*(.+)$', body, re.MULTILINE):
-        lead, _, rest = item.partition('**')
-        if not _ABSENT.search(lead):
-            continue
-        days = _DAY.findall(lead) or _DAY.findall(rest)[:1]
-        decisions.append({'id': f'architect-absent-{len(decisions) + 1}',
-                          'title': lead.strip(), 'status': 'accepted',
-                          'date': days[-1] if days else '',
-                          'baseline': 'ARCHITECTURE「這個 repo 刻意沒有的東西」',
-                          'rationale': rest.strip()})
-    return decisions
 
 
 def roadmap_from_plan(text, status):

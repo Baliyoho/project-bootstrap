@@ -12,7 +12,7 @@ from pathlib import Path
 import unittest
 
 from project_bootstrap.trail import check_decisions, check_roadmap, check_rules, rejected_routes, why
-from project_bootstrap.trail_sources import (absences_from_architect, decisions_from_history,
+from project_bootstrap.trail_sources import (decisions_from_history,
                                           deferrals_from_plan, roadmap_from_plan,
                                           routes_from_history, rules_from_agents)
 
@@ -40,13 +40,6 @@ class RepoTrailTests(unittest.TestCase):
         milestones = roadmap_from_plan(read(ROADMAP), {'phase-0': 'done', 'phase-1': 'active'})
         self.assertEqual([m['id'] for m in milestones], ['phase-%d' % n for n in range(6)])
         self.assertEqual(check_roadmap(milestones, []), [])
-
-    def test_architect_declared_absences_each_have_reason_and_date(self):
-        # 2026-11-10 first run: the CI bullet had no date; the git first-appearance date was added.
-        decisions = absences_from_architect(read('ARCHITECTURE.md'))
-        self.assertGreaterEqual(len(decisions), 3)
-        self.assertEqual(check_decisions(decisions)[0], [])
-
 
     def test_every_agents_rule_walks_to_a_dated_reason(self):
         # 2026-11-10 first run: four sections had no date; git first-appearance dates were added.

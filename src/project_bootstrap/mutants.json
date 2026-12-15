@@ -618,36 +618,6 @@
    "mutants": [
     {
      "file": "src/project_bootstrap/trail_sources.py",
-     "old": "        if not _ABSENT.search(lead):\n            continue\n",
-     "new": ""
-    },
-    {
-     "file": "src/project_bootstrap/trail_sources.py",
-     "old": "        days = _DAY.findall(lead) or _DAY.findall(rest)[:1]\n",
-     "new": "        days = _DAY.findall(lead)\n"
-    },
-    {
-     "file": "src/project_bootstrap/trail_sources.py",
-     "old": "        days = _DAY.findall(lead) or _DAY.findall(rest)[:1]\n",
-     "new": "        days = _DAY.findall(lead + rest)\n"
-    },
-    {
-     "file": "src/project_bootstrap/trail_sources.py",
-     "old": "                          'date': days[-1] if days else '',\n",
-     "new": "                          'date': days[0] if days else '',\n"
-    },
-    {
-     "file": "src/project_bootstrap/trail_sources.py",
-     "old": "                          'rationale': rest.strip()})\n",
-     "new": "                          'rationale': item.strip()})\n"
-    },
-    {
-     "file": "src/project_bootstrap/trail_sources.py",
-     "old": "    body, _ = _section(text, r'這個 repo 刻意沒有的東西')\n",
-     "new": "    body = text\n"
-    },
-    {
-     "file": "src/project_bootstrap/trail_sources.py",
      "old": "_ANCHOR = re.compile(r'^<a id=\"([a-z0-9-]+)\"></a>\\n', re.MULTILINE)",
      "new": "_ANCHOR = re.compile(r'<a id=\"([a-z0-9-]+)\"></a>', re.MULTILINE)"
     },

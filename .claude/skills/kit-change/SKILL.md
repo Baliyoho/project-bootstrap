@@ -1,6 +1,6 @@
 ---
 name: kit-change
-description: 改本 repo 的範本或安裝程式時讀。涵蓋 src/kit/（kit.md、files/*.tmpl、owners.json、capabilities.json）、src/project_bootstrap/installer.py、tools/sync_project.py 的合併函式、handoff skill 範本、兩支 hook 的訊息；跑 tools/build_kit.py 重生 bootstrap.py、新增一份範本、跳 VERSION、重貼 AGENTS.md 共用制度或 repo hook 副本、副本規則、CLAUDE.md 指標檔、行末。
+description: 改本 repo 的範本或安裝程式時讀。涵蓋 src/kit/（kit.md、files/*.tmpl、owners.json、capabilities.json）、src/project_bootstrap/installer.py、tools/sync_project.py 的合併函式、handoff skill 範本、兩支 hook 的訊息；跑 tools/build_kit.py 重生 bootstrap.py、新增一份範本、跳 VERSION、重貼 AGENTS.md 共用制度或 repo hook 副本、副本與接線的坑、CLAUDE.md 指標檔、行末。
 ---
 
 # 改範本與安裝程式
@@ -47,24 +47,24 @@ description: 改本 repo 的範本或安裝程式時讀。涵蓋 src/kit/（kit.
 
 [為什麼](../../../docs/rationale.md#rule-1)
 
-### 副本規則
+### 動副本或接線
 
-拓撲在 [ARCHITECTURE.md](../../../ARCHITECTURE.md)。動副本或接線之前，先讀對應理由段落的完整原文。
+拓撲在 [ARCHITECTURE.md](../../../ARCHITECTURE.md)。動之前先讀對應理由段落的完整原文。
 
-- 改完範本，所有副本一起覆蓋，含選用的兩個全域 `skills/handoff/`。[為什麼](../../../docs/rationale.md#copy-1)
-- Codex 與 Claude Code 掛同樣兩個 `.sh`，不在 `.codex/` 複製第二份；Windows 的 `codex-hook.cmd` 只做管線。[為什麼](../../../docs/rationale.md#copy-2)
-- 範本不支援 Antigravity（v3 D8）：舊 3.18–3.20 不產出，已部署專案裡那三個檔不同步也不刪，清不清由使用者決定；要重新支援先讀理由裡的四個約束。[為什麼](../../../docs/rationale.md#copy-3)
-- 接線路徑一律相對、不假設 cwd：前面掛 `$(git rev-parse --show-cdup)`。[為什麼](../../../docs/rationale.md#copy-4)
-- `.agents/` 只放指標與接線，skill 指標的 `description` 寫滿觸發詞。[為什麼](../../../docs/rationale.md#copy-5)
-- Codex 啟動器也要同步（`sync_project.py --codex-only`）；接線改過要重新審核並驗收實際執行。[為什麼](../../../docs/rationale.md#copy-6)
-- 本 repo 自己的 `HANDOFF.md`、兩支 `repo-*.sh`、`.claude/settings.json`、`.codex/hooks.json` 不在拓撲裡，`sync_project.py` 不碰；兩支 `repo-*.sh` 是 3.10、3.11 的手貼副本，驗證器比對逐字相同。[為什麼](../../../docs/rationale.md#copy-7)
+- 改完範本只覆蓋了部分副本：漏掉的機器照舊制度做事，沒有徵兆。所有副本一起覆蓋，含選用的兩個全域 `skills/handoff/`。[為什麼](../../../docs/rationale.md#copy-1)
+- 在 `.codex/` 另放一份 hook 腳本：兩份各自演化，出現 Claude 端會擋、Codex 端不會擋。兩邊掛同樣兩個 `.sh`；Windows 的 `codex-hook.cmd` 只做管線。[為什麼](../../../docs/rationale.md#copy-2)
+- 想補回 Antigravity 的接線：範本不支援 Antigravity（v3 D8），舊 3.18–3.20 不產出，已部署專案裡那三個檔不同步也不刪，清不清由使用者決定；要重新支援先讀理由裡的四個約束。[為什麼](../../../docs/rationale.md#copy-3)
+- 接線寫絕對路徑，或假設 cwd 是 repo 根目錄：換機器、從子目錄開 session 就靜默失效。路徑一律相對，前面掛 `$(git rev-parse --show-cdup)`。[為什麼](../../../docs/rationale.md#copy-4)
+- 在 `.agents/` 放內容，或把指標的 `description` 寫短：內容會分岔，入口會關掉而沒有跡象。`.agents/` 只放指標與接線，指標的 `description` 寫滿觸發詞。[為什麼](../../../docs/rationale.md#copy-5)
+- 改了接線沒同步 Codex 啟動器：新依賴在專案裡不存在。用 `sync_project.py --codex-only` 同步；接線改過要重新審核並驗收實際執行。[為什麼](../../../docs/rationale.md#copy-6)
+- 把本 repo 的 `HANDOFF.md`、兩支 `repo-*.sh`、`.claude/settings.json`、`.codex/hooks.json` 當成副本去同步：它們不在拓撲裡，`sync_project.py` 不碰；兩支 `repo-*.sh` 是 3.10、3.11 的手貼副本，驗證器比對逐字相同。[為什麼](../../../docs/rationale.md#copy-7)
 
-### 改兩支 hook 的訊息時
+### 改兩支 hook 的訊息、用腳本改檔
 
-- 雙引號裡不寫反引號，欄位名用「」。[為什麼](../../../docs/rationale.md#hook-1)
-- `$變數` 緊接中文或全形標點時寫成 `${變數}`。[為什麼](../../../docs/rationale.md#hook-2)
-- 用腳本改時不把 patch 從 heredoc 餵進 `python -`；把 patch 寫成檔案再執行，或用 `chr(10)` 組字串。[為什麼](../../../docs/rationale.md#hook-3)
-- 用腳本改 `.md` 不手寫 `\u` 轉義；patch 加「命中數 ≠ 1 就 abort」。[為什麼](../../../docs/rationale.md#hook-4)
+- 雙引號裡寫反引號：shell 當成命令替換，訊息變空白再多一行 command not found。欄位名用「」。[為什麼](../../../docs/rationale.md#hook-1)
+- `$變數` 緊接中文或全形標點：macOS 的 bash 3.2 把中文字的第一個位元組吃進變數名。寫成 `${變數}`。[為什麼](../../../docs/rationale.md#hook-2)
+- 把 patch 從 heredoc 餵進 `python -`：轉義多解一層，換行與 TAB 跑掉。把 patch 寫成檔案再執行，或用 `chr(10)` 組字串。[為什麼](../../../docs/rationale.md#hook-3)
+- 用腳本改 `.md` 時手寫 `\u` 轉義：靜默寫出異體字。直接寫字，patch 加「命中數 ≠ 1 就 abort」。[為什麼](../../../docs/rationale.md#hook-4)
 
 ### 指標檔與行末
 

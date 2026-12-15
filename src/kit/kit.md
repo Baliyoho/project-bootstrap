@@ -246,7 +246,7 @@ Claude Code 與 Codex 都有 `SessionEnd`，Codex 的還會在**閒置 30 分鐘
 
 部署文件裡的共用內容照下面四條通則：
 
-1. **共用內容只以程式產生的區段出現**：用一對標記圍住，安裝與更新程式照範本產生、整段換，驗證程式核對與範本一致；專案只改標記外。`AGENTS.md` 的共用制度已是這樣，其餘比照。
+1. **共用內容只以程式產生的區段出現**：用一對標記圍住，安裝與更新程式照範本產生、整段換，驗證程式核對與範本一致；專案只改標記外。
 2. **部署文件不引用不部署的東西**：不寫範本說明的章節（如「見 3.11」）、本 repo 的檔名或決策編號（如 Q49）。需要的內容寫進產生的區段或部署的檔；設計原則照 12-03 只放連結。
 3. **格式共用，內容歸專案**：欄位與段落標題由範本定，更新程式補上缺的欄位或標題、不動內容；驗證程式查齊全。
 4. **寫入規則只有一個家**：「什麼時候寫哪份」只在本表，部署後在 `ARCHITECTURE.md` 的共用結構段；其他文件要提就連過去，不各寫一份。
@@ -258,7 +258,7 @@ Claude Code 與 Codex 都有 `SessionEnd`，Codex 的還會在**閒置 30 分鐘
 | `.claude/hooks/git-freshness.sh` | 開場 hook（I5）：fetch 一次，印出時間、落後與領先、未提交檔數、origin 的「工作中」；只報事實，不下指示 | 必備 | core | 只由更新程式換 |
 | `.claude/hooks/pre-push-handoff.sh` | push 前 hook（I6）：只接工具的指令前 hook，不加 git 原生 pre-push | 必備 | core | 只由更新程式換 |
 | `.claude/hooks/codex-hook.cmd` | Codex 在 Windows 的啟動器 | 必備 | adapter | 只由更新程式換 |
-| `.claude/settings.json` | Claude Code 的 hook 接線與權限規則（I12；權限規則是 v4 新增） | 必備 | 按鍵分：`hooks` 與權限的禁止清單由更新程式管，其他鍵 project | 更新程式換它管的鍵；專案可加其他鍵 |
+| `.claude/settings.json` | Claude Code 的 hook 接線與權限規則（I12） | 必備 | 按鍵分：`hooks` 與權限的禁止清單由更新程式管，其他鍵 project | 更新程式換它管的鍵；專案可加其他鍵 |
 | `.claude/settings.local.json` | 各機器本地設定 | 選用，不進 Git | — | 各機器自己 |
 | `.codex/hooks.json` | Codex 的 hook 接線，掛同樣的腳本 | 必備 | adapter | 只由更新程式換 |
 | `.codex/rules/handoff.rules` | Codex 的執行規則：共用規則 6、7 寫得成指令開頭的禁止操作標 forbidden（I12）；只在專案的 `.codex/` 被信任時載入，只比指令開頭 | 必備 | adapter | 只由更新程式換；專案自己的規則寫同目錄另一個 `.rules` 檔 |
@@ -589,7 +589,7 @@ hook 腳本不搬出 `.claude/`。`.json` 與 `.toml` 不能加標記，按鍵�
 <!-- kit-file: README.md -->
 ````
 
-### 3.5 `ARCHITECTURE.md`（結構的唯一權威）
+### 3.5 `ARCHITECTURE.md`（找東西的起點）
 
 > **為什麼要有這一份**：結構問題（「這個東西放哪」「哪一份是權威版」「資料從哪進來」）本來散在 README 的檔案結構、AGENTS.md 的知識庫地圖與每個人腦袋裡，於是每一棒都要重新拼一次，拼錯了就照著不存在的路徑動手。
 > 它與 `HANDOFF.md` 是**故意相反的節奏**：HANDOFF 每次交棒都覆寫，本檔只有結構真的變了才動——一份會頻繁改的結構圖，接手者遲早不會再相信它。
