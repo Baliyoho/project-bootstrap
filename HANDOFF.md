@@ -51,7 +51,7 @@
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`；Windows 把 `python3` 換成 `python`）
 - 交棒提交的驗證（`handoff` 自動填，不手寫）：Windows 2026-12-15 22:32（+08），`--staged` 判定：通過——交接文件檢查，其他項目沒查（0 秒）
-- 12-15 macOS CLI D3 第一批未達成：讀指標遭拒，拒絕來源未驗證。暫存目錄 agy-d3.GqjpIFLL，核准 3 輪、用 2 輪，週額度剩 93.53%。對照方式見計畫書，另批請准。
+- 12-15 macOS CLI D3 兩批未達成：移除計數群組的 PreToolUse 後仍回報讀指標遭拒，來源未驗證。暫存目錄 agy-d3.GqjpIFLL、agy-d3b.AMBNhGLx，各核准 3 輪、各用 2 輪，週額度剩 91.53%。下批對照見計畫書，另行請准。
 - 12-15 macOS CLI 1.5.25 D2 第一批通過：入口暗號、開場事實、push 拒絕與專案接線。暫存專案 agy-d2.lHmzPHgT，核准與實際各 2 輪，週額度剩 94.76%。
 - Windows D1 CLI 與桌面 App 探針通過。各 7 筆事件，程序在 .agents，雙引號保留空白，變數展開符合 cmd 語法。詳見[計畫書](docs/add-agy-back/plan.md)。
 - 12-15 macOS 加入 Git 啟動指令與部署測試後、跳版前，驗證器變異 93 筆通過（含 Antigravity 接線）。跳版後 54810a7 完整驗證 85 項通過，變異全套未重跑。上棒能力表變異 20 筆與跨工具變異 29 筆通過。
