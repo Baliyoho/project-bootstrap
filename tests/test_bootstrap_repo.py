@@ -126,13 +126,19 @@ class BootstrapRepoTests(unittest.TestCase):
         for rel, modify, needle in (
                 ('AGENTS.md', lambda s: s.replace('推不上去就不算', '改動'), '共用制度'),
                 ('.codex/rules/handoff.rules', lambda s: '', '與部署範本不同'),
-                ('README.md', lambda s: s + '\n見 Q49。\n', '引用未部署'),
+                ('README.md', lambda s: s + '\n見 v3 Q49。\n', '引用未部署'),
+                ('README.md', lambda s: s + '\n見部署包第 5 節。\n', '引用未部署'),
                 ('README.md', lambda s: s + '\n見範本說明第 3.11 節。\n', '引用未部署'),
                 ('docs/roadmap.md', lambda s: s + s.splitlines()[-1] + '\n', 'ID 重複'),
                 ('docs/roadmap.md', lambda s: s.replace(' | 相依 |', ' |'), '欄位「相依」')):
             original = (target / rel).read_text(encoding='utf-8')
             put(rel, modify(original))
             check(2, needle)
+            put(rel, original)
+        for rel in ('HANDOFF.md', 'docs/roadmap.md'):
+            original = (target / rel).read_text(encoding='utf-8')
+            put(rel, original + '\n專案待決 Q3；官方 Q4 量化；見 3.2 節。\n')
+            check(0)
             put(rel, original)
         for rel in ('AGENTS.md', 'README.md', 'tools/verify_state.py'):
             put(rel, (target / rel).read_text(encoding='utf-8') + '\n# Project\n')

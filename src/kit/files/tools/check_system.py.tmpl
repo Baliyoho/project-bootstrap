@@ -1143,8 +1143,14 @@ def managed_problems():
 
 
 def reference_problems(files):
-    """只查共用協作文件，避免誤報專案自己的其他文件與範例。"""
-    pattern = re.compile(r'(?<![A-Za-z0-9_])Q\d+(?![A-Za-z0-9_])|範本說明\s*第?\s*\d+(?:\.\d+)*\s*節|見\s*3\.\d+(?!\d)')
+    """只查共用協作文件，避免誤報專案自己的其他文件與範例。
+
+    只認不會跟專案用語撞到的寫法：範本說明或部署包的章節、帶版本前綴的決策或需求編號。
+    單獨的 Q 加數字、「見」加章節號可能是專案自己的待決事項、章節或術語（例如模型量化等級），不擋；
+    共用內容本身由建置時的範本檢查與上面的共用摘要把關。
+    """
+    pattern = re.compile(r'(?:範本說明|部署包)\s*第?\s*\d+(?:\.\d+)*\s*節'
+                         r'|(?<![A-Za-z0-9_])v\d+\s*[QFD]\d+(?![A-Za-z0-9_])')
     return ['%s:%d 引用未部署的範本章節或決策編號：%s' % (path, n, match.group())
             for path in files if path.as_posix() in REQUIRED_PATHS
             for n, line in enumerate(strip_code(path.read_text(encoding='utf-8')).splitlines(), 1)
