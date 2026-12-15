@@ -1,7 +1,7 @@
 # HANDOFF — 工作交接狀態
 
-- **交接時間**：2026-12-15 20:58（+08）
-- **交棒者**：Claude Code／Mac（Q115–Q118 裁定、D10-R4 無開場事實對照與共用規則 4 縮減、F46 與變異全套、能力表 SessionEnd）
+- **交接時間**：2026-12-15 21:03（+08）
+- **交棒者**：Claude Code／Windows（Windows 部署驗證 `f5078f609017` 通過）
 
 ## 任務目標
 
@@ -11,23 +11,22 @@
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：`v4_draft`
-- **工作中**：DESKTOP-M8MRS05 ／ Claude Code ／ ㊣　12.15.21｜待指派｜工作中｜交棒0次（開工 2026-12-15 21:00 +08）
+- **工作中**：無（已交棒）
 - **骨架版本**：`2026-12-14.2`
-- 本機能力：三台 git push 都可用。Mac mini：Python 3.15.2，有 `uv`、`.venv`、Codex CLI 0.174.0；`claude` 不在 PATH，由 `CLAUDE_CODE_EXECPATH` 指到；預設設定的 `claude -p` 登入已過期（12-15），handoff-ab 的 `pb-handoff-ab/claude-config` 仍有效。MacBook Pro：Python 3.13.7，沒有 `uv` 與 `.venv`（驗證器不跑要 `markdown-it-py` 的三支測試，不影響）；12-15 用 Homebrew 裝了 Codex CLI 0.177.4，沒登入。Windows 11：Python 3.13.15（用 `python`，`python3` 是替身），沒有 `uv` 與 `.venv`，有 Codex CLI 0.174.0。
+- 本機能力：三台 git push 都可用。Mac mini：Python 3.15.2，有 `uv`、`.venv`、Codex CLI 0.174.0；`claude` 不在 PATH，由 `CLAUDE_CODE_EXECPATH` 指到；預設設定的 `claude -p` 登入已過期（12-15），handoff-ab 的 `pb-handoff-ab/claude-config` 仍有效。MacBook Pro：Python 3.13.7，沒有 `uv` 與 `.venv`（驗證器不跑要 `markdown-it-py` 的三支測試，不影響）；12-15 用 Homebrew 裝了 Codex CLI 0.177.4，沒登入。Windows 11：Python 3.13.15（用 `python`；`python3` 是 Store 替身，不印任何東西就 exit 49，看起來像跑完），沒有 `uv` 與 `.venv`，有 Codex CLI 0.174.0。
 
 ## 目前進度
 
 - 期 4 文件結構整理中，見[路線圖的各期進度](docs/roadmap.md#各期進度)與[項目表](docs/roadmap.md#項目)。部署結構修正已推到 `d454170`，含首次建制分流、理由核對、暫存必備檔、共用內容摘要、路線圖檢查與指南導覽。12-15 再修未部署引用誤報（`9535bfb`），並依 D10 對照把共用規則 4 縮成只留沒考到的部分（`e8cdc17`），部署內容 `f5078f609017`，尚未發布。
-- Windows 首次部署驗證改驗 `f5078f609017`，macOS 紀錄已在 [deploy-verified.json](docs/deploy-verified.json)。已部署專案未同步。
+- 部署內容 `f5078f609017` 兩平台都已驗過：macOS 完整驗證、Windows 部署驗證（12-15 21:01，17 項通過），紀錄都在 [deploy-verified.json](docs/deploy-verified.json)。已部署專案未同步。
 - 兩份結構檢查已退役、封存到 `archive/docs/`，還沒定論的整合在 [結構檢查待定](docs/結構檢查待定.md)。
 
 ## 未完成／下一步
 
-1. Windows 接棒試跑部署驗證，按[交接快照食譜](.claude/skills/repo-handoff-snapshot/SKILL.md#坑)核對紀錄與耗時。這次不發布，未達成也如實交棒，回 macOS 修。若交棒工具本身出錯就停下回報。
-2. 回 macOS 核對 `python3 -X utf8 tools/deploy_records.py`，依結果更新 7／F35 的說明及 I8、I9 的缺口。部署內容改變後兩平台重驗。兩平台都通過後：照專用規則 5 跳版，再跑真實 AI 首次建制與已部署專案 `bootstrap.py update` 升級實測（使用者 12-15 定在發布前、用最終內容；要呼叫模型的先請准），然後發布。
-3. Q115 交接程式與 Q117 共用檔搬到中立目錄已定做，同一輪排在 v4 發布之後（[實施計畫](docs/design/implementation.md#暫緩與另案)）；[結構檢查待定](docs/結構檢查待定.md)剩未驗證三項。
-4. 54／D10 的範圍見[規則帳](docs/design/spec-rationale.md#規則帳)。12-15 補跑無開場事實的對照（`D10-R4/3`、`/4`，結果在 `experiments/handoff-ab/V4-RESULTS.md`），使用者決定共用規則 4 只撤「工作中」是別人與歷史分岔兩項（已改）；Windows 全域 skill 重裝仍暫緩。對照已用 12／24 次，執行設定見[實測說明](experiments/handoff-ab/README.md)。模型實測依專用規則 8 逐批請准，撤規則由使用者決定。
-5. 能力表「限制花費或子代理」四格只查了文件（`src/kit/capabilities.json` 備註），Claude 週用量 12-17 重置後再請准實測，預計 2–4 次呼叫。
+1. 回 macOS 核對 `python3 -X utf8 tools/deploy_records.py`（Windows 紀錄已在，預期兩平台都通過），依結果更新 7／F35 的說明及 I8、I9 的缺口；順便看 Windows 紀錄的 `command` 欄寫成 `python3`、實際是用 `python` 跑的，要不要照實記。部署內容改變後兩平台重驗。兩平台都通過後：照專用規則 5 跳版，再跑真實 AI 首次建制與已部署專案 `bootstrap.py update` 升級實測（使用者 12-15 定在發布前、用最終內容；要呼叫模型的先請准），然後發布。
+2. Q115 交接程式與 Q117 共用檔搬到中立目錄已定做，同一輪排在 v4 發布之後（[實施計畫](docs/design/implementation.md#暫緩與另案)）；[結構檢查待定](docs/結構檢查待定.md)剩未驗證三項。
+3. 54／D10 的範圍見[規則帳](docs/design/spec-rationale.md#規則帳)。12-15 補跑無開場事實的對照（`D10-R4/3`、`/4`，結果在 `experiments/handoff-ab/V4-RESULTS.md`），使用者決定共用規則 4 只撤「工作中」是別人與歷史分岔兩項（已改）；Windows 全域 skill 重裝仍暫緩。對照已用 12／24 次，執行設定見[實測說明](experiments/handoff-ab/README.md)。模型實測依專用規則 8 逐批請准，撤規則由使用者決定。
+4. 能力表「限制花費或子代理」四格只查了文件（`src/kit/capabilities.json` 備註），Claude 週用量 12-17 重置後再請准實測，預計 2–4 次呼叫。
 
 ## 地雷與注意事項
 
@@ -46,17 +45,18 @@
 
 ## 專案驗證與期望快照
 
-- **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
-- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-15 20:58（+08），`--staged` 判定：通過——快速驗證 57 項全部通過；部署包測試沿用本機 2026-12-15 20:52 +0800 的完整驗證（輸入與環境相同）（1 秒）
+- **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`；Windows 把 `python3` 換成 `python`）
+- 交棒提交的驗證（`handoff` 自動填，不手寫）：Windows 2026-12-15 21:03（+08），`--staged` 判定：通過——交接文件檢查，其他項目沒查（1 秒）
+- Windows 2026-12-15 21:00 接棒：`takeover --claim` 自動跑部署驗證 `--deployed`，17 項通過（開工到驗完約 2 分鐘），紀錄寫進 deploy-verified.json、隨本次交棒提交。本 repo 快速驗證在 Windows 不跑（專用規則 7）。
 - Mac 2026-12-15 18:21 接棒快速驗證 56 項通過。
 - macOS 2026-12-15 在 `e09a406ff12b` 上：11／F46 對等比對通過（12 種兩邊都擋下）；驗證器變異全套 92 筆、檢查模組變異組全套 184 筆全 killed，記在[需求狀態表](docs/status.json) 10／F29、11／F46。之後只改共用規則 4 的條文、理由與驗證器必備句，重跑受影響的停用證明單項「Git 異常提示」「AGENTS.md 共用制度」，都 killed；F46 對等在 `f5078f609017` 重跑通過。
 - macOS 2026-12-15 完整驗證 84 項通過（部署內容 `f5078f609017`，`e8cdc17`），已記進 deploy-verified.json。
 - 未驗證：
-  - 真實 AI 續作首次建制、已部署專案升級（兩項排在下一步第 2 項）、A6：見[結構檢查待定](docs/結構檢查待定.md)。
-  - Windows：部署驗證 `--deployed`、接棒自動驗與交棒帶紀錄，只在 macOS 模擬過，沒在 Windows 跑過。
+  - 真實 AI 續作首次建制、已部署專案升級（兩項排在下一步第 1 項）、A6：見[結構檢查待定](docs/結構檢查待定.md)。
+  - Windows：交棒帶紀錄是 12-15 這一棒第一次實跑，結果看這次交棒 commit 有沒有帶上 deploy-verified.json，下一棒核對。
   - 沒在真實情況用過：用量守門真的擋下一次呼叫（`batch.py` 的登記與核對 12-14 用過兩批）、`release.py` 正式發布、`handoff` 推送失敗後重跑。
   - Codex：Windows 在真正的 `workspace-write` 下擋不擋 `git push origin main --force`（12-12 那次實際生效的是 `read-only`，要先在隔離的 `CODEX_HOME` 設好 Windows 沙箱，要呼叫模型、先請准）；互動模式實推；已部署專案同步後的 hook（含新 session）。
-  - 能力表：SessionEnd 只在 macOS 驗了非互動模式結束（兩工具都觸發），互動關閉、閒置逾時與 Windows 沒測；限制花費或子代理見下一步第 5 項。
+  - 能力表：SessionEnd 只在 macOS 驗了非互動模式結束（兩工具都觸發），互動關閉、閒置逾時與 Windows 沒測；限制花費或子代理見下一步第 4 項。
   - D10-R4 每格一次、Windows 沒測；共用規則 4 縮減後的條文沒再跑對照。
   - 兩個專案改過的食譜沒實際用過：拆檔後沒跑過一份摘要、補入口檔的 mod 沒在有資料的 Windows 開過面板（mod 自己的測試通過）。
   - handoff-ab 每格只跑一次，可靠性未驗證；MacBook Pro 與 Codex 真實接棒交棒的效率。
