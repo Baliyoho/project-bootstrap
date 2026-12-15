@@ -1,7 +1,7 @@
 # HANDOFF — 工作交接狀態
 
-- **交接時間**：2026-12-15 14:20（+08）
-- **交棒者**：Claude Code／Mac（複核 Codex 落實 Q105–Q113 的結果，只讀，沒改程式與文件）
+- **交接時間**：2026-12-15 14:34（+08）
+- **交棒者**：Claude Code／MacBook Pro（只接棒、跑接棒驗證，沒改程式與文件）
 
 ## 任務目標
 
@@ -11,9 +11,9 @@
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：`v4_draft`
-- **工作中**：MacBook Pro ／ Claude Code ／ ㊣　12.15.14｜待指派｜工作中｜交棒0次（開工 2026-12-15 14:23 +08）
+- **工作中**：無（已交棒）
 - **骨架版本**：`2026-12-14.2`
-- 本機能力：三台 git push 都可用。Mac mini：Python 3.15.2，有 `uv`、`.venv`、Codex CLI 0.174.0；`claude` 不在 PATH，由 `CLAUDE_CODE_EXECPATH` 指到。MacBook Pro：Python 3.13.7，沒有 `.venv`。Windows 11：Python 3.13.15（用 `python`，`python3` 是替身），沒有 `uv` 與 `.venv`，有 Codex CLI 0.174.0。
+- 本機能力：三台 git push 都可用。Mac mini：Python 3.15.2，有 `uv`、`.venv`、Codex CLI 0.174.0；`claude` 不在 PATH，由 `CLAUDE_CODE_EXECPATH` 指到。MacBook Pro：Python 3.13.7，沒有 `uv` 與 `.venv`（驗證器不跑要 `markdown-it-py` 的三支測試，不影響）；12-15 用 Homebrew 裝了 Codex CLI 0.177.4，沒登入。Windows 11：Python 3.13.15（用 `python`，`python3` 是替身），沒有 `uv` 與 `.venv`，有 Codex CLI 0.174.0。
 
 ## 目前進度
 
@@ -39,14 +39,15 @@
 
 ## repo 外成果
 
-- 全域 handoff skill（`~/.claude/skills/handoff/`、`~/.codex/skills/handoff/`）：Mac mini 兩份是 2026-12-14.2，跟範本相同；Windows 兩份上次核對是 2026-12-14，本棒新增的合併觸發詞未同步，重裝暫緩；MacBook Pro 未驗證。
+- 全域 handoff skill（`~/.claude/skills/handoff/`、`~/.codex/skills/handoff/`）：Mac mini 兩份是 2026-12-14.2，跟範本相同；Windows 兩份上次核對是 2026-12-14，合併觸發詞未同步，重裝暫緩；MacBook Pro 兩份是 2026-11-21.3，比範本舊，重裝由使用者決定。
 - 已部署專案清單：Mac mini 的 `.git/deployed-projects.json`（含本機路徑，不提交）。
 - handoff-ab 的受測工作區與登入設定，在 Mac 與 Windows 的暫存目錄：位置與哪些要留著，見 `experiments/handoff-ab/README.md`「repo 外的工作區」。
 
 ## 專案驗證與期望快照
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
-- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-15 14:20（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；部署包測試沿用本機 2026-12-15 14:17 +0800 的完整驗證（輸入與環境相同）（1 秒）
+- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-15 14:34（+08），`--staged` 判定：通過——部署包驗證 85 項全部通過（34 秒）
+- MacBook Pro 2026-12-15 14:23 接棒驗證（`940c112`）：未達成，只有「測試套件與需求狀態表」沒過，原因是沒有 codex CLI、F42a 的 Codex 測試跳過；裝好後交棒驗證見上一行。另提醒 `27d31d9`、`0f836b1` 自稱純文字校正沒記歷史，尚未逐筆核對。
 - macOS 2026-12-15 完整驗證 85 項通過（`14e51ae`，部署內容 `4cc88bb24f06`）。暫存專案 36 個缺項案例複驗，25 例補回，11 例列出待確認。驗證器變異全套 90 筆通過，後續改動另跑單項，範圍見[需求狀態表](docs/status.json) 10／F29。
 - 未驗證：
   - Windows：部署驗證 `--deployed`、接棒自動驗與交棒帶紀錄，只在 macOS 模擬過，沒在 Windows 跑過。
