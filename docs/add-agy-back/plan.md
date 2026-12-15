@@ -1,0 +1,139 @@
+# 把 Antigravity 加回支援清單：計畫書
+
+> 2026-12-15 起草（Mac ／ Claude Code）。這份是提案，不是約束文件；裡面要改需求、範圍或規則的地方，都要使用者在聊天中決定後才動。決定之後，本檔的結論搬進對應文件，本檔刪掉或封存。
+
+## 1. 一句話結論
+
+Antigravity 現在讀的東西跟我們部署的檔案大半重疊（`AGENTS.md`、`.agents/skills/`、`.agents/hooks.json`），所以加回來的工作量主要不在「讓它讀得到」，而在三件事：**一支把開場事實包成 Antigravity 格式的轉接程式**、**能力表多一欄並逐格實測**、**改需求範圍**（現在寫死兩個工具）。建議排在 v4 發布之後，跟 Q117（共用 hook 與 skill 搬到工具中立目錄）同一輪做，省一次全套重驗。
+
+## 2. 以前發生過什麼
+
+| 時間 | 事情 |
+|---|---|
+| 2026-10-31 | 實測 CLI `1.4.7`／`1.4.12` 與 2.0 `2.28.2` 會讀專案層 `.agents/hooks.json` 並觸發；IDE `1.107.0` 不觸發，原因沒追。部署包加了 3.18 轉接層 `ag-wrap.sh`、3.19 Windows shim `ag-hook.cmd`、3.20 `.agents/hooks.json`，只接 `SessionStart`。 |
+| 2026-11-12 | 使用者說不再用 Antigravity，Q29 選「凍結不移除」。 |
+| 2026-11-13 | v3 D8：部署包拿掉 3.18–3.20 與 `GEMINI.md`；能力表 11-14 拿掉 Antigravity 欄。已部署專案的舊接線檔使用者 11-14 決定刪掉。 |
+| 2026-12-08 | D16 清掉 `surfaces.py` 裡的 Antigravity 轉接程式。 |
+
+舊實測留下的四個約束（見[理由檔](../rationale.md)「範本不支援 Antigravity」）：`.cmd` 全 ASCII、不能有多行括號區塊或 label、路徑用 `%~dp0`／`$0` 推、從 Windows 提交 `.sh` 要補執行位元。另外兩個舊結論**已經被新版推翻**，見第 3 節。
+
+舊的三個範本檔還在 git 歷史裡（`6408212^:src/kit/files/.agents/hooks.json.tmpl`、`.agents/ag-hook.cmd.tmpl`、`.claude/hooks/ag-wrap.sh.tmpl`），可以當起點，不必從頭寫。
+
+## 3. Antigravity 現在的規格（2026-12-15 查）
+
+來源以官方文件為準：[hooks](https://antigravity.google/docs/hooks/)、[customization-discovery](https://antigravity.google/docs/customization-discovery/)、[rules](https://antigravity.google/docs/rules.md)、[skills](https://antigravity.google/docs/skills/)，另參考 CLI 的 [issue #2365](https://github.com/google-antigravity/antigravity-cli/issues/2365)。官方頁面沒有日期，頁上出現的版本是 App 2.38.0／2.39.0、CLI 1.5.21／1.5.22；Homebrew 上 CLI 最新是 1.5.30。**以下全部是文件說的，沒有實測**，照共用規則 12 一律算未驗證。
+
+### 3.1 產品面（surface）
+
+| Surface | 是什麼 | 本機現況 |
+|---|---|---|
+| Antigravity 2.0（App） | 桌面 App，沒有編輯器，可平行跑多個 agent | Mac mini 裝了 `2.41.1`（比文件上的版本新） |
+| Antigravity CLI（`agy`） | 終端 TUI，有 `agy -p` headless 單輪 | Mac mini **沒裝**；安裝：macOS `brew install --cask antigravity-cli` 或官方 `install.sh`，Windows `install.ps1` |
+| Antigravity IDE | VS Code 分支 | 以前就不觸發 hook，使用者 10-31 決定不追 |
+
+三個 surface 的 hook、規則、skill 位置大致相同，但細節（全域 skill 路徑、能不能 headless）不同，能力表要分開記，至少分 CLI 與 App。
+
+### 3.2 讀不讀得到 `AGENTS.md`（可攜層）
+
+- 原生讀工作區的 `AGENTS.md`、`GEMINI.md`、`.agents/AGENTS.md`、`.agents/rules/*.md`，從工作區往上找到 repo 根。**不需要 `GEMINI.md`**，也不需要指標檔。
+- 每檔上限 24,000 位元組，超過會被截；全域加常駐規則共用 20,000 token 預算，超過時最大的檔會被降成一行指標。我們的 `AGENTS.md` 約 12 KiB，在限內，但**降級成指標**的情形要實測確認不會發生。
+- 規則每輪重讀。
+
+### 3.3 Skill
+
+- 工作區：`.agents/skills/<名稱>/SKILL.md`，**就是 Codex 現在用的那份指標**（3.16）。frontmatter 要 `description`，`name` 可省略。
+- 全域：App 與 CLI 先找 `~/.gemini/config/skills/`，再找 `~/.agents/skills/`；CLI 另讀 `~/.gemini/antigravity-cli/skills/` 與 `~/.gemini/skills/`（優先於其他）；IDE 是 `~/.gemini/config/skills/`（舊的 `~/.gemini/antigravity/skills/` 也認）。
+- 問題：我們的 `.agents/skills/handoff/SKILL.md` 是「權威版在 `.claude/skills/handoff/`」的指標。Antigravity 會不會照指標去讀另外五個檔，要實測。
+- 模式 0 的雞生蛋問題：沒部署的資料夾要靠全域副本，所以全域 skill 要多裝一份到 `~/.gemini/config/skills/handoff/`（或 `~/.agents/skills/handoff/`，這個位置 Codex 也可能認，要查）。
+
+### 3.4 Hook
+
+- 位置：工作區 `.agents/hooks.json`；全域 `~/.gemini/config/hooks.json`。放在 `~/.gemini/antigravity-cli/settings.json` 的不會載入。
+- 形狀：頂層是 hook 名稱 → `{"enabled": true, "<事件>": [...]}`。`PreToolUse`／`PostToolUse` 每項是 `{"matcher": "<regex>", "hooks": [{"type": "command", "command": "...", "timeout": 30}]}`；`SessionStart` 等其他事件文件的說明與範例不一致（扁平還是包 `hooks`），要實測。
+- 事件：`SessionStart`、`PreToolUse`、`PostToolUse`、`PreInvocation`、`PostInvocation`、`Stop`。**沒有 `SessionEnd`**。
+- stdin：camelCase JSON，含 `conversationId`、`workspacePaths`、`cwd`（agent 執行指令的預設目錄，不是 hook 程序的 cwd）、`hookEventName` 等。
+- **開場注入的格式變了**：現在是 `{"injectSteps":[{"systemMessage":{"systemMessage":"..."}}]}`。舊轉接層用的 `ephemeralMessage` 已標為 deprecated。注入的訊息會留在對話歷史裡。
+- **`SessionStart` 只在新對話第一次送出時觸發**，跟著第一個 `PreInvocation`；開在閒置畫面、`/clear` 都不觸發（issue #2365，CLI 1.5.25／1.5.27），payload 沒有區分 startup／resume／clear 的欄位。續接舊對話觸發不觸發，文件沒說。這跟 Codex 互動 TUI「跟著第一個 turn 才跑」類似，制度可以接受。
+- **`PreToolUse` 的預設改了**：現在回 `{}` 或不回 `decision` 等於放行；要擋寫 `{"decision":"deny","reason":"..."}` 並 exit 0。舊版（1.4.7）是「不明確放行就等於拒絕」，那是當初刻意不接 push 前 hook 的理由，**這個理由已經不成立**，可以考慮接 push 前提醒。
+- 失敗處理：使用者與工作區的 hook 執行失敗（找不到程式、非 0 結束、逾時、JSON 錯）一律記 log 後放行（fail-open）。所以 hook 壞掉不會卡住使用者，但也不會擋下任何事。
+- 信任：hooks 頁沒提專案 hook 要不要審核。CLI 有工作區信任提示，`settings.json` 有 `trustedWorkspaces` 鍵；Auto 模式改 `hooks.json` 時仍會跳確認。要實測。
+- `command` 怎麼切字、Windows 用哪個殼層：**官方沒寫**。舊實測（1.4.7）是照空白切、不認引號、Windows 走 `cmd /c`；新版要重量。
+
+### 3.5 權限與沙箱
+
+- 權限是 deny > ask > allow 三張表，規則寫法 `command(git status)`、`write_file(.env)`。
+- **CLI 的權限設定在使用者層** `~/.gemini/antigravity-cli/settings.json`，文件沒寫工作區層的 `settings.json`；App 的權限在設定畫面（全域與逐專案覆寫）。也就是說，**我們沒辦法像 `.claude/settings.json`、`.codex/rules/` 那樣把禁止指令清單部署進專案**。替代做法是用 `PreToolUse` hook 擋（matcher `run_command`、看 `CommandLine`），但它是 fail-open。
+- Windows 上的殼層指令要整行完全一致才算符合，前綴比對只在 POSIX。
+- 沙箱：App 預設開；CLI 預設關（`enableTerminalSandbox`）。Windows 要 Windows 11 24H2（2026 年 8 月更新）以上。
+
+### 3.6 Session 改名與工具身分
+
+- CLI 的 `/title` 只改終端機視窗標題；`settings.json` 的 `title` 指令也只決定視窗標題。**對話本身怎麼改名，文件沒寫**。照共用規則 15「工具能改名才做」，在實測出能改之前寫 `session：不適用：<原因>`。
+- 工具身分的環境變數：官方沒寫。第三方說有 `GEMINI_*` 變數，未經查證。照現行制度，身分以「工作中」標記裡自填的工具名為準，不受影響。
+
+## 4. 加入支援要做的事
+
+分成四塊。A 塊全部要使用者決定，B–D 塊相依於 A。
+
+### A. 要使用者決定的事（先做）
+
+1. **支援哪些 surface**：建議 CLI（`agy`）與 App，兩個都列進能力表；IDE 不列（以前不觸發、使用者不用）。只要 CLI 也可以，工作量少一半。
+2. **改需求範圍**：[需求](../design/requirements.md)「範圍」寫的是「兩個工具：Claude Code、Codex」，F14 的怎麼驗是「兩個工具各跑一次」，F47 是「一張兩欄的能力表」。加 Antigravity 要改成三個工具、三欄，並決定 F14 的 handoff-ab 是否要在 Antigravity 上也跑（建議要，否則「支援」沒有證據）。這是約束文件的變更，要記 `docs/history.md`，並登記待決事項編號。
+3. **時機**：建議 v4 發布（期 5）之後、跟 Q115／Q117 同一輪。理由：現在的部署內容 `3f4c688ef6e7` 只差 Windows 驗證就能發布；一加進來，部署內容就變，macOS 完整驗證與 Windows 部署驗證都要重來。Q117 本來就要把共用 hook 搬到工具中立的目錄，Antigravity 讀 `.agents/`，兩件事合併做，hook 腳本的位置只定一次。
+4. **用量與花費**：Antigravity 要用 Google 帳號的額度。實測要呼叫模型，照專用規則 8 逐批請准；要先確認用哪個帳號與方案、上限多少，以及安裝 CLI 是否同意（Mac mini 現在沒有 `agy`）。
+5. **push 前 hook 接不接**：`PreToolUse` 現在預設放行，接上不會誤擋全部工具；但它 fail-open，而且只有 deny 才擋。建議接，比照 Claude Code 與 Codex 的 3.11 提醒。
+6. **禁止指令清單怎麼辦**：Antigravity 沒有專案層的權限檔。選項：(a) 用 `PreToolUse` hook 擋共用規則 7 那幾條指令；(b) 不擋，能力表「工具權限擋下禁止的操作」記未達成，靠共用規則 7；(c) 安裝時寫使用者層設定（會動到使用者全域設定，不建議）。建議 (b)，之後有需要再做 (a)。
+
+### B. 範本與程式（`src/kit/`、`src/project_bootstrap/`、`tools/`）
+
+照 [kit-change 食譜](../../.claude/skills/kit-change/SKILL.md)做，改完跑 `python3 -X utf8 tools/build_kit.py` 重生 `bootstrap.py`。
+
+1. **開場 hook 接線**：新增 `.agents/hooks.json` 範本，`SessionStart` 經轉接層跑 `git-freshness.sh`；轉接層輸出改用 `systemMessage`（舊的 `ephemeralMessage` 已 deprecated）。從 git 歷史取回 `ag-wrap.sh` 當起點。位置跟 Q117 的中立目錄一起定。
+2. **Windows shim**：先重量新版 `agy` 在 Windows 的 `command` 切字規則與殼層。如果仍是 `cmd /c` 且不吃空白、引號，就取回 `ag-hook.cmd`，守舊實測的四個約束；如果新版改了，就照新規則簡化。Codex 已有 `codex-hook.cmd` 找 Git Bash，看能不能共用一支。
+3. **push 前 hook**（A5 決定接的話）：`PreToolUse`、matcher `run_command`，把 `pre-push-handoff.sh` 的結果轉成 `{"decision":"deny","reason":...}`；擋不下時輸出 `{}`。
+4. **skill**：`.agents/skills/handoff/SKILL.md` 指標的 description 要確認 Antigravity 認得（frontmatter 欄位、1,024 字上限）；全域副本的安裝說明加 `~/.gemini/config/skills/handoff/`。
+5. **`src/kit/owners.json`**：新增的接線檔標 adapter。
+6. **`src/kit/capabilities.json`**：`tools` 加 Antigravity（分不分 CLI／App 照 A1）；8 項機制 × 2 平台的格子先全填「未驗證」，`session-end-event` 填「未達成」（沒有這個事件，附文件出處）。`schema` 要不要跳號看程式。
+7. **`src/kit/kit.md`**：「支援範圍」那句改寫；「各工具的可用條件與限制」加 Antigravity 一條（`SessionStart` 只在第一次送出觸發、hook fail-open、沒有專案層權限檔、沒有 `SessionEnd`、不能改對話名）；重查網址加 `antigravity.google/docs/hooks`、`/docs/rules`、`/docs/skills`；`查證日期` 跟著更新；接線用新編號，3.18–3.20 照舊保留不用。
+8. **`src/project_bootstrap/surfaces.py`**：`SKILLS`、`WIRING` 加 Antigravity 的 surface；`session_commands` 讀得懂 Antigravity 的 `hooks.json` 形狀；`compare` 會自動把它納入開場與 push 提醒的等價比對。
+9. **`tools/sync_project.py`**：第 136 行那段「Antigravity 接線不在部署包」的註解與處理改掉；已部署專案裡如果還殘留舊的 `.agents/hooks.json`（11-14 已刪，但要確認），合併規則要決定覆蓋還是寫 `.bootstrap-new`。
+10. **部署出去的文件**：handoff skill 的 `env.md` 加 Antigravity 的操作怪癖；`mode-0.md` 的 0-6 驗收加 Antigravity 一步；`mode-a-stop.md` 的工具名舉例；`README.md.tmpl` 的支援摘要。
+
+### C. 本 repo 的文件與測試
+
+1. 測試要翻轉的斷言：`tests/test_capabilities_repo.py:47`（能力表不得出現 Antigravity）、`tests/test_surfaces.py:17` 與 `tests/test_capabilities.py:85`（拿 `antigravity-cli` 當「沒列的工具」）、`tests/test_surfaces_repo.py:177`、`:193`（Antigravity 列為不支援）。「沒列的工具」的測試改用一個假名字。
+2. 驗證器：`tools/verification/wording.py:288` 那條「Antigravity 仍列未附接線」的過期敘述檢查要重新評估（新版會附接線，舊句子仍算過期）；`tools/verify_bootstrap.py` 的保鮮期說明加 Antigravity 的重查頁；部署驗證（`tools/verification/deployed.py`）加 Antigravity 接線檔的形狀與 Windows `.cmd` 的 ASCII 檢查。照 [verifier-change 食譜](../../.claude/skills/verifier-change/SKILL.md)補變異測試。
+3. 本 repo 文件：[理由檔](../rationale.md)「範本不支援 Antigravity」一節改寫；[kit-change 食譜](../../.claude/skills/kit-change/SKILL.md)第 55 行；`ARCHITECTURE.md`；[實施計畫](../design/implementation.md)的 I5、I12 寫「兩個工具」的地方；[路線圖](../roadmap.md)加一個項目；`docs/status.json` 受影響的 F14、F15、F47、F50 狀態照 D2 改未驗證。
+4. 本 repo 自己要不要也讓 Antigravity 接棒（`.agents/hooks.json` 用 `repo-git-check.sh`）：屬例外 1 的範圍，另外決定；不決定就只支援部署出去的專案。
+
+### D. 驗證（要呼叫模型的都先請准）
+
+| 步驟 | 內容 | 呼叫模型 | 預估次數 |
+|---|---|---|---|
+| D1 先驗儀器 | 拋棄式工作區只放 `.agents/hooks.json` 與寫檔探針，量 CLI 與 App 各事件觸發、hook 程序的 cwd、`command` 切字、Windows 殼層、要不要信任。舊教訓：先在已知會觸發的 surface 上驗探針，佈置與測量分兩步 | 是 | macOS 2、Windows 2 |
+| D2 能力表 | 8 項機制 × 2 平台 × surface，逐格實測，照現有兩欄的證據寫法 | 是 | 每平台 4–6 |
+| D3 skill 指標 | Antigravity 讀 `.agents/skills/handoff/SKILL.md` 後能不能找到權威版的五個檔；`AGENTS.md` 有沒有被降成指標 | 是 | 每平台 1 |
+| D4 handoff-ab | F14 同一組情境在 Antigravity 上跑（A2 決定要的話） | 是 | 照情境數，批次前另報 |
+| D5 部署驗證 | 跳版後 macOS 完整驗證、Windows 部署驗證（專用規則 5、7） | 否 | — |
+| D6 首次建制 | 真實 Antigravity 在沒部署的資料夾走模式 0 | 是 | 每平台 1 |
+
+D1–D3、D6 粗估 15–20 次呼叫，不含 D4。都用使用者同意的 Antigravity 額度，照專用規則 8 逐批標用途、情境、工具、平台與預計次數。
+
+## 5. 風險與還不知道的事
+
+- **文件跟實際版本可能對不上**：官方頁面寫的是 App 2.38／2.39、CLI 1.5.21／1.5.22，本機 App 已經 2.41.1，CLI 最新 1.5.30；hook 格式三個月內已經改過一次（`ephemeralMessage` → `systemMessage`、`PreToolUse` 預設從拒絕改成放行）。保鮮期要比照另外兩個工具，到期就重查。
+- **Windows 的 hook 怎麼執行官方沒寫**，舊的四個約束可能還有效，也可能變了，只能實測。
+- **沒有專案層權限檔**，「工具權限擋下禁止的操作」很可能只能記未達成。
+- **不能改對話名**，F50 在 Antigravity 上只能寫不適用。
+- **沒有 `SessionEnd`**，不影響制度（「工作中」標記寫在開工），能力表照實記。
+- **IDE 不觸發的舊問題**沒解；選了不支援 IDE，就在範圍裡寫明。
+- 第三方文章（例如 tanaikech 的 gist）跟官方文件在路徑、輸出格式、逾時、非 0 結束的處理上都有衝突，本計畫只採官方，衝突處都留給 D1 實測。
+
+## 6. 建議的順序
+
+1. 使用者決定 A1–A6（一次問完）。
+2. 期 5 發布 v4。
+3. 跟 Q115／Q117 同一輪：先做 D1（儀器與規格實測），依結果定接線形狀，再做 B、C。
+4. 跳版，D2、D3、D6 實測，D5 兩平台驗證。
+5. 需要的話跑 D4 handoff-ab。
+6. 發布、同步已部署專案。
