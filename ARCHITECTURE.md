@@ -183,7 +183,7 @@ check_system.py
     └─→ 各專案 tools/check_system.py
 
 Antigravity 接線（只部署到專案，本 repo 未啟用）
-  部署包 3.28 .agents/hooks.json → 3.27 .claude/hooks/ag-wrap.sh → 3.10／3.11 共用腳本
+  部署包 3.28 .agents/hooks.json → Git 單次別名啟動 Bash → 3.27 .claude/hooks/ag-wrap.sh → 3.10／3.11 共用腳本
 
 Claude Code 與 Codex 兩份 hook 接線（JSON）
   部署包 3.9／3.17（權威，只管指向骨架腳本的那幾組；專案自己加的設定原樣保留）

@@ -4,7 +4,7 @@
 
 ## 執行紀錄（2026-12-15）
 
-Q119 的設計與狀態修正已套用。B、C 已完成 macOS 接線、能力表、安裝與更新、驗證器及測試。第 7.2 節第 8 項的 Windows 啟動器等 Windows D1；不沿用 10 月的殼層假設。本 repo 沒有加 Antigravity 接線。下文是原始調查與工作清單，實測以這裡為準。
+Q119 的設計與狀態修正已套用。B、C 已完成 macOS 接線、能力表、安裝與更新、驗證器及測試。第 7.2 節第 8 項的 Windows 啟動器併入 3.28，沿用 adapter 歸屬，無需另列檔案。本 repo 沒有加 Antigravity 接線。下文是原始調查與工作清單，實測以這裡為準。
 
 | macOS D1 | 方式 | 結果 |
 |---|---|---|
@@ -13,7 +13,13 @@ Q119 的設計與狀態修正已套用。B、C 已完成 macOS 接線、能力�
 
 三次均觀察到 SessionStart、PreInvocation、PreToolUse、PostInvocation、Stop。SessionStart 直接放 handler，PreToolUse 用 `run_command` matcher 與 `toolCall.args.CommandLine`。程序從 `.agents/` 執行，stdin 的 cwd 指向工作區。雙引號內的空白留在同一參數，`$PWD` 展開。未見另跳信任提示，不能推論所有工作區都免信任。PostToolUse 沒有紀錄，未驗證。只測探針，沒有以產品實推或驗證正式範本。三次後 `agy usage` 顯示週額度剩餘 97%。
 
-### Windows D1 重現方式（未驗證）
+### Windows D1（2026-12-15）
+
+Windows 11 的 CLI 1.5.31 與 App 2.41.1 探針通過。扣除自測，各有 7 筆事件，含兩輪 PreInvocation／PostInvocation、SessionStart、PreToolUse 與 Stop。兩者都回覆注入與拒絕的暗號，`run_command` 帶 `CommandLine`。程序在 `.agents/`，事件 cwd 在工作區。`"a b"` 保持一個參數，`%OS%` 展開成 Windows_NT，`$env:OS` 與 `$PWD` 原樣保留，符合 cmd 語法。CLI 未見信任提示。兩批各核准 2 次，CLI 用 Hydrogen Low，App 送出時的模型與信任提示未驗證。PostToolUse、實際殼層執行檔與正式接線均未驗證。
+
+兩平台都保留雙引號內的空白，因此用 `git -c "alias.ag-hook=!exec /bin/bash" ag-hook` 啟動工作樹根目錄下的轉接程式。別名只對該次命令有效，不改 Git 設定。Windows 避開 PATH 上的 WSL，並保留 Antigravity 要求的純 JSON 輸出。部署測試用本機暫存 origin，Windows 經 cmd 執行兩條接線，產品驗收另走 D2。
+
+### Windows D1 重現方式
 
 先確認 CLI 與 App 版本、訂閱及用量，分批核准後才送出訊息。在空白暫存資料夾把以下內容存成 `probe.py`。執行 `python probe.py setup` 只佈置探針，不呼叫模型。先手動從 `.agents` 餵入一行 `{"hookEventName":"SessionStart"}` 測試 `python ../probe.py manual`，記下這是儀器自測。
 

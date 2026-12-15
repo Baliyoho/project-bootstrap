@@ -585,6 +585,35 @@ class BootstrapRepoTests(unittest.TestCase):
         self.git(target, 'push', '-qu', 'origin', 'main')
         return target, remote
 
+    def test_antigravity_launcher(self):
+        target, _ = self.deployed_with_origin('agy 空白')
+        cwd = target / '.agents'
+        group = json.loads((cwd / 'hooks.json').read_text(encoding='utf-8'))['project-handoff']
+
+        def invoke(event, **extra):
+            handler = group[event][0]
+            if event == 'PreToolUse':
+                handler = handler['hooks'][0]
+            payload = dict(extra, hookEventName=event, cwd=str(target))
+            # D1 的程序目錄與引號行為。Windows 以 cmd 驗收，產品觸發另測。
+            done = subprocess.run(handler['command'], shell=True, cwd=cwd, env=GIT_ENV,
+                                  input=json.dumps(payload), capture_output=True, text=True,
+                                  encoding='utf-8', timeout=handler['timeout'])
+            self.assertEqual(done.returncode, 0, done.stderr)
+            self.assertEqual(done.stderr, '')
+            return json.loads(done.stdout)
+
+        facts = invoke('SessionStart')['injectSteps'][0]['systemMessage']['systemMessage']
+        self.assertIn('落後 origin/main 0 個 commit、領先 0 個', facts)
+        self.git(target, 'commit', '--allow-empty', '-qm', 'work without handoff')
+        call = {'name': 'run_command', 'args': {'CommandLine': 'git push'}}
+        denial = invoke('PreToolUse', toolCall=call)
+        self.assertEqual(denial['decision'], 'deny')
+        self.assertIn('[handoff-check]', denial['reason'])
+        call['args']['CommandLine'] = 'git status'
+        self.assertEqual(invoke('PreToolUse', toolCall=call), {})
+        self.assertEqual(invoke('PreToolUse', toolCall={}), {})
+
     def run_wiring(self, tool, event, cwd, payload, **env):
         """照部署出去的接線檔跑一次 hook：指令字串、殼層與 payload 都照該工具的實際作法。
 

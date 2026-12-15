@@ -4,7 +4,7 @@
     "SessionStart": [
       {
         "type": "command",
-        "command": "bash ../.claude/hooks/ag-wrap.sh git-freshness.sh",
+        "command": "git -c \"alias.ag-hook=!exec /bin/bash\" ag-hook .claude/hooks/ag-wrap.sh git-freshness.sh",
         "timeout": 30
       }
     ],
@@ -14,7 +14,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash ../.claude/hooks/ag-wrap.sh pre-push-handoff.sh",
+            "command": "git -c \"alias.ag-hook=!exec /bin/bash\" ag-hook .claude/hooks/ag-wrap.sh pre-push-handoff.sh",
             "timeout": 30
           }
         ]
