@@ -1,7 +1,7 @@
 # HANDOFF — 工作交接狀態
 
-- **交接時間**：2026-12-15 14:14（+08）
-- **交棒者**：Codex CLI／Mac（落實 Q105–Q113 與 macOS 驗證）
+- **交接時間**：2026-12-15 14:20（+08）
+- **交棒者**：Claude Code／Mac（複核 Codex 落實 Q105–Q113 的結果，只讀，沒改程式與文件）
 
 ## 任務目標
 
@@ -11,7 +11,7 @@
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：`v4_draft`
-- **工作中**：Mac ／ Claude Code ／ ㊣　12.15.11｜結構檢查回應｜工作中｜交棒0次（開工 2026-12-15 14:19 +08）
+- **工作中**：無（已交棒）
 - **骨架版本**：`2026-12-14.2`
 - 本機能力：三台 git push 都可用。Mac mini：Python 3.15.2，有 `uv`、`.venv`、Codex CLI 0.174.0；`claude` 不在 PATH，由 `CLAUDE_CODE_EXECPATH` 指到。MacBook Pro：Python 3.13.7，沒有 `.venv`。Windows 11：Python 3.13.15（用 `python`，`python3` 是替身），沒有 `uv` 與 `.venv`，有 Codex CLI 0.174.0。
 
@@ -25,13 +25,14 @@
 
 1. Windows 接棒試跑部署驗證，按[交接快照食譜](.claude/skills/repo-handoff-snapshot/SKILL.md#坑)核對紀錄與耗時。這次不發布，未達成也如實交棒，回 macOS 修。若交棒工具本身出錯就停下回報。
 2. 回 macOS 核對 `python3 -X utf8 tools/deploy_records.py`，依結果更新 7／F35 的說明及 I8、I9 的缺口。部署內容改變後兩平台重驗。
-3. 結構檢查剩 B6、B7、B8、B11、C2、C9、C10，另核對 A13、B12 同步器註解。C1 已調整路線圖，C2 的欄位與重複 ID 檢查仍待補。
+3. 結構檢查剩 B6、B7、B8、B11、C2、C9、C10，另核對 A13、B12 同步器註解。C1 已調整路線圖，C2 的欄位與重複 ID 檢查仍待補；路線圖「優先」欄 14 列有 13 列填「依分期」，沒提供資訊，下次動路線圖時改成待裁定或請使用者排。
 4. 54／D10 的範圍見[規則帳](docs/design/spec-rationale.md#規則帳)。使用者暫緩無開場事實的對照和 Windows 全域 skill 重裝。對照已用 6／24 次，執行設定見[實測說明](experiments/handoff-ab/README.md)。模型實測依專用規則 8 逐批請准，撤規則由使用者決定。
 
 ## 地雷與注意事項
 
 - 約束文件提交前見[驗證器食譜的規則變更注意事項](.claude/skills/verifier-change/SKILL.md#新增或改規則)。
 - 其他機器的 clone 還留著已刪的舊分支與標籤：`git fetch --prune` 只清遠端追蹤分支，不要用 `git push --all`、`--tags` 把它們推回來。
+- `AGENTS.md` 現為 12283 位元組，距 12 KiB 上限只剩 5 位元組：再加任何字驗證就會失敗，要先由使用者決定刪減什麼。
 - 部署內容 12-15 變了、`VERSION` 沒跳：要再同步到已部署專案之前先跳版（專用規則 5），否則各專案分不出拿到哪一份。
 - 跟使用者報需求時，ID 與全文項次一起報（例如 46／F53）。
 - 做某件事才用得到的注意事項在操作食譜（`AGENTS.md` 按需讀取）；跑 handoff-ab 前讀 `experiments/handoff-ab/README.md`「v4 批次的操作注意」。
@@ -45,7 +46,7 @@
 ## 專案驗證與期望快照
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
-- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-15 14:14（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；部署包測試沿用本機 2026-12-15 13:38 +0800 的完整驗證（輸入與環境相同）（1 秒）
+- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-15 14:20（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；部署包測試沿用本機 2026-12-15 14:17 +0800 的完整驗證（輸入與環境相同）（1 秒）
 - macOS 2026-12-15 完整驗證 85 項通過（`14e51ae`，部署內容 `4cc88bb24f06`）。暫存專案 36 個缺項案例複驗，25 例補回，11 例列出待確認。驗證器變異全套 90 筆通過，後續改動另跑單項，範圍見[需求狀態表](docs/status.json) 10／F29。
 - 未驗證：
   - Windows：部署驗證 `--deployed`、接棒自動驗與交棒帶紀錄，只在 macOS 模擬過，沒在 Windows 跑過。
