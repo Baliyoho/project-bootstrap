@@ -564,12 +564,12 @@ def step_coordination(dest):
 
 
 SPLIT_BASELINE = ROOT / 'tools/skill_split_baseline.json'
-# skill 入口必須自己帶著的句子：停止條件與禁令。每個 session 都要守的句子在 AGENTS.md 共用制度
-# （SHARED_MUST），這裡不重複（v3 第 5 節；取捨經過看 Git 歷史）。
+# skill 入口必須自己帶著的句子：指到禁令與停止條件的那兩條規則，加上規則沒列、只有這套程序才有的
+# 停止條件。禁令與停止條件本身在 AGENTS.md 共用制度（SHARED_MUST），入口只連過去（2026-12-15）。
 ENTRY_MUST = (
-    '不要憑空建立交接檔案', '`reset --hard`', '`push --force`', '自行 `stash`',
-    '接棒時 ahead-only', 'fetch 失敗',
-    '功能分支要併進 `main`', '憑證缺失', 'HANDOFF 沒授權的破壞性操作', '建 GitHub repo 與第一次 push',
+    '不要憑空建立交接檔案', '禁止的操作是共用規則 7', '停下來問的情況是共用規則 4、8',
+    'fetch 失敗',
+    '功能分支要併進預設分支', '憑證缺失', '建 GitHub repo 與第一次 push',
     '~/.claude/skills/handoff/', '使用者沒要求就不得自行交棒',
 )
 # AGENTS.md 共用制度（開始與結束標記之間）必須有的條件（v3 第 5 節、Q57、Q58）：

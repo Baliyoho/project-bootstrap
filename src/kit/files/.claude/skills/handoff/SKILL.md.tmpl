@@ -1,6 +1,6 @@
 ---
 name: handoff
-description: 交接制度的參考檔（碰到才讀，不是必讀）：接棒時 git 狀態不正常（落後、領先、分岔、fetch 失敗、來源不明的未提交變更、別人的「工作中」標記）怎麼判讀與處理；交棒時 HANDOFF.md 怎麼覆寫、怎麼安全提交與 push；中途同步；在還沒有這套制度的資料夾裡把骨架建起來（模式 0 建制）；每條規則的理由與事故。規則本身在專案 AGENTS.md 的共用制度一節，衝突時以那裡為準。Triggers on 合併分支、併 main、接手、接棒、交棒、收工、換機器、同步進度、建制、導入這套制度、建立交接機制、幫我建 HANDOFF、新專案骨架、handoff、hand off、resume work、bootstrap project、set up handoff。
+description: 交接制度的參考檔（碰到才讀，不是必讀）：接棒時 git 狀態不正常（落後、領先、分岔、fetch 失敗、來源不明的未提交變更、別人的「工作中」標記）怎麼判讀與處理；交棒時 HANDOFF.md 怎麼覆寫、怎麼安全提交與 push；中途同步；在還沒有這套制度的資料夾裡把骨架建起來（模式 0 建制）。規則本身在專案 AGENTS.md 的共用制度一節，衝突時以那裡為準。Triggers on 合併分支、併 main、接手、接棒、交棒、收工、換機器、同步進度、建制、導入這套制度、建立交接機制、幫我建 HANDOFF、新專案骨架、handoff、hand off、resume work、bootstrap project、set up handoff。
 ---
 
 <!-- source: src/kit v2026-12-14.2 — 權威版在部署包，改這裡之前先改部署包再同步各專案與全域副本 -->
@@ -35,19 +35,15 @@ description: 交接制度的參考檔（碰到才讀，不是必讀）：接棒�
 - **模式檔與本檔同目錄**：專案有 `.claude/skills/handoff/` 就讀那裡，沒有就讀全域 `~/.claude/skills/handoff/`（Codex 是 `~/.codex/skills/handoff/`）。
 - 要改、質疑或想繞過任何一條規則之前，先讀專案 `docs/rationale.md` 的「共用規則的理由」。`mode-a.md` 與 `mode-a-stop.md`、`mode-b.md`、`mode-0.md` 衝突時以後三者為準；`env.md` 只寫環境差異，不改變共用狀態的判讀；它們全部與 `AGENTS.md` 衝突時以 `AGENTS.md` 為準。
 
-## 全程禁令
+## 禁止的操作與停下來問的情況
 
-🚫 全程禁止：`reset --hard`、`push --force`、自行 `stash`、覆寫他人 commit、刪 branch。
+規則只在 `AGENTS.md`：禁止的操作是共用規則 7，停下來問的情況是共用規則 4、8，這裡不重寫，以免兩份各自演化。各種 git 異常（落後、領先、分岔、fetch 失敗、不能 fast-forward、遠端意外前進、沒有 upstream、來源不明的未提交變更、別人的「工作中」標記）怎麼判讀，在 `mode-a-stop.md`。
 
-## 必須停下來問使用者（不得自行決定）
+規則沒列、這套程序另外要停下來問使用者的：
 
-- Git 異常：dirty 來源不明、接棒時 ahead-only、fetch 失敗、diverged、不能 fast-forward、遠端意外前進、沒有 upstream
-- origin 上的「工作中」是別人（同一條分支同時兩台＝違反 single writer）
-- `push --force`、`reset --hard`、刪分支、改寫歷史
-- 功能分支要併進 `main`（需使用者驗收；文件／基建分支驗證過可自己併）
-- 憑證缺失，或需要跨機器搬憑證
-- HANDOFF 沒授權的破壞性操作（刪檔、批次改資料、改 schema）
-- **建制（模式 0）**：資料夾不是空的、已有 Git 歷史或 README；要覆蓋既有的 `.gitignore`／`README.md`；建 GitHub repo 與第一次 push
+- 功能分支要併進預設分支：要使用者驗收；文件與基建分支驗證過可以自己併（`mode-b.md` 的分支模型）。
+- 憑證缺失，或要跨機器搬憑證。
+- 建制（模式 0）：資料夾不是空的、已有 Git 歷史或 README；要覆蓋既有的 `.gitignore`／`README.md`；建 GitHub repo 與第一次 push。
 
 ## session 命名（每則訊息都適用）
 
