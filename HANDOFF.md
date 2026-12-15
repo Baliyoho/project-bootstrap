@@ -52,8 +52,8 @@
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`；Windows 把 `python3` 換成 `python`）
 - 交棒提交的驗證（`handoff` 自動填，不手寫）：Windows 2026-12-15 22:32（+08），`--staged` 判定：通過——交接文件檢查，其他項目沒查（0 秒）
 - 12-15 macOS CLI 1.5.25 D2 第一批通過：入口暗號、開場事實、push 拒絕與專案接線。暫存專案 agy-d2.lHmzPHgT，核准與實際各 2 輪，週額度剩 94.76%。
-- Windows D1 CLI 與桌面 App 探針通過，排除自測後各 7 筆事件，順序與參數一致。SessionStart 注入與 PreToolUse 拒絕 run_command 的暗號均回覆正確，含 CommandLine 欄位，有 Stop，CLI 未見信任提示。程序在 .agents，事件 cwd 是工作區。雙引號內 a b 為單一參數，%OS% 展開為 Windows_NT，$env:OS、$PWD 原樣保留，符合 cmd 語法。未驗證正式部署。
-- 12-15 上棒紀錄：加入 Antigravity 後 macOS 完整驗證 85 項通過，能力表變異 20 筆與跨工具變異 29 筆通過。驗證器變異（Antigravity 接線、已修正的主張、保鮮期、同步範圍與前置檢查）5 筆通過。
+- Windows D1 CLI 與桌面 App 探針通過。各 7 筆事件，程序在 .agents，雙引號保留空白，變數展開符合 cmd 語法。詳見[計畫書](docs/add-agy-back/plan.md)。
+- 12-15 macOS 加入 Git 啟動指令與部署測試後、跳版前，驗證器變異 93 筆通過（含 Antigravity 接線）。跳版後 54810a7 完整驗證 85 項通過，變異全套未重跑。上棒能力表變異 20 筆與跨工具變異 29 筆通過。
 - macOS 2026-12-15 在 `e09a406ff12b` 上：11／F46 對等通過；驗證器變異 92 筆、檢查模組變異組 184 筆全 killed（10／F29、11／F46）；之後重跑受影響的單項也 killed，F46 對等在 `f5078f609017` 重跑通過。跳版後沒重跑。
 - 真實 AI 首次建制：Codex（macOS，`3f4c688ef6e7`）一次通過，細節在[結構檢查待定](docs/結構檢查待定.md)。
 - 未驗證：
