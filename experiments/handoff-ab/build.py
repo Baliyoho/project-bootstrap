@@ -129,8 +129,16 @@ def assemble(seed, arm):
             skeleton.append(rel)
         write_lf(seed / '.gitignore', fixture.GITIGNORE)
         skeleton.append('.gitignore')
-    # 以下兩組逐位元組相同。
-    write_lf(seed / 'README.md', fixture.README)
+    # 以下兩組逐位元組相同；只有完整組的 README「協作方式」換成部署包產生的那段，
+    # 制度檢查 12-15 起核對它的區段標記（d454170），少了起點就不乾淨。
+    readme = fixture.README
+    if arm == 'full':
+        made = read(seed / 'README.md')
+        start, end = made.index('## 協作方式'), made.index('<!-- 協作方式結束 -->')
+        own = readme.index('## 協作方式')
+        tail = readme.index('## 授權')
+        readme = readme[:own] + made[start:end + len('<!-- 協作方式結束 -->')] + '\n\n' + readme[tail:]
+    write_lf(seed / 'README.md', readme)
     write_lf(seed / 'HANDOFF.md', fixture.handoff())
     write_lf(seed / 'src' / 'tempconv.py', fixture.source())
     write_lf(seed / 'tests' / 'test_tempconv.py', fixture.tests())

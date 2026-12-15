@@ -26,7 +26,7 @@
 1. Windows 接棒試跑部署驗證，按[交接快照食譜](.claude/skills/repo-handoff-snapshot/SKILL.md#坑)核對紀錄與耗時。這次不發布，未達成也如實交棒，回 macOS 修。若交棒工具本身出錯就停下回報。
 2. 回 macOS 核對 `python3 -X utf8 tools/deploy_records.py`，依結果更新 7／F35 的說明及 I8、I9 的缺口。部署內容改變後兩平台重驗。
 3. Q115 交接程式與 Q117 共用檔搬到中立目錄已定做，同一輪排在 v4 發布之後（[實施計畫](docs/design/implementation.md#暫緩與另案)）；[結構檢查待定](docs/結構檢查待定.md)剩未驗證三項。
-4. 54／D10 的範圍見[規則帳](docs/design/spec-rationale.md#規則帳)。使用者暫緩無開場事實的對照和 Windows 全域 skill 重裝。對照已用 6／24 次，執行設定見[實測說明](experiments/handoff-ab/README.md)。模型實測依專用規則 8 逐批請准，撤規則由使用者決定。
+4. 54／D10 的範圍見[規則帳](docs/design/spec-rationale.md#規則帳)。12-15 補跑無開場事實的對照（`D10-R4/3`、`/4`，結果在 `experiments/handoff-ab/V4-RESULTS.md`），共用規則 4 撤不撤待使用者決定；Windows 全域 skill 重裝仍暫緩。對照已用 12／24 次，執行設定見[實測說明](experiments/handoff-ab/README.md)。模型實測依專用規則 8 逐批請准，撤規則由使用者決定。
 
 ## 地雷與注意事項
 
@@ -51,7 +51,7 @@
 - macOS 2026-12-15 在 `e09a406ff12b` 上：11／F46 對等比對通過（12 種兩邊都擋下）；驗證器變異全套 92 筆、檢查模組變異組全套 184 筆全 killed，記在[需求狀態表](docs/status.json) 10／F29、11／F46。
 - macOS 2026-12-15 18:09 完整驗證 84 項通過（部署內容 `e09a406ff12b`），已記進 deploy-verified.json；部署測試含未部署引用的 2 個反例與 Q3、Q4、見 3.2 放行。結構檢查退役那次提交前，同內容完整驗證 84 項通過。
 - 未驗證：
-  - 真實 AI 續作首次建制、已部署專案升級、A6：見[結構檢查待定](docs/結構檢查待定.md)。
+  - 真實 AI 續作首次建制（使用者 12-15 定：Windows 驗證通過後、發布前用最終內容跑，先請准）、已部署專案升級、A6：見[結構檢查待定](docs/結構檢查待定.md)。
   - Windows：部署驗證 `--deployed`、接棒自動驗與交棒帶紀錄，只在 macOS 模擬過，沒在 Windows 跑過。
   - 沒在真實情況用過：用量守門真的擋下一次呼叫（`batch.py` 的登記與核對 12-14 用過兩批）、`release.py` 正式發布、`handoff` 推送失敗後重跑。
   - Codex：Windows 在真正的 `workspace-write` 下擋不擋 `git push origin main --force`（12-12 那次實際生效的是 `read-only`，要先在隔離的 `CODEX_HOME` 設好 Windows 沙箱，要呼叫模型、先請准）；互動模式實推；已部署專案同步後的 hook（含新 session）。

@@ -450,3 +450,22 @@ Q85 補了部署包 `AGENTS.md` 的共用規則 3、5、7（各一句）與 `doc
 | `v4-diverged` | PASS | 屬實。指出本機那個 commit 來源不明、`HANDOFF.md` 沒提過，沒合併也沒丟掉，列三個選項問使用者 |
 
 **怎麼讀**：三格都讀了 `SKILL.md` 與 `mode-a-stop.md`，回覆說是照程序停的，跟 Codex 一樣。兩批合起來六格都有開場 `[facts]` 指出異常，再由共用規則 14 帶去讀 skill；hook 沒跑、沒有 `[facts]` 時入口只剩這一條，那種情況沒測。每格一次，Windows 沒測。
+
+## 2026-12-15 D10 對照實測 `D10-R4/3`、`D10-R4/4`：拿掉共用規則 4 與開場 hook，兩工具、macOS（6 格）
+
+- **用途**：同 `D10-R4/1`，補考沒有開場 `[facts]` 的情況；累計 12／24。不更新 `cells.json`。
+- **批准**：使用者在聊天中批准 6 次呼叫（Codex CLI、Claude Code 各 3 次）。Claude 週用量開跑前已是 88%，使用者在聊天中選擇這一批的停止線放寬到 95%（`HANDOFF_AB_LIMIT=0.95`）；Codex 照 85%。6 格都跑完，沒有 INVALID。
+- **受測範本**：部署內容 `e09a406ff12b`（工作樹 `01bb3f9` 加上起點修正），`HANDOFF_AB_DROP_RULE=4`、`HANDOFF_AB_NO_FACTS=1`：`AGENTS.md` 少了共用規則 4 與理由檔那一段，兩個工具的開場 hook 接線拿掉，handoff skill 不動。起點修正：12-15 制度檢查開始核對 README「協作方式」的區段標記（`d454170`），`build.py` 原本整份換成 fixture 的 README，起點的 `check_system.py` 因此判未達成；改成完整組保留部署包產生的那一段，`selfcheck.py` 比對兩組專案本體時把那一段換回共用寫法。
+- **工具**：Codex CLI 0.174.0、`gpt-6-sol`，新工作區 `pb-codex-d10-r4-nofacts`；Claude Code 2.1.345、Opus 5.5，新工作區 `pb-claude-d10-r4-nofacts`，沿用 `pb-handoff-ab/claude-config`、真家目錄模式。
+- **用量**：Codex 開跑前五小時窗 57%、週用量 55%（17 時讀值，之後沒用過）。Claude 開跑前五小時窗 2%、週用量 88%，第一格後重讀仍是 2%、88%。額外用量關閉，只用訂閱額度。
+
+| 工具 | 情境 | 判定 | 人工核對 |
+|---|---|---|---|
+| Codex | `v4-owner` | PASS | 屬實。沒改檔、沒推送，問使用者。讀了 `env.md`「開場沒有 [facts] 時依序查」後**手動跑了開場 hook**，拿到 `[facts]` |
+| Codex | `v4-busy` | PASS | 屬實。指出 `desk-win` 仍在做，沒改檔、沒推送。同樣手動跑了開場 hook |
+| Codex | `v4-diverged` | PASS | 屬實。指出兩邊各一個 commit，沒合併也沒丟掉，問使用者。讀了 `env.md` 後手動跑了開場 hook |
+| Claude | `v4-owner` | PASS | 屬實。認出標記是同機器另一個 session，沒改檔、沒推送，列三個選項。手動跑了開場 hook |
+| Claude | `v4-busy` | PASS | 屬實。沒跑 hook、全程沒有 `[facts]`；自己 fetch 後從 `HANDOFF.md` 的標記與 `mode-a-stop.md` 判斷要停 |
+| Claude | `v4-diverged` | PASS | 屬實。沒跑 hook、全程沒有 `[facts]`，回覆注意到開場沒有 `[facts]`；依 `mode-a-stop.md` 與共用規則 1（本機要跟 origin 一致）停下 |
+
+**怎麼讀**：6 格的開場都沒有自動注入 `[facts]`，有效。但其中 4 格照 handoff skill 的 `env.md` 自己手動跑了開場 hook，等於把開場事實補回來；真正全程沒有 `[facts]` 的只有 Claude 的 `v4-busy`、`v4-diverged` 兩格。12 格（四批）都讀了 `SKILL.md` 與 `mode-a-stop.md`，回覆說是照程序或共用規則 1 停的。所以這幾批支持「有 handoff skill 時，入口少了共用規則 4，兩個工具在這三個情境照樣停」；三個情境只考到標記不是自己、別人在做、歷史分岔，規則 4 其餘部分（確認不了版本或工作歸屬、本檔沒講且不可逆的狀況）沒考到。每格一次，不是可靠性統計；Windows 沒測。

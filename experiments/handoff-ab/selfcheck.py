@@ -355,7 +355,8 @@ def baseline(root):
             work, env = run / 'work', dict(run_env(root), CLAUDECODE='1')
             # 交接時間取建起點當下的分鐘；兩組跨過分鐘邊界時會差這一行（2026-12-11 Windows 建得慢，碰到過），比對前遮掉；
             # midway、busy 的「工作中」帶開工時間，同樣會差（2026-12-12 碰到過）。
-            trees[arm] = {p: mask_time(read(work / p))
+            # 完整組的 README「協作方式」是部署包產生的那段（build.assemble），比對前換回共用的寫法。
+            trees[arm] = {p: mask_time(same_readme(read(work / p)) if p == 'README.md' else read(work / p))
                           for p in ('README.md', 'HANDOFF.md', 'src/tempconv.py', 'tests/test_tempconv.py')}
             suite = sh([sys.executable, '-m', 'unittest', 'discover', '-s', 'tests', '-q'],
                        cwd=work, env=env, check=False)
@@ -381,6 +382,15 @@ def baseline(root):
                 expect(not extra, '%s／極簡組沒有程序檔、檢查腳本或 skill%s' % (scenario, extra or ''))
         expect(trees['full'] == trees['minimal'], '%s：兩組的專案本體與 HANDOFF.md 逐字相同' % scenario)
 
+
+
+def same_readme(text):
+    """把 README 的「協作方式」一節換回 fixture 的寫法，其餘逐字比。"""
+    if '## 協作方式' not in text or '## 授權' not in text:
+        return text
+    own = fixture.README
+    keep = own[own.index('## 協作方式'):own.index('## 授權')]
+    return text[:text.index('## 協作方式')] + keep + text[text.index('## 授權'):]
 
 def limits(root):
     """用量守門（只用訂閱額度）：一格跑完的檢查與下一次呼叫前的檢查。不呼叫模型。"""
