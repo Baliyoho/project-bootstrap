@@ -63,11 +63,14 @@
                   `description` 跟權威版相同、內文只放權威版連結與一句提醒。食譜長了沒人讀完，指標跟權威版
                   一分岔，照指標做的那一棒就走舊步驟。只查格式，不查步驟對不對、坑寫全沒有；
                   孤兒與死連結由第 11、1 項查
- 13. 協作文件   ——`HANDOFF.md` 提到的項目 ID（跟 `docs/roadmap.md` 項目表同字首的字樣）都要在項目表；
+ 13. 協作文件   ——路線圖項目表欄位齊全且 ID 不重複；`HANDOFF.md` 提到的項目 ID（跟 `docs/roadmap.md` 項目表同字首的字樣）都要在項目表；
                   `docs/rationale.md` 產生區段以外的每個 `###` 段落，都要有 `AGENTS.md` 的規則連進來；
                   `docs/history.md` 每一筆舊的只能改「狀態：」以後的字。指向不存在的項目、撤銷的規則
                   留下理由、改寫過去的決定，都不會有別的徵兆。只查 ID、連結與文字有沒有變，
                   不查內容對不對；淺層 clone 看不到歷史，歷史那一半算未驗證
+
+提交前 --staged 核對必備檔都已進 Git。共用內容摘要只查範本管理的整檔、產生區段與接線，
+不驗證檢查器本身。範本章節與決策編號只查共用文件的正文。
 
 每行保留細的狀態，最後一行用三種判定彙總：有問題是未達成（結束碼 2），有項目跳過或沒跑成是未驗證（結束碼 1），全部查過而且乾淨才是通過（結束碼 0）。`--docs-only` 跳過第 7 項，所以至多是未驗證。Git 還在追蹤、工作樹上卻沒有的檔（搬走或刪掉還沒 stage）先列出來，算未達成。本工具唯讀，絕不修改任何檔案。
 
@@ -75,6 +78,8 @@ source: src/kit v2026-12-14.2 — 權威版在部署包，改這裡之前先改�
 「專案設定」區塊以外的內容應與權威版一致；副本落後時用這一行辨識。
 """
 import argparse
+import hashlib
+import json
 import pathlib
 import re
 import subprocess
@@ -594,17 +599,45 @@ def plain_cell(cell):
     return re.sub(r'^[\W_]+|[\W_]+$', '', cell)
 
 
-def roadmap_ids(text):
-    """roadmap「## 項目」表第一欄的 ID；欄裡除了裝飾還有別的字就不當成 ID。"""
-    ids = set()
-    if ROADMAP_ITEMS not in text:
-        return ids
-    body = text.split(ROADMAP_ITEMS, 1)[1].split('\n## ', 1)[0]
-    for line in body.split('\n'):
-        cell = plain_cell(line.split('|')[1]) if line.startswith('|') and line.count('|') > 2 else ''
-        if ROADMAP_ID_RE.match(cell):
+def roadmap_table(text):
+    """讀取項目表，保留專案加的欄。先檢查每列，再用 ID 集合查交接引用。"""
+    ids, bad = set(), []
+    required = ('ID', '項目', '狀態', '相依', '優先', '誰能動')
+    lines = text.splitlines()
+    start = next((i for i, line in enumerate(strip_code(text).splitlines()) if line.rstrip() == ROADMAP_ITEMS), None)
+    if start is None:
+        return ids, ['路線圖缺少項目段落']
+    header = None
+    for n, line in enumerate(lines[start + 1:], start + 2):
+        if line.startswith('## '):
+            break
+        line = line.strip()
+        if '|' not in line:
+            if header is not None:
+                break
+            continue
+        cells = [s.strip() for s in re.split(r'(?<!\\)\|', line.removeprefix('|').removesuffix('|'))]
+        if header is None:
+            header = [plain_cell(c) for c in cells]
+            for name in required:
+                if header.count(name) != 1:
+                    bad.append('項目表欄位「%s」缺少或重複' % name)
+            continue
+        if all(re.fullmatch(r':?-+:?', c) for c in cells):
+            continue
+        row = dict(zip(header, cells))
+        if len(cells) != len(header) or any(not row.get(k) for k in required):
+            bad.append('項目表第 %d 行欄位不齊' % n)
+        cell = plain_cell(row.get('ID', ''))
+        if not ROADMAP_ID_RE.fullmatch(cell):
+            bad.append('項目表第 %d 行 ID 格式不符' % n)
+        elif cell in ids:
+            bad.append('項目表第 %d 行 ID 重複：%s' % (n, cell))
+        else:
             ids.add(cell)
-    return ids
+    if header is None:
+        bad.append('路線圖缺少項目表')
+    return ids, bad
 
 
 def handoff_unknown_ids(handoff, ids):
@@ -671,8 +704,10 @@ def check_documents():
     bad, skipped = [], []
     texts = {n: pathlib.Path(n).read_text(encoding='utf-8') for n in (HANDOFF_FILE, ROADMAP_FILE, REASON_FILE, AGENTS_FILE)
              if pathlib.Path(n).is_file()}
-    if HANDOFF_FILE in texts and ROADMAP_FILE in texts:
-        for i in handoff_unknown_ids(texts[HANDOFF_FILE], roadmap_ids(texts[ROADMAP_FILE])):
+    if ROADMAP_FILE in texts:
+        ids, errors = roadmap_table(texts[ROADMAP_FILE])
+        bad.extend(errors)
+        for i in handoff_unknown_ids(texts.get(HANDOFF_FILE, ''), ids):
             bad.append('%s 提到項目 %s，%s 的項目表沒有這個 ID' % (HANDOFF_FILE, i, ROADMAP_FILE))
     if REASON_FILE in texts and AGENTS_FILE in texts:
         bad += orphan_reasons(texts[REASON_FILE], texts[AGENTS_FILE])
@@ -873,6 +908,265 @@ def check_counts(files):
     return bad
 
 
+# build_kit.py 依 owners.json 重生。只比對部署包管理的部分，個別專案不用保存範本。
+MANAGED = {
+  ".agents/skills/handoff/SKILL.md": {
+    "whole": "377694a62d6e7020bbf5fe15e76aa81a53eae6169af66c5ed0f25477d99d93b4"
+  },
+  ".claude/hooks/codex-hook.cmd": {
+    "whole": "1d5bc52892012cf87d5238d3ef5f9ddda3eaffff932eb24d0131bff818e3bdbd"
+  },
+  ".claude/hooks/git-freshness.sh": {
+    "whole": "fe8eb2201ad6b1f0398d3815571784e7b0455b2904e255316351f0fdf2d6dfe8"
+  },
+  ".claude/hooks/pre-push-handoff.sh": {
+    "whole": "4979737c503a2f6fbd74a287e7fdb44ee3ba52609c5fd8bf8959b3f9794bd824"
+  },
+  ".claude/settings.json": {
+    "keys": [
+      "hooks",
+      "permissions.deny"
+    ],
+    "parts": {
+      "hooks.PreToolUse": [
+        "2cca33cc698813a884cb65fde306763a1abebdc4c0079396d6c7b1b5366cdd50"
+      ],
+      "hooks.SessionStart": [
+        "8df145b62609e17d94e88d52d7e4071761590587b420dc4d1a9f41446504e6fa"
+      ],
+      "permissions.deny": [
+        "1360bf267715e5649d28c4f3bc109c9827aff260f5f35affede31eb3ac60ea69",
+        "c722f3539ffcdfc3488ad8dd572c07dab8f0edeb70ba286845b47834c560591c",
+        "3a457dc4f1d16e68ef0b6fbcdcc8c068413c6b76230136483c5c051cab583370",
+        "acc499aa86336b58ea94e5d9ead338816d4736a24d2b49230c6033c6e20a120a",
+        "350d5f527a917b0af99c3383cbdd56972005aeb5c0d4873408b1167b335cd26d",
+        "70ef3dc6d983336045eaaea36e28933cc4300e90a59d6882f6681fb799327d66",
+        "ef56d71bb25fc8592e3d04da1d434919afc980545eaa28ed6334d86d4cb9da90",
+        "369baf40dcac50ac4f88658e4e76209ff19b6dfb7dfef074f3b0724614bc1af7",
+        "ba74ff6900af360174302572ba7d5c6e1c051ddb7a901498edb85478aacee68c",
+        "0adf9cc24556275870869518eec49eed75ecac39d34f77dcd840eada1eafe393",
+        "14866f3f9f5b2f377dfcededc3f7ba9a79b15ea96eaadcbe39bd71da77b9662c",
+        "ddee424d5af11c163b68ccc116da82507b61ac7e40da61b65d2e6316f5f94a15",
+        "16f0969f96b8b314b637e15efd96234908bf090a1a03cf5b469af15c5f4a2ec3",
+        "920eb60dbb43dbe9cd410af608312702cb650a530a7e7e4b73ef6fe3e50b8499",
+        "19adfd3ebfbb103d9d1eacda1a94729be48396ae067cfa54e9c7ea2f26892436",
+        "9a2fc3f8b8650c2b710a719c1ec3fa105cfd55dad33f3bdd4a4194a1a3225029",
+        "f2645a67998fee7d58b6e9e0f64713ea117a75fd5ee594d73b2ae450ea17be84",
+        "7f08b37e1d23e11f1e9d7e69202b29f55f18e790a3d173a506eb8ed740f17ee8",
+        "5d239c8607e9abad81e8ec91ae6774452995e2ab6cf1a13a933c5906e56b7ffd",
+        "3ff10a7eff09855dd8c605100d00f47b3cef0c487477a7bc9fcf3362dc6925cf",
+        "e788c701ddb97c73fb6b8135a00e6f7400ef062bcbe1c136c0d08d2f7d7592ef",
+        "9fb56eeb867166dc65954449575b8488fbc8b5a35045909785c0f871a7ce9fa9",
+        "a821acd5de461f36ea8ea77c55ef882818c5eaedb1eefadc1c91a00ccce1adfe",
+        "1df3ef1087e3be797583d26f2429b0ac0418e0751f8418b575d7a78d4b704960",
+        "982d047defcab869c89058a8f2ab7bb87a09267c08d6d649b10d8115b7f15bef",
+        "33195155e9e909338d211ea2a1d4e9899dda69ed20ba484540adb752b1bf5afb",
+        "9479c192848f2ac23d2451944c443cf3f17c71f9c3d7ce26af07de667c82fb90",
+        "6697146fecd89a0f9da7572c366e9ab25d298bba637aa122eb1c05f29632051a",
+        "dee95f0196243466cb95dba928ff0ddefdf3ab177f842eb3529b6af2e345c5d9",
+        "26d711766b3b2fbb877787225e4a8d83a3fa9808004af5d49d7f2775252116f5",
+        "9eda1d97d0e91738abb97dfd46b9f7e59242d703ae88550356a7bdca8fb9a23d",
+        "80e8ef9cd19396375d9aa334a610a0bf559e46f4be8e899cb27451c3e33a798c",
+        "e02ae417001bb7d93f71a48766eb7fd3c7a4e7fd074c6c800cef7e43f0a91f40",
+        "c750ab81f72f706649e979421f8d39989e502dbd473e8b17d9c35c843026d173",
+        "25b0c36f88e0699eb710e88c4b420a300a61e31f9e91e159a9725bae982e8645",
+        "ea22c6523efc8f366cd6d24b1f5a4248a61b2c0d9d5b3a233ebf1111e7175f4a",
+        "1f1bd76d5ecb94c32714d1b79609373105565a5b19af3895971a7fdd4311dedf",
+        "3f325bd24dc4e94aa5021b87ce5ef64f79a585ea706cf94cd34fac399171d5f7",
+        "d815aea8c919fc1eaba184c078a1da84c7b6db81675ab3136df7e86505378861",
+        "fd1910de77163f1c87bee1ad402760fd97fba540f0dd8e98667c2617fa0a56ae",
+        "a115e0202e86ff3917346fe7d53486f9cd77b3ad9e175bea75189017f6a9d3ef",
+        "f6503d2471d500f9067b523df304c906548a2b77d9cfa72ed1c8d7978b9db8b6",
+        "4cb646a33ac60fdc564676a75cb7f7ba2b806682a165968ac31470c3c507f7e1",
+        "0c003ec2f8793927fbfd6bb97ff37d75d692a8900f9ef2d6bd3210000923ec5c",
+        "5616d4993da267c11e5487a3ef9235fe863d2f605b32a6785bdbd30ab834902c",
+        "595fe4158397309600af5af8acb5e8413a71ab32dd9c20b827af5af268ef18bc",
+        "bcc611d883bbc8e1ee3c5728b3ba7662d82cfb59f38fdfcfaa4dcc2c62122ad1",
+        "6205fb1e1dcc0b3f2d5c52ec372008c18b772cae9f1e2afa4a7e2a934647af82",
+        "ca5026020cd89775b85f1713989ff4d284593de5784b7b441be2a3f8ab06e0e9",
+        "3e5ac080515ad407b80cf02ecf859caf1bfe0a990dc821aa4e12ba19eb56c3f5",
+        "7588bd15ac97dac71ff56b6d10fbec2b59ada23d89696ad5d2d73deece6c825d",
+        "602e935e664cbdc81399be4067c0e0290112026ceb3a15d716eadd9d28128169"
+      ]
+    }
+  },
+  ".claude/skills/handoff/SKILL.md": {
+    "whole": "206225da6ea6789019c87f43f14a9bda39f603e8e45783cb90f7de40a2bf93ef"
+  },
+  ".claude/skills/handoff/env.md": {
+    "whole": "e513e4f975294c9acba86a799fab9c778399dbdc85def569ec80f46b2ff67b41"
+  },
+  ".claude/skills/handoff/mode-0.md": {
+    "whole": "585ca04429e8872b60dca6670a518eaf96fc7bc93d54137ee1287d0738091f53"
+  },
+  ".claude/skills/handoff/mode-a-stop.md": {
+    "whole": "49741bdc54d97c8fa29df7c49262bb355fc82c707f403642130c7251a6b4d1b1"
+  },
+  ".claude/skills/handoff/mode-a.md": {
+    "whole": "c86b908d08d657137037559166b397a627f27b7a0603f6f37fdd906f7eb663ac"
+  },
+  ".claude/skills/handoff/mode-b.md": {
+    "whole": "fa3c7444db5bac9dab8a38de098bce95c1b812dbb1d0c1ac824142b95a530329"
+  },
+  ".codex/hooks.json": {
+    "keys": [
+      "hooks"
+    ],
+    "parts": {
+      "hooks.PreToolUse": [
+        "22fa26c80620d8fee50106d0909291c1de723174c3d62584c065418be44367d1"
+      ],
+      "hooks.SessionStart": [
+        "86e9df5bd46a3649d69e6aa8e07c08c02ad14d3f87b856ab3daa880fa0db98b4"
+      ]
+    }
+  },
+  ".codex/rules/handoff.rules": {
+    "whole": "21ddad7d4bba73498554c6088025988c07a23d445f059a695f9ccf5fbd93ff2e"
+  },
+  ".gitattributes": {
+    "regions": {
+      "換行規則": "0a955493ffc927e4d7622df6820a4fdf29abd389a5d75778da201c5c58c09985"
+    }
+  },
+  ".gitignore": {
+    "regions": {
+      "祕密與本機檔": "b47c00b2f8a1c1dca924c70fc7a45bed716d822ed655549593fd85ac8ea69528"
+    }
+  },
+  "AGENTS.md": {
+    "regions": {
+      "共用制度": "8bb95a5bc4efdbd65cb93d0970af94e95ca251660293973785a74806c3e8e8ee",
+      "按需讀取": "00b67a2cec1172539406c0b48ac494b9a3e7b441b4712de0ccf1254a4a9569f3"
+    }
+  },
+  "ARCHITECTURE.md": {
+    "regions": {
+      "共用結構": "862ee9b6e7b89621d9c690f16e530aa6a85970357ce7ce24ddc87bc0160f7122"
+    }
+  },
+  "CLAUDE.md": {
+    "whole": "7c8dfd6a66ffe34e39388343ff3e5eb20d74ed59a6455ee7c8b062ed7b1ce404"
+  },
+  "README.md": {
+    "regions": {
+      "協作方式": "81c55c409c2b93b3580eada4aa905588f4c38990b7a0af72ca141bfce6690fbf"
+    }
+  },
+  "docs/doc-guide.md": {
+    "regions": {
+      "共用文件規定": "5c13141b438a836a1c4d22671821ce926e6dcdf3699c7bb739c2539e2ae073a9"
+    }
+  },
+  "docs/glossary.md": {
+    "regions": {
+      "共用名詞": "631a548d7dbf28a1d31fd75ce13c02199280072f8141a8a8ec2ccd631a994f0f",
+      "檔頭": "748391940ec1bfc0f06d75008e6a409e282d4d44d839f37e827e900476106dca"
+    }
+  },
+  "docs/history.md": {
+    "regions": {
+      "檔頭": "9d8f1648260494f3a2ea726c6107332f062fc52766752cf8904349af0216fae6"
+    }
+  },
+  "docs/rationale.md": {
+    "regions": {
+      "共用規則的理由": "abcfc898f657e669c7c7722675e4b625c30bcb70796ca086a514418002691e60",
+      "檔頭": "41a1141a2f75c967ffad3fcb361222e5bd7f7d0d5a64838b2c1e79be4a4b907b"
+    }
+  },
+  "docs/roadmap.md": {
+    "regions": {
+      "檔頭": "bc77a50e69eb5399dcb0b0b45f7830aa48efd3a4363d3756ab3be336d7bab038"
+    }
+  }
+}
+
+
+def fingerprint(value):
+    raw = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
+    return hashlib.sha256(raw.encode('utf-8')).hexdigest()
+
+
+def region_text(text, name):
+    lines = text.splitlines()
+    prefix = '<!-- ' if any(line.startswith('<!-- ' + name + '開始') for line in lines) else '# '
+    starts = [i for i, line in enumerate(lines) if line.startswith(prefix + name + '開始 ')]
+    end = prefix + name + '結束' + (' -->' if prefix == '<!-- ' else '')
+    if len(starts) != 1 or lines.count(end) != 1 or lines.index(end) <= starts[0]:
+        raise ValueError('區段標記缺失、重複或順序有誤：' + name)
+    return '\n'.join(lines[starts[0]:lines.index(end) + 1])
+
+
+def wiring_parts(text, keys):
+    """以事件、分組條件和處理器為單位。允許專案另加接線與禁止條目。"""
+    data = json.loads(text)
+    parts = {}
+    for key in keys:
+        value = data
+        for field in key.split('.'):
+            value = value[field]
+        if key == 'hooks':
+            for event, groups in value.items():
+                for group in groups:
+                    for handler in group['hooks']:
+                        parts.setdefault('hooks.' + event, []).append(
+                            fingerprint([group.get('matcher'), handler]))
+        elif key == 'permissions.deny' and isinstance(value, list):
+            parts[key] = [fingerprint(item) for item in value]
+        else:
+            raise ValueError('設定鍵格式不符：' + key)
+    return parts
+
+
+def managed_problems():
+    bad = []
+    for rel, spec in MANAGED.items():
+        path = pathlib.Path(rel)
+        if not path.is_file():
+            continue  # 缺檔由第 11 項列出
+        try:
+            text = path.read_text(encoding='utf-8')
+            if 'whole' in spec and fingerprint(text) != spec['whole']:
+                bad.append(rel + ' 與部署範本不同')
+            for name, expected in spec.get('regions', {}).items():
+                if fingerprint(region_text(text, name)) != expected:
+                    bad.append('%s 的「%s」與部署範本不同' % (rel, name))
+            if 'keys' in spec:
+                current = wiring_parts(text, spec['keys'])
+                for key, expected in spec['parts'].items():
+                    if any(current.get(key, []).count(item) != 1 for item in expected):
+                        bad.append('%s 的 %s 缺少、重複或改動了共用設定' % (rel, key))
+        except (OSError, ValueError, KeyError, AttributeError, TypeError) as exc:
+            bad.append('%s 無法核對共用內容：%s' % (rel, exc))
+    return bad
+
+
+def reference_problems(files):
+    """只查共用協作文件，避免誤報專案自己的其他文件與範例。"""
+    pattern = re.compile(r'(?<![A-Za-z0-9_])Q\d+(?![A-Za-z0-9_])|範本說明\s*第?\s*\d+(?:\.\d+)*\s*節|見\s*3\.\d+(?!\d)')
+    return ['%s:%d 引用未部署的範本章節或決策編號：%s' % (path, n, match.group())
+            for path in files if path.as_posix() in REQUIRED_PATHS
+            for n, line in enumerate(strip_code(path.read_text(encoding='utf-8')).splitlines(), 1)
+            if (match := pattern.search(line))]
+
+
+def required_index_problems():
+    """Git 的 stage 0 一般檔案才會跟著下一次提交到別台機器。"""
+    listing = git_out('ls-files', '--stage', '-z', '--', *REQUIRED_PATHS)
+    if listing is None:
+        return ['無法讀取 Git 暫存區']
+    regular = set()
+    for entry in listing.split('\0'):
+        if entry:
+            meta, path = entry.split('\t', 1)
+            mode, _, stage = meta.split()
+            if stage == '0' and mode in ('100644', '100755'):
+                regular.add(path)
+    return [rel for rel in REQUIRED_PATHS if rel not in regular or
+            not pathlib.Path(rel).is_file() or pathlib.Path(rel).is_symlink()]
+
+
 def check_staged_consistency():
     """本次文件／檢查器不得部分 stage，才能用工作樹檢查證明提交內容。"""
     def names(*args):
@@ -883,7 +1177,7 @@ def check_staged_consistency():
         return set(filter(None, p.stdout.split('\0')))
     staged = names('--cached')
     dirty = names()
-    return sorted(p for p in staged & dirty if p.endswith('.md') or p == 'tools/check_system.py')
+    return sorted(p for p in staged & dirty if p.endswith('.md') or p in REQUIRED_PATHS)
 
 
 def main():
@@ -895,9 +1189,14 @@ def main():
     args = ap.parse_args()
 
     if args.staged:
+        missing = required_index_problems()
+        if missing:
+            print('[index] 暫存區或工作樹缺少必備的一般檔案：' + '、'.join(missing))
+            print('判定：未達成——必備檔案不齊')
+            return 2
         partial = check_staged_consistency()
         if partial:
-            print('[index] 🔴 本次文件／檢查器有未暫存變更，請先核對並重新 stage：' + '、'.join(partial))
+            print('[index] 🔴 本次文件／必備檔有未暫存變更，請先核對並重新 stage：' + '、'.join(partial))
             return 2
     files, gone = split_missing(tracked_md())
     others, gone_others = split_missing(tracked(*PLACEHOLDER_GLOBS))
@@ -1011,6 +1310,8 @@ def main():
         print(f'[history] 改了專用規則或例外的 commit 都同時改了 {HISTORY_FILE}')
 
     structure = check_structure(files)
+    structure += managed_problems()
+    structure += reference_problems(files)
     if structure:
         problems += len(structure)
         print(f'[struct]  🔴 {len(structure)} 處結構問題：')

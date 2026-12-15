@@ -41,6 +41,7 @@ import ast
 import json
 import pathlib
 import re
+import runpy
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -137,7 +138,12 @@ GUIDE_FILE = 'docs/doc-guide.md'
 GUIDE_REGION = ('<!-- 共用文件規定開始', '<!-- 共用文件規定結束 -->')
 GUIDE_HEAD = ('> **本檔回答**：新內容該寫進哪份文件；每份文件放什麼、不放什麼、怎麼寫、誰能寫。'
               '東西在哪看 [`ARCHITECTURE.md`](../ARCHITECTURE.md)。本區段是範本的結構表與文件規定；'
-              '專案自己新增的文件寫在下方「專案文件」。')
+              '專案自己新增的文件寫在下方「專案文件」。\n\n'
+              '**快速查找**　[內容放哪](#內容放哪) · [文件一覽](#文件) · [機制](#機制) · '
+              '[常態入口預算](#常態入口預算) · [專案文件](#專案文件)\n\n'
+              '**各檔寫法**　[規則](#agentsmd) · [交接](#handoffmd) · [使用說明](#readmemd) · '
+              '[結構](#architecturemd) · [路線圖](#docsroadmapmd) · [理由](#docsrationalemd) · '
+              '[歷史](#docshistorymd) · [名詞](#docsglossarymd)')
 SHORT_HEAD = ('每個專案都有的共用文件與機制。每份放什麼、不放什麼、怎麼寫、誰能寫，見 '
               '[`docs/doc-guide.md`](docs/doc-guide.md)。必備＝每個部署專案都有；條件式＝條件成立才建；'
               '選用＝專案自己決定。')
@@ -513,6 +519,31 @@ def kit_text():
     return build(*load_source())
 
 
+def stamp_managed(files, owners):
+    """使用部署檢查器相同的分段與 JSON 正規化函式，產出可離線比對的摘要。"""
+    rel = 'tools/check_system.py'
+    checker = runpy.run_path(str(FILES / (rel + SUFFIX)))
+    digest = checker['fingerprint']
+    managed = {}
+    for path, entry in owners.items():
+        text = files[path]
+        kind = entry['update']
+        if kind == 'whole':
+            managed[path] = {'whole': digest(text)}
+        elif kind == 'regions':
+            names = (r['name'] for r in entry['regions'])
+            managed[path] = {'regions': {n: digest(checker['region_text'](text, n)) for n in names}}
+        elif kind == 'wiring':
+            keys = entry['keys']
+            managed[path] = {'keys': keys, 'parts': checker['wiring_parts'](text, keys)}
+    data = json.dumps(managed, sort_keys=True, ensure_ascii=False, indent=2)
+    result, count = re.subn(r'^MANAGED = \{(?:\n.*?^)?\}$', lambda _: 'MANAGED = ' + data,
+                            files[rel], flags=re.M | re.S)
+    if count != 1:
+        raise KitError('找不到唯一的共用內容摘要區段')
+    return result
+
+
 def load_bootstrap(files):
     owners = json.loads(read_lf(SOURCE / 'owners.json'))['files']
     return build_bootstrap(files, read_lf(INSTALLER), read_lf(SYNC), owners)
@@ -577,6 +608,16 @@ def main(argv=None):
         build(prose, files)  # the package text must still assemble
         owners = json.loads(read_lf(SOURCE / 'owners.json'))['files']
         markers = marker_problems(files, owners, version)
+        checker = 'tools/check_system.py'
+        summary = stamp_managed(files, owners)
+        if summary != files[checker]:
+            if args.check:
+                structure_stale += 1
+                print('build_kit: 共用內容摘要與來源不一致')
+            else:
+                write_lf(FILES / (checker + SUFFIX), summary)
+                print('build_kit: 已重生共用內容摘要')
+            files[checker] = summary
         outputs = ((BOOTSTRAP, load_bootstrap(files)),)
     except (KitError, OSError, SyntaxError) as exc:
         print('build_kit: ' + str(exc))

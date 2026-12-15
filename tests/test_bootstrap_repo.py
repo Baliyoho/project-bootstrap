@@ -81,6 +81,78 @@ class BootstrapRepoTests(unittest.TestCase):
         floor = re.search(r'requires-python\s*=\s*">=(\d+)\.(\d+)"', text).groups()
         self.assertEqual(tuple(int(n) for n in floor), installer.MIN_PY)
 
+    def test_resume_initial_setup(self):
+        for conflict in (False, True):
+            target = self.base / str(conflict)
+            target.mkdir()
+            if conflict:
+                (target / 'HANDOFF.md').write_text('original', encoding='utf-8')
+            target, done = self.install(target.name)
+            self.assertEqual(done.returncode, 0, done.stdout)
+            name = 'HANDOFF.md.bootstrap-new' if conflict else 'HANDOFF.md'
+            self.assertIn('從 0-4 處理 ' + name + ' 的第一批工作', done.stdout.splitlines()[-1])
+            tasks = (target / name).read_text(encoding='utf-8')
+            self.assertIn('專用規則 1、2', tasks)
+            self.assertIn('docs/rationale.md', tasks)
+            if conflict:
+                self.assertEqual((target / 'HANDOFF.md').read_text(encoding='utf-8'), 'original')
+            skill = target / '.claude/skills/handoff'
+            entry = (skill / 'SKILL.md').read_text(encoding='utf-8')
+            self.assertLess(entry.index('繼續首次建制'), entry.index('有 `AGENTS.md` ＋ `HANDOFF.md`'))
+            self.assertIn('既有專案缺遠端仍照模式 A 停下', entry)
+            self.assertIn('HANDOFF.md.bootstrap-new', (skill / 'mode-0.md').read_text(encoding='utf-8'))
+
+    def test_managed_files_and_index(self):
+        target, done = self.install('managed')
+        self.assertEqual(done.returncode, 0, done.stdout)
+        for rel in [*owners(), installer.ANSWERS_FILE]:
+            self.git(target, 'add', '--', rel)
+
+        def check(code, needle=''):
+            r = subprocess.run([sys.executable, '-X', 'utf8', 'tools/check_system.py', '--staged'],
+                               cwd=target, capture_output=True, text=True, encoding='utf-8')
+            self.assertEqual(r.returncode, code, r.stdout + r.stderr)
+            self.assertIn(needle, r.stdout)
+
+        def put(rel, text):
+            (target / rel).write_text(text, encoding='utf-8')
+            self.git(target, 'add', '--', rel)
+
+        check(0)
+        self.git(target, 'update-index', '--force-remove', '--', 'docs/history.md')
+        check(2, 'docs/history.md')
+        self.git(target, 'add', '--', 'docs/history.md')
+        check(0)
+        for rel, modify, needle in (
+                ('AGENTS.md', lambda s: s.replace('推不上去就不算', '改動'), '共用制度'),
+                ('.codex/rules/handoff.rules', lambda s: '', '與部署範本不同'),
+                ('README.md', lambda s: s + '\n見 Q49。\n', '引用未部署'),
+                ('README.md', lambda s: s + '\n見範本說明第 3.11 節。\n', '引用未部署'),
+                ('docs/roadmap.md', lambda s: s + s.splitlines()[-1] + '\n', 'ID 重複'),
+                ('docs/roadmap.md', lambda s: s.replace(' | 相依 |', ' |'), '欄位「相依」')):
+            original = (target / rel).read_text(encoding='utf-8')
+            put(rel, modify(original))
+            check(2, needle)
+            put(rel, original)
+        for rel in ('AGENTS.md', 'README.md', 'tools/verify_state.py'):
+            put(rel, (target / rel).read_text(encoding='utf-8') + '\n# Project\n')
+        rel = '.claude/settings.json'
+        data = json.loads((target / rel).read_text(encoding='utf-8'))
+        data['permissions']['deny'].append('Bash(project-only)')
+        data['permissions']['allow'] = []
+        put(rel, json.dumps(data))
+        check(0)
+        original = json.dumps(data)
+        data['permissions']['deny'].pop(0)
+        put(rel, json.dumps(data))
+        check(2, 'permissions.deny')
+        put(rel, original)
+        rel = '.codex/hooks.json'
+        data = json.loads((target / rel).read_text(encoding='utf-8'))
+        data['hooks'].pop('SessionStart')
+        put(rel, json.dumps(data))
+        check(2, 'hooks.SessionStart')
+
     def test_empty_folder_matches_owners_and_target_shape(self):
         target, done = self.install('empty')
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)

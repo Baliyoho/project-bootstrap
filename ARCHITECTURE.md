@@ -144,6 +144,9 @@
 同一份內容存在於多個地方的，只有下面這些。改權威的那一份，其餘照箭頭覆蓋；規則見 [AGENTS.md](AGENTS.md) 專用規則 4、5，動副本或接線的坑在操作食譜 kit-change。
 
 ```text
+src/kit/owners.json 與受管範本
+  └─→ tools/build_kit.py → tools/check_system.py.tmpl 內的共用內容摘要 → bootstrap.py
+
 docs/glossary.md 標為 deploy 的共用名詞
   └─→ tools/build_kit.py → src/kit/files/docs/glossary.md.tmpl 的共用名詞段 → bootstrap.py
 

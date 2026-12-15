@@ -719,10 +719,10 @@ def step_repo_documents():
     title = '本 repo 協作文件'
     checker = product_checker()
     roadmap = (ROOT / 'docs/roadmap.md').read_text(encoding='utf-8')
-    ids = checker.roadmap_ids(roadmap)
+    ids, table_problems = checker.roadmap_table(roadmap)
     with pushd(ROOT):
         files = [p for p in checker.tracked_md() if p.is_file() and not p.as_posix().startswith('src/kit/files/')]
-        problems = repo_structure_problems(checker, files)
+        problems = repo_structure_problems(checker, files) + table_problems
         stray = repo_structure_problems(checker, files + [pathlib.Path('docs/no-such-index-entry.md')])
     problems += ['HANDOFF.md 提到項目 %s，docs/roadmap.md 的項目表沒有這個 ID' % i for i in
                  checker.handoff_unknown_ids((ROOT / 'HANDOFF.md').read_text(encoding='utf-8'), ids)]

@@ -251,6 +251,8 @@ def first_tasks(conflicts, blanks, answers):
     """安裝後 agent 的第一批工作，照決策書 v3 Q49 的順序。"""
     tasks = ['補寫 `ARCHITECTURE.md` 的「專案本體」、`README.md` 與 `docs/roadmap.md`，照實寫；'
              '還沒有程式碼就寫「尚未有程式碼」。']
+    tasks.append('核對專用規則 1、2，在 `docs/rationale.md` 的對應段落補入實際理由與日期。'
+                 '驗收時逐段檢查：空白或仍有「部署後填」就列為未完成，已有理由的保留，不編造事故。')
     hint = answers.get('VERIFY_TARGETS', '').strip()
     tasks.append('填 `tools/verify_state.py` 要查證的項目（%s）。'
                  % ('訪談的答案：「%s」' % hint if hint else '訪談沒有答案，先問使用者'))
@@ -271,7 +273,7 @@ def first_tasks(conflicts, blanks, answers):
 
 
 def handoff_text(template, written, conflicts, blanks, answers, now):
-    """HANDOFF.md：「工作中」是「無（已交棒）」，下一步列第一批工作，讓 agent 照平常接棒接手。"""
+    """HANDOFF.md：「工作中」是「無（已交棒）」，下一步列第一批工作，從模式 0 的 0-4 繼續。"""
     text = template.replace('HH:MM', now.strftime('%H:%M'), 1)
     lines = text.split('\n')
     try:
@@ -366,7 +368,13 @@ def install(target, kit, answers, now=None, init_git=True, out=print):
     out('骨架 v%s 已寫入 %d 個檔%s；逐檔雜湊%s。' % (
         kit['version'], len(writes), '，%d 個衝突寫成 %s' % (len(conflicts), SIDECAR) if conflicts else '',
         '有 %d 個不符' % len(bad) if bad else '全部相符'))
-    out('下一步：在這個資料夾開 Claude Code 或 Codex，說「接棒」；第一批工作寫在 HANDOFF.md。')
+    if not bad and not note.startswith('FAIL'):
+        first = 'HANDOFF.md' + (SIDECAR if 'HANDOFF.md' in conflicts else '')
+        mode = '.claude/skills/handoff/mode-0.md'
+        if mode in conflicts:
+            mode += SIDECAR
+        out('下一步：在這個資料夾開 Claude Code 或 Codex，說「請繼續首次建制，讀 %s，從 0-4 處理 %s 的第一批工作」。'
+            % (mode, first))
     return 1 if bad or note.startswith('FAIL') else 0
 
 

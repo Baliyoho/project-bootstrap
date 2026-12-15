@@ -362,7 +362,8 @@ def step_product_documents(dest):
                          + '\n> 最後更新：2026-11-08\n'), False),
     )
     nested_rel = 'docs/roadmap.md'
-    nested_control = '# fixture\n\n> 最後更新：2026-11-08\n\n[x](../README.md)\n\n## 目標與分期\n\n## 項目\n'
+    nested_control = re.sub(r'(?m)^> 最後更新：.*$', '> 最後更新：2026-11-08',
+                            read_lf(dest / nested_rel), count=1) + '\n[x](../README.md)\n'
     nested_cases = (
         ('巢狀文件有效日期與連結', nested_control, True),
         ('巢狀文件缺失', None, False),
@@ -1267,6 +1268,27 @@ def step_deployed_structure(dest):
                                r.stdout.strip().replace('\n', ' / ')[-140:]))
     try:
         case('部署原樣', 0, '[struct]  必備路徑')
+        git(['update-index', '--force-remove', '--', 'docs/history.md'], dest)
+        for enabled in (True, False):
+            if not enabled:
+                write_lf(checker, saved[checker].replace('missing = required_index_problems()', 'missing = []'))
+                git(['add', '--', 'tools/check_system.py'], dest)
+            result = run([sys.executable, '-X', 'utf8', 'tools/check_system.py', '--staged'], cwd=dest)
+            if result.returncode != (2 if enabled else 0) or (enabled and 'docs/history.md' not in result.stdout):
+                problems.append('必備檔只留在工作樹，暫存核對啟用=%s：exit %s' % (enabled, result.returncode))
+        write_lf(checker, saved[checker])
+        git(['add', '--', 'docs/history.md', 'tools/check_system.py'], dest)
+        for body, function, reason in (
+                (saved[readme].replace('<!-- 協作方式結束 -->', '改動\n<!-- 協作方式結束 -->'),
+                 'managed_problems()', '「協作方式」與部署範本不同'),
+                (saved[readme] + '\n見範本說明第 3.11 節及 Q49。\n',
+                 'reference_problems(files)', '引用未部署')):
+            write_lf(readme, body)
+            case(reason, 2, reason)
+            write_lf(checker, saved[checker].replace('structure += ' + function, 'structure += []'))
+            case('停用後：' + reason, 0)
+            write_lf(checker, saved[checker])
+        write_lf(readme, saved[readme])
         glossary.unlink()
         case('缺必備檔', 2, '缺必備的 docs/glossary.md')
         write_lf(glossary, glossary_text)
@@ -1323,7 +1345,7 @@ def step_deployed_structure(dest):
     record('OK', title, '部署的 check_system 第 11 項：必備路徑 %d 個等於結構表的必備（資料夾展開）、段落標題 %d 份與範本一致；'
            '%d 個情境（缺檔、缺標題、孤兒文件、文件指南沒有它的一節或缺一欄、專案本體不存在的路徑擋下；擇一標題、'
            '列進索引與文件指南、資料夾列進索引、封存區、存在的路徑放行），停用後同一反例不再報出（整項與文件指南那一半各停一次）'
-           '（只查在不在，不查內容）%s'
+           '；另查暫存必備檔、產生區段與未部署引用%s'
            % (len(required), len(headings), len(cases), gap))
     return True
 
@@ -1470,6 +1492,16 @@ def step_deployed_documents(dest, tmp):
             case('編號欄寫成 %s' % shape, 0)
         write_lf(roadmap, saved[roadmap].rstrip('\n') + '\n| R9 之後的事 | 第九件事 | 通過 | — | P2 | 🤝 |\n')
         case('編號欄還有別的字', 2, '提到項目 R9')
+        write_lf(files['HANDOFF.md'], handoff)
+        for body, reason in (
+                (saved[roadmap] + '| **R1** | 第二件 | 通過 | — | P2 | AI |\n', 'ID 重複：R1'),
+                (saved[roadmap].replace(' | 優先 |', ' | 未知欄 |'), '欄位「優先」缺少'),
+                (saved[roadmap] + '| R2 | 第二件 | 通過 | — | P2 |\n', '欄位不齊')):
+            write_lf(roadmap, body)
+            case(reason, 2, reason)
+            write_lf(checker, saved[checker].replace('bad.extend(errors)', 'pass'))
+            case('停用路線圖欄位核對：' + reason, 0)
+            write_lf(checker, saved[checker])
         write_lf(roadmap, saved[roadmap])
         write_lf(files['HANDOFF.md'], handoff)
         write_lf(files['docs/rationale.md'], orphan)

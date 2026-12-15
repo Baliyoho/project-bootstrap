@@ -37,7 +37,7 @@ python3 bootstrap.py --target <新專案資料夾>
 ```
 
 2. 程式一次問完訪談（專案名、GitHub owner/repo、憑證檔、運行目錄、時區…），把骨架寫進資料夾、逐檔比對雜湊；不在 Git 工作樹裡時 `git init`。**已存在的同名檔一律不覆寫**，新內容寫到旁邊的 `<路徑>.bootstrap-new`。不能互動時用 `--answers <檔案.json>`、`--set KEY=VALUE` 與 `--non-interactive`。
-3. 在那個資料夾開 Claude Code 或 Codex，說「接棒」。安裝程式已把第一批工作寫進 `HANDOFF.md`：補寫需要理解專案的檔、合併 `.bootstrap-new`、回答留空的題目、先本機驗收再建 GitHub repo 首次推送、跑遠端與工具驗收。做法在 handoff skill 的 `mode-0.md`。
+3. 在那個資料夾開 Claude Code 或 Codex，照安裝程式印出的指令繼續首次建制。從模式 0 的 0-4 讀取 `HANDOFF.md`（同名衝突時讀 `HANDOFF.md.bootstrap-new`）：補寫需要理解專案的檔、合併 `.bootstrap-new`、回答留空的題目、先本機驗收再建 GitHub repo 首次推送、跑遠端與工具驗收。做法在 handoff skill 的 `mode-0.md`。
 
 已部署的專案升級：
 
@@ -53,7 +53,7 @@ python3 bootstrap.py update --target <專案>
 mkdir -p ~/.claude/skills/handoff && cp <某個已部署專案>/.claude/skills/handoff/*.md ~/.claude/skills/handoff/
 ```
 
-Codex 放 `~/.codex/skills/handoff/`，同樣那七個檔；少複製一個，入口就會指向不存在的檔。沒裝全域副本也可以：自己跑 `bootstrap.py`，再開 session 說「接棒」，結果一樣。
+Codex 放 `~/.codex/skills/handoff/`，同樣複製全部程序檔；少複製一個，入口就會指向不存在的檔。沒裝全域副本也可以：自己跑 `bootstrap.py`，再開 session 照安裝輸出繼續首次建制。
 
 ## 開發與驗證
 
