@@ -45,9 +45,9 @@ import subprocess
 import sys
 import tempfile
 
-# Python 版本下限（查核報告 F14）。在檔頭就擋，訊息要說「版本太舊」：高於下限的 API 不會在
-# 啟動時失敗，而是執行到那一行才炸，那種形狀沒人會聯想到版本。跟安裝程式、開發環境同一個下限
-# （2026-11-21 使用者選定全部對齊 3.12），由「Python 版本下限」那一項檢查釘住。
+# Python 版本下限（F14）。在檔頭就擋，訊息要說「版本太舊」：高於下限的 API 不會在
+# 啟動時失敗，而是執行到那一行才炸，那種形狀沒人會聯想到版本。跟安裝程式、開發環境同一個下限，
+# 由「Python 版本下限」那一項檢查釘住。
 MIN_PY = (3, 12)
 if sys.version_info < MIN_PY:
     sys.exit('需要 Python %d.%d 以上，本機是 %d.%d——請改用較新的 python'
@@ -62,10 +62,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # --all 的預設根目錄。其他位置用 --root 指定，不必改程式；固定範圍用私人 inventory。
 ROOTS = (pathlib.Path.home() / 'Desktop',)
 
-# 每個範本怎麼更新，2026-11-11 起只寫在 src/kit/owners.json（P2 第 5 片）。以前這裡另有
-# 一份手寫清單，靠 test_package_repo 逐檔對照兩邊；兩個家遲早會分岔，所以改成從那份讀。
-# 下面幾個名字照舊，只是值由它算出來。whole／seed 是通用的：整份換／不碰。其他三種
-# 每個檔都有專屬的處理程式，所以 owners.json 多一個或少一個這種檔就停，不猜怎麼處理。
+# 每個範本怎麼更新只寫在 src/kit/owners.json，下面幾個名字的值都由它算出來，這裡不另列一份。
+# whole／seed 是通用的：整份換／不碰。其他三種每個檔都有專屬的處理程式，
+# 所以 owners.json 多一個或少一個這種檔就停，不猜怎麼處理。
 OWNERS_FILE = ROOT / 'src' / 'kit' / 'owners.json'
 
 
@@ -107,7 +106,7 @@ OWNERS = load_owners()
 UPDATES = {rel: entry['update'] for rel, entry in OWNERS.items()}
 
 # 整份覆蓋就對的檔：純制度內容，沒有任何專案專屬的值。
-# handoff skill 2026-11-10 起是一個目錄（決策書 F22）：入口 SKILL.md 加模式／理由檔；2026-11-16.4 起多一個環境差異檔 env.md。
+# handoff skill 是一個目錄：入口 SKILL.md 加模式、理由與環境差異檔。
 # 模式檔排在入口前面寫：寫到一半失敗時，舊入口還在而且不會提到模式檔，多出來的檔不會被讀到；
 # 反過來先換入口，就會留下一個指向不存在檔案的新入口。
 SKILL_DIR = '.claude/skills/handoff/'
@@ -131,11 +130,11 @@ WIRING = by_update(UPDATES, 'wiring')
 OWNED_SCRIPTS = ('git-freshness.sh', 'pre-push-handoff.sh')
 CODEX_WIRING = '.codex/hooks.json'
 CODEX_LAUNCHER = '.claude/hooks/codex-hook.cmd'
-# Codex 的執行規則（2026-12-08，Q68 (a)）：有 Codex 接線的專案就補上，跟 Windows 啟動器同一個條件。
+# Codex 的執行規則（Q68 (a)）：有 Codex 接線的專案就補上，跟 Windows 啟動器同一個條件。
 CODEX_RULES = '.codex/rules/handoff.rules'
 
-# Antigravity 的接線（`.agents/hooks.json`）2026-11-13 隨需求決策書 v3 D8 移出部署包。
-# 已部署專案裡的那份不會被同步或刪除，要不要清掉由使用者決定。
+# Antigravity 的接線（`.agents/hooks.json`）不在部署包（v3 D8）：已部署專案裡的那份
+# 不同步也不刪，要不要清掉由使用者決定。
 
 # 只補單一欄位／單一行，其餘歸專案自己。
 PARTIAL = by_update(UPDATES, 'lines')
@@ -146,25 +145,23 @@ INSTANCE = by_update(UPDATES, 'seed')
 
 # 版本更替表（D16）：新穩定版生效時，已部署專案裡的舊檔名與舊位置改成新的。只搬檔，內容
 # 原樣保留；搬完才輪到區段與欄位的更新，所以更新算在新路徑上。新舊兩邊都有檔時不搬，列
-# MIGRATE 要人工合——哪一份才是真的只有人知道。v4 的三項由使用者 2026-12-03／12-05 定案。
+# MIGRATE 要人工合——哪一份才是真的只有人知道。
 MOVES = (('ARCHITECT.md', 'ARCHITECTURE.md'),
          ('docs/ai-notes/roadmap.md', 'docs/roadmap.md'),
          ('tools/check_docs.py', 'tools/check_system.py'))
 BUSY_FIELD = '- **工作中**：無（已交棒）'
-# v4 的 HANDOFF 欄位名（2026-12-08，期 1 B-3）：舊名 → 新名。hook 只讀「工作中」，不受影響。
+# v4 的 HANDOFF 欄位名：舊名 → 新名。hook 只讀「工作中」，不受影響。
 HANDOFF_RENAMES = (('- **待續分支**', '- **工作分支**'), ('權威分支：', '預設分支：'),
                    ('## 服務查證與期望快照', '## 專案驗證與期望快照'))
 VERIFY_FIELD = '- **驗證指令**：%s'
 DEFAULT_VERIFY = '`python -X utf8 tools/verify_state.py`（沒有 `python` 就用 `python3`）'
 OUTSIDE_SECTION = ['## repo 外成果', '',
                    '- <未填：有 repo 外的成果就寫位置、已確認的狀態、待辦；沒有就寫「無」>', '']
-# .gitignore 2026-12-08 從「只補 .claude/.bootstrap-version 與 .obsidian/ 兩行」改成產生的
-# 區段（F43a）：範本給的排除規則整段發，專案自己要排除的檔寫在標記外。只補兩行的話，舊專案
-# 永遠拿不到其餘的排除規則，而且沒有徵兆。
-# CLAUDE.md 2026-12-09 從逐行補 import 改成整份換（Q65：只由程式寫，恰好 `@AGENTS.md` 一行）。
+# .gitignore 是產生的區段（F43a）：範本給的排除規則整段發，專案自己要排除的檔寫在標記外。
+# 只補幾行的話，舊專案永遠拿不到其餘的排除規則，而且沒有徵兆。
+# CLAUDE.md 整份換（Q65：只由程式寫，恰好 `@AGENTS.md` 一行）。
 # 已發布過的版本照樣換掉；專案自己加過內容的，當客製漂移拒絕，要人工比對後才換。
-# AGENTS.md 2026-11-14 從 INSTANCE 搬到 PARTIAL（v3 Q34 前置）：v3 把必守條件放進 AGENTS.md
-# 開始／結束標記之間的「共用制度」，新版 skill 也指向那一節。只同步 skill 的話，舊專案的
+# AGENTS.md 屬於 PARTIAL：必守條件在開始／結束標記之間的「共用制度」，skill 也指向那一節。只同步 skill 的話，舊專案的
 # skill 會指向一節不存在的內容，而且沒有任何徵兆。所以同步器只管標記之間那一段：
 # 有就整段換成權威版，沒有就插在第一個「## 」標題前面；標記外的內容一個字都不動。
 # 舊版的交接段落（開工第一件事、跨模型／跨機器協作規範）可能跟新條件重疊或矛盾，
@@ -179,7 +176,7 @@ SHARED_REGION = '共用制度'
 SHARED_START = '<!-- %s開始' % SHARED_REGION
 SHARED_END = '<!-- %s結束 -->' % SHARED_REGION
 LEGACY_HANDOFF_HEADINGS = ('## 開工第一件事', '## 跨模型／跨機器協作規範')
-# 2026-11-21（v3 Q58，取代 Q56 的接續編號）：專案規則放在結束標記後「## 專案專用」的「### 專用規則」，
+# 專案規則（v3 Q58）放在結束標記後「## 專案專用」的「### 專用規則」，
 # 從 1 自己編號。舊專案標記外的「## 鐵律」、或 Q56 版緊接在結束標記後的編號清單，是專案自己的內容，
 # 同步不改寫，只提示人工搬。
 LEGACY_RULES_HEADING = '## 鐵律'

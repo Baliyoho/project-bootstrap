@@ -463,6 +463,8 @@ HISTORY_PAIR_REVIEWED = {
     '0f7cfdbb9c32076db338b21bcb95cfcc7d62c794': '共用規則 2 的「待續分支」改「工作分支」（2026-11-24 已記的名詞改名），'
                                                 '路線圖第 16 行誤植一個字元',
     'a10188a4b41f6666cd29bbcdc9dcd6ebb0a78dc2': '刪掉路線圖第 1、16 行誤植的字元',
+    '27d31d9d786b455a212a76cba35fd0f31fc651c5': '實施計畫、名詞表只刪經過與修指路（能力表改指來源 capabilities.json）',
+    '0f836b1def4beaddcb0b0a614ff38f97bbdd5578': '路線圖兩處需求項次 45／F29 改成 10／F29',
 }
 
 

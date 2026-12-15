@@ -75,7 +75,7 @@
 | [tools/build_kit.py](tools/build_kit.py) | 由 `src/kit/` 生成 `bootstrap.py`；`kit_text()` 在記憶體組出部署包全文給驗證器與同步器；`--check` 只比對 |
 | [tools/sync_project.py](tools/sync_project.py) | **部署包的發佈工具**：把最新內容推到已部署的專案，保留專案自己的設定；`AGENTS.md` 只換共用制度標記之間。寫入前核對兩個平台的驗證紀錄；只改檔案，不 commit |
 | [VERSION](VERSION) | 一行版本號，等於部署包的版本行；各專案的開場 hook 抓它判斷自己落後沒有 |
-| [CHANGELOG.md](CHANGELOG.md) | 部署包的逐版變更與每一版的理由，新的在上面 |
+| [CHANGELOG.md](CHANGELOG.md) | 部署包的逐版變更與已部署專案要做什麼，新的在上面；理由在理由檔與歷史紀錄 |
 
 #### 文件
 
