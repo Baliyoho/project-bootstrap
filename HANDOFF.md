@@ -1,7 +1,7 @@
 # HANDOFF — 工作交接狀態
 
-- **交接時間**：2026-12-15 18:01（+08）
-- **交棒者**：Codex CLI／Mac（部署結構修正與審查複核）
+- **交接時間**：2026-12-15 18:20（+08）
+- **交棒者**：Claude Code／Mac（未部署引用誤報修正、兩份結構檢查退役）
 
 ## 任務目標
 
@@ -11,14 +11,14 @@
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：`v4_draft`
-- **工作中**：Mac ／ Claude Code ／ ㊣　12.15.17｜未部署引用誤報｜工作中｜交棒0次（開工 2026-12-15 18:07 +08）
+- **工作中**：無（已交棒）
 - **骨架版本**：`2026-12-14.2`
 - 本機能力：三台 git push 都可用。Mac mini：Python 3.15.2，有 `uv`、`.venv`、Codex CLI 0.174.0；`claude` 不在 PATH，由 `CLAUDE_CODE_EXECPATH` 指到。MacBook Pro：Python 3.13.7，沒有 `uv` 與 `.venv`（驗證器不跑要 `markdown-it-py` 的三支測試，不影響）；12-15 用 Homebrew 裝了 Codex CLI 0.177.4，沒登入。Windows 11：Python 3.13.15（用 `python`，`python3` 是替身），沒有 `uv` 與 `.venv`，有 Codex CLI 0.174.0。
 
 ## 目前進度
 
 - 期 4 文件結構整理中，見[路線圖的各期進度](docs/roadmap.md#各期進度)與[項目表](docs/roadmap.md#項目)。部署結構修正已推到 `d454170`，含首次建制分流、理由核對、暫存必備檔、共用內容摘要、路線圖檢查與指南導覽。12-15 再修未部署引用誤報（`9535bfb`），部署內容 `e09a406ff12b`，尚未發布。
-- Windows 首次部署驗證改驗這份內容，macOS 紀錄已在 [deploy-verified.json](docs/deploy-verified.json)。已部署專案未同步。
+- Windows 首次部署驗證改驗 `e09a406ff12b`，macOS 紀錄已在 [deploy-verified.json](docs/deploy-verified.json)。已部署專案未同步。
 - 兩份結構檢查已退役、封存到 `archive/docs/`，還沒定論的整合在 [結構檢查待定](docs/結構檢查待定.md)。
 
 ## 未完成／下一步
@@ -46,12 +46,12 @@
 ## 專案驗證與期望快照
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
-- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-15 18:01（+08），`--staged` 判定：通過——快速驗證 57 項全部通過；部署包測試沿用本機 2026-12-15 17:55 +0800 的完整驗證（輸入與環境相同）（1 秒）
-- Mac 2026-12-15 17:45 經使用者授權接回 Opus 的審核成果（`dc12a26`），接棒快速驗證 56 項通過。
-- macOS 2026-12-15 17:53 完整驗證 84 項通過（部署內容 `70965b66da9e`），已記進 deploy-verified.json。安裝程式變異 14 筆、協作文件變異 4 筆、產生副本變異 5 筆通過。
-- 11／F46：修正來源名詞表缺檔時的例外後，macOS 重跑 `tools/f46_parity.py` 通過。12 種反例兩邊都擋下，全域 skill 過期兩邊都提醒。
+- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-15 18:20（+08），`--staged` 判定：通過——快速驗證 57 項全部通過；部署包測試沿用本機 2026-12-15 18:15 +0800 的完整驗證（輸入與環境相同）（1 秒）
+- Mac 2026-12-15 18:07 接棒快速驗證 56 項通過。
+- macOS 2026-12-15 18:09 完整驗證 84 項通過（部署內容 `e09a406ff12b`），已記進 deploy-verified.json；部署測試含未部署引用的 2 個反例與 Q3、Q4、見 3.2 放行。結構檢查退役那次提交前，同內容完整驗證 84 項通過。
 - 未驗證：
-  - 真實 AI 續作首次建制、已部署專案升級。部署審查 A6 兩次觀察不同，依使用者指示未改。
+  - 真實 AI 續作首次建制、已部署專案升級、A6：見[結構檢查待定](docs/結構檢查待定.md)。
+  - `e09a406ff12b` 上沒重跑 11／F46 對等與安裝程式、協作文件、產生副本的單項變異（上一棒在 `70965b66da9e` 都通過）。
   - Windows：部署驗證 `--deployed`、接棒自動驗與交棒帶紀錄，只在 macOS 模擬過，沒在 Windows 跑過。
   - 沒在真實情況用過：用量守門真的擋下一次呼叫（`batch.py` 的登記與核對 12-14 用過兩批）、`release.py` 正式發布、`handoff` 推送失敗後重跑。
   - Codex：Windows 在真正的 `workspace-write` 下擋不擋 `git push origin main --force`（12-12 那次實際生效的是 `read-only`，要先在隔離的 `CODEX_HOME` 設好 Windows 沙箱，要呼叫模型、先請准）；互動模式實推；已部署專案同步後的 hook（含新 session）。
@@ -65,3 +65,4 @@
 - Q115：交接程序要不要改成部署出去的程式。
 - Q116：要不要推翻 Q101，把專用規則 7 的範例與工具細節搬到操作食譜。
 - Q117：Claude Code 與 Codex 共用的 hook 與交接 skill 是否移出 `.claude/`。
+- Q118：未部署引用檢查要不要維持只擋明確寫法。
