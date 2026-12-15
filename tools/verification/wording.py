@@ -73,7 +73,7 @@ def shared_rules(agents):
     return agents[a:b] if a < b else ''
 
 
-AGENTS_STOP_TOKENS = ('歷史分岔、fetch 失敗、來源不明的未提交變更', '停下來告訴使用者', '本機要跟 origin 一致')
+AGENTS_STOP_TOKENS = ('fetch 失敗、來源不明的未提交變更', '停下來告訴使用者', '本機要跟 origin 一致')
 
 
 def agents_stop_problems(agents):
@@ -581,8 +581,8 @@ SHARED_MUST = (
     'session 命名：工具能改名才做',
     '要先推成你自己', '推不上去就不算', '只讀、只回答問題的 session 不寫',
     '「工作分支」寫了分支名，就在那條分支上做', '`main` 上的測試要一直是過的',
-    '不改檔、不推送，停下來告訴使用者', 'origin 上的「工作中」是別人，或確認不了是不是你',
-    '歷史分岔、fetch 失敗、來源不明的未提交變更',
+    '不改檔、不推送，停下來告訴使用者', '做錯無法復原的狀況',
+    'fetch 失敗、來源不明的未提交變更',
     '不提交祕密或金鑰樣式的內容', '`.gitignore` 排除的東西', '不用 `git add -A` 或 `git add .`',
     '`reset --hard`', 'force push', '自行 stash',
     '沒驗證過的事不寫成已驗證',
