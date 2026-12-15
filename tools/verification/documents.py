@@ -162,8 +162,10 @@ REASON_LINK = reason_link_re(REASON_FILE)
 # 2026-11-21（v3 Q58）：AGENTS 分成共用與專用兩大段，規則各自編號；共用規則在標記之間、塗白不查，
 # 要逐條連理由的是「### 專用規則」。
 # 2026-12-07 起本 repo 的偏離放在「### 例外」，每項同樣要連理由。
-# 2026-12-15：kit-change 的兩節從「規則」改寫成「坑」，每個坑同樣要連理由。
-REASON_ITEM_SECTIONS = ('專用規則', '例外', '動副本或接線', '改兩支 hook 的訊息、用腳本改檔')
+# 這兩節是 AGENTS 範本的固定結構，一定逐條查。其他節不靠節名認：一節裡只要有一條項目自帶理由連結，
+# 那一節就是逐條附理由的寫法，每一條都要有（例如 kit-change 的坑）。節名怎麼改都照樣查；
+# 要讓一節不再逐條查，得把每一條的連結都拿掉，而不是改個標題就悄悄失效。
+REASON_ITEM_SECTIONS = ('專用規則', '例外')
 # 「碰到才讀」是「什麼時候 → 讀哪份」的索引表（原則草稿第 4 節），不要求理由連結；但這一節只能有表格列，
 # 夾帶一句規則就照一般章節要求理由連結，免得規則躲進索引逃掉理由連結。
 # 2026-12-07 起本 repo 叫「按需讀取」（11-24 定的名稱）；範本改名前仍叫「碰到才讀」，兩個都認。
@@ -215,6 +217,31 @@ def shared_copy_problems(agents, template):
     return []
 
 
+def section_items(body):
+    """一節內文裡的清單項目（`- ` 或 `N. ` 開頭，含縮排的續行），每項是一串行。"""
+    items, current = [], None
+    for line in body.split('\n'):
+        if re.match(r'(- |\d+\. )', line):
+            current = [line]
+            items.append(current)
+        elif current is not None and line.startswith(' '):
+            current.append(line)
+        else:
+            current = None
+    return items
+
+
+def item_link_heading(text, link):
+    """text 裡第一個「有項目自帶理由連結」的 ### 節的標題行；沒有就回 None。負向測試用它找節，不寫死節名。"""
+    heads = list(re.finditer(r'(?m)^### .*$', text))
+    for k, m in enumerate(heads):
+        body = text[m.end():heads[k + 1].start() if k + 1 < len(heads) else len(text)]
+        body = re.split(r'(?m)^#{1,2} ', body, 1)[0]
+        if any(link.search('\n'.join(item)) for item in section_items(body)):
+            return m.group(0)
+    return None
+
+
 def reason_link_problems(agents, reasons, link=REASON_LINK, depth=3, need=('專用規則',)):
     """agents／reasons：兩份文件的全文 → 問題清單。link：從規則檔的位置連到理由檔的連結樣式。
 
@@ -251,17 +278,10 @@ def reason_link_problems(agents, reasons, link=REASON_LINK, depth=3, need=('專�
                       and all(not l.strip() or l.lstrip().startswith('|') for l in body.split('\n')))
         if not found and not index_only:
             problems.append('章節沒有理由連結：' + title)
-        if not any(title.startswith(name) for name in REASON_ITEM_SECTIONS):
+        items = section_items(body)
+        strict = any(title.startswith(name) for name in REASON_ITEM_SECTIONS)
+        if not strict and not any(link.search('\n'.join(item)) for item in items):
             continue
-        items, current = [], None
-        for line in body.split('\n'):
-            if re.match(r'(- |\d+\. )', line):
-                current = [line]
-                items.append(current)
-            elif current is not None and line.startswith(' '):
-                current.append(line)
-            else:
-                current = None
         if not items:
             problems.append('章節沒有任何規則項目：' + title)
         for item in items:
@@ -330,6 +350,8 @@ def step_reason_links():
         ('整節沒有理由連結', agents + '\n## 新的一節\n\n只有規則，沒有理由。\n', reasons),
         ('新增規則沒有理由', append_to_section(agents, '### 專用規則', '99. 新規則。'), reasons),
         ('新增例外沒有理由', append_to_section(agents, '### 例外', '99. 新例外。'), reasons),
+        ('例外改節名後新增例外沒有理由',
+         append_to_section(agents.replace('\n### 例外\n', '\n### 偏離\n', 1), '### 偏離', '99. 新例外。'), reasons),
         ('索引節夾帶規則', agents + '\n### 按需讀取\n\n| 什麼時候 | 讀哪份 |\n|---|---|\n\n不要改 X。\n',
          reasons),
         # v3 Q58：空的大段標題只有後面接小節時才算容器；沒有小節的空標題照樣要理由連結。
@@ -337,13 +359,19 @@ def step_reason_links():
          % (REASON_FILE, first.group(1)), reasons),
         ('專用規則寫回共用規則底下', agents.replace('\n### 專用規則\n', '\n', 1), reasons),
     )
-    contrib_cases = () if not contributing else (
+    pit = item_link_heading(contributing, CONTRIB_LINK) if contributing else None
+    if contributing and not pit:
+        problems.append('含副本坑的操作食譜找不到逐條附理由的節，負向測試無從建立')
+    contrib_cases = () if not pit else (
         ('食譜副本坑拿掉理由連結',
          contributing.replace('[為什麼](%s#copy-1)' % CONTRIB_REASON, '', 1)),
         ('食譜用根目錄的相對路徑連理由',
          contributing.replace('](%s#copy-1)' % CONTRIB_REASON, '](%s#copy-1)' % REASON_FILE, 1)),
-        ('食譜新增 hook 訊息的坑沒有理由',
-         append_to_section(contributing, '### 改兩支 hook 的訊息、用腳本改檔', '- 新的坑。')),
+        ('食譜新增的坑沒有理由', append_to_section(contributing, pit, '- 新的坑。')),
+        # 節名改了照樣逐條查：以前靠節名清單認，改名就悄悄不查（2026-12-15）。
+        ('食譜改節名後新增的坑沒有理由',
+         append_to_section(contributing.replace('\n' + pit + '\n', '\n' + pit + '（改名）\n', 1),
+                           pit + '（改名）', '- 新的坑。')),
         ('食譜整節沒有理由連結', contributing + '\n## 新的一節\n\n只有規則，沒有理由。\n'),
     )
     for name, mutated in contrib_cases:
@@ -362,7 +390,7 @@ def step_reason_links():
         record('FAIL', title, '；'.join(problems))
         return False
     record('OK', title,
-           'AGENTS.md 與 %d 份操作食譜每節、專用規則／例外／副本與 hook 訊息的坑每條都連到 %s 的非空段落；%d 個負向測試通過'
+           'AGENTS.md 與 %d 份操作食譜每節、專用規則／例外與任何有項目自帶連結的節每條都連到 %s 的非空段落（不靠節名認）；%d 個負向測試通過'
            '；共用制度副本與部署包逐字相同（3 個負向測試）'
            '（只查連結與段落存在，不判斷理由寫得對不對）' % (len(recipes), REASON_FILE, len(cases) + len(contrib_cases)))
     return True
@@ -438,6 +466,17 @@ HISTORY_PAIR_REVIEWED = {
 }
 
 
+def missing_region_files(read, regions=CONSTRAINT_REGIONS):
+    """現行約束文件裡切不出約束段落的檔。路線圖與範本說明只比某一節，節名一改就切出空字串，
+    改前改後都是空的、比對永遠相同，檢查會悄悄失效；這裡讓它變成看得見的失敗（2026-12-15）。"""
+    missing = []
+    for path, region in regions.items():
+        text = read(path)
+        if text is not None and text.strip() and not region(text).strip():
+            missing.append(path)
+    return missing
+
+
 def history_pair_findings(repo, regions=CONSTRAINT_REGIONS, reviewed=HISTORY_PAIR_REVIEWED, stamp=VERSION_STAMP):
     """→ (未達成的 commit, 自稱純文字校正待核對的 commit, 沒查成的原因或 None)。
 
@@ -501,6 +540,16 @@ class _QuickSkip(Exception):
 def step_repo_history_pairs():
     title = '約束文件歷史配對'
     bad, noted, why = history_pair_findings(ROOT)
+
+    def current(path):
+        f = ROOT / path
+        return read_lf(f) if f.is_file() else None
+    missing = missing_region_files(current)
+    roadmap_now = current('docs/roadmap.md') or ''
+    head = CONSTRAINT_REGIONS['docs/roadmap.md'](roadmap_now).split('\n', 1)[0]
+    renamed = {'docs/roadmap.md': roadmap_now.replace(head + '\n', head + '（改名）\n', 1)} if head else {}
+    if not head or not missing_region_files(lambda p: renamed.get(p, current(p))):
+        missing.append('負向測試未擋住：路線圖約束段落的標題改名')
     # 反例：在暫存 repo 實際 commit，證明每種情況都分得對；停用比對後反例不再被報出（F29）。快速驗證不跑。
     work = pathlib.Path(tempfile.mkdtemp(prefix='repo-history-pairs-'))
     problems = []
@@ -549,6 +598,9 @@ def step_repo_history_pairs():
         pass
     finally:
         shutil.rmtree(work, ignore_errors=True)
+    if missing:
+        problems.append('切不出約束段落（節名改了要一起改 CONSTRAINT_REGIONS，否則這份檔的規範變動不再被比對）：'
+                        + '、'.join(missing))
     if problems:
         record('FAIL', title, '；'.join(problems))
         return False

@@ -34,6 +34,8 @@
     {"check": "版本更替殘留（舊名）", "file": "tools/verification/documents.py", "old": "def residue_findings(tracked, read_text, names, dirs, holders=RESIDUE_HOLDERS):", "new": "def residue_findings(tracked, read_text, names, dirs, holders=RESIDUE_HOLDERS):\n    return []"},
     {"check": "規則理由連結", "file": "tools/verification/documents.py", "old": "def reason_link_problems(agents, reasons, link=REASON_LINK, depth=3, need=('專用規則',)):", "new": "def reason_link_problems(agents, reasons, link=REASON_LINK, depth=3, need=('專用規則',)):\n    return []"},
     {"check": "規則理由連結", "file": "tools/verification/documents.py", "old": "def shared_copy_problems(agents, template):", "new": "def shared_copy_problems(agents, template):\n    return []"},
+    {"check": "規則理由連結", "file": "tools/verification/documents.py", "old": "        if not strict and not any(link.search('\\n'.join(item)) for item in items):", "new": "        if not strict:"},
+    {"check": "約束文件歷史配對", "file": "tools/verification/documents.py", "old": "            missing.append(path)\n    return missing", "new": "            pass\n    return missing"},
     {"check": "本 repo 交接狀態", "file": "tools/verification/documents.py", "old": "def repo_handoff_problems(text, version):", "new": "def repo_handoff_problems(text, version):\n    return []"},
     {"check": "需求項次與 ID", "file": "src/project_bootstrap/registry.py", "old": "def pair_problems(text, numbers):", "new": "def pair_problems(text, numbers):\n    return []"},
     {"check": "規則引用有前綴", "file": "tools/verification/documents.py", "old": "def bare_rule_refs(text):", "new": "def bare_rule_refs(text):\n    return []"},
