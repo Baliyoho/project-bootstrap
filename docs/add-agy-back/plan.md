@@ -1,10 +1,10 @@
 # 把 Antigravity 加回支援清單：計畫書
 
-> 2026-12-15 起草（Mac ／ Claude Code）。這份是提案，不是約束文件；裡面要改需求、範圍或規則的地方，都要使用者在聊天中決定後才動。決定之後，本檔的結論搬進對應文件，本檔刪掉或封存。
+> 2026-12-15 起草（Mac ／ Claude Code）。不是約束文件。第 4 節 A 塊六件事使用者 2026-12-15 已決定（Q119，見[歷史紀錄](../history.md)），需求、實施計畫與路線圖已照改；本檔留著當實作的工作清單，做完後刪掉或封存。
 
 ## 1. 一句話結論
 
-Antigravity 現在讀的東西跟我們部署的檔案大半重疊（`AGENTS.md`、`.agents/skills/`、`.agents/hooks.json`），所以加回來的工作量主要不在「讓它讀得到」，而在三件事：**一支把開場事實包成 Antigravity 格式的轉接程式**、**能力表多一欄並逐格實測**、**改需求範圍**（現在寫死兩個工具）。建議排在 v4 發布之後，跟 Q117（共用 hook 與 skill 搬到工具中立目錄）同一輪做，省一次全套重驗。
+Antigravity 現在讀的東西跟我們部署的檔案大半重疊（`AGENTS.md`、`.agents/skills/`、`.agents/hooks.json`），所以加回來的工作量主要不在「讓它讀得到」，而在三件事：**一支把開場事實包成 Antigravity 格式的轉接程式**、**能力表多一欄並逐格實測**、**改需求範圍**（現在寫死兩個工具）。使用者決定在 v4 發布前做（Q119），Antigravity 的部分併進期 4 的退出條件。
 
 ## 2. 以前發生過什麼
 
@@ -73,16 +73,16 @@ Antigravity 現在讀的東西跟我們部署的檔案大半重疊（`AGENTS.md`
 
 ## 4. 加入支援要做的事
 
-分成四塊。A 塊全部要使用者決定，B–D 塊相依於 A。
+分成四塊。A 塊已決定（Q119，2026-12-15），B–D 塊照決定做。
 
-### A. 要使用者決定的事（先做）
+### A. 使用者的決定（Q119，2026-12-15）
 
-1. **支援哪些 surface**：建議 CLI（`agy`）與 App，兩個都列進能力表；IDE 不列（以前不觸發、使用者不用）。只要 CLI 也可以，工作量少一半。
-2. **改需求範圍**：[需求](../design/requirements.md)「範圍」寫的是「兩個工具：Claude Code、Codex」，F14 的怎麼驗是「兩個工具各跑一次」，F47 是「一張兩欄的能力表」。加 Antigravity 要改成三個工具、三欄，並決定 F14 的 handoff-ab 是否要在 Antigravity 上也跑（建議要，否則「支援」沒有證據）。這是約束文件的變更，要記 `docs/history.md`，並登記待決事項編號。
-3. **時機**：建議 v4 發布（期 5）之後、跟 Q115／Q117 同一輪。理由：現在的部署內容 `3f4c688ef6e7` 只差 Windows 驗證就能發布；一加進來，部署內容就變，macOS 完整驗證與 Windows 部署驗證都要重來。Q117 本來就要把共用 hook 搬到工具中立的目錄，Antigravity 讀 `.agents/`，兩件事合併做，hook 腳本的位置只定一次。
-4. **用量與花費**：Antigravity 要用 Google 帳號的額度。實測要呼叫模型，照專用規則 8 逐批請准；要先確認用哪個帳號與方案、上限多少，以及安裝 CLI 是否同意（Mac mini 現在沒有 `agy`）。
-5. **push 前 hook 接不接**：`PreToolUse` 現在預設放行，接上不會誤擋全部工具；但它 fail-open，而且只有 deny 才擋。建議接，比照 Claude Code 與 Codex 的 3.11 提醒。
-6. **禁止指令清單怎麼辦**：Antigravity 沒有專案層的權限檔。選項：(a) 用 `PreToolUse` hook 擋共用規則 7 那幾條指令；(b) 不擋，能力表「工具權限擋下禁止的操作」記未達成，靠共用規則 7；(c) 安裝時寫使用者層設定（會動到使用者全域設定，不建議）。建議 (b)，之後有需要再做 (a)。
+1. **支援哪些 surface**：**決定 CLI（`agy`）＋App**，兩個都列進能力表；IDE 不支援。
+2. **改需求範圍**（**決定改成三個工具，F14 的 handoff-ab 在 Antigravity 上也跑**；需求範圍、F14、F47 已改，F14、F15 照 D2 改未驗證）：[需求](../design/requirements.md)「範圍」寫的是「兩個工具：Claude Code、Codex」，F14 的怎麼驗是「兩個工具各跑一次」，F47 是「一張兩欄的能力表」。加 Antigravity 要改成三個工具、三欄，並決定 F14 的 handoff-ab 是否要在 Antigravity 上也跑（建議要，否則「支援」沒有證據）。這是約束文件的變更，要記 `docs/history.md`，並登記待決事項編號。
+3. **時機**：**決定在 v4 發布前做**；期 2、期 3 不重開，Antigravity 的部分併進期 4 的退出條件（[路線圖](../roadmap.md)）。部署內容會變，`3f4c688ef6e7` 的 Windows 驗證不必再做，等新內容兩平台一起驗。原本的建議是 v4 發布（期 5）之後、跟 Q115／Q117 同一輪。理由：現在的部署內容 `3f4c688ef6e7` 只差 Windows 驗證就能發布；一加進來，部署內容就變，macOS 完整驗證與 Windows 部署驗證都要重來。Q117 本來就要把共用 hook 搬到工具中立的目錄，Antigravity 讀 `.agents/`，兩件事合併做，hook 腳本的位置只定一次。
+4. **用量與花費**（**決定只用訂閱額度，同意在 Mac mini 用 Homebrew 裝 `agy`**；每批實測仍照專用規則 8 請准）：Antigravity 要用 Google 帳號的額度。實測要呼叫模型，照專用規則 8 逐批請准；要先確認用哪個帳號與方案、上限多少，以及安裝 CLI 是否同意（Mac mini 現在沒有 `agy`）。
+5. **push 前 hook 接不接**（**決定接**）：`PreToolUse` 現在預設放行，接上不會誤擋全部工具；但它 fail-open，而且只有 deny 才擋。建議接，比照 Claude Code 與 Codex 的 3.11 提醒。
+6. **禁止指令清單怎麼辦**（**決定 (b)：先不擋，能力表記未達成**）：Antigravity 沒有專案層的權限檔。選項：(a) 用 `PreToolUse` hook 擋共用規則 7 那幾條指令；(b) 不擋，能力表「工具權限擋下禁止的操作」記未達成，靠共用規則 7；(c) 安裝時寫使用者層設定（會動到使用者全域設定，不建議）。建議 (b)，之後有需要再做 (a)。
 
 ### B. 範本與程式（`src/kit/`、`src/project_bootstrap/`、`tools/`）
 
@@ -103,7 +103,7 @@ Antigravity 現在讀的東西跟我們部署的檔案大半重疊（`AGENTS.md`
 
 1. 測試要翻轉的斷言：`tests/test_capabilities_repo.py:47`（能力表不得出現 Antigravity）、`tests/test_surfaces.py:17` 與 `tests/test_capabilities.py:85`（拿 `antigravity-cli` 當「沒列的工具」）、`tests/test_surfaces_repo.py:177`、`:193`（Antigravity 列為不支援）。「沒列的工具」的測試改用一個假名字。
 2. 驗證器：`tools/verification/wording.py:288` 那條「Antigravity 仍列未附接線」的過期敘述檢查要重新評估（新版會附接線，舊句子仍算過期）；`tools/verify_bootstrap.py` 的保鮮期說明加 Antigravity 的重查頁；部署驗證（`tools/verification/deployed.py`）加 Antigravity 接線檔的形狀與 Windows `.cmd` 的 ASCII 檢查。照 [verifier-change 食譜](../../.claude/skills/verifier-change/SKILL.md)補變異測試。
-3. 本 repo 文件：[理由檔](../rationale.md)「範本不支援 Antigravity」一節改寫；[kit-change 食譜](../../.claude/skills/kit-change/SKILL.md)第 55 行；`ARCHITECTURE.md`；[實施計畫](../design/implementation.md)的 I5、I12 寫「兩個工具」的地方；[路線圖](../roadmap.md)加一個項目；`docs/status.json` 受影響的 F14、F15、F47、F50 狀態照 D2 改未驗證。
+3. 本 repo 文件：[理由檔](../rationale.md)「範本不支援 Antigravity」一節改寫；[kit-change 食譜](../../.claude/skills/kit-change/SKILL.md)第 55 行；`ARCHITECTURE.md`；`HANDOFF.md` 的下一步（Windows 驗 `3f4c688ef6e7` 改成驗新內容）。需求、實施計畫、路線圖與 F14、F15 的狀態已隨 Q119 改。
 4. 本 repo 自己要不要也讓 Antigravity 接棒（`.agents/hooks.json` 用 `repo-git-check.sh`）：屬例外 1 的範圍，另外決定；不決定就只支援部署出去的專案。
 
 ### D. 驗證（要呼叫模型的都先請准）
@@ -129,11 +129,10 @@ D1–D3、D6 粗估 15–20 次呼叫，不含 D4。都用使用者同意的 Ant
 - **IDE 不觸發的舊問題**沒解；選了不支援 IDE，就在範圍裡寫明。
 - 第三方文章（例如 tanaikech 的 gist）跟官方文件在路徑、輸出格式、逾時、非 0 結束的處理上都有衝突，本計畫只採官方，衝突處都留給 D1 實測。
 
-## 6. 建議的順序
+## 6. 順序（照 Q119）
 
-1. 使用者決定 A1–A6（一次問完）。
-2. 期 5 發布 v4。
-3. 跟 Q115／Q117 同一輪：先做 D1（儀器與規格實測），依結果定接線形狀，再做 B、C。
-4. 跳版，D2、D3、D6 實測，D5 兩平台驗證。
-5. 需要的話跑 D4 handoff-ab。
-6. 發布、同步已部署專案。
+1. 在 Mac mini 裝 `agy`，做 D1（儀器與規格實測，先請准），依結果定接線形狀。
+2. 做 B、C；hook 腳本的位置先照現行 `.claude/hooks/`，Q117 搬中立目錄時再跟著搬。
+3. 跳版，D2、D3、D6 實測，D4 handoff-ab（逐批請准）。
+4. D5：新部署內容的 macOS 完整驗證、Windows 部署驗證。
+5. 期 4 退出、期 5 發布 v4、同步已部署專案。
