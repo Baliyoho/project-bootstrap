@@ -21,9 +21,10 @@
 - **開場 hook**（session start hook）：每個 session 開場自動跑的腳本：fetch 一次，印出時間、落後與領先、未提交檔數與 origin 上的工作中標記；只報事實，不下指示。
 - **push 前 hook**（pre-push hook）：在工具執行推送指令前攔截高風險推送的腳本，工具外的推送不經過它。條件見[需求](design/requirements.md) F10b。
 - **共用制度**（shared rules）：範本發到各專案、在 `AGENTS.md` 標記之間逐字相同的那一段；其中編號的條文稱**共用規則**。
-- **索引**（index）：從入口循連結找到任何知識的那套指引，不是一份檔；由 `ARCHITECTURE.md` 的查找索引、`AGENTS.md` 的觸發索引、名詞表與連結旁的說明組成。
-- **結構表**（structure table）：範本裡列出每個部署專案共用的文件與機制、放在哪、各文件規定的那張表；在範本說明 `src/kit/kit.md` 第 2 節，部署後由程式產生到 `ARCHITECTURE.md` 的「共用結構」段。
+- **索引**（index）：從入口循連結找到任何知識的那套指引，不是一份檔；由 `ARCHITECTURE.md` 的查找索引、`AGENTS.md` 的觸發索引、文件指南的寫入索引、名詞表與連結旁的說明組成。
+- **結構表**（structure table）：範本裡列出每個部署專案共用的文件與機制、放在哪、各文件規定的那張表；在範本說明 `src/kit/kit.md` 第 2 節，部署後由程式產生到文件指南的共用區段，`ARCHITECTURE.md` 的「共用結構」段是由它產生的短表。
 - **文件規定**（document spec）：結構表中界定每份文件用途、讀寫與檢查方式的十欄規格，詳見[範本說明](../src/kit/kit.md#2-檔案結構與文件規定)。
+- **文件指南**（documentation guide）：部署到每個專案的 `docs/doc-guide.md`，回答新內容該寫進哪份、每份文件怎麼寫；收「內容放哪」總表（寫入索引）與各文件的文件規定。 <!-- deploy -->
 - **產生的區段**（generated section）：部署文件裡由成對標記界定、由安裝與更新程式依範本整段寫入的內容。
 - **擁有者**（owner）：決定一個檔或一段內容更新時由誰管：core 是共用制度，更新時整份換；adapter 是工具接線，更新時換；project 歸專案，安裝時給初稿，之後更新程式不動。
 - **制度檢查**（system check）：每個專案都一樣的機械檢查，查結構、產生的區段、欄位、預算與祕密，不管內容對錯；部署後是 `tools/check_system.py`。 <!-- deploy -->
