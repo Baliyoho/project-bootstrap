@@ -543,8 +543,8 @@
       "result": "通過",
       "scope": "v4 強度：提醒（項次 10）",
       "origin": "需求 v4（docs/design/requirements.md）項次 10",
-      "unknown": "驗證器 83 項檢查都有停用證明：macOS 2026-12-14 在最後一次改程式之後（`e839460`）81 筆全 killed；Windows 2026-12-14 在拆分驗證器之後（`e922dae`）85 筆全 killed；另 8 項的停用比對做在步驟裡。「Codex Windows 結束碼」「Codex Windows 啟動器」只在 Windows 出現，那 3 筆只在 Windows 證明。評分器的每項關鍵檢查由 `v4_selfcheck.py` 停用後重跑同一反例，兩平台都通過。檢查模組的變異組（`mutants.json`，188 筆）：2026-12-14 發現執行器沒有先跑不改程式的對照組，在 Windows 又少給 `SYSTEMROOT` 與家目錄，其中 82 筆的測試本來就啟動不了、被誤算成 killed，所以 2026-12-13 那次 Windows 的 188 筆不算數；補上對照組與環境變數後，Windows 與 macOS（`2bd58ef`）各重跑 188 筆，全 killed。2026-12-14 之後加了「需求項次與 ID」一項檢查與 2 筆變異，只在 macOS 單獨跑過。 2026-12-14（Q94）起只在 macOS 證明：原本只在 Windows 證明的 3 筆，改由每個平台都跑的「Codex Windows 判讀」餵改壞的輸出，停用後在 macOS 都 killed；驗證器全套沒重跑。",
-      "next": "改了驗證器、評分器或停用證明的清單，受影響的在 macOS 重跑（Q94）；在 Windows 跑 handoff-ab 批次之前，先在 Windows 跑評分器自測",
+      "unknown": "驗證器的變異清單在 macOS 2026-12-15 跑全套，90 筆全 killed（Q105–Q113 實作中的工作樹，當時部署內容 b33faaf5059f）。其後調整名詞文字、指標格式判讀和舊欄位名稱比對，最終部署內容 4cc88bb24f06 在 macOS 完整驗證通過，含指標格式步驟內的停用對照，另重跑「範本裡的產生副本」2 筆與「同步安全」1 筆，均 killed。Windows 判讀以合成輸出驗證，不代表 Windows 部署驗證。評分器的每項關鍵檢查由 `v4_selfcheck.py` 停用後重跑同一反例，兩平台都通過。檢查模組的變異組（`mutants.json`，188 筆）：2026-12-14 發現執行器沒有先跑不改程式的對照組，在 Windows 又少給 `SYSTEMROOT` 與家目錄，其中 82 筆的測試本來就啟動不了、被誤算成 killed，所以 2026-12-13 那次 Windows 的 188 筆不算數；補上對照組與環境變數後，Windows 與 macOS（`2bd58ef`）各重跑 188 筆，全 killed。2026-12-15 安裝程式變異組在 macOS 重跑 14 筆，全 killed。",
+      "next": "驗證器單項與全套重跑時機見驗證器食譜（Q111），停用證明在 macOS 跑（Q94）；在 Windows 跑 handoff-ab 批次之前，先在 Windows 跑評分器自測",
       "evidence": [
         {
           "path": "tools/verify_mutants.json",

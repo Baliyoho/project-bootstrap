@@ -19,7 +19,7 @@
 
 - 期 4 文件結構整理中，見[路線圖的各期進度](docs/roadmap.md#各期進度)與[項目表](docs/roadmap.md#項目)。本棒依使用者指示先實作[決策紀錄](docs/history.md#決策紀錄) Q105–Q113，更新部署內容，尚未發布。
 - Windows 首次部署驗證改驗本棒的內容。紀錄見 [deploy-verified.json](docs/deploy-verified.json)。已部署專案未同步。
-- `docs/本 repo 檔案結構檢查.md`保留原檢查與 Opus 回應，執行欄已更新。C3、C4 的 macOS 暫存專案複驗結果見報告 C 節。
+- `docs/本 repo 檔案結構檢查.md` 保留原檢查與 Opus 回應，執行欄已更新。C3、C4 的 macOS 暫存專案複驗結果見報告 C 節。
 
 ## 未完成／下一步
 
@@ -46,10 +46,9 @@
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
 - 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-15 13:15（+08），`--staged` 判定：通過——部署包驗證 85 項全部通過（18 秒）
-- macOS 暫存專案的 36 個缺項案例已複驗。Windows 尚未驗這份部署內容。
+- macOS 2026-12-15 完整驗證 85 項通過（`14e51ae`，部署內容 `4cc88bb24f06`）。暫存專案 36 個缺項案例複驗，25 例補回，11 例列出待確認。驗證器變異全套 90 筆通過，後續改動另跑單項，範圍見[需求狀態表](docs/status.json) 10／F29。
 - 未驗證：
   - Windows：部署驗證 `--deployed`、接棒自動驗與交棒帶紀錄，只在 macOS 模擬過，沒在 Windows 跑過。
-  - 驗證器全套變異測試已啟動，結果待核對。
   - 沒在真實情況用過：用量守門真的擋下一次呼叫（`batch.py` 的登記與核對 12-14 用過兩批）、`release.py` 正式發布、`handoff` 推送失敗後重跑。
   - Codex：Windows 在真正的 `workspace-write` 下擋不擋 `git push origin main --force`（12-12 那次實際生效的是 `read-only`，要先在隔離的 `CODEX_HOME` 設好 Windows 沙箱，要呼叫模型、先請准）；互動模式實推；已部署專案同步後的 hook（含新 session）。
   - 能力表兩列：限制花費或子代理、關掉 session 的事件。
