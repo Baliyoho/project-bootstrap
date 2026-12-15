@@ -136,3 +136,43 @@ D1–D3、D6 粗估 15–20 次呼叫，不含 D4。都用使用者同意的 Ant
 3. 跳版，D2、D3、D6 實測，D4 handoff-ab（逐批請准）。
 4. D5：新部署內容的 macOS 完整驗證、Windows 部署驗證。
 5. 期 4 退出、期 5 發布 v4、同步已部署專案。
+
+## 7. 設計文件要改的地方（2026-12-15 複查）
+
+逐份掃過目標、設計原則、需求、實施計畫、理由與依據、待決事項、名詞表、路線圖與範本說明第 2 節，找「只認兩個工具」或寫死 Claude Code／Codex 的地方。約束文件（需求、實施計畫、路線圖的分期與退出條件、範本說明第 2 節）照專用規則 1：改的時候在 `docs/history.md` 記一筆、同一個 commit，引 Q119；條文細節跟 Q119 的決定有出入時先問使用者。
+
+### 7.1 Q119 已改
+
+| 文件 | 位置 | 改成 |
+|---|---|---|
+| [需求](../design/requirements.md) | 範圍、F14、F47 | 三個工具；F14 每個工具各跑一次；F47 每個工具一欄 |
+| [實施計畫](../design/implementation.md) | I2、I5、I10、I12；「怎麼做到」F14、F15、D8 列 | 各工具／三個工具；I12 寫明 Antigravity 沒有專案層權限檔 |
+| [路線圖](../roadmap.md) | 分期表下一段、期 4 退出條件 | Antigravity 的部分併進期 4 |
+| [需求狀態表](../status.json) | F14、F15 | 未驗證 |
+| [理由與依據](../design/spec-rationale.md) | D15 | 註明 Antigravity 的方案與額度還沒查 |
+
+### 7.2 Q119 漏改、還要改的
+
+| # | 文件 | 位置 | 要改什麼 | 約束文件 |
+|---|---|---|---|---|
+| 1 | 實施計畫 | 「怎麼做到」F14 列（`Claude Code 由 CLAUDE.md 匯入…`） | 加「Antigravity 直接讀取，不產出 `GEMINI.md`」 | 是 |
+| 2 | 實施計畫 | 「怎麼做到」F50 列 | 加「Antigravity 沒有對話改名的介面（文件沒寫），回覆寫 `session：不適用：<原因>`」；實測出能改再改 | 是 |
+| 3 | 實施計畫 | 「怎麼做到」D3、D6 列 | 加 `.agents/hooks.json` 的更新方式（建議跟 `.codex/hooks.json` 一樣是 adapter、整份換）與 Windows shim | 是 |
+| 4 | 實施計畫 | 「怎麼做到」F47、D2 列 | 加一列：Antigravity 沒有專案層權限檔（Q119 (6) 不擋）、hook 失敗時放行、沒有 `SessionEnd`、`SessionStart` 只在新對話第一次送出時觸發，照實記在能力表 | 是 |
+| 5 | 實施計畫 | 「暫緩與另案」Q117 列 | 「省一次兩工具兩平台重驗」「驗兩個工具都能透過指標找到」改成三個工具；搬中立目錄時要一起考慮 Antigravity 讀 `.agents/` 與 hook 的相對路徑 | 是 |
+| 6 | 實施計畫 | 「暫緩與另案」 | 加兩列：Antigravity IDE 不支援（10 月不觸發 hook，Q119 (1)）；禁止指令用 `PreToolUse` hook 擋，沒選、有需要再議（Q119 (6)） | 是 |
+| 7 | 需求狀態表 | F10b、F42a | 兩者的怎麼驗都是「在各工具內實際嘗試」，現在標通過只含兩個工具，照 D2 改未驗證（跟 F14、F15 同理，Q119 漏了）；F47 證據裡「兩欄是 D8 的兩個工具」的說明改掉 | 否 |
+| 8 | 範本說明第 2 節（`src/kit/kit.md`，共用協作文件結構） | 結構表 | 加 `.agents/hooks.json`（Antigravity 的 hook 接線，必備，adapter，只由更新程式換）與 Windows shim 一列；`.agents/skills/handoff/SKILL.md` 改成「給 Codex 與 Antigravity 的指標」；`AGENTS.md` 的「誰讀」補 Antigravity 直接讀。這節會產生到各專案的 `docs/doc-guide.md`，部署內容跟著變 | 是 |
+| 9 | 範本說明第 2 節 | 常態入口預算（F22） | Antigravity 每檔超過 24,000 位元組會被截、常駐規則共用 20,000 token、超過時最大的檔被降成一行指標；現行 `AGENTS.md` 預算比這小，條文不必改，但理由要補（見 11） | 是（只核對） |
+| 10 | 範本說明第 2 節以外 | 「支援範圍」、能力表「兩欄是兩個工具」、各工具的可用條件、`GEMINI.md` 不產出的理由（現在寫「需求只認 Claude Code 與 Codex」）、3.18–3.20 保留編號的說明 | 照 B7 改；`GEMINI.md` 仍不產出，理由改成 Antigravity 直接讀 `AGENTS.md` | 否 |
+| 11 | 理由與依據 | D8 理由、證據表、常態入口預算列 | D8 補為什麼加回 Antigravity（使用者 Q119）；證據表加一筆 Antigravity 官方文件（hooks、rules、skills，取得日 2026-12-15）；常態入口預算列引這筆的位元組與 token 上限 | 否 |
+| 12 | 理由與依據 | 「hook 腳本不搬出 `.claude/`」、F50 已知弱點、跨工具研究缺口 | 前者補「也會改到 `.agents/hooks.json`」；F50 弱點補 Antigravity 不能改名；研究缺口改成三個工具 | 否 |
+| 13 | 路線圖 | 項目表 I5、I6、I10、I12 | I6 現在標「通過」只含兩個工具，改未達成；四列的「缺什麼」補 Antigravity 的接線與實測 | 否（進度） |
+| 14 | 本 repo 的 [理由檔](../rationale.md)、`ARCHITECTURE.md`、`README.md`、[kit-change 食譜](../../.claude/skills/kit-change/SKILL.md) | 「範本不支援 Antigravity」一節、食譜第 55 行、支援摘要 | 改成支援，保留舊實測的四個約束 | 否 |
+
+### 7.3 不用改的
+
+- [目標](../design/goal.md)、[設計原則](../design/principles.md)、[待決事項](../design/open-questions.md)：沒有寫到工具。
+- [名詞表](../glossary.md)：「能力表」的定義沒寫欄數；不另加 Antigravity 或 surface 的名詞，用到時在計畫書與範本說明解釋。
+- 需求的 F50（「工具能改名時」）、F22（只引範本說明的預算）、D8 以外的方案約束：條文本身已涵蓋三個工具。
+- 路線圖期 2、期 3 的分期與退出條件：已退出，照 Q119 不重開，表下那段已寫明。
