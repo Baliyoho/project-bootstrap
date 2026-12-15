@@ -1,6 +1,6 @@
 # 名詞表
 
-> 最後更新：2026-12-14
+> 最後更新：2026-12-15
 > 已定稿，是 v4 的約束文件；生效條件見[目標](design/goal.md)檔頭。回答「這套協作系統的名詞各指什麼、英文叫什麼」。其他文件用到這些名詞時照這裡的意思，不另下定義：名詞的定義約束全套文件的用語，本檔不定規則；改既有名詞的意思要使用者在聊天中決定，並在歷史紀錄記一筆。分兩部分：「共用名詞」是這套制度通用的，v4 生效時隨範本發到每個專案；「專案名詞」只屬於這個 repo，各專案自己填。括號裡是對應的英文名稱（[設計原則](design/principles.md)原則 9）；同一個概念全套文件用同一個名詞（原則 7）。
 
 ## 共用名詞
@@ -63,7 +63,7 @@
 - **評分器**（grader）：handoff-ab 中依機器可查核的結果判定每格 PASS 或 FAIL 的程式。
 - **關鍵檢查**（critical check）：handoff-ab 每個情境判定 PASS 時必須全過的檢查；情境的關鍵結果由它們核對；清單由 I10 要交付的評分說明列出（現行版本是 `experiments/handoff-ab/README.md`）。
 - **反例**（negative test）：刻意違反規則、應該被檢查抓到的測試輸入。
-- **能力表**（capability matrix）：各工具具備與缺少哪些能力的對照，現在在 `src/kit/kit.md`「跨工具與跨平台」。
-- **需求狀態表**（requirement status table）：本 repo 的 `docs/status.json`，記每項需求的判定；2026-12-08 前叫「現況索引」，跟「索引」無關。
+- **能力表**（capability matrix）：各工具具備與缺少哪些能力的對照；來源是 `src/kit/capabilities.json`，由它生成 `src/kit/kit.md`「跨工具與跨平台」的表。
+- **需求狀態表**（requirement status table）：本 repo 的 `docs/status.json`，記每項需求的判定；跟「索引」無關。
 - **專案清單**（project registry）：採用本制度的專案及其制度版本的清單。
 - **用量窗**（usage window）：訂閱額度計算用量的時段，例如五小時與每週。

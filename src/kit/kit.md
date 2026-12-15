@@ -575,7 +575,7 @@ hook 腳本不搬出 `.claude/`。`.json` 與 `.toml` 不能加標記，按鍵�
 <!-- kit-file: CLAUDE.md -->
 ````
 
-> **不產出 `GEMINI.md`**：本專案不支援 Gemini（需求決策書 v3 第 1 節只認 Claude Code 與 Codex）。已部署專案裡那一份是專案自己的檔，同步不改寫也不刪，刪不刪由使用者決定。
+> **不產出 `GEMINI.md`**：本專案不支援 Gemini（需求的「範圍」只認 Claude Code 與 Codex）。已部署專案裡那一份是專案自己的檔，同步不改寫也不刪，刪不刪由使用者決定。
 
 ### 3.3 `HANDOFF.md`（初始狀態，之後每次交棒覆寫）
 

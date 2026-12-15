@@ -1,6 +1,6 @@
 # ARCHITECTURE — 這個 repo 的結構
 
-> 最後更新：2026-12-14
+> 最後更新：2026-12-15
 > 本檔回答「這個 repo 由什麼組成、東西放哪、要找什麼看哪份、哪一份是權威版」，照部署結構的五段排（[範本說明](src/kit/kit.md)第 2 節的 `ARCHITECTURE.md` 一小節）。規則在 [AGENTS.md](AGENTS.md)，做法在 `.claude/skills/` 的操作食譜（入口見下方「找什麼看哪份」），理由在[理由檔](docs/rationale.md)，這一棒的狀態在 [HANDOFF.md](HANDOFF.md)。結構怎麼變成這樣看 Git 歷史；2026-11-17 前的逐次紀錄封存在 `archive/docs/architect-log.md`（冷區，回溯先經使用者同意）。
 
 ## 找什麼看哪份
@@ -39,13 +39,13 @@
 | 部署結構的路徑 | 本 repo |
 |---|---|
 | `AGENTS.md`、`CLAUDE.md`、`HANDOFF.md`、`README.md`、`ARCHITECTURE.md` | 有；`README.md` 照範本的段落排，「協作方式」手寫本 repo 版（例外 3） |
-| `CHANGELOG.md`（條件式：有對外發版） | 有，是範本的逐版紀錄；還混著理由與決定 |
+| `CHANGELOG.md`（條件式：有對外發版） | 有，是範本的逐版紀錄；近期條目還夾著少量理由與決策編號，照[實施計畫](docs/design/implementation.md)「v4 生效時要一起做的事」清掉 |
 | `docs/rationale.md` | 有，格式是 v3 的，沒有「共用規則的理由」段 |
 | `docs/history.md` | 有；除了「決策紀錄」「前提變更」，還有 v4 文件組沿用的「修改紀錄」「退役的約束與需求」「放棄的路線」「整合時移出的內容」 |
 | `docs/glossary.md` | 有 |
 | `docs/roadmap.md` | 有；上半「目標與分期」，下半「項目」是實施計畫的 I1–I14 |
 | `.claude/hooks/` 三支、`.claude/settings.json`、`.codex/hooks.json` | 接線有；hook 是本 repo 自己的兩支 `repo-*.sh`（例外 1），`codex-hook.cmd` 有 |
-| `.codex/rules/handoff.rules` | 有，部署包 3.25 的手貼逐字副本（2026-12-09 補裝） |
+| `.codex/rules/handoff.rules` | 有，部署包 3.25 的手貼逐字副本 |
 | `.claude/skills/handoff/`、`.agents/skills/handoff/SKILL.md` | 沒有，讀全域副本（例外 2） |
 | `.claude/skills/<名稱>/`、`.agents/skills/<名稱>/`（條件式：專案操作食譜） | 有五份（見檔案地圖「操作食譜」），各有 `.agents/skills/` 的指標 |
 | `tools/check_system.py`、`tools/verify_state.py` | 沒有，由 `tools/verify_bootstrap.py` 做（例外 2、專用規則 7） |
@@ -64,7 +64,7 @@
 
 | 路徑 | 是什麼 |
 |---|---|
-| [bootstrap.py](bootstrap.py) | **安裝程式**，唯一產出物：訪談、寫檔（同名檔不覆寫，寫成 `.bootstrap-new`）、逐檔雜湊、`git init`、寫 HANDOFF 的第一批工作；`update` 依 `owners.json` 只換骨架的部分，專案缺的檔只列出來、不補裝。內嵌全部範本與 `sync_project.py` 的合併函式，由 `tools/build_kit.py` 生成 |
+| [bootstrap.py](bootstrap.py) | **安裝程式**，唯一產出物：安裝時訪談並寫檔，`update` 依 `owners.json` 只換骨架的部分；內嵌全部範本與 `sync_project.py` 的合併函式，由 `tools/build_kit.py` 生成，不手改 |
 | [src/kit/](src/kit/kit.md) | **制度的權威來源**：`kit.md` 是部署包說明：第 1 節是訪談與安裝程式規格，第 2 節是共用協作文件結構（約束，見 `AGENTS.md` 專用規則 1），第 3 節是各範本；`files/<部署路徑>.tmpl` 是範本；`owners.json` 是每個範本的歸屬，`sync_project.py` 的檔案清單由它算出；`capabilities.json` 是能力矩陣，「跨工具與跨平台」兩張表由它生成 |
 | [src/project_bootstrap/installer.py](src/project_bootstrap/installer.py) | 安裝程式的安裝與更新邏輯原始碼；測試直接 import 它 |
 | [tools/build_kit.py](tools/build_kit.py) | 由 `src/kit/` 生成 `bootstrap.py`；`kit_text()` 在記憶體組出部署包全文給驗證器與同步器；`--check` 只比對 |
@@ -90,7 +90,7 @@
 | [docs/glossary.md](docs/glossary.md) | **名詞表**（v4 約束文件）：定義約束全套文件的用語；部署結構每個專案都有，所以不放 `docs/design/` |
 | [docs/history.md](docs/history.md) | 本 repo 的歷史紀錄；不是約束文件 |
 | [docs/status.json](docs/status.json) | **需求狀態表**：逐 ID 的實作狀態與現行證據。`registry.validate`、`schema_check`、`tools/run_tests.py` 與 `test_registry_repo` 讀它 |
-| [experiments/handoff-ab/](experiments/handoff-ab/README.md) | 完整版與極簡版骨架的對照實測，v3 的依據 E1；v4 期 3 的驗收情境與評分（`V4-SCENARIOS.md`）；情境對應哪條需求在 `status-mapping.md`。原始紀錄沒進 Git |
+| [experiments/handoff-ab/](experiments/handoff-ab/README.md) | 完整版與極簡版骨架的對照實測，v3 的依據 E1；v4 期 3 的驗收情境與評分（`V4-SCENARIOS.md`）；情境對應哪條需求在 `status-mapping.md`；`F50.md` 是 session 命名在互動 session 裡的驗證。原始紀錄沒進 Git |
 | [experiments/handoff-efficiency/](experiments/handoff-efficiency/baseline.md) | 接棒、交棒的效率基準與複測，量測程式 `measure_handoff.py` 和它的測試 |
 | [LICENSE](LICENSE) | MIT |
 
@@ -103,9 +103,9 @@
 | [tools/skill_split_baseline.json](tools/skill_split_baseline.json) | 拆分前單檔 `SKILL.md` 每一行的雜湊，加上刻意改寫的行與去處；「skill 拆分」用它確認沒有行被弄丟 |
 | [tools/verify_mutants.py](tools/verify_mutants.py)、`tools/verify_mutants.json` | **驗證器的停用證明**（F29）：清單每一筆停用驗證器的一項檢查，在 repo 複本上重跑驗證，那一項要變 FAIL；每筆一分多鐘，不在驗證器裡跑，驗證器只核對清單沒過期 |
 | [tools/f46_parity.py](tools/f46_parity.py) | **F46 的比較**：同一組反例在本 repo 複本與新裝專案各跑一次，看兩邊擋不擋得下；改了驗證器或 `check_system.py` 範本才手動跑 |
-| [tools/repo_handoff.py](tools/repo_handoff.py) | **本 repo 接棒、提交與交棒的機械步驟**：`takeover` 一次印 git 狀態、origin 的 `HANDOFF.md` 並跑驗證器，加 `--claim` 再寫開工標記並 push；`commit` 核對 origin 上的「工作中」是自己、逐檔 stage、照專用規則 7 決定要不要 `--staged` 驗證、commit、push、再 fetch 確認；`handoff` 核對標記是自己、改回已交棒、填交接時間後照 `commit` 做；在 Windows 只跑部署驗證、只收結果檔與 `HANDOFF.md`。效率改進方案在 [handoff-efficiency-plan.md](archive/docs/handoff-efficiency-plan.md)（已封存） |
+| [tools/repo_handoff.py](tools/repo_handoff.py) | **本 repo 接棒、提交與交棒的機械步驟**：`takeover`、`commit`、`handoff` 三個子指令，各做什麼與在 Windows 的限制在它的檔頭；什麼時候用照 `AGENTS.md` 專用規則 7 |
 | [tools/deploy_records.py](tools/deploy_records.py)、`docs/deploy-verified.json` | **部署內容的驗證紀錄**（F35）：在 macOS 跑完整驗證、在 Windows 跑部署驗證，結果連同 `bootstrap.py` 的雜湊寫進紀錄檔；打標籤、同步寫入與推上 `main` 前由它核對兩筆都通過 |
-| [tools/release.py](tools/release.py) | **發布步驟與專案清單**：`verify` 記錄受驗 commit，`tag` 核對兩個平台的紀錄後在 main 上打標籤、寫 `docs/releases.json`、不推送，標籤已在而紀錄沒寫進去時重跑就補寫；`projects` 列各專案的版本與確認狀態 |
+| [tools/release.py](tools/release.py) | **發布步驟與專案清單**：`verify`、`tag`、`projects` 三個子指令，各做什麼在它的檔頭 |
 | [tools/run_tests.py](tools/run_tests.py) | **測試入口**：核對需求狀態表與需求 v4 的 F ID，跑全套 unittest；驗證器每輪背景跑它 |
 | [src/project_bootstrap/](src/project_bootstrap/__init__.py) | **本 repo 自己的檢查**：`mdlinks`、`trail`／`trail_sources`、`surfaces`、`resume`、`capabilities`、`contradictions`、`registry`／`schema_check` 與 `mutants.py`／`mutants.json`（變異測試） |
 | [tests/](tests/test_layout.py) | 上面那些檢查的測試，加上開發骨架與驗證器自己的測試；讀本 repo 真文件的叫 `*_repo.py`，不放進變異組 |
@@ -206,3 +206,6 @@ check_system.py
 - `.claude/settings.local.json`：各機器自己的 Claude Code 設定。
 - `.claude/.bootstrap-version`：開場 hook 的上游版本快取，hook 自己會重寫。
 - 全域 handoff skill（`~/.claude/skills/handoff/`、`~/.codex/skills/handoff/`）：裝在各機器的使用者目錄，不在本 repo；版本可能比範本舊。
+- 本機 `.git/` 裡的紀錄，只在那台機器、換機器不跟過去：`verify-bootstrap-full.json`（上次完整驗證，驗證器決定跑哪一層）、`sync-published-cache.json`（同步工具的漂移檢查快取）、`release-verified.json`（`release.py verify` 的受驗紀錄）。壞了怎麼處理在對應的操作食譜。
+- 已部署專案清單：`sync_project.py --inventory` 與 `release.py projects` 讀的私人清單，含本機路徑所以不進公開 repo；放在哪台機器、哪個路徑寫在 `HANDOFF.md`「本機能力」或「repo 外成果」。
+- handoff-ab 的受測工作區與登入設定：在各機器的系統暫存目錄，哪些要留著見 [handoff-ab 說明](experiments/handoff-ab/README.md)「repo 外的工作區」。

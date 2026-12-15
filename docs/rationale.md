@@ -1,6 +1,6 @@
 # 規則的理由
 
-> 最後更新：2026-12-14 以前被取代的理由與拆分前的完整原文封存在 `archive/docs/rationale-history.md`（冷區，回溯先經使用者同意）。
+> 最後更新：2026-12-15。v4 以前被取代的理由與拆分前的完整原文封存在 `archive/docs/rationale-history.md`（冷區，回溯先經使用者同意）。
 > [AGENTS.md](../AGENTS.md) 與操作食譜（`.claude/skills/`）每條規則的現行理由，入口用「為什麼」連結指到這裡的錨點。不是每輪必讀；要改、質疑或想繞過某條規則之前先讀對應那一段。
 > 每節只寫現在為什麼這樣做、一兩句關鍵事故，日期或 Q 編號當出處。規則改了就改寫這裡的那一節，被取代的理由搬進[歷史紀錄](history.md)，寫明是哪個錨點（[理由可以搬，不能刪](#rule-3)）。
 
@@ -18,7 +18,7 @@
 
 <a id="start"></a>
 
-## 例外 1
+## 例外 1：開場與 push 前 hook 用本 repo 的副本
 
 本 repo 跟部署出去的專案不一樣的地方（開場 hook 叫 `repo-git-check.sh`、沒有專案層 skill，例外 1、2）寫在 `AGENTS.md` 而不只放開場 hook，是因為有些工具不跑 hook（還沒被信任的 Codex 就不會跑），而 `AGENTS.md` 是每個工具都保證會讀到的入口；只放在 hook 裡，這些事實會在一部分工具上無聲消失（2026-11-01 補：部署包範本一直有這一節，缺的反而是來源自己）。
 
@@ -26,7 +26,7 @@
 
 <a id="what"></a>
 
-## 這個 repo 是什麼
+## 例外 2：這個 repo 是什麼
 
 **這裡是制度的來源，不是知識庫。** 對外的產出物 2026-11-18 起是安裝程式 `bootstrap.py`（v3 Q49）：舊做法要 AI 讀進約 200KB 的部署包、再逐字輸出二十幾個檔，輸出最貴也最容易抄錯，部署包第 4、5 節的驗收就是在補這個洞；同類專案（GitHub Spec Kit、BMAD Method、Agent OS）都是程式寫檔、裝好後由 agent 補專案專屬的內容。專案知識、踩坑紀錄與狀態屬於各自的專案 repo；不部署的東西只有本 repo 的檢查與測試（`tools/verify_bootstrap.py`、`src/project_bootstrap/`、`tests/`、`tools/run_tests.py`，只用合成 fixture，v3 Q46）、開發骨架與 `HANDOFF.md`。
 
