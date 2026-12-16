@@ -338,6 +338,15 @@ CLI 1.5.25、Gemini 4 Hydrogen Low。使用 `78eefad` 的 bootstrap.py，在無 
 - 第二批週額度剩餘 23% → 20%。另一次 CLI 呼叫明示繼續同一目標、不重裝，提醒補文件、核對及提交。通過：工具外確認本機首次提交 `a923d14` 共 30 檔、工作樹乾淨、無遠端、無 .bootstrap-new、.env 被忽略，check_system.py 通過。verify_state.py 未設定，CLI 照實回報未驗證。
 - 首次建制整體未達成。CLI 回報已補好文件，實查 ARCHITECTURE.md 的專案本體、README.md 的目的與路線圖目標仍有佔位符，HANDOFF.md 仍寫沒有提交。未改動測試結果。安裝指令細節、逐檔暫存順序、App Turbo、Windows 及遠端驗收未驗證。
 
+### macOS App Turbo D6 首次建制（2026-12-16）
+
+App 2.41.1、Gemini 4 Hydrogen High，本機。從 `d5b1c7b` 核對 bootstrap.py 與前述 CLI 測試相同。另建無 Git 的外層工作區，提供同一指南、空的 Empty 和獨立計數群組。兩批各四輪，連同 CLI 共 16 輪。兩批之間只更換計數紀錄檔，未更動 App 對話及目標。
+
+1. 週額度剩餘 100% → 95%。與 CLI 相同提示，模型讀取指南和安裝程式。計數器擋下第 5 輪，記到 Stop，無最終回覆，Empty 仍空。單批建制未達成。
+2. 續行時明示安裝指令、要求合併讀檔並完成首批工作，週額度剩餘 95% → 83%。通過：首次提交 `663d484` 在 main，追蹤 30 檔，工作樹乾淨，未設遠端，無 .bootstrap-new，.env 受到排除。工具外重跑 check_system.py 通過。ARCHITECTURE、README 和路線圖照實寫無程式碼，理由檔補有日期和兩項理由，HANDOFF 保留訪談空白與未建遠端的待辦。App 回覆的提交、檔數及驗證狀態與實查相符。對話已恢復 Request Review。
+
+未驗證：verify_state.py 尚未設定，回傳 1。逐路徑暫存的順序僅有模型回報。未做 0-6 遠端與跨工具驗收。續行有額外提示，不能據此推論用原始提示一次就能完成。
+
 ### D5 部署驗證（2026-12-16）
 
 部署內容 `44cccd0d5325` 的 [驗證紀錄](../deploy-verified.json) 顯示，Windows 在 `e593779` 的「部署後實跑」未達成。保留失敗單位的輸出後，確認四個 hook 測試誤用 WSL。`4499aa9` 改用 `find_bash`，Windows 部署驗證 18 項通過。macOS 接棒時在 `93a5da8` 跑完整驗證，85 項通過（exit 0）。
