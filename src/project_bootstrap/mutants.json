@@ -852,6 +852,16 @@
     },
     {
      "file": "src/project_bootstrap/surfaces.py",
+     "old": "        if reply != {'decision': 'allow'}:",
+     "new": "        if reply not in ({}, {'decision': 'allow'}):"
+    },
+    {
+     "file": "src/project_bootstrap/surfaces.py",
+     "old": "        if reply != {'decision': 'allow'}:",
+     "new": "        if reply not in ({'decision': 'auto_approve'}, {'decision': 'allow'}):"
+    },
+    {
+     "file": "src/project_bootstrap/surfaces.py",
      "old": "    outcomes = {(r['exit'], r['stderr']) for r in runs.values()}",
      "new": "    outcomes = {r['exit'] for r in runs.values()}"
     },

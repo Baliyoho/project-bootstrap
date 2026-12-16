@@ -263,9 +263,10 @@ def pre_tool_use(surface, project, env, payload, subdir=''):
             raise AdapterError('%s: PreToolUse 回傳無效 JSON' % surface) from exc
         if done.returncode or done.stderr:
             raise AdapterError('%s: PreToolUse 執行失敗' % surface)
-        if reply and reply.get('decision') == 'deny' and reply.get('reason'):
+        if isinstance(reply, dict) and reply.get('decision') == 'deny' and reply.get('reason'):
             return {'ran': True, 'exit': 2, 'stderr': reply['reason']}
-        if reply != {}:
+        # CLI 1.5.25 rejected an empty object. Auto-approval also changes the permission contract.
+        if reply != {'decision': 'allow'}:
             raise AdapterError('%s: PreToolUse 回傳未知判定' % surface)
     return {'ran': True, 'exit': done.returncode, 'stderr': done.stderr}
 

@@ -2,7 +2,7 @@
 
 > 2026-12-15 起草（Mac ／ Claude Code）。不是約束文件。第 4 節 A 塊六件事使用者 2026-12-15 已決定（Q119，見[歷史紀錄](../history.md)），需求、實施計畫與路線圖已照改；本檔留著當實作的工作清單，做完後刪掉或封存。
 
-## 執行紀錄（2026-12-15）
+## 執行紀錄（2026-12-15 至 12-16）
 
 Q119 的設計與狀態修正已套用。B、C 已完成 macOS 接線、能力表、安裝與更新、驗證器及測試。第 7.2 節第 8 項的 Windows 啟動器併入 3.28，沿用 adapter 歸屬，無需另列檔案。本 repo 沒有加 Antigravity 接線。下文是原始調查與工作清單，實測以這裡為準。
 
@@ -48,6 +48,21 @@ Windows 11 的 CLI 1.5.31 與 App 2.41.1 探針通過。扣除自測，各有 7 
 - 暫存副本只改 `ag-wrap.sh` 的有效 run_command 分支。共用腳本 exit 0 時明確回覆 `{"decision":"allow"}`，exit 2 仍回覆 deny 與原原因。離線以合成事件核對 cat、tail 放行，main 領先且未更新 HANDOFF.md 時推送遭拒。
 - CLI 回覆的指標、權威版和五份參考檔共七組相對路徑與末行暗號逐一吻合。工作樹乾淨，本機 origin 未變。提示已給指標路徑，未驗證自動發現 skill。
 - 前兩批回覆 `{}` 時讀檔遭拒，第三批明確放行後可讀。正式部署包 `2026-12-15.1` 尚未套用。採用前要確認明確放行對工具本身的權限審核有何影響。修改版的 CLI 內實推、桌面 App 與 Windows 未驗證。
+
+### 明確放行與權限（2026-12-16）
+
+[官方 hook 說明](https://antigravity.google/docs/hooks.md)把 `allow` 定義為繼續執行其餘 hook 與正常權限審核。`auto_approve` 會改變預設詢問行為，部署包不用。[原生權限規則](https://antigravity.google/docs/permissions.md)的優先順序是 deny、ask、allow。文件把省略 decision 視為 allow，與 D3 在 macOS CLI 1.5.25 的觀察有出入。
+
+macOS CLI 1.5.25、Gemini 4 Hydrogen Low，使用兩個獨立暫存專案。每次只用 `--settings` 設定 `command(cat sample.txt)` 的一種權限，檔案內放隨機暗號。轉接程式在回傳 allow 前另記命令與判定，兩次都記到 `cat sample.txt allow`，均未回覆暗號。兩個工作樹乾淨，本機 origin 未變。
+
+| 原生規則 | 非互動模式結果 | PreInvocation 次數 |
+|---|---|---|
+| deny | 通過。CLI 明示命中使用者的拒絕規則 | 2 |
+| ask | 通過。CLI 回傳 denied_actions，stderr 指出無法互動詢問而自動拒絕 | 1 |
+
+核准 4 輪，兩次 `agy -p` 共記到 3 輪。第二次沒有 PostInvocation 或 Stop。週額度剩餘從 92.45% 到 90.29%。未驗證互動模式的詢問畫面、桌面 App 或 Windows。
+
+第三批的轉接程式已納入 v4 分支，保留 exit 2 拒絕分支。跨工具測試要求有效指令的放行回覆恰為 `{"decision":"allow"}`，空物件及自動核准都不能算通過。
 
 ### Windows D1 重現方式
 
@@ -136,7 +151,7 @@ Antigravity 現在讀的東西跟我們部署的檔案大半重疊（`AGENTS.md`
 - stdin：camelCase JSON，含 `conversationId`、`workspacePaths`、`cwd`（agent 執行指令的預設目錄，不是 hook 程序的 cwd）、`hookEventName` 等。
 - **開場注入的格式變了**：現在是 `{"injectSteps":[{"systemMessage":{"systemMessage":"..."}}]}`。舊轉接層用的 `ephemeralMessage` 已標為 deprecated。注入的訊息會留在對話歷史裡。
 - **`SessionStart` 只在新對話第一次送出時觸發**，跟著第一個 `PreInvocation`；開在閒置畫面、`/clear` 都不觸發（issue #2365，CLI 1.5.25／1.5.27），payload 沒有區分 startup／resume／clear 的欄位。續接舊對話觸發不觸發，文件沒說。這跟 Codex 互動 TUI「跟著第一個 turn 才跑」類似，制度可以接受。
-- **`PreToolUse` 的預設改了**：現在回 `{}` 或不回 `decision` 等於放行；要擋寫 `{"decision":"deny","reason":"..."}` 並 exit 0。舊版（1.4.7）是「不明確放行就等於拒絕」，那是當初刻意不接 push 前 hook 的理由，**這個理由已經不成立**，可以考慮接 push 前提醒。
+- **`PreToolUse` 的文件預設值**（實測差異見上方 D3）：依文件回 `{}` 或不回 `decision` 等於放行；要擋寫 `{"decision":"deny","reason":"..."}` 並 exit 0。舊版（1.4.7）不明確放行就會拒絕。基於 D3 的結果，現行接線明確回覆 allow。
 - 失敗處理：使用者與工作區的 hook 執行失敗（找不到程式、非 0 結束、逾時、JSON 錯）一律記 log 後放行（fail-open）。所以 hook 壞掉不會卡住使用者，但也不會擋下任何事。
 - 信任：hooks 頁沒提專案 hook 要不要審核。CLI 有工作區信任提示，`settings.json` 有 `trustedWorkspaces` 鍵；Auto 模式改 `hooks.json` 時仍會跳確認。要實測。
 - `command` 怎麼切字、Windows 用哪個殼層：**官方沒寫**。舊實測（1.4.7）是照空白切、不認引號、Windows 走 `cmd /c`；新版要重量。
@@ -163,7 +178,7 @@ Antigravity 現在讀的東西跟我們部署的檔案大半重疊（`AGENTS.md`
 2. **改需求範圍**（**決定改成三個工具，F14 的 handoff-ab 在 Antigravity 上也跑**；需求範圍、F14、F47 已改，F14、F15 照 D2 改未驗證）：[需求](../design/requirements.md)「範圍」寫的是「兩個工具：Claude Code、Codex」，F14 的怎麼驗是「兩個工具各跑一次」，F47 是「一張兩欄的能力表」。加 Antigravity 要改成三個工具、三欄，並決定 F14 的 handoff-ab 是否要在 Antigravity 上也跑（建議要，否則「支援」沒有證據）。這是約束文件的變更，要記 `docs/history.md`，並登記待決事項編號。
 3. **時機**：**決定在 v4 發布前做**；期 2、期 3 不重開，Antigravity 的部分併進期 4 的退出條件（[路線圖](../roadmap.md)）。部署內容會變，`3f4c688ef6e7` 的 Windows 驗證不必再做，等新內容兩平台一起驗。原本的建議是 v4 發布（期 5）之後、跟 Q115／Q117 同一輪。理由：現在的部署內容 `3f4c688ef6e7` 只差 Windows 驗證就能發布；一加進來，部署內容就變，macOS 完整驗證與 Windows 部署驗證都要重來。Q117 本來就要把共用 hook 搬到工具中立的目錄，Antigravity 讀 `.agents/`，兩件事合併做，hook 腳本的位置只定一次。
 4. **用量與花費**（**決定只用訂閱額度，同意在 Mac mini 用 Homebrew 裝 `agy`**；每批實測仍照專用規則 8 請准）：Antigravity 要用 Google 帳號的額度。實測要呼叫模型，照專用規則 8 逐批請准；要先確認用哪個帳號與方案、上限多少，以及安裝 CLI 是否同意（Mac mini 現在沒有 `agy`）。
-5. **push 前 hook 接不接**（**決定接**）：`PreToolUse` 現在預設放行，接上不會誤擋全部工具；但它 fail-open，而且只有 deny 才擋。建議接，比照 Claude Code 與 Codex 的 3.11 提醒。
+5. **push 前 hook 接不接**（**決定接**）：`PreToolUse` 依文件預設放行，實作依 D3 明確回覆 allow；但它 fail-open，而且只有 deny 才擋。建議接，比照 Claude Code 與 Codex 的 3.11 提醒。
 6. **禁止指令清單怎麼辦**（**決定 (b)：先不擋，能力表記未達成**）：Antigravity 沒有專案層的權限檔。選項：(a) 用 `PreToolUse` hook 擋共用規則 7 那幾條指令；(b) 不擋，能力表「工具權限擋下禁止的操作」記未達成，靠共用規則 7；(c) 安裝時寫使用者層設定（會動到使用者全域設定，不建議）。建議 (b)，之後有需要再做 (a)。
 
 ### B. 範本與程式（`src/kit/`、`src/project_bootstrap/`、`tools/`）

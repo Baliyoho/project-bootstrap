@@ -18,7 +18,7 @@
 ## 目前進度
 
 - 期 4 文件結構整理中，見[路線圖的各期進度](docs/roadmap.md#各期進度)與[項目表](docs/roadmap.md#項目)。部署結構修正已推到 `d454170`，含首次建制分流、理由核對、暫存必備檔、共用內容摘要、路線圖檢查與指南導覽。12-15 再修未部署引用誤報（`9535bfb`），並依 D10 對照把共用規則 4 縮成只留沒考到的部分（`e8cdc17`）。
-- 目前部署內容 `9423e809f0f0` 已跳版，macOS 完整驗證 85 項通過並登記。Windows 接棒時跑部署驗證。
+- 目前部署內容 `44cccd0d5325` 修正 Antigravity 讀檔誤擋，尚未跳版。舊雜湊 `9423e809f0f0` 的 macOS 紀錄不適用。
 - 12-15 `1d43057` Q119 恢復 Antigravity CLI 與桌面 App（不含 IDE）。[計畫書](docs/add-agy-back/plan.md)開頭有雙平台 D1 結果。3.28 經 Git 單次別名啟動 Bash，Windows 正式接線未驗證。本 repo 不接 Antigravity。
 - 兩份結構檢查已退役、封存到 `archive/docs/`，還沒定論的整合在 [結構檢查待定](docs/結構檢查待定.md)。
 
@@ -51,14 +51,14 @@
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`；Windows 把 `python3` 換成 `python`）
 - 交棒提交的驗證（`handoff` 自動填，不手寫）：Windows 2026-12-15 22:32（+08），`--staged` 判定：通過——交接文件檢查，其他項目沒查（0 秒）
-- 12-15 macOS CLI D3 前兩批讀檔遭拒，第三批暫存版明確回 allow 後 7 組路徑與暗號通過。正式版仍回空物件，採用前核對權限審核。暫存目錄 agy-d3.GqjpIFLL、agy-d3b.AMBNhGLx、agy-d3c.sQaFcaMY。各核准 3 輪，實用 2＋2＋3 輪，週額度剩 90.53%。
+- macOS CLI D3 前兩批讀檔遭拒，第三批明確回 allow 後 7 組路徑與暗號通過。12-16 另驗原生 deny、ask，非互動模式均拒絕，核准 4 輪、記到 3 輪，週額度剩 90.29%。已套用修正，跨工具變異 31 筆通過。
 - 12-15 macOS CLI 1.5.25 D2 第一批通過：入口暗號、開場事實、push 拒絕與專案接線。暫存專案 agy-d2.lHmzPHgT，核准與實際各 2 輪，週額度剩 94.76%。
-- Windows D1 CLI 與桌面 App 探針通過。各 7 筆事件，程序在 .agents，雙引號保留空白，變數展開符合 cmd 語法。詳見[計畫書](docs/add-agy-back/plan.md)。
+- D3 暫存目錄 agy-d3.GqjpIFLL、agy-d3b.AMBNhGLx、agy-d3c.sQaFcaMY，權限對照 agy-perm.SbGbIlsw。雙平台 D1 與各批證據見[計畫書](docs/add-agy-back/plan.md)。
 - 12-15 macOS 加入 Git 啟動指令與部署測試後、跳版前，驗證器變異 93 筆通過（含 Antigravity 接線）。跳版後 54810a7 完整驗證 85 項通過，變異全套未重跑。上棒能力表變異 20 筆與跨工具變異 29 筆通過。
 - macOS 2026-12-15 在 `e09a406ff12b` 上：11／F46 對等通過；驗證器變異 92 筆、檢查模組變異組 184 筆全 killed（10／F29、11／F46）；之後重跑受影響的單項也 killed，F46 對等在 `f5078f609017` 重跑通過。跳版後沒重跑。
 - 真實 AI 首次建制：Codex（macOS，`3f4c688ef6e7`）一次通過，細節在[結構檢查待定](docs/結構檢查待定.md)。
 - 未驗證：
-  - Antigravity Windows D1 桌面 App 信任提示及送出時的模型（預計 Hydrogen High，事後選單為 Neon High，事件未記模型）、CLI 與 App 的 PostToolUse 與殼層執行檔、除 macOS CLI 首批外的 D2、正式版 D3 的其他平台與 App、D4、D6 與 Windows D5；macOS D1 沒觀察到 PostToolUse，其他工作區的信任與續接舊對話未驗證。
+  - Antigravity Windows D1 桌面 App 信任提示及送出時的模型（預計 Hydrogen High，事後選單為 Neon High，事件未記模型）、CLI 與 App 的 PostToolUse 與殼層執行檔、除 macOS CLI 首批外的 D2、D3 的 Windows 與 App、修改版實推及互動詢問、D4、D6 與 Windows D5；macOS D1 沒觀察到 PostToolUse，其他工作區的信任與續接舊對話未驗證。
   - Claude Code 與 Windows 的真實首次建制（Codex 每格一次）、已部署專案升級、A6：見[結構檢查待定](docs/結構檢查待定.md)。
   - 沒在真實情況用過：用量守門真的擋下一次呼叫（`batch.py` 的登記與核對 12-14 用過兩批）、`release.py` 正式發布、`handoff` 推送失敗後重跑。
   - Codex：Windows 在真正的 `workspace-write` 下擋不擋 `git push origin main --force`（12-12 那次實際生效的是 `read-only`，要先在隔離的 `CODEX_HOME` 設好 Windows 沙箱，要呼叫模型、先請准）；互動模式實推；已部署專案同步後的 hook（含新 session）。

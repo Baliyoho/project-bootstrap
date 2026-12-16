@@ -1,7 +1,11 @@
 # 範本變更紀錄
 
-> 最後更新：2026-12-15
+> 最後更新：2026-12-16
 > 新的在上面。每一條只寫範本改了什麼、已部署專案要做什麼。為什麼改：現行理由在 [docs/rationale.md](docs/rationale.md)，決定與被取代的理由在 [docs/history.md](docs/history.md)；2026-12-08 以前寫在本檔的理由與決定，整理在歷史紀錄的「整合時移出的內容」，原文用 `git show 1b3bb8a:CHANGELOG.md` 看。目前版本在 [src/kit/kit.md](src/kit/kit.md) 開頭的「版本」行；發布新一版時，把舊的版本行改寫成「前一版」移到本檔最上面。
+
+## 2026-12-16（v4 分支，尚未跳版）
+
+Antigravity 的 push 前轉接程式在共用腳本放行時明確回覆 `allow`，修正 macOS CLI 1.5.25 讀取 handoff 指標時遭拒的問題。既有專案待新版兩平台驗證通過後更新轉接程式。
 
 ## 2026-12-15.1（v4 分支，Antigravity 實測，還沒發布）
 

@@ -173,6 +173,25 @@ class PushAdapterTests(unittest.TestCase):
         self.assertFalse(surfaces._matches('Bash|PowerShell', 'apply_patch'))
         self.assertFalse(surfaces._matches('Bash', 'BashOutput'))
 
+    def test_antigravity_requires_explicit_decision_without_auto_approval(self):
+        group = {'enabled': True, 'PreToolUse': [{'matcher': 'run_command', 'hooks': [
+            {'type': 'command', 'command': 'bash pre-push-handoff.sh'}]}]}
+        write(self.root, '.agents/hooks.json', json.dumps({'project-handoff': group}))
+        payload = {'tool_name': 'Bash', 'tool_input': {'command': 'git status'}}
+
+        def run(reply):
+            done = mock.Mock(returncode=0, stdout=json.dumps(reply), stderr='')
+            with mock.patch('subprocess.run', return_value=done):
+                return surfaces.pre_tool_use('antigravity-cli', self.root, {}, payload)
+
+        self.assertEqual(run({'decision': 'allow'}), {'ran': True, 'exit': 0, 'stderr': ''})
+        self.assertEqual(run({'decision': 'deny', 'reason': 'blocked'}),
+                         {'ran': True, 'exit': 2, 'stderr': 'blocked'})
+        for invalid in ({}, {'decision': 'auto_approve'}, {'decision': 'deny'},
+                        {'decision': 'allow', 'overwrite': {}}, ['allow']):
+            with self.assertRaises(AdapterError, msg=invalid):
+                run(invalid)
+
     def test_skipped_by_matcher_is_not_run(self):
         calls = []
 

@@ -31,6 +31,8 @@ def adapt(script):
                                 input=body, capture_output=True)
         if result.returncode == 2:
             return {"decision": "deny", "reason": result.stderr.decode("utf-8")}
+        if result.returncode == 0:
+            return {"decision": "allow"}
     return {}
 
 try:

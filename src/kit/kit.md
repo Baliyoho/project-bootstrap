@@ -840,7 +840,7 @@ description: <跟權威版的 description 相同>
 
 ### 3.27 `.claude/hooks/ag-wrap.sh`（Antigravity 轉接程式）
 
-從腳本位置找專案根目錄。開場只轉送共用腳本的 additionalContext；push 只將共用腳本的 exit 2 轉成 deny。
+從腳本位置找專案根目錄。開場只轉送共用腳本的 additionalContext；有效的 run_command 事件交給共用 push 前腳本，exit 2 轉成 deny 並附原因，exit 0 明確回 allow，後續仍由工具審核權限。macOS CLI 1.5.25 實測回空物件時讀檔遭拒，因此不依賴預設值。
 
 ````bash
 <!-- kit-file: .claude/hooks/ag-wrap.sh -->

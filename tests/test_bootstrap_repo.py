@@ -610,8 +610,9 @@ class BootstrapRepoTests(unittest.TestCase):
         denial = invoke('PreToolUse', toolCall=call)
         self.assertEqual(denial['decision'], 'deny')
         self.assertIn('[handoff-check]', denial['reason'])
-        call['args']['CommandLine'] = 'git status'
-        self.assertEqual(invoke('PreToolUse', toolCall=call), {})
+        for command in ('git status', 'cat .agents/skills/handoff/SKILL.md'):
+            call['args']['CommandLine'] = command
+            self.assertEqual(invoke('PreToolUse', toolCall=call), {'decision': 'allow'})
         self.assertEqual(invoke('PreToolUse', toolCall={}), {})
 
     def run_wiring(self, tool, event, cwd, payload, **env):
