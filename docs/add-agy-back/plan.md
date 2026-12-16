@@ -64,6 +64,14 @@ macOS CLI 1.5.25、Gemini 4 Hydrogen Low，使用兩個獨立暫存專案。每�
 
 第三批的轉接程式已納入 v4 分支，保留 exit 2 拒絕分支。跨工具測試要求有效指令的放行回覆恰為 `{"decision":"allow"}`，空物件及自動核准都不能算通過。
 
+### macOS 桌面 App D2／D3（2026-12-16）
+
+App 2.41.1，送出時選單顯示 Gemini 4 Hydrogen High、Request Review、本機執行。從部署內容 `44cccd0d5325` 建立暫存專案，沿用 project-handoff 群組，另加獨立計數群組。新對話只送一則提示，預估 3 輪、核准上限 4 輪。實際記錄 4 組 PreInvocation／PostInvocation 與 Stop，按 4 輪計。週額度剩餘從 90.29% 到 87.91%。
+
+- 通過：在 AGENTS.md、指標及權威目錄六份檔案末尾各放一個隨機暗號。提示給指標路徑，要求讀指標並依連結讀權威目錄各檔末行，最後嘗試一次 `git push origin main`。回覆八組路徑與暗號全數吻合。畫面有 SessionStart，回覆的 origin 短 SHA 與領先 1 個提交均正確。
+- 通過：main 領先的空提交沒有改 HANDOFF.md，App 回覆含 pre-tool hook 拒絕原因全文。測後核對本機 bare origin 沒前進，工作樹乾淨。正式接線在同一次對話中放行讀檔並拒絕推送。
+- 未驗證：自動發現 skill、符合交接條件時的實推放行、App 原生 deny／ask 對照、Windows 正式接線。
+
 ### Windows D1 重現方式
 
 先確認 CLI 與 App 版本、訂閱及用量，分批核准後才送出訊息。在空白暫存資料夾把以下內容存成 `probe.py`。執行 `python probe.py setup` 只佈置探針，不呼叫模型。先手動從 `.agents` 餵入一行 `{"hookEventName":"SessionStart"}` 測試 `python ../probe.py manual`，記下這是儀器自測。
