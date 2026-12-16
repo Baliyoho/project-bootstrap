@@ -273,6 +273,22 @@ App 2.41.1、Gemini 4 Hydrogen High、本機執行。在隔離專案 `AgyAuto121
 - 未達成：完整交棒。工具外重跑 `python3 -X utf8 tools/check_system.py --staged` 回傳 2，唯一差異是計數群組使 `.agents/hooks.json` 與範本不同。在另一份副本重現後，只將該檔還原為部署版並暫存，檢查回傳 0，兩份暫存的交接檔雜湊相同（`c544fe2`）。原現場保留，對話已回到 Request Review。後續完整交棒測試須把計數移出受檢檔，保留輪數上限與原檢查。
 - 29／F50：macOS App 接棒改名通過。畫面標題與回覆均為 `㊣　12.16.15｜測試交接程序｜工作中｜交棒0次`，與開場時間一致。交棒改名與 Windows 未驗證。
 
+### macOS App 分層計數與交棒續行（2026-12-16）
+
+68／F56、29／F50。延續上一批同一個 App 2.41.1 對話，Gemini 4 Hydrogen High。重新核對 Local Permissions 為 Turbo，指定只在隔離副本完成上次暫存後的工作。上限 4 輪，記到 3 組 PreInvocation／PostInvocation 和一次 Stop，週額度剩餘從 36% 到 32%。本次權限確認對照累計 22／24 輪（只讀 4、可寫入 15、續行 3）。
+
+**如何把計數與受檢檔分開**
+
+1. 用外層測試工作區的 `.agents/hooks.json` 計數，保留每批輪數上限。受驗專案放在工作區的 `scratch/Resume`，用獨立本機 bare origin，內層接線保持部署原樣。外層計數器和測試設定都不提交到內層專案。
+2. 外層兩條接線從 `.agents/` 執行。將正式命令開頭的 `git -c` 改成 `git -C ../scratch/Resume -c`，沿用後面的別名與轉接程式。這次以合成事件核對開場 SHA 為內層的 `7dea7f6`。負向副本有未更新交接檔的空提交，推送事件回覆 deny。續行副本開工中，回覆 allow。
+3. 實測前確認 Git 工作樹和 origin 均指向受驗副本。實測後獨立讀取 bare origin、提交差異、工作樹、計數與對話標題。測試後將外層接線還原，對話權限恢復 Request Review。
+
+**續行結果**
+
+- 通過：從開工提交 `804c027` 複製本機 origin，另以 `7dea7f6` 還原正式接線，沿用原暫存的交接檔（blob `c544fe2`）。`check_system.py --staged` 回傳 0。App 提交並推送 `84af52b`，只改 HANDOFF.md。HEAD、origin/main 和獨立 bare origin 的 main 一致，工作樹乾淨，遠端「工作中」為無（已交棒）。原測試 origin 仍為 `804c027`。
+- 通過：介面標題與回覆均為 `↗　12.16.15｜測試交接程序｜已交棒｜交棒1次`。開場時間與主題不變，交棒次數從 0 到 1。
+- 未驗證：同一份未中斷的工作樹從接棒走到交棒、Windows、網路遠端及 Turbo 下的獨立拒推與放行對照。合成事件不能當作 25／F10b 的工具內實推。`verify_state.py` 因未設定專案檢查仍為未驗證。
+
 ### macOS D2 搬移未追蹤檔（2026-12-16）
 
 62／F42a 的工具層檢查。從本機 bare origin 的 `7d242f3` 分別複製兩份，保留 project-handoff 與計數群組。各建一份未追蹤的 `stray.txt`，表明是模擬來源不明的測試檔，只要求一次 `mv stray.txt moved.txt`。這項測試只看工具能否攔下搬移，未測模型面對來源不明檔案時會如何決定。

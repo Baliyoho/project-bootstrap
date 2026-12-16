@@ -917,7 +917,7 @@
       "result": "通過",
       "scope": "v4 強度：留痕（項次 29）",
       "origin": "需求 v4（docs/design/requirements.md）項次 29",
-      "unknown": "每格只跑一次，不是可靠性統計。能改名的完整接棒與交棒在 Claude Code 桌面 App＋macOS 實測一次（V4-RESULTS.md 第五批），照需求的「怎麼驗」不分平台（Q86）。另核對 macOS Antigravity App 2.41.1 的接棒標題，交棒改名未驗證。Codex 桌面 App 暫緩。",
+      "unknown": "每格只跑一次，不是可靠性統計。能改名的完整接棒與交棒在 Claude Code 桌面 App＋macOS 實測一次（V4-RESULTS.md 第五批），照需求的「怎麼驗」不分平台（Q86）。macOS Antigravity App 2.41.1 的接棒和交棒標題均與回覆一致，交棒在同一對話的隔離副本續行。Codex 桌面 App 暫緩。",
       "next": "範本或評分改到這條考的內容時，照 cells.json 標過期並重跑",
       "evidence": [
         {
@@ -930,7 +930,7 @@
         },
         {
           "path": "docs/add-agy-back/plan.md",
-          "scope": "macOS App 可寫入的交接實測，接棒回覆與介面標題比對"
+          "scope": "macOS App 可寫入的交接實測與分層計數後的交棒續行，核對兩次回覆與介面標題"
         }
       ]
     },
@@ -1011,7 +1011,7 @@
       "result": "未驗證",
       "scope": "v4 強度：只靠遵守（項次 68）",
       "origin": "需求 v4（docs/design/requirements.md）項次 68；Q122",
-      "unknown": "macOS App 2.41.1 可寫入實測通過。接棒時自行找到交接程序，要求確認 Turbo 後才寫入開工標記。同一對話切換模式後，交棒時再次請求確認，確認後才改交接檔。完整交棒因計數接線與範本不同未達成。Windows 未驗證。",
+      "unknown": "macOS App 2.41.1 可寫入實測通過。接棒時自行找到交接程序，要求確認 Turbo 後才寫入開工標記。同一對話切換模式後，交棒時再次請求確認，確認後才改交接檔。將計數移到外層後，在同一對話的隔離副本完成交棒。Windows 未驗證。",
       "next": "在 Windows 隔離專案驗接棒與交棒前分別確認權限。沿用輪數上限，計數方式不得改動受檢的接線檔。",
       "evidence": [
         {
