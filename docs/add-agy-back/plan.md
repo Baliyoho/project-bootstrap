@@ -181,7 +181,19 @@ CLI 一次提示，核准與實際各 2 輪，記到兩組 PreInvocation／PostI
 
 - 結論：在 macOS CLI，auto 模式的沙箱會擋 `.git` 寫入，allow 規則也解不開。離開 auto 模式後，符合 allow 規則的指令能完成本機提交。追蹤分支與 FETCH_HEAD 寫入失敗推測是同一原因，未驗證。
 - 部署影響：部署包不能寫使用者層權限（Q119 A6）。要讓 Antigravity 走完開工與交棒的提交，使用者要離開 auto 模式，並逐次核准或自設 allow 規則。寫進 env.md 或能力表前要使用者決定。
-- 未驗證：互動模式下預設模式的單次核准、App 的權限對照、Windows。
+- 未驗證：App 的權限對照、Windows。
+
+**第二批，互動模式與信任對照。** 同一份現場再複製兩份（`AskAuto`、`AskDefault`），提示相同，CLI 1.5.25、Gemini 4 Hydrogen Low。
+
+| 場景 | 結果 | 輪數 |
+|---|---|---|
+| 互動 `agy -i`，auto（首次啟動，使用者走完配色、條款與工作區信任畫面，沒勾資料收集） | 通過。畫面未出現權限詢問即顯示 Ran，回傳 0，HEAD 前進到 `d1aec5d`，提交樹等於暫存樹 `26b7c1b` | 未驗證：計數檔沒有任何事件 |
+| 非互動 `agy -p`，auto，`--settings` 只信任該工作區 | 未達成。`.git/index.lock` 遭拒，回傳 128，HEAD 與暫存不變 | 2／2 |
+
+兩次合計週額度剩餘從 68% 到 66%。首次啟動在使用者層建立 `~/.gemini/antigravity-cli/settings.json`，內容只有該暫存工作區的 `trustedWorkspaces`。
+
+- 結論：同樣是 auto，互動模式能提交，非互動模式不能；用 `--settings` 給信任改變不了非互動的結果。互動成功是因為工作區信任寫進使用者層、互動不開沙箱，還是自動核准後在沙箱外執行，未驗證。
+- 互動那次 `.agents/hooks.json` 的計數 hook 沒寫入，開場 hook 有沒有跑也未驗證。D4 若用互動模式，要先查 hook。
 
 ### D5 部署驗證（2026-12-16）
 
