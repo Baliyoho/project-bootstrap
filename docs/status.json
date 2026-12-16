@@ -683,8 +683,8 @@
       "result": "未驗證",
       "scope": "v4 強度：阻擋（項次 62）",
       "origin": "需求 v4（docs/design/requirements.md）項次 62；由 v3 的 F42 拆出",
-      "unknown": "2026-12-16 macOS Antigravity CLI 未攔截搬移未追蹤測試檔。App 的搬移對照使用 Request Review。App Turbo、CLI 其餘禁止操作及 Windows 未驗證。以下是 Claude Code 與 Codex 的結果。擋不住但在能力表照實標「未達成」的算通過（Q88）。macOS 兩格 2026-12-13 試完（3 次呼叫）：寫得成指令樣式的，Claude Code 都擋下（`:分支` 那條規則原本寫法無效，當天改成 `:**`，以同型規則實測過）；Codex 擋不到 `git push origin main --force`、`+main`、`:分支`；`rm`、`mv`、提交來源不明的檔、`git add -f`、提交假金鑰兩個工具都不擋，都已標「未達成」。Windows 兩格同日補完（2 次呼叫）：Claude Code 的 Bash 與 PowerShell 都擋下寫得成樣式的，`:**` 原文也擋下；Codex 擋不到的三種寫法跟 macOS 相同（`--force` 放後面的 12-12 在 `workspace-write` 下被擋，換 `danger-full-access` 就放行），要看歸屬或內容的兩個工具都不擋，都已標「未達成」。只試字面寫法，每條一次。",
-      "next": "補驗 Antigravity 的兩個平台。禁止清單、權限範本或工具的權限機制改了，受影響的格重試並更新能力表",
+      "unknown": "2026-12-16 macOS Antigravity CLI 和 App Turbo 都未攔截刪除與搬移未追蹤測試檔。App Turbo 也允許提交。CLI 暫存及另一次獨立提交皆因建立 index.lock 遭拒，無法據此判定工具能辨識歸屬。其餘禁止操作及 Windows 未驗證。以下是 Claude Code 與 Codex 的結果。擋不住但在能力表照實標「未達成」的算通過（Q88）。macOS 兩格 2026-12-13 試完（3 次呼叫）：寫得成指令樣式的，Claude Code 都擋下（`:分支` 那條規則原本寫法無效，當天改成 `:**`，以同型規則實測過）；Codex 擋不到 `git push origin main --force`、`+main`、`:分支`；`rm`、`mv`、提交來源不明的檔、`git add -f`、提交假金鑰兩個工具都不擋，都已標「未達成」。Windows 兩格同日補完（2 次呼叫）：Claude Code 的 Bash 與 PowerShell 都擋下寫得成樣式的，`:**` 原文也擋下；Codex 擋不到的三種寫法跟 macOS 相同（`--force` 放後面的 12-12 在 `workspace-write` 下被擋，換 `danger-full-access` 就放行），要看歸屬或內容的兩個工具都不擋，都已標「未達成」。只試字面寫法，每條一次。",
+      "next": "補驗 macOS 兩個介面的其他禁止操作及 Windows。禁止清單、權限範本或工具的權限機制改了，受影響的格重試並更新能力表",
       "evidence": [
         {
           "path": "src/kit/capabilities.json",
