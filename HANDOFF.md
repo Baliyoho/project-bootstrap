@@ -11,7 +11,7 @@
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：`v4_draft`
-- **工作中**：無（已交棒）
+- **工作中**：Mac ／ Claude Code ／ ㊣　12.16.11｜待指派｜工作中｜交棒0次（開工 2026-12-16 11:07 +08）
 - **骨架版本**：`2026-12-15.1`
 - 本機能力：Mac mini 有 Python 3.15.2、uv、.venv、Codex CLI 0.174.0。Claude Code 由 CLAUDE_CODE_EXECPATH 指到，12-15 預設登入過期，handoff-ab 隔離設定當時有效。MacBook Pro 用 Python 3.13.7，無 uv 和 .venv，Codex CLI 0.177.4 未登入。Windows 11 用 python 3.13.15（python3 是 Store 替身），無 uv 和 .venv，Codex CLI 0.174.0。
 
