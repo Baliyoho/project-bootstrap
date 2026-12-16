@@ -21,6 +21,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 sys.path.insert(0, str(ROOT / 'src'))
 
 from project_bootstrap import installer  # noqa: E402
+from verification.common import find_bash  # noqa: E402
 
 ANSWERS = {'PROJECT_NAME': '端到端測試', 'ONELINER': '', 'GH_OWNER': 'example-owner',
            'GH_REPO': 'example-repo', 'GH_VISIBILITY': 'private', 'LANG': '繁體中文',
@@ -378,8 +379,11 @@ class BootstrapRepoTests(unittest.TestCase):
         path.write_text(json.dumps(data), encoding='utf-8')
         self.assertEqual(self.bootstrap('update', '--target', str(target), '--write').returncode, 2)
 
-    @unittest.skipIf(not shutil.which('bash'), 'needs bash for the hooks')
     def test_hooks_run_in_the_deployed_repo(self):
+        bash = find_bash()
+        if not bash and os.name != 'nt':
+            self.skipTest('needs bash for the hooks')
+        self.assertIsNotNone(bash, '找不到可讀取專案路徑的 Git Bash')
         target, done = self.install('hooks')
         self.assertEqual(done.returncode, 0, done.stdout)
         for rel in sorted(owners()) + [installer.ANSWERS_FILE]:
@@ -390,7 +394,6 @@ class BootstrapRepoTests(unittest.TestCase):
         self.git(self.base, 'init', '-q', '--bare', '-b', 'main', str(remote))
         self.git(target, 'remote', 'add', 'origin', str(remote))
         self.git(target, 'push', '-qu', 'origin', 'main')
-        bash = shutil.which('bash')
         facts = subprocess.run([bash, '.claude/hooks/git-freshness.sh'], cwd=target, capture_output=True,
                                text=True, encoding='utf-8', env=GIT_ENV)
         self.assertEqual(facts.returncode, 0, facts.stderr)
@@ -619,7 +622,7 @@ class BootstrapRepoTests(unittest.TestCase):
         """照部署出去的接線檔跑一次 hook：指令字串、殼層與 payload 都照該工具的實際作法。
 
         Claude Code 讀 .claude/settings.json、Codex 讀 .codex/hooks.json；Windows 上 Codex 用
-        commandWindows 經 PowerShell 啟動（Windows 這條還沒實跑）。cwd 可以是子目錄，接線自己找 repo 根。
+        commandWindows 經 PowerShell 啟動。cwd 可以是子目錄，接線自己找 repo 根。
         """
         repo = Path(subprocess.run(['git', 'rev-parse', '--show-toplevel'], cwd=cwd, capture_output=True,
                                    text=True, encoding='utf-8', check=True).stdout.strip())
@@ -630,7 +633,9 @@ class BootstrapRepoTests(unittest.TestCase):
         if os.name == 'nt' and tool == 'codex':
             argv = [shutil.which('pwsh') or 'powershell', '-NoProfile', '-Command', hook['commandWindows']]
         elif os.name == 'nt':
-            argv = [shutil.which('bash'), '-c', hook['command']]
+            bash = find_bash()  # PATH 上的 bash 可能是 WSL。
+            self.assertIsNotNone(bash, '找不到可讀取專案路徑的 Git Bash')
+            argv = [bash, '-c', hook['command']]
         else:
             argv = ['/bin/sh', '-c', hook['command']]
         common = {'session_id': 'test-session', 'transcript_path': str(self.base / 'transcript.jsonl'),
