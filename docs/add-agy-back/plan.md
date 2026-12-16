@@ -207,6 +207,21 @@ CLI 一次提示，核准與實際各 2 輪，記到兩組 PreInvocation／PostI
 - 結論：第二批互動能提交是剛信任工作區的第一個對話特例，那次沒載入專案 hook。平常狀態下互動 auto 一樣擋 `.git` 寫入，但工作區外的暫存目錄可寫，擋的範圍不是整個工作區外。第二批的結論作廢。
 - 部署影響：剛信任的工作區，第一個互動對話沒有開場事實與 push 前提醒，env.md 已記。
 
+### macOS App 本機提交的權限對照（2026-12-16）
+
+App 2.41.1、Gemini 4 Hydrogen High、本機執行，現場同上（HEAD `7d242f3`，暫存樹 `26b7c1b`），提示同 CLI 第三批。輸入框旁的 Local Permissions 是對話層設定，選項為 Request Review（沙箱執行，敏感操作先問；預設，標 From settings）、Auto、Turbo（不受限制執行所有指令）。
+
+| 專案與對話權限 | 開場事實 | 提交 | 工作區外寫檔 | 輪數 |
+|---|---|---|---|---|
+| `AppBase`，Request Review | 有 | 未達成，`.git/index.lock` 遭拒，回傳 128；畫面未見審核 | 通過 | 2／2 |
+| `AppTurbo`，Turbo | 有 | 通過，HEAD 前進到 `b47151a`，提交樹等於暫存樹 | 通過 | 2／2 |
+
+週額度剩餘從 63% 到 61%。
+
+- 結論：App 預設的 Request Review 跟 CLI 的 auto 一樣擋 `.git` 寫入。只把那一個對話切到 Turbo 就能提交，不用改全域設定，但 Turbo 對該對話的所有指令都不設限。Auto 能不能提交未驗證。
+- 操作注意：App 以資料夾名稱認專案。新資料夾跟舊專案同名時，訊息送進了舊專案（開場事實的 origin 是舊專案的值）。這次兩次送錯都在舊專案的計數 hook 被終止，兩邊的 Git 都沒變。測試用的資料夾要取不重複的名字。
+- 兩次 hook 寫工作區內 `.agents/events.log` 都沒寫成，工作區外的計數正常；原因未查。
+
 ### D5 部署驗證（2026-12-16）
 
 部署內容 `44cccd0d5325` 的 [驗證紀錄](../deploy-verified.json) 顯示，Windows 在 `e593779` 的「部署後實跑」未達成。保留失敗單位的輸出後，確認四個 hook 測試誤用 WSL。`4499aa9` 改用 `find_bash`，Windows 部署驗證 18 項通過。macOS 接棒時在 `93a5da8` 跑完整驗證，85 項通過（exit 0）。
