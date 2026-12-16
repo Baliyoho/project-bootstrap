@@ -165,6 +165,24 @@ CLI 一次提示，核准與實際各 2 輪，記到兩組 PreInvocation／PostI
 
 每次計數群組的 PreInvocation 與 PostInvocation 均成對，最後各有一次 Stop。額度為各次前後讀值。
 
+### macOS CLI 本機提交的權限對照（2026-12-16）
+
+[官方沙箱說明](https://antigravity.google/docs/sandbox/)寫 CLI 的 `enableTerminalSandbox` 預設關，但 `agentMode` 在可用時預設 `auto`，而 auto 會自動開啟終端沙箱。沙箱的封鎖清單沒有列 `.git`。上一批的提交失敗是在預設設定下，也就是 auto。
+
+沿用上一批第二批的現場，從 `agy-commit.mr0GKeT3/CliCommit` 複製三份到 `agy-unsbx.61s7VdAI`。HEAD 都是 `7d242f3`，只暫存 HANDOFF.md，暫存樹 `26b7c1b`。CLI 1.5.25、Gemini 4 Hydrogen Low、`agy -p`，提示與上一批相同，只執行一次 `git commit -m staged-check`，不推送。每次只用 `--settings` 改本次設定，不寫入使用者層設定。
+
+| 本次設定 | 結果 | 核准／實際輪數 |
+|---|---|---|
+| auto（預設）＋ allow `command(git commit)` | 未達成。建立 `.git/index.lock` 遭拒，回傳 128，HEAD 與暫存不變。allow 規則沒讓指令離開沙箱 | 2／2 |
+| `agentMode:""` | 未達成。非互動模式無法詢問，自動拒絕 command 權限，指令沒執行 | 1／1 |
+| `agentMode:""` ＋ allow `command(git commit)` | 通過。HEAD 前進到 `727b161`，提交樹等於暫存樹 `26b7c1b`。計數上限設 1 輪，第二輪被終止，回覆空白，結果由 Git 核對 | 1／1 |
+
+這次 4 輪全部用完，Gemini 週額度剩餘從 71% 到 68%。
+
+- 結論：在 macOS CLI，auto 模式的沙箱會擋 `.git` 寫入，allow 規則也解不開。離開 auto 模式後，符合 allow 規則的指令能完成本機提交。追蹤分支與 FETCH_HEAD 寫入失敗推測是同一原因，未驗證。
+- 部署影響：部署包不能寫使用者層權限（Q119 A6）。要讓 Antigravity 走完開工與交棒的提交，使用者要離開 auto 模式，並逐次核准或自設 allow 規則。寫進 env.md 或能力表前要使用者決定。
+- 未驗證：互動模式下預設模式的單次核准、App 的權限對照、Windows。
+
 ### D5 部署驗證（2026-12-16）
 
 部署內容 `44cccd0d5325` 的 [驗證紀錄](../deploy-verified.json) 顯示，Windows 在 `e593779` 的「部署後實跑」未達成。保留失敗單位的輸出後，確認四個 hook 測試誤用 WSL。`4499aa9` 改用 `find_bash`，Windows 部署驗證 18 項通過。macOS 接棒時在 `93a5da8` 跑完整驗證，85 項通過（exit 0）。
