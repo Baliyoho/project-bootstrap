@@ -208,6 +208,8 @@
 
 - **2026-12-16 Antigravity 桌面 App 只要求 Turbo 可用**（Q121）：使用者裁定「確保turbo 能用就夠了」，並指出要落在需求與實施。更正上一筆將裁定限於單次 Git 實測的解讀。採用 Turbo 作為 App 的支援與驗收範圍，Request Review、Auto 不列入驗收。CLI、兩平台的覆蓋範圍及原有各項判準不變。更新[需求 D8](design/requirements.md#範圍)、[實施計畫](design/implementation.md) I6、I10、I12、[理由](design/spec-rationale.md#方案約束的理由) D8 與[路線圖](roadmap.md)期 4，按模式區分能力表與狀態表的證據。涉及 1／F14、2／F15、13／F47、25／F10b、62／F42a。出處：使用者在聊天中裁定並要求更正。
 
+- **2026-12-16 Antigravity 桌面 App 每次接棒與交棒前各確認 Turbo**（Q122）：使用者要求「確認agy交接棒時正確處在turbo模式」。依 Q121 限桌面 App，CLI 不適用。新增 68／F56，原 D15 項次順延至 69。接棒的確認不能沿用到交棒，模式不明時請使用者核對，未確認前暫停。採[實施計畫](design/implementation.md) I2、I12 的按需程序，反例見[規則帳](design/spec-rationale.md#規則帳)。[官方 hook 欄位](https://antigravity.google/docs/hooks.md)未列目前對話的權限模式，強度記「只靠遵守」。兩平台互動驗收列入期 4。出處：使用者在聊天中決定。
+
 ## 前提變更
 
 改了其他分支也依賴的前提時記一筆：日期、哪個前提變了、連到決策紀錄那一筆。

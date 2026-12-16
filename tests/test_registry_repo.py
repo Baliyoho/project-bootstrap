@@ -24,7 +24,10 @@ class RepoRegistryTests(unittest.TestCase):
         cls.data = json.loads((ROOT / 'docs/status.json').read_text(encoding='utf-8'))
 
     def test_decision_and_registry_cover_same_stable_ids(self):
-        self.assertEqual(len(requirement_ids(self.decision)), 55)
+        ids = requirement_ids(self.decision)
+        self.assertTrue(ids)
+        self.assertCountEqual(ids, [row['id'] for row in self.data['requirements']])
+        self.assertIn(f'全部 {len(ids)} 個 F ID', self.data['authority'])
         self.assertEqual(validate(self.data, self.decision, ROOT), [])
 
     def test_cell_ledger_matches_the_recorded_batches(self):

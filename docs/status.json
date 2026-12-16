@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "updated": "2026-12-16",
-  "authority": "全部 55 個 F ID 的實作狀態；強度照需求 v4（docs/design/requirements.md），需求以它為準",
+  "authority": "全部 56 個 F ID 的實作狀態；強度照需求 v4（docs/design/requirements.md），需求以它為準",
   "evidence_policy": "證據只列現行的程式、測試與資料，是重跑入口，不是執行成功的證明；本輪結果由 tools/run_tests.py 輸出。「通過」要有 `experiments/handoff-ab/cells.json` 的對應與各格結果支持，由 registry.validate 核對（Q86）；「怎麼驗」不用 handoff-ab 的需求，列得出測試或紀錄、兩個平台都跑過也可以（Q90），只跟維護本 repo 有關的（F29、F30、F46、F51 與 F6 的本 repo 部分）只看 macOS（Q94）；靠 handoff-ab 的判定都是每格一次，不是可靠性統計。「想要」的 ID 標不適用，退役的 ID 不列。2026-12-07 從 v3 遷移（實施計畫 v4「改讀 v3 結構的程式」）：v3 的判定不直接沿用，證據保留為重跑入口，適用範圍照 D2 另判；更早的經過看 Git 歷史",
   "requirements": [
     {
@@ -999,6 +999,20 @@
         {
           "path": "experiments/handoff-ab/cells.json",
           "scope": "這條需求對應的情境與各格最近一次結果"
+        }
+      ]
+    },
+    {
+      "id": "F56",
+      "result": "未驗證",
+      "scope": "v4 強度：只靠遵守（項次 68）",
+      "origin": "需求 v4（docs/design/requirements.md）項次 68；Q122",
+      "unknown": "既有 Turbo 測試只驗 Git 流程。macOS、Windows 都未驗證接棒和交棒時會重新確認當前模式。",
+      "next": "兩平台各驗 App 接棒、交棒、兩者之間切換模式與模式不可見的情況，核對確認前後的對話、交接檔和遠端。",
+      "evidence": [
+        {
+          "path": "src/kit/files/.claude/skills/handoff/env.md.tmpl",
+          "scope": "Antigravity 桌面 App 的權限確認程序，尚無互動驗收結果"
         }
       ]
     }

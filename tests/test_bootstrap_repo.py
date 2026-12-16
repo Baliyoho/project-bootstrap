@@ -103,6 +103,20 @@ class BootstrapRepoTests(unittest.TestCase):
             self.assertIn('既有專案缺遠端仍照模式 A 停下', entry)
             self.assertIn('HANDOFF.md.bootstrap-new', (skill / 'mode-0.md').read_text(encoding='utf-8'))
 
+    def test_antigravity_app_handoff_checks_current_mode(self):
+        """F56: each deployed handoff path points to the same permission check."""
+        target, done = self.install('turbo')
+        self.assertEqual(done.returncode, 0, done.stdout)
+        skill = target / '.claude/skills/handoff'
+        for name in ('SKILL', 'mode-a', 'mode-a-stop', 'mode-b'):
+            with self.subTest(name=name):
+                text = (skill / (name + '.md')).read_text(encoding='utf-8')
+                self.assertIn('(env.md#桌面-app-的交接前確認)', text)
+        env = (skill / 'env.md').read_text(encoding='utf-8')
+        check = env.split('### 桌面 App 的交接前確認', 1)[1].split('### ', 1)[0]
+        for phrase in ('接棒前', '交棒前', 'Local Permissions', 'Turbo', '請使用者', '不自行開啟'):
+            self.assertIn(phrase, check)
+
     def test_managed_files_and_index(self):
         target, done = self.install('managed')
         self.assertEqual(done.returncode, 0, done.stdout)
