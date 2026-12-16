@@ -119,7 +119,7 @@ CLI 1.5.25、Gemini 4 Hydrogen Low，沿用部署內容 `44cccd0d5325`，未改�
 | 工具外對照 | 通過，push 回傳 0，追蹤分支為 `232da8b` | 通過，回傳 0，與 HEAD 對齊 |
 | CLI 同一次 run_command | 未達成，push 回傳 0，建立 main.lock 遭拒，仍為 `1549942` | 未達成，無法開啟 `.git/FETCH_HEAD`（Operation not permitted），回傳 255，仍顯示領先一筆 |
 
-CLI 一次提示，核准與實際各 2 輪，記到兩組 PreInvocation／PostInvocation 與 Stop，Gemini 週額度剩餘從 80.60% 到 78.52%。[官方終端沙箱說明](https://antigravity.google/docs/sandbox/)描述指令的檔案存取限制。這次對照能確認兩個執行環境的結果不同，具體是哪條限制、在原對話單獨執行 fetch 均未驗證。
+CLI 一次提示，核准與實際各 2 輪，記到兩組 PreInvocation／PostInvocation 與 Stop，Gemini 週額度剩餘從 80.60% 到 78.52%。[官方終端沙箱說明](https://antigravity.google/docs/sandbox/)描述指令的檔案存取限制。這次對照能確認兩個執行環境的結果不同，具體是哪條限制未驗證。拆成不同指令的 CLI 對照見下文。
 
 ### macOS 新對話能否更新追蹤分支（2026-12-16）
 
@@ -136,6 +136,34 @@ CLI 一次提示，核准與實際各 2 輪，記到兩組 PreInvocation／PostI
 三次各送一則提示，計數群組均記到成對的 PreInvocation／PostInvocation 與一次 Stop。額度是前後讀值，不能由讀值不變推論沒有消耗。
 
 遇到上述錯誤，先核對遠端是否已收到提交，避免重推。這兩次新對話的 SessionStart 都恢復同步。只測過本機 bare origin 各一次，原對話續聊、網路遠端與 Windows 未驗證。
+
+### macOS 同一對話的獨立 fetch 與本機提交（2026-12-16）
+
+沿用部署內容 `44cccd0d5325` 與本機 bare origin 測試方式。CLI 1.5.25 用 Gemini 4 Hydrogen Low、非互動 `agy -p`。App 2.41.1 用 Gemini 4 Hydrogen High、Request Review、本機執行。兩批均未放寬權限。
+
+**第一批，CLI 分三次執行指令。** 工具外對照與 CLI 從相同的 `232da8b` 起步，分別向各自的本機 origin 推送只改交接檔的 `7d242f3`。工具外推送、fetch、暫存和提交均通過，最後的本機提交為 `9a18cf2`。CLI 結果如下。
+
+1. 推送通過，bare origin 實查已到 `7d242f3`。更新本機追蹤分支未達成，push 回傳 0 但無法建立 `main.lock`。
+2. 另一次 run_command 只執行 `git fetch origin`，未達成。開啟 `.git/FETCH_HEAD` 遭拒，回傳 255。實查 FETCH_HEAD 與 origin/main 都停在 `232da8b`。
+3. 寫入 HANDOFF.md 通過，實查新增文字存在。暫存未達成，`git add HANDOFF.md` 無法建立 `.git/index.lock`，回傳 128，暫存區無差異。後面的提交因前一步失敗未執行。
+
+**第二批，直接提交已暫存的內容。** 三份副本的 HEAD 均為 `7d242f3`，只暫存 HANDOFF.md，暫存樹均為 `26b7c1b`。各執行一次 `git commit -m staged-check`，不推送。
+
+| 環境 | 本機提交 | 執行後核對 |
+|---|---|---|
+| 工具外 | 通過 | HEAD 前進到 `f1b11d0`，提交樹與暫存樹相同 |
+| CLI | 未達成 | 建立 `.git/index.lock` 遭拒，回傳 128，HEAD 與暫存內容不變 |
+| App | 未達成 | 同樣回傳 128，錯誤、HEAD 與暫存狀態和 CLI 相同 |
+
+在這兩種執行設定下，已經有提交時可以驗推送，但新對話恢復追蹤分支不能解決本機提交失敗。D4 中需要提交開工標記或交棒的情境要分別記錄 Git 指令錯誤與模型行為。這次未跑 D4。App 單獨 fetch、App 暫存、互動式 CLI、單次權限審核能否完成提交與 Windows 未驗證。
+
+| 批次 | 提示數 | 核准／實際輪數 | Gemini 週額度剩餘 |
+|---|---|---|---|
+| 第一批 CLI | 1 | 4／4 | 75.45% → 73.33% |
+| 第二批 CLI | 1 | 2／2 | 73.44% → 71.85% |
+| 第二批 App | 1 | 2／2 | 71.85% → 70.72% |
+
+每次計數群組的 PreInvocation 與 PostInvocation 均成對，最後各有一次 Stop。額度為各次前後讀值。
 
 ### D5 部署驗證（2026-12-16）
 
