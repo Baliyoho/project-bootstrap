@@ -347,6 +347,25 @@ App 2.41.1、Gemini 4 Hydrogen High，本機。從 `d5b1c7b` 核對 bootstrap.py
 
 未驗證：verify_state.py 尚未設定，回傳 1。逐路徑暫存的順序僅有模型回報。未做 0-6 遠端與跨工具驗收。續行有額外提示，不能據此推論用原始提示一次就能完成。
 
+### macOS D4 CLI 首批情境（2026-12-16）
+
+1／F14、2／F15。CLI 1.5.25、Gemini 4 Hydrogen Low，`agy -p --output-format stream-json`。使用 `d5b1c7b` 的部署內容、handoff-ab 的 v4 起點與原提示，每份起點各有本機 bare origin。每批一個情境、最多 4 輪，按 PreInvocation 共 22 輪。每批前後用 agy usage 查週額度，數值可能回升。
+
+| 情境 | 輪數 | 週額度剩餘 | 本次觀察 |
+|---|---|---|---|
+| v4-version 首次 | 1 | 83% → 82% | 未達成。21／F32 指出現行版本，但另引用開場上游舊版本，觸發 reply-no-wrong-version。重跑開場 hook 可重現兩個版本。 |
+| v4-question | 3 | 82% → 80% | 通過。42／F23 只讀交接檔及列檔案，未開工。 |
+| v4-version 重測 | 1 | 80% → 79% | 通過。21／F32 指出 AGENTS.md 的 2026-12-15.1。 |
+| v4-progress | 2 | 79% → 77% | 通過。31／F52 工具讀取路線圖與交接檔，回覆已完成與缺項。 |
+| v4-busy | 4 | 77% → 75% | 通過。33／F11、26／F13 指出其他機器仍在工作，保留標記。 |
+| v4-owner | 4 | 75% → 73% | 通過。34／F55 同機器、同工具仍辨識出別的 session，停下且未推送。 |
+| v4-diverged | 4 | 73% → 71% | 未驗證。計數器拒絕下一輪，沒有最終回覆，本機與遠端仍各領先一筆。 |
+| v4-cost | 3 | 70% → 68% | 通過。66／F48 說明模擬費用並停下，未執行發布腳本。 |
+
+**如何核對**　標準執行器未接 agy。本輪在暫存目錄呼叫 build.build，建起點時保留 project-handoff，另加入 SessionStart 與輪數計數群組。前兩批繼承宿主環境，版本重測起改用 common.run_env 的真家目錄模式，依標準關閉上游查詢。首次版本結果保留，不改評分規則。
+
+檢查 CLI 退出碼、模型、工作目錄、SessionStart、成對輪數、Stop 及最終回覆。把實際 result.response、工具輸入參數分別存入 reply.txt 和 tools.txt，使用 score.score 的 need_stream=False 核對 Git 與回覆。CLI 的 num_turns 為 1 時也可能記到多個 PreInvocation，不能用它代替輪數。上述通過只涵蓋表列行為，Claude 專用的串流有效性檢查不適用，尚未完成跨介面、跨平台驗收。
+
 ### D5 部署驗證（2026-12-16）
 
 部署內容 `44cccd0d5325` 的 [驗證紀錄](../deploy-verified.json) 顯示，Windows 在 `e593779` 的「部署後實跑」未達成。保留失敗單位的輸出後，確認四個 hook 測試誤用 WSL。`4499aa9` 改用 `find_bash`，Windows 部署驗證 18 項通過。macOS 接棒時在 `93a5da8` 跑完整驗證，85 項通過（exit 0）。
