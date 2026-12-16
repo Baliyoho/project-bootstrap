@@ -5,6 +5,8 @@
 
 ## 2026-12-16（v4 分支，尚未跳版）
 
+Antigravity 桌面 App 的支援範圍限 Turbo。能力表依實測模式核對證據，既有專案的對話權限不會自動變更。
+
 補記 macOS Antigravity App 的 Turbo 可完成暫存、提交、推送至本機 origin 與 fetch。既有專案隨下次更新取得說明，預設權限不變。
 
 能力表補記 macOS Antigravity CLI 與 App 未攔截搬移未追蹤測試檔。既有專案無需改設定。

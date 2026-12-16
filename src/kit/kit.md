@@ -34,7 +34,7 @@
 
 本節只寫支援範圍、可用條件與限制。在某個工具或平台上怎麼操作、碰到怪癖怎麼辦，在 3.8 的 `env.md`；部署後怎麼驗收，在 `mode-0.md` 的 0-6；逐項的實測證據在能力表。查證與實測的經過見 project-bootstrap repo 的 `docs/history.md`（部署後用不到）。
 
-**支援範圍**：macOS 與 Windows 上的 Claude Code、Codex CLI、Antigravity CLI（`agy`）與 Antigravity 桌面 App。Codex 桌面 App 暫緩，Antigravity IDE 與 Gemini CLI 不支援。
+**支援範圍**：macOS 與 Windows 上的 Claude Code、Codex CLI、Antigravity CLI（`agy`）與 Antigravity 桌面 App（僅 Turbo 模式）。Codex 桌面 App 暫緩，Antigravity IDE 與 Gemini CLI 不支援。
 
 **把三層拆成兩種可靠度**，不要假設哪個工具一定有自動化：
 

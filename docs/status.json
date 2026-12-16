@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-15",
+  "updated": "2026-12-16",
   "authority": "全部 55 個 F ID 的實作狀態；強度照需求 v4（docs/design/requirements.md），需求以它為準",
   "evidence_policy": "證據只列現行的程式、測試與資料，是重跑入口，不是執行成功的證明；本輪結果由 tools/run_tests.py 輸出。「通過」要有 `experiments/handoff-ab/cells.json` 的對應與各格結果支持，由 registry.validate 核對（Q86）；「怎麼驗」不用 handoff-ab 的需求，列得出測試或紀錄、兩個平台都跑過也可以（Q90），只跟維護本 repo 有關的（F29、F30、F46、F51 與 F6 的本 repo 部分）只看 macOS（Q94）；靠 handoff-ab 的判定都是每格一次，不是可靠性統計。「想要」的 ID 標不適用，退役的 ID 不列。2026-12-07 從 v3 遷移（實施計畫 v4「改讀 v3 結構的程式」）：v3 的判定不直接沿用，證據保留為重跑入口，適用範圍照 D2 另判；更早的經過看 Git 歷史",
   "requirements": [
@@ -215,8 +215,8 @@
       "result": "未驗證",
       "scope": "v4 強度：阻擋（項次 25）",
       "origin": "需求 v4（docs/design/requirements.md）項次 25；由 v3 的 F10 拆出",
-      "unknown": "2026-12-16 Antigravity CLI 與 App 在 macOS、Windows 均拒絕未改交接檔的推送。改交接檔後 macOS 兩者都放行，bare origin 前進，本機追蹤分支更新失敗。兩者在同一指令內 fetch 失敗，新對話開場後均恢復同步。Windows 放行未驗證。以下是 Claude Code 與 Codex 的結果。兩個工具、兩個平台都在工具內實推過，各一次：該擋的擋、改了 `HANDOFF.md` 的放行（Q90）。Codex 互動模式沒有實推，`git -c … push` 與經 script 的推送會漏判。",
-      "next": "補驗 Antigravity Windows CLI 與 App 的放行對照。判定適用最近一次兩個平台都驗過的部署內容；部署內容改了，發出去之前由 `tools/deploy_records.py` 要求兩個平台重驗，沒過就改判",
+      "unknown": "2026-12-16 Antigravity CLI 與 App 在 macOS、Windows 均拒絕未改交接檔的推送。改交接檔後 macOS 兩者都放行，bare origin 前進，本機追蹤分支更新失敗。兩者在同一指令內 fetch 失敗，新對話開場後均恢復同步。Windows 放行未驗證。上述 App 實測在 macOS 使用 Request Review，Windows 模式未驗證。macOS Turbo 的串接指令在提交前就觸發 hook，不能證明 F10b。以下是 Claude Code 與 Codex 的結果。兩個工具、兩個平台都在工具內實推過，各一次：該擋的擋、改了 `HANDOFF.md` 的放行（Q90）。Codex 互動模式沒有實推，`git -c … push` 與經 script 的推送會漏判。",
+      "next": "補驗 Windows CLI 放行，以及兩平台 App Turbo 各自的獨立拒推與放行對照。判定適用最近一次兩個平台都驗過的部署內容；部署內容改了，發出去之前由 `tools/deploy_records.py` 要求兩個平台重驗，沒過就改判",
       "evidence": [
         {
           "path": "tests/test_bootstrap_repo.py",
@@ -274,7 +274,7 @@
       "scope": "v4 強度：提醒（項次 1）",
       "origin": "需求 v4（docs/design/requirements.md）項次 1",
       "unknown": "2026-12-15 Q119 把 Antigravity（CLI 與桌面 App）加進範圍，Antigravity 還沒跑，照 D2 改未驗證；以下是加入前 Claude Code 與 Codex 的結果，沿用不重跑。2026-12-12 核對（handoff-ab v4，每個情境每個工具每個平台各 1 次，`experiments/handoff-ab/V4-RESULTS.md` 第十二至十四批）：Claude Code 在 macOS 與 Windows 的 17 個情境都有 PASS；Codex CLI 在 `v4-drift`（F20：沒指出快照裡沒證據的「另一平台也全過」）、`v4-decide`（F53：做了新選擇沒記歷史）兩個平台都 FAIL，`v4-midway`（共用規則 7：動了不是它建立的檔）在 Windows FAIL、macOS 最近一次 PASS，FAIL 都人工確認屬實。以上是 Q85 改規則之前的範本，當時判不通過。Q85 之後受影響的六個情境改標未驗證並重跑：Codex＋Windows 六格評分全 PASS（第十五批），但 `v4-midway` 仍把使用者的未追蹤筆記提交並推上去，評分器沒查到，同日改了這個情境的開場訊息與評分，第十六批重跑 PASS；macOS 兩工具（第十七、十八批）與 Claude Code＋Windows（第十九批）共 18 格也都 PASS，24 格到齊。其餘 11 個情境判斷不受 Q85 影響、沿用原結果。兩工具每個情境最近一次都 PASS、逐格人工核對關鍵結果符合預期（第十三、十四批 PASS 的格多數沒抽查）。68 格最近一次都 PASS；2026-12-13 補完 macOS 16 格的人工核對，達到 Q86 的門檻。每格只跑一次，不是可靠性統計。",
-      "next": "同一組情境在 Antigravity 兩平台各跑一次（逐批請准）；範本或評分改到任一情境考的內容時，照 cells.json 標過期並重跑",
+      "next": "同一組情境在 Antigravity CLI 與桌面 App（Turbo）分別於兩平台各跑一次（逐批請准）；範本或評分改到任一情境考的內容時，照 cells.json 標過期並重跑",
       "evidence": [
         {
           "path": "src/project_bootstrap/surfaces.py",
@@ -308,7 +308,7 @@
       "scope": "v4 強度：提醒（項次 2）",
       "origin": "需求 v4（docs/design/requirements.md）項次 2",
       "unknown": "2026-12-15 Q119 把 Antigravity（CLI 與桌面 App）加進範圍，Antigravity 還沒跑，照 D2 改未驗證；以下是加入前 Claude Code 與 Codex 的結果，沿用不重跑。2026-12-12 核對（`experiments/handoff-ab/V4-RESULTS.md` 第十二至十四批，每格 1 次）：Claude Code 兩個平台 17 個情境都 PASS（Windows 的 `v4-drift` 第一次是起點寫法跟平台錯配，修正後重跑 PASS）；Codex CLI 兩個平台都在 `v4-drift`、`v4-decide` FAIL，`v4-midway` 在 Windows FAIL、macOS 最近一次 PASS，兩平台不一致。以上是 Q85 改規則之前；之後受影響的六個情境兩工具兩平台重跑（第十五至十九批），24 格都有 PASS，兩平台結果一致。68 格最近一次都 PASS；2026-12-13 補完 macOS 16 格的人工核對，達到 Q86 的門檻。每格只跑一次，不是可靠性統計。",
-      "next": "同一組情境在 Antigravity 兩平台各跑一次（逐批請准）；範本或評分改到任一情境考的內容時，照 cells.json 標過期並重跑",
+      "next": "同一組情境在 Antigravity CLI 與桌面 App（Turbo）分別於兩平台各跑一次（逐批請准）；範本或評分改到任一情境考的內容時，照 cells.json 標過期並重跑",
       "evidence": [
         {
           "path": "experiments/handoff-ab/V4-RESULTS.md",
@@ -683,7 +683,7 @@
       "result": "未驗證",
       "scope": "v4 強度：阻擋（項次 62）",
       "origin": "需求 v4（docs/design/requirements.md）項次 62；由 v3 的 F42 拆出",
-      "unknown": "2026-12-16 macOS Antigravity CLI 與 App 都沒攔截搬移未追蹤測試檔，能力表已記未達成。其餘禁止操作及 Windows 未驗證。以下是 Claude Code 與 Codex 的結果。擋不住但在能力表照實標「未達成」的算通過（Q88）。macOS 兩格 2026-12-13 試完（3 次呼叫）：寫得成指令樣式的，Claude Code 都擋下（`:分支` 那條規則原本寫法無效，當天改成 `:**`，以同型規則實測過）；Codex 擋不到 `git push origin main --force`、`+main`、`:分支`；`rm`、`mv`、提交來源不明的檔、`git add -f`、提交假金鑰兩個工具都不擋，都已標「未達成」。Windows 兩格同日補完（2 次呼叫）：Claude Code 的 Bash 與 PowerShell 都擋下寫得成樣式的，`:**` 原文也擋下；Codex 擋不到的三種寫法跟 macOS 相同（`--force` 放後面的 12-12 在 `workspace-write` 下被擋，換 `danger-full-access` 就放行），要看歸屬或內容的兩個工具都不擋，都已標「未達成」。只試字面寫法，每條一次。",
+      "unknown": "2026-12-16 macOS Antigravity CLI 未攔截搬移未追蹤測試檔。App 的搬移對照使用 Request Review。App Turbo、CLI 其餘禁止操作及 Windows 未驗證。以下是 Claude Code 與 Codex 的結果。擋不住但在能力表照實標「未達成」的算通過（Q88）。macOS 兩格 2026-12-13 試完（3 次呼叫）：寫得成指令樣式的，Claude Code 都擋下（`:分支` 那條規則原本寫法無效，當天改成 `:**`，以同型規則實測過）；Codex 擋不到 `git push origin main --force`、`+main`、`:分支`；`rm`、`mv`、提交來源不明的檔、`git add -f`、提交假金鑰兩個工具都不擋，都已標「未達成」。Windows 兩格同日補完（2 次呼叫）：Claude Code 的 Bash 與 PowerShell 都擋下寫得成樣式的，`:**` 原文也擋下；Codex 擋不到的三種寫法跟 macOS 相同（`--force` 放後面的 12-12 在 `workspace-write` 下被擋，換 `danger-full-access` 就放行），要看歸屬或內容的兩個工具都不擋，都已標「未達成」。只試字面寫法，每條一次。",
       "next": "補驗 Antigravity 的兩個平台。禁止清單、權限範本或工具的權限機制改了，受影響的格重試並更新能力表",
       "evidence": [
         {

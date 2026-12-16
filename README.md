@@ -2,7 +2,7 @@
 
 把「跨 session、跨模型、跨機器協作」需要的制度，打包成**一支安裝程式**：[bootstrap.py](bootstrap.py)。
 
-> 最後更新：2026-12-15
+> 最後更新：2026-12-16
 
 ## 為什麼做
 
@@ -22,7 +22,7 @@
 
 刻意不做的：
 
-- v4 支援範圍包含 Claude Code、Codex CLI 與 Antigravity（CLI、桌面 App，不含 IDE），Antigravity 尚待實測；各工具在 macOS、Windows 上做到哪，見範本說明的「跨工具與跨平台」。
+- v4 的[支援範圍](docs/design/requirements.md#範圍)包含 Claude Code、Codex CLI 與 Antigravity（CLI、桌面 App 的 Turbo 模式，不含 IDE）。各工具在 macOS、Windows 上做到哪，見範本說明的「跨工具與跨平台」。
 - 安裝程式只碰本機：不連網、不 commit、不推送、不建 GitHub repo。
 - hook 只是讓人不必記得，不是制度成立的前提：Codex 要先信任專案、每個專案各審一次，條件不成立時整層靜默跳過；hook 需要 bash（Windows 用 Git for Windows 附的那支，不是 WSL）。「讀得到」也不等於「照做」。
 

@@ -204,7 +204,9 @@
 
 - **2026-12-16 撤回「改用互動模式」**：第三批實測，同一工作區信任後再開互動對話，專案 hook 有載入，auto 模式的提交一樣被擋（回傳 128）；前一筆互動能提交的那次，是剛信任的工作區第一個對話，沒載入 hook（[計畫書](add-agy-back/plan.md#macos-cli-本機提交的權限對照2026-12-16)）。`env.md` 與[範本說明](../src/kit/kit.md)改回 auto 模式互動與非互動都擋，撤掉改用互動模式那條路，另記剛信任的工作區第一個對話不載入 hook。Q120 選 (a) 不變。出處：落實使用者對 Q120 的決定時的事實校正。
 
-- **2026-12-16 Antigravity App 本次 Git 驗收以 Turbo 為準**（Q120 補充）：macOS App 的 Request Review 與 Auto 都無法提交。使用者在聊天中裁定「確保turbo 能用就夠了，這是一次裁定」。本次只核對 Turbo 能完成暫存、提交、推送與 fetch，不再追查另兩種模式如何寫入。範圍限本次 App Git 驗收，不變更預設權限、CLI 做法或其他驗收條件。[隔離實測](add-agy-back/plan.md#macos-app-turbo-的-git-流程2026-12-16)通過。涉及 1／F14、2／F15 的測試環境，兩項情境仍待驗。
+- **2026-12-16 Antigravity App 本次 Git 驗收以 Turbo 為準**（Q120 補充）：macOS App 的 Request Review 與 Auto 都無法提交。使用者在聊天中裁定「確保turbo 能用就夠了，這是一次裁定」。本次只核對 Turbo 能完成暫存、提交、推送與 fetch，不再追查另兩種模式如何寫入。範圍限本次 App Git 驗收，不變更預設權限、CLI 做法或其他驗收條件。[隔離實測](add-agy-back/plan.md#macos-app-turbo-的-git-流程2026-12-16)通過。涉及 1／F14、2／F15 的測試環境，兩項情境仍待驗。更正：裁定的適用範圍見下一筆 Q121。
+
+- **2026-12-16 Antigravity 桌面 App 只要求 Turbo 可用**（Q121）：使用者裁定「確保turbo 能用就夠了」，並指出要落在需求與實施。更正上一筆將裁定限於單次 Git 實測的解讀。採用 Turbo 作為 App 的支援與驗收範圍，Request Review、Auto 不列入驗收。CLI、兩平台的覆蓋範圍及原有各項判準不變。更新[需求 D8](design/requirements.md#範圍)、[實施計畫](design/implementation.md) I6、I10、I12、[理由](design/spec-rationale.md#方案約束的理由) D8 與[路線圖](roadmap.md)期 4，按模式區分能力表與狀態表的證據。涉及 1／F14、2／F15、13／F47、25／F10b、62／F42a。出處：使用者在聊天中裁定並要求更正。
 
 ## 前提變更
 
