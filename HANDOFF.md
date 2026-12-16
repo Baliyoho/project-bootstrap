@@ -18,14 +18,13 @@
 ## 目前進度
 
 - 期 4 進行中，見[路線圖](docs/roadmap.md#各期進度)。Q119 的 Antigravity CLI 與桌面 App 驗收列入期 4，IDE 不支援，本 repo 自己不接線。
-- 部署內容 `44cccd0d5325` 未變，macOS 完整驗證通過，Windows D5 未達成，見[驗證紀錄](docs/deploy-verified.json)。
+- 部署內容 `44cccd0d5325` 未變，macOS 完整驗證與 Windows D5 均通過，見[驗證紀錄](docs/deploy-verified.json)。
 - macOS、Windows 的 CLI 與 App 均通過開場、指定指標導向讀檔與拒絕未更新交接檔的推送。Windows 能力表已補 8 格，見[實測紀錄](docs/add-agy-back/plan.md)。
 - 兩份結構檢查已退役、封存到 `archive/docs/`，還沒定論的整合在 [結構檢查待定](docs/結構檢查待定.md)。
 
 ## 未完成／下一步
 
-1. 下一棒在 Windows 以 `python -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"` 接棒，自動重驗 D5。若仍未達成，交棒時附失敗案例、錯誤摘要與結束碼，回 Mac 修。
-   - `ca7c687` 已修正診斷輸出，保留失敗、錯誤與跳過的測試單位。D5 不呼叫模型。D2 其餘格、D4、D6 依專用規則 8 逐批請准。
+1. 回 macOS 接棒時核對 D5 測試修復後的完整驗證。D2 其餘格、D4、D6 依專用規則 8 逐批請准。
    - 發布前還要 Claude Code 真實首次建制（七天窗 12-17 15:00 重置後請准）、已部署專案升級實測（使用者選專案，先在目標專案接棒）。
 2. Q115 交接程式與 Q117 共用檔搬到中立目錄已定做，同一輪排在 v4 發布之後（[實施計畫](docs/design/implementation.md#暫緩與另案)）；[結構檢查待定](docs/結構檢查待定.md)剩未驗證三項。
 3. 54／D10 的範圍見[規則帳](docs/design/spec-rationale.md#規則帳)。12-15 補跑無開場事實的對照（`D10-R4/3`、`/4`，結果在 `experiments/handoff-ab/V4-RESULTS.md`），使用者決定共用規則 4 只撤「工作中」是別人與歷史分岔兩項（已改）；Windows 全域 skill 重裝仍暫緩。對照已用 12／24 次，執行設定見[實測說明](experiments/handoff-ab/README.md)。模型實測依專用規則 8 逐批請准，撤規則由使用者決定。
@@ -55,7 +54,8 @@
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`；Windows 把 `python3` 換成 `python`）
 - 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-16 10:29（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；部署包測試沿用本機 2026-12-16 10:25 +0800 的完整驗證（輸入與環境相同）（1 秒）
 - 12-16 macOS CLI 1.5.25 補驗通過，八組驗收碼、開場 SHA、領先數與拒推理由吻合。核准及使用 4 輪，週額度剩 86.04%。原生 deny、ask 非互動拒絕見計畫書。
-- 12-16 macOS 完整 85 項、部署 16 項、相關單元 12 項、驗證器變異 1 筆、快速 58 項通過。Windows D5 在 `a388734` 的「部署後實跑」未達成，舊輸出截斷，失敗案例與根因未驗證。
+- 12-16 Windows D5 在 `e593779` 有 4 個 hook 測試誤用 WSL（缺 /bin/bash，exit 1）。使用者同意本次在 Windows 修復，`4499aa9` 改用 find_bash，部署驗證 18 項通過（exit 0）。
+- 12-16 修復前 macOS 完整 85 項、部署 16 項、相關單元 12 項、驗證器變異 1 筆、快速 58 項通過。修復後 macOS 未驗證。
 - Windows CLI 1.5.31、App 2.41.1 上棒各用 4 輪。App 送出時的模型與 Request Review 未驗證。
 - 12-15 跳版前驗證器變異 93 筆通過（含 Antigravity 接線）。上棒能力表變異 20 筆通過。跳版後變異全套未重跑。
 - 11／F46 對等在 `f5078f609017` 通過，10／F29、11／F46 檢查模組變異 184 筆在 `e09a406ff12b` 通過。跳版後未重跑全套。
