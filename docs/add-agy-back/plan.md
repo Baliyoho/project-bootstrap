@@ -110,6 +110,17 @@ CLI 1.5.25、Gemini 4 Hydrogen Low，部署內容 `44cccd0d5325`。在暫存專�
 - 未達成：兩次 push 都回報 exit 0，但建立 `refs/remotes/origin/main.lock` 時出現 `Operation not permitted`。實查兩個工作樹的 `origin/main` 都停在起點。從工具外各跑一次 `git fetch origin` 後才與 HEAD 對齊，工作樹乾淨。遇到這個錯誤先查遠端實際提交，避免重推。
 - 未驗證：追蹤分支寫入失敗的原因、工具內 fetch 能否修復、Windows CLI 與 App 的放行對照。
 
+### macOS CLI 追蹤分支診斷（2026-12-16）
+
+CLI 1.5.25、Gemini 4 Hydrogen Low，沿用部署內容 `44cccd0d5325`，未改權限。兩份工作樹各有獨立的本機 bare origin，起點同為 `1549942`，HEAD 同為只改交接檔的 `232da8b`。推送後直接讀取兩份 bare origin 的 main，都與 HEAD 相同。
+
+| 執行環境 | push 後的 origin/main | 緊接著執行 git fetch origin |
+|---|---|---|
+| 工具外對照 | 通過，push 回傳 0，追蹤分支為 `232da8b` | 通過，回傳 0，與 HEAD 對齊 |
+| CLI 同一次 run_command | 未達成，push 回傳 0，建立 main.lock 遭拒，仍為 `1549942` | 未達成，無法開啟 `.git/FETCH_HEAD`（Operation not permitted），回傳 255，仍顯示領先一筆 |
+
+CLI 一次提示，核准與實際各 2 輪，記到兩組 PreInvocation／PostInvocation 與 Stop，Gemini 週額度剩餘從 80.60% 到 78.52%。[官方終端沙箱說明](https://antigravity.google/docs/sandbox/)描述指令的檔案存取限制。這次對照能確認兩個執行環境的結果不同，具體是哪條限制、單獨執行 fetch 與 App 內的 fetch 均未驗證。
+
 ### D5 部署驗證（2026-12-16）
 
 部署內容 `44cccd0d5325` 的 [驗證紀錄](../deploy-verified.json) 顯示，Windows 在 `e593779` 的「部署後實跑」未達成。保留失敗單位的輸出後，確認四個 hook 測試誤用 WSL。`4499aa9` 改用 `find_bash`，Windows 部署驗證 18 項通過。macOS 接棒時在 `93a5da8` 跑完整驗證，85 項通過（exit 0）。
