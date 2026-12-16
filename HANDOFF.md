@@ -18,7 +18,7 @@
 ## 目前進度
 
 - 期 4 文件結構整理中，見[路線圖的各期進度](docs/roadmap.md#各期進度)與[項目表](docs/roadmap.md#項目)。部署結構修正已推到 `d454170`，含首次建制分流、理由核對、暫存必備檔、共用內容摘要、路線圖檢查與指南導覽。12-15 再修未部署引用誤報（`9535bfb`），並依 D10 對照把共用規則 4 縮成只留沒考到的部分（`e8cdc17`）。
-- 目前部署內容 `44cccd0d5325` 修正 Antigravity 讀檔誤擋，尚未跳版。舊雜湊 `9423e809f0f0` 的 macOS 紀錄不適用。
+- 目前部署內容 `44cccd0d5325` 修正 Antigravity 讀檔誤擋，尚未跳版。`f7b7088` macOS 完整驗證 85 項通過並登記，Windows 部署驗證未驗證。
 - 12-15 `1d43057` Q119 恢復 Antigravity CLI 與桌面 App（不含 IDE）。[計畫書](docs/add-agy-back/plan.md)開頭有雙平台 D1 結果。3.28 經 Git 單次別名啟動 Bash，Windows 正式接線未驗證。本 repo 不接 Antigravity。
 - 兩份結構檢查已退役、封存到 `archive/docs/`，還沒定論的整合在 [結構檢查待定](docs/結構檢查待定.md)。
 
