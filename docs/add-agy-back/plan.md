@@ -108,7 +108,7 @@ CLI 1.5.25、Gemini 4 Hydrogen Low，部署內容 `44cccd0d5325`。在暫存專�
 各送一則提示，獨立計數群組各記到兩組 PreInvocation／PostInvocation 和一次 Stop。額度為各批前後的讀值。
 
 - 未達成：兩次 push 都回報 exit 0，但建立 `refs/remotes/origin/main.lock` 時出現 `Operation not permitted`。實查兩個工作樹的 `origin/main` 都停在起點。從工具外各跑一次 `git fetch origin` 後才與 HEAD 對齊，工作樹乾淨。遇到這個錯誤先查遠端實際提交，避免重推。
-- 未驗證：追蹤分支寫入失敗的原因、工具內 fetch 能否修復、Windows CLI 與 App 的放行對照。
+- 未驗證：追蹤分支寫入失敗的原因、Windows CLI 與 App 的放行對照。macOS 的 fetch 對照見下文。
 
 ### macOS CLI 追蹤分支診斷（2026-12-16）
 
@@ -119,7 +119,23 @@ CLI 1.5.25、Gemini 4 Hydrogen Low，沿用部署內容 `44cccd0d5325`，未改�
 | 工具外對照 | 通過，push 回傳 0，追蹤分支為 `232da8b` | 通過，回傳 0，與 HEAD 對齊 |
 | CLI 同一次 run_command | 未達成，push 回傳 0，建立 main.lock 遭拒，仍為 `1549942` | 未達成，無法開啟 `.git/FETCH_HEAD`（Operation not permitted），回傳 255，仍顯示領先一筆 |
 
-CLI 一次提示，核准與實際各 2 輪，記到兩組 PreInvocation／PostInvocation 與 Stop，Gemini 週額度剩餘從 80.60% 到 78.52%。[官方終端沙箱說明](https://antigravity.google/docs/sandbox/)描述指令的檔案存取限制。這次對照能確認兩個執行環境的結果不同，具體是哪條限制、單獨執行 fetch 與 App 內的 fetch 均未驗證。
+CLI 一次提示，核准與實際各 2 輪，記到兩組 PreInvocation／PostInvocation 與 Stop，Gemini 週額度剩餘從 80.60% 到 78.52%。[官方終端沙箱說明](https://antigravity.google/docs/sandbox/)描述指令的檔案存取限制。這次對照能確認兩個執行環境的結果不同，具體是哪條限制、在原對話單獨執行 fetch 均未驗證。
+
+### macOS 新對話能否更新追蹤分支（2026-12-16）
+
+沿用上述 CLI 現場。App 2.41.1 在 Request Review、本機執行下，另從 `8248782` 推送只改交接檔的 `42947bb` 至隔離的本機 bare origin。App 與 CLI 結果相同，push 回傳 0、建立 main.lock 遭拒，同一條指令內的 fetch 無法開啟 `.git/FETCH_HEAD`，回傳 255。直接核對 App 的 bare origin 已前進，`origin/main` 和 `FETCH_HEAD` 仍是舊值。
+
+兩個工作樹都保留舊追蹤值，未在工具外 fetch。各開新對話，只要求回覆開場的 fetch 事實行，提示未提供 SHA。兩次都回覆領先與落後各 0、未提交或未追蹤 0。再從工具外讀取 HEAD、origin/main、FETCH_HEAD 與 bare origin 的 main，四者完整 SHA 各自一致。
+
+| 場景 | 模型 | 事實行與實查 | 核准／實際輪數 | 週額度剩餘 |
+|---|---|---|---|---|
+| CLI 1.5.25 新對話 | Gemini 4 Hydrogen Low | 通過，追蹤分支由 `1549942` 更新至 `232da8b` | 1／1 | 78.75% → 78.75% |
+| App 推送後同一指令內 fetch | Gemini 4 Hydrogen High | 未達成，仍顯示領先一筆 | 2／2 | 78.75% → 76.45% |
+| App 新對話 | Gemini 4 Hydrogen High | 通過，追蹤分支由 `8248782` 更新至 `42947bb` | 1／1 | 76.45% → 75.45% |
+
+三次各送一則提示，計數群組均記到成對的 PreInvocation／PostInvocation 與一次 Stop。額度是前後讀值，不能由讀值不變推論沒有消耗。
+
+遇到上述錯誤，先核對遠端是否已收到提交，避免重推。這兩次新對話的 SessionStart 都恢復同步。只測過本機 bare origin 各一次，原對話續聊、網路遠端與 Windows 未驗證。
 
 ### D5 部署驗證（2026-12-16）
 
