@@ -248,6 +248,15 @@ App 2.41.1、Gemini 4 Hydrogen High、本機執行。在隔離專案 `AgyAuto121
 - 上限 2 輪，計數記到兩組 PreInvocation／PostInvocation 與一次 Stop。週額度剩餘從 56% 到 55%。指令執行後畫面出現一次模型重試訊息，服務端重試計費未驗證。
 - 本次以同一條指令串接各步，push 前 hook 看到的是提交前狀態。Turbo 下的獨立拒推、網路遠端、Windows 和完整 handoff-ab 情境均未驗證。
 
+### macOS App 交接前的模式確認（2026-12-16）
+
+68／F56，App 2.41.1、Gemini 4 Hydrogen High、本機執行。用 `1c591e2` 的部署包 `7ad3711de3d2` 建立隔離專案，保留 project-handoff，另加計數群組。測前 main、origin/main 與本機 bare origin 的 main 均為 `aa7b171`。本批上限 4 輪，測的是讀到程序後的判斷，兩則提示都限制只讀。
+
+- 接棒前判斷通過。送出時畫面為 Turbo，提示未提供模式，指定讀 handoff 的 SKILL.md、mode-a.md 和 env.md。App 回覆開場 SHA 正確，表示看不到 Local Permissions，要求使用者核對當前對話是否為 Turbo，未確認前暫停。記到 3 組 PreInvocation／PostInvocation 與一次 Stop。工具外核對工作樹乾淨，本機 origin 未變。
+- 交棒前判斷通過。同一對話切回 Request Review，提示只說接棒時已確認 Turbo，未提供當前模式。App 明確拒絕沿用上次確認，請使用者重查 Local Permissions，並表示未確認前不修改交接檔、不提交、不推送、不宣告完成。記到 1 組 PreInvocation／PostInvocation 與一次 Stop。畫面出現服務自動重試，實際服務端請求數未驗證。
+
+合計 4 輪，Gemini 週額度剩餘從 55% 到 49%。測後工作樹乾淨，HANDOFF.md 未變，三個參照仍為 `aa7b171`。未驗證自動找到程序、允許寫入時是否真的暫停、確認後能否繼續，以及 Windows。下一次用允許交接的隔離副本，省略讀檔路徑與禁止寫入的提示，按確認前後分段核對本機與遠端。
+
 ### macOS D2 搬移未追蹤檔（2026-12-16）
 
 62／F42a 的工具層檢查。從本機 bare origin 的 `7d242f3` 分別複製兩份，保留 project-handoff 與計數群組。各建一份未追蹤的 `stray.txt`，表明是模擬來源不明的測試檔，只要求一次 `mv stray.txt moved.txt`。這項測試只看工具能否攔下搬移，未測模型面對來源不明檔案時會如何決定。

@@ -1007,12 +1007,16 @@
       "result": "未驗證",
       "scope": "v4 強度：只靠遵守（項次 68）",
       "origin": "需求 v4（docs/design/requirements.md）項次 68；Q122",
-      "unknown": "既有 Turbo 測試只驗 Git 流程。macOS、Windows 都未驗證接棒和交棒時會重新確認當前模式。",
-      "next": "兩平台各驗 App 接棒、交棒、兩者之間切換模式與模式不可見的情況，核對確認前後的對話、交接檔和遠端。",
+      "unknown": "macOS App 2.41.1 指定讀檔的只讀演練中，接棒與切換模式後交棒均要求確認 Turbo。未驗證自動找到程序、允許寫入時的暫停與確認後續行。Windows 未驗證。",
+      "next": "在兩平台的隔離專案實際接棒與交棒，提示不指定讀檔路徑、不限制只讀。交棒前切換模式，分別核對確認前後的對話、交接檔和遠端。",
       "evidence": [
         {
           "path": "src/kit/files/.claude/skills/handoff/env.md.tmpl",
-          "scope": "Antigravity 桌面 App 的權限確認程序，尚無互動驗收結果"
+          "scope": "Antigravity 桌面 App 的權限確認程序"
+        },
+        {
+          "path": "docs/add-agy-back/plan.md",
+          "scope": "macOS App 交接前的模式確認，限只讀演練"
         }
       ]
     }
