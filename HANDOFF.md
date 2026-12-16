@@ -1,7 +1,7 @@
 # HANDOFF — 工作交接狀態
 
-- **交接時間**：2026-12-16 10:29（+08）
-- **交棒者**：Codex／Mac mini（Antigravity CLI 補驗，交 Windows 重驗 D5）
+- **交接時間**：2026-12-16 10:44（+08）
+- **交棒者**：Codex／Windows（D5 部署驗證通過，交回 macOS）
 
 ## 任務目標
 
@@ -11,14 +11,14 @@
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：`v4_draft`
-- **工作中**：Windows ／ Codex ／ ㊣　12.16.10｜D5部署重驗｜工作中｜交棒0次（開工 2026-12-16 10:33 +08）
+- **工作中**：無（已交棒）
 - **骨架版本**：`2026-12-15.1`
 - 本機能力：三台 git push 都可用。Mac mini：Python 3.15.2，有 `uv`、`.venv`、Codex CLI 0.174.0；`claude` 不在 PATH，由 `CLAUDE_CODE_EXECPATH` 指到；預設設定的 `claude -p` 登入已過期（12-15），handoff-ab 的 `pb-handoff-ab/claude-config` 仍有效。MacBook Pro：Python 3.13.7，沒有 `uv` 與 `.venv`（驗證器不跑要 `markdown-it-py` 的三支測試，不影響）；12-15 用 Homebrew 裝了 Codex CLI 0.177.4，沒登入。Windows 11：Python 3.13.15（用 `python`；`python3` 是 Store 替身，不印任何東西就 exit 49，看起來像跑完），沒有 `uv` 與 `.venv`，有 Codex CLI 0.174.0。
 
 ## 目前進度
 
 - 期 4 進行中，見[路線圖](docs/roadmap.md#各期進度)。Q119 的 Antigravity CLI 與桌面 App 驗收列入期 4，IDE 不支援，本 repo 自己不接線。
-- 部署內容 `44cccd0d5325` 未變，macOS 完整驗證與 Windows D5 均通過，見[驗證紀錄](docs/deploy-verified.json)。
+- 部署內容 `44cccd0d5325` 未變，測試修復前的 macOS 完整驗證與修復後的 Windows D5 均通過，見[驗證紀錄](docs/deploy-verified.json)。
 - macOS、Windows 的 CLI 與 App 均通過開場、指定指標導向讀檔與拒絕未更新交接檔的推送。Windows 能力表已補 8 格，見[實測紀錄](docs/add-agy-back/plan.md)。
 - 兩份結構檢查已退役、封存到 `archive/docs/`，還沒定論的整合在 [結構檢查待定](docs/結構檢查待定.md)。
 
@@ -52,11 +52,11 @@
 ## 專案驗證與期望快照
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`；Windows 把 `python3` 換成 `python`）
-- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-16 10:29（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；部署包測試沿用本機 2026-12-16 10:25 +0800 的完整驗證（輸入與環境相同）（1 秒）
+- 交棒提交的驗證（`handoff` 自動填，不手寫）：Windows 2026-12-16 10:44（+08），`--staged` 判定：通過——交接文件檢查，其他項目沒查（0 秒）
 - 12-16 macOS CLI 1.5.25 補驗通過，八組驗收碼、開場 SHA、領先數與拒推理由吻合。核准及使用 4 輪，週額度剩 86.04%。原生 deny、ask 非互動拒絕見計畫書。
 - 12-16 Windows D5 在 `e593779` 有 4 個 hook 測試誤用 WSL（缺 /bin/bash，exit 1）。使用者同意本次在 Windows 修復，`4499aa9` 改用 find_bash，部署驗證 18 項通過（exit 0）。
 - 12-16 修復前 macOS 完整 85 項、部署 16 項、相關單元 12 項、驗證器變異 1 筆、快速 58 項通過。修復後 macOS 未驗證。
-- Windows CLI 1.5.31、App 2.41.1 上棒各用 4 輪。App 送出時的模型與 Request Review 未驗證。
+- Windows CLI 1.5.31、App 2.41.1 先前各用 4 輪。App 送出時的模型與 Request Review 未驗證。本棒 D5 未呼叫模型。
 - 12-15 跳版前驗證器變異 93 筆通過（含 Antigravity 接線）。上棒能力表變異 20 筆通過。跳版後變異全套未重跑。
 - 11／F46 對等在 `f5078f609017` 通過，10／F29、11／F46 檢查模組變異 184 筆在 `e09a406ff12b` 通過。跳版後未重跑全套。
 - 真實 AI 首次建制：Codex（macOS，`3f4c688ef6e7`）一次通過，細節在[結構檢查待定](docs/結構檢查待定.md)。
