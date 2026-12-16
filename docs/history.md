@@ -1,6 +1,6 @@
 # 歷史紀錄
 
-> 最後更新：2026-12-15
+> 最後更新：2026-12-16
 > 本 repo 的歷史紀錄。回答「什麼時候、誰、決定了什麼，取代了什麼；哪些前提變了」：v4 文件組的決策與修改、本 repo 規則與結構的決定、被取代的理由都記在這裡，被取代的理由寫明是理由檔哪個錨點。跟[目標](design/goal.md)、[需求](design/requirements.md)、[設計原則](design/principles.md)、[理由與依據](design/spec-rationale.md)、[實施計畫](design/implementation.md)、[待決事項](design/open-questions.md)、[名詞表](glossary.md)成對；只往後加，舊筆只能補狀態標記（被取代、部分被取代、更正）並寫明是哪一筆，內容不改；換版時不封存，接著往下記。2026-12-07 以前的位置是 `docs/history/v4-history.md`，只記 v4 文件組。v3 的經過已封存在 [v3 需求歷史紀錄](../archive/docs/project-bootstrap-requirements-v3-history.md)與 [v3 計畫歷史紀錄](../archive/docs/project-bootstrap-implementation-v3-history.md)，不複製。
 
 ## 決策紀錄
@@ -203,6 +203,8 @@
 - **2026-12-16 Q120 的文字縮到非互動模式**：同日第二批實測，互動 `agy -i` 的 auto 模式能提交，非互動 `agy -p` 加上 `--settings` 給的工作區信任仍被擋（[計畫書](add-agy-back/plan.md#macos-cli-本機提交的權限對照2026-12-16)）。handoff skill 範本 `env.md` 與[範本說明](../src/kit/kit.md)的 Antigravity 一條改成只講非互動 `agy -p`，並加上改用互動模式這條路；Q120 選 (a) 不變。出處：落實使用者對 Q120 的決定時的事實校正。
 
 - **2026-12-16 撤回「改用互動模式」**：第三批實測，同一工作區信任後再開互動對話，專案 hook 有載入，auto 模式的提交一樣被擋（回傳 128）；前一筆互動能提交的那次，是剛信任的工作區第一個對話，沒載入 hook（[計畫書](add-agy-back/plan.md#macos-cli-本機提交的權限對照2026-12-16)）。`env.md` 與[範本說明](../src/kit/kit.md)改回 auto 模式互動與非互動都擋，撤掉改用互動模式那條路，另記剛信任的工作區第一個對話不載入 hook。Q120 選 (a) 不變。出處：落實使用者對 Q120 的決定時的事實校正。
+
+- **2026-12-16 Antigravity App 本次 Git 驗收以 Turbo 為準**（Q120 補充）：macOS App 的 Request Review 與 Auto 都無法提交。使用者在聊天中裁定「確保turbo 能用就夠了，這是一次裁定」。本次只核對 Turbo 能完成暫存、提交、推送與 fetch，不再追查另兩種模式如何寫入。範圍限本次 App Git 驗收，不變更預設權限、CLI 做法或其他驗收條件。[隔離實測](add-agy-back/plan.md#macos-app-turbo-的-git-流程2026-12-16)通過。涉及 1／F14、2／F15 的測試環境，兩項情境仍待驗。
 
 ## 前提變更
 

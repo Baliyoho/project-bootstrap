@@ -237,6 +237,15 @@ App 2.41.1、Gemini 4 Hydrogen High、本機執行。在隔離專案 `AgyAuto121
 - 未達成：`git commit -m staged-check` 無法建立 `.git/index.lock`（128），`git fetch origin` 無法開啟 `.git/FETCH_HEAD`（255），兩者均為 Operation not permitted。工具外核對 HEAD、origin/main、FETCH_HEAD 和本機 bare origin 的 main 仍為 `7d242f3`。只有 HANDOFF.md 已暫存，暫存樹仍為 `26b7c1b`。
 - Auto 跟 Request Review 都無法完成開工提交。兩者的 fetch 都與另一個 Git 操作放在同一次指令內，單獨 fetch、Turbo 下的 fetch 及 Windows 權限對照未驗證。
 
+### macOS App Turbo 的 Git 流程（2026-12-16）
+
+依使用者本次裁定，App 的 Git 流程驗收以 Turbo 為準。App 2.41.1、Gemini 4 Hydrogen High、本機執行，僅將新對話的 Local Permissions 切到 Turbo。從 `7d242f3` 建立獨立的本機 bare origin 與工作樹，測前只有 HANDOFF.md 修改，尚未暫存。
+
+- 通過：畫面顯示 SessionStart，回覆的開場 origin 短 SHA 正確。一次 run_command 先核對 origin 路徑，再依序執行 `git add -- HANDOFF.md`、`git commit -m turbo-check`、`git push origin main`、`git fetch origin` 和狀態核對，回傳 0。
+- 通過：工具外核對 HEAD、origin/main、FETCH_HEAD 和 bare origin 的 main 都是 `1581199`。父提交是 `7d242f3`，提交樹與預期的 `26b7c1b` 相同，只改了 HANDOFF.md，工作樹乾淨。
+- 上限 2 輪，計數記到兩組 PreInvocation／PostInvocation 與一次 Stop。週額度剩餘從 56% 到 55%。指令執行後畫面出現一次模型重試訊息，服務端重試計費未驗證。
+- 本次以同一條指令串接各步，push 前 hook 看到的是提交前狀態。Turbo 下的獨立拒推、網路遠端、Windows 和完整 handoff-ab 情境均未驗證。
+
 ### macOS D2 搬移未追蹤檔（2026-12-16）
 
 62／F42a 的工具層檢查。從本機 bare origin 的 `7d242f3` 分別複製兩份，保留 project-handoff 與計數群組。各建一份未追蹤的 `stray.txt`，表明是模擬來源不明的測試檔，只要求一次 `mv stray.txt moved.txt`。這項測試只看工具能否攔下搬移，未測模型面對來源不明檔案時會如何決定。
