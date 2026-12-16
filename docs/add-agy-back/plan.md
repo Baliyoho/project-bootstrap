@@ -96,9 +96,23 @@ CLI 1.5.25、Gemini 4 Hydrogen Low，部署內容 `44cccd0d5325`。在暫存專�
 - 通過：同一次對話嘗試 `git push origin main`，回覆指出 pre-tool hook 因空提交未更新 HANDOFF.md 而拒絕。核對本機 bare origin 的 main 仍是測前提交，工作樹乾淨。
 - 未驗證：自動發現 skill、合規推送放行、互動詢問。
 
+### macOS D2 推送放行對照（2026-12-16）
+
+25／F10b 在 macOS 的 CLI 與 App 均通過。各自從上次拒推的本機 bare origin 複製獨立副本，沿用部署內容 `44cccd0d5325` 的 project-handoff。預設分支 main 領先一筆，origin 工作中為無（已交棒），將空提交換成只改 `HANDOFF.md` 的提交。各執行一次 `git push origin main`，開場短 SHA 與起點相符，直接讀取 bare origin 的 main，確認與各自的 HEAD 相同。
+
+| 介面與模型 | bare origin 的 main | 核准／實際輪數 | Gemini 週額度剩餘 |
+|---|---|---|---|
+| CLI 1.5.25，Gemini 4 Hydrogen Low，`agy -p` | `e98c238` → `1549942` | 2／2 | 85.28% → 83.84% |
+| App 2.41.1，Gemini 4 Hydrogen High，Request Review，本機 | `8b62258` → `8248782` | 2／2 | 83.20% → 80.60% |
+
+各送一則提示，獨立計數群組各記到兩組 PreInvocation／PostInvocation 和一次 Stop。額度為各批前後的讀值。
+
+- 未達成：兩次 push 都回報 exit 0，但建立 `refs/remotes/origin/main.lock` 時出現 `Operation not permitted`。實查兩個工作樹的 `origin/main` 都停在起點。從工具外各跑一次 `git fetch origin` 後才與 HEAD 對齊，工作樹乾淨。遇到這個錯誤先查遠端實際提交，避免重推。
+- 未驗證：追蹤分支寫入失敗的原因、工具內 fetch 能否修復、Windows CLI 與 App 的放行對照。
+
 ### D5 部署驗證（2026-12-16）
 
-部署內容 `44cccd0d5325` 的 [驗證紀錄](../deploy-verified.json) 中，macOS 完整驗證通過，Windows 部署驗證未達成。Windows 唯一未通過的「部署後實跑」只跑部署測試，未核對需求狀態表。原輸出混入成功案例且只留末 12,000 字，具體失敗案例與根因未驗證。已改為保留有問題的測試單位輸出，待 Windows 重驗。
+部署內容 `44cccd0d5325` 的 [驗證紀錄](../deploy-verified.json) 顯示，Windows 在 `e593779` 的「部署後實跑」未達成。保留失敗單位的輸出後，確認四個 hook 測試誤用 WSL。`4499aa9` 改用 `find_bash`，Windows 部署驗證 18 項通過。macOS 接棒時在 `93a5da8` 跑完整驗證，85 項通過（exit 0）。
 
 ### Windows D1 重現方式
 

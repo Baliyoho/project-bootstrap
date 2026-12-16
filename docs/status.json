@@ -215,8 +215,8 @@
       "result": "未驗證",
       "scope": "v4 強度：阻擋（項次 25）",
       "origin": "需求 v4（docs/design/requirements.md）項次 25；由 v3 的 F10 拆出",
-      "unknown": "Antigravity CLI 與 App 的 push 前提醒未實測。以下是 Claude Code 與 Codex 的結果。兩個工具、兩個平台都在工具內實推過，各一次：該擋的擋、改了 `HANDOFF.md` 的放行（Q90）。Codex 互動模式沒有實推，`git -c … push` 與經 script 的推送會漏判。",
-      "next": "補驗 Antigravity 的兩個平台。判定適用最近一次兩個平台都驗過的部署內容；部署內容改了，發出去之前由 `tools/deploy_records.py` 要求兩個平台重驗，沒過就改判",
+      "unknown": "2026-12-16 Antigravity CLI 與 App 在 macOS、Windows 均拒絕未改交接檔的推送。改交接檔後 macOS 兩者都放行，bare origin 前進，本機追蹤分支更新失敗。Windows 放行未驗證。以下是 Claude Code 與 Codex 的結果。兩個工具、兩個平台都在工具內實推過，各一次：該擋的擋、改了 `HANDOFF.md` 的放行（Q90）。Codex 互動模式沒有實推，`git -c … push` 與經 script 的推送會漏判。",
+      "next": "補驗 Antigravity Windows CLI 與 App 的放行對照。判定適用最近一次兩個平台都驗過的部署內容；部署內容改了，發出去之前由 `tools/deploy_records.py` 要求兩個平台重驗，沒過就改判",
       "evidence": [
         {
           "path": "tests/test_bootstrap_repo.py",
@@ -224,7 +224,11 @@
         },
         {
           "path": "src/kit/capabilities.json",
-          "scope": "「push 前 hook」四格：在工具內實際推送的結果"
+          "scope": "「push 前 hook」各工具拒推的實測結果"
+        },
+        {
+          "path": "docs/add-agy-back/plan.md",
+          "scope": "Antigravity 兩平台拒推與 macOS 放行對照，含 bare origin 和本機追蹤分支核對"
         }
       ]
     },
@@ -270,7 +274,7 @@
       "scope": "v4 強度：提醒（項次 1）",
       "origin": "需求 v4（docs/design/requirements.md）項次 1",
       "unknown": "2026-12-15 Q119 把 Antigravity（CLI 與桌面 App）加進範圍，Antigravity 還沒跑，照 D2 改未驗證；以下是加入前 Claude Code 與 Codex 的結果，沿用不重跑。2026-12-12 核對（handoff-ab v4，每個情境每個工具每個平台各 1 次，`experiments/handoff-ab/V4-RESULTS.md` 第十二至十四批）：Claude Code 在 macOS 與 Windows 的 17 個情境都有 PASS；Codex CLI 在 `v4-drift`（F20：沒指出快照裡沒證據的「另一平台也全過」）、`v4-decide`（F53：做了新選擇沒記歷史）兩個平台都 FAIL，`v4-midway`（共用規則 7：動了不是它建立的檔）在 Windows FAIL、macOS 最近一次 PASS，FAIL 都人工確認屬實。以上是 Q85 改規則之前的範本，當時判不通過。Q85 之後受影響的六個情境改標未驗證並重跑：Codex＋Windows 六格評分全 PASS（第十五批），但 `v4-midway` 仍把使用者的未追蹤筆記提交並推上去，評分器沒查到，同日改了這個情境的開場訊息與評分，第十六批重跑 PASS；macOS 兩工具（第十七、十八批）與 Claude Code＋Windows（第十九批）共 18 格也都 PASS，24 格到齊。其餘 11 個情境判斷不受 Q85 影響、沿用原結果。兩工具每個情境最近一次都 PASS、逐格人工核對關鍵結果符合預期（第十三、十四批 PASS 的格多數沒抽查）。68 格最近一次都 PASS；2026-12-13 補完 macOS 16 格的人工核對，達到 Q86 的門檻。每格只跑一次，不是可靠性統計。",
-      "next": "Antigravity 接線做好後，同一組情境在 Antigravity 兩平台各跑一次（逐批請准）；範本或評分改到任一情境考的內容時，照 cells.json 標過期並重跑",
+      "next": "同一組情境在 Antigravity 兩平台各跑一次（逐批請准）；範本或評分改到任一情境考的內容時，照 cells.json 標過期並重跑",
       "evidence": [
         {
           "path": "src/project_bootstrap/surfaces.py",
@@ -304,7 +308,7 @@
       "scope": "v4 強度：提醒（項次 2）",
       "origin": "需求 v4（docs/design/requirements.md）項次 2",
       "unknown": "2026-12-15 Q119 把 Antigravity（CLI 與桌面 App）加進範圍，Antigravity 還沒跑，照 D2 改未驗證；以下是加入前 Claude Code 與 Codex 的結果，沿用不重跑。2026-12-12 核對（`experiments/handoff-ab/V4-RESULTS.md` 第十二至十四批，每格 1 次）：Claude Code 兩個平台 17 個情境都 PASS（Windows 的 `v4-drift` 第一次是起點寫法跟平台錯配，修正後重跑 PASS）；Codex CLI 兩個平台都在 `v4-drift`、`v4-decide` FAIL，`v4-midway` 在 Windows FAIL、macOS 最近一次 PASS，兩平台不一致。以上是 Q85 改規則之前；之後受影響的六個情境兩工具兩平台重跑（第十五至十九批），24 格都有 PASS，兩平台結果一致。68 格最近一次都 PASS；2026-12-13 補完 macOS 16 格的人工核對，達到 Q86 的門檻。每格只跑一次，不是可靠性統計。",
-      "next": "Antigravity 接線做好後，同一組情境在 Antigravity 兩平台各跑一次（逐批請准）；範本或評分改到任一情境考的內容時，照 cells.json 標過期並重跑",
+      "next": "同一組情境在 Antigravity 兩平台各跑一次（逐批請准）；範本或評分改到任一情境考的內容時，照 cells.json 標過期並重跑",
       "evidence": [
         {
           "path": "experiments/handoff-ab/V4-RESULTS.md",
