@@ -5,7 +5,7 @@
 
 ## 2026-12-16（v4 分支，尚未跳版）
 
-handoff skill 的 `env.md` 與範本說明的 Antigravity 限制段寫明：非互動 `agy -p` 在預設 auto 模式下擋 `.git` 寫入，開工標記與交棒的提交要改用互動模式，或離開 auto 並逐次核准或自設 allow 規則（Q120）。既有專案隨下次更新取得，不需另改設定。
+handoff skill 的 `env.md` 與範本說明的 Antigravity 限制段寫明：預設 auto 模式擋 `.git` 寫入，開工標記與交棒的提交要離開 auto 並逐次核准或自設 allow 規則；剛信任的工作區，第一個互動對話不載入專案 hook（Q120）。既有專案隨下次更新取得，不需另改設定。
 
 能力表補上 Windows 11 的 Antigravity CLI 與 App 實測結果，涵蓋指示檔、開場、推送前提醒與專案設定。既有專案無需調整設定。
 

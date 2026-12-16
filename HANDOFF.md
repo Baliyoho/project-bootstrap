@@ -18,14 +18,14 @@
 ## 目前進度
 
 - 期 4 進行中，見[路線圖](docs/roadmap.md#各期進度)。Q119 的 Antigravity CLI 與桌面 App 驗收列入期 4，IDE 不支援，本 repo 自己不接線。
-- Q120 改 env.md 後部署內容變成 `502c52b09b86`，未跳版、兩平台尚無紀錄；先前 `44cccd0d5325` 兩平台通過，見[驗證紀錄](docs/deploy-verified.json)與[實測紀錄](docs/add-agy-back/plan.md)。
+- Q120 改 env.md 後部署內容變成 `40f081841dff`，未跳版、兩平台尚無紀錄；先前 `44cccd0d5325` 兩平台通過，見[驗證紀錄](docs/deploy-verified.json)與[實測紀錄](docs/add-agy-back/plan.md)。
 - Antigravity 兩平台 CLI 與 App 的開場、指定指標讀檔、拒推均通過。25／F10b 放行在 macOS 通過。macOS 兩介面可推既有提交，但預設設定下建立本機提交未達成，影響 D4；原因是 auto 沙箱，Q120 決定 env.md 寫明離開 auto 並核准。
 - 兩份結構檢查已退役、封存到 `archive/docs/`，還沒定論的整合在 [結構檢查待定](docs/結構檢查待定.md)。
 
 ## 未完成／下一步
 
-1. 查互動 auto 為何能提交而非互動不能、互動時 hook 有沒有跑（[計畫書](docs/add-agy-back/plan.md#macos-cli-本機提交的權限對照2026-12-16)第二批）；App 權限對照，接續 D2 其餘格、D4（1／F14、2／F15）與 D6。Windows 補驗 25／F10b 放行。
-   - 12-16 使用者已批准「測試跑4輪以內一律批准」。每批先報用途、情境、工具、平台與預計輪數，超過 4 輪另請准。依專用規則 8 只用訂閱，任一窗已用達 85% 停，同一決策對照累計上限 24。上一棒 agy 用 18 輪，本棒兩批提交權限對照各 4 輪（互動那次輪數未驗證）。
+1. App 權限對照（CLI 結果見[計畫書](docs/add-agy-back/plan.md#macos-cli-本機提交的權限對照2026-12-16)），接續 D2 其餘格、D4（1／F14、2／F15）與 D6。Windows 補驗 25／F10b 放行。
+   - 12-16 使用者已批准「測試跑4輪以內一律批准」。每批先報用途、情境、工具、平台與預計輪數，超過 4 輪另請准。依專用規則 8 只用訂閱，任一窗已用達 85% 停，同一決策對照累計上限 24。上一棒 agy 用 18 輪，本棒提交權限對照三批共約 12 輪（互動首次兩次輪數未驗證）。
    - 發布前還要 Claude Code 真實首次建制（七天窗 12-17 15:00 重置後）、已部署專案升級實測（使用者選專案，先在目標專案接棒）。
 2. Q115 交接程式與 Q117 共用檔搬到中立目錄已定做，同一輪排在 v4 發布之後（[實施計畫](docs/design/implementation.md#暫緩與另案)）；[結構檢查待定](docs/結構檢查待定.md)剩未驗證三項。
 3. 54／D10 的範圍見[規則帳](docs/design/spec-rationale.md#規則帳)。12-15 補跑無開場事實的對照（`D10-R4/3`、`/4`，結果在 `experiments/handoff-ab/V4-RESULTS.md`），使用者決定共用規則 4 只撤「工作中」是別人與歷史分岔兩項（已改）；Windows 全域 skill 重裝仍暫緩。對照已用 12／24 次，執行設定見[實測說明](experiments/handoff-ab/README.md)。撤規則由使用者決定。
@@ -45,7 +45,7 @@
 
 - Windows 暫存目錄：D1 agy-d1-e6a169532f、agy-app-d1-777084f4；D2／D3 agy-cli-win-sgnncztg/CliCheck、agy-app-win-g4uzj07x/AppCheck，計數在各自上一層 counts.txt。兩個本機 bare origin 均未前進，工作樹乾淨，無需搬移。
 - Mac 暫存專案：拒推 `agy-app-check.EMTURBIg`、`agy-cli-check.FzQrVDH5`；放行與新對話 `agy-allow.LJGm3ESR`、`agy-app-allow.OE5HnQre`、`agy-fetch.B9UYrcbg` 的受測工作樹乾淨且已同步。
-- Mac 暫存 `agy-separate.mqLFzPyR/Check` 的推送已送達，追蹤分支仍舊，交接檔未暫存；`agy-commit.mr0GKeT3` 下 CliCommit、AppCommit 各有已暫存的測試交接檔。保留失敗現場，對照組提交只在暫存副本，均無需推送或搬移。權限對照 `agy-unsbx.61s7VdAI` 同樣不推送。agy 首次互動啟動建了 `~/.gemini/antigravity-cli/settings.json`（只信任 AskAuto 暫存工作區）。
+- Mac 暫存 `agy-separate.mqLFzPyR/Check` 的推送已送達，追蹤分支仍舊，交接檔未暫存；`agy-commit.mr0GKeT3` 下 CliCommit、AppCommit 各有已暫存的測試交接檔。保留失敗現場，對照組提交只在暫存副本，均無需推送或搬移。權限對照 `agy-unsbx.61s7VdAI` 同樣不推送。agy 首次互動啟動建了 `~/.gemini/antigravity-cli/settings.json`（只信任 AskAuto、AskHook 兩個暫存工作區）。
 - Mac mini 的 agy 1.5.25 已登入。暫存目錄：D1 `agy-d1.SPlDfrVH`、D2 `agy-d2.lHmzPHgT`、D3 `agy-d3.GqjpIFLL`、`agy-d3b.AMBNhGLx`、`agy-d3c.sQaFcaMY`、權限對照 `agy-perm.SbGbIlsw`。結果已記入計畫書，不需搬檔或憑證。
 - 全域 handoff skill（`~/.claude/skills/handoff/`、`~/.codex/skills/handoff/`）：Mac mini 兩份 12-15 照範本覆蓋，跳版時只換版本標記為 `2026-12-15.1`，Mac 上次同步 env、mode-0、mode-a-stop，六個檔跟範本相同；舊的 `reasons.md` 12-15 照使用者同意移到垃圾桶；Windows 兩份上次核對是 2026-12-14，合併觸發詞未同步，重裝暫緩；MacBook Pro 兩份是 2026-11-21.3，比範本舊，重裝由使用者決定。
 - 已部署專案清單：Mac mini 的 `.git/deployed-projects.json`（含本機路徑，不提交）。
@@ -55,7 +55,7 @@
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`；Windows 把 `python3` 換成 `python`）
 - 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-16 11:05（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；部署包測試沿用本機 2026-12-16 10:46 +0800 的完整驗證（輸入與環境相同）（1 秒）
-- 本棒 macOS CLI 1.5.25 與 App 2.41.1（Request Review）推送與新對話恢復同步通過。同一指令內 fetch、CLI 獨立 fetch 回傳 255；CLI 暫存及兩介面提交因 index.lock 回傳 128，均未達成；CLI 離開 auto 加 allow、互動 auto 的提交通過。最後一次週額度剩 66%，重跑前重查。
+- 本棒 macOS CLI 1.5.25 與 App 2.41.1（Request Review）推送與新對話恢復同步通過。同一指令內 fetch、CLI 獨立 fetch 回傳 255；CLI 暫存及兩介面提交因 index.lock 回傳 128，均未達成；CLI 離開 auto 加 allow 提交通過，互動 auto 平常也擋。最後一次週額度剩 63%，重跑前重查。
 - Windows D5 先前在 `4499aa9` 改用 find_bash 後 18 項通過。本棒未重跑 Windows。
 - 本棒 macOS 接棒在 `93a5da8` 完整驗證 85 項通過，最後成果 `6628873` 快速驗證 58 項通過。
 - Windows CLI 1.5.31、App 2.41.1 先前各用 4 輪，App 送出時的模型與 Request Review 未驗證。

@@ -193,7 +193,19 @@ CLI 一次提示，核准與實際各 2 輪，記到兩組 PreInvocation／PostI
 兩次合計週額度剩餘從 68% 到 66%。首次啟動在使用者層建立 `~/.gemini/antigravity-cli/settings.json`，內容只有該暫存工作區的 `trustedWorkspaces`。
 
 - 結論：同樣是 auto，互動模式能提交，非互動模式不能；用 `--settings` 給信任改變不了非互動的結果。互動成功是因為工作區信任寫進使用者層、互動不開沙箱，還是自動核准後在沙箱外執行，未驗證。
-- 互動那次 `.agents/hooks.json` 的計數 hook 沒寫入，開場 hook 有沒有跑也未驗證。D4 若用互動模式，要先查 hook。
+- 互動那次 `.agents/hooks.json` 的計數 hook 沒寫入。
+
+**第三批，互動模式的 hook 與沙箱。** 新副本 `AskHook`，計數 hook 同時寫工作區內外。提示要求回覆開場 `[facts]` 第一行，再用一次 run_command 執行 `git commit`，接著在工作區外 `touch ../outside-probe`。CLI 1.5.25、Gemini 4 Hydrogen Low、互動 auto。
+
+| 場景 | 開場事實與 hook | 提交 | 工作區外寫檔 | 輪數 |
+|---|---|---|---|---|
+| 剛按信任的第一個對話 | 回覆 NONE；兩處計數都沒寫入；CLI log 開場為 `loaded 0 named hooks`，該輪結束後才載入 2 組 | 通過，`4c24248` | 通過 | 未驗證（約 2） |
+| 同一工作區再開新對話 | 回覆 `[facts]` 第一行；兩處計數都記到兩組 PreInvocation／PostInvocation 與 Stop；log 開場載入 2 組 | 未達成，`.git/index.lock` 遭拒，回傳 128 | 通過 | 2／2 |
+
+兩次合計週額度剩餘從 66% 到 63%。
+
+- 結論：第二批互動能提交是剛信任工作區的第一個對話特例，那次沒載入專案 hook。平常狀態下互動 auto 一樣擋 `.git` 寫入，但工作區外的暫存目錄可寫，擋的範圍不是整個工作區外。第二批的結論作廢。
+- 部署影響：剛信任的工作區，第一個互動對話沒有開場事實與 push 前提醒，env.md 已記。
 
 ### D5 部署驗證（2026-12-16）
 
