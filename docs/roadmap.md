@@ -53,7 +53,7 @@ Antigravity 加入範圍（Q119，已定 12-15）時期 2、期 3 已退出，�
 | I3 | [共用規則：行為權限與規則變更](design/implementation.md#i3-共用規則行為權限與規則變更) | 1、3 | 未達成 | I2、I12 | P4 | AI | 工具限制見 I12，用量守門的實測範圍見 I10。 |
 | I4 | [交接文件範本（每條分支一份）](design/implementation.md#i4-交接文件範本每條分支一份) | 1 | 未達成 | I1 | P4 | AI | 實際部署專案的舊欄位遷移未驗證，見 I7。 |
 | I5 | [開場 hook（SessionStart hook）](design/implementation.md#i5-開場-hooksessionstart-hook) | 1、2 | 未達成 | I4 | P4 | AI | 缺少本機能力的提示屬 I14，未排期。Antigravity 兩平台 D1 探針通過。CLI 兩平台與 App Turbo 在 macOS 的開場通過。Windows App Turbo 開場、handoff-ab 未驗證。 |
-| I6 | [push 前 hook（pre-push hook）](design/implementation.md#i6-push-前-hookpre-push-hook) | 1、2 | 未達成 | I4 | P4 | AI | 間接呼叫可能漏判，字串可能誤判。Codex 互動模式實推未驗證。Antigravity CLI 兩平台拒推通過，放行在 macOS 通過、Windows 未驗證。App Turbo 的獨立拒推與放行對照兩平台均未驗證。 |
+| I6 | [push 前 hook（pre-push hook）](design/implementation.md#i6-push-前-hookpre-push-hook) | 1、2 | 未達成 | I4 | P4 | AI | 間接呼叫可能漏判，字串可能誤判。Codex 互動模式實推未驗證。Antigravity CLI 兩平台拒推通過，放行在 macOS 通過、Windows 未驗證。App Turbo 獨立拒推在 macOS 通過，放行及 Windows 兩項未驗證。 |
 | I7 | [安裝與更新程式](design/implementation.md#i7-安裝與更新程式) | 1、3、5 | 未達成 | I1、I4 | P3 | AI | 版本例外尚未實作。5／F18b 在實際專案用 `bootstrap.py update` 升級未驗證，不能從 I9 的同步狀態推定。 |
 | I8 | [驗證程式](design/implementation.md#i8-驗證程式) | 1、4、5 | 未達成 | I7、I11 | P1 | AI | Windows 部署驗證 2026-12-15 首次實跑通過（部署內容 `f5078f609017`），見 I9。變異測試範圍見[需求狀態表](status.json) 10／F29。 |
 | I9 | [發布與專案清單](design/implementation.md#i9-發布與專案清單) | 4、5 | 未達成 | I8 | P1 | AI，發布須授權 | 兩個平台的驗證紀錄 2026-12-15 首次對同一份部署內容都通過；待期 5 正式發布。各專案同步與確認狀態查[專案清單](../tools/release.py)的 `projects`。 |

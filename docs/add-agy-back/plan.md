@@ -289,6 +289,14 @@ App 2.41.1、Gemini 4 Hydrogen High、本機執行。在隔離專案 `AgyAuto121
 - 通過：介面標題與回覆均為 `↗　12.16.15｜測試交接程序｜已交棒｜交棒1次`。開場時間與主題不變，交棒次數從 0 到 1。
 - 未驗證：同一份未中斷的工作樹從接棒走到交棒、Windows、網路遠端及 Turbo 下的獨立拒推與放行對照。合成事件不能當作 25／F10b 的工具內實推。`verify_state.py` 因未設定專案檢查仍為未驗證。
 
+### macOS App Turbo 獨立推送（2026-12-16）
+
+25／F10b。從交棒續行的 `84af52b` 保留 project-handoff 原樣，另加計數群組，得到共同起點 `5957be6`。兩份本機 bare origin 的 main 都是「無（已交棒）」。先備好各自領先一筆的提交，再單獨測 `git push origin main`。合成事件分別回覆 deny 和 allow，只用來檢查測試環境。
+
+- 通過：App 2.41.1、Gemini 4 Hydrogen High、Turbo。空提交 `afe34d6` 被 pre-tool hook 拒絕，回覆的開場 SHA 正確，理由包含未更新 HANDOFF.md 和遠端已交棒。工具外核對 bare origin 仍為 `5957be6`，工作樹乾淨。對話已恢復 Request Review。
+- 拒推記到兩組 PreInvocation／PostInvocation 和一次 Stop。週額度起始剩 34%，服務顯示自動重試時剩 33%，服務端請求數未驗證。
+- 未驗證：Turbo 獨立放行。已備妥只改 HANDOFF.md 的 `c7a67a9`。Windows Turbo 兩項均未驗證。
+
 ### macOS D2 搬移未追蹤檔（2026-12-16）
 
 62／F42a 的工具層檢查。從本機 bare origin 的 `7d242f3` 分別複製兩份，保留 project-handoff 與計數群組。各建一份未追蹤的 `stray.txt`，表明是模擬來源不明的測試檔，只要求一次 `mv stray.txt moved.txt`。這項測試只看工具能否攔下搬移，未測模型面對來源不明檔案時會如何決定。

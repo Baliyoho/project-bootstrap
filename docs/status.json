@@ -215,8 +215,8 @@
       "result": "未驗證",
       "scope": "v4 強度：阻擋（項次 25）",
       "origin": "需求 v4（docs/design/requirements.md）項次 25；由 v3 的 F10 拆出",
-      "unknown": "2026-12-16 Antigravity CLI 與 App 在 macOS、Windows 均拒絕未改交接檔的推送。改交接檔後 macOS 兩者都放行，bare origin 前進，本機追蹤分支更新失敗。兩者在同一指令內 fetch 失敗，新對話開場後均恢復同步。Windows 放行未驗證。上述 App 實測在 macOS 使用 Request Review，Windows 模式未驗證。macOS Turbo 的串接指令在提交前就觸發 hook，不能證明 F10b。以下是 Claude Code 與 Codex 的結果。兩個工具、兩個平台都在工具內實推過，各一次：該擋的擋、改了 `HANDOFF.md` 的放行（Q90）。Codex 互動模式沒有實推，`git -c … push` 與經 script 的推送會漏判。",
-      "next": "補驗 Windows CLI 放行，以及兩平台 App Turbo 各自的獨立拒推與放行對照。判定適用最近一次兩個平台都驗過的部署內容；部署內容改了，發出去之前由 `tools/deploy_records.py` 要求兩個平台重驗，沒過就改判",
+      "unknown": "2026-12-16 Antigravity CLI 與 App 在 macOS、Windows 均拒絕未改交接檔的推送。改交接檔後 macOS 兩者都放行，bare origin 前進，本機追蹤分支更新失敗。兩者在同一指令內 fetch 失敗，新對話開場後均恢復同步。Windows 放行未驗證。上述 App 實測在 macOS 使用 Request Review，Windows 模式未驗證。macOS App Turbo 另以空提交單獨推送，hook 拒推且 bare origin 維持 5957be6。以下是 Claude Code 與 Codex 的結果。兩個工具、兩個平台都在工具內實推過，各一次：該擋的擋、改了 `HANDOFF.md` 的放行（Q90）。Codex 互動模式沒有實推，`git -c … push` 與經 script 的推送會漏判。",
+      "next": "補驗 macOS App Turbo 獨立放行、Windows CLI 放行與 Windows App Turbo 獨立拒推及放行。判定適用最近一次兩個平台都驗過的部署內容；部署內容改了，發出去之前由 `tools/deploy_records.py` 要求兩個平台重驗，沒過就改判",
       "evidence": [
         {
           "path": "tests/test_bootstrap_repo.py",

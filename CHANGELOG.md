@@ -5,6 +5,8 @@
 
 ## 2026-12-16（v4 分支，尚未跳版）
 
+能力表補上 macOS Antigravity 桌面 App 在 Turbo 下獨立拒推的實測結果。既有專案無需調整。
+
 Antigravity 桌面 App 的 handoff 程序在接棒和交棒前各確認一次 Turbo。既有專案隨下次更新取得，不自動切換權限。
 
 Antigravity 桌面 App 的支援範圍限 Turbo。能力表依實測模式核對證據，既有專案的對話權限不會自動變更。
