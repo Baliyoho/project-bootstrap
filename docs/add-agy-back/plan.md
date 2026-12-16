@@ -222,6 +222,14 @@ App 2.41.1、Gemini 4 Hydrogen High、本機執行，現場同上（HEAD `7d242f
 - 操作注意：App 以資料夾名稱認專案。新資料夾跟舊專案同名時，訊息送進了舊專案（開場事實的 origin 是舊專案的值）。這次兩次送錯都在舊專案的計數 hook 被終止，兩邊的 Git 都沒變。測試用的資料夾要取不重複的名字。
 - 兩次 hook 寫工作區內 `.agents/events.log` 都沒寫成，工作區外的計數正常；原因未查。
 
+### macOS CLI 預設模式的單次核准與 fetch（2026-12-16）
+
+新副本 `CliAsk1216`，先開一次不帶提示的 CLI 讓使用者按信任再退出（沒有計數，沒用額度），避開剛信任第一個對話的特例。再以 `agy -i`、`--settings '{"agentMode":""}'`、Gemini 4 Hydrogen Low 送出提示，只執行一次 `git commit -m staged-check; git fetch origin` 並回報結束碼。CLI 跳出 Requesting permission，選項為只執行這次、這個對話一律允許、寫入 settings.json 一律允許、取消；使用者選只執行這次。
+
+- 通過：回覆開場 `[facts]`，計數記到兩組 PreInvocation／PostInvocation 與 Stop（2／2）；commit 回傳 0，HEAD 前進到 `71306d5`，提交樹等於暫存樹；fetch 回傳 0，`.git/FETCH_HEAD` 寫入。週額度剩餘從 61% 到 60%。
+- 結論：預設模式下單次核准的指令跑在沙箱外，提交與 fetch 都成功；fetch 失敗與提交失敗是同一個沙箱原因。env.md 的「離開 auto 並逐次核准」由此實測支持。
+- App 的 Auto 未驗證：`AgyAuto1216` 已備好，提示在上一層 `prompt3`。
+
 ### D5 部署驗證（2026-12-16）
 
 部署內容 `44cccd0d5325` 的 [驗證紀錄](../deploy-verified.json) 顯示，Windows 在 `e593779` 的「部署後實跑」未達成。保留失敗單位的輸出後，確認四個 hook 測試誤用 WSL。`4499aa9` 改用 `find_bash`，Windows 部署驗證 18 項通過。macOS 接棒時在 `93a5da8` 跑完整驗證，85 項通過（exit 0）。
