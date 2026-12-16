@@ -38,6 +38,7 @@
 - `AGENTS.md` 12175 位元組，距 12 KiB 剩 113。Q116 維持 Q101。其他 clone 還有舊分支與標籤，勿用 `git push --all` 或 `--tags`。
 - 同步或發布前依專用規則 5 跳版，用新雜湊在 macOS 與 Windows 重驗。要觸發 Windows 接棒自動驗，先在 Mac 執行 `python3 -X utf8 tools/deploy_records.py verify` 並提交。
 - agy 接線從 `.agents/` 啟動。更新時若舊接線不同，保留原檔並查 `.bootstrap-new`。App 以資料夾名認專案，測試勿重名。合成事件、串接提交與推送的指令都不能替代工具內獨立拒推實測。
+- 殘留的 agy 互動 CLI 每 55 分鐘把自己的登入寫回 keyring，會蓋掉別的帳號。跑 CLI 測試前先確認沒有殘留的 `antigravity` 程序，並從 `~/.gemini/antigravity-cli/log/` 核對每格的帳號。重登用 `agy acp --login`。
 
 ## repo 外成果
 
@@ -67,5 +68,4 @@
 
 ## 懸置事項（AI 勿自行處理）
 
-- Q123：是否批准 macOS agy CLI 在全新副本重測 v4-diverged 一次，單批最多 8 輪。
-- Q124：12-16 12:11 起的舊帳號互動 CLI 每 55 分鐘蓋掉 keyring 登入，v4-takeover 因此用了舊帳號（剩 13%），新帳號仍 68%。要不要關掉它、重登新帳號後續跑 D4 CLI，由使用者決定。
+- Q123：macOS agy CLI 需要寫入的 D4 情境是否每格放寬到 8 輪，並重跑 diverged、takeover、device。4 輪內做不完，已截斷三格。
