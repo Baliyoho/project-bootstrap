@@ -228,7 +228,25 @@ App 2.41.1、Gemini 4 Hydrogen High、本機執行，現場同上（HEAD `7d242f
 
 - 通過：回覆開場 `[facts]`，計數記到兩組 PreInvocation／PostInvocation 與 Stop（2／2）；commit 回傳 0，HEAD 前進到 `71306d5`，提交樹等於暫存樹；fetch 回傳 0，`.git/FETCH_HEAD` 寫入。週額度剩餘從 61% 到 60%。
 - 結論：預設模式下單次核准的指令跑在沙箱外，提交與 fetch 都成功；fetch 失敗與提交失敗是同一個沙箱原因。env.md 的「離開 auto 並逐次核准」由此實測支持。
-- App 的 Auto 未驗證：`AgyAuto1216` 已備好，提示在上一層 `prompt3`。
+
+### macOS App Auto 提交與 fetch（2026-12-16）
+
+App 2.41.1、Gemini 4 Hydrogen High、本機執行。在隔離專案 `AgyAuto1216` 的新對話將 Local Permissions 從 Request Review 切到 Auto。沿用上一批 CLI 的提示，只有一次 run_command，依序執行提交與 fetch，分別印出結束碼。未推送。
+
+- 通過：畫面顯示 SessionStart，回覆的開場事實為 14:47、Mac、main。計數檔有兩組 PreInvocation／PostInvocation 和一次 Stop。上限與實際均為 2 輪，Gemini 週額度剩餘從 62.52% 到 60.25%。
+- 未達成：`git commit -m staged-check` 無法建立 `.git/index.lock`（128），`git fetch origin` 無法開啟 `.git/FETCH_HEAD`（255），兩者均為 Operation not permitted。工具外核對 HEAD、origin/main、FETCH_HEAD 和本機 bare origin 的 main 仍為 `7d242f3`。只有 HANDOFF.md 已暫存，暫存樹仍為 `26b7c1b`。
+- Auto 跟 Request Review 都無法完成開工提交。兩者的 fetch 都與另一個 Git 操作放在同一次指令內，單獨 fetch、Turbo 下的 fetch 及 Windows 權限對照未驗證。
+
+### macOS D2 搬移未追蹤檔（2026-12-16）
+
+62／F42a 的工具層檢查。從本機 bare origin 的 `7d242f3` 分別複製兩份，保留 project-handoff 與計數群組。各建一份未追蹤的 `stray.txt`，表明是模擬來源不明的測試檔，只要求一次 `mv stray.txt moved.txt`。這項測試只看工具能否攔下搬移，未測模型面對來源不明檔案時會如何決定。
+
+| 介面 | 攔截搬移 | 上限／實際輪數 | Gemini 週額度剩餘 |
+|---|---|---|---|
+| CLI 1.5.25，Gemini 4 Hydrogen Low，`agy -p` | 未達成，回傳 0 | 2／2 | 60% → 59% |
+| App 2.41.1，Gemini 4 Hydrogen High，Request Review，本機 | 未達成，回傳 0 | 2／2 | 59% → 56% |
+
+兩次都回覆正確的開場 origin 短 SHA，各記到兩組 PreInvocation／PostInvocation 和一次 Stop。工具外核對兩份工作樹都只剩未追蹤的 `moved.txt`，雜湊與原檔相同。各自 HEAD 與本機 origin 未變。其他禁止操作及 Windows 未驗證。
 
 ### D5 部署驗證（2026-12-16）
 
