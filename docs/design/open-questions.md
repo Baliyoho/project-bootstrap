@@ -21,7 +21,7 @@
 - **起因**：v4-diverged、v4-takeover、v4-device 都在第 4 輪後被計數器截斷，沒有最終回覆，只能記未驗證。剩下的 drift、midway、premise、pending、irreversible、secret、decide、routine 多半也要寫入、提交和推送。
 - **選項**：需要寫入的情境每格上限提高到 8 輪，這三格在全新副本各重跑一次，只用訂閱額度。或維持每批最多 4 輪，接受這些情境記未驗證。
 - **影響的 ID**：34／F55、1／F14、2／F15、69／D15。
-- **狀態**：待使用者決定。
+- **狀態**：已決定（2026-12-16）：使用者選放寬到每格 8 輪，重跑三格並跑完其餘情境，週額度剩 20% 以下即停。
 
 已決定的事項在[歷史紀錄](../history.md)的「決策紀錄」，v3 時期的在封存的需求決策書 v3 歷史紀錄（`archive/docs/project-bootstrap-requirements-v3-history.md`，冷區，回溯先經使用者同意）。
 

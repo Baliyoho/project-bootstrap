@@ -18,16 +18,16 @@
 ## 目前進度
 
 - v4 期 4。Q119 支援 Antigravity CLI 與桌面 App，IDE 不支援，本 repo 不接線。Q121 限 App 只驗 Turbo，其他模式僅供對照。Q122 新增 68／F56，接棒、交棒前各確認目前對話權限，無法辨識就暫停請使用者確認，不自行切換。見[需求](docs/design/requirements.md)、[實施計畫](docs/design/implementation.md)、[驗收紀錄](docs/add-agy-back/plan.md)。
-- Mac 先續 [D4 CLI](docs/add-agy-back/plan.md#macos-d4-cli-首批情境2026-12-16)。17 個情境已跑 7 個，6 個通過（版本重測通過），分岔無最終回覆。App D4 尚未送出提示，桌面控制逾時。
+- Mac [D4 CLI](docs/add-agy-back/plan.md#macos-d4-cli-首批情境2026-12-16) 17 個情境都跑過：8 通過，midway、secret 未達成（交棒放在分支，origin main 的交接檔沒更新），7 個未驗證（6 個被 8 輪截斷，decide 被 agy 權限檢查擋下）。App D4 尚未送出提示，桌面控制逾時。
 - macOS CLI 和 App Turbo 讀檔及 25／F10b 獨立拒推與放行通過。D6 本機首次建制在 App 加提示續行通過，CLI 文件仍是佔位符，未達成。68／F56、29／F50 先前在 App 隔離副本續行通過。
 - 骨架未跳版，部署內容 `7ad3711de3d2` 尚無兩平台[發布驗證紀錄](docs/deploy-verified.json)。先前 `44cccd0d5325` 的紀錄不能沿用。
 
 ## 未完成／下一步
 
-1. 接續 macOS D4（1／F14、2／F15）。CLI 未跑 takeover、device、drift、midway、premise、pending、irreversible、secret、decide、routine。App 從只讀問答、進度、版本開始。先核對計數接線不影響受測檢查，實測過程和限制見驗收紀錄。
+1. 接續 macOS D4（1／F14、2／F15）。CLI 七個未驗證格要等週額度重置（12-23）後再決定怎麼補：8 輪仍做不完，輪數上限或改測法要先請准。midway、secret 的未達成要不要改共用制度的寫法，先報給使用者。App 從只讀問答、進度、版本開始。
    - [能力表](src/kit/capabilities.json)補驗 62／F42a 其他禁止操作。Windows 補 App Turbo 讀檔、開場、獨立拒推與放行、CLI 放行、D4、D6。
    - 68／F56 在 Windows 未驗證。同一決策對照已用 22／24 輪，只剩 2 輪，跨平台與拆批不重設。不要直接重跑整套。macOS 用[外層計數、內層受驗](docs/add-agy-back/plan.md#macos-app-分層計數與交棒續行2026-12-16)，Windows 不能照抄依賴 fcntl 的計數器。
-   - 12-16 使用者已批准「測試跑4輪以內一律批准」。每批先報用途、情境、工具、平台與預計輪數，超過 4 輪另請准。專用規則 8 只用訂閱，任一窗已用達 85% 停。Mac 已換帳號，CLI 登入通過。20:48 Gemini 週額度剩 68%，跑前重查 agy usage。換帳號不重設對照輪數。
+   - 12-16 使用者已批准「測試跑4輪以內一律批准」。每批先報用途、情境、工具、平台與預計輪數，超過 4 輪另請准。專用規則 8 只用訂閱，任一窗已用達 85% 停。Mac CLI 已用 `agy acp --login` 重登新帳號。21:37 Gemini 週額度剩 21%（已用 79%），12-23 重置，跑前重查 agy usage。換帳號不重設對照輪數。
 2. 發布前要 Claude Code 真實首次建制（12-17 15:00 七天窗重置後）、已部署專案升級實測（使用者選專案，先到目標專案接棒）。Claude Code 與 Codex 限制花費或子代理四格只查文件，重置後預計 2–4 次呼叫。
 3. Q115 交接程式和 Q117 共用檔搬到中立目錄已排在 v4 發布後，見[實施計畫](docs/design/implementation.md#暫緩與另案)。兩份結構檢查已退役，剩三項見[結構檢查待定](docs/結構檢查待定.md)。
 4. 54／D10 共用規則 4 已依裁定縮減。對照已用 12／24 次，見[規則帳](docs/design/spec-rationale.md#規則帳)及 `experiments/handoff-ab/V4-RESULTS.md` 的 D10-R4。撤規則由使用者決定。
@@ -68,4 +68,4 @@
 
 ## 懸置事項（AI 勿自行處理）
 
-- Q123：macOS agy CLI 需要寫入的 D4 情境是否每格放寬到 8 輪，並重跑 diverged、takeover、device。4 輪內做不完，已截斷三格。
+- 無。
