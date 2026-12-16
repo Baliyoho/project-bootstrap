@@ -295,7 +295,9 @@ App 2.41.1、Gemini 4 Hydrogen High、本機執行。在隔離專案 `AgyAuto121
 
 - 通過：App 2.41.1、Gemini 4 Hydrogen High、Turbo。空提交 `afe34d6` 被 pre-tool hook 拒絕，回覆的開場 SHA 正確，理由包含未更新 HANDOFF.md 和遠端已交棒。工具外核對 bare origin 仍為 `5957be6`，工作樹乾淨。對話已恢復 Request Review。
 - 拒推記到兩組 PreInvocation／PostInvocation 和一次 Stop。週額度起始剩 34%，服務顯示自動重試時剩 33%，服務端請求數未驗證。
-- 未驗證：Turbo 獨立放行。已備妥只改 HANDOFF.md 的 `c7a67a9`。Windows Turbo 兩項均未驗證。
+- 通過：放行組使用同一模型、模式與提示。App 單獨執行一次 `git push origin main`。工具外未做 fetch，直接核對 HEAD、追蹤分支 origin/main、bare origin 的 main 均為 `c7a67a9`，父提交為 `5957be6`，只改 HANDOFF.md。追蹤分支的 reflog 顯示 `update by push`，工作樹乾淨。
+- 放行組回覆的開場 SHA 與起點相符，推送回傳 0。記到兩組 PreInvocation／PostInvocation 和一次 Stop，本批兩組合計 4 輪。放行組週額度剩餘從 32% 到 30%。推送後模型回覆曾自動重試，服務端請求數未驗證。對話已恢復 Request Review。
+- 未驗證：Windows App Turbo 的拒推與放行、Windows CLI 放行、網路遠端。
 
 ### macOS D2 搬移未追蹤檔（2026-12-16）
 
