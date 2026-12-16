@@ -122,6 +122,12 @@ def registry_errors():
     return validate(data, (ROOT / BOOK).read_text(encoding='utf-8'), ROOT)
 
 
+def problem_output(parts):
+    """只列有問題的單位，避免成功紀錄擠掉前面的失敗案例。unittest 視跳過為成功。"""
+    return ''.join(output for _, failed, errors, skipped, ok, output in parts
+                   if failed or errors or skipped or not ok)
+
+
 def build_report(parts, errors, needs_uv, scope='full'):
     run, failed, errored, skipped = (sum(part[i] for part in parts) for i in range(4))
     passed = not errors and all(part[4] for part in parts)

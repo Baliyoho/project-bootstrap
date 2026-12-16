@@ -185,6 +185,8 @@ def step_tests(result=None):
         needs_uv = report['tests'].get('needs_uv', [])
         scope = '讀本 repo 文件的' if report['tests'].get('scope') == 'quick' else ''
         deployed = report['tests'].get('scope') == 'deployed'
+        if deployed and problem:
+            problem = '部署測試未達成（執行 {run}、失敗 {failed}、錯誤 {errors}、跳過 {skipped}）'.format(**report['tests'])
         detail = problem or ('%s 個測試通過' % report['tests']['run'] if deployed else '%s 個%s測試通過、需求狀態表與需求文件一致%s' % (
             report['tests']['run'], scope,
             '（另有 %d 個測試檔要外部套件，A4 不跑、要 uv run pytest：%s）' % (
@@ -205,7 +207,7 @@ def step_tests(result=None):
     elif valid:
         detail += '；%d 個反例' % len(probes)
     if not valid and result.stderr:
-        detail += '\n' + result.stderr[-12000:]
+        detail += '\n' + result.stderr
     record('OK' if valid else 'FAIL', '部署後實跑' if deployed else '測試套件與需求狀態表', detail)
 
 

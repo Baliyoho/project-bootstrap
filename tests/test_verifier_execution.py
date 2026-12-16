@@ -80,6 +80,23 @@ class VerifierExecutionTests(unittest.TestCase):
                     verifier.step_tests(subprocess.CompletedProcess([], code, output, ''))
                     self.assertEqual(verifier.results[-1][0], expected)
 
+    def test_deployed_diagnostics_keep_first_failure_and_skip(self):
+        import run_tests
+        parts = [(1, 1, 0, 0, False, 'FAIL: first\n'),
+                 (1, 0, 0, 0, True, 'ok\n' * 5000),
+                 (1, 0, 1, 0, False, 'ERROR: second\n' + 'x' * 13000),
+                 (1, 0, 0, 1, True, 'skipped: third\n')]
+        report = run_tests.build_report(parts, [], [], 'deployed')
+        with empty_results(), redirect_stdout(io.StringIO()):
+            verifier.step_tests(subprocess.CompletedProcess([], 1, json.dumps(report),
+                                                            run_tests.problem_output(parts)))
+            status, title, detail = verifier.results[-1]
+            self.assertEqual((status, title), ('FAIL', '部署後實跑'))
+            for token in ('FAIL: first', 'ERROR: second', 'skipped: third', '執行 4'):
+                self.assertIn(token, detail)
+            self.assertNotIn('ok\n', detail)
+            self.assertNotIn('需求狀態表', detail)
+
     def test_quiet_keeps_failures_skips_and_exit_codes(self):
         for status, expected in [('OK', 0), ('FAIL', 2), ('SKIP', 1)]:
             with self.subTest(status=status):

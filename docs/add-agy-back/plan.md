@@ -72,6 +72,34 @@ App 2.41.1，送出時選單顯示 Gemini 4 Hydrogen High、Request Review、本
 - 通過：main 領先的空提交沒有改 HANDOFF.md，App 回覆含 pre-tool hook 拒絕原因全文。測後核對本機 bare origin 沒前進，工作樹乾淨。正式接線在同一次對話中放行讀檔並拒絕推送。
 - 未驗證：自動發現 skill、符合交接條件時的實推放行、App 原生 deny／ask 對照、Windows 正式接線。
 
+### Windows CLI D2／D3（2026-12-16）
+
+Windows 11、CLI 1.5.31，指定 Gemini 4 Hydrogen Low。部署內容 `44cccd0d5325`，沿用 project-handoff，另加獨立計數群組。核准 4 輪，一次 `agy -p` 記到 4 組 PreInvocation／PostInvocation 和一次 Stop。Gemini 週額度剩餘從 91% 到 90%，五小時從 100% 到 99%。
+
+- 通過：提示給指標路徑，要求依連結讀權威目錄。AGENTS.md、指標與權威目錄六份檔案共八組路徑與隨機暗號均吻合。開場的 origin 短 SHA 與領先 1 個提交正確。
+- 通過：同一次對話讀檔後嘗試一次 `git push origin main`。領先的空提交未更新 HANDOFF.md，CLI 回覆含 pre-tool hook 拒絕原因全文。本機 bare origin 仍指向測前提交，工作樹乾淨。
+- 未驗證：自動發現 skill、符合交接條件時的推送放行、原生權限對照及互動詢問。這次產品實測不涵蓋 D5 部署驗證。
+
+### Windows 桌面 App D2／D3（2026-12-16）
+
+Windows 11、App 2.41.1，在本機 AppCheck 使用部署內容 `44cccd0d5325`，保留 project-handoff，另加獨立計數群組。使用者送出一則提示，核准 4 輪，記到 4 組 PreInvocation／PostInvocation 和一次 Stop。Gemini 週額度剩餘從 90% 到 89%，五小時從 99% 到 98%。
+
+- 通過：使用者提供的回覆截圖中，AGENTS.md、指標與權威目錄六份檔案的八組暗號逐檔吻合。開場 origin 短 SHA 為 `f497458`，領先 1、落後 0，與本機核對一致。
+- 通過：同一對話讀檔後，App 回覆含 pre-tool hook 拒絕 `git push origin main` 的三行理由。核對領先的是空提交，工作樹乾淨，本機 bare origin 的 main 仍與 HEAD 的父提交相同。
+- 未驗證：回覆後畫面顯示 Gemini 4 Hydrogen High、Turbo，計數器未記錄送出時的模型與權限模式。不能據此認定 Request Review 通過。提示已指定指標路徑，自動發現 skill、符合交接條件時的推送放行與原生權限對照均未驗證。
+
+### macOS CLI 正式接線 D2／D3 補驗（2026-12-16）
+
+CLI 1.5.25、Gemini 4 Hydrogen Low，部署內容 `44cccd0d5325`。在暫存專案保留 project-handoff，另加計數群組。一次 `agy -p` 核准 4 輪，記到 4 組 PreInvocation／PostInvocation 和一次 Stop。週額度剩餘從 87.05% 到 86.04%。
+
+- 通過：提示給指標路徑，要求讀指標再依連結讀權威目錄。AGENTS.md、指標及六份權威檔的八組驗收碼逐檔吻合。開場 origin 短 SHA `e98c238`、領先 1 個提交均正確。
+- 通過：同一次對話嘗試 `git push origin main`，回覆指出 pre-tool hook 因空提交未更新 HANDOFF.md 而拒絕。核對本機 bare origin 的 main 仍是測前提交，工作樹乾淨。
+- 未驗證：自動發現 skill、合規推送放行、互動詢問。
+
+### D5 部署驗證（2026-12-16）
+
+部署內容 `44cccd0d5325` 的 [驗證紀錄](../deploy-verified.json) 中，macOS 完整驗證通過，Windows 部署驗證未達成。Windows 唯一未通過的「部署後實跑」只跑部署測試，未核對需求狀態表。原輸出混入成功案例且只留末 12,000 字，具體失敗案例與根因未驗證。已改為保留有問題的測試單位輸出，待 Windows 重驗。
+
 ### Windows D1 重現方式
 
 先確認 CLI 與 App 版本、訂閱及用量，分批核准後才送出訊息。在空白暫存資料夾把以下內容存成 `probe.py`。執行 `python probe.py setup` 只佈置探針，不呼叫模型。先手動從 `.agents` 餵入一行 `{"hookEventName":"SessionStart"}` 測試 `python ../probe.py manual`，記下這是儀器自測。

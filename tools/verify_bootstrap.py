@@ -449,7 +449,7 @@ def _run_checks(dest, tmp, jobs):
             report = run_tests.build_report(parts, errors, needs_uv, scope)
             return subprocess.CompletedProcess(['run_tests.py'], 0 if report['passed'] else 1,
                                                json.dumps(report, ensure_ascii=False),
-                                               '' if report['passed'] else ''.join(p[5] for p in parts))
+                                               run_tests.problem_output(parts))
         replayed, misread = {}, []
         for index, group, name, args in steps:
             if group == 'main':
