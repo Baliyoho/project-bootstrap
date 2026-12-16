@@ -200,6 +200,8 @@
 
 - **2026-12-16 Antigravity 提交要離開 auto 模式，寫進部署文件**（Q120）：起因：macOS CLI 1.5.25 實測，預設 auto 模式的終端沙箱擋 `.git` 寫入，allow 規則解不開；離開 auto 並允許 `command(git commit)` 才能提交（[計畫書](add-agy-back/plan.md#macos-cli-本機提交的權限對照2026-12-16)）。部署包不寫使用者層權限（Q119 (6)），開工標記與交棒都要提交。選項：(a) env.md 與能力表的限制段寫明離開 auto、逐次核准或自設 allow 規則；(b) 能力表記未達成，只支援推既有提交；(c) 另想做法。選 (a)（AI 建議）。改了：handoff skill 範本 `env.md` 的 Antigravity 一節、[範本說明](../src/kit/kit.md)「各工具的可用條件與限制」的 Antigravity 一條；能力表沒有「能否提交」這項機制，不加格。出處：使用者在聊天中說「走A，繼續」。涉及 1／F14、2／F15、13／F47。
 
+- **2026-12-16 Q120 的文字縮到非互動模式**：同日第二批實測，互動 `agy -i` 的 auto 模式能提交，非互動 `agy -p` 加上 `--settings` 給的工作區信任仍被擋（[計畫書](add-agy-back/plan.md#macos-cli-本機提交的權限對照2026-12-16)）。handoff skill 範本 `env.md` 與[範本說明](../src/kit/kit.md)的 Antigravity 一條改成只講非互動 `agy -p`，並加上改用互動模式這條路；Q120 選 (a) 不變。出處：落實使用者對 Q120 的決定時的事實校正。
+
 ## 前提變更
 
 改了其他分支也依賴的前提時記一筆：日期、哪個前提變了、連到決策紀錄那一筆。

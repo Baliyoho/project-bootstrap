@@ -18,7 +18,7 @@
 ## 目前進度
 
 - 期 4 進行中，見[路線圖](docs/roadmap.md#各期進度)。Q119 的 Antigravity CLI 與桌面 App 驗收列入期 4，IDE 不支援，本 repo 自己不接線。
-- Q120 改 env.md 後部署內容變成 `82b1f95dc311`，未跳版、兩平台尚無紀錄；先前 `44cccd0d5325` 兩平台通過，見[驗證紀錄](docs/deploy-verified.json)與[實測紀錄](docs/add-agy-back/plan.md)。
+- Q120 改 env.md 後部署內容變成 `502c52b09b86`，未跳版、兩平台尚無紀錄；先前 `44cccd0d5325` 兩平台通過，見[驗證紀錄](docs/deploy-verified.json)與[實測紀錄](docs/add-agy-back/plan.md)。
 - Antigravity 兩平台 CLI 與 App 的開場、指定指標讀檔、拒推均通過。25／F10b 放行在 macOS 通過。macOS 兩介面可推既有提交，但預設設定下建立本機提交未達成，影響 D4；原因是 auto 沙箱，Q120 決定 env.md 寫明離開 auto 並核准。
 - 兩份結構檢查已退役、封存到 `archive/docs/`，還沒定論的整合在 [結構檢查待定](docs/結構檢查待定.md)。
 
