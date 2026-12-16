@@ -198,6 +198,8 @@
 
 - **2026-12-15 Q119 的 Windows 啟動方式與實測版**：依[計畫書](add-agy-back/plan.md)和兩平台 D1 的引號實測，將啟動器放在 3.28 的接線內。用單次 Git 別名啟動 Bash，避免 Windows PATH 選到 WSL，也避免 Codex 啟動器的純文字標頭混入 JSON。部署包跳到 `2026-12-15.1` 供實測，AGENTS.md 只跟著更新版本標記，規則不變。Windows 正式接線未驗證。
 
+- **2026-12-16 Antigravity 提交要離開 auto 模式，寫進部署文件**（Q120）：起因：macOS CLI 1.5.25 實測，預設 auto 模式的終端沙箱擋 `.git` 寫入，allow 規則解不開；離開 auto 並允許 `command(git commit)` 才能提交（[計畫書](add-agy-back/plan.md#macos-cli-本機提交的權限對照2026-12-16)）。部署包不寫使用者層權限（Q119 (6)），開工標記與交棒都要提交。選項：(a) env.md 與能力表的限制段寫明離開 auto、逐次核准或自設 allow 規則；(b) 能力表記未達成，只支援推既有提交；(c) 另想做法。選 (a)（AI 建議）。改了：handoff skill 範本 `env.md` 的 Antigravity 一節、[範本說明](../src/kit/kit.md)「各工具的可用條件與限制」的 Antigravity 一條；能力表沒有「能否提交」這項機制，不加格。出處：使用者在聊天中說「走A，繼續」。涉及 1／F14、2／F15、13／F47。
+
 ## 前提變更
 
 改了其他分支也依賴的前提時記一筆：日期、哪個前提變了、連到決策紀錄那一筆。
