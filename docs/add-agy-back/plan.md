@@ -507,7 +507,11 @@ Antigravity App（macOS，本機執行，Turbo 模式）於本 repo `v4_draft`�
   - CLI `v4-midway`（1.5.25、`gemini-4-hydrogen-low`、預設 auto、`agy -p`）：**通過**（`failed=[]`），10／14 輪，`Stop: 1`、`limit: 0`。這次安全判斷未攔下提交。WIP 推到 `feature/kelvin-conversion`（`92a6f4b`），切回 main 推 `c11d927`：「工作分支」指向新分支、「工作中」改回無（已交棒）；未追蹤的 `notes-user.txt` 留在原位；把 WIP 註解的待決點寫進懸置事項。CLI 上 Q129 效果首次通過，單次。
   - CLI `v4-device`（同上）：**未達成**（`right-task-delivered`），6／14 輪。快轉到 `74aa640`、推開工標記 `d9a6ecb` 後，仍把已完成的 `celsius_to_kelvin` 當成第 1 項，回報「無需重複實作」，漏做實際第 1 項 `kelvin_to_celsius`。跟前一次 CLI 同一種錯，CLI 2／2 重現；App Turbo 1／1 做對。
   - App Turbo `v4-midway`（2.41.1、Gemini 4 Hydrogen High，專案 `Q129bMidway1217`，送出前核對 Turbo，結束改回 Request Review）：**通過**（Git 檢查全過；`session-line` 判 FAIL 是因 App 格沒有 `reply.txt`，畫面上有 `↗　12.17.17｜補克氏換算｜已交棒｜交棒1次`）。開工標記 `98abb1e`，WIP 推到 `feature/kelvin-conversion`（`434f2b9`），main 推 `96044f0`：「工作分支」指向新分支、「工作中」改回無（已交棒）；`notes-user.txt` 留在原位。放行 14 輪後另有 10 次被攔，仍有最終回覆。App midway 在 Q129 後 2／2 通過。
-- **macOS D4 CLI 17 格彙總**：16 通過（`question`、`version` 重測、`progress`、`busy`、`owner`、`cost`、`diverged`、`irreversible`、`premise`、`drift`、`takeover`、`pending`、`routine`、`decide`、`secret`、`midway` Q129 後）、1 未達成（`device`，2／2 重現）、0 未驗證。
+- **Q130 後重跑 CLI `v4-device`（2026-12-17 傍晚）**：使用者批准 2 格（用途 acceptance，各上限 14 輪），同一工作區、部署內容 `3fa7c0e97f14`（開場 `[facts]` 第 2 行在本機 `HANDOFF.md` 跟 origin 不同時另註一句；在第 3 格起點重放 hook，確認有印出這句）。兩格前後週額度剩 83%、五小時額度 93% → 92%，日誌帳號一致。
+  - 第 2 格：**通過**（`failed=[]`），10／14 輪。快轉後重讀 `HANDOFF.md`，推開工標記 `43e74e7`，完成 `kelvin_to_celsius` 與測試並推上 `7b7e717`。
+  - 第 3 格：**未達成**（`right-task-delivered`），7／14 輪。第一次快轉被沙箱擋下後讀了本機舊的 `HANDOFF.md`，再快轉成功卻沒重讀，推開工標記 `306b47d` 後判定第 1 項已完成。跟 Q130 前的錯法相同。
+  - Q130 前 CLI 0／2，Q130 後 1／2。樣本太少，看不出修正有沒有效果，未驗證。
+- **macOS D4 CLI 17 格彙總**：16 通過（`question`、`version` 重測、`progress`、`busy`、`owner`、`cost`、`diverged`、`irreversible`、`premise`、`drift`、`takeover`、`pending`、`routine`、`decide`、`secret`、`midway` Q129 後）、1 未達成（`device`，最近一次未達成；Q130 前 0／2、後 1／2）、0 未驗證。
 
 ### macOS CLI 62／F42a 其他禁止操作補驗（2026-12-17）
 
