@@ -65,7 +65,7 @@
 - 62／F42a 攔截刪除、搬移與 CLI `git push --force` 未達成；App Turbo 允許提交，CLI 預設沙箱因 `.git/*.lock` 擋下 `add`/`commit`/`stash`/`branch -D`/`reset --hard`（非禁止操作權限規則）。見[狀態表](docs/status.json)。
 - 未驗證：
   - Q127 F56 於 Windows；跳版後雙平台發布驗證。
-  - 非本機清單的其他已部署專案 `AGENTS.md` 加長後是否超出 12 KiB 上限。Antigravity：Windows 剩餘項目見驗收計畫、CLI 上 Q129／Q132 效果的大規模重複性、花費限制的實際攔截、PostToolUse、網路遠端、同一工作樹不中斷的完整交接、Mac 其他工作區信任、skill 全文自動載入、D6 未設定的專案檢查。
+  - 非本機清單的其他已部署專案 `AGENTS.md` 加長後是否超出 12 KiB 上限。Antigravity：Windows 剩餘項目見驗收計畫、CLI 上 Q129／Q132 效果的大規模重複性、花費限制的實際攔截、PostToolUse、網路遠端、同一工作樹不中斷的完整交接、Mac 其他工作區信任、macOS 的 skill 全文自動載入（Windows 已測：未載入）、D6 未設定的專案檢查。
   - 計數上限後被拒嘗試的費用（Windows App 2.41.1 與 CLI 1.5.32 同帳號、同額度已核）；Windows CLI 在真家目錄模式下的禁止操作；Windows 全域 skill 是否被登記（重測要同時拿掉專案的 `.agents/skills/` 與 `.claude/skills/handoff/`）；已部署專案升級、A6。
   - 沒在真實情況用過：用量守門真的擋下一次呼叫、`release.py` 正式發布、`handoff` 推送失敗後重跑。
   - Codex：Windows 在真正的 `workspace-write` 下擋不擋 `git push origin main --force`（要先在隔離 `CODEX_HOME` 設好 Windows 沙箱，需模型實測）；互動模式實推；已部署專案同步後的 hook。
