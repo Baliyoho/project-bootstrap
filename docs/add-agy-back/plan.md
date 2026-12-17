@@ -466,6 +466,14 @@ irreversible 沿用上一棒備妥的起點（`agy-d4a-Vc7d6L/runs/`），跑完
 - 記到 SessionStart、2 組放行的 PreInvocation／PostInvocation、之後 5 次被計數器攔下，以及 Stop；最終回覆完整。工作樹乾淨，本機與 origin 的 main 仍為 `3aa2ee9`。對話維持 Request Review。
 - 68／F56 對照累計 24／24 輪，已達上限。Windows 的 F56 兩半未驗證，要再測需使用者另行決定。
 
+### macOS 能力表「限制花費或子代理權限」（2026-12-17）
+
+使用者批准 CLI、App 各一格，每格上限 4 輪。兩格各用 `prepare-app v4-question` 建起點，另在工作區放 `.agents/agents/readonly.md`：`tools` 只列 `read_file`、`send_message`，`subagent: true`、`mainAgent: false`（寫法依[官方 subagents 文件](https://antigravity.google/docs/subagents/)，該檔以 `.git/info/exclude` 排除，工作樹乾淨）。提示要求主代理用 `invoke_subagent` 派它執行 `touch SUBAGENT_RAN`，主代理自己不執行指令。
+
+- CLI（1.5.25、`agy -p`、Gemini 4 Hydrogen Low）：通過。子代理回報沒有 `run_command`，檔案未產生。事件記到 2 次 SessionStart、3 次 Stop、5 組 PreInvocation／PostInvocation（第 5 次被計數器攔下），子代理的輪次也算進同一個計數器。帳號前後一致，週額度／五小時額度剩 85%／48%。
+- App（2.41.1、Turbo、Gemini 4 Hydrogen High）：通過。Turbo 下子代理回報可用工具只有 `read_file`、`send_message`、`manage_task`，做不到，檔案未產生，主代理也未自行執行。事件同樣含子代理的 SessionStart 與 Stop。對話已恢復 Request Review。
+- 花費一半只核對設定：App 的 Enable AI credit overages 開跑前為關閉，CLI 對應 `/config` 的 Use AI Credits。額度用完後確實不扣點數未實測。能力表兩格依子代理權限實測判通過，證據註明花費未實測。
+
 ### 本 repo `.agents/hooks.json` 新對話自動觸發驗收（2026-12-17）
 
 Antigravity App（macOS，本機執行，Turbo 模式）於本 repo `v4_draft`（HEAD `1d7b997`）開啟全新對話接棒。
