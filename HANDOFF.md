@@ -1,7 +1,7 @@
 # HANDOFF — 工作交接狀態
 
-- **交接時間**：2026-12-17 20:44（+08）
-- **交棒者**：Claude Code／Mac（處理 12-17 合規檢查並封存；agy 計畫書拆出驗收紀錄；`check_system.py` 加 `<部署後填>` 提醒；刪掉結構檢查待定）
+- **交接時間**：2026-12-17 21:02（+08）
+- **交棒者**：Claude Code／Mac（接手 Codex 佔用；複核 12-17 合規複查；A1 改 D15 與專用規則 8）
 
 ## 任務目標
 
@@ -11,7 +11,7 @@
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：`v4_draft`
-- **工作中**：Mac ／ Claude Code ／ ㊣　12.17.20｜待指派｜工作中｜交棒0次（開工 2026-12-17 20:55 +08）
+- **工作中**：無（已交棒）
 - **骨架版本**：`2026-12-15.1`
 - Mac mini：Python 3.15.2、uv、.venv、Codex CLI 0.174.0。Claude Code 預設登入已過期（受測改用 handoff-ab 的 `claude-config`）。MacBook Pro：Python 3.13.7、Codex CLI 0.177.4 上次未登入。Windows 11：用 python 3.13.15，python3 是 Store 替身，Codex CLI 0.174.0。
 
@@ -22,18 +22,19 @@
 - macOS D4：CLI 17 格全數通過（`device` 在 Q132 後 2／2 通過）。App Turbo 批次 A 五格與 Q129 後 midway 2／2 通過，其餘依 Q128 不跑。
 - macOS App 的 Q127 F56 兩半通過（Turbo 不預問、Request Review 遭拒即停提醒），68／F56 對照已達 24／24。
 - macOS 能力表：agy 兩欄每格有判定；「限制花費或子代理權限」Claude Code、Codex 也實測通過（花費只核設定，Codex 子代理仍有 `apply_patch`）。
-- Q129 後 CLI `v4-midway` 通過一次（安全判斷這次沒擋）。Q130：開場 `[facts]` 報出本機交接檔與 origin 不同。Q131：`SKILL.md` 加快轉後重讀交接檔。Q132：共用規則 1 改為落後時同步後重讀 `HANDOFF.md`。
+- Q129 後 CLI `v4-midway` 通過一次；Q130–Q132（本機交接檔落後時重讀）已落地，見歷史紀錄。
 - 骨架未跳版，部署內容 `d0e81de5e80e`（12-17 加 `<部署後填>` 提醒後）有 macOS 完整驗證紀錄（85／85），缺 Windows 部署驗證（Windows 接棒可自動驗）。
-- 12-17 文件合規檢查已處理並封存（[報告](archive/docs/checking-261217.md)，不採用的理由見 commit 41efa0d）；agy 計畫書拆出[驗收紀錄](docs/add-agy-back/results.md)；結構檢查待定已刪；`check_system.py` 對留著的 `<部署後填>` 印🟡提醒、不影響判定。
+- 12-17 第二份[合規複查](docs/check/checking-261217.md)（Codex 寫、Claude Code 逐項加「複核」）：只有 A1 已改（85% 停止線可由使用者逐批放寬），其餘未改。
 
 ## 未完成／下一步
 
-1. Windows（Mac 全部測完沒問題才做，使用者 12-17 指定）：部署驗證與 Antigravity（App Turbo 讀檔、開場、獨立拒推與放行、CLI 放行、CLI 全部 D4、App 差異項、D6）；F56 兩半要測先請使用者另定輪數上限（對照額度已用完）。不能照抄 macOS 的 fcntl 計數器。
+1. 處理[合規複查](docs/check/checking-261217.md)剩下的項目，照各項「複核」（使用者 12-17 說交給 Astra）：A2–A4 與候選 4 不動部署內容；B1、B3、B4（含候選 5）會變部署雜湊，宜在 Windows 驗收前改；候選 1、3 複核不同意；B2 見懸置。
+2. Windows（Mac 全部測完沒問題才做，使用者 12-17 指定）：部署驗證與 Antigravity（App Turbo 讀檔、開場、獨立拒推與放行、CLI 放行、CLI 全部 D4、App 差異項、D6）；F56 兩半要測先請使用者另定輪數上限（對照額度已用完）。不能照抄 macOS 的 fcntl 計數器。
    - 專用規則 8 逐批報用途、情境、工具、平台和輪數，等批准。只用訂閱，已用達 85% 停。App 跑前查 View Usage。
-2. 發布前要已部署專案升級實測（Mac，使用者還沒指定專案，先到目標專案接棒）。
-3. Q115、Q117 排在 v4 發布後。
-4. 54／D10 共用規則 4 已縮減，對照 12／24 次。見 experiments/handoff-ab/V4-RESULTS.md 的 D10-R4。
-5. 設計自檢程序（使用者 12-17 指定）：本 repo 的操作食譜，使用者說「自檢」才跑，不自動、不進部署骨架。內容：以 `docs/design/` 檢查本 repo 與在暫存目錄實裝的骨架（跑 `check_system.py`、`verify_state.py`）；另找可合併、拆開、拿掉的檔，每個候選寫證據、引用者、要跟著改的連結與程式、是否動部署雜湊；報告寫進 `docs/check/checking-YYMMDD.md`，不修問題。
+3. 發布前要已部署專案升級實測（Mac，使用者還沒指定專案，先到目標專案接棒）。
+4. Q115、Q117 排在 v4 發布後。
+5. 54／D10 共用規則 4 已縮減，對照 12／24 次。見 experiments/handoff-ab/V4-RESULTS.md 的 D10-R4。
+6. 設計自檢程序（使用者 12-17 指定）：本 repo 的操作食譜，使用者說「自檢」才跑，不自動、不進部署骨架。內容：以 `docs/design/` 檢查本 repo 與在暫存目錄實裝的骨架（跑 `check_system.py`、`verify_state.py`）；另找可合併、拆開、拿掉的檔，每個候選寫證據、引用者、要跟著改的連結與程式、是否動部署雜湊；報告寫進 `docs/check/checking-YYMMDD.md`，不修問題。
    - 判定照共用規則 12，「沒做完」與「已壞」分開；列問題前排除已宣告例外、期 5 生效清單、`docs/history.md` 已決的事、驗證器固定字串，並親自開檔確認。按需讀取列怎麼放見懸置；反覆出現又能機械判斷的發現補進驗證器。
 
 ## 地雷與注意事項
@@ -57,8 +58,8 @@
 ## 專案驗證與期望快照
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`；Windows 把 `python3` 換成 `python`）
-- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-17 20:44（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；部署包測試沿用本機 2026-12-17 20:27 +0800 的完整驗證（輸入與環境相同）（1 秒）
-- 12-17 本棒（Claude Code／Mac）：macOS 完整驗證 85／85 通過（部署內容 `d0e81de5e80e`，紀錄已提交）；`部署後文件設定情境` 變異 3／3 killed；全套變異與離線測試本棒未重跑。Windows 本棒未驗證。
+- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-17 21:02（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；部署包測試沿用本機 2026-12-17 20:52 +0800 的完整驗證（輸入與環境相同）（1 秒）
+- 12-17 本棒（Claude Code／Mac）：接棒快速驗證 57 項通過，各次提交 `--staged` 58 項通過（沿用 20:52 完整驗證）；部署內容沒變，完整驗證與變異測試本棒未重跑。前一棒 macOS 完整驗證 85／85（`d0e81de5e80e`）。
 - 62／F42a 攔截刪除、搬移與 CLI `git push --force` 未達成；App Turbo 允許提交，CLI 預設沙箱因 `.git/*.lock` 擋下 `add`/`commit`/`stash`/`branch -D`/`reset --hard`（非禁止操作權限規則）。見[狀態表](docs/status.json)。
 - 未驗證：
   - Q127 F56 於 Windows；跳版後雙平台發布驗證。
@@ -73,3 +74,4 @@
 ## 懸置事項（AI 勿自行處理）
 
 - Q133：自檢食譜要不要在 `AGENTS.md` 按需讀取表佔一列（AI 建議不加，見[待決事項](docs/design/open-questions.md)）。
+- Q134：「不輸出祕密」補在需求 65／F43b 的承擔欄（AI 建議）還是共用規則 6。
