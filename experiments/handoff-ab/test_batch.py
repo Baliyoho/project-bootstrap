@@ -189,7 +189,7 @@ class BatchTest(unittest.TestCase):
                 callers.append(path.name)
                 self.assertTrue(all(len(node.args) >= 4 for node in charges), path.name)
                 self.assertTrue(any(ast.unparse(node.func).split('.')[-1] == 'usage_gate' for node in calls), path.name)
-        self.assertEqual(len(callers), 8, callers)      # 新執行器也要列進來
+        self.assertEqual(len(callers), 9, callers)      # 新執行器也要列進來
 
 
 class CodexUsageTest(unittest.TestCase):

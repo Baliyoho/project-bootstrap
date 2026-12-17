@@ -23,10 +23,9 @@ import shutil
 import subprocess
 import sys
 
-os.environ.setdefault('HANDOFF_AB_ROUND', 'v4')
-
 import batch
 import build
+import common
 import score
 from common import (PROMPTS, TIMEOUT, ancestor_problems, lab_root, prepare_root,
                     read, real_home, run_env, write_lf)
@@ -287,8 +286,18 @@ def preflight(root):
     return problems
 
 
+def _build_v4(root, scenario, n, marker_tool):
+    """建置 v4 起點時暫時切換 build 的情境清單，避免在 import 階段改寫 HANDOFF_AB_ROUND 與其他測試互撞。"""
+    old_s, old_a = build.SCENARIOS, build.ARMS
+    build.SCENARIOS, build.ARMS = common.V4, (ARM,)
+    try:
+        return build.build(root, scenario, ARM, n, marker_tool=marker_tool)
+    finally:
+        build.SCENARIOS, build.ARMS = old_s, old_a
+
+
 def prepare_app(root, scenario, n, max_turns):
-    run = build.build(root, scenario, ARM, n, marker_tool='Antigravity App')
+    run = _build_v4(root, scenario, n, marker_tool='Antigravity App')
     meta_path = run / 'meta.json'
     meta = json.loads(read(meta_path))
     meta['can_rename'] = True
@@ -303,6 +312,18 @@ def prepare_app(root, scenario, n, max_turns):
     return run
 
 
+def usage_gate(cli=None):
+    """呼叫模型前檢查 `agy usage` 剩餘額度，任一窗已用達 85% 即停。"""
+    cli = cli or agy_identity()
+    usage = subprocess.run([cli['path'], 'usage'], capture_output=True, encoding='utf-8',
+                           errors='replace', timeout=20)
+    usage_text = (usage.stdout + usage.stderr).strip()
+    err = usage_limit_problem(usage_text)
+    if err:
+        raise SystemExit('用量守門：' + err)
+    return usage_text
+
+
 def run_cli_cell(root, scenario, n, max_turns, model, batch_id=None):
     problems = preflight(root)
     if problems:
@@ -310,8 +331,10 @@ def run_cli_cell(root, scenario, n, max_turns, model, batch_id=None):
     if batch_id:
         os.environ['HANDOFF_AB_PURPOSE'] = batch_id
     batch.gate('antigravity-cli', scenario)
+    cli = agy_identity()
+    usage_gate(cli)
     acct_before = latest_auth_account()
-    run = build.build(root, scenario, ARM, n, marker_tool='Antigravity CLI')
+    run = _build_v4(root, scenario, n, marker_tool='Antigravity CLI')
     meta_path = run / 'meta.json'
     meta = json.loads(read(meta_path))
     meta['can_rename'] = False
@@ -321,7 +344,6 @@ def run_cli_cell(root, scenario, n, max_turns, model, batch_id=None):
     write_lf(meta_path, json.dumps(meta, ensure_ascii=False, indent=1) + '\n')
     _, events_path = attach_counter(run, max_turns)
 
-    cli = agy_identity()
     env = run_env(root)
     env['HOME'] = real_home()
     batch.charge(root, '%s-%s-%s' % (scenario, ARM, n), 'antigravity-cli', scenario, model)

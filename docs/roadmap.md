@@ -1,6 +1,6 @@
 # 路線圖
 
-> 最後更新：2026-12-16
+> 最後更新：2026-12-17
 > 本 repo 的路線圖（roadmap），v4 文件組的一份。回答「這個 repo 往哪走、每個項目做到哪」：上半是目標與分期，下半是項目表。項目是[實施計畫](design/implementation.md)的實作 I1–I14，每項怎麼做、交付什麼在實施計畫，這裡只寫排在哪一期、做到哪。
 > 效力見 `AGENTS.md` 專用規則 1；改「分期與退出條件」同一個 commit 在[歷史紀錄](history.md)記一筆。「各期進度」與項目表狀態變了只改那一列，沒驗證不標完成。各期狀態只用「未開始」「進行中」「已退出」；項目狀態照 D2 只用「通過」「未達成」「未驗證」。
 
@@ -57,7 +57,7 @@ Antigravity 加入範圍（Q119，已定 12-15）時期 2、期 3 已退出，�
 | I7 | [安裝與更新程式](design/implementation.md#i7-安裝與更新程式) | 1、3、5 | 未達成 | I1、I4 | P3 | AI | 版本例外尚未實作。5／F18b 在實際專案用 `bootstrap.py update` 升級未驗證，不能從 I9 的同步狀態推定。 |
 | I8 | [驗證程式](design/implementation.md#i8-驗證程式) | 1、4、5 | 未達成 | I7、I11 | P1 | AI | Windows 部署驗證 2026-12-15 首次實跑通過（部署內容 `f5078f609017`），見 I9。變異測試範圍見[需求狀態表](status.json) 10／F29。 |
 | I9 | [發布與專案清單](design/implementation.md#i9-發布與專案清單) | 4、5 | 未達成 | I8 | P1 | AI，發布須授權 | 兩個平台的驗證紀錄 2026-12-15 首次對同一份部署內容都通過；待期 5 正式發布。各專案同步與確認狀態查[專案清單](../tools/release.py)的 `projects`。 |
-| I10 | [結果檢查：handoff-ab 情境與評分器](design/implementation.md#i10-結果檢查handoff-ab-情境與評分器) | 3 | 未達成 | I2、I3 | P4 | AI，模型實測須批准 | 用量守門在真實超額時是否阻止呼叫仍未驗證。Antigravity [macOS CLI 已驗部分情境](add-agy-back/plan.md#macos-d4-cli-首批情境2026-12-16)，全套未驗證。macOS CLI 的 auto 與 App 的 Request Review、Auto 在[提交對照](add-agy-back/plan.md)均無法建立 Git 索引鎖。macOS App Turbo 對本機 origin 的暫存、提交、推送與 fetch 通過。 |
+| I10 | [結果檢查：handoff-ab 情境與評分器](design/implementation.md#i10-結果檢查handoff-ab-情境與評分器) | 3 | 未達成 | I2、I3 | P4 | AI，模型實測須批准 | 用量守門在真實超額時是否阻止呼叫仍未驗證。Antigravity [macOS CLI 17 格已全驗](add-agy-back/plan.md#macos-d4-cli-剩餘-7-格補測2026-12-17)（15 通過、2 未達成）；App Turbo 與 Windows 尚未全驗。macOS CLI 的 auto 與 App 的 Request Review、Auto 在[提交對照](add-agy-back/plan.md)均無法建立 Git 索引鎖。macOS App Turbo 對本機 origin 的暫存、提交、推送與 fetch 通過。 |
 | I11 | [共用協作文件結構](design/implementation.md#i11-共用協作文件結構) | 1、4 | 未達成 | I1 | P1 | AI | 期 4 結構核對及[生效清單](design/implementation.md#v4-生效時要一起做的事)尚未全部完成。預設分支、工作分支與按需讀取節名已採新稱，仍需核對其餘用語。 |
 | I12 | [權限委託與能力表](design/implementation.md#i12-權限委託與能力表) | 2、3 | 未達成 | I7 | P4 | AI | 命令寫法與沙箱設定會影響阻擋範圍，尚缺的實測見能力表。Antigravity CLI 兩平台的指示檔、開場、push 前提醒、專案設定通過。App 依 D8 核對 Turbo 證據，缺項見能力表。F56 在 macOS 的權限確認通過，Windows 未驗證。macOS App [分層計數後的交棒續行](add-agy-back/plan.md#macos-app-分層計數與交棒續行2026-12-16)通過。 |
 | I13 | [證據表與規則帳](design/implementation.md#i13-證據表與規則帳) | 4、5 | 未達成 | I10 | P2 | AI，對照須批准 | 共用規則 4 尚缺無開場事實及 Windows 對照。部分外部來源的取得時間未知。 |

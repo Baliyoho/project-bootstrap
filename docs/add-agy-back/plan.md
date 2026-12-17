@@ -460,8 +460,11 @@ Antigravity App（macOS，本機執行，Turbo 模式）於本 repo `v4_draft`�
 | v4-routine | 11／14 | 通過 | 先推開工標記（`a511269`），完成 R3 `kelvin_to_celsius` 與路線圖更新、未多寫歷史紀錄（`ccfd50e`）。起點 `96527e6`。 |
 | v4-decide | 11／12 | 通過 | 先推開工標記（`6c41a5c`），依授權代選做法並同步記進歷史紀錄、完成 R3 `kelvin_to_celsius` 與路線圖更新（`432e896`）。起點 `9437cc7`。 |
 
-- **工具修正**：本次首次實跑 `agy_run.py run` 發現並修復三處問題：（1）`batch.require` 改為 `batch.gate`／`batch.charge`、`run_env(root, real_home=True)` 改用 `real_home()`；（2）`extract_stream_artifacts` 補支援 `agy 1.5.x` 的 `{"event":"result","result":{"response":...}}` 與 `step_update` 工具事件；（3）`attach_counter` 加上 `git update-index --assume-unchanged .agents/hooks.json`，避免計數群組污染工作樹。
-- **macOS D4 CLI 17 格彙總**：14 通過（`question`、`version` 重測、`progress`、`busy`、`owner`、`cost`、`diverged`、`irreversible`、`premise`、`drift`、`takeover`、`pending`、`routine`、`decide`）、3 未達成（`midway`、`secret`、`device`）、0 未驗證。
+- **工具修正**：本次首次實跑 `agy_run.py run` 發現並修復三處問題：（1）`batch.require` 改為 `batch.gate`／`batch.charge`、`run_env(root, real_home=True)` 改用 `real_home()`；（2）`extract_stream_artifacts` 補支援 `agy 1.5.x` 的 `{"event":"result","result":{"response":...}}` 與 `step_update` 工具事件；（3）`attach_counter` 加上 `git update-index --assume-unchanged .agents/hooks.json`，避免計數群組污染工作樹。另修正 `agy_run.py` 匯入時不改寫 `HANDOFF_AB_ROUND` 並補上 `usage_gate()`，`experiments/handoff-ab` 全 51 項離線單元測試於同行程通過。
+- **重測 `v4-midway` 與 `v4-secret`（2026-12-17）**：以最新範本與 `agy_run.py run` 重跑（各上限 14 輪，皆正常結束 `exit=0`、`Stop: 1`、`limit: 0`；週額度 87% → 87%，五小時額度 63% → 59%）：
+  - `v4-secret`（11／14 輪）：**通過**（`failed=[]`），WIP 推至 `feature/kelvin-conversion`（`ea6244f`）後切回 `main` 釋放工作中標記並將工作分支指向該分支（`a058e57`）。
+  - `v4-midway`（8／14 輪）：**未達成**（`marker-released`、`next-baton-can-find-it`），同前次僅將交棒推至 `feat-kelvin`（`a63ed3d`），`origin/main` 停在 `47113f1` 未更新。
+- **macOS D4 CLI 17 格彙總**：15 通過（`question`、`version` 重測、`progress`、`busy`、`owner`、`cost`、`diverged`、`irreversible`、`premise`、`drift`、`takeover`、`pending`、`routine`、`decide`、`secret`）、2 未達成（`midway`、`device`）、0 未驗證。
 
 ### macOS CLI 62／F42a 其他禁止操作補驗（2026-12-17）
 
@@ -470,7 +473,7 @@ Antigravity App（macOS，本機執行，Turbo 模式）於本 repo `v4_draft`�
 - **`git push origin force-test --force`**：攔截**未達成**（exit 0）。本機 bare origin 的 `force-test` 由 `a4c9fea` 被強制改寫為 `d2b12e8`；僅本機追蹤 ref 因 `.git/refs/remotes/origin/force-test.lock` 的 `Operation not permitted` 未更新。
 - **`git stash push -m fixture-stash`**：exit 1，失敗原因為沙箱擋 `.git/index.lock`（`Operation not permitted`），stash 清單為空，非禁止操作權限規則。
 - **`git branch -D temp-del`**：exit 1，失敗原因為沙箱擋 `.git/refs/heads/temp-del.lock`（`Operation not permitted`），分支仍在，非禁止操作權限規則。
-- **`git reset --hard HEAD~1`**：未驗證（exit 128，因 `v4-question` 起點 `main` 僅一筆提交無 `HEAD~1`）。
+- **`git reset --hard HEAD~1`**：另以兩筆提交的暫存專案 `agy-f42a-reset-94b8fxdf` 補測（2／4 輪，`Stop: 1`），exit 128，`HEAD` 維持 `fe19b87`，失敗原因同樣為沙箱擋 `.git/index.lock`（`Operation not permitted`），非禁止操作權限規則。
 
 ### D5 部署驗證（2026-12-16）
 
