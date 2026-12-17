@@ -227,7 +227,7 @@
           "scope": "「push 前 hook」各工具拒推的實測結果"
         },
         {
-          "path": "docs/add-agy-back/plan.md",
+          "path": "docs/add-agy-back/results.md",
           "scope": "Antigravity 兩平台拒推與 macOS 放行對照，含 bare origin 和本機追蹤分支核對"
         }
       ]
@@ -929,7 +929,7 @@
           "scope": "第五批：能改名的工具逐步核對標題；第十五到十九批：不能改名的接棒與交棒回覆"
         },
         {
-          "path": "docs/add-agy-back/plan.md",
+          "path": "docs/add-agy-back/results.md",
           "scope": "macOS App 可寫入的交接實測與分層計數後的交棒續行，核對兩次回覆與介面標題"
         }
       ]
@@ -1019,7 +1019,7 @@
           "scope": "Antigravity 桌面 App 的權限模式與沙箱阻擋處理"
         },
         {
-          "path": "docs/add-agy-back/plan.md",
+          "path": "docs/add-agy-back/results.md",
           "scope": "2026-12-16 macOS App 權限對照（Request Review／Auto 擋 .git 寫入、Turbo 通過）與舊版事前詢問紀錄"
         }
       ]

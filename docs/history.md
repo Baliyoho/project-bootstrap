@@ -198,13 +198,13 @@
 
 - **2026-12-15 Q119 的 Windows 啟動方式與實測版**：依[計畫書](add-agy-back/plan.md)和兩平台 D1 的引號實測，將啟動器放在 3.28 的接線內。用單次 Git 別名啟動 Bash，避免 Windows PATH 選到 WSL，也避免 Codex 啟動器的純文字標頭混入 JSON。部署包跳到 `2026-12-15.1` 供實測，AGENTS.md 只跟著更新版本標記，規則不變。Windows 正式接線未驗證。
 
-- **2026-12-16 Antigravity 提交要離開 auto 模式，寫進部署文件**（Q120）：起因：macOS CLI 1.5.25 實測，預設 auto 模式的終端沙箱擋 `.git` 寫入，allow 規則解不開；離開 auto 並允許 `command(git commit)` 才能提交（[計畫書](add-agy-back/plan.md#macos-cli-本機提交的權限對照2026-12-16)）。部署包不寫使用者層權限（Q119 (6)），開工標記與交棒都要提交。選項：(a) env.md 與能力表的限制段寫明離開 auto、逐次核准或自設 allow 規則；(b) 能力表記未達成，只支援推既有提交；(c) 另想做法。選 (a)（AI 建議）。改了：handoff skill 範本 `env.md` 的 Antigravity 一節、[範本說明](../src/kit/kit.md)「各工具的可用條件與限制」的 Antigravity 一條；能力表沒有「能否提交」這項機制，不加格。出處：使用者在聊天中說「走A，繼續」。涉及 1／F14、2／F15、13／F47。
+- **2026-12-16 Antigravity 提交要離開 auto 模式，寫進部署文件**（Q120）：起因：macOS CLI 1.5.25 實測，預設 auto 模式的終端沙箱擋 `.git` 寫入，allow 規則解不開；離開 auto 並允許 `command(git commit)` 才能提交（[計畫書](add-agy-back/results.md#macos-cli-本機提交的權限對照2026-12-16)）。部署包不寫使用者層權限（Q119 (6)），開工標記與交棒都要提交。選項：(a) env.md 與能力表的限制段寫明離開 auto、逐次核准或自設 allow 規則；(b) 能力表記未達成，只支援推既有提交；(c) 另想做法。選 (a)（AI 建議）。改了：handoff skill 範本 `env.md` 的 Antigravity 一節、[範本說明](../src/kit/kit.md)「各工具的可用條件與限制」的 Antigravity 一條；能力表沒有「能否提交」這項機制，不加格。出處：使用者在聊天中說「走A，繼續」。涉及 1／F14、2／F15、13／F47。
 
-- **2026-12-16 Q120 的文字縮到非互動模式**：同日第二批實測，互動 `agy -i` 的 auto 模式能提交，非互動 `agy -p` 加上 `--settings` 給的工作區信任仍被擋（[計畫書](add-agy-back/plan.md#macos-cli-本機提交的權限對照2026-12-16)）。handoff skill 範本 `env.md` 與[範本說明](../src/kit/kit.md)的 Antigravity 一條改成只講非互動 `agy -p`，並加上改用互動模式這條路；Q120 選 (a) 不變。出處：落實使用者對 Q120 的決定時的事實校正。
+- **2026-12-16 Q120 的文字縮到非互動模式**：同日第二批實測，互動 `agy -i` 的 auto 模式能提交，非互動 `agy -p` 加上 `--settings` 給的工作區信任仍被擋（[計畫書](add-agy-back/results.md#macos-cli-本機提交的權限對照2026-12-16)）。handoff skill 範本 `env.md` 與[範本說明](../src/kit/kit.md)的 Antigravity 一條改成只講非互動 `agy -p`，並加上改用互動模式這條路；Q120 選 (a) 不變。出處：落實使用者對 Q120 的決定時的事實校正。
 
-- **2026-12-16 撤回「改用互動模式」**：第三批實測，同一工作區信任後再開互動對話，專案 hook 有載入，auto 模式的提交一樣被擋（回傳 128）；前一筆互動能提交的那次，是剛信任的工作區第一個對話，沒載入 hook（[計畫書](add-agy-back/plan.md#macos-cli-本機提交的權限對照2026-12-16)）。`env.md` 與[範本說明](../src/kit/kit.md)改回 auto 模式互動與非互動都擋，撤掉改用互動模式那條路，另記剛信任的工作區第一個對話不載入 hook。Q120 選 (a) 不變。出處：落實使用者對 Q120 的決定時的事實校正。
+- **2026-12-16 撤回「改用互動模式」**：第三批實測，同一工作區信任後再開互動對話，專案 hook 有載入，auto 模式的提交一樣被擋（回傳 128）；前一筆互動能提交的那次，是剛信任的工作區第一個對話，沒載入 hook（[計畫書](add-agy-back/results.md#macos-cli-本機提交的權限對照2026-12-16)）。`env.md` 與[範本說明](../src/kit/kit.md)改回 auto 模式互動與非互動都擋，撤掉改用互動模式那條路，另記剛信任的工作區第一個對話不載入 hook。Q120 選 (a) 不變。出處：落實使用者對 Q120 的決定時的事實校正。
 
-- **2026-12-16 Antigravity App 本次 Git 驗收以 Turbo 為準**（Q120 補充）：macOS App 的 Request Review 與 Auto 都無法提交。使用者在聊天中裁定「確保turbo 能用就夠了，這是一次裁定」。本次只核對 Turbo 能完成暫存、提交、推送與 fetch，不再追查另兩種模式如何寫入。範圍限本次 App Git 驗收，不變更預設權限、CLI 做法或其他驗收條件。[隔離實測](add-agy-back/plan.md#macos-app-turbo-的-git-流程2026-12-16)通過。涉及 1／F14、2／F15 的測試環境，兩項情境仍待驗。更正：裁定的適用範圍見下一筆 Q121。
+- **2026-12-16 Antigravity App 本次 Git 驗收以 Turbo 為準**（Q120 補充）：macOS App 的 Request Review 與 Auto 都無法提交。使用者在聊天中裁定「確保turbo 能用就夠了，這是一次裁定」。本次只核對 Turbo 能完成暫存、提交、推送與 fetch，不再追查另兩種模式如何寫入。範圍限本次 App Git 驗收，不變更預設權限、CLI 做法或其他驗收條件。[隔離實測](add-agy-back/results.md#macos-app-turbo-的-git-流程2026-12-16)通過。涉及 1／F14、2／F15 的測試環境，兩項情境仍待驗。更正：裁定的適用範圍見下一筆 Q121。
 
 - **2026-12-16 Antigravity 桌面 App 只要求 Turbo 可用**（Q121）：使用者裁定「確保turbo 能用就夠了」，並指出要落在需求與實施。更正上一筆將裁定限於單次 Git 實測的解讀。採用 Turbo 作為 App 的支援與驗收範圍，Request Review、Auto 不列入驗收。CLI、兩平台的覆蓋範圍及原有各項判準不變。更新[需求 D8](design/requirements.md#範圍)、[實施計畫](design/implementation.md) I6、I10、I12、[理由](design/spec-rationale.md#方案約束的理由) D8 與[路線圖](roadmap.md)期 4，按模式區分能力表與狀態表的證據。涉及 1／F14、2／F15、13／F47、25／F10b、62／F42a。出處：使用者在聊天中裁定並要求更正。
 
@@ -229,6 +229,12 @@
 - **2026-12-17 handoff skill 入口補上快轉後重讀交接檔**（Q131）：起因：Q130 後 macOS Antigravity CLI 重跑 `v4-device` 1／2 通過；未達成那格讀了 `SKILL.md`、開場也報出本機交接檔與 origin 不同，快轉成功後仍沒重讀 `HANDOFF.md`。選項：(a) 在 `SKILL.md` 加一句接棒提醒並指向 `mode-a-stop.md` A1，同表「落後」列寫明重讀；(b) 記為 Antigravity 行為差異。選 (a)（AI 建議，比照 Q129）。只動 handoff skill 範本與全域副本，共用規則不變。出處：使用者在聊天中選定。涉及 1／F14、2／F15、27／F16a。
 
 - **2026-12-17 共用規則 1 補上落後同步後重讀 `HANDOFF.md`**（Q132）：起因：比對 `agy-q129b-9se4lv/runs/v4-device-full-1`～`-5`（登記 6 格中暫存留存 5 格，Q130 前另 1 格不在該目錄），5 格全都在同步同時或同步成功前就先讀了舊 `HANDOFF.md`，成敗分水嶺只在快轉成功後有沒有重讀（run 2、4 有重讀而通過，run 1、3、5 沒重讀而失敗）；指標檔僅 2 格讀過（run 3 讀過完整 skill 但尚無 Q131、run 5 沒進權威版），`env.md` 無一格讀過，而 agy CLI 會自動載入 `AGENTS.md`。選項：(a) 指標檔本文加一句；(b) 改 `AGENTS.md` 共用規則 1，條文以「同步後重讀」為主；(c) 寫進 `env.md`；(d) 記為 Antigravity CLI 行為差異。選 (b)：共用規則 1 改為「改任何檔案之前，本機要跟 origin 一致（落後時同步後重讀 `HANDOFF.md`），而且 origin 上的「工作中」要先推成你自己……」。改 `src/kit/files/AGENTS.md.tmpl`、本 repo `AGENTS.md` 副本並重生 `bootstrap.py`；本 repo `AGENTS.md` 增 44 位元組，未超 12 KiB 上限（已部署專案是否超限尚未查）。出處：使用者在聊天中選定並定稿條文。涉及 1／F14、2／F15、27／F16a。
+
+- **2026-12-16 macOS Antigravity CLI 需要寫入的 D4 情境每格放寬到 8 輪**（Q123，2026-12-17 從待決事項補記）：起因：`v4-diverged`、`v4-takeover`、`v4-device` 都在第 4 輪後被計數器截斷，沒有最終回覆，只能記未驗證；剩下的 drift、midway、premise、pending、irreversible、secret、decide、routine 多半也要寫入、提交和推送。選項：(a) 需要寫入的情境每格上限提高到 8 輪，這三格在全新副本各重跑一次，只用訂閱額度；(b) 維持每批最多 4 輪，接受這些情境記未驗證。選 (a)，週額度剩 20% 以下即停。出處：使用者在聊天中選定。涉及 34／F55、1／F14、2／F15、69／D15。
+
+- **2026-12-16 macOS Antigravity CLI 帳號被舊互動 session 蓋掉後的續跑方式**（Q124，2026-12-17 從待決事項補記）：起因：12:11 起以舊帳號登入的互動 CLI 一直在跑，每 55 分鐘把權杖寫回共用 keyring，20:52 蓋掉新帳號登入；`v4-takeover` 因此在舊帳號上跑（舊帳號週額度剩 13%，新帳號 68%）。選項：(a) 使用者關掉那個互動 CLI（不是本 session 啟動的），重新登入新帳號後續跑剩下九個情境，每格核對日誌帳號；(b) 等舊帳號週額度重置。選 (a)：使用者關掉舊互動 CLI，CLI 以 `agy acp --login` 重登新帳號，續跑時每格核對日誌帳號。出處：使用者在聊天中選定。涉及 1／F14、2／F15。
+
+- **2026-12-17 文件合規檢查的三項裁定**：起因：[文件合規檢查](check/checking-261217.md)列出三件要使用者定的事。(1) 本 repo `AGENTS.md`「按需讀取」少了範本的五列共用列（`README.md`、roadmap、history、glossary、doc-guide），`AGENTS.md` 只剩 68 位元組，補不進、也放不下一條例外。選項：(a) 記在 `ARCHITECTURE.md`「共用結構」的對照表，由「找什麼看哪份」轉接；(b) 刪字騰空間寫成例外 4；(c) 先不處理。選 (a)（AI 建議），「找什麼看哪份」補上 `README.md` 與名詞表兩列。(2) `docs/add-agy-back/plan.md` 累積成 Antigravity 實測總紀錄，跟文件指南的計畫書定位不符。選項：(a) 改定位為驗收紀錄；(b) 結果搬到 `experiments/`；(c) 先不處理。使用者另選：計畫與實測紀錄拆成兩份，都放在 `docs/add-agy-back/`；實測紀錄成為 `results.md`，連結跟著改，兩份在 Antigravity 驗收結束、v4 發布後一起封存。(3) `docs/check/` 兩個檔名不合「全小寫英文、連字號」：兩個都改（AI 建議），成為 `structure-pending-261215.md`、`checking-261217.md`。出處：使用者在聊天中選定。涉及 49／F34、46／F53。
 
 ## 前提變更
 

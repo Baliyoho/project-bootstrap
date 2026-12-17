@@ -22,7 +22,7 @@
 | **AI push 提醒** | `.claude/hooks/pre-push-handoff.sh`（PreToolUse hook） | 有限字面判讀，缺已提交 HANDOFF 差異時提醒並阻擋；保障範圍見 3.11 |
 
 **分工**：`AGENTS.md` 的共用制度＝必守條件；skill＝**怎麼做**（指令、判讀表、模板）；理由在 `docs/rationale.md`；專案自己的 override 寫在 `AGENTS.md` 共用制度結束標記後、接著編號的規則，只可加嚴。
-不部署 `docs/ai-notes/handover-protocol.md`；舊專案留著的那一份是不同步的實例，程序細節上以同步的 skill 為準，這樣不同步的舊實例才不會推翻已升級的制度（F10）。
+不部署 `docs/ai-notes/handover-protocol.md`；舊專案留著的那一份是不同步的實例，程序細節上以同步的 skill 為準，這樣不同步的舊實例才不會推翻已升級的制度（v3 查核報告 F10）。
 
 **還沒有這套制度的資料夾走 skill 的模式 0（建制）**：使用者講一句「幫我把交接機制建起來」，agent 就跑 `bootstrap.py`，再處理它寫進 `HANDOFF.md` 的第一批工作，而不是憑印象重刻——憑印象生出來的版本缺的永遠是最貴的那部分（每條規則後面的「為什麼」、hook 的邊界條件），看起來像那套制度，實際擋不住任何事。寫檔也交給程式：讓 agent 逐檔照抄二十幾個檔最貴，也最容易抄錯。
 這裡有個雞生蛋問題：skill 是部署**之後**才存在於專案裡的。所以模式 0 真正會被載入的地方是**全域副本**（`~/.claude/skills/handoff/`、`~/.codex/skills/handoff/`）；專案內那份仍保留模式 0，是為了讓副本可以無腦整份覆蓋，不必維護兩種版本。
@@ -38,7 +38,7 @@
 
 **把三層拆成兩種可靠度**，不要假設哪個工具一定有自動化：
 
-- **可攜層——不需要任何設定就讀得到**：`AGENTS.md` ＋ 純 Markdown 的程序檔。就算一個 hook 都沒掛，agent 讀 `AGENTS.md` 開頭那段就知道要先走交接程序。**正確性靠這一層，不靠 hook。** 但它保證的是「讀得到」，不是「做得到」（F15）：**載入、遵循、執行是三種不同的證據**，能力表量到的只有第一種。Codex 在未信任的專案照樣讀 `AGENTS.md`，卻整層跳過 `.codex/hooks.json`，所以可攜層在未信任的專案成立，工具層不成立。
+- **可攜層——不需要任何設定就讀得到**：`AGENTS.md` ＋ 純 Markdown 的程序檔。就算一個 hook 都沒掛，agent 讀 `AGENTS.md` 開頭那段就知道要先走交接程序。**正確性靠這一層，不靠 hook。** 但它保證的是「讀得到」，不是「做得到」（v3 查核報告 F15）：**載入、遵循、執行是三種不同的證據**，能力表量到的只有第一種。Codex 在未信任的專案照樣讀 `AGENTS.md`，卻整層跳過 `.codex/hooks.json`，所以可攜層在未信任的專案成立，工具層不成立。
 - **工具層——有就更省事**：hooks。它只是讓人不必記得，不是制度成立的前提。
 
 **能力表**：每個工具一欄，Antigravity 欄內分 CLI 與 App，每項機制分 macOS、Windows 兩列；每格只寫通過、未達成、未驗證三種之一，通過與未達成附證據（跑了什麼、哪天、哪個版本），只記機械手段，官方文件說有但沒實測的算未驗證。
@@ -494,14 +494,14 @@ hook 腳本不搬出 `.claude/`。`.json` 與 `.toml` 不能加標記，按鍵�
 3. 規則改了，同一個 commit 內：history 新增一筆、舊筆改成「已取代 → 新編號」、rationale 改寫那一段，舊理由搬進 history（理由可以搬，不能刪）。
 4. 做了新的選擇（規則、設定、方向、項目取捨，含否決與暫緩）才記 history；照既有決定執行的實作、修字、搬檔，寫在 commit 訊息。
 
-- **專案可自訂的範圍**：可加不可搬。必備路徑不改名、不搬家；可以加檔、加選用目錄、填空位。偏離即正式例外，寫在 `AGENTS.md`「專案專用」的「例外」小節（F34 的承擔）。
+- **專案可自訂的範圍**：可加不可搬。必備路徑不改名、不搬家；可以加檔、加選用目錄、填空位。偏離即正式例外，寫在 `AGENTS.md`「專案專用」的「例外」小節（F34）。
 
 #### `.claude/skills/handoff/`（六個檔）、`.agents/skills/handoff/SKILL.md`
 
-- **回答什麼**：交接時碰到某個狀況，逐步怎麼做、異常怎麼判讀、某條規則背後出過什麼事。
+- **回答什麼**：交接時碰到某個狀況，逐步怎麼做、異常怎麼判讀。
 - **放什麼**：
   - `SKILL.md` 入口：frontmatter（`name: handoff`，`description` 寫滿觸發詞）；適用判斷、要細節讀哪個模式檔、全程禁令、要停下來問人的清單。
-  - 模式檔各管一件事：`mode-a.md` 接棒的正常路徑、`mode-a-stop.md` 異常判讀表與處理、`mode-b.md` 交棒與中途同步、`mode-0.md` 在還沒有制度的資料夾建制、`env.md` 工具與平台怪癖。session 命名細則放入口的命名一節，漏交棒的補救放 `mode-a-stop.md`。
+  - 模式檔各管一件事：`mode-a.md` 接棒的正常路徑、`mode-a-stop.md` 異常判讀表與處理、`mode-b.md` 交棒與中途同步、`mode-0.md` 在還沒有制度的資料夾建制、`env.md` 工具與平台怪癖。入口的命名一節只放指向共用規則與細則的指標，session 命名細則放 `mode-b.md`，漏交棒的補救放 `mode-a-stop.md`。
   - 坑：做某一步要避開的錯誤，寫成那一步旁的一句，理由連到 `docs/rationale.md` 的錨點。
   - 指標：`description` 跟權威版相同，內文只放權威版連結與一句勿複製、直接改權威版的提醒。
 - **不放什麼**：規則本身（`AGENTS.md` 共用制度，衝突時以它為準）；規則的理由與關鍵事故（`docs/rationale.md`「共用規則的理由」段）；事故的完整經過（範本 repo 的歷史紀錄，不部署）；寫入去處表與文件規定（`docs/doc-guide.md`）；範本 repo 的決策編號、需求 ID 與範本說明章節；搬遷與改版的經過（「某天從哪裡搬來」「舊版寫…」，留在 commit 訊息與範本 repo 的歷史紀錄）；專案自己的做法（加嚴的寫 `AGENTS.md` 專用規則，其餘寫專案自己的操作食譜）。
@@ -848,7 +848,7 @@ description: <跟權威版的 description 相同>
 
 ### 3.28 `.agents/hooks.json`（Antigravity 接線）
 
-macOS 與 Windows 的 CLI 和 App 探針都從 `.agents/` 執行。接線透過單次 `git -c` 別名從 Git 工作樹根目錄啟動 3.27，Windows 由 Git for Windows 的殼層解析 `/bin/bash`，避開 PATH 上的 WSL。專案要開在 Git 根目錄。Windows 正式接線待驗。舊版或自訂的同名接線保留，更新時比對 `.bootstrap-new` 後手動整合。
+macOS 與 Windows 的 CLI 和 App 探針都從 `.agents/` 執行。接線透過單次 `git -c` 別名從 Git 工作樹根目錄啟動 3.27，Windows 由 Git for Windows 的殼層解析 `/bin/bash`，避開 PATH 上的 WSL。專案要開在 Git 根目錄。Windows 正式接線的讀檔、開場與拒推已通過，放行未驗證，見能力表。舊版或自訂的同名接線保留，更新時比對 `.bootstrap-new` 後手動整合。
 
 ````json
 <!-- kit-file: .agents/hooks.json -->

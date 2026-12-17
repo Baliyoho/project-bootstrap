@@ -9,9 +9,11 @@
 
 | 想做的事或想知道的事 | 先讀 |
 |---|---|
+| 這個 repo 是什麼、怎麼跑、怎麼確認成果 | [README.md](README.md) |
+| 碰到不確定的名詞 | [名詞表](docs/glossary.md) |
 | 目標、需求、驗收或設計原則 | [目標](docs/design/goal.md)、[需求](docs/design/requirements.md)、[設計原則](docs/design/principles.md)；各份約束到哪見 `AGENTS.md` 專用規則 1 |
-| 結構檢查還沒定論的事 | [結構檢查待定](docs/check/結構檢查待定_261215.md)；已裁定的以[歷史紀錄](docs/history.md#決策紀錄)為準 |
-| 以 `docs/design/` 為標準的定期文件合規檢查紀錄 | [docs/check/](docs/check/checking_261217.md)（最新：[checking_261217.md](docs/check/checking_261217.md)） |
+| 結構檢查還沒定論的事 | [結構檢查待定](docs/check/structure-pending-261215.md)；已裁定的以[歷史紀錄](docs/history.md#決策紀錄)為準 |
+| 以 `docs/design/` 為標準的定期文件合規檢查紀錄 | [docs/check/](docs/check/checking-261217.md)（最新：[checking-261217.md](docs/check/checking-261217.md)） |
 | 待決事項 | [待決事項](docs/design/open-questions.md) |
 | 新內容該寫進哪份、每份文件怎麼寫 | [文件指南](docs/doc-guide.md)：共用部分由範本說明第 2 節產生，本 repo 自己的 `docs/` 文件在「專案文件」 |
 | 部署專案有哪些文件與機制、每份寫什麼怎麼寫 | [範本說明](src/kit/kit.md)第 2 節 |
@@ -44,6 +46,7 @@
 | 部署結構的路徑 | 本 repo |
 |---|---|
 | `AGENTS.md`、`CLAUDE.md`、`HANDOFF.md`、`README.md`、`ARCHITECTURE.md` | 有；`README.md` 照範本的段落排，「協作方式」手寫本 repo 版（例外 3） |
+| `AGENTS.md`「按需讀取」的共用列 | 少了 `README.md`、`docs/roadmap.md`、`docs/history.md`、`docs/glossary.md`、`docs/doc-guide.md` 五列，改由本檔「找什麼看哪份」轉接：本 repo `AGENTS.md` 離 12 KiB 上限只剩幾十位元組，放不下（Q116 維持 Q101）。使用者 2026-12-17 決定記在這裡，不另立例外 |
 | `CHANGELOG.md`（條件式：有對外發版） | 有，是範本的逐版紀錄；還夾著少量理由與決策編號 |
 | `docs/rationale.md` | 有，格式是 v3 的，沒有「共用規則的理由」段 |
 | `docs/history.md` | 有；除了「決策紀錄」「前提變更」，還有 v4 文件組沿用的「修改紀錄」「退役的約束與需求」「放棄的路線」「整合時移出的內容」 |
@@ -97,9 +100,10 @@
 | `docs/design/`：[spec-rationale.md](docs/design/spec-rationale.md)、[open-questions.md](docs/design/open-questions.md) | 設計文件的理由與依據、待決事項；不是約束文件 |
 | [docs/glossary.md](docs/glossary.md) | **名詞表**（v4 約束文件）：定義約束全套文件的用語；部署結構每個專案都有，所以不放 `docs/design/` |
 | [docs/history.md](docs/history.md) | 本 repo 的歷史紀錄；不是約束文件 |
-| [docs/check/結構檢查待定_261215.md](docs/check/結構檢查待定_261215.md) | 2026-12-15 兩份結構檢查退役後還沒定論的項目；原報告在 `archive/docs/` |
-| [docs/check/](docs/check/checking_261217.md) | 以 `docs/design/` 規格文件為基準的文件合規檢查報告（按日期記檔，例如 `checking_261217.md`） |
+| [docs/check/structure-pending-261215.md](docs/check/structure-pending-261215.md) | 2026-12-15 兩份結構檢查退役後還沒定論的項目；原報告在 `archive/docs/` |
+| [docs/check/](docs/check/checking-261217.md) | 以 `docs/design/` 規格文件為基準的文件合規檢查報告（按日期記檔，例如 `checking-261217.md`） |
 | [docs/add-agy-back/plan.md](docs/add-agy-back/plan.md) | 把 Antigravity 加回支援清單的計畫書（2026-12-15 Q119 已決定支援 CLI 與 App，不含 IDE）：舊支援經過、現行規格、要做的事與驗證 |
+| [docs/add-agy-back/results.md](docs/add-agy-back/results.md) | Antigravity 各平台、各產品面的實測結果與現場位置（驗收紀錄），跟計畫書一起在驗收結束後封存 |
 | [docs/status.json](docs/status.json) | **需求狀態表**：逐 ID 的實作狀態與現行證據。`registry.validate`、`schema_check`、`tools/run_tests.py` 與 `test_registry_repo` 讀它 |
 | [experiments/handoff-ab/](experiments/handoff-ab/README.md) | 完整版與極簡版骨架的對照實測，v3 的依據 E1；v4 期 3 的驗收情境與評分（`V4-SCENARIOS.md`）；情境對應哪條需求在 `status-mapping.md`；`F50.md` 是 session 命名在互動 session 裡的驗證。原始紀錄沒進 Git |
 | [experiments/handoff-efficiency/](experiments/handoff-efficiency/baseline.md) | 接棒、交棒的效率基準與複測，量測程式 `measure_handoff.py` 和它的測試 |

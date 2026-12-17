@@ -69,7 +69,7 @@
 ## 三、未宣告的結構、命名與用語偏離
 
 1. **本 repo `AGENTS.md` 缺五條「按需讀取」共用列且未列例外（49／F34、53／D6）**：對照 [AGENTS.md.tmpl](../../src/kit/files/AGENTS.md.tmpl)，本 repo [AGENTS.md](../../AGENTS.md#按需讀取) 缺少 `README.md`、`docs/roadmap.md`、`docs/history.md`、`docs/glossary.md`、`docs/doc-guide.md` 等共用列（僅由 `ARCHITECTURE.md` 轉接），未於「例外」宣告；且全檔距 12 KiB 上限僅剩 68 位元組。
-2. **`docs/` 檔名規則偏離（[範本說明](../../src/kit/kit.md#放哪裡怎麼命名)）**：[結構檢查待定](結構檢查待定_261215.md)（查核時原路徑 `docs/結構檢查待定.md`）為 `docs/` 下非「全小寫英文＋連字號」檔名，未列例外（雖為用完即刪的臨時檔）。
+2. **`docs/` 檔名規則偏離（[範本說明](../../src/kit/kit.md#放哪裡怎麼命名)）**：[結構檢查待定](structure-pending-261215.md)（查核時原路徑 `docs/結構檢查待定.md`）為 `docs/` 下非「全小寫英文＋連字號」檔名，未列例外（雖為用完即刪的臨時檔）。
 3. **現況文件與範本細節過期／用語不一致（原則 6、原則 7、12／D2）**：
    - [mode-b.md.tmpl](../../src/kit/files/.claude/skills/handoff/mode-b.md.tmpl)（L120）交接模板仍寫「`未能查的層級寫 SKIPPED 與原因`」，未對齊 D2／共用規則 12 的「未驗證」；同檔 L89 仍寫「覆寫」，未完全對齊 Q74 後的「逐欄核對、改成當下狀態」。
    - [kit.md](../../src/kit/kit.md) 3.28（L851）仍寫「Windows 正式接線待驗」，與 2026-12-16 Windows CLI／App D2／D3 正式接線通過紀錄衝突；同檔 L25 與 L41 殘留舊查核報告編號 `(F10)`、`(F15)`，與需求 ID F10／F15 同名異義（違反原則 7）。
