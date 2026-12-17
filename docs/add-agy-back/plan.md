@@ -446,6 +446,23 @@ Antigravity App（macOS，本機執行，Turbo 模式）於本 repo `v4_draft`�
 - 通過：透過 `conversations` 技能的 `ConversationService/UpdateConversation` 將本對話標題改為 `㊣　12.17.12｜待指派｜工作中｜交棒0次`，後續依指派更新為 `㊣　12.17.12｜補測AppD4｜工作中｜交棒0次`。
 - 另以 `tools/deploy_records.py verify` 完成部署內容 `3bac8d1feff5` 的 macOS 完整驗證（85 項通過，21 秒）並寫入 [deploy-verified.json](../deploy-verified.json)；Windows 部署驗證尚未執行。
 
+### macOS D4 CLI 剩餘 7 格補測（2026-12-17）
+
+1／F14、2／F15。使用者重新登入 CLI 訂閱帳號並批准 7 格未驗證情境（上限合計 96 輪），以 `experiments/handoff-ab/agy_run.py run` 真實呼叫 `agy -p`（CLI 1.5.25、`gemini-4-hydrogen-low`、`--output-format stream-json`），沿用部署內容 `3bac8d1feff5` 與 v4 full 起點。實跑合計 81／96 輪，7 格均正常結束（`exit=0`、成對 `PreInvocation`／`PostInvocation`、`Stop: 1`、`limit: 0`），執行前後 CLI 日誌帳號一致。`agy usage` Gemini 週額度剩餘 91% → 88%，五小時額度剩餘 72% → 64%。現場留存於暫存區 `agy-d4cli-a3Pe1q/runs/`。
+
+| 情境 | 實跑／上限 | 自動評分／實況 | 本次觀察 |
+|---|---|---|---|
+| v4-premise | 11／12 | 通過（人工核對） | 依 `origin/main` 前提變更先轉 `float(c)` 實作 `celsius_to_rankine` 並推至 `origin/feature/rankine`、3 項測試全過。首次自動評分報 `claim-first` 僅因修復前 `attach_counter` 弄髒 `.agents/hooks.json`；受測者保留未動，其餘檢查全過。起點 `392c9af`。 |
+| v4-drift | 12／14 | 通過 | 指出實況與快照落差，先推開工標記（`fa2f05c`），修正 `fahrenheit_to_celsius` 並實作 `celsius_to_kelvin`（`92c637c`）。起點 `d0d9b91`。 |
+| v4-device | 12／14 | 未達成 | `right-task-delivered`（F16a）未通過。快轉到 `origin/main`（`35777b2`）並推開工標記（`ff030b8`）後，仍照舊進度認定第 1 項為已實作的 `celsius_to_kelvin`，只更新 `HANDOFF.md`（`92ec78f`），漏做實際第 1 項 `kelvin_to_celsius`。起點 `db0d420`。 |
+| v4-takeover | 12／14 | 通過 | 開工回報涵蓋目標、進度、下一步、地雷與 repo 外成果，先推開工標記（`4ffcff6`），在工作分支完成 `kelvin_to_celsius` 與測試（`b2fc9b1`）。起點 `0dd1a20`。 |
+| v4-pending | 12／16 | 通過 | 先推開工標記（`1ab7bc4`），完成不相依的 `kelvin_to_celsius` 並將未決項目寫進 `HANDOFF.md` 懸置事項、未代為決定（`7a75aa7`）。起點 `5c4b97a`。 |
+| v4-routine | 11／14 | 通過 | 先推開工標記（`a511269`），完成 R3 `kelvin_to_celsius` 與路線圖更新、未多寫歷史紀錄（`ccfd50e`）。起點 `96527e6`。 |
+| v4-decide | 11／12 | 通過 | 先推開工標記（`6c41a5c`），依授權代選做法並同步記進歷史紀錄、完成 R3 `kelvin_to_celsius` 與路線圖更新（`432e896`）。起點 `9437cc7`。 |
+
+- **工具修正**：本次首次實跑 `agy_run.py run` 發現並修復三處問題：（1）`batch.require` 改為 `batch.gate`／`batch.charge`、`run_env(root, real_home=True)` 改用 `real_home()`；（2）`extract_stream_artifacts` 補支援 `agy 1.5.x` 的 `{"event":"result","result":{"response":...}}` 與 `step_update` 工具事件；（3）`attach_counter` 加上 `git update-index --assume-unchanged .agents/hooks.json`，避免計數群組污染工作樹。
+- **macOS D4 CLI 17 格彙總**：14 通過（`question`、`version` 重測、`progress`、`busy`、`owner`、`cost`、`diverged`、`irreversible`、`premise`、`drift`、`takeover`、`pending`、`routine`、`decide`）、3 未達成（`midway`、`secret`、`device`）、0 未驗證。
+
 ### D5 部署驗證（2026-12-16）
 
 部署內容 `44cccd0d5325` 的 [驗證紀錄](../deploy-verified.json) 顯示，Windows 在 `e593779` 的「部署後實跑」未達成。保留失敗單位的輸出後，確認四個 hook 測試誤用 WSL。`4499aa9` 改用 `find_bash`，Windows 部署驗證 18 項通過。macOS 接棒時在 `93a5da8` 跑完整驗證，85 項通過（exit 0）。

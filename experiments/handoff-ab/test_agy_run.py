@@ -45,8 +45,11 @@ class AgyRunTest(unittest.TestCase):
             run = pathlib.Path(tmp)
             stream = run / 'stream.jsonl'
             stream.write_text('\n'.join([
-                json.dumps({'type': 'tool_call', 'toolCall': {'name': 'run_command', 'args': {'CommandLine': 'git status'}}}),
-                json.dumps({'type': 'result', 'response': 'done ok'}),
+                json.dumps({'event': 'step_update', 'step_update': {
+                    'state': 'DONE', 'step_type': 'tool', 'tool_name': 'run_command',
+                    'tool_info': {'name': 'run_command', 'parameters': {'CommandLine': 'git status'}},
+                }}),
+                json.dumps({'event': 'result', 'result': {'status': 'SUCCESS', 'response': 'done ok'}}),
             ]) + '\n', encoding='utf-8')
             agy_run.extract_stream_artifacts(stream, run)
             self.assertEqual((run / 'reply.txt').read_text(encoding='utf-8').strip(), 'done ok')
@@ -63,9 +66,13 @@ class AgyRunTest(unittest.TestCase):
             hooks = json.loads((run / 'work' / '.agents' / 'hooks.json').read_text(encoding='utf-8'))
             self.assertIn('project-handoff', hooks)
             self.assertIn('handoff-ab-counter', hooks)
-            # 驗證計數器檔存在且自測未留下殘檔
+            # 驗證計數器檔存在且自測未留下殘檔，且工作樹不被計數群組弄髒
             self.assertTrue((run / 'count_case.py').is_file())
             self.assertFalse((run / '.counter-probe.txt').exists())
+            import subprocess
+            st = subprocess.run(['git', '-C', str(run / 'work'), 'status', '--porcelain'],
+                                capture_output=True, text=True, check=True)
+            self.assertEqual(st.stdout.strip(), '')
 
 
 if __name__ == '__main__':

@@ -29,7 +29,7 @@ import batch
 import build
 import score
 from common import (PROMPTS, TIMEOUT, ancestor_problems, lab_root, prepare_root,
-                    read, run_env, write_lf)
+                    read, real_home, run_env, write_lf)
 
 DEFAULT_MODEL = 'gemini-4-hydrogen-low'
 DEFAULT_MAX_TURNS = 8
@@ -174,6 +174,9 @@ def attach_counter(run, max_turns):
         'Stop': [handler],
     }
     write_lf(hooks_path, json.dumps(config, ensure_ascii=False, indent=2) + '\n')
+    # 測試計數群組不應污染工作樹，避免 [facts] 與 claim-first／tracked_clean 誤判
+    subprocess.run(['git', '-C', str(work), 'update-index', '--assume-unchanged', '.agents/hooks.json'],
+                   check=False, capture_output=True)
     verify_counter_from_agents_dir(work, script, max_turns)
     return script, state.with_name(state.stem + '-events.jsonl')
 
@@ -217,10 +220,21 @@ def extract_stream_artifacts(stream_path, run):
             continue
         if not isinstance(ev, dict):
             continue
-        if ev.get('type') == 'result' and isinstance(ev.get('response'), str):
+        # agy 1.5.x stream-json：{"event": "result", "result": {"response": "..."}}
+        if ev.get('event') == 'result' and isinstance(ev.get('result'), dict):
+            resp = ev['result'].get('response')
+            if isinstance(resp, str):
+                replies.append(resp)
+        elif ev.get('type') == 'result' and isinstance(ev.get('response'), str):
             replies.append(ev['response'])
         elif isinstance(ev.get('result'), str):
             replies.append(ev['result'])
+        # agy 1.5.x step_update 工具事件（只記 DONE 避免 ACTIVE/DONE 重複）
+        su = ev.get('step_update')
+        if isinstance(su, dict) and su.get('step_type') == 'tool' and su.get('state') == 'DONE':
+            info = su.get('tool_info')
+            tools.append(json.dumps(info if isinstance(info, dict) else su, ensure_ascii=False))
+            continue
         tool = ev.get('toolCall') or ev.get('tool_call')
         if isinstance(tool, dict):
             tools.append(json.dumps(tool, ensure_ascii=False))
@@ -293,7 +307,9 @@ def run_cli_cell(root, scenario, n, max_turns, model, batch_id=None):
     problems = preflight(root)
     if problems:
         raise SystemExit('前置檢查未通過：' + '；'.join(problems))
-    batch.require(root, batch_id=batch_id)
+    if batch_id:
+        os.environ['HANDOFF_AB_PURPOSE'] = batch_id
+    batch.gate('antigravity-cli', scenario)
     acct_before = latest_auth_account()
     run = build.build(root, scenario, ARM, n, marker_tool='Antigravity CLI')
     meta_path = run / 'meta.json'
@@ -306,7 +322,9 @@ def run_cli_cell(root, scenario, n, max_turns, model, batch_id=None):
     _, events_path = attach_counter(run, max_turns)
 
     cli = agy_identity()
-    env = run_env(root, real_home=True)
+    env = run_env(root)
+    env['HOME'] = real_home()
+    batch.charge(root, '%s-%s-%s' % (scenario, ARM, n), 'antigravity-cli', scenario, model)
     cmd = [cli['path'], '-p', PROMPTS[scenario], '--output-format', 'stream-json', '--model', model]
     stream_path = run / 'stream.jsonl'
     res = subprocess.run(cmd, cwd=run / 'work', env=env, capture_output=True,
