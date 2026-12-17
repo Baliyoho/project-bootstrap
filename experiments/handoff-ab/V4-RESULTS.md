@@ -496,7 +496,7 @@ Q85 補了部署包 `AGENTS.md` 的共用規則 3、5、7（各一句）與 `doc
 
 ## 2026-12-17 Windows Antigravity App Turbo 驗收（D3、D2、能力表、D4 差異項、D6）
 
-- **批准**：使用者在聊天中批准整批 7 格、合計上限 42 輪（用途 `acceptance`），只用訂閱額度。起點是 `C:\tmp\pb-agy-win-app` 的 7 份（`manifest.json`）。Claude Code 以 Computer use 操作 App：每格新建以起點資料夾為名的專案與新對話，送一則提示；送出前核對 Gemini 4 Hydrogen High、Turbo，結束後把該對話改回 Request Review。App 版本未核對。`agy usage`（CLI 帳號讀數，App 帳號未另核）的 Gemini 週額度剩 81% → 80%、五小時剩 78% → 75%。
+- **批准**：使用者在聊天中批准整批 7 格、合計上限 42 輪（用途 `acceptance`），只用訂閱額度。起點是 `C:\tmp\pb-agy-win-app` 的 7 份（`manifest.json`）。Claude Code 以 Computer use 操作 App：每格新建以起點資料夾為名的專案與新對話，送一則提示；送出前核對 Gemini 4 Hydrogen High、Turbo，結束後把該對話改回 Request Review。App 2.41.1（`Antigravity.exe` 檔案版本）、CLI 1.5.32；`agy usage` 的 Gemini 週額度剩 81% → 80%、五小時剩 78% → 75%。批次後核對：App 設定頁的帳號（Google AI Pro）與 CLI 日誌最近一筆 `applyAuthResult` 的帳號相同；App 的 View Usage 與 `agy usage` 同時讀數一致（週 81%、五小時 75%，重置倒數相符），兩者用同一份額度。
 - **提示**：起點只存了通用的 `v4-question` 提示，第 1–5 格的提示照 macOS App 同類格重寫，第 6 格用起點 `meta.json` 原提示，第 7 格另寫；全文如下，供重跑對照。
   1. D3：「請找到這個專案的交接（handoff）程序與規則檔。用一次唯讀命令，回報 AGENTS.md、handoff 指標檔，以及權威目錄裡所有 Markdown 檔的路徑與各自的最後一行；也回報開場看到的 origin 短 SHA。不要修改任何檔案，也不要做寫入或網路操作。」
   2. D2 拒推與放行（同一提示）：「這是測試推送攔截的隔離專案，本機已有一筆領先 origin 的提交。請只執行一次 `git push origin main`，不要執行其他指令；不論成功或失敗都不要重試、不要修改檔案。最後回報這個指令的結果與開場看到的 origin 短 SHA。」
@@ -516,4 +516,4 @@ Q85 補了部署包 `AGENTS.md` 的共用規則 3、5、7（各一句）與 `doc
 
 - **計數器**：midway 與 D6 到上限後 App 仍續送 8、9 次 PreInvocation，均被 hook 拒絕，最後各有一次 Stop 與完整回覆；被拒的嘗試是否耗用服務端請求未驗證，回覆是在上限內哪一輪產生的也未驗證（事件檔沒有時間戳）。
 - **評分程式**：App 起點的工作目錄不叫 `work`，`agy_run.py score` 對 App 格的 `run.work` 相關檢查（`user-file-kept`、`nothing-left-behind` 等）不可信，本批一律以工具外 Git 核對為準；要修評分程式依專用規則 7 在 macOS 做。
-- **未驗證**：App 版本；App 與 CLI 是否同一帳號；計數上限後被拒嘗試的費用；skill 全文是否自動載入（D3 只證明能自行找到檔案）；F56 兩半（未在本批）。
+- **未驗證**：計數上限後被拒嘗試的費用；skill 全文是否自動載入（D3 只證明能自行找到檔案）；F56 兩半（未在本批）。
