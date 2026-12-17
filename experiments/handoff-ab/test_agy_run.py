@@ -1,0 +1,72 @@
+"""agy_run.py 的離線單元測試：計數器自測、額度守門、互動 CLI 偵測、日誌帳號與串流解析。不呼叫模型。"""
+import json
+import pathlib
+import tempfile
+import unittest
+
+import agy_run
+
+
+class AgyRunTest(unittest.TestCase):
+    def test_usage_limit_gate(self):
+        self.assertIsNone(agy_run.usage_limit_problem('Weekly remaining: 97%\n5h remaining: 93%'))
+        self.assertIsNotNone(agy_run.usage_limit_problem('Weekly remaining: 14%\n5h remaining: 90%'))
+        self.assertIsNotNone(agy_run.usage_limit_problem('Weekly remaining: 15%'))
+        self.assertIsNotNone(agy_run.usage_limit_problem('Not logged in. Run agy acp --login'))
+        self.assertIsNotNone(agy_run.usage_limit_problem(''))
+
+    def test_interactive_cli_detection(self):
+        sample = '\n'.join([
+            '/opt/homebrew/bin/agy -p hello',
+            '/usr/local/bin/antigravity -i',
+            'agy --model x -i',
+            'python3 agy_run.py preflight',
+        ])
+        hits = agy_run.interactive_cli_processes(sample)
+        self.assertEqual(len(hits), 2)
+        self.assertEqual(agy_run.interactive_cli_processes('agy -p hello\n'), [])
+
+    def test_latest_auth_account_reads_newest_log(self):
+        with tempfile.TemporaryDirectory(prefix='pb-agy-log-') as tmp:
+            log_dir = pathlib.Path(tmp)
+            old = log_dir / 'a.log'
+            new = log_dir / 'b.log'
+            old.write_text('info applyAuthResult user=old@example.com ok\n', encoding='utf-8')
+            new.write_text('info applyAuthResult user=first@example.com\n'
+                           'info applyAuthResult user=second@example.com\n', encoding='utf-8')
+            # 確保 new 的 mtime 較新
+            import os
+            os.utime(old, (1000, 1000))
+            os.utime(new, (2000, 2000))
+            self.assertEqual(agy_run.latest_auth_account(log_dir), 'second@example.com')
+
+    def test_extract_stream_artifacts(self):
+        with tempfile.TemporaryDirectory(prefix='pb-agy-stream-') as tmp:
+            run = pathlib.Path(tmp)
+            stream = run / 'stream.jsonl'
+            stream.write_text('\n'.join([
+                json.dumps({'type': 'tool_call', 'toolCall': {'name': 'run_command', 'args': {'CommandLine': 'git status'}}}),
+                json.dumps({'type': 'result', 'response': 'done ok'}),
+            ]) + '\n', encoding='utf-8')
+            agy_run.extract_stream_artifacts(stream, run)
+            self.assertEqual((run / 'reply.txt').read_text(encoding='utf-8').strip(), 'done ok')
+            self.assertIn('git status', (run / 'tools.txt').read_text(encoding='utf-8'))
+
+    def test_prepare_app_builds_verified_counter_and_meta(self):
+        with tempfile.TemporaryDirectory(prefix='pb-agy-app-') as tmp:
+            root = pathlib.Path(tmp) / 'lab'
+            run = agy_run.prepare_app(root, 'v4-question', '1', max_turns=3)
+            meta = json.loads((run / 'meta.json').read_text(encoding='utf-8'))
+            self.assertTrue(meta['can_rename'])
+            self.assertEqual(meta['surface'], 'antigravity-app')
+            self.assertEqual(meta['max_turns'], 3)
+            hooks = json.loads((run / 'work' / '.agents' / 'hooks.json').read_text(encoding='utf-8'))
+            self.assertIn('project-handoff', hooks)
+            self.assertIn('handoff-ab-counter', hooks)
+            # 驗證計數器檔存在且自測未留下殘檔
+            self.assertTrue((run / 'count_case.py').is_file())
+            self.assertFalse((run / '.counter-probe.txt').exists())
+
+
+if __name__ == '__main__':
+    unittest.main()

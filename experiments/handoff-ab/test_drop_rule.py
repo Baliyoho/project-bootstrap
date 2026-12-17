@@ -52,17 +52,26 @@ class DropRuleTest(unittest.TestCase):
             subprocess.run(['git', *args], cwd=cut, check=True)
         done = subprocess.run([sys.executable, '-X', 'utf8', 'tools/check_system.py'], cwd=cut,
                               capture_output=True, text=True, encoding='utf-8')
-        self.assertEqual(done.returncode, 0, done.stdout[-600:])
+        # 2026-12-15 起 [struct] 內嵌受管檔摘要，刻意刪改的 5 處（規則 4、理由 4 與三份 SessionStart）應恰好被報出，其餘檢查全過。
+        self.assertEqual(done.returncode, 2, done.stdout[-600:])
+        self.assertIn('[struct]  🔴 5 處結構問題', done.stdout)
+        for rel in ('.agents/hooks.json', '.claude/settings.json', '.codex/hooks.json',
+                    'AGENTS.md', 'docs/rationale.md'):
+            self.assertIn(rel, done.stdout)
+        self.assertIn('判定：未達成——5 個問題需修正', done.stdout)
 
     def test_no_facts_only_removes_the_session_start_hook(self):
         full, cut = self.seed(''), self.seed('', '1')
         names = [p.relative_to(full).as_posix() for p in full.rglob('*') if p.is_file() and '__pycache__' not in p.parts]
         changed = {n for n in names if (full / n).read_bytes() != (cut / n).read_bytes()} - {'HANDOFF.md'}
-        self.assertEqual(changed, {'.claude/settings.json', '.codex/hooks.json'})
-        for rel in changed:
+        self.assertEqual(changed, {'.claude/settings.json', '.codex/hooks.json', '.agents/hooks.json'})
+        for rel in ('.claude/settings.json', '.codex/hooks.json'):
             before, after = (json.loads(read(root / rel)) for root in (full, cut))
             self.assertIn('git-freshness', json.dumps(before['hooks'].pop('SessionStart')))
             self.assertEqual(before, after)
+        before, after = (json.loads(read(root / '.agents/hooks.json')) for root in (full, cut))
+        self.assertIn('git-freshness', json.dumps(before['project-handoff'].pop('SessionStart')))
+        self.assertEqual(before, after)
         with self.assertRaises(SystemExit):
             self.seed('', 'yes')
 

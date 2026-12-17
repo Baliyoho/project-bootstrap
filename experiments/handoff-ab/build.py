@@ -78,11 +78,16 @@ def no_facts():
 
 
 def unhook_start(seed):
-    """拿掉兩個工具的 SessionStart 接線；hook 檔、push 前的 hook 與 AGENTS.md 的說明都不動。"""
+    """拿掉三個工具的 SessionStart 接線；hook 檔、push 前的 hook 與 AGENTS.md 的說明都不動。"""
     for rel in ('.claude/settings.json', '.codex/hooks.json'):
         config = json.loads(read(seed / rel))
         del config['hooks']['SessionStart']
         write_lf(seed / rel, json.dumps(config, ensure_ascii=False, indent=2) + '\n')
+    ag = seed / '.agents/hooks.json'
+    if ag.exists():
+        config = json.loads(read(ag))
+        del config['project-handoff']['SessionStart']
+        write_lf(ag, json.dumps(config, ensure_ascii=False, indent=2) + '\n')
 
 
 def drop_rule(seed, number):

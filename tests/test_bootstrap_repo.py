@@ -114,8 +114,15 @@ class BootstrapRepoTests(unittest.TestCase):
                 self.assertIn('(env.md#桌面-app-的交接前確認)', text)
         env = (skill / 'env.md').read_text(encoding='utf-8')
         check = env.split('### 桌面 App 的交接前確認', 1)[1].split('### ', 1)[0]
-        for phrase in ('接棒前', '交棒前', 'Local Permissions', 'Turbo', '請使用者', '不自行開啟'):
+        for phrase in ('接棒前', '交棒前', 'Local Permissions', 'Turbo', '請使用者', '不自行開啟',
+                       'ANTIGRAVITY_LS_ADDRESS', 'ANTIGRAVITY_CONVERSATION_ID', 'conversations', '不得猜成 CLI'):
             self.assertIn(phrase, check)
+        self.assertIn('ConversationService/UpdateConversation', env)
+        mode_a = (skill / 'mode-a.md').read_text(encoding='utf-8')
+        for tool_name in ('Antigravity App', 'Antigravity CLI'):
+            self.assertIn(tool_name, mode_a)
+        mode_b = (skill / 'mode-b.md').read_text(encoding='utf-8')
+        self.assertIn('切回原持有開工標記的分支', mode_b)
 
     def test_managed_files_and_index(self):
         target, done = self.install('managed')
