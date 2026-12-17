@@ -438,6 +438,14 @@ App 2.41.1、Gemini 4 Hydrogen High，本機。從 `d5b1c7b` 核對 bootstrap.py
 
 **待決格的工具辨識**　開工標記的工具名稱未達成，實際在桌面 App，卻寫成 `Antigravity CLI`。68／F56 未驗證。操作者已核對 Turbo，受測者讀了 `env.md`，但從提示到推送間沒有向使用者要求確認，畫面也無法證明它自行讀到了模式。這是 D4 的附帶觀察，未另跑權限模式對照。
 
+### 本 repo `.agents/hooks.json` 新對話自動觸發驗收（2026-12-17）
+
+Antigravity App（macOS，本機執行，Turbo 模式）於本 repo `v4_draft`（HEAD `1d7b997`）開啟全新對話接棒。
+
+- 通過：新對話開場時 `.agents/hooks.json` 的 `SessionStart` 自動觸發，並透過 `repo-ag-wrap.sh` 注入 `[facts]`（時間 `2026-12-17 12:39 +0800`、本機 `Mac`、分支 `v4_draft`、落後／領先各 0、未提交 0、origin `HANDOFF.md` 為 `無（已交棒）`、共用制度版本對照）。
+- 通過：透過 `conversations` 技能的 `ConversationService/UpdateConversation` 將本對話標題改為 `㊣　12.17.12｜待指派｜工作中｜交棒0次`，後續依指派更新為 `㊣　12.17.12｜補測AppD4｜工作中｜交棒0次`。
+- 另以 `tools/deploy_records.py verify` 完成部署內容 `3bac8d1feff5` 的 macOS 完整驗證（85 項通過，21 秒）並寫入 [deploy-verified.json](../deploy-verified.json)；Windows 部署驗證尚未執行。
+
 ### D5 部署驗證（2026-12-16）
 
 部署內容 `44cccd0d5325` 的 [驗證紀錄](../deploy-verified.json) 顯示，Windows 在 `e593779` 的「部署後實跑」未達成。保留失敗單位的輸出後，確認四個 hook 測試誤用 WSL。`4499aa9` 改用 `find_bash`，Windows 部署驗證 18 項通過。macOS 接棒時在 `93a5da8` 跑完整驗證，85 項通過（exit 0）。
