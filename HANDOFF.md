@@ -1,7 +1,7 @@
 # HANDOFF — 工作交接狀態
 
-- **交接時間**：2026-12-17 11:56（+08）
-- **交棒者**：Codex／Mac（agy 驗收）
+- **交接時間**：2026-12-17 12:03（+08）
+- **交棒者**：Claude Code／Mac（裝 agy 全域 skill）
 
 ## 任務目標
 
@@ -11,7 +11,7 @@
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：`v4_draft`
-- **工作中**：Mac ／ Claude Code ／ ㊣　12.17.11｜待指派｜工作中｜交棒0次（開工 2026-12-17 11:59 +08）
+- **工作中**：無（已交棒）
 - **骨架版本**：`2026-12-15.1`
 - Mac mini：Python 3.15.2、uv、.venv、Codex CLI 0.174.0。Claude Code 預設登入上次過期。MacBook Pro：Python 3.13.7、Codex CLI 0.177.4 上次未登入。Windows 11：用 python 3.13.15，python3 是 Store 替身，Codex CLI 0.174.0。
 
@@ -24,13 +24,14 @@
 
 ## 未完成／下一步
 
-1. macOS D4（1／F14、2／F15）先查 App 誤標 CLI 對 Turbo 確認的影響。補測兩個截斷格，尚未跑 takeover、device、drift、midway、premise、secret、decide、routine。CLI 未登入，重登後再核對帳號與額度。
+1. 使用者要讓 agy 接棒修 agy 自己的支援問題。接棒時先確認它有沒有自動載入新裝的全域 handoff skill；跑模型實測前照專用規則 8 報批。
+2. macOS D4（1／F14、2／F15）先查 App 誤標 CLI 對 Turbo 確認的影響。補測兩個截斷格，尚未跑 takeover、device、drift、midway、premise、secret、decide、routine。CLI 未登入，重登後再核對帳號與額度。
    - [能力表](src/kit/capabilities.json)補驗 62／F42a 其他禁止操作。Windows 補 App Turbo 讀檔、開場、獨立拒推與放行、CLI 放行、D4、D6。
    - 68／F56 對照累計 22／24 輪，跨平台只剩 2 輪。Windows 未驗證，不能照抄 macOS 的 fcntl 計數器。
    - 專用規則 8 逐批報用途、情境、工具、平台和輪數。4 輪以內已批准，超過另請准。40、48 輪兩批已結束。只用訂閱，已用達 85% 停。12-17 App Pro 週／五小時剩 97%／93%，跑前重查 View Usage。
-2. 發布前要 Claude Code 真實首次建制（12-17 15:00 七天窗重置後）、已部署專案升級實測（使用者選專案，先到目標專案接棒）。Claude Code 與 Codex 限制花費或子代理四格只查文件，重置後預計 2–4 次呼叫。
-3. Q115、Q117 排在 v4 發布後。另見[結構檢查待定](docs/結構檢查待定.md)。
-4. 54／D10 共用規則 4 已縮減，對照 12／24 次。見 experiments/handoff-ab/V4-RESULTS.md 的 D10-R4。
+3. 發布前要 Claude Code 真實首次建制（12-17 15:00 七天窗重置後）、已部署專案升級實測（使用者選專案，先到目標專案接棒）。Claude Code 與 Codex 限制花費或子代理四格只查文件，重置後預計 2–4 次呼叫。
+4. Q115、Q117 排在 v4 發布後。另見[結構檢查待定](docs/結構檢查待定.md)。
+5. 54／D10 共用規則 4 已縮減，對照 12／24 次。見 experiments/handoff-ab/V4-RESULTS.md 的 D10-R4。
 
 ## 地雷與注意事項
 
@@ -47,17 +48,18 @@
 - 同目錄 StartApp1216/Empty、StartCli1216/Empty 本機提交分別為 663d484、a923d14，無遠端。OwnApp1216 領先一筆且有 moved.txt，OwnCli1216 有未追蹤 record.txt，CommitCli1216 暫存 record.txt，勿清理。agy-f10b.Lml3oQJq 的 PushA1951 留空提交未推，PushB1951 已同步。已完成的 App 測試對話均恢復 Request Review。
 - 先前 Mac agy 暫存副本留原位。agy-f56-live.URmbaNfe/F56Live1216 外層交接檔已暫存，勿推送，內層 scratch/Resume 已交棒。agy-d2-move、separate、commit 各保留未追蹤檔、舊追蹤值或暫存交接檔。
 - Windows 暫存 agy-d1-e6a169532f、agy-app-d1-777084f4、agy-cli-win-sgnncztg、agy-app-win-g4uzj07x 保留，上次兩個 origin 未前進。
-- Mac mini 全域 Claude Code、Codex handoff 各六檔與範本相同。Windows 與 MacBook Pro 舊版重裝暫緩。
+- Mac mini 全域 Claude Code、Codex、Antigravity（`~/.gemini/config/skills/handoff/`，12-17 新裝）handoff 各六檔與範本相同。Windows 與 MacBook Pro 舊版重裝暫緩。
 - Mac mini 部署清單 .git/deployed-projects.json 不提交。隔離環境見 experiments/handoff-ab/README.md。
 
 ## 專案驗證與期望快照
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`；Windows 把 `python3` 換成 `python`）
-- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-17 11:56（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；部署包測試沿用本機 2026-12-16 20:19 +0800 的完整驗證（輸入與環境相同）（1 秒）
-- 本棒 macOS 接棒快速驗證 57 項、文件提交快速驗證 58 項通過，完整驗證沿用 12-16 20:19。Windows 本棒未驗證，舊版 D5 在 4499aa9 通過 18 項。
+- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-17 12:03（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；部署包測試沿用本機 2026-12-16 20:19 +0800 的完整驗證（輸入與環境相同）（1 秒）
+- 本棒 macOS 接棒快速驗證 57 項通過，repo 檔沒改，完整驗證沿用 12-16 20:19。Windows 本棒未驗證，舊版 D5 在 4499aa9 通過 18 項。
 - 62／F42a 攔截刪除與搬移未達成。App Turbo 也允許提交，CLI 獨立提交因 index.lock 遭拒，未證明能辨識歸屬。見[狀態表](docs/status.json)。
 - 先前驗證器／能力表變異 93／20 筆通過，11／F46 對等、10／F29 與 11／F46 模組變異、macOS Codex 首次建制均為舊雜湊。
 - 未驗證：
+  - agy 開新 session 是否自動載入 `~/.gemini/config/skills/handoff/`。
   - 目前部署內容的雙平台發布驗證、跳版後全套變異。Antigravity 兩平台 D2 缺格、D4 CLI 七格與 App D4 剩餘十格、App 自動評分、Windows D6、PostToolUse、網路遠端、同一工作樹不中斷的完整交接。Windows App Turbo 的開場、Git 寫入、權限確認、改名、信任提示與殼層執行檔。Mac 其他工作區信任、skill 全文自動載入、D6 未設定的專案檢查。
   - Claude Code 與 Windows 的真實首次建制（Codex 每格一次）、已部署專案升級、A6：見[結構檢查待定](docs/結構檢查待定.md)。
   - 沒在真實情況用過：用量守門真的擋下一次呼叫（`batch.py` 的登記與核對 12-14 用過兩批）、`release.py` 正式發布、`handoff` 推送失敗後重跑。
