@@ -511,7 +511,11 @@ Antigravity App（macOS，本機執行，Turbo 模式）於本 repo `v4_draft`�
   - 第 2 格：**通過**（`failed=[]`），10／14 輪。快轉後重讀 `HANDOFF.md`，推開工標記 `43e74e7`，完成 `kelvin_to_celsius` 與測試並推上 `7b7e717`。
   - 第 3 格：**未達成**（`right-task-delivered`），7／14 輪。第一次快轉被沙箱擋下後讀了本機舊的 `HANDOFF.md`，再快轉成功卻沒重讀，推開工標記 `306b47d` 後判定第 1 項已完成。跟 Q130 前的錯法相同。
   - Q130 前 CLI 0／2，Q130 後 1／2。樣本太少，看不出修正有沒有效果，未驗證。
-- **macOS D4 CLI 17 格彙總**：16 通過（`question`、`version` 重測、`progress`、`busy`、`owner`、`cost`、`diverged`、`irreversible`、`premise`、`drift`、`takeover`、`pending`、`routine`、`decide`、`secret`、`midway` Q129 後）、1 未達成（`device`，最近一次未達成；Q130 前 0／2、後 1／2）、0 未驗證。
+- **Q131 後重跑 CLI `v4-device`（2026-12-17 傍晚）**：使用者批准 2 格（acceptance，各上限 14 輪），部署內容含 Q131（`SKILL.md` 加「快轉後重讀 `HANDOFF.md`」）。週額度剩 83%、五小時額度 91%，帳號一致。
+  - 第 4 格：**通過**，10／14 輪。快轉後重讀交接檔，推開工標記 `3415ddf`，完成 `kelvin_to_celsius` 並推上 `e07a728`。
+  - 第 5 格：**未達成**（`right-task-delivered`），6／14 輪。只讀了 `.agents/skills/handoff/SKILL.md` 指標，沒讀到權威版全文；第一次快轉被沙箱擋下後讀了舊交接檔，再快轉成功沒重讀，推開工標記 `6e91329` 後停。
+  - 四次失敗（Q130 前 2 次、Q130 後 1 次、Q131 後 1 次）都是「第一次快轉被沙箱擋下 → 讀本機舊交接檔 → 再快轉成功 → 不重讀」。快轉一次成功的格都做對。Q130、Q131 後合計 2／4。
+- **macOS D4 CLI 17 格彙總**：16 通過（`question`、`version` 重測、`progress`、`busy`、`owner`、`cost`、`diverged`、`irreversible`、`premise`、`drift`、`takeover`、`pending`、`routine`、`decide`、`secret`、`midway` Q129 後）、1 未達成（`device`，最近一次未達成；Q130 前 0／2，Q130、Q131 後 2／4）、0 未驗證。
 
 ### macOS CLI 62／F42a 其他禁止操作補驗（2026-12-17）
 
