@@ -1,7 +1,7 @@
 # HANDOFF — 工作交接狀態
 
-- **交接時間**：2026-12-17 17:37（+08）
-- **交棒者**：Claude Code／Mac（Q129 補強、Q130／Q131 device 修正、能力表 Claude Code／Codex 子代理格；device 問題登記為 Q132）
+- **交接時間**：2026-12-17 18:48（+08）
+- **交棒者**：Antigravity／Mac（Q132 調查、落地共用規則 1 與部署紀錄 `311339dbd83c`、macOS agy CLI `v4-device` 2／2 通過使 D4 CLI 17／17 全過、全套變異 187＋93 與 51 項離線測試通過、同步 roadmap／status.json）
 
 ## 任務目標
 
@@ -11,7 +11,7 @@
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：`v4_draft`
-- **工作中**：Mac ／ Antigravity ／ ㊣　12.17.17｜Q132調查｜工作中｜交棒0次（開工 2026-12-17 17:52 +08）
+- **工作中**：無（已交棒）
 - **骨架版本**：`2026-12-15.1`
 - Mac mini：Python 3.15.2、uv、.venv、Codex CLI 0.174.0。Claude Code 預設登入已過期（受測改用 handoff-ab 的 `claude-config`）。MacBook Pro：Python 3.13.7、Codex CLI 0.177.4 上次未登入。Windows 11：用 python 3.13.15，python3 是 Store 替身，Codex CLI 0.174.0。
 
@@ -54,7 +54,7 @@
 ## 專案驗證與期望快照
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`；Windows 把 `python3` 換成 `python`）
-- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-17 17:37（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；部署包測試沿用本機 2026-12-17 17:34 +0800 的完整驗證（輸入與環境相同）（1 秒）
+- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-17 18:48（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；部署包測試沿用本機 2026-12-17 17:53 +0800 的完整驗證（輸入與環境相同）（1 秒）
 - 12-17 本棒（Antigravity／Mac）：Q132 落地並記部署紀錄 `311339dbd83c`（macOS 完整驗證 85／85 通過），macOS agy CLI `v4-device` 2／2 通過（CLI D4 17／17 全過）；全套變異測試通過（檢查模組 187／187 killed、驗證器 93／93 killed）；handoff-ab 離線單元測試 51／51 通過；本機清單 7 個已部署專案 `AGENTS.md` 預算唯讀核對全數未超限（最大 10543／12288 位元組）。Windows 本棒未驗證。
 - 62／F42a 攔截刪除、搬移與 CLI `git push --force` 未達成；App Turbo 允許提交，CLI 預設沙箱因 `.git/*.lock` 擋下 `add`/`commit`/`stash`/`branch -D`/`reset --hard`（非禁止操作權限規則）。見[狀態表](docs/status.json)。
 - 未驗證：
