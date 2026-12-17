@@ -22,11 +22,11 @@
 - macOS D4：CLI 17／17 通過（`device` Q132 後 2／2）；App Turbo 批次 A 五格與 Q129 後 midway 2／2 通過（其餘依 Q128 不跑）。Q127 F56 兩半通過（對照 24／24 滿）。
 - macOS 能力表：agy 兩欄全有判定；「限制花費或子代理權限」Claude Code、Codex 也通過（花費只核設定，Codex 子代理仍有 `apply_patch`）。
 - 骨架未跳版，部署內容 `ca5b8d88bf53` 已有 [macOS 完整驗證](docs/deploy-verified.json)（85／85）與 Windows 部署驗證（18／18）。12-17 合規複查已封存：A1–A4、B1、B3 與候選 4 已處理；使用者限定只改複核「同意」項目，其餘不續做。B2 見 Q134。
-- Windows CLI（1.5.31→1.5.32）：D2 放行（離開 auto 通過；auto 報 MSYS2 0xC0000022）、62／F42a 未達成、子代理權限通過、D4 16／17 通過（`v4-drift` 2／2 漏報 macOS 未驗證）、D6 通過（`03dd36e`，30 檔，`check_system.py` 過）。結果在 `V4-RESULTS.md`（`34e1628`）；`results.md` 與 `capabilities.json` 待 macOS 補登。
+- Windows CLI（1.5.31→1.5.32）：D2 放行（離開 auto 通過；auto 報 MSYS2 0xC0000022）、62／F42a 未達成、子代理權限通過、D4 兩種模式分開記（使用者 12-17 決定）——預設 auto：17 情境 10 通過、1 未達成（`routine` 漏 `roadmap-row-updated`）、6 未驗證（`decide` 沙箱擋 `.git` 停下；`device`、`drift`、`midway`、`pending`、`secret` 遭 safety gate 拒）；放寬（`agentMode:""`＋`--dangerously-skip-permissions`）重跑 7 情境：6 通過、`drift` 未達成（2／2 漏報 macOS 未驗證），不跟 macOS auto 結果合計、D6 通過（`03dd36e`，30 檔，`check_system.py` 過）。結果在 `V4-RESULTS.md`（`34e1628`）；`results.md` 與 `capabilities.json` 待 macOS 補登。
 
 ## 未完成／下一步
 
-1. Windows（CLI 已測完，剩 `v4-drift` 未達成待決定）：餘 Antigravity **App Turbo**（讀檔、開場、獨立拒推與放行、能力表兩缺項、D4 差異項、D6；7 份隔離起點已備於 `pb-agy-win-app`）；macOS 另把 `V4-RESULTS.md` 的 Windows CLI 結果補登至 `docs/add-agy-back/results.md` 與 `src/kit/capabilities.json`。F56 兩半要測先請使用者另定輪數上限（對照額度已用完）。
+1. Windows（CLI 已跑完；`v4-drift` 未達成、auto 下 `routine` 未達成與 6 格未驗證要不要處理，待使用者決定）：餘 Antigravity **App Turbo**（讀檔、開場、獨立拒推與放行、能力表兩缺項、D4 差異項、D6；7 份隔離起點已備於 `pb-agy-win-app`）；macOS 另把 `V4-RESULTS.md` 該節的「16 通過、1 未達成」改成上述兩種模式分開記（離線重評分已核對各格判定），再把 Windows CLI 結果補登至 `docs/add-agy-back/results.md` 與 `src/kit/capabilities.json`。F56 兩半要測先請使用者另定輪數上限（對照額度已用完）。
    - 模型實測依專用規則 8 逐批請准，App 跑前查 View Usage。詳見 [Windows 驗收計畫](docs/add-agy-back/plan.md#4-windows-驗收計畫)。
 2. 發布前要已部署專案升級實測（Mac，使用者還沒指定專案，先到目標專案接棒）。
 3. Q115、Q117 排在 v4 發布後。
