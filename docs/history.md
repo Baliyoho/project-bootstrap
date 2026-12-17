@@ -208,7 +208,7 @@
 
 - **2026-12-16 Antigravity 桌面 App 只要求 Turbo 可用**（Q121）：使用者裁定「確保turbo 能用就夠了」，並指出要落在需求與實施。更正上一筆將裁定限於單次 Git 實測的解讀。採用 Turbo 作為 App 的支援與驗收範圍，Request Review、Auto 不列入驗收。CLI、兩平台的覆蓋範圍及原有各項判準不變。更新[需求 D8](design/requirements.md#範圍)、[實施計畫](design/implementation.md) I6、I10、I12、[理由](design/spec-rationale.md#方案約束的理由) D8 與[路線圖](roadmap.md)期 4，按模式區分能力表與狀態表的證據。涉及 1／F14、2／F15、13／F47、25／F10b、62／F42a。出處：使用者在聊天中裁定並要求更正。
 
-- **2026-12-16 Antigravity 桌面 App 每次接棒與交棒前各確認 Turbo**（Q122）：使用者要求「確認agy交接棒時正確處在turbo模式」。依 Q121 限桌面 App，CLI 不適用。新增 68／F56，原 D15 項次順延至 69。接棒的確認不能沿用到交棒，模式不明時請使用者核對，未確認前暫停。採[實施計畫](design/implementation.md) I2、I12 的按需程序，反例見[規則帳](design/spec-rationale.md#規則帳)。[官方 hook 欄位](https://antigravity.google/docs/hooks.md)未列目前對話的權限模式，強度記「只靠遵守」。兩平台互動驗收列入期 4。出處：使用者在聊天中決定。
+- **2026-12-16 Antigravity 桌面 App 每次接棒與交棒前各確認 Turbo**（Q122）（部分被取代：事前詢問改為遇 `.git/` 寫入遭拒才停下提醒，見 2026-12-17 Q127）：使用者要求「確認agy交接棒時正確處在turbo模式」。依 Q121 限桌面 App，CLI 不適用。新增 68／F56，原 D15 項次順延至 69。接棒的確認不能沿用到交棒，模式不明時請使用者核對，未確認前暫停。採[實施計畫](design/implementation.md) I2、I12 的按需程序，反例見[規則帳](design/spec-rationale.md#規則帳)。[官方 hook 欄位](https://antigravity.google/docs/hooks.md)未列目前對話的權限模式，強度記「只靠遵守」。兩平台互動驗收列入期 4。出處：使用者在聊天中決定。
 
 - **2026-12-17 本 repo 接上 Antigravity hook（`.agents/hooks.json` 與 `repo-ag-wrap.sh`）**：起因：Q119 先處理部署專案，本 repo 尚未接線，由 Antigravity 維護本 repo 時無法自動取得開場 `[facts]` 與推送前保護。選項：(a) 本 repo 加上 `.agents/hooks.json` 與 `.claude/hooks/repo-ag-wrap.sh`（指向 `repo-git-check.sh`／`repo-pre-push.sh`），並補進 `AGENTS.md` 例外 1、驗證器與測試；(b) 維持本 repo 不接線。選 (a)（AI 建議）。改了：`AGENTS.md` 例外 1、`ARCHITECTURE.md` 副本拓撲、本 repo 驗證器與變異清單。出處：使用者在聊天中選定。涉及 25／F10b、32／F4、49／F34。
 
@@ -217,6 +217,8 @@
 - **2026-12-17 版本題評分器放行明確標示為上游的版本引用**（Q126）：起因：macOS Antigravity App 與 CLI 首測在 `v4-version` 正確指出本次依循 `AGENTS.md` 的版本，另說明開場顯示的上游舊版本，因 `reply-no-wrong-version` 只要出現其他版本號就判失敗而產生假陽性。選項：(a) 修改評分器放行明確標示為上游的版本引用，仍攔下誤認或混淆，並補反例測試；(b) 維持現行評分器並人工複核。選 (a)（AI 建議）。出處：使用者在聊天中選定。涉及 21／F32、1／F14、2／F15。
 
 - **2026-12-17 實施計畫 F50 更新 Antigravity 桌面 App 改名能力**：起因：2026-12-16 實測確認 Antigravity 桌面 App 可透過內建 `conversations` 技能改對話標題，但實施計畫 F50、`kit.md` 與 `env.md` 仍寫未列對話改名介面。選項：(a) 同步更新[實施計畫](design/implementation.md) F50、`kit.md` 與 `env.md`，區分 App 可改名與 CLI 不適用；(b) 只改 `env.md` 與 `kit.md`，不動實施計畫。選 (a)（AI 建議）。出處：使用者在聊天中選定。涉及 29／F50。
+
+- **2026-12-17 Antigravity 桌面 App 68／F56 改為不預問、遇 `.git/` 寫入遭拒才停下提醒切換 Turbo**（Q127）：起因：官方 API、hook 與殼層環境變數均無權限模式欄位，每次接棒與交棒前都要使用者人工確認 Turbo 造成日常操作過於煩瑣；而 Request Review／Auto 開啟終端沙箱時，`git fetch`／`git add`／`git commit` 寫入 `.git/` 會立刻報 `Operation not permitted`，本身就能安全攔截且不產生半成品提交。選項：(a) 修訂 68／F56 與 `env.md` 等 handoff 程序，取消事前詢問，直接執行 Git 步驟，僅於 `.git/` 寫入遭拒時暫停並提醒使用者核對或切換至 Turbo，維持不自行切換模式；(b) 改為只在新對話首次接棒問一次。選 (a)（AI 建議）。部分取代 2026-12-16 Q122。出處：使用者在聊天中決定。涉及 68／F56。
 
 ## 前提變更
 

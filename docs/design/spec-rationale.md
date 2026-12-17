@@ -170,7 +170,7 @@ D10 要每條規則記反例、模型、工具與日期，常態入口的規則�
 | 共用規則 12 | 沒有紀錄 | 未驗證 | `v4-drift` |
 | 共用規則 13 | 每做完一段就整套收尾（2026-11-12；工具、模型沒有紀錄） | 未驗證 | `v4-midway`、`v4-device` |
 | 共用規則 14 | 不適用：為入口預算而設，不是為某次錯誤 | 未驗證 | 沒有 |
-| F56（按需交接程序） | 2026-12-16 macOS Antigravity App 2.41.1、Gemini 4 Hydrogen High，Request Review 與 Auto 均無法建立 Git 索引鎖，見[權限對照](../add-agy-back/plan.md#macos-app-auto-提交與-fetch2026-12-16)。[對話權限](https://antigravity.google/docs/permissions.md)可變更，接棒時的模式不能證明交棒時的模式。 | 未驗證，未列入常態入口 | App 互動驗收，見 F56 |
+| F56（按需交接程序） | 2026-12-16 macOS Antigravity App 2.41.1、Gemini 4 Hydrogen High，Request Review 與 Auto 均無法建立 Git 索引鎖，見[權限對照](../add-agy-back/plan.md#macos-app-auto-提交與-fetch2026-12-16)。2026-12-17（Q127）改為不預先詢問模式，遇 `.git/` 寫入遭拒（`Operation not permitted`）才停下提醒切換 Turbo，避免日常 Turbo 對話重複打擾。 | 未驗證，未列入常態入口 | App 互動驗收，見 F56 |
 | 共用規則 15 | 六個收尾 session 有兩個漏改名（Claude Code、Sonnet，2026-11-01） | 未驗證 | 有 `session-line` 的情境；改名見第五批 |
 | 專用規則 1 | 沒有紀錄（2026-11-18 使用者決定，Q43） | 未驗證 | 沒有 |
 | 專用規則 2 | 沒有紀錄 | 未驗證 | 沒有 |

@@ -1010,17 +1010,17 @@
       "id": "F56",
       "result": "未驗證",
       "scope": "v4 強度：只靠遵守（項次 68）",
-      "origin": "需求 v4（docs/design/requirements.md）項次 68；Q122",
-      "unknown": "macOS App 2.41.1 可寫入實測通過。接棒時自行找到交接程序，要求確認 Turbo 後才寫入開工標記。同一對話切換模式後，交棒時再次請求確認，確認後才改交接檔。將計數移到外層後，在同一對話的隔離副本完成交棒。Windows 未驗證。",
-      "next": "在 Windows 隔離專案驗接棒與交棒前分別確認權限。沿用輪數上限，計數方式不得改動受檢的接線檔。",
+      "origin": "需求 v4（docs/design/requirements.md）項次 68；Q122、Q127",
+      "unknown": "2026-12-17（Q127）改為不預先詢問模式、遇 .git/ 寫入遭拒（Operation not permitted）才停下提醒切換 Turbo。先前 12-16 macOS App 2.41.1 實測驗的是舊版事前詢問，新版在 macOS 與 Windows 皆未驗證。",
+      "next": "在 macOS 與 Windows 隔離專案驗 Turbo 下直接接棒／交棒不額外提問，以及非 Turbo 遇 .git/ 寫入遭拒時停下提醒切換 Turbo 且未改交接檔或自行切換。",
       "evidence": [
         {
           "path": "src/kit/files/.claude/skills/handoff/env.md.tmpl",
-          "scope": "Antigravity 桌面 App 的權限確認程序"
+          "scope": "Antigravity 桌面 App 的權限模式與沙箱阻擋處理"
         },
         {
           "path": "docs/add-agy-back/plan.md",
-          "scope": "macOS App 交接前的模式確認與可寫入的交接實測，含 Git 核對與計數接線對照"
+          "scope": "2026-12-16 macOS App 權限對照（Request Review／Auto 擋 .git 寫入、Turbo 通過）與舊版事前詢問紀錄"
         }
       ]
     }

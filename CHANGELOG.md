@@ -5,6 +5,8 @@
 
 ## 2026-12-17（v4 分支，尚未跳版）
 
+Antigravity 桌面 App 的 handoff 程序（`env.md` 與各模式檔）取消接棒／交棒前的事前 Turbo 詢問，改為直接執行 Git 步驟，遇 `.git/` 寫入遭終端沙箱拒絕（`Operation not permitted`）時停下提醒使用者切換 Turbo，仍不自行切換（Q127）。既有專案隨下次更新取得，無需調整設定。
+
 handoff skill 的 `env.md` 補上 Antigravity 桌面 App 與 CLI 的環境辨識方式（無法確定時一律先照桌面 App 確認 Turbo）及桌面 App 透過 `conversations` 技能改名說明；`mode-a.md` 工具慣用名補上 `Antigravity App`／`Antigravity CLI`；`mode-b.md` 寫明在預設分支開工但改於新分支交棒時，須回原分支更新工作分支並釋出開工標記（Q125）。既有專案隨下次更新取得，無需調整設定。
 
 ## 2026-12-16（v4 分支，尚未跳版）
