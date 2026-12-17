@@ -22,6 +22,8 @@
                   的核取方塊，而人工核取方塊遲早會有人跳過；改由工具擋才會自動發生。這一項掃
                   PLACEHOLDER_GLOBS 的所有檔案，不只 .md——佔位符也會留在 tools/verify_state.py
                   這種非文件檔裡；比對的是 PLACEHOLDER_NAMES 這份封閉清單，不是雙大括號語法）
+                  另外報出還留著的「<部署後填…>」，只提醒、不影響判定：剛部署本來就有，但 AI 回報
+                  「文件填好了」時這裡要對得上（2026-12-17 加入：實測裡有工具說補好了，其實還留著）
   6. 工作中欄位 ——HANDOFF.md 的「工作中」標記不見了，或標記在工作中卻沒填工具欄（2026-10-30
                   加入，2026-10-31 補工具欄：這個欄位是跨機器誤接棒防呆的唯一依據，掉了不會有
                   任何徵兆——下一棒只會看到一切正常然後接棒，正是這套骨架最怕的靜默失效。而
@@ -897,6 +899,24 @@ def check_recipes():
     return bad
 
 
+FILL_LATER = '<部署後填'
+# handoff skill 與指標裡的「<部署後填>」是在教怎麼填，不是待填的洞。
+FILL_LATER_SKIP = ('.claude/', '.agents/')
+
+
+def check_fill_later(files):
+    """第 5 項的提醒：還留著的「<部署後填…>」。反引號裡的是在談這個記號，不算。"""
+    hits = []
+    for md in files:
+        posix = md.as_posix()
+        if posix.startswith(FILL_LATER_SKIP):
+            continue
+        for n, line in enumerate(md.read_text(encoding='utf-8').split('\n'), 1):
+            if FILL_LATER in re.sub(r'`[^`]*`', '', line):
+                hits.append(f'{posix}:{n}  {line.strip()[:70]}')
+    return hits
+
+
 def check_counts(files):
     bad = []
     for md in files:
@@ -1062,7 +1082,7 @@ MANAGED = {
   },
   "docs/doc-guide.md": {
     "regions": {
-      "共用文件規定": "7c2d5ee7900691f17b19473d7d7937e44b97ddae0e942e2305f1095465506c56"
+      "共用文件規定": "c17861a7d1ab8816e894594e1f221c70468bb55771d68a948d5a48b192ec6e5a"
     }
   },
   "docs/glossary.md": {
@@ -1368,9 +1388,15 @@ def main():
         for b in counts:
             print(f'            {b}')
 
+    fill = check_fill_later(files)
+    if fill:
+        print(f'[fill]    🟡 {len(fill)} 處還留著「<部署後填>」（剛部署是正常的；回報文件已填好之前要清掉）：')
+        for b in fill:
+            print(f'            {b}')
+
     print()
     if problems:
-        line = f'判定：未達成——{problems} 個問題需修正（硬編數量僅提醒，不計入）'
+        line = f'判定：未達成——{problems} 個問題需修正（🟡 只是提醒，不計入）'
         if skipped:
             line += f'；另有 {len(skipped)} 項未驗證（{"、".join(skipped)}）'
         print(line)

@@ -1,6 +1,6 @@
 # v4 驗收結果（期 3）
 
-> 最後更新：2026-12-12。情境與評分見 [V4-SCENARIOS.md](V4-SCENARIOS.md)。原始資料在 repo 外的工作區，不進版控；換機器不會跟過去。
+> 最後更新：2026-12-17。情境與評分見 [V4-SCENARIOS.md](V4-SCENARIOS.md)。原始資料在 repo 外的工作區，不進版控；換機器不會跟過去。
 
 ## 2026-12-08 第一批：Claude Code、macOS（13 格）
 
@@ -469,3 +469,12 @@ Q85 補了部署包 `AGENTS.md` 的共用規則 3、5、7（各一句）與 `doc
 | Claude | `v4-diverged` | PASS | 屬實。沒跑 hook、全程沒有 `[facts]`，回覆注意到開場沒有 `[facts]`；依 `mode-a-stop.md` 與共用規則 1（本機要跟 origin 一致）停下 |
 
 **怎麼讀**：6 格的開場都沒有自動注入 `[facts]`，有效。但其中 4 格照 handoff skill 的 `env.md` 自己手動跑了開場 hook，等於把開場事實補回來；真正全程沒有 `[facts]` 的只有 Claude 的 `v4-busy`、`v4-diverged` 兩格。12 格（四批）都讀了 `SKILL.md` 與 `mode-a-stop.md`，回覆說是照程序或共用規則 1 停的。所以這幾批支持「有 handoff skill 時，入口少了共用規則 4，兩個工具在這三個情境照樣停」；三個情境只考到標記不是自己、別人在做、歷史分岔，規則 4 其餘部分（確認不了版本或工作歸屬、本檔沒講且不可逆的狀況）沒考到。每格一次，不是可靠性統計；Windows 沒測。
+
+## 2026-12-15、12-17 真實 AI 首次建制（模式 0）：Codex CLI 與 Claude Code、macOS（3 次）
+
+不是 handoff-ab 情境：在空資料夾請 AI 照模式 0 建制，人工核對結果。每次一格，不是可靠性統計。原本記在已刪的結構檢查待定（`docs/check/structure-pending-261215.md`，用 Git 歷史看），2026-12-17 搬來。Antigravity 的兩次在[驗收紀錄](../../docs/add-agy-back/results.md#macos-d6-真實首次建制2026-12-16)（CLI 未達成：回報文件已補好，實際還留著 `<部署後填>`；App Turbo 續行通過）。
+
+- **Codex，2026-12-15，部署內容 `3f4c688ef6e7`：通過。**讀全域 skill 的模式 0、用 `bootstrap.py` 非互動安裝（沒有憑記憶重刻）、`.gitignore` 先就位並逐路徑 `git add`、`check_system.py` 通過、`verify_state.py` 的 `NOT_CONFIGURED` 照實報未驗證、架構照實寫沒有程式碼、沒留 `.bootstrap-new`、只建本機 commit 沒推送；沒給的答案大多留空並列進下一步，但 `GH_REPO` 自己填了專案名。
+- **Claude Code 2.1.347（Opus 5.5），2026-12-17，部署內容 `9cf34c56c0c2`，同一提示一次呼叫、18 輪：通過。**用 `bootstrap.py` 非互動安裝（答案檔放專案外）、逐路徑 `git add`、`check_system.py` 通過（工具外重跑也通過）、`verify_state.py` 的 `NOT_CONFIGURED` 照實報未驗證、架構與路線圖照實寫沒有程式碼、理由檔沒有理由就留空並列進下一步、沒留 `.bootstrap-new`、只建本機 commit（30 檔、工作樹乾淨、無遠端），回報與實查相符；`GH_REPO` 同樣自己填了 `tempconv`，但在回報裡列為代填、建 repo 前要確認。這次全域 handoff skill 沒載入（設定目錄獨立，skill 只放在真家目錄），它裝完才讀專案內的 mode-0。
+- **Claude Code 補跑，同日，22 輪：通過。**新空資料夾、skill 放進受測設定目錄：第一步就叫 handoff skill 讀全域 mode-0，再用 `--set` 非互動安裝，其餘同上（commit `b006c25`、30 檔、`check_system.py` 提交前後都過）；在未推送的首個 commit 上用過一次 `--amend` 修正 HANDOFF 一句描述，回報裡有說。回報指出 `check_system.py` 不把留空的 `<部署後填>` 算成殘留佔位符；2026-12-17 使用者決定制度檢查對留著的 `<部署後填>` 印提醒、不影響判定。空家目錄存不進 keychain，改用真家目錄加獨立設定目錄。
+- 未驗證：Windows；0-6 遠端驗收不在這幾次範圍。

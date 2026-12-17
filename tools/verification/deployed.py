@@ -481,6 +481,8 @@ def step_product_document_policy(dest):
          '# fixture\n[x](missing.md)\n', False, False, False, False, '[links]'),
         ('連結路徑豁免', 'value = "ok"\n',
          '# fixture\n[x](missing.md)\n', False, False, True, True, ''),
+        ('留著部署後填只提醒', 'value = "ok"\n',
+         '# fixture\n<部署後填：合成待填>\n', False, False, False, True, '合成待填'),
     )
     problems = []
     try:
@@ -520,7 +522,7 @@ def step_product_document_policy(dest):
             git(['rm', '-qf', '--', fixture_rel], dest)
     record('FAIL' if problems else 'OK', '部署後文件設定情境',
            '；'.join(problems) if problems else
-           '%d 種情境，含非 Markdown 佔位符、自訂過期字串、死連結與豁免' % len(cases))
+           '%d 種情境，含非 Markdown 佔位符、自訂過期字串、死連結、留著部署後填的提醒與豁免' % len(cases))
 
 
 def source_staged_problems(root):

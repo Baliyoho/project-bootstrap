@@ -31,7 +31,7 @@
 1. Windows（Mac 全部測完沒問題才做，使用者 12-17 指定）：部署驗證與 Antigravity（App Turbo 讀檔、開場、獨立拒推與放行、CLI 放行、CLI 全部 D4、App 差異項、D6）；F56 兩半要測先請使用者另定輪數上限（對照額度已用完）。不能照抄 macOS 的 fcntl 計數器。
    - 專用規則 8 逐批報用途、情境、工具、平台和輪數，等批准。只用訂閱，已用達 85% 停。App 跑前查 View Usage。
 2. 發布前要已部署專案升級實測（Mac，使用者還沒指定專案，先到目標專案接棒）。
-3. Q115、Q117 排在 v4 發布後。另見[結構檢查待定](docs/check/structure-pending-261215.md)。
+3. Q115、Q117 排在 v4 發布後。
 4. 54／D10 共用規則 4 已縮減，對照 12／24 次。見 experiments/handoff-ab/V4-RESULTS.md 的 D10-R4。
 
 ## 地雷與注意事項
@@ -61,7 +61,7 @@
 - 未驗證：
   - Q127 F56 於 Windows；跳版後雙平台發布驗證。
   - 目前部署內容 `6197650c911c` 的 Windows 部署驗證；非本機清單的其他已部署專案 `AGENTS.md` 加長後是否超出 12 KiB 上限。Antigravity：Windows 全部、CLI 上 Q129／Q132 效果的大規模重複性、花費限制的實際攔截、PostToolUse、網路遠端、同一工作樹不中斷的完整交接、Mac 其他工作區信任、skill 全文自動載入、D6 未設定的專案檢查。
-  - Windows 的真實首次建制、已部署專案升級、A6：見[結構檢查待定](docs/check/structure-pending-261215.md)。
+  - Windows 的真實首次建制（macOS 三個工具的結果見 experiments/handoff-ab/V4-RESULTS.md 最後一節與[驗收紀錄](docs/add-agy-back/results.md)）、已部署專案升級、A6。
   - 沒在真實情況用過：用量守門真的擋下一次呼叫、`release.py` 正式發布、`handoff` 推送失敗後重跑。
   - Codex：Windows 在真正的 `workspace-write` 下擋不擋 `git push origin main --force`（要先在隔離 `CODEX_HOME` 設好 Windows 沙箱，需模型實測）；互動模式實推；已部署專案同步後的 hook。
   - 能力表：SessionEnd 只在 macOS 驗了非互動模式結束，互動關閉、閒置逾時與 Windows 沒測；Claude Code、Codex 限制花費的實際攔截與 Windows 子代理格。
