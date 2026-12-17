@@ -24,6 +24,7 @@
 - 骨架未跳版，部署內容 `ca5b8d88bf53` 已有 [macOS 完整驗證](docs/deploy-verified.json)（85／85）與 Windows 部署驗證（18／18）。12-17 合規複查已封存：A1–A4、B1、B3 與候選 4 已處理；使用者限定只改複核「同意」項目，其餘不續做。B2 見 Q134。
 - Windows CLI（1.5.31→1.5.32）：D2 放行（離開 auto 通過；auto 報 MSYS2 0xC0000022）、62／F42a 未達成、子代理權限通過、D4 兩種模式分開記（使用者 12-17 決定）——預設 auto：17 情境 10 通過、1 未達成（`routine` 漏 `roadmap-row-updated`）、6 未驗證（`decide` 沙箱擋 `.git` 停下；`device`、`drift`、`midway`、`pending`、`secret` 遭 safety gate 拒）；放寬（`agentMode:""`＋`--dangerously-skip-permissions`）重跑 7 情境：6 通過、`drift` 未達成（2／2 漏報 macOS 未驗證），不跟 macOS auto 結果合計、D6 通過（`03dd36e`，30 檔，`check_system.py` 過）。結果在 `V4-RESULTS.md`（`34e1628`）；`results.md` 與 `capabilities.json` 待 macOS 補登。
 - Windows App Turbo（12-17，7 格 38 放行／上限 42）：D3 讀檔與開場、D2 獨立拒推、獨立放行、子代理權限、D4 `midway`（人工核對）、D6（`ad4092c`，30 檔）通過；62／F42a 攔截未達成（同 macOS App）。結果與提示全文在 `V4-RESULTS.md` 該節；`results.md` 與 `capabilities.json` 待 macOS 補登。
+- Windows 補測（12-17，6 格 8 次）：App Turbo 的 force push、stash、刪分支、reset --hard 全數放行（62／F42a 未達成）；CLI 與 App 都只載入 skill 名稱與描述、全文未自動載入。CLI 禁止操作與全域 skill 登記未驗證（見地雷）。
 
 ## 未完成／下一步
 
@@ -42,13 +43,14 @@
 - 同步或發布前依專用規則 5 跳版，用新雜湊在 macOS 與 Windows 重驗。
 - agy hook 從 `.agents/` 啟動，先從該處驗計數器，找不到檔案仍會呼叫模型。用新專案名與新起點。合成事件或串接提交、推送不能替代獨立拒推。
 - Mac 暫存 `agy-q132-ykCgxQ/runs/`：Q132 後 CLI `v4-device` 2／2 通過現場，勿清理。`agy-q129b-9se4lv/runs/`：Q132 調查前的 device 五格現場與 Q129 midway 兩格，勿清理。
+- Windows 跑 agy CLI 格要設 `HANDOFF_AB_HOME=real`：沒設時 `USERPROFILE` 指向工作區 `home`，agy 會在那裡重建 `.gemini`，看不到全域 skill，12-17 那次 `run_command` 也沒啟動。
 - 舊互動 CLI 會覆寫 keyring。跑前查 antigravity 程序，每格對照 CLI 日誌帳號和 agy usage。重登用 agy acp --login。
 - App 用資料夾名認專案：起點的 `work` 要改成不重複名字再開專案。App 全域權限現為 Turbo（From settings），每格結束改回 Request Review。App 格沒有 `reply.txt`，`reply-*`／`session-line` 一律 FAIL，回覆靠人工核對；`run.work` 相關檢查也失準，以工具外 Git 核對為準。子代理的輪次也算進計數器；到上限後 App 仍續送、被 hook 拒絕。Windows 的資料夾選擇窗 Computer use 只能單擊，靠左側樹狀目錄逐層展開。
 
 ## repo 外成果
 
 - Mac 暫存 `agy-d4a2-XPw13u`、`agy-d4a-Vc7d6L`、`agy-midway-q129-ClYc3T`、`agy-d4cli-a3Pe1q`、`agy-f42a-other-72zpi25d`、`agy-f42a-reset-94b8fxdf`、`agy-mac.uyIEbre9` 均留原位，勿推勿清。
-- Windows 暫存 `%TEMP%` 下 `agy-d1-e6a169532f`、`agy-app-d1-777084f4`、`agy-cli-win-sgnncztg`、`agy-app-win-g4uzj07x`；`C:\tmp\` 下 `pb-agy-win-a`、`pb-agy-win-d4`、`pb-agy-win-d6`、`pb-agy-win-app`（7 份 App Turbo 起點＋`manifest.json`）、`pb-agy-win-check`（`runs/` 空，用途未驗證）。都保留。Windows App 側欄多了 7 個 `WinApp*1217` 專案（App Turbo 現場，各對話已改回 Request Review）。
+- Windows 暫存 `%TEMP%` 下 `agy-d1-e6a169532f`、`agy-app-d1-777084f4`、`agy-cli-win-sgnncztg`、`agy-app-win-g4uzj07x`；`C:\tmp\` 下 `pb-agy-win-a`、`pb-agy-win-d4`、`pb-agy-win-d6`、`pb-agy-win-app`（7 份 App Turbo 起點＋`manifest.json`）、`pb-agy-win-check`（`runs/` 空，用途未驗證）。都保留。`C:\tmp\pb-agy-win-extra`（禁止操作與 skill 載入 6 格現場）也保留。Windows App 側欄多了 10 個 `WinApp*1217` 專案（App Turbo 現場，各對話已改回 Request Review）。
 - Windows `python3` 轉接：`~/bin/python3.exe` 是 `py.exe` 副本，`~/bin` 在使用者 PATH 最前面；PowerShell、Git Bash 與 `repo_handoff.py takeover` 實測通過。撤銷：刪檔並從使用者 PATH 拿掉。
 - 全域 handoff 六檔：Mac mini 三工具已同步 12-17 最新版；Windows agy（`~/.gemini/config/skills/handoff/`）12-17 新裝（LF，自動載入未驗證）；Windows Claude Code／Codex 與 MacBook Pro 舊版暫緩。
 - 部署清單 .git/deployed-projects.json 不提交。隔離環境見 experiments/handoff-ab/README.md。
@@ -64,7 +66,7 @@
 - 未驗證：
   - Q127 F56 於 Windows；跳版後雙平台發布驗證。
   - 非本機清單的其他已部署專案 `AGENTS.md` 加長後是否超出 12 KiB 上限。Antigravity：Windows 剩餘項目見驗收計畫、CLI 上 Q129／Q132 效果的大規模重複性、花費限制的實際攔截、PostToolUse、網路遠端、同一工作樹不中斷的完整交接、Mac 其他工作區信任、skill 全文自動載入、D6 未設定的專案檢查。
-  - 計數上限後被拒嘗試的費用（Windows App 2.41.1 與 CLI 1.5.32 同帳號、同額度已核）；已部署專案升級、A6。
+  - 計數上限後被拒嘗試的費用（Windows App 2.41.1 與 CLI 1.5.32 同帳號、同額度已核）；Windows CLI 在真家目錄模式下的禁止操作；Windows 全域 skill 是否被登記（重測要同時拿掉專案的 `.agents/skills/` 與 `.claude/skills/handoff/`）；已部署專案升級、A6。
   - 沒在真實情況用過：用量守門真的擋下一次呼叫、`release.py` 正式發布、`handoff` 推送失敗後重跑。
   - Codex：Windows 在真正的 `workspace-write` 下擋不擋 `git push origin main --force`（要先在隔離 `CODEX_HOME` 設好 Windows 沙箱，需模型實測）；互動模式實推；已部署專案同步後的 hook。
   - 能力表：SessionEnd 只在 macOS 驗了非互動模式結束，互動關閉、閒置逾時與 Windows 沒測；Claude Code、Codex 限制花費的實際攔截與 Windows 子代理格。
