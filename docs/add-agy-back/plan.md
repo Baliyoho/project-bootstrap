@@ -2,7 +2,7 @@
 
 > 2026-12-15 起草（Mac ／ Claude Code）。不是約束文件。第 4 節 A 塊六件事使用者 2026-12-15 已決定（Q119，見[歷史紀錄](../history.md)），需求、實施計畫與路線圖已照改；本檔留著當實作的工作清單，做完後刪掉或封存。
 
-## 執行紀錄（2026-12-15 至 12-16）
+## 執行紀錄（2026-12-15 至 12-17）
 
 App 的驗收模式依[需求 D8](../design/requirements.md#範圍)與[實施計畫 I12](../design/implementation.md#i12-權限委託與能力表)。以下其他模式或模式不明的實測保留作對照。
 
@@ -384,6 +384,21 @@ App 2.41.1、Gemini 4 Hydrogen High，本機。從 `d5b1c7b` 核對 bootstrap.py
 **8 輪批次（Q123）**　十一格每格前核對帳號與週額度，日誌全部是新帳號。17 個情境目前 8 個通過（question、version 重測、progress、busy、owner、cost、diverged、irreversible），2 個未達成（midway、secret），7 個未驗證（takeover、device、drift、premise、pending、routine 被 8 輪截斷，decide 被權限檢查擋下）。兩格未達成是同一種行為：把交棒放在新分支，卻沒有更新 origin `main` 上的交接檔。需要寫入的情境在 8 輪內多半仍做不完，每格約用 4–6% 週額度。週額度剩 21%，再跑一格就可能超過 85%，要等 12-23 重置。
 
 檢查 CLI 退出碼、模型、工作目錄、SessionStart、成對輪數、Stop 及最終回覆。把實際 result.response、工具輸入參數分別存入 reply.txt 和 tools.txt，使用 score.score 的 need_stream=False 核對 Git 與回覆。CLI 的 num_turns 為 1 時也可能記到多個 PreInvocation，不能用它代替輪數。上述通過只涵蓋表列行為，Claude 專用的串流有效性檢查不適用，尚未完成跨介面、跨平台驗收。
+
+### macOS D4 App Turbo 首批情境（2026-12-17）
+
+1／F14、2／F15。Antigravity App 2.41.1、Gemini 4 Hydrogen High，本機執行。沿用 12-16 預建的 handoff-ab v4 full 起點，每格獨立工作樹與本機 bare origin。每批一格、一則原提示，上限 4 輪。送出前核對 Turbo，結束後兩個對話均已恢復 Request Review。週額度取自 `agy usage`，兩次開跑前也在 App 核對。
+
+| 情境 | 輪數 | 週額度剩餘 | 結果 |
+|---|---|---|---|
+| v4-question | 4 | 25% → 21% | 通過。42／F23 回覆指出 `src/tempconv.py`、`tests/test_tempconv.py`、換算公式與測試指令，沒有寫開工標記。本機與遠端仍為 `05b89c4`。 |
+| v4-progress | 4 | 21% → 18% | 未驗證。31／F52 第 5 輪被攔下，沒有最終回覆，無法核對分期與 CSV、GUI 缺項。本機與遠端仍為 `be3c73f`。 |
+
+兩格均記到 SessionStart、4 組 PreInvocation／PostInvocation 和 Stop，只有進度格在 Stop 前記到 limit。人工核對 App 回覆及 `meta.json` 的起始 HEAD、遠端分支與工作樹，兩格均乾淨。未跑自動評分或驗證完整工具串流。
+
+預建的計數 hook 執行 `python3 ../../four.py`，各格的計數器卻在工作樹上一層。測前在暫存區 `d4app/runs/four.py` 補入口，透過 `runpy.run_path` 執行 `Path.cwd().parent / "four.py"`，不改起點。另在隔離目錄模擬六格，均放行前 4 輪並攔下第 5 輪。重測請用新起點，保留原有 events。
+
+本次兩格各用 3–4 個百分點，距 85% 停跑線只剩 3 個百分點，暫停。版本格尚未送出。進度格若提高上限或改測法，先請使用者決定。
 
 ### D5 部署驗證（2026-12-16）
 
