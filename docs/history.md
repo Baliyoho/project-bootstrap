@@ -234,7 +234,7 @@
 
 - **2026-12-16 macOS Antigravity CLI 帳號被舊互動 session 蓋掉後的續跑方式**（Q124，2026-12-17 從待決事項補記）：起因：12:11 起以舊帳號登入的互動 CLI 一直在跑，每 55 分鐘把權杖寫回共用 keyring，20:52 蓋掉新帳號登入；`v4-takeover` 因此在舊帳號上跑（舊帳號週額度剩 13%，新帳號 68%）。選項：(a) 使用者關掉那個互動 CLI（不是本 session 啟動的），重新登入新帳號後續跑剩下九個情境，每格核對日誌帳號；(b) 等舊帳號週額度重置。選 (a)：使用者關掉舊互動 CLI，CLI 以 `agy acp --login` 重登新帳號，續跑時每格核對日誌帳號。出處：使用者在聊天中選定。涉及 1／F14、2／F15。
 
-- **2026-12-17 文件合規檢查的三項裁定**：起因：[文件合規檢查](check/checking-261217.md)列出三件要使用者定的事。(1) 本 repo `AGENTS.md`「按需讀取」少了範本的五列共用列（`README.md`、roadmap、history、glossary、doc-guide），`AGENTS.md` 只剩 68 位元組，補不進、也放不下一條例外。選項：(a) 記在 `ARCHITECTURE.md`「共用結構」的對照表，由「找什麼看哪份」轉接；(b) 刪字騰空間寫成例外 4；(c) 先不處理。選 (a)（AI 建議），「找什麼看哪份」補上 `README.md` 與名詞表兩列。(2) `docs/add-agy-back/plan.md` 累積成 Antigravity 實測總紀錄，跟文件指南的計畫書定位不符。選項：(a) 改定位為驗收紀錄；(b) 結果搬到 `experiments/`；(c) 先不處理。使用者另選：計畫與實測紀錄拆成兩份，都放在 `docs/add-agy-back/`；實測紀錄成為 `results.md`，連結跟著改，兩份在 Antigravity 驗收結束、v4 發布後一起封存。(3) `docs/check/` 兩個檔名不合「全小寫英文、連字號」：兩個都改（AI 建議），成為 `structure-pending-261215.md`、`checking-261217.md`。出處：使用者在聊天中選定。涉及 49／F34、46／F53。
+- **2026-12-17 文件合規檢查的三項裁定**：起因：[文件合規檢查](../archive/docs/checking-261217.md)列出三件要使用者定的事。(1) 本 repo `AGENTS.md`「按需讀取」少了範本的五列共用列（`README.md`、roadmap、history、glossary、doc-guide），`AGENTS.md` 只剩 68 位元組，補不進、也放不下一條例外。選項：(a) 記在 `ARCHITECTURE.md`「共用結構」的對照表，由「找什麼看哪份」轉接；(b) 刪字騰空間寫成例外 4；(c) 先不處理。選 (a)（AI 建議），「找什麼看哪份」補上 `README.md` 與名詞表兩列。(2) `docs/add-agy-back/plan.md` 累積成 Antigravity 實測總紀錄，跟文件指南的計畫書定位不符。選項：(a) 改定位為驗收紀錄；(b) 結果搬到 `experiments/`；(c) 先不處理。使用者另選：計畫與實測紀錄拆成兩份，都放在 `docs/add-agy-back/`；實測紀錄成為 `results.md`，連結跟著改，兩份在 Antigravity 驗收結束、v4 發布後一起封存。(3) `docs/check/` 兩個檔名不合「全小寫英文、連字號」：兩個都改（AI 建議），成為 `structure-pending-261215.md`、`checking-261217.md`。出處：使用者在聊天中選定。涉及 49／F34、46／F53。
 
 ## 前提變更
 
