@@ -13,7 +13,7 @@
 - **工作分支**：`v4_draft`
 - **工作中**：Windows ／ Claude Code ／ ㊣　12.17.22｜待指派｜工作中｜交棒0次（開工 2026-12-17 22:09 +08）
 - **骨架版本**：`2026-12-15.1`
-- Mac mini：Python 3.15.2、uv、.venv、Codex CLI 0.174.0。Claude Code 預設登入已過期（受測改用 handoff-ab 的 `claude-config`）。MacBook Pro：Python 3.13.7、Codex CLI 0.177.4 上次未登入。Windows 11：用 python 3.13.15，python3 是 Store 替身，Codex CLI 0.174.0。
+- Mac mini：Python 3.15.2、uv、.venv、Codex CLI 0.174.0。Claude Code 預設登入已過期（受測改用 handoff-ab 的 `claude-config`）。MacBook Pro：Python 3.13.7、Codex CLI 0.177.4 上次未登入。Windows 11：python 3.13.15；`python3` 原是 Store 替身，12-17 起由 `~/bin/python3.exe` 轉接（見 repo 外成果），Codex CLI 0.174.0。
 
 ## 目前進度
 
@@ -21,7 +21,7 @@
 - Q128：App 的 handoff-ab 只跑與 CLI 不同的差異項（Git 寫入、hook 路徑、工具自稱），其餘以同平台 CLI 結果代表；驗證修改改為先小規模再擴大。
 - macOS D4：CLI 17／17 通過（`device` Q132 後 2／2）；App Turbo 批次 A 五格與 Q129 後 midway 2／2 通過（其餘依 Q128 不跑）。Q127 F56 兩半通過（對照 24／24 滿）。
 - macOS 能力表：agy 兩欄全有判定；「限制花費或子代理權限」Claude Code、Codex 也通過（花費只核設定，Codex 子代理仍有 `apply_patch`）。
-- 骨架未跳版，部署內容 `ca5b8d88bf53` 已有 [macOS 完整驗證](docs/deploy-verified.json)（85／85）與 Windows 部署驗證（18／18）。12-17 合規複查已封存，B2 見 Q134。
+- 骨架未跳版，部署內容 `ca5b8d88bf53` 已有 [macOS 完整驗證](docs/deploy-verified.json)（85／85）與 Windows 部署驗證（18／18）。12-17 合規複查已封存：A1–A4、B1、B3 與候選 4 已處理；使用者限定只改複核「同意」項目，其餘不續做。B2 見 Q134。
 - Windows CLI（1.5.31→1.5.32）：D2 放行（離開 auto 通過；auto 報 MSYS2 0xC0000022）、62／F42a 未達成、子代理權限通過、D4 16／17 通過（`v4-drift` 2／2 漏報 macOS 未驗證）、D6 通過（`03dd36e`，30 檔，`check_system.py` 過）。結果在 `V4-RESULTS.md`（`34e1628`）；`results.md` 與 `capabilities.json` 待 macOS 補登。
 
 ## 未完成／下一步
@@ -47,7 +47,8 @@
 ## repo 外成果
 
 - Mac 暫存 `agy-d4a2-XPw13u`、`agy-d4a-Vc7d6L`、`agy-midway-q129-ClYc3T`、`agy-d4cli-a3Pe1q`、`agy-f42a-other-72zpi25d`、`agy-f42a-reset-94b8fxdf`、`agy-mac.uyIEbre9` 均留原位，勿推勿清。
-- Windows 暫存 `agy-d1-e6a169532f`、`agy-app-d1-777084f4`、`agy-cli-win-sgnncztg`、`agy-app-win-g4uzj07x`、`pb-agy-win-a`、`pb-agy-win-d4`、`pb-agy-win-d6`、`pb-agy-win-app`（7 份 App Turbo 起點＋`manifest.json`）保留。
+- Windows 暫存 `%TEMP%` 下 `agy-d1-e6a169532f`、`agy-app-d1-777084f4`、`agy-cli-win-sgnncztg`、`agy-app-win-g4uzj07x`；`C:\tmp\` 下 `pb-agy-win-a`、`pb-agy-win-d4`、`pb-agy-win-d6`、`pb-agy-win-app`（7 份 App Turbo 起點＋`manifest.json`）、`pb-agy-win-check`（`runs/` 空，用途未驗證）。都保留。
+- Windows `python3` 轉接：`~/bin/python3.exe` 是 `py.exe` 副本，`~/bin` 在使用者 PATH 最前面；PowerShell、Git Bash 與 `repo_handoff.py takeover` 實測通過。撤銷：刪檔並從使用者 PATH 拿掉。
 - 全域 handoff 六檔：Mac mini 三工具已同步 12-17 最新版；Windows agy（`~/.gemini/config/skills/handoff/`）12-17 新裝（LF，自動載入未驗證）；Windows Claude Code／Codex 與 MacBook Pro 舊版暫緩。
 - 部署清單 .git/deployed-projects.json 不提交。隔離環境見 experiments/handoff-ab/README.md。
 
