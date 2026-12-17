@@ -67,7 +67,7 @@ python3 bootstrap.py --target <專案資料夾>
 git status --porcelain
 ```
 
-確認清單裡沒有憑證／運行資料後，**逐檔或逐目錄** `git add <路徑>`，不用 `git add .` 或 `git add -A`，再看 staged 清單：
+確認清單裡沒有憑證／運行資料後，**逐檔** `git add <路徑>`，不用 `git add .` 或 `git add -A`，再看 staged 清單：
 
 ```bash
 git diff --cached --name-only
@@ -101,7 +101,7 @@ gh repo create <owner>/<repo> --private --source=. --remote=origin --push
 
 0-5 已先完成本機驗收。這一節補遠端、runtime 與工具實際注入的驗收；逐項回報，全過或明列不適用／未配置才算交代完整，未驗證不能宣稱通過。
 
-- [ ] `python -X utf8 tools/check_system.py` → `OK`（一次涵蓋死連結與**殘留佔位符**；佔位符那一項掃 `.md`／`.py`／`.sh`／`.json`／`.gitignore`／`.gitattributes` 的 tracked 檔，所以要先 `git add`）
+- [ ] `python -X utf8 tools/check_system.py` → `判定：通過`（一次涵蓋死連結與**殘留佔位符**；佔位符那一項掃 `.md`／`.py`／`.sh`／`.json`／`.gitignore`／`.gitattributes` 的 tracked 檔，所以要先 `git add`）
 - [ ] `python -X utf8 tools/verify_state.py` → 可執行（尚未填檢查項時印 `NOT_CONFIGURED`，正常）
 - [ ] `bash .claude/hooks/git-freshness.sh` → 印出三行 `[facts]`：時間（含 session 名用的 `MM.DD.HH`）與本機、落後 0 領先 0、origin 上「工作中」那一行的原文。印「origin 上沒有分支」表示 0-5 沒做完
 - [ ] **子目錄也要有防護**：`cd tools && sh -c 'bash "$(git rev-parse --show-cdup).claude/hooks/git-freshness.sh"'; cd ..` → 要印出跟在根目錄一樣的 `[facts]`。**要跑的是 `.claude/settings.json`／`.codex/hooks.json` 裡原始的那一串命令**，不是直接拿完整路徑跑腳本——後者在任何 cwd 都會過，測不到入口。hook 的 `command` 以 session 的 cwd 執行，而人會從子目錄開 session（`cd tools && claude`）；舊接線在那裡是 exit 127，而 **SessionStart 失敗跟「檢查過了沒事」在畫面上一模一樣**
