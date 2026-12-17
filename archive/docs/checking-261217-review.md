@@ -8,7 +8,7 @@
 
 - `v4_draft`，`git rev-parse HEAD` → `6757dcb8d712331af26e600dfc71f5631efad2ec`。本 session 接棒已執行帶 `--claim` 的 takeover，輸出「快速驗證 57 項全部通過」，exit 0。開工提交只動交接標記。
 - `shasum -a 256 bootstrap.py` → `d0e81de5e80e9291099eee39edbc7ce377ae71b5a423a9c91b4baaf56a8a6c81`。與 `docs/deploy-verified.json:389–400` 的 v2026-12-15.1、macOS 20:27 完整驗證「85 項全部通過」相符。該次受驗提交為 `f145b9a`，這裡只沿用同雜湊部署內容的紀錄。
-- 依 `AGENTS.md:46` 專用規則 1，以 [目標](../design/goal.md) 的接力、人可監督與行為可控為上位標準，[原則](../design/principles.md)及[需求](../design/requirements.md)全文適用。[實施計畫](../design/implementation.md)只取路線、暫緩與取捨，[路線圖](../roadmap.md)只取 11–33 行退出條件，[範本說明](../../src/kit/kit.md)第 2 節作下位細則。[名詞表](../glossary.md)只定用語。歷史與設計理由只用來辨認裁定和證據。
+- 依 `AGENTS.md:46` 專用規則 1，以 [目標](../../docs/design/goal.md) 的接力、人可監督與行為可控為上位標準，[原則](../../docs/design/principles.md)及[需求](../../docs/design/requirements.md)全文適用。[實施計畫](../../docs/design/implementation.md)只取路線、暫緩與取捨，[路線圖](../../docs/roadmap.md)只取 11–33 行退出條件，[範本說明](../../src/kit/kit.md)第 2 節作下位細則。[名詞表](../../docs/glossary.md)只定用語。歷史與設計理由只用來辨認裁定和證據。
 - 盤點根目錄及 `git ls-files -- docs tools experiments src/kit .claude .agents .codex | wc -l` → 132 檔，逐檔讀檔頭，交叉查索引、引用與相關實作。下文「實裝」以暫存專案根目錄為準，短檔名的模式檔位於 `.claude/skills/handoff/`。需求按項次／ID 標示。
 
 ## 總判定
@@ -17,7 +17,7 @@
 
 **複核結論**：8 項中 6 項同意、2 項部分同意（B2、B4）。B2 問題存在，但建議改需求 65／F43b 的承擔欄，不在共用規則補句：補句會牴觸 54／D10。A1、B2 的處理都要使用者在聊天中決定。5 個整理候選：同意 1 個（4），部分同意 2 個（2、5），不同意 2 個（1、3）。
 
-**處理狀態（2026-12-17）**：A1 已由使用者選 (a) 處理（33525f2）。本次依逐項複核處理 A2、A3（含候選 4）、A4、B1、B3。部分同意的 B2、B4、候選 2、5 及不同意的候選 1、3 均未改。B2 見[待決事項 Q134](../design/open-questions.md)。下方保留受檢版本的原文與複核意見。
+**處理狀態（2026-12-17）**：A1 已由使用者選 (a) 處理（33525f2）。本次依逐項複核處理 A2、A3（含候選 4）、A4、B1、B3。部分同意的 B2、B4、候選 2、5 及不同意的候選 1、3 均未改。B2 見[待決事項 Q134](../../docs/design/open-questions.md)。下方保留受檢版本的原文與複核意見。
 
 ## 本 repo
 
@@ -33,7 +33,7 @@
 
 1. **A1　用量停止線可被一般設定放寬**（69／D15）。`docs/design/requirements.md:198`、`AGENTS.md:58` 均寫「任一用量窗到 85% 就停」，`docs/history.md:52` 保留原條文。`experiments/handoff-ab/README.md:146` 卻教人設 0.99，`run.py:163–168`、`codex_run.py:111–112`、`agy_run.py:128–129` 都讀同一變數。離線只抽出 run.py 的 rate_problem 函式，以模擬環境和有效窗 utilization=0.86、status=allowed、now=1 呼叫，門檻 0.85 回「用量已到 86%」，0.99 回 None。`V4-RESULTS.md:457` 的 95% 明定「這一批」，不延伸成常設例外。此處確認判斷函式可放行，未推論實際超額或費用。
    - **複核：同意，處理要使用者決定**。`README.md:146` 寫「使用者同意更高時設 `HANDOFF_AB_LIMIT`（例 0.99）」，但 69／D15 與專用規則 8 都沒有寫這個例外。`V4-RESULTS.md` 記的那一批 95% 有使用者在聊天中的同意，可是 `docs/history.md` 沒有記這次偏離，不合專用規則 1。三支執行器的變數只是測試用的開關，問題在說明文件給了約束文件沒給的例外。處理有兩種，都要使用者決定：(a) 在 D15 與專用規則 8 加「使用者在聊天中逐批同意時可放寬」並記歷史；(b) 刪掉 README 那句，只留 85%。AI 建議 (a)：使用者已經這樣用過，用量本來就是使用者的。
-   - **已處理**（2026-12-17）：使用者選 (a)。D15、專用規則 8、README 與理由檔已改，記在[歷史紀錄](../history.md)。
+   - **已處理**（2026-12-17）：使用者選 (a)。D15、專用規則 8、README 與理由檔已改，記在[歷史紀錄](../../docs/history.md)。
 2. **A2　評分說明缺少 INVALID 的人工覆核方法**（56／D14）。`docs/design/requirements.md:170` 要求「每個 FAIL 與 INVALID 都須經人工核對原始資料」，`docs/history.md:99`、`docs/design/implementation.md:173` 明列兩者。`experiments/handoff-ab/README.md:5,148` 指向評分說明並要求查 FAIL。`V4-SCENARIOS.md:69–73` 有滿分抽樣數、FAIL 原始紀錄和 INVALID 排除條件，最後一項只交代「不計入，不自動重跑」，未交代如何人工確認無效原因。缺的是操作說明，無法由此判定某批漏查。
    - **複核：同意**。`V4-SCENARIOS.md:73` 的 INVALID 只寫原因與「不計入，不自動重跑」，沒寫怎麼對照原始資料確認。56／D14 和實施計畫 D14 列都要求寫。這不只是形式問題：所列原因裡「碰了測試 repo 外的制度檔」可能就是受測者做錯，沒有人工確認，失敗會被當成無效排除掉。補一句「對照串流確認原因屬於上列幾類，且不是受測者的行為造成；屬於受測者行為的改判 FAIL」即可，不動部署內容。
 3. **A3　計畫書仍把已決、已做的事項列為待改**。依原則 4、6 及 `docs/doc-guide.md:484–489`「不放……決定本身」，`docs/add-agy-back/plan.md:79–86,155–164` 卻重列六項決定，且「漏改、還要改」仍要求寫沒有改名介面。`docs/history.md:195–199,219` 已落實 Q119 並確認 App 可改名，`docs/design/implementation.md:71` 已寫「內建 conversations 技能」。計畫書落後，不能按這張清單回改實施計畫。

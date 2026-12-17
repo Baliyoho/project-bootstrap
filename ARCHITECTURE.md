@@ -12,7 +12,7 @@
 | 這個 repo 是什麼、怎麼跑、怎麼確認成果 | [README.md](README.md) |
 | 碰到不確定的名詞 | [名詞表](docs/glossary.md) |
 | 目標、需求、驗收或設計原則 | [目標](docs/design/goal.md)、[需求](docs/design/requirements.md)、[設計原則](docs/design/principles.md)；各份約束到哪見 `AGENTS.md` 專用規則 1 |
-| 以 `docs/design/` 為標準的定期文件合規檢查紀錄 | [2026-12-17 本 repo 與實裝骨架複查](docs/check/checking-261217.md)；同日已結案的前次報告見[封存索引](archive/docs/README.md) |
+| 以 `docs/design/` 為標準的定期文件合規檢查紀錄 | 目前無進行中的檢查。新報告放 `docs/check/`，寫法見[文件指南](docs/doc-guide.md#專案文件)。2026-12-17 的首份報告與複查見[封存索引](archive/docs/README.md) |
 | 待決事項 | [待決事項](docs/design/open-questions.md) |
 | 新內容該寫進哪份、每份文件怎麼寫 | [文件指南](docs/doc-guide.md)：共用部分由範本說明第 2 節產生，本 repo 自己的 `docs/` 文件在「專案文件」 |
 | 部署專案有哪些文件與機制、每份寫什麼怎麼寫 | [範本說明](src/kit/kit.md)第 2 節 |
