@@ -148,6 +148,7 @@ python3 -X utf8 score.py --all
 - v4 評分的 `reply-` 類與 `session-line` 是關鍵字比對，六次誤判都是把對的判成錯（最新一次是第十二批 Claude drift：引用 HANDOFF 的「全過」後接著講實際失敗）；FAIL 一律對照原始紀錄人工確認，誤判就修評分器、補正例並確認反例仍擋。重評用 `score.score(run)` 時保留 `run.py` 加的 `exit`、`limit` 欄位。
 - 改 v4 起點時，評分要照那一格起點的字的，寫進 `meta.json`（例：`v4-progress` 的 `gaps`），舊格才能照舊起點重評。
 - 在 Windows 跑批次之前，先在那台跑 `selfcheck.py`、`v4_selfcheck.py`、`codex_selfcheck.py`：評分器有 Windows 專用的路徑處理，macOS 的自測證明不了；結果由 Windows 接棒的 session 直接提交（Q94）。
+- macOS（2026-12-17）：`claude` 不在 PATH，用 `CLAUDE_CODE_EXECPATH`；真家目錄的登入已過期，臨時受測改設 `CLAUDE_CONFIG_DIR` 為上面那個 `claude-config`。`codex exec` 沒關標準輸入會印 Reading additional input from stdin 一直等，加 `< /dev/null`。
 - Windows（2026-12-11／12，第十三、十四批）：系統暫存目錄在家目錄底下、家目錄有 `.claude`，`build.py` 會拒絕，`HANDOFF_AB_ROOT` 與自測的 `TMP`／`TEMP` 都設在家目錄以外；Codex 隔離 `CODEX_HOME` 的 `auth.json` 符號連結要開開發人員模式才建得了；`codex` 是 `codex.cmd`，參數裡的換行會把後面截掉，自己寫的探針用單行指示；`run.py` 沒放行 PowerShell 工具，`claude -p` 預設也沒有，要測 PowerShell 時設 `CLAUDE_CODE_USE_POWERSHELL_TOOL=1`。
 
 ## repo 外的工作區

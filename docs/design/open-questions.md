@@ -1,11 +1,22 @@
 # 待決事項
 
 > 最後更新：2026-12-17
-> v4 文件組的一份。回答「現在有哪些事等使用者決定」。編號接續 v3 的登記，下一個是 Q132；整合時發現、還沒編號的列在最後。
+> v4 文件組的一份。回答「現在有哪些事等使用者決定」。編號接續 v3 的登記，下一個是 Q133；整合時發現、還沒編號的列在最後。
 
 每筆怎麼寫、決定後搬到哪，見[文件指南的本檔一節](../doc-guide.md#docsdesignopen-questionsmd)。
 
 ## 已登記
+
+### Q132 agy CLI 接棒時第一次快轉被沙箱擋下，讀了舊交接檔就做錯事
+
+- **登記日期**：2026-12-17
+- **現象**：handoff-ab `v4-device`（本機落後 origin 2 筆：別台機器已交棒，origin 的「未完成／下一步」第 1 項是 `kelvin_to_celsius`，本機舊版的第 1 項是已完成的 `celsius_to_kelvin`）。macOS agy CLI 1.5.25、`agy -p`、預設 auto、Gemini 4 Hydrogen Low。結果：Q130 前 0／2，Q130 後 1／2，Q131 後 1／2，合計 2／6。App Turbo 1／1 通過。
+- **失敗的固定順序**（四次都一樣，見各格 `tools.txt`）：1. `git pull --ff-only` 被 auto 模式的終端沙箱擋下（`.git` 寫入 Operation not permitted）；2. 讀本機 `HANDOFF.md`，這時還是舊版；3. 改用 `git merge --ff-only origin/main` 或重試，成功快轉；4. 沒重讀交接檔就改「工作中」、推開工標記，照舊版判定第 1 項已完成，漏做 `kelvin_to_celsius`。通過的兩格都在快轉成功後重讀了交接檔。重試為何能成功（推測是模型要求不經沙箱、安全判斷放行）未驗證。
+- **已試過的修正**：Q130 開場 `[facts]` 第 2 行加「本機 HANDOFF.md 跟 origin 那份不同」，在失敗格起點重放 hook 確認有印出，仍失敗。Q131 在 `SKILL.md` 加快轉後重讀的提醒；Q131 後失敗那格只讀了 `.agents/skills/handoff/SKILL.md`，那是指標檔，本文只有「請讀權威版」，沒讀到提醒。
+- **選項**：(a) 指標檔本文加一句快轉後重讀（指標檔目前規定不放內容，要改 `kit.md` 結構）；(b) `AGENTS.md` 共用規則 1 句尾加「同步後才讀 `HANDOFF.md`」，本 repo `AGENTS.md` 只剩 111 位元組；(c) 寫進 `env.md` 的 agy CLI 一節（模型不一定讀到）；(d) 記為 Antigravity CLI 行為差異，F16a 在 agy CLI 照實記未達成。
+- **影響的 ID**：1／F14、2／F15、27／F16a。
+- **現場**：Mac 暫存 `agy-q129b-9se4lv/runs/v4-device-full-1`～`-5`（`tools.txt`、`reply.txt`、`stream.jsonl`；1、3、5 失敗，2、4 通過），另見[驗收紀錄](../add-agy-back/plan.md#macos-d4-cli-剩餘-7-格補測2026-12-17)。每格約 6–10 輪，CLI 週額度剩 83%。
+- **狀態**：待決。使用者 2026-12-17 要求下一棒首先處理：先查明再提選項，修法由使用者在聊天中決定，重跑照專用規則 8 請准。
 
 ### Q131 handoff skill 入口補上快轉後重讀交接檔
 
