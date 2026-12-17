@@ -94,7 +94,7 @@
     {"check": "跨平台防呆", "file": "tools/verification/development.py", "old": "def portability_problems(files):", "new": "def portability_problems(files):\n    return []"},
     {"check": "工作中欄位在範本裡", "file": "tools/verification/hooks.py", "old": "def busy_field_missing(text):", "new": "def busy_field_missing(text):\n    return False"},
     {"check": "本 repo 自己的文件", "file": "src/kit/files/tools/check_system.py.tmpl", "old": "            if not (md.parent / link).resolve().exists():", "new": "            if False:"},
-    {"check": "本 repo 兩份接線", "file": "tools/verification/hooks.py", "old": "def repo_wiring_problems(root):", "new": "def repo_wiring_problems(root):\n    return [], []"},
+    {"check": "本 repo 三份接線", "file": "tools/verification/hooks.py", "old": "def repo_wiring_problems(root):", "new": "def repo_wiring_problems(root):\n    return [], []"},
     {"check": "同步清單涵蓋骨架", "file": "tools/verification/syncing.py", "old": "def coverage_gaps(declared, expected=None):", "new": "def coverage_gaps(declared, expected=None):\n    return set(), set()"},
     {"check": "settings.json 合法 JSON", "file": "tools/verification/development.py", "old": "def json_problem(text):", "new": "def json_problem(text):\n    return ''"},
     {"check": ".codex/hooks.json 合法 JSON", "file": "tools/verification/development.py", "old": "def json_problem(text):", "new": "def json_problem(text):\n    return ''"},

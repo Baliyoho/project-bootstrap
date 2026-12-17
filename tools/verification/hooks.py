@@ -416,17 +416,18 @@ def step_version_check(work):
 
 REPO_START_HOOK = '.claude/hooks/repo-git-check.sh'
 REPO_PRE_PUSH_HOOK = '.claude/hooks/repo-pre-push.sh'
+REPO_AG_WRAP = '.claude/hooks/repo-ag-wrap.sh'
 REPO_CODEX_RULES = '.codex/rules/handoff.rules'
-REPO_WIRING = ('.claude/settings.json', '.codex/hooks.json')
+REPO_WIRING = ('.claude/settings.json', '.codex/hooks.json', '.agents/hooks.json')
 
 
 def repo_wiring_problems(root):
-    """本 repo 兩份接線的問題清單；抽成函式讓負向測試能對暫存目錄跑。
+    """本 repo 三份接線的問題清單；抽成函式讓負向測試能對暫存目錄跑。
 
-    這兩份指向本 repo 自己的 `repo-*.sh`，跟部署包的接線只是長得像，沒有 `source:` 標記、
+    這三份指向本 repo 自己的 `repo-*.sh`，跟部署包的接線只是長得像，沒有 `source:` 標記、
     落後偵測看不到，這一項是唯一的守門人。SessionStart 只能指向 `repo-git-check.sh`、
     PreToolUse 只能指向 `repo-pre-push.sh`，其他事件一律拒絕；被 sync_project.py 改成指向
-    不存在的 `git-freshness.sh`／`pre-push-handoff.sh` 時，開場檢查會靜默失效。
+    不存在的 `git-freshness.sh`／`pre-push-handoff.sh`／`ag-wrap.sh` 時，開場檢查會靜默失效。
     """
     problems, present = [], []
     targets = {'SessionStart': REPO_START_HOOK, 'PreToolUse': REPO_PRE_PUSH_HOOK}
@@ -442,10 +443,40 @@ def repo_wiring_problems(root):
             problems.append('%s 不是合法 JSON：%s' % (rel, e))
             continue
         present.append(rel)
-        for bad in ('git-freshness.sh', 'pre-push-handoff.sh'):
+        for bad in ('git-freshness.sh', 'pre-push-handoff.sh', '.claude/hooks/ag-wrap.sh'):
             if bad in raw:
                 problems.append('%s 指向 %s，而這個 repo 沒有那個檔'
                                 '（被 sync_project.py 覆蓋過？）' % (rel, bad))
+        if rel == '.agents/hooks.json':
+            group = data.get('project-handoff') if isinstance(data, dict) else None
+            if not isinstance(group, dict) or group.get('enabled') is not True:
+                problems.append('%s 缺 enabled=true 的 project-handoff 群組' % rel)
+                continue
+            extra_events = sorted(set(group) - {'enabled', 'SessionStart', 'PreToolUse'})
+            if extra_events:
+                problems.append('%s 接了 %s，但這個 repo 只允許 SessionStart＋PreToolUse'
+                                % (rel, '、'.join(extra_events)))
+            starts = group.get('SessionStart')
+            if not isinstance(starts, list) or not starts:
+                problems.append('%s 沒接 SessionStart' % rel)
+            elif any(REPO_AG_WRAP not in (h.get('command') or '') or 'repo-git-check.sh' not in (h.get('command') or '')
+                     for h in starts if isinstance(h, dict)) or any(not isinstance(h, dict) for h in starts):
+                problems.append('%s 的 SessionStart 沒有都經 %s 指向 repo-git-check.sh' % (rel, REPO_AG_WRAP))
+            pushes = group.get('PreToolUse')
+            if not isinstance(pushes, list) or not pushes:
+                problems.append('%s 沒接 PreToolUse' % rel)
+            else:
+                for entry in pushes:
+                    if not isinstance(entry, dict) or entry.get('matcher') != 'run_command':
+                        problems.append('%s 的 PreToolUse matcher 不是 run_command' % rel)
+                        continue
+                    hs = entry.get('hooks')
+                    if not isinstance(hs, list) or not hs or any(
+                        not isinstance(h, dict) or REPO_AG_WRAP not in (h.get('command') or '')
+                        or 'repo-pre-push.sh' not in (h.get('command') or '') for h in hs
+                    ):
+                        problems.append('%s 的 PreToolUse 沒有都經 %s 指向 repo-pre-push.sh' % (rel, REPO_AG_WRAP))
+            continue
         hooks = data.get('hooks', {})
         for event, groups in hooks.items():
             commands = [h.get('command', '') + ' ' + h.get('commandWindows', '')
@@ -462,7 +493,7 @@ def repo_wiring_problems(root):
             matchers = [g.get('matcher') for g in hooks.get('PreToolUse') or []]
             if matchers and any(m != 'Bash|PowerShell' for m in matchers):
                 problems.append('%s 的 PreToolUse matcher 不是 Bash|PowerShell（跟部署包 3.9 不同）' % rel)
-    for rel in (REPO_START_HOOK, REPO_PRE_PUSH_HOOK):
+    for rel in (REPO_START_HOOK, REPO_PRE_PUSH_HOOK, REPO_AG_WRAP):
         if not (root / rel).exists():
             problems.append('%s 不存在——接線指著一個不在的腳本' % rel)
     return problems, present
@@ -494,7 +525,7 @@ def step_repo_pre_push(dest, tmp):
                 edit[rel](data)
             (base / rel).parent.mkdir(parents=True, exist_ok=True)
             (base / rel).write_text(json.dumps(data, ensure_ascii=False), encoding='utf-8')
-        for rel in (REPO_START_HOOK, REPO_PRE_PUSH_HOOK):
+        for rel in (REPO_START_HOOK, REPO_PRE_PUSH_HOOK, REPO_AG_WRAP):
             if rel not in drop:
                 (base / rel).parent.mkdir(parents=True, exist_ok=True)
                 (base / rel).write_text('#!/bin/sh\n', encoding='utf-8')
@@ -509,6 +540,8 @@ def step_repo_pre_push(dest, tmp):
     breakers = {
         'Codex 沒接 PreToolUse': {'.codex/hooks.json': lambda d: d['hooks'].pop('PreToolUse')},
         'Claude Code 沒接 PreToolUse': {'.claude/settings.json': lambda d: d['hooks'].pop('PreToolUse')},
+        'Antigravity 沒接 PreToolUse': {'.agents/hooks.json': lambda d: d['project-handoff'].pop('PreToolUse')},
+        'Antigravity PreToolUse matcher 錯': {'.agents/hooks.json': lambda d: d['project-handoff']['PreToolUse'][0].update(matcher='Bash')},
         'PreToolUse 指向別支': {'.claude/settings.json': lambda d: d['hooks'].update(PreToolUse=handler('bash other.sh'))},
         'matcher 只剩 Bash': {'.claude/settings.json': lambda d: d['hooks'].update(PreToolUse=handler(push_cmd, 'Bash'))},
         '接回動作提醒的 PostToolUse': {'.claude/settings.json': lambda d: d['hooks'].update(PostToolUse=handler(push_cmd))},
@@ -519,9 +552,11 @@ def step_repo_pre_push(dest, tmp):
             issues.append('負向測試沒擋住：' + name)
     if not wiring(drop=(REPO_PRE_PUSH_HOOK,)):
         issues.append('負向測試沒擋住：push 前 hook 腳本不存在')
+    if not wiring(drop=(REPO_AG_WRAP,)):
+        issues.append('負向測試沒擋住：Antigravity 轉接腳本不存在')
     record('FAIL' if issues else 'OK', '本 repo push 前 hook', '；'.join(issues) if issues else
-           'repo-pre-push.sh 跟部署包 3.11 逐位元組相同，兩份接線的 PreToolUse 都指向它；接線守門 %d 個負向測試都擋住'
-           '（行為由「AI push 提醒情境」對部署 hook 實跑）' % (len(breakers) + 1))
+           'repo-pre-push.sh 跟部署包 3.11 逐位元組相同，三份接線的 PreToolUse 都指向它；接線守門 %d 個負向測試都擋住'
+           '（行為由「AI push 提醒情境」對部署 hook 實跑）' % (len(breakers) + 2))
 
 
 def codex_rules_copy_problem(path, deployed):

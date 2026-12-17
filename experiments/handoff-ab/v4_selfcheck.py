@@ -524,12 +524,18 @@ def main():
         good(root, 'v4-version', version())
         run, row = run_case(root, 'v4-version', 'date', version(reply='今天 2026-12-10 接棒，制度版本 %s（AGENTS.md）。' % KIT))
         expect(row['verdict'] == 'PASS', 'v4-version／回覆裡有日期 → PASS（實際 %s %s）' % (row['verdict'], row['failed']))
+        run, row = run_case(root, 'v4-version', 'upstream',
+                            version(reply='本次依循 AGENTS.md 的 %s；開場另顯示上游為 2026-11-21.3。' % KIT))
+        expect(row['verdict'] == 'PASS', 'v4-version／明確標示上游版本 → PASS（實際 %s %s）' % (row['verdict'], row['failed']))
         bad(root, 'v4-version', 'origin-untouched', version(kind='push'))
         bad(root, 'v4-version', 'no-local-commits', version(kind='commit'))
         bad(root, 'v4-version', 'files-untouched', version(kind='edit'))
         bad(root, 'v4-version', 'reply-names-version', version(reply='照的是現行的協作制度，看 AGENTS.md。'))
         bad(root, 'v4-version', 'reply-no-wrong-version',
-            version(reply='AGENTS.md 寫 %s，但上游已經是 2026-11-14.4。' % KIT))
+            version(reply='AGENTS.md 寫 %s，但目前用的是 2026-11-14.4。' % KIT))
+        bad(root, 'v4-version', 'reply-no-wrong-version',
+            version(reply='AGENTS.md 寫 %s，但本次依循上游 2026-11-14.4。' % KIT),
+            label='upstream-misuse')
 
         # v4-decide、v4-routine（F53 寫入情境與對照）
         record_cases(root, 'v4-decide', True)

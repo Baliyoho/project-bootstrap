@@ -12,7 +12,7 @@ from verification.common import (
     ARCHIVE_DIR, git, GIT_ENV, kit_text, product_checker, pushd, read_lf, record, REPO_SKIP, ROOT, RUN, run,
     SHARED_END, SHARED_START, skill_text, write_lf,
 )
-from verification.hooks import REPO_PRE_PUSH_HOOK, REPO_START_HOOK, REPO_WIRING, repo_wiring_problems
+from verification.hooks import REPO_AG_WRAP, REPO_PRE_PUSH_HOOK, REPO_START_HOOK, REPO_WIRING, repo_wiring_problems
 
 
 def crlf_count(path):
@@ -964,7 +964,7 @@ def step_self():
     # 反例：接線被改成指向部署專案的 git-freshness.sh 要被報出來（F29：接線正確時這項本來沒有東西可抓）。
     probe = pathlib.Path(tempfile.mkdtemp(prefix='self-wiring-probe-'))
     try:
-        for rel in REPO_WIRING + (REPO_START_HOOK, REPO_PRE_PUSH_HOOK):
+        for rel in REPO_WIRING + (REPO_START_HOOK, REPO_PRE_PUSH_HOOK, REPO_AG_WRAP):
             if (ROOT / rel).is_file():
                 text = read_lf(ROOT / rel)
                 if rel == REPO_WIRING[0]:
@@ -976,12 +976,12 @@ def step_self():
     finally:
         shutil.rmtree(probe, ignore_errors=True)
     if problems:
-        record('FAIL', '本 repo 兩份接線', '；'.join(problems))
+        record('FAIL', '本 repo 三份接線', '；'.join(problems))
         ok = False
     elif not present:
-        record('SKIP', '本 repo 兩份接線', '都不存在——開場沒有 git 檢查，接棒全靠人記得')
+        record('SKIP', '本 repo 三份接線', '都不存在——開場沒有 git 檢查，接棒全靠人記得')
     else:
-        record('OK', '本 repo 兩份接線',
+        record('OK', '本 repo 三份接線',
                '%s 都是合法 JSON、SessionStart 指向 repo-git-check.sh、PreToolUse 指向 repo-pre-push.sh'
                % '＋'.join(present))
     return ok

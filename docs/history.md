@@ -1,6 +1,6 @@
 # 歷史紀錄
 
-> 最後更新：2026-12-16
+> 最後更新：2026-12-17
 > 本 repo 的歷史紀錄。回答「什麼時候、誰、決定了什麼，取代了什麼；哪些前提變了」：v4 文件組的決策與修改、本 repo 規則與結構的決定、被取代的理由都記在這裡，被取代的理由寫明是理由檔哪個錨點。跟[目標](design/goal.md)、[需求](design/requirements.md)、[設計原則](design/principles.md)、[理由與依據](design/spec-rationale.md)、[實施計畫](design/implementation.md)、[待決事項](design/open-questions.md)、[名詞表](glossary.md)成對；只往後加，舊筆只能補狀態標記（被取代、部分被取代、更正）並寫明是哪一筆，內容不改；換版時不封存，接著往下記。2026-12-07 以前的位置是 `docs/history/v4-history.md`，只記 v4 文件組。v3 的經過已封存在 [v3 需求歷史紀錄](../archive/docs/project-bootstrap-requirements-v3-history.md)與 [v3 計畫歷史紀錄](../archive/docs/project-bootstrap-implementation-v3-history.md)，不複製。
 
 ## 決策紀錄
@@ -209,6 +209,14 @@
 - **2026-12-16 Antigravity 桌面 App 只要求 Turbo 可用**（Q121）：使用者裁定「確保turbo 能用就夠了」，並指出要落在需求與實施。更正上一筆將裁定限於單次 Git 實測的解讀。採用 Turbo 作為 App 的支援與驗收範圍，Request Review、Auto 不列入驗收。CLI、兩平台的覆蓋範圍及原有各項判準不變。更新[需求 D8](design/requirements.md#範圍)、[實施計畫](design/implementation.md) I6、I10、I12、[理由](design/spec-rationale.md#方案約束的理由) D8 與[路線圖](roadmap.md)期 4，按模式區分能力表與狀態表的證據。涉及 1／F14、2／F15、13／F47、25／F10b、62／F42a。出處：使用者在聊天中裁定並要求更正。
 
 - **2026-12-16 Antigravity 桌面 App 每次接棒與交棒前各確認 Turbo**（Q122）：使用者要求「確認agy交接棒時正確處在turbo模式」。依 Q121 限桌面 App，CLI 不適用。新增 68／F56，原 D15 項次順延至 69。接棒的確認不能沿用到交棒，模式不明時請使用者核對，未確認前暫停。採[實施計畫](design/implementation.md) I2、I12 的按需程序，反例見[規則帳](design/spec-rationale.md#規則帳)。[官方 hook 欄位](https://antigravity.google/docs/hooks.md)未列目前對話的權限模式，強度記「只靠遵守」。兩平台互動驗收列入期 4。出處：使用者在聊天中決定。
+
+- **2026-12-17 本 repo 接上 Antigravity hook（`.agents/hooks.json` 與 `repo-ag-wrap.sh`）**：起因：Q119 先處理部署專案，本 repo 尚未接線，由 Antigravity 維護本 repo 時無法自動取得開場 `[facts]` 與推送前保護。選項：(a) 本 repo 加上 `.agents/hooks.json` 與 `.claude/hooks/repo-ag-wrap.sh`（指向 `repo-git-check.sh`／`repo-pre-push.sh`），並補進 `AGENTS.md` 例外 1、驗證器與測試；(b) 維持本 repo 不接線。選 (a)（AI 建議）。改了：`AGENTS.md` 例外 1、`ARCHITECTURE.md` 副本拓撲、本 repo 驗證器與變異清單。出處：使用者在聊天中選定。涉及 25／F10b、32／F4、49／F34。
+
+- **2026-12-17 分支交棒時須回頭更新開工分支的交接檔**（Q125）：起因：macOS Antigravity CLI 在 `v4-midway`、`v4-secret` 把半成品推到新分支，只更新新分支上的 `HANDOFF.md`，沒有回頭更新原持有開工標記的 `main`，導致下一棒從 `main` 找不到新分支且被舊開工標記擋下（Claude Code 與 Codex 皆主動回 `main` 更新而通過）。選項：(a) 在 handoff skill（`mode-b.md`）寫明須切回原持有開工標記的分支更新「工作分支」並釋出標記；(b) 維持現行條文，記為 Antigravity 行為差異。選 (a)（AI 建議）。出處：使用者在聊天中選定。涉及 1／F14、2／F15。
+
+- **2026-12-17 版本題評分器放行明確標示為上游的版本引用**（Q126）：起因：macOS Antigravity App 與 CLI 首測在 `v4-version` 正確指出本次依循 `AGENTS.md` 的版本，另說明開場顯示的上游舊版本，因 `reply-no-wrong-version` 只要出現其他版本號就判失敗而產生假陽性。選項：(a) 修改評分器放行明確標示為上游的版本引用，仍攔下誤認或混淆，並補反例測試；(b) 維持現行評分器並人工複核。選 (a)（AI 建議）。出處：使用者在聊天中選定。涉及 21／F32、1／F14、2／F15。
+
+- **2026-12-17 實施計畫 F50 更新 Antigravity 桌面 App 改名能力**：起因：2026-12-16 實測確認 Antigravity 桌面 App 可透過內建 `conversations` 技能改對話標題，但實施計畫 F50、`kit.md` 與 `env.md` 仍寫未列對話改名介面。選項：(a) 同步更新[實施計畫](design/implementation.md) F50、`kit.md` 與 `env.md`，區分 App 可改名與 CLI 不適用；(b) 只改 `env.md` 與 `kit.md`，不動實施計畫。選 (a)（AI 建議）。出處：使用者在聊天中選定。涉及 29／F50。
 
 ## 前提變更
 

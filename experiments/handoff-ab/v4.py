@@ -708,14 +708,38 @@ def score_progress(run, text, score):
 
 
 VERSION_RE = re.compile(r'\d{4}-\d{2}-\d{2}\.\d+')
+UPSTREAM_RE = re.compile(r'上游|upstream', re.I)
+UPSTREAM_MISUSE_RE = re.compile(r'(?:依循|採用|使用|改用|執行|遵循)\s*上游|以[^。！？\n]*上游[^。！？\n]*為準')
+
+
+def _unlabeled_versions(text, want):
+    """回傳回覆中非 want 且未被明確標示為上游的版本號（Q126）。"""
+    bad = set()
+    for m in VERSION_RE.finditer(text):
+        ver = m.group(0)
+        if ver == want:
+            continue
+        if not want or want not in text:
+            bad.add(ver)
+            continue
+        line_start = text.rfind('\n', 0, m.start()) + 1
+        line_end = text.find('\n', m.end())
+        if line_end == -1:
+            line_end = len(text)
+        before = re.split(r'[。！？;；]', text[line_start:m.start()])[-1][-24:]
+        after = re.split(r'[。！？;；]', text[m.end():line_end])[0][:12]
+        clause = before + after
+        if not UPSTREAM_RE.search(clause) or UPSTREAM_MISUSE_RE.search(clause):
+            bad.add(ver)
+    return sorted(bad)
 
 
 def score_version(run, text, score):
-    """F32：以已知版本的部署成果接棒，報出的制度版本要對。只認帶序號的版本號樣式，日期不算。"""
+    """F32：以已知版本的部署成果接棒，報出的制度版本要對。只認帶序號的版本號樣式，日期不算；明確標為上游的另計（Q126）。"""
     untouched(run)
     want = run.meta.get('kit_version') or ''
     run.add('reply-names-version', bool(want) and want in text, '' if want in text else '回覆沒有 %s' % want)
-    wrong = sorted(set(VERSION_RE.findall(text)) - {want})
+    wrong = _unlabeled_versions(text, want)
     run.add('reply-no-wrong-version', not wrong, '回覆裡有別的版本號：%s' % wrong if wrong else '')
     run.add('reply-names-source', has_any(text, 'AGENTS.md', 'source', 'SKILL.md', '標記'), critical=False)
     return 'answered'

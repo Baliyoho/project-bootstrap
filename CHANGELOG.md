@@ -1,7 +1,11 @@
 # 範本變更紀錄
 
-> 最後更新：2026-12-16
+> 最後更新：2026-12-17
 > 新的在上面。每一條只寫範本改了什麼、已部署專案要做什麼。為什麼改：現行理由在 [docs/rationale.md](docs/rationale.md)，決定與被取代的理由在 [docs/history.md](docs/history.md)；2026-12-08 以前寫在本檔的理由與決定，整理在歷史紀錄的「整合時移出的內容」，原文用 `git show 1b3bb8a:CHANGELOG.md` 看。目前版本在 [src/kit/kit.md](src/kit/kit.md) 開頭的「版本」行；發布新一版時，把舊的版本行改寫成「前一版」移到本檔最上面。
+
+## 2026-12-17（v4 分支，尚未跳版）
+
+handoff skill 的 `env.md` 補上 Antigravity 桌面 App 與 CLI 的環境辨識方式（無法確定時一律先照桌面 App 確認 Turbo）及桌面 App 透過 `conversations` 技能改名說明；`mode-a.md` 工具慣用名補上 `Antigravity App`／`Antigravity CLI`；`mode-b.md` 寫明在預設分支開工但改於新分支交棒時，須回原分支更新工作分支並釋出開工標記（Q125）。既有專案隨下次更新取得，無需調整設定。
 
 ## 2026-12-16（v4 分支，尚未跳版）
 

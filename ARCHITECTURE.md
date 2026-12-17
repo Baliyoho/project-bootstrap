@@ -1,6 +1,6 @@
 # ARCHITECTURE — 這個 repo 的結構
 
-> 最後更新：2026-12-15
+> 最後更新：2026-12-17
 > 本檔回答「這個 repo 由什麼組成、東西放哪、要找什麼看哪份、哪一份是權威版」，照部署結構的五段排（[範本說明](src/kit/kit.md)第 2 節的 `ARCHITECTURE.md` 一小節）。規則在 [AGENTS.md](AGENTS.md)，做法在 `.claude/skills/` 的操作食譜（入口見下方「找什麼看哪份」），理由在[理由檔](docs/rationale.md)，這一棒的狀態在 [HANDOFF.md](HANDOFF.md)。結構怎麼變成這樣看 Git 歷史；2026-11-17 前的逐次紀錄封存在 `archive/docs/architect-log.md`（冷區，回溯先經使用者同意）。
 
 ## 找什麼看哪份
@@ -50,7 +50,7 @@
 | `docs/glossary.md` | 有 |
 | `docs/doc-guide.md` | 有；共用區段由 `tools/build_kit.py` 產生，跟部署出去的相同 |
 | `docs/roadmap.md` | 有；上半「目標與分期」，下半「項目」是實施計畫的 I1–I14 |
-| `.claude/hooks/` 三支、`.claude/settings.json`、`.codex/hooks.json` | 接線有；hook 是本 repo 自己的兩支 `repo-*.sh`（例外 1），`codex-hook.cmd` 有 |
+| `.claude/hooks/` 四支、`.claude/settings.json`、`.codex/hooks.json`、`.agents/hooks.json` | 接線有；hook 是本 repo 自己的 `repo-*.sh`（例外 1），`codex-hook.cmd` 有 |
 | `.codex/rules/handoff.rules` | 有 |
 | `.claude/skills/handoff/`、`.agents/skills/handoff/SKILL.md` | 沒有，讀全域副本（例外 2） |
 | `.claude/skills/<名稱>/`、`.agents/skills/<名稱>/`（條件式：專案操作食譜） | 有五份（見檔案地圖「操作食譜」），各有 `.agents/skills/` 的指標 |
@@ -124,9 +124,10 @@
 
 | 路徑 | 是什麼 |
 |---|---|
-| `.claude/settings.json`、`.codex/hooks.json` | 本 repo 的 Claude Code 與 Codex 接線，來源關係見[副本拓撲](#副本拓撲) |
+| `.claude/settings.json`、`.codex/hooks.json`、`.agents/hooks.json` | 本 repo 的 Claude Code、Codex 與 Antigravity 接線，來源關係見[副本拓撲](#副本拓撲) |
 | `.claude/hooks/repo-git-check.sh` | 開場時取得 Git 狀態與占用資訊 |
 | `.claude/hooks/repo-pre-push.sh` | 推送前核對交接狀態 |
+| `.claude/hooks/repo-ag-wrap.sh` | Antigravity 事件與本 repo 兩支 `repo-*.sh` 的格式轉換（對應部署包 3.27） |
 | [`.claude/hooks/codex-hook.cmd`](.claude/hooks/codex-hook.cmd) | Codex 在 Windows 呼叫 Git Bash 的啟動器，對照[啟動器範本](src/kit/files/.claude/hooks/codex-hook.cmd.tmpl) |
 | `.codex/rules/handoff.rules` | Codex 的執行規則，信任本專案的 `.codex/` 後載入 |
 | `.gitignore`、`.gitattributes` | 本機檔案排除與換行設定 |
@@ -182,8 +183,9 @@ check_system.py
   部署包 3.14（權威，「專案設定」區塊除外）
     └─→ 各專案 tools/check_system.py
 
-Antigravity 接線（只部署到專案，本 repo 未啟用）
+Antigravity 接線
   部署包 3.28 .agents/hooks.json → Git 單次別名啟動 Bash → 3.27 .claude/hooks/ag-wrap.sh → 3.10／3.11 共用腳本
+  本 repo .agents/hooks.json → Git 單次別名啟動 Bash → .claude/hooks/repo-ag-wrap.sh → repo-git-check.sh／repo-pre-push.sh
 
 Claude Code 與 Codex 兩份 hook 接線（JSON）
   部署包 3.9／3.17（權威，只管指向骨架腳本的那幾組；專案自己加的設定原樣保留）
@@ -199,7 +201,7 @@ Claude Code 與 Codex 兩份 hook 接線（JSON）
   src/kit/files 每個範本的 source: 標記等於 VERSION   ← build_kit.py 寫入，驗證器擋不一致
 ```
 
-**本 repo 的兩份接線不是副本**：路徑跟 3.9／3.17 同名，掛的卻是本 repo 自己的兩支腳本，沒有同步義務。路徑同名的風險由 `sync_project.py` 拒絕本 repo 擋下。[為什麼](docs/rationale.md#copy-7)
+**本 repo 的三份接線不是副本**：路徑跟 3.9／3.17／3.28 同名，掛的卻是本 repo 自己的腳本，沒有同步義務。路徑同名的風險由 `sync_project.py` 拒絕本 repo 擋下。[為什麼](docs/rationale.md#copy-7)
 
 **JSON 放不了 `source:` 標記**：兩份接線在落後偵測裡看不見，靠 `sync_project.py` 的 `WIRING` 清單與驗證器「同步清單涵蓋骨架」守。[為什麼](docs/rationale.md#copy-1)
 
@@ -215,7 +217,7 @@ Claude Code 與 Codex 兩份 hook 接線（JSON）
 - `.venv/`：本機的開發環境，照 `pyproject.toml` 與 `uv.lock` 重建。
 - `.claude/settings.local.json`：各機器自己的 Claude Code 設定。
 - `.claude/.bootstrap-version`：開場 hook 的上游版本快取，hook 自己會重寫。
-- 全域 handoff skill（`~/.claude/skills/handoff/`、`~/.codex/skills/handoff/`）：裝在各機器的使用者目錄，不在本 repo；版本可能比範本舊。
+- 全域 handoff skill（`~/.claude/skills/handoff/`、`~/.codex/skills/handoff/`、`~/.gemini/config/skills/handoff/`）：裝在各機器的使用者目錄，不在本 repo；版本可能比範本舊。
 - 本機 `.git/` 裡的紀錄，只在那台機器、換機器不跟過去：`verify-bootstrap-full.json`（上次完整驗證，驗證器決定跑哪一層）、`sync-published-cache.json`（同步工具的漂移檢查快取）、`release-verified.json`（`release.py verify` 的受驗紀錄）。壞了怎麼處理在對應的操作食譜。
 - 已部署專案清單：`sync_project.py --inventory` 與 `release.py projects` 讀的私人清單，含本機路徑所以不進公開 repo；放在哪台機器、哪個路徑寫在 `HANDOFF.md`「本機能力」或「repo 外成果」。
 - handoff-ab 的受測工作區與登入設定：在各機器的系統暫存目錄，哪些要留著見 [handoff-ab 說明](experiments/handoff-ab/README.md)「repo 外的工作區」。
