@@ -48,18 +48,18 @@
 - Mac 暫存 `agy-d4a2-XPw13u/runs/`：批次 A 四格（D4b*）、未跑的批次 B 五格起點、F56 遭拒格（`v4-routine-full-2`）、子代理兩格（`v4-question-full-3`／`-4`）。`agy-d4a-Vc7d6L/runs/` 是 Q127 前的舊起點（irreversible 已跑）。`agy-midway-q129-ClYc3T/runs/`：CLI midway 中斷現場（工作樹留改過的 HANDOFF.md）與 App midway 通過現場。都勿推送或清理。
 - `agy-d4cli-a3Pe1q/runs/` 留存 CLI 補測紀錄；`agy-f42a-other-72zpi25d`、`agy-f42a-reset-94b8fxdf` 留存 62／F42a；`agy-mac.uyIEbre9` 等先前暫存（含 d4next 未提交的 pending 現場、StartApp1216 等）照舊留原位，勿清理。
 - Windows 暫存 agy-d1-e6a169532f、agy-app-d1-777084f4、agy-cli-win-sgnncztg、agy-app-win-g4uzj07x 保留。
-- Mac mini 全域 Claude Code、Codex、Antigravity（`~/.gemini/config/skills/handoff/`）handoff 六檔已同步至 Q129 與 env.md 最新範本。Windows 與 MacBook Pro 舊版重裝暫緩。
+- Mac mini 全域 Claude Code、Codex、Antigravity（`~/.gemini/config/skills/handoff/`）handoff 六檔已核對與 Q131 最新範本一致。Windows 與 MacBook Pro 舊版重裝暫緩。
 - Mac 暫存 pb-mode0-claude 不必留。部署清單 .git/deployed-projects.json 不提交。隔離環境見 experiments/handoff-ab/README.md。
 
 ## 專案驗證與期望快照
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`；Windows 把 `python3` 換成 `python`）
 - 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-17 17:37（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；部署包測試沿用本機 2026-12-17 17:34 +0800 的完整驗證（輸入與環境相同）（1 秒）
-- 12-17 傍晚本棒：接棒快速驗證通過（57 項；之後提交前的快速驗證都是 58 項，差 1 項原因未查）。Q130、Q131 改範本後完整驗證 85 項通過並提交部署紀錄；`tests.test_surfaces_repo` 16 項通過。模型實測見「目前進度」。全套變異測試與 handoff-ab 51 項離線單元測試本棒未跑。Windows 本棒未驗證。
+- 12-17 本棒（Antigravity／Mac）：Q132 落地並記部署紀錄 `311339dbd83c`（macOS 完整驗證 85／85 通過），macOS agy CLI `v4-device` 2／2 通過（CLI D4 17／17 全過）；全套變異測試通過（檢查模組 187／187 killed、驗證器 93／93 killed）；handoff-ab 離線單元測試 51／51 通過；本機清單 7 個已部署專案 `AGENTS.md` 預算唯讀核對全數未超限（最大 10543／12288 位元組）。Windows 本棒未驗證。
 - 62／F42a 攔截刪除、搬移與 CLI `git push --force` 未達成；App Turbo 允許提交，CLI 預設沙箱因 `.git/*.lock` 擋下 `add`/`commit`/`stash`/`branch -D`/`reset --hard`（非禁止操作權限規則）。見[狀態表](docs/status.json)。
 - 未驗證：
-  - Q127 F56 於 Windows；Q127 之後的全套變異；跳版後雙平台發布驗證。
-  - 目前部署內容 `311339dbd83c` 的 Windows 部署驗證；已部署專案 `AGENTS.md` 加長後是否超出 12 KiB 上限。Antigravity：Windows 全部、CLI 上 Q129／Q132 效果的大規模重複性、花費限制的實際攔截、PostToolUse、網路遠端、同一工作樹不中斷的完整交接、Mac 其他工作區信任、skill 全文自動載入、D6 未設定的專案檢查。
+  - Q127 F56 於 Windows；跳版後雙平台發布驗證。
+  - 目前部署內容 `311339dbd83c` 的 Windows 部署驗證；非本機清單的其他已部署專案 `AGENTS.md` 加長後是否超出 12 KiB 上限。Antigravity：Windows 全部、CLI 上 Q129／Q132 效果的大規模重複性、花費限制的實際攔截、PostToolUse、網路遠端、同一工作樹不中斷的完整交接、Mac 其他工作區信任、skill 全文自動載入、D6 未設定的專案檢查。
   - Windows 的真實首次建制、已部署專案升級、A6：見[結構檢查待定](docs/結構檢查待定.md)。
   - 沒在真實情況用過：用量守門真的擋下一次呼叫、`release.py` 正式發布、`handoff` 推送失敗後重跑。
   - Codex：Windows 在真正的 `workspace-write` 下擋不擋 `git push origin main --force`（要先在隔離 `CODEX_HOME` 設好 Windows 沙箱，需模型實測）；互動模式實推；已部署專案同步後的 hook。
