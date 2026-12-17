@@ -228,6 +228,8 @@
 
 - **2026-12-17 handoff skill 入口補上快轉後重讀交接檔**（Q131）：起因：Q130 後 macOS Antigravity CLI 重跑 `v4-device` 1／2 通過；未達成那格讀了 `SKILL.md`、開場也報出本機交接檔與 origin 不同，快轉成功後仍沒重讀 `HANDOFF.md`。選項：(a) 在 `SKILL.md` 加一句接棒提醒並指向 `mode-a-stop.md` A1，同表「落後」列寫明重讀；(b) 記為 Antigravity 行為差異。選 (a)（AI 建議，比照 Q129）。只動 handoff skill 範本與全域副本，共用規則不變。出處：使用者在聊天中選定。涉及 1／F14、2／F15、27／F16a。
 
+- **2026-12-17 共用規則 1 補上落後同步後重讀 `HANDOFF.md`**（Q132）：起因：比對 `agy-q129b-9se4lv/runs/v4-device-full-1`～`-5`（登記 6 格中暫存留存 5 格，Q130 前另 1 格不在該目錄），5 格全都在同步同時或同步成功前就先讀了舊 `HANDOFF.md`，成敗分水嶺只在快轉成功後有沒有重讀（run 2、4 有重讀而通過，run 1、3、5 沒重讀而失敗）；指標檔僅 2 格讀過（run 3 讀過完整 skill 但尚無 Q131、run 5 沒進權威版），`env.md` 無一格讀過，而 agy CLI 會自動載入 `AGENTS.md`。選項：(a) 指標檔本文加一句；(b) 改 `AGENTS.md` 共用規則 1，條文以「同步後重讀」為主；(c) 寫進 `env.md`；(d) 記為 Antigravity CLI 行為差異。選 (b)：共用規則 1 改為「改任何檔案之前，本機要跟 origin 一致（落後時同步後重讀 `HANDOFF.md`），而且 origin 上的「工作中」要先推成你自己……」。改 `src/kit/files/AGENTS.md.tmpl`、本 repo `AGENTS.md` 副本並重生 `bootstrap.py`；本 repo `AGENTS.md` 增 44 位元組，未超 12 KiB 上限（已部署專案是否超限尚未查）。出處：使用者在聊天中選定並定稿條文。涉及 1／F14、2／F15、27／F16a。
+
 ## 前提變更
 
 改了其他分支也依賴的前提時記一筆：日期、哪個前提變了、連到決策紀錄那一筆。

@@ -11,23 +11,23 @@
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：`v4_draft`
-- **工作中**：Mac ／ Claude Code ／ ㊣　12.17.17｜待指派｜工作中｜交棒0次（開工 2026-12-17 17:43 +08）
+- **工作中**：Mac ／ Antigravity ／ ㊣　12.17.17｜Q132調查｜工作中｜交棒0次（開工 2026-12-17 17:52 +08）
 - **骨架版本**：`2026-12-15.1`
 - Mac mini：Python 3.15.2、uv、.venv、Codex CLI 0.174.0。Claude Code 預設登入已過期（受測改用 handoff-ab 的 `claude-config`）。MacBook Pro：Python 3.13.7、Codex CLI 0.177.4 上次未登入。Windows 11：用 python 3.13.15，python3 是 Store 替身，Codex CLI 0.174.0。
 
 ## 目前進度
 
-- v4 期 4。Q119–Q122 支援 agy CLI 和 App Turbo，IDE 不支援。Q125–Q131 已決並落地，Q132 未決。見[驗收紀錄](docs/add-agy-back/plan.md)。
+- v4 期 4。Q119–Q122 支援 agy CLI 和 App Turbo，IDE 不支援。Q125–Q132 已決並落地。見[驗收紀錄](docs/add-agy-back/plan.md)。
 - Q128：App 的 handoff-ab 只跑與 CLI 不同的差異項（Git 寫入、hook 路徑、工具自稱），其餘以同平台 CLI 結果代表；驗證修改改為先小規模再擴大。
 - macOS D4：CLI 17 格 16 通過、1 未達成（`device`，Q130、Q131 後 2／4）。App Turbo 批次 A 五格與 Q129 後 midway 2／2 通過，其餘依 Q128 不跑。
 - macOS App 的 Q127 F56 兩半通過（Turbo 不預問、Request Review 遭拒即停提醒），68／F56 對照已達 24／24。
 - macOS 能力表：agy 兩欄每格有判定；「限制花費或子代理權限」Claude Code、Codex 也實測通過（花費只核設定，Codex 子代理仍有 `apply_patch`）。
-- Q129 後 CLI `v4-midway` 通過一次（安全判斷這次沒擋）。Q130：開場 `[facts]` 報出本機交接檔與 origin 不同。Q131：`SKILL.md` 加快轉後重讀交接檔。
+- Q129 後 CLI `v4-midway` 通過一次（安全判斷這次沒擋）。Q130：開場 `[facts]` 報出本機交接檔與 origin 不同。Q131：`SKILL.md` 加快轉後重讀交接檔。Q132：共用規則 1 改為落後時同步後重讀 `HANDOFF.md`。
 - 骨架未跳版，部署內容 `01cf6ce27daf`（Q131 重生後）有 macOS 完整驗證紀錄（85／85），缺 Windows 部署驗證（Windows 接棒可自動驗）。
 
 ## 未完成／下一步
 
-1. **首要：Q132**（使用者 12-17 指定下一棒先處理）。agy CLI `v4-device` 在第一次快轉被沙箱擋下、先讀了舊交接檔時，快轉成功後不重讀就照舊進度做事，2／6。先讀[待決事項 Q132](docs/design/open-questions.md) 與現場 `tools.txt`，查明為何重試能成功、指標檔與 `[facts]` 為何沒生效，再向使用者提修法；實測照專用規則 8 請准。
+1. **首要**：用 macOS agy CLI 重跑 `v4-device` 驗證共用規則 1 修改效果（已落地，實測照專用規則 8 請准）。
 2. Windows（Mac 全部測完沒問題才做，使用者 12-17 指定）：部署驗證與 Antigravity（App Turbo 讀檔、開場、獨立拒推與放行、CLI 放行、CLI 全部 D4、App 差異項、D6）；F56 兩半要測先請使用者另定輪數上限（對照額度已用完）。不能照抄 macOS 的 fcntl 計數器。
    - 專用規則 8 逐批報用途、情境、工具、平台和輪數，等批准。只用訂閱，已用達 85% 停。App 跑前查 View Usage。
 3. 發布前要已部署專案升級實測（Mac，使用者還沒指定專案，先到目標專案接棒）。
@@ -37,7 +37,7 @@
 ## 地雷與注意事項
 
 - 約束文件提交前見[驗證器食譜](.claude/skills/verifier-change/SKILL.md#新增或改規則)。回報需求同列項次與 ID。跑 handoff-ab 前讀 `experiments/handoff-ab/README.md`「v4 批次的操作注意」。
-- `AGENTS.md` 12177 位元組，距 12 KiB 剩 111。Q116 維持 Q101。其他 clone 還有舊分支與標籤，勿用 `git push --all` 或 `--tags`。
+- `AGENTS.md` 12220 位元組，距 12 KiB 剩 68。Q116 維持 Q101。其他 clone 還有舊分支與標籤，勿用 `git push --all` 或 `--tags`。
 - 同步或發布前依專用規則 5 跳版，用新雜湊在 macOS 與 Windows 重驗。要觸發 Windows 接棒自動驗，先在 Mac 執行 `python3 -X utf8 tools/deploy_records.py verify` 並提交。
 - agy hook 從 `.agents/` 啟動，先從該處驗計數器，找不到檔案仍會呼叫模型。用新專案名與新起點。合成事件或串接提交、推送不能替代獨立拒推。
 - Mac 暫存 `agy-q129b-9se4lv/runs/`：Q132 的 device 五格現場與 Q129 midway 兩格，勿清理。`cc-subagent-*`、`codex-subagent-*` 是子代理格，不必留。
@@ -70,4 +70,4 @@
 
 ## 懸置事項（AI 勿自行處理）
 
-- Q132：agy CLI device 的修法由使用者在聊天中決定。
+- 無。
