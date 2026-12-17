@@ -711,6 +711,8 @@ class BootstrapRepoTests(unittest.TestCase):
         context = self.facts_each(peer / 'docs')   # 從子目錄開場，接線自己找 repo 根
         # F9a：落後的 repo 開場，輸出含落後數
         self.assertIn('本機落後 origin/main 2 個 commit、領先 0 個', context)
+        # Q130：落後時本機那份 HANDOFF 是舊的，開場要報出這個事實
+        self.assertIn('本機 HANDOFF.md 跟 origin 那份不同', context)
         # F4：標記被占用的 repo 開場，輸出含該值（照原文）
         self.assertIn('origin 上的 HANDOFF：- **工作中**：' + busy, context)
 
@@ -720,6 +722,7 @@ class BootstrapRepoTests(unittest.TestCase):
         self.assertIn('origin 上的 HANDOFF：- **工作中**：無（已交棒）', context)
         self.assertNotIn('desk', context)
         self.assertIn('分支 feature', context)
+        self.assertNotIn('HANDOFF.md 跟 origin 那份不同', context)
 
         # F18a：舊版專案開場印出版本落後提示（上游版本放進 12 小時快取，不連網）
         version = (ROOT / 'VERSION').read_text(encoding='utf-8').strip()

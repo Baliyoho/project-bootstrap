@@ -114,6 +114,7 @@ class RepoSurfaceTests(Fixture):
         text = self.compare()
         self.assertIn('本機落後 origin/main 0 個 commit、領先 0 個', text)
         self.assertIn('未提交或未追蹤 0 個檔', text)
+        self.assertNotIn('HANDOFF.md 跟 origin 那份不同', text)
         self.assertIn('[facts] origin 上的 HANDOFF：- **工作中**：無（已交棒）', text)
         self.assertIn('（session 名用 <time>）', text)
 
@@ -137,6 +138,17 @@ class RepoSurfaceTests(Fixture):
         self.git('pull', '-q', '--ff-only')
         text = self.compare()
         self.assertIn('[facts] origin 上的 HANDOFF：- **工作中**：`desk-win` ／ `Codex CLI`', text)
+        self.assertNotIn('HANDOFF.md 跟 origin 那份不同', text)
+
+    def test_behind_with_newer_handoff(self):
+        # Q130：還沒 pull 時本機那份 HANDOFF 是舊的，每個接線都報出這個事實
+        other = self.other_clone()
+        self.handoff('- **工作中**：無（已交棒）\n\n## 未完成／下一步\n\n1. 新的第一項\n', other)
+        self.git('commit', '-q', '-am', 'handoff', cwd=other)
+        self.git('push', '-q', cwd=other)
+        text = self.compare()
+        self.assertIn('本機落後 origin/main 1 個 commit', text)
+        self.assertIn('本機 HANDOFF.md 跟 origin 那份不同', text)
 
     def test_same_machine_other_tool_with_the_same_identity_everywhere(self):
         # Since 2026-11-13 the hook prints the marker as it is and does not guess the tool;

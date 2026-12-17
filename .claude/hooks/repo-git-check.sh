@@ -45,11 +45,18 @@ if [ -z "$counts" ]; then
 fi
 behind=$(echo "$counts" | awk '{print $1}')
 ahead=$(echo "$counts" | awk '{print $2}')
-emit "[facts] 已 fetch：本機落後 origin/${branch} ${behind} 個 commit、領先 ${ahead} 個（origin=$(git rev-parse --short "origin/${branch}" 2>/dev/null)）；未提交或未追蹤 ${dirty} 個檔"
-
-# 第 3 行：origin 那份 HANDOFF 的「工作中」。讀 origin 的、不讀本機的：此刻還沒 pull，本機那份可能是舊的。
-# 照原文印出，不解析、不判讀；有幾列就說幾列，讓重複的欄位看得見。
+# 讀 origin 的、不讀本機的：此刻還沒 pull，本機那份可能是舊的。第 3 行也用這份。
 remote_handoff=$(git show "origin/${branch}:HANDOFF.md" 2>/dev/null)
+# 本機那份跟 origin 不同也是事實：落後時先讀本機那份，會照舊進度做事。
+stale=''
+if [ -n "$remote_handoff" ] && [ -f HANDOFF.md ] \
+  && [ "$(printf '%s' "$remote_handoff" | tr -d '\r')" != "$(tr -d '\r' < HANDOFF.md)" ]; then
+  stale='；本機 HANDOFF.md 跟 origin 那份不同'
+fi
+emit "[facts] 已 fetch：本機落後 origin/${branch} ${behind} 個 commit、領先 ${ahead} 個（origin=$(git rev-parse --short "origin/${branch}" 2>/dev/null)）；未提交或未追蹤 ${dirty} 個檔${stale}"
+
+# 第 3 行：origin 那份 HANDOFF 的「工作中」。
+# 照原文印出，不解析、不判讀；有幾列就說幾列，讓重複的欄位看得見。
 if [ -n "$remote_handoff" ]; then
   busy=$(printf '%s\n' "$remote_handoff" | grep -F '**工作中**')
   busy_n=$(printf '%s\n' "$busy" | grep -c '[^[:space:]]' || true)

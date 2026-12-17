@@ -224,6 +224,8 @@
 
 - **2026-12-17 handoff skill 入口補上分支交棒提醒**（Q129）：起因：Q125 把「半成品推到新分支後，切回原持有開工標記的分支更新交接檔」寫進 `mode-b.md`，macOS Antigravity CLI 重測 `v4-midway` 仍未達成；工具紀錄顯示它讀了 `SKILL.md`，沒照入口指示去讀 `mode-b.md`。選項：(a) 在 `SKILL.md` 交棒的提醒加一句並指向 `mode-b.md` B1；(b) 把 `AGENTS.md` 共用規則 2 改成寫進原分支的「工作分支」；(c) 不修，記為 Antigravity 行為差異。選 (a)（AI 建議）。只動 handoff skill 範本與全域副本，共用規則不變。出處：使用者在聊天中選定。涉及 1／F14、2／F15。
 
+- **2026-12-17 開場 `[facts]` 報出本機交接檔與 origin 不同**（Q130）：起因：macOS Antigravity CLI 的 `v4-device` 兩次未達成，都是快轉前讀了本機舊的 `HANDOFF.md`、快轉後沒重讀，照舊進度把已完成的項目當成第 1 項；它沒讀 handoff skill，只改 skill 看不到。選項：(a) 開場 hook 在本機 `HANDOFF.md` 跟 origin 那份不同時，於第 2 行另註這個事實，不增行、不下指示；(b) 共用規則 1 句尾加「同步後才讀 `HANDOFF.md`」，本 repo `AGENTS.md` 只剩 111 位元組；(c) 只改 `mode-a-stop.md`；(d) 不修。選 (a)（AI 建議）。改 `git-freshness.sh` 範本與本 repo 副本、`kit.md` 與 `mode-a.md` 的說明，共用規則不變。出處：使用者在聊天中選定。涉及 1／F14、2／F15、27／F16a。
+
 ## 前提變更
 
 改了其他分支也依賴的前提時記一筆：日期、哪個前提變了、連到決策紀錄那一筆。
