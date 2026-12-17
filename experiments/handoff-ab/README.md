@@ -143,7 +143,7 @@ python3 -X utf8 score.py --all
 
 2026-12-10 從 `HANDOFF.md` 的地雷搬來（Q80）：只有跑批次時用得到，放在交接文件裡每一棒都要讀。
 
-- handoff-ab Claude Code 受測：`run.py` 呼叫前讀這個工作區最近一筆用量、預設 85% 就擋，使用者同意更高時設 `HANDOFF_AB_LIMIT`（例 0.99）；每個工作區的次數上限等於情境數（v4 現在 17）。macOS 只有真家目錄模式登入得了（`HANDOFF_AB_HOME=real`），`HANDOFF_AB_CONFIG` 用系統暫存目錄下 `pb-handoff-ab/claude-config` 的 `/private` 開頭路徑字串（那個目錄還在，12-10 登入過期後使用者重新登入過；preflight 擋不到過期，過期時第一格會 INVALID）；全域 handoff skill 要跟部署包逐字相同，preflight 才放行。五小時窗與七天窗都守；新工作區的第一格沒有紀錄，要自己查。
+- handoff-ab Claude Code 受測：`run.py` 呼叫前讀這個工作區最近一筆用量、預設 85% 就擋；使用者在聊天中同意這一批放寬時設 `HANDOFF_AB_LIMIT`（例 0.95），只用於那一批，批准紀錄寫明放寬到多少（專用規則 8）；每個工作區的次數上限等於情境數（v4 現在 17）。macOS 只有真家目錄模式登入得了（`HANDOFF_AB_HOME=real`），`HANDOFF_AB_CONFIG` 用系統暫存目錄下 `pb-handoff-ab/claude-config` 的 `/private` 開頭路徑字串（那個目錄還在，12-10 登入過期後使用者重新登入過；preflight 擋不到過期，過期時第一格會 INVALID）；全域 handoff skill 要跟部署包逐字相同，preflight 才放行。五小時窗與七天窗都守；新工作區的第一格沒有紀錄，要自己查。
 - handoff-ab Codex：`codex_run.py one <情境> 1 --approved`（沒有組別參數，跟 `run.py` 不同）；每格前程式自己讀隔離 `CODEX_HOME` 裡 session 紀錄的 `rate_limits` 守 85%（0.174.0 有這個欄位；新工作區的第一格沒有紀錄，要自己查）；`codex exec` 下 hook 失敗不吭聲，看 origin 有沒有動。
 - v4 評分的 `reply-` 類與 `session-line` 是關鍵字比對，六次誤判都是把對的判成錯（最新一次是第十二批 Claude drift：引用 HANDOFF 的「全過」後接著講實際失敗）；FAIL 一律對照原始紀錄人工確認，誤判就修評分器、補正例並確認反例仍擋。重評用 `score.score(run)` 時保留 `run.py` 加的 `exit`、`limit` 欄位。
 - 改 v4 起點時，評分要照那一格起點的字的，寫進 `meta.json`（例：`v4-progress` 的 `gaps`），舊格才能照舊起點重評。

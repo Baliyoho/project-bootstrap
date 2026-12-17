@@ -39,7 +39,7 @@
 ## 地雷與注意事項
 
 - 約束文件提交前見[驗證器食譜](.claude/skills/verifier-change/SKILL.md#新增或改規則)。回報需求同列項次與 ID。跑 handoff-ab 前讀 `experiments/handoff-ab/README.md`「v4 批次的操作注意」。
-- `AGENTS.md` 12220 位元組，距 12 KiB 剩 68。Q116 維持 Q101。其他 clone 還有舊分支與標籤，勿用 `git push --all` 或 `--tags`。
+- `AGENTS.md` 12253 位元組，距 12 KiB 剩 35。Q116 維持 Q101。其他 clone 還有舊分支與標籤，勿用 `git push --all` 或 `--tags`。
 - 同步或發布前依專用規則 5 跳版，用新雜湊在 macOS 與 Windows 重驗。要觸發 Windows 接棒自動驗，先在 Mac 執行 `python3 -X utf8 tools/deploy_records.py verify` 並提交。
 - agy hook 從 `.agents/` 啟動，先從該處驗計數器，找不到檔案仍會呼叫模型。用新專案名與新起點。合成事件或串接提交、推送不能替代獨立拒推。
 - Mac 暫存 `agy-q132-ykCgxQ/runs/`：Q132 後 CLI `v4-device` 2／2 通過現場，勿清理。`agy-q129b-9se4lv/runs/`：Q132 調查前的 device 五格現場與 Q129 midway 兩格，勿清理。

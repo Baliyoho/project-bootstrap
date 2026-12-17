@@ -55,7 +55,7 @@
 6. 別處引用規則一律寫「共用規則 N」或「專用規則 N」，例外寫「例外 N」。[為什麼](docs/rationale.md#shared)
 7. 本 repo 只在 macOS 上修改與驗證。Windows 只為部署驗證（`tools/verify_bootstrap.py --deployed`）或使用者批准的產品實測接棒，只提交結果與 `HANDOFF.md`。驗證入口是 `python3 -X utf8 tools/verify_bootstrap.py`，不是部署出去的 `verify_state.py`；它自己決定跑快速或完整驗證，`--full` 強制完整。接棒跑一次，只記錄不修：直接跑 `python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`，它會印出 `HANDOFF.md` 全文，不必先讀；例：`--claim "Mac ／ Claude Code ／ ㊣　12.10.20｜待指派｜工作中｜交棒0次"`，要先載入改名工具的跟它同一次送出（Codex 桌面版直接用 `set_thread_title`）。交棒提交與改到約束文件的提交，提交前跑一次 `--staged`，exit 0 才提交。其他中途提交不必跑：要證明改對就自己跑，沒跑的照共用規則 12 報未驗證。`tools/repo_handoff.py` 的 `commit` 與 `handoff` 照這條自動決定。
     - 擋不到：Windows 上直接用 git 提交別的檔；手動提交時忘了跑；完整驗證漏列會改變結果的檔。[為什麼](docs/rationale.md#rule-4)
-8. 跑 handoff-ab 或其他拿模型實測制度的批次之前，每批標明用途、情境、工具、平台與預計呼叫數，等使用者批准才跑；同一個決策的對照實測累計不超過 24 次呼叫，拆批不重設；只用訂閱額度；任一用量窗到 85% 就停；不為制度維護常態並行多個 agent。
+8. 跑 handoff-ab 或其他拿模型實測制度的批次之前，每批標明用途、情境、工具、平台與預計呼叫數，等使用者批准才跑；同一個決策的對照實測累計不超過 24 次呼叫，拆批不重設；只用訂閱額度；任一用量窗到 85% 就停，使用者逐批同意可放寬；不為制度維護常態並行多個 agent。
     - 擋不到：用途標錯、帳本沒推、Codex 首格用量。[為什麼](docs/rationale.md#cost)
 
 ### 例外
