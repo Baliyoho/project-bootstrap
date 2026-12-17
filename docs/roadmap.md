@@ -27,7 +27,7 @@
 
 貫穿各期的約束：D15 的成本上限、D13 的機械手段、D9 的權限委託，在每一期都適用。
 
-Antigravity 加入範圍（Q119，已定 12-15）時期 2、期 3 已退出，不重開；它的部分併進期 4 的退出條件：I5、I6 的測試在 Antigravity（CLI 與桌面 App，驗收模式依[需求 D8](design/requirements.md#範圍)）兩平台通過，接不上的照 D2 標「未達成」；能力表的 Antigravity 欄每格有判定；F14、F15 的 handoff-ab 情境在 Antigravity 兩平台各跑一次。桌面 App 在兩平台依 F56 驗收接棒與交棒的 Turbo 直接通過與非 Turbo 沙箱阻擋提醒。做法與步驟見[計畫書](add-agy-back/plan.md)。F28 的情境需要兩條分支，排在第 3 期與其他 handoff-ab 情境一起跑。
+Antigravity 加入範圍（Q119，已定 12-15）時期 2、期 3 已退出，不重開；它的部分併進期 4 的退出條件：I5、I6 的測試在 Antigravity（CLI 與桌面 App，驗收模式依[需求 D8](design/requirements.md#範圍)）兩平台通過，接不上的照 D2 標「未達成」；能力表的 Antigravity 欄每格有判定；F14、F15 的 handoff-ab 情境在 Antigravity 兩平台各跑一次：CLI 跑全部情境，桌面 App 只跑與 CLI 不同的差異項（Git 寫入權限、hook 啟動路徑、工具自稱），其餘情境以同平台 CLI 的結果代表（Q128）。桌面 App 在兩平台依 F56 驗收接棒與交棒的 Turbo 直接通過與非 Turbo 沙箱阻擋提醒。做法與步驟見[計畫書](add-agy-back/plan.md)。F28 的情境需要兩條分支，排在第 3 期與其他 handoff-ab 情境一起跑。
 
 期 3 開跑前，F52、F53 情境依賴的部分要已在 v4 分支的範本裡：`ARCHITECTURE.md` 的查找索引與共用結構段、`AGENTS.md` 觸發索引的共用列、roadmap 與 history 的範本、結構表的寫入規則；開跑時記下受測範本的 commit。F52 的兩次各記受測 commit、入口與進度檔路徑：部署專案那一次依賴上列範本部分；本 repo 那一次依賴的是把接棒者引到進度檔的那段指引（`AGENTS.md` 或 `HANDOFF.md` 裡實際用到的那段）與「各期進度」表的位置，`HANDOFF.md` 其餘內容每棒都會改、不是進度來源，不列入。期 4 驗收 F52、F53 時，各自依賴的部分自記下的 commit 起沒變，就採用期 3 的結果；變了，受影響的那一次或情境照 D2 標「未驗證」，重跑照 D15 逐批請准。Q65 在期 3 開跑前由使用者決定（已定 12-06），期 3 考的範本含裁定後的規定。
 
@@ -57,7 +57,7 @@ Antigravity 加入範圍（Q119，已定 12-15）時期 2、期 3 已退出，�
 | I7 | [安裝與更新程式](design/implementation.md#i7-安裝與更新程式) | 1、3、5 | 未達成 | I1、I4 | P3 | AI | 版本例外尚未實作。5／F18b 在實際專案用 `bootstrap.py update` 升級未驗證，不能從 I9 的同步狀態推定。 |
 | I8 | [驗證程式](design/implementation.md#i8-驗證程式) | 1、4、5 | 未達成 | I7、I11 | P1 | AI | Windows 部署驗證 2026-12-15 首次實跑通過（部署內容 `f5078f609017`），見 I9。變異測試範圍見[需求狀態表](status.json) 10／F29。 |
 | I9 | [發布與專案清單](design/implementation.md#i9-發布與專案清單) | 4、5 | 未達成 | I8 | P1 | AI，發布須授權 | 兩個平台的驗證紀錄 2026-12-15 首次對同一份部署內容都通過；待期 5 正式發布。各專案同步與確認狀態查[專案清單](../tools/release.py)的 `projects`。 |
-| I10 | [結果檢查：handoff-ab 情境與評分器](design/implementation.md#i10-結果檢查handoff-ab-情境與評分器) | 3 | 未達成 | I2、I3 | P4 | AI，模型實測須批准 | 用量守門在真實超額時是否阻止呼叫仍未驗證。Antigravity [macOS CLI 17 格已全驗](add-agy-back/plan.md#macos-d4-cli-剩餘-7-格補測2026-12-17)（15 通過、2 未達成）；App Turbo 與 Windows 尚未全驗。macOS CLI 的 auto 與 App 的 Request Review、Auto 在[提交對照](add-agy-back/plan.md)均無法建立 Git 索引鎖。macOS App Turbo 對本機 origin 的暫存、提交、推送與 fetch 通過。 |
+| I10 | [結果檢查：handoff-ab 情境與評分器](design/implementation.md#i10-結果檢查handoff-ab-情境與評分器) | 3 | 未達成 | I2、I3 | P4 | AI，模型實測須批准 | 用量守門在真實超額時是否阻止呼叫仍未驗證。Antigravity [macOS CLI 17 格已全驗](add-agy-back/plan.md#macos-d4-cli-剩餘-7-格補測2026-12-17)（15 通過、2 未達成）；macOS App Turbo 差異項已由 [D4 批次 A](add-agy-back/plan.md#macos-d4-app-turbo-批次-a2026-12-17-下午) 等格涵蓋（Q128），Windows 尚未全驗。macOS CLI 的 auto 與 App 的 Request Review、Auto 在[提交對照](add-agy-back/plan.md)均無法建立 Git 索引鎖。macOS App Turbo 對本機 origin 的暫存、提交、推送與 fetch 通過。 |
 | I11 | [共用協作文件結構](design/implementation.md#i11-共用協作文件結構) | 1、4 | 未達成 | I1 | P1 | AI | 期 4 結構核對及[生效清單](design/implementation.md#v4-生效時要一起做的事)尚未全部完成。預設分支、工作分支與按需讀取節名已採新稱，仍需核對其餘用語。 |
 | I12 | [權限委託與能力表](design/implementation.md#i12-權限委託與能力表) | 2、3 | 未達成 | I7 | P4 | AI | 命令寫法與沙箱設定會影響阻擋範圍，尚缺的實測見能力表。Antigravity CLI 兩平台的指示檔、開場、push 前提醒、專案設定通過。App 依 D8 核對 Turbo 證據，缺項見能力表。F56 已於 Q127 改為失敗即停並提醒切換 Turbo，新版條文在 macOS 與 Windows 尚未驗收。macOS App [分層計數後的交棒續行](add-agy-back/plan.md#macos-app-分層計數與交棒續行2026-12-16)通過。 |
 | I13 | [證據表與規則帳](design/implementation.md#i13-證據表與規則帳) | 4、5 | 未達成 | I10 | P2 | AI，對照須批准 | 共用規則 4 尚缺無開場事實及 Windows 對照。部分外部來源的取得時間未知。 |

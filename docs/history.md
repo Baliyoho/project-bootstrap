@@ -220,6 +220,8 @@
 
 - **2026-12-17 Antigravity 桌面 App 68／F56 改為不預問、遇 `.git/` 寫入遭拒才停下提醒切換 Turbo**（Q127）：起因：官方 API、hook 與殼層環境變數均無權限模式欄位，每次接棒與交棒前都要使用者人工確認 Turbo 造成日常操作過於煩瑣；而 Request Review／Auto 開啟終端沙箱時，`git fetch`／`git add`／`git commit` 寫入 `.git/` 會立刻報 `Operation not permitted`，本身就能安全攔截且不產生半成品提交。選項：(a) 修訂 68／F56 與 `env.md` 等 handoff 程序，取消事前詢問，直接執行 Git 步驟，僅於 `.git/` 寫入遭拒時暫停並提醒使用者核對或切換至 Turbo，維持不自行切換模式；(b) 改為只在新對話首次接棒問一次。選 (a)（AI 建議）。部分取代 2026-12-16 Q122。出處：使用者在聊天中決定。涉及 68／F56。
 
+- **2026-12-17 Antigravity 桌面 App 的 handoff-ab 只跑差異項**（Q128）：起因：macOS CLI 已跑完 17 格；App 與 CLI 用同一套模型與指示檔，差別在 Git 寫入權限（Turbo）、hook 啟動路徑與工具自稱，剩下情境測的主要是模型判斷，在 App 再跑多半重複 CLI 的結果。選項：(a) 路線圖期 4 的「兩平台各跑一次」解讀為 CLI 跑全部情境、App 只跑差異項，其餘以同平台 CLI 結果代表；(b) App 也補滿全部情境。選 (a)（AI 建議）。macOS App 剩下的 drift、midway、secret、decide、routine 不跑，修改的驗證改為先小規模驗證、再逐步擴大。更新[路線圖](roadmap.md)期 4。出處：使用者在聊天中決定。涉及 1／F14、2／F15。
+
 ## 前提變更
 
 改了其他分支也依賴的前提時記一筆：日期、哪個前提變了、連到決策紀錄那一筆。
