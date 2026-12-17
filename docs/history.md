@@ -226,6 +226,8 @@
 
 - **2026-12-17 開場 `[facts]` 報出本機交接檔與 origin 不同**（Q130）：起因：macOS Antigravity CLI 的 `v4-device` 兩次未達成，都是快轉前讀了本機舊的 `HANDOFF.md`、快轉後沒重讀，照舊進度把已完成的項目當成第 1 項；它沒讀 handoff skill，只改 skill 看不到。選項：(a) 開場 hook 在本機 `HANDOFF.md` 跟 origin 那份不同時，於第 2 行另註這個事實，不增行、不下指示；(b) 共用規則 1 句尾加「同步後才讀 `HANDOFF.md`」，本 repo `AGENTS.md` 只剩 111 位元組；(c) 只改 `mode-a-stop.md`；(d) 不修。選 (a)（AI 建議）。改 `git-freshness.sh` 範本與本 repo 副本、`kit.md` 與 `mode-a.md` 的說明，共用規則不變。出處：使用者在聊天中選定。涉及 1／F14、2／F15、27／F16a。
 
+- **2026-12-17 handoff skill 入口補上快轉後重讀交接檔**（Q131）：起因：Q130 後 macOS Antigravity CLI 重跑 `v4-device` 1／2 通過；未達成那格讀了 `SKILL.md`、開場也報出本機交接檔與 origin 不同，快轉成功後仍沒重讀 `HANDOFF.md`。選項：(a) 在 `SKILL.md` 加一句接棒提醒並指向 `mode-a-stop.md` A1，同表「落後」列寫明重讀；(b) 記為 Antigravity 行為差異。選 (a)（AI 建議，比照 Q129）。只動 handoff skill 範本與全域副本，共用規則不變。出處：使用者在聊天中選定。涉及 1／F14、2／F15、27／F16a。
+
 ## 前提變更
 
 改了其他分支也依賴的前提時記一筆：日期、哪個前提變了、連到決策紀錄那一筆。

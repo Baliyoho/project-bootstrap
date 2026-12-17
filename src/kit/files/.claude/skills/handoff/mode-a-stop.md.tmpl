@@ -36,7 +36,7 @@ git status -sb && git fetch origin && git status -sb && git log --oneline -3
 
 | 看到 | 動作 |
 |---|---|
-| 乾淨、落後 origin | `git pull --ff-only` 後繼續 |
+| 乾淨、落後 origin | `git pull --ff-only` 後重讀 `HANDOFF.md` 再繼續 |
 | 乾淨、與 origin 一致 | 直接繼續 |
 | 乾淨但 ahead-only（ahead > 0、behind = 0） | **停**：列出未推送 commit 與來源，等待使用者指示；不得自動 push、reset 或把它當成已同步 |
 | fetch 失敗（非零退出） | **停**：保留錯誤輸出，遠端新鮮度未知；不得用舊 tracking ref 宣稱同步完成 |

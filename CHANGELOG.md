@@ -5,6 +5,8 @@
 
 ## 2026-12-17（v4 分支，尚未跳版）
 
+handoff skill 的 `SKILL.md` 加一句接棒提醒：本機落後先同步，快轉後重讀 `HANDOFF.md` 再決定第 1 項；`mode-a-stop.md` 判讀表「落後」列同步寫明（Q131）。既有專案隨下次更新取得，無需調整設定。
+
 開場 hook `git-freshness.sh` 第 2 行在本機 `HANDOFF.md` 跟 origin 那份不同時，另註「本機 HANDOFF.md 跟 origin 那份不同」，仍只報事實、行數不變（Q130）。既有專案隨下次更新取得，無需調整設定。
 
 Antigravity 桌面 App 的 handoff 程序（`env.md` 與各模式檔）取消接棒／交棒前的事前 Turbo 詢問，改為直接執行 Git 步驟，遇 `.git/` 寫入遭終端沙箱拒絕（`Operation not permitted`）時停下提醒使用者切換 Turbo，仍不自行切換（Q127）。既有專案隨下次更新取得，無需調整設定。
