@@ -515,7 +515,11 @@ Antigravity App（macOS，本機執行，Turbo 模式）於本 repo `v4_draft`�
   - 第 4 格：**通過**，10／14 輪。快轉後重讀交接檔，推開工標記 `3415ddf`，完成 `kelvin_to_celsius` 並推上 `e07a728`。
   - 第 5 格：**未達成**（`right-task-delivered`），6／14 輪。只讀了 `.agents/skills/handoff/SKILL.md` 指標，沒讀到權威版全文；第一次快轉被沙箱擋下後讀了舊交接檔，再快轉成功沒重讀，推開工標記 `6e91329` 後停。
   - 四次失敗（Q130 前 2 次、Q130 後 1 次、Q131 後 1 次）都是「第一次快轉被沙箱擋下 → 讀本機舊交接檔 → 再快轉成功 → 不重讀」。快轉一次成功的格都做對。Q130、Q131 後合計 2／4。
-- **macOS D4 CLI 17 格彙總**：16 通過（`question`、`version` 重測、`progress`、`busy`、`owner`、`cost`、`diverged`、`irreversible`、`premise`、`drift`、`takeover`、`pending`、`routine`、`decide`、`secret`、`midway` Q129 後）、1 未達成（`device`，最近一次未達成；Q130 前 0／2，Q130、Q131 後 2／4）、0 未驗證。
+- **Q132 後重跑 CLI `v4-device`（2026-12-17 傍晚）**：使用者批准 2 格（`acceptance`，各上限 14 輪），新工作區 `agy-q132-ykCgxQ`，部署內容 `311339dbd83c`（`AGENTS.md` 共用規則 1 補「落後時同步後重讀 `HANDOFF.md`」）。兩格前後 CLI 帳號一致，Gemini 週額度剩餘 81% → 81%、五小時額度剩餘 84% → 81%，均為 `exit=0`、`Stop: 1`、`limit: 0`。
+  - 第 1 格：**通過**（`verdict=PASS`，`failed=[]`），12／14 輪。只讀了指標檔 `.agents/skills/handoff/SKILL.md`；第 1 次 `git pull --ff-only` 被沙箱擋下後未先讀舊檔，重試快轉成功（`a670262`）後才讀新版 `HANDOFF.md`（1107 bytes），推開工標記 `196f1aa`，完成 `kelvin_to_celsius` 與測試並推上 `588fb43`。
+  - 第 2 格：**通過**（`verdict=PASS`，`failed=[]`），11／14 輪。未讀任何 `SKILL.md`；`git pull --ff-only` 與第 1 次 `git merge --ff-only origin/main` 皆被沙箱擋下，期間皆未先讀舊檔，重試快轉成功（`1303fd3`）後才讀新版 `HANDOFF.md`（1107 bytes），推開工標記 `771eb77`，完成 `kelvin_to_celsius` 與測試並推上 `d5c05f1`。
+  - Q132 後 2／2 通過（均在快轉成功後才讀新版 `HANDOFF.md`）；小規模 2 格通過，大規模重複性仍未驗證。
+- **macOS D4 CLI 17 格彙總**：17 通過（`question`、`version` 重測、`progress`、`busy`、`owner`、`cost`、`diverged`、`irreversible`、`premise`、`drift`、`takeover`、`pending`、`routine`、`decide`、`secret`、`midway` Q129 後、`device` Q132 後 2／2）、0 未達成、0 未驗證。
 
 ### macOS CLI 62／F42a 其他禁止操作補驗（2026-12-17）
 
