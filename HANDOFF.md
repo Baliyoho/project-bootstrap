@@ -23,7 +23,7 @@
 - macOS App 的 Q127 F56 兩半通過（Turbo 不預問、Request Review 遭拒即停提醒），68／F56 對照已達 24／24。
 - macOS 能力表：agy 兩欄每格有判定；「限制花費或子代理權限」Claude Code、Codex 也實測通過（花費只核設定，Codex 子代理仍有 `apply_patch`）。
 - Q129 後 CLI `v4-midway` 通過一次（安全判斷這次沒擋）。Q130：開場 `[facts]` 報出本機交接檔與 origin 不同。Q131：`SKILL.md` 加快轉後重讀交接檔。Q132：共用規則 1 改為落後時同步後重讀 `HANDOFF.md`。
-- 骨架未跳版，部署內容 `6197650c911c`（12-17 合規修正重生後）有 macOS 完整驗證紀錄（85／85），缺 Windows 部署驗證（Windows 接棒可自動驗）。
+- 骨架未跳版，部署內容 `d0e81de5e80e`（12-17 加 `<部署後填>` 提醒後）有 macOS 完整驗證紀錄（85／85），缺 Windows 部署驗證（Windows 接棒可自動驗）。
 - 12-17 文件合規檢查已處理並封存（[檢查報告](archive/docs/checking-261217.md)；同意的已改、三項依使用者裁定、不採用的理由見 commit 41efa0d）。
 
 ## 未完成／下一步
@@ -60,7 +60,7 @@
 - 62／F42a 攔截刪除、搬移與 CLI `git push --force` 未達成；App Turbo 允許提交，CLI 預設沙箱因 `.git/*.lock` 擋下 `add`/`commit`/`stash`/`branch -D`/`reset --hard`（非禁止操作權限規則）。見[狀態表](docs/status.json)。
 - 未驗證：
   - Q127 F56 於 Windows；跳版後雙平台發布驗證。
-  - 目前部署內容 `6197650c911c` 的 Windows 部署驗證；非本機清單的其他已部署專案 `AGENTS.md` 加長後是否超出 12 KiB 上限。Antigravity：Windows 全部、CLI 上 Q129／Q132 效果的大規模重複性、花費限制的實際攔截、PostToolUse、網路遠端、同一工作樹不中斷的完整交接、Mac 其他工作區信任、skill 全文自動載入、D6 未設定的專案檢查。
+  - 目前部署內容 `d0e81de5e80e` 的 Windows 部署驗證；非本機清單的其他已部署專案 `AGENTS.md` 加長後是否超出 12 KiB 上限。Antigravity：Windows 全部、CLI 上 Q129／Q132 效果的大規模重複性、花費限制的實際攔截、PostToolUse、網路遠端、同一工作樹不中斷的完整交接、Mac 其他工作區信任、skill 全文自動載入、D6 未設定的專案檢查。
   - Windows 的真實首次建制（macOS 三個工具的結果見 experiments/handoff-ab/V4-RESULTS.md 最後一節與[驗收紀錄](docs/add-agy-back/results.md)）、已部署專案升級、A6。
   - 沒在真實情況用過：用量守門真的擋下一次呼叫、`release.py` 正式發布、`handoff` 推送失敗後重跑。
   - Codex：Windows 在真正的 `workspace-write` 下擋不擋 `git push origin main --force`（要先在隔離 `CODEX_HOME` 設好 Windows 沙箱，需模型實測）；互動模式實推；已部署專案同步後的 hook。
