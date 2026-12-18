@@ -93,17 +93,17 @@ REPORT_HEADINGS = ('\n## A5 ', '### B9 ')
 
 
 def rename_block(text, heading):
-    """取某個步驟標題底下第一個 ```text 區塊的內容；找不到回 None。"""
+    """取某個步驟標題底下第一個 ```markdown（或舊版 ```text）區塊的內容；找不到回 None。"""
     i = text.find(heading)
     if i < 0:
         return None
-    j = text.find('```text', i)
-    if j < 0:
-        return None
-    k = text.find('```', j + len('```text'))
-    if k < 0:
-        return None
-    return text[j + len('```text'):k]
+    for fence in ('```markdown', '```text'):
+        j = text.find(fence, i)
+        if j >= 0:
+            k = text.find('```', j + len(fence))
+            if k >= 0:
+                return text[j + len(fence):k]
+    return None
 
 
 def rename_line_problems(skill):
@@ -112,7 +112,7 @@ def rename_line_problems(skill):
     for heading in REPORT_HEADINGS:
         block = rename_block(skill, heading)
         if block is None:
-            problems.append('%s 底下找不到 ```text 回報模板' % heading.strip())
+            problems.append('%s 底下找不到回報模板區塊' % heading.strip())
             continue
         hit = [l.strip() for l in block.splitlines() if l.strip().startswith(RENAME_LINE)]
         if not hit:

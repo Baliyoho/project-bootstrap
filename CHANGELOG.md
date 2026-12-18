@@ -7,6 +7,8 @@
 
 ### 2026-12-18
 
+handoff skill 的 `mode-a.md`（A5）與 `mode-b.md`（B9）回報模板改為 Markdown 條列（`session：` 獨立成段），避免在標準 Markdown UI 因單換行折疊而黏成一段。已部署專案升級時自動更新 skill，無需調整設定。
+
 `README.md` 協作方式區段補上常用說法表（建制／接棒／交棒／自檢／覆核）。已部署專案升級時自動更新協作方式區段，無需調整設定。
 
 共用的 hook 與 skill 內容搬到工具中立的 `.bootstrap/`（Q117、Q138）：`.bootstrap/hooks/` 放四支腳本（開場、push 前、Antigravity 轉接、Codex Windows 啟動器），`.bootstrap/handoff/` 放交接程序六個檔，`.bootstrap/self-check/` 放自檢程序與報告範本。`.claude/skills/handoff/SKILL.md`、`.claude/skills/self-check/SKILL.md` 改成指標，跟 `.agents/skills/` 的指標一樣。`tools/check_system.py` 留在原位。已部署專案升級時（`bootstrap.py update` 或 `sync_project.py`）補上新位置、接線換成新路徑；舊位置的檔內容是發布過的版本就刪，改過的留著並列 `MIGRATE`，請人工比對後處理。Codex 接線改過，升級後要重新審核 hook。
