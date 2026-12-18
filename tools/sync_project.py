@@ -466,6 +466,27 @@ def repair_headings(authority, text, rel, plan):
     return text, notes
 
 
+def repair_roadmap_columns(text):
+    """把 v3 路線圖項目表的舊欄名「誰」改成 v4 的「誰能動」（通則 3：依對照改舊名）。"""
+    visible = document_lines(text)
+    start = next((i for i, l in enumerate(visible) if l == '## 項目'), None)
+    if start is None:
+        return text, []
+    raw = text.split('\n')
+    changed = False
+    for i in range(start + 1, len(raw)):
+        if visible[i].startswith('## '):
+            break
+        line = visible[i].strip()
+        if '|' not in line:
+            continue
+        cells = [c.strip() for c in line.strip('|').split('|')]
+        if {'ID', '項目', '狀態', '相依', '優先', '誰'} <= set(cells) and '誰能動' not in cells:
+            raw[i] = re.sub(r'(\|\s*)誰(\s*\|)', r'\1誰能動\2', raw[i], count=1)
+            changed = True
+    return ('\n'.join(raw), ['項目表欄名「誰」改「誰能動」']) if changed else (text, [])
+
+
 def ensure_busy_field(text):
     """在「Git 狀態」那節補上「工作中」欄位。已經有就不動。"""
     visible = document_lines(text)
@@ -809,6 +830,9 @@ def sync_region_file(project, gen, plan, rel):
     if rel.endswith('.md'):
         text, repairs = repair_headings(authority, text, rel, plan)
         notes.extend(repairs)
+    if rel == 'docs/roadmap.md':
+        text, col_notes = repair_roadmap_columns(text)
+        notes.extend(col_notes)
     if text == cur:
         plan.ok('%s（%s已是權威版）' % (rel, '、'.join('「%s」' % n for n, _ in REGIONS[rel])))
         return cur

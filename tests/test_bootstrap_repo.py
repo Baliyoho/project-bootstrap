@@ -880,6 +880,82 @@ class BootstrapRepoTests(unittest.TestCase):
         occupied = pre_push()
         self.assertEqual(occupied.returncode, 0, occupied.stdout + occupied.stderr)
 
+    def test_roadmap_multi_tables_and_legacy_column_migration(self):
+        """路線圖「## 項目」分多張子表（### 分組）時每張都要讀、ID 跨子表不可重複；
+        update 把舊欄名「誰」改成「誰能動」（通則 3）。"""
+        target, _ = self.deployed_with_origin('roadmap_multi')
+        rm = target / 'docs/roadmap.md'
+        text = rm.read_text(encoding='utf-8')
+        head = text.split('## 項目')[0]
+        rm.write_text(
+            head
+            + '## 項目\n\n### 一、基礎\n\n'
+            + '| ID | 項目 | 狀態 | 相依 | 優先 | 誰 |\n'
+            + '|---|---|---|---|---|---|\n'
+            + '| R1 | 第一項 | 通過 | 無 | P1 | AI |\n\n'
+            + '### 二、進階\n\n'
+            + '| ID | 項目 | 狀態 | 相依 | 優先 | 誰 |\n'
+            + '|---|---|---|---|---|---|\n'
+            + '| R2 | 第二項 | 未驗證 | R1 | P2 | AI |\n',
+            encoding='utf-8',
+            newline='',
+        )
+        hf = target / 'HANDOFF.md'
+        hf.write_text(hf.read_text(encoding='utf-8').replace('## 目前進度\n', '## 目前進度\n\n- 正在做 R2。\n'),
+                      encoding='utf-8', newline='')
+
+        upd = self.bootstrap('update', '--target', str(target), '--write')
+        self.assertEqual(upd.returncode, 0, upd.stdout + upd.stderr)
+        migrated = rm.read_text(encoding='utf-8')
+        self.assertEqual(migrated.count('| 誰能動 |'), 2)
+        self.assertNotIn('| 誰 |', migrated)
+
+        chk = subprocess.run([sys.executable, '-X', 'utf8', 'tools/check_system.py'],
+                             cwd=target, capture_output=True, text=True)
+        self.assertEqual(chk.returncode, 0, chk.stdout + chk.stderr)
+
+        # 反例：跨子表 ID 重複仍要擋下
+        rm.write_text(migrated.replace('| R2 |', '| R1 |'), encoding='utf-8', newline='')
+        bad = subprocess.run([sys.executable, '-X', 'utf8', 'tools/check_system.py'],
+                             cwd=target, capture_output=True, text=True)
+        self.assertEqual(bad.returncode, 2, bad.stdout + bad.stderr)
+        self.assertIn('ID 重複：R1', bad.stdout)
+
+    def test_history_edit_ok_exempts_only_listed_commit(self):
+        """HISTORY_EDIT_OK 只豁免列入的完整 commit hash，其他改了歷史舊筆的 commit 仍擋下。"""
+        target, _ = self.deployed_with_origin('hist_ok')
+        hist = target / 'docs/history.md'
+        base = hist.read_text(encoding='utf-8')
+        hist.write_text(base + '\n- **2026-12-18 測試決定**：初版。狀態：生效。\n', encoding='utf-8', newline='')
+        self.git(target, 'commit', '-qam', 'docs: 新增決定')
+        hist.write_text(base + '\n- **2026-12-18 測試決定**：改了舊筆正文。狀態：生效。\n', encoding='utf-8', newline='')
+        self.git(target, 'commit', '-qam', 'docs: 改舊筆')
+        edited_hash = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=target, text=True).strip()
+
+        def run_check():
+            return subprocess.run([sys.executable, '-X', 'utf8', 'tools/check_system.py'],
+                                  cwd=target, capture_output=True, text=True)
+
+        # 未豁免 → 擋下
+        r1 = run_check()
+        self.assertEqual(r1.returncode, 2, r1.stdout + r1.stderr)
+        self.assertIn('改了舊筆', r1.stdout)
+
+        # 豁免錯的 hash → 仍擋下（反例）
+        cs = target / 'tools/check_system.py'
+        orig_cs = cs.read_text(encoding='utf-8')
+        cs.write_text(orig_cs.replace('HISTORY_EDIT_OK = ()', "HISTORY_EDIT_OK = ('" + '0' * 40 + "',)", 1),
+                      encoding='utf-8', newline='')
+        r2 = run_check()
+        self.assertEqual(r2.returncode, 2, r2.stdout + r2.stderr)
+        self.assertIn('改了舊筆', r2.stdout)
+
+        # 豁免正確的 hash → 放行
+        cs.write_text(orig_cs.replace('HISTORY_EDIT_OK = ()', f"HISTORY_EDIT_OK = ('{edited_hash}',)", 1),
+                      encoding='utf-8', newline='')
+        r3 = run_check()
+        self.assertEqual(r3.returncode, 0, r3.stdout + r3.stderr)
+
 
 if __name__ == '__main__':
     unittest.main()

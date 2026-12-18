@@ -5,6 +5,8 @@
 
 ## 2026-12-18（v4 分支，尚未跳版）
 
+`tools/check_system.py` 支援路線圖「## 項目」下多張子表（如依 `###` 分組）並在專案設定區新增 `HISTORY_EDIT_OK`（豁免已推送且不能改寫歷史的舊筆改動 commit）；`sync_project.py` 與 `bootstrap.py update` 升級時自動把 v3 路線圖項目表舊欄名「誰」改成「誰能動」。既有專案隨下次更新取得，有歷史舊筆豁免需求的專案可把完整 commit hash 填入 `HISTORY_EDIT_OK`。
+
 handoff skill 的 `env.md` 補錄 Windows Antigravity CLI（1.5.31／1.5.32／1.6.0）預設 `auto` 沙箱封鎖與 1.6.0 headless 串接指令遭 safety-gate 自動拒權的現象與建議。既有專案隨下次更新取得，無需調整設定。
 
 ## 2026-12-17（v4 分支，尚未跳版）

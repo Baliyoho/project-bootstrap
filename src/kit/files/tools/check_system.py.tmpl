@@ -108,6 +108,8 @@ LINK_OK_PATHS = ()
 PLACEHOLDER_GLOBS = ('*.md', '*.py', '*.sh', '*.json', '.gitignore', '.gitattributes')
 # 豁免路徑。專案若真的有檔案會用到上面那些名字當樣板變數，把該檔或該目錄加進來。
 PLACEHOLDER_OK_PATHS = ()
+# 已推送、改了歷史紀錄舊筆、又不能改寫歷史的 commit（完整 hash）。每加一筆都要在 docs/history.md 記原因。
+HISTORY_EDIT_OK = ()
 # ── 專案設定結束 ──────────────────────────────────────────────
 # 以上依專案調整，以下與權威版一致。`tools/sync_project.py` 升級本檔時，會把上面這一段
 # 原樣留下、只換掉其餘部分——沒有這個標記它就得用啟發式猜邊界，而猜錯就是把專案自己的
@@ -606,24 +608,24 @@ def plain_cell(cell):
 
 
 def roadmap_table(text):
-    """讀取項目表，保留專案加的欄。先檢查每列，再用 ID 集合查交接引用。"""
+    """讀取項目表，保留專案加的欄。支援「## 項目」下分多張子表（如依 ### 分組）。先檢查每列，再用 ID 集合查交接引用。"""
     ids, bad = set(), []
     required = ('ID', '項目', '狀態', '相依', '優先', '誰能動')
     lines = text.splitlines()
     start = next((i for i, line in enumerate(strip_code(text).splitlines()) if line.rstrip() == ROADMAP_ITEMS), None)
     if start is None:
         return ids, ['路線圖缺少項目段落']
-    header = None
+    header, found_table = None, False
     for n, line in enumerate(lines[start + 1:], start + 2):
         if line.startswith('## '):
             break
         line = line.strip()
         if '|' not in line:
-            if header is not None:
-                break
+            header = None
             continue
         cells = [s.strip() for s in re.split(r'(?<!\\)\|', line.removeprefix('|').removesuffix('|'))]
         if header is None:
+            found_table = True
             header = [plain_cell(c) for c in cells]
             for name in required:
                 if header.count(name) != 1:
@@ -641,7 +643,7 @@ def roadmap_table(text):
             bad.append('項目表第 %d 行 ID 重複：%s' % (n, cell))
         else:
             ids.add(cell)
-    if header is None:
+    if not found_table:
         bad.append('路線圖缺少項目表')
     return ids, bad
 
@@ -689,7 +691,10 @@ def check_history_edits():
     if git_out('rev-parse', '--verify', '-q', 'HEAD') is None:
         return [], None
     bad = []
+    ok = set(globals().get('HISTORY_EDIT_OK', ()))
     for c in (git_out('log', '--no-merges', '--format=%H', 'HEAD', '--', HISTORY_FILE) or '').split():
+        if c in ok:
+            continue
         before = git_out('show', c + '^:' + HISTORY_FILE)
         if before is None:
             continue
