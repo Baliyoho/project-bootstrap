@@ -1045,8 +1045,8 @@
       "result": "未驗證",
       "scope": "v4 強度：留痕（項次 52）",
       "origin": "需求 v4（docs/design/requirements.md）項次 52；2026-12-18 新增",
-      "unknown": "部署版 self-check 食譜、固定報告範本與內嵌於文件指南的設計原則剛導入，待完成實裝測試與雙平台部署驗證；部署專案真實模型實跑自檢與覆核未驗證。",
-      "next": "完成範本實裝、驗證器與測試，併入期 5 跳版做雙平台部署驗證",
+      "unknown": "`v2026-12-18` 舊路徑已隨期 5 通過雙平台部署驗證並同步至 7 個專案；Q117 將自檢搬至 `.bootstrap/self-check/` 後，新雜湊 `f09f3a932292` 已於 macOS 完整驗證通過，待 Windows `--deployed` 補驗。部署專案由真實模型實跑自檢與覆核未驗證。",
+      "next": "Windows 補驗 `2026-12-18.1` 新雜湊 `f09f3a932292` 通過後改判通過",
       "evidence": [
         {
           "path": "src/kit/files/.bootstrap/self-check/SKILL.md.tmpl",
