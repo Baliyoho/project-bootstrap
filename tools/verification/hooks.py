@@ -749,7 +749,7 @@ def step_codex_windows(dest, tmp):
 
     if os.name != 'nt':
         return True  # batch 執行只適用 Windows；其他平台仍跑上面的接線與升級測試。
-    fixture = tmp / 'Codex 空白路徑' / '.claude/hooks'
+    fixture = tmp / 'Codex 空白路徑' / '.bootstrap/hooks'
     fixture.mkdir(parents=True)
     shim = fixture / 'codex-hook.cmd'
     shim.write_bytes(raw)
