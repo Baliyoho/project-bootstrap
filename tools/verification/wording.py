@@ -87,27 +87,32 @@ def agents_stop_problems(agents):
 RENAME_LINE = 'session：'
 
 
+# 有回報模板的兩個步驟。A5 的模板只在 mode-a.md 的「## A5」（2026-12-18 Q115：正常接棒的步驟只留一份）；
+# 前面接換行，才不會先找到 mode-a-stop.md 的「### A5」。
+REPORT_HEADINGS = ('\n## A5 ', '### B9 ')
+
+
 def rename_block(text, heading):
-    """取某個步驟標題底下第一個 ```text 區塊的內容；找不到回 None。"""
+    """取某個步驟標題底下第一個 ```markdown（或舊版 ```text）區塊的內容；找不到回 None。"""
     i = text.find(heading)
     if i < 0:
         return None
-    j = text.find('```text', i)
-    if j < 0:
-        return None
-    k = text.find('```', j + len('```text'))
-    if k < 0:
-        return None
-    return text[j + len('```text'):k]
+    for fence in ('```markdown', '```text'):
+        j = text.find(fence, i)
+        if j >= 0:
+            k = text.find('```', j + len(fence))
+            if k >= 0:
+                return text[j + len(fence):k]
+    return None
 
 
 def rename_line_problems(skill):
     """回傳問題清單；空清單＝兩個模板都把改名寫進去了。"""
     problems = []
-    for heading in ('### A5 ', '### B9 '):
+    for heading in REPORT_HEADINGS:
         block = rename_block(skill, heading)
         if block is None:
-            problems.append('%s 底下找不到 ```text 回報模板' % heading.strip())
+            problems.append('%s 底下找不到回報模板區塊' % heading.strip())
             continue
         hit = [l.strip() for l in block.splitlines() if l.strip().startswith(RENAME_LINE)]
         if not hit:
@@ -186,7 +191,7 @@ def session_resume_problems(skill, agents):
         '舊 session 要明確重新讀取新版 skill',
     )
     problems.extend('命名程序缺規則：' + rule for rule in required if rule not in naming)
-    for heading in ('### A5 ', '### B9 '):
+    for heading in REPORT_HEADINGS:
         block = rename_block(skill, heading) or ''
         session_line = next((l for l in block.splitlines() if l.strip().startswith(RENAME_LINE)), '')
         # 可改名與不適用兩邊都要留計數，避免沒有工具時默默丟失 N。
@@ -221,7 +226,7 @@ def step_session_resume(dest):
     )
     cases = [(rule, skill.replace(rule, ''), pointer) for rule in rules]
     cases.append(('AGENTS.md 續聊恢復規則', skill, pointer.replace(SESSION_RESUME_RULE, '')))
-    for heading in ('### A5 ', '### B9 '):
+    for heading in REPORT_HEADINGS:
         block = rename_block(skill, heading) or ''
         cases.append((heading + '計數', skill.replace(block, block.replace('交棒<N>次', '')), pointer))
     for name, changed_skill, changed_pointer in cases:
@@ -443,7 +448,7 @@ def step_flow_contract(dest, tmp):
     write_lf(work / 'file', 'local\n')
     must(['commit', '-qam', 'local'], work)
     # 本 repo 的 repo-git-check.sh 是 3.10 的逐字副本（「本 repo 開場 hook」逐位元組比對），不重跑。
-    scripts = [('部署 hook', read_lf(dest / '.claude/hooks/git-freshness.sh'))]
+    scripts = [('部署 hook', read_lf(dest / '.bootstrap/hooks/git-freshness.sh'))]
     issues = []
     # 2026-11-13（v3 D12）：部署出去的 hook 只報事實，「停下來」寫在 AGENTS.md 的共用規則 3；
     # 不准建議 rebase。
@@ -579,7 +584,7 @@ ENTRY_MUST = (
 SHARED_MUST = (
     '## 共用制度', '### 協作目標', '### 環境事實', '### 共用規則',
     '本機的檔案可能是舊的', '唯一的訊號是 origin 上 `HANDOFF.md` 的「工作中」那一行',
-    '`[facts]`', '開場 `[facts]` 有不正常的值，或使用者要求交棒時', '.claude/skills/handoff/',
+    '`[facts]`', '開場 `[facts]` 有不正常的值，或使用者要求交棒時', '.bootstrap/handoff/',
     'session 命名：工具能改名才做',
     '要先推成你自己', '推不上去就不算', '只讀、只回答問題的 session 不寫',
     '「工作分支」寫了分支名，就在那條分支上做', '`main` 上的測試要一直是過的',
@@ -603,7 +608,7 @@ SHARED_MUST = (
     '各寫一行 `session：<實際標題>`', '`session：不適用：<原因>；交棒<N>次`',
 )
 MODE_A_MUST = (
-    '印出幾行 `[facts]`', 'bash .claude/hooks/git-freshness.sh', '不要自己判斷「大概沒事」', '`mode-a-stop.md`',
+    '印出幾行 `[facts]`', 'bash .bootstrap/hooks/git-freshness.sh', '不要自己判斷「大概沒事」', '`mode-a-stop.md`',
     '切換後重做 A1', '都不能寫成通過',
     'session：㊣　<MM.DD.HH｜主題>｜工作中｜交棒<N>次（已改）／不適用：<本工具不能改名>；交棒<N>次',
     '只讀、只問問題的 session 不寫開工標記', '**工具欄不能省**', '遠端 SHA 跟 A1 記下的不同就停',

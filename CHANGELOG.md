@@ -3,6 +3,18 @@
 > 最後更新：2026-12-18
 > 新的在上面。每一條只寫範本改了什麼、已部署專案要做什麼。為什麼改：現行理由在 [docs/rationale.md](docs/rationale.md)，決定與被取代的理由在 [docs/history.md](docs/history.md)；2026-12-08 以前寫在本檔的理由與決定，整理在歷史紀錄的「整合時移出的內容」，原文用 `git show 1b3bb8a:CHANGELOG.md` 看。目前版本在 [src/kit/kit.md](src/kit/kit.md) 開頭的「版本」行；發布新一版時，把舊的版本行改寫成「前一版」移到本檔最上面。
 
+## 2026-12-18.1（工作分支 `q115-q117`，待雙平台驗證後發布）
+
+### 2026-12-18
+
+handoff skill 的 `mode-a.md`（A5）與 `mode-b.md`（B9）回報模板改為 Markdown 條列（`session：` 獨立成段），避免在標準 Markdown UI 因單換行折疊而黏成一段。已部署專案升級時自動更新 skill，無需調整設定。
+
+`README.md` 協作方式區段補上常用說法表（建制／接棒／交棒／自檢／覆核）。已部署專案升級時自動更新協作方式區段，無需調整設定。
+
+共用的 hook 與 skill 內容搬到工具中立的 `.bootstrap/`（Q117、Q138）：`.bootstrap/hooks/` 放四支腳本（開場、push 前、Antigravity 轉接、Codex Windows 啟動器），`.bootstrap/handoff/` 放交接程序六個檔，`.bootstrap/self-check/` 放自檢程序與報告範本。`.claude/skills/handoff/SKILL.md`、`.claude/skills/self-check/SKILL.md` 改成指標，跟 `.agents/skills/` 的指標一樣。`tools/check_system.py` 留在原位。已部署專案升級時（`bootstrap.py update` 或 `sync_project.py`）補上新位置、接線換成新路徑；舊位置的檔內容是發布過的版本就刪，改過的留著並列 `MIGRATE`，請人工比對後處理。Codex 接線改過，升級後要重新審核 hook。
+
+新增交接程式 `.bootstrap/handoff.py`（Q115）：`takeover` 接棒（印 git 狀態與 origin 的 `HANDOFF.md`、跑 `tools/verify_state.py` 與 `tools/check_system.py`，加 `--claim` 寫開工標記）、`commit` 中途提交（核對標記、逐檔 stage、`check_system.py --staged` 通過才提交推送）、`handoff` 交棒（改回已交棒、填交接時間、把驗證結果寫進 `HANDOFF.md`、驗證後提交推送）。handoff skill 的正常接棒步驟只留在 `mode-a.md`，交棒的機械步驟改成跑這支程式，判斷的部分不變。已部署專案升級時自動補上這支程式；之後接棒、交棒照新版 skill 跑它。
+
 ## 2026-12-18（v4 正式發布，`v2026-12-18`）
 
 為期 5 發布與同步已部署專案跳版（`AGENTS.md` 專用規則 5），涵蓋 2026-12-15.1 之後至 2026-12-18 的累積改動。

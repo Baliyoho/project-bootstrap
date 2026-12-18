@@ -8,7 +8,7 @@
 >
 > 它問完第 1 節的訪談，把第 3 節的每個檔寫進去（已存在的同名檔不覆寫，新內容寫成 `<路徑>.bootstrap-new`），逐檔比對雜湊，再把安裝後要由 agent 做的第一批工作寫進 `HANDOFF.md`。有同名檔時，第一批工作在 `HANDOFF.md.bootstrap-new`。依安裝輸出請 Claude Code、Codex 或 Antigravity 從模式 0 的 0-4 繼續首次建制。已部署的專案升級跑 `python3 bootstrap.py update --target <專案>`（先預演，加 `--write` 才寫入）。
 > 本檔（`src/kit/kit.md`）是範本的說明，範本全文在 `src/kit/files/`。不生成成 `PROJECT-BOOTSTRAP.md` 提交：驗證器與同步器需要全文時，由 `tools/build_kit.py` 在記憶體把兩者組起來；下面的「第 N 節」「3.x」指的就是組出來的全文。不複製進專案。
-> 版本：**2026-12-18**。每一版改了什麼在 project-bootstrap repo 的 `CHANGELOG.md`，理由與決定在它的 `docs/history.md`（部署後用不到）；專案背景與萃取來源見 `README.md`「為什麼做」。
+> 版本：**2026-12-18.1**。每一版改了什麼在 project-bootstrap repo 的 `CHANGELOG.md`，理由與決定在它的 `docs/history.md`（部署後用不到）；專案背景與萃取來源見 `README.md`「為什麼做」。
 
 ## 交接自動化怎麼運作（本骨架的核心）
 
@@ -16,9 +16,10 @@
 
 | 層 | 檔案 | 什麼時候動 |
 |---|---|---|
-| **事實** | `.claude/hooks/git-freshness.sh`（SessionStart hook） | 每次 session 開始自動 fetch 一次，印出最多五行 `[facts]`：時間、與 origin 的落後與領先、未提交檔數（本機 `HANDOFF.md` 跟 origin 那份不同時另註一句）、origin 的「工作中」原文。**只報事實，不下指示** |
-| **參考** | `.claude/skills/handoff/SKILL.md` | 按需讀取：異常判讀、交棒步驟、建制、理由。必守的條件在 `AGENTS.md` 的共用制度一節 |
-| **AI push 提醒** | `.claude/hooks/pre-push-handoff.sh`（PreToolUse hook） | 有限字面判讀，缺已提交 HANDOFF 差異時提醒並阻擋；保障範圍見 3.11 |
+| **事實** | `.bootstrap/hooks/git-freshness.sh`（SessionStart hook） | 每次 session 開始自動 fetch 一次，印出最多五行 `[facts]`：時間、與 origin 的落後與領先、未提交檔數（本機 `HANDOFF.md` 跟 origin 那份不同時另註一句）、origin 的「工作中」原文。**只報事實，不下指示** |
+| **參考** | `.bootstrap/handoff/SKILL.md`（各工具從自己 skill 目錄的指標進來） | 按需讀取：異常判讀、交棒步驟、建制、理由。必守的條件在 `AGENTS.md` 的共用制度一節 |
+| **AI push 提醒** | `.bootstrap/hooks/pre-push-handoff.sh`（PreToolUse hook） | 有限字面判讀，缺已提交 HANDOFF 差異時提醒並阻擋；保障範圍見 3.11 |
+| **固定步驟** | `.bootstrap/handoff.py`（交接程式） | agent 接棒、中途提交、交棒時呼叫：核對標記、驗證、提交與推送一條指令做完；要判斷的留在 skill，見 3.31 |
 
 **分工**：`AGENTS.md` 的共用制度＝必守條件；skill＝**怎麼做**（指令、判讀表、模板）；理由在 `docs/rationale.md`；專案自己的 override 寫在 `AGENTS.md` 共用制度結束標記後、接著編號的規則，只可加嚴。
 不部署 `docs/ai-notes/handover-protocol.md`；舊專案留著的那一份是不同步的實例，程序細節上以同步的 skill 為準，這樣不同步的舊實例才不會推翻已升級的制度（v3 查核報告 F10）。
@@ -108,6 +109,7 @@
 - 不碰網路、不推送、不建 GitHub repo；不在任何 Git 工作樹裡時 `git init -b main`，不 add、不 commit。
 - 寫完的 `HANDOFF.md` 工作中標記是 `無（已交棒）`，下一步列第一批工作，agent 從模式 0 的 0-4 繼續首次建制；本機驗收（0-5）與遠端、工具驗收清單（0-6）皆在 3.8 的 `mode-0.md`，未驗證不能宣稱通過。
 - 安裝與更新是同一支程式，合併邏輯與 `sync_project.py` 同一套；不是用 `bootstrap.py` 裝的已部署專案（沒有答案檔）由 `sync_project.py` 升級。
+- 範本搬家的共用檔（`src/kit/retired.json` 列舊位置與歷來發布版本的雜湊）：更新時補上新位置；舊位置的內容是發布過的版本就刪，改過的留著並列 `MIGRATE` 交給人。接線認得新舊兩種腳本路徑，舊的換成新的，不重複掛。
 - `bootstrap.py` 由 `tools/build_kit.py` 從 `src/kit/` 生成，不手改。
 
 ---
@@ -188,19 +190,20 @@
 
 | 路徑 | 用途 | 必備／條件式 | 擁有者 | 什麼時候寫 |
 |---|---|---|---|---|
-| `.claude/hooks/git-freshness.sh` | 開場 hook（I5）：fetch 一次，印出時間、落後與領先、未提交檔數、origin 的「工作中」；只報事實，不下指示 | 必備 | core | 只由更新程式換 |
-| `.claude/hooks/pre-push-handoff.sh` | push 前 hook（I6）：只接工具的指令前 hook，不加 git 原生 pre-push | 必備 | core | 只由更新程式換 |
-| `.claude/hooks/codex-hook.cmd` | Codex 在 Windows 的啟動器 | 必備 | adapter | 只由更新程式換 |
+| `.bootstrap/hooks/git-freshness.sh` | 開場 hook（I5）：fetch 一次，印出時間、落後與領先、未提交檔數、origin 的「工作中」；只報事實，不下指示 | 必備 | core | 只由更新程式換 |
+| `.bootstrap/hooks/pre-push-handoff.sh` | push 前 hook（I6）：只接工具的指令前 hook，不加 git 原生 pre-push | 必備 | core | 只由更新程式換 |
+| `.bootstrap/hooks/codex-hook.cmd` | Codex 在 Windows 的啟動器 | 必備 | adapter | 只由更新程式換 |
 | `.claude/settings.json` | Claude Code 的 hook 接線與權限規則（I12） | 必備 | 按鍵分：`hooks` 與權限的禁止清單由更新程式管，其他鍵 project | 更新程式換它管的鍵；專案可加其他鍵 |
 | `.claude/settings.local.json` | 各機器本地設定 | 選用，不進 Git | — | 各機器自己 |
 | `.codex/hooks.json` | Codex 的 hook 接線，掛同樣的腳本 | 必備 | adapter | 只由更新程式換 |
 | `.agents/hooks.json` | Antigravity CLI 與 App 的開場與 push 前接線 | 必備 | adapter | 只由更新程式換 |
-| `.claude/hooks/ag-wrap.sh` | Antigravity 事件與共用 hook 的格式轉換 | 必備 | adapter | 只由更新程式換 |
+| `.bootstrap/hooks/ag-wrap.sh` | Antigravity 事件與共用 hook 的格式轉換 | 必備 | adapter | 只由更新程式換 |
 | `.codex/rules/handoff.rules` | Codex 的執行規則：共用規則 6、7 寫得成指令開頭的禁止操作標 forbidden（I12）；只在專案的 `.codex/` 被信任時載入，只比指令開頭 | 必備 | adapter | 只由更新程式換；專案自己的規則寫同目錄另一個 `.rules` 檔 |
-| `.claude/skills/handoff/`（六個檔） | 交接程序的參考檔，按需讀取，不是制度成立的前提；不自帶寫入去處表，要提就連 `docs/doc-guide.md`（通則 4）；規則的理由與關鍵事故在 `docs/rationale.md` 的「共用規則的理由」段，skill 不另存理由與事故，做某一步要避開的錯誤寫成那一步旁的一句坑 | 必備部署，選讀 | core | 只由更新程式換 |
-| `.agents/skills/handoff/SKILL.md` | 給 Codex 與 Antigravity 的指標，指向上一列；description 由產生程式從權威版的 frontmatter 取得，驗證程式核對（通則 1） | 必備 | adapter | 只由更新程式換 |
-| `.claude/skills/self-check/`（`SKILL.md`、`report.tmpl`） | 結構與文件自檢、覆核與記決定的參考檔及固定報告範本，按需讀取；使用者要求「自檢」或「覆核」時才執行（不自動、不排程），只報告不修 | 必備部署，選讀 | core | 只由更新程式換 |
-| `.agents/skills/self-check/SKILL.md` | 給 Codex 與 Antigravity 的自檢指標，指向上一列；description 由產生程式從權威版的 frontmatter 取得，驗證程式核對（通則 1） | 必備 | adapter | 只由更新程式換 |
+| `.bootstrap/handoff.py` | 交接程式：接棒（驗證、寫開工標記）、中途提交、交棒（改回已交棒、填交接時間、驗證後提交與推送）的固定步驟一條指令做完；只做程式能確定的事，要判斷的留在下一列的 skill；不放寬共用規則的任何條件 | 必備 | core | 只由更新程式換 |
+| `.bootstrap/handoff/`（六個檔） | 交接程序的參考檔，按需讀取，不是制度成立的前提；不自帶寫入去處表，要提就連 `docs/doc-guide.md`（通則 4）；規則的理由與關鍵事故在 `docs/rationale.md` 的「共用規則的理由」段，skill 不另存理由與事故，做某一步要避開的錯誤寫成那一步旁的一句坑 | 必備部署，選讀 | core | 只由更新程式換 |
+| `.claude/skills/handoff/SKILL.md`、`.agents/skills/handoff/SKILL.md` | 給 Claude Code、Codex 與 Antigravity 的指標，指向上一列；description 由產生程式從權威版的 frontmatter 取得，驗證程式核對（通則 1） | 必備 | adapter | 只由更新程式換 |
+| `.bootstrap/self-check/`（`SKILL.md`、`report.tmpl`） | 結構與文件自檢、覆核與記決定的參考檔及固定報告範本，按需讀取；使用者要求「自檢」或「覆核」時才執行（不自動、不排程），只報告不修 | 必備部署，選讀 | core | 只由更新程式換 |
+| `.claude/skills/self-check/SKILL.md`、`.agents/skills/self-check/SKILL.md` | 給 Claude Code、Codex 與 Antigravity 的自檢指標，指向上一列；description 由產生程式從權威版的 frontmatter 取得，驗證程式核對（通則 1） | 必備 | adapter | 只由更新程式換 |
 | `.claude/skills/<名稱>/`、`.agents/skills/<名稱>/` | 專案自己的操作食譜；後者只放指標 | 條件式：同一操作做過兩次以上而且踩過坑 | project | 建立或修正食譜時 |
 | `tools/verify_state.py` | 專案驗證：`HANDOFF.md` 的專案驗證指令預設指向它（F20），可包任意命令；查專案自己的服務、測試或要人工確認的項目 | 必備 | project（安裝給骨架，專案填檢查項） | 驗證項目增減時 |
 | `tools/check_system.py` | 制度檢查：每個專案都一樣的機械檢查，範圍見下 | 必備 | core（專案設定區 project） | 只由更新程式換 |
@@ -215,7 +218,7 @@
 - **制度檢查管**：死連結、過期字串、缺日期標頭、硬編數量、殘留佔位符（還留著的 `<部署後填>` 只提醒，不影響判定）、工作中欄位、交接文件結構（現有七項）；必備路徑與條件式文件（F53）；產生的區段與範本一致、專案只改標記外（通則 1、F36）；欄位與段落標題齊全（通則 3）；常態入口的行數與位元組預算、入口沒有祕密（F22、D12）；暫存內容的金鑰樣式（F43b）；孤兒文件，即沒出現在查找索引或共用結構段的現行文件（索引）；指向範本說明章節或決策編號的引用（通則 2，能機械抓的部分）；每條專用規則帶理由連結、改了專用規則或例外卻沒在同一個 commit 改歷史紀錄（`AGENTS.md` 的十欄規定）；`CLAUDE.md` 恰好是 `@AGENTS.md` 一行；`HANDOFF.md` 引用的項目 ID 都在 `docs/roadmap.md` 的項目表；`docs/rationale.md` 專案部分沒有規則連進來的段落；`docs/history.md` 舊筆被改了「狀態」以外內容的 commit（後四項是各文件十欄規定的機械檢查）。**不管**文件內容對不對、待辦是否真的完成，那些靠接棒與交棒程序。
 - **什麼時候跑**：制度檢查在接棒時、提交前（加 `--staged`）、交棒前跑，更新寫入完成後也自動跑一次，分列更新與制度檢查的結果，檢查結果不改變更新的結束碼；專案驗證在接棒時跑，跟交接文件的期望快照比對。
 
-hook 腳本不搬出 `.claude/`。`.json` 與 `.toml` 不能加標記，按鍵分區，用 `sync_project.py` 既有的 `wiring` 更新方式。
+共用的 hook 腳本與 skill 內容放工具中立的 `.bootstrap/`，各工具的目錄（`.claude/`、`.codex/`、`.agents/`）只放指標與接線；`tools/check_system.py` 留在 `tools/`。`.json` 與 `.toml` 不能加標記，按鍵分區，用 `sync_project.py` 既有的 `wiring` 更新方式。
 
 ### 不在共用結構裡的
 
@@ -228,7 +231,7 @@ hook 腳本不搬出 `.claude/`。`.json` 與 `.toml` 不能加標記，按鍵�
 
 | 這段內容是 | 家 | 什麼時候會被讀到 |
 |---|---|---|
-| 程式能確定判斷或做完的事（擋錯、檢查、固定步驟） | 程式：hook、`tools/check_system.py`、`tools/verify_state.py`；文件只留一句「X 會擋」或「跑 X」 | 執行時 |
+| 程式能確定判斷或做完的事（擋錯、檢查、固定步驟） | 程式：hook、`.bootstrap/handoff.py`、`tools/check_system.py`、`tools/verify_state.py`；文件只留一句「X 會擋」或「跑 X」 | 執行時 |
 | 必守的界線：不能做什麼、什麼情況要停、怎樣算做完；大多數 session 都會碰到，或錯了救不回來 | `AGENTS.md` 的規則清單 | 每個 session 自動讀 |
 | 做某件事之前必須先讀哪份，只放做錯會出事的時機 | `AGENTS.md` 的按需讀取 | 每個 session 自動讀 |
 | 這一棒的狀態、交給下一棒的事 | `HANDOFF.md` | 每次接棒 |
@@ -240,8 +243,8 @@ hook 腳本不搬出 `.claude/`。`.json` 與 `.toml` 不能加標記，按鍵�
 | 規則或設定現在為什麼這樣定，含一兩句關鍵事故 | `docs/rationale.md` | 要改、質疑或想繞過一條規則時 |
 | 什麼時候、誰決定了什麼，經過，被取代的理由，前提變更 | `docs/history.md` | 追溯經過、防止舊議題重提時 |
 | 對外發的每一版改了什麼 | `CHANGELOG.md`（條件式） | 想知道某一版改了什麼時 |
-| 交接時要判斷的程序、異常判讀、工具與平台怪癖 | `.claude/skills/handoff/` | 交棒、開場事實異常時 |
-| 結構與文件自檢、覆核與記決定的程序及報告範本 | `.claude/skills/self-check/`（報告放 `docs/check/`） | 使用者要求「自檢」或「覆核」時 |
+| 交接時要判斷的程序、異常判讀、工具與平台怪癖 | `.bootstrap/handoff/` | 交棒、開場事實異常時 |
+| 結構與文件自檢、覆核與記決定的程序及報告範本 | `.bootstrap/self-check/`（報告放 `docs/check/`） | 使用者要求「自檢」或「覆核」時 |
 | 本專案某件操作非照做不可的步驟與坑 | `.claude/skills/<名稱>/`（操作食譜） | 要做那件操作時 |
 | 祕密與憑證 | 不進 Git；`ARCHITECTURE.md`「不在 Git 的東西」只寫放在哪 | — |
 
@@ -495,7 +498,7 @@ hook 腳本不搬出 `.claude/`。`.json` 與 `.toml` 不能加標記，按鍵�
 
 - **專案可自訂的範圍**：可加不可搬。必備路徑不改名、不搬家；可以加檔、加選用目錄、填空位。偏離即正式例外，寫在 `AGENTS.md`「專案專用」的「例外」小節（F34）。
 
-#### `.claude/skills/handoff/`（六個檔）、`.agents/skills/handoff/SKILL.md`
+#### `.bootstrap/handoff/`（六個檔）、`.claude/skills/handoff/SKILL.md`、`.agents/skills/handoff/SKILL.md`
 
 - **回答什麼**：交接時碰到某個狀況，逐步怎麼做、異常怎麼判讀。
 - **放什麼**：
@@ -504,7 +507,7 @@ hook 腳本不搬出 `.claude/`。`.json` 與 `.toml` 不能加標記，按鍵�
   - 坑：做某一步要避開的錯誤，寫成那一步旁的一句，理由連到 `docs/rationale.md` 的錨點。
   - 指標：`description` 跟權威版相同，內文只放權威版連結與一句勿複製、直接改權威版的提醒。
 - **不放什麼**：規則本身（`AGENTS.md` 共用制度，衝突時以它為準）；規則的理由與關鍵事故（`docs/rationale.md`「共用規則的理由」段）；事故的完整經過（範本 repo 的歷史紀錄，不部署）；寫入去處表與文件規定（`docs/doc-guide.md`）；範本 repo 的決策編號、需求 ID 與範本說明章節；搬遷與改版的經過（「某天從哪裡搬來」「舊版寫…」，留在 commit 訊息與範本 repo 的歷史紀錄）；專案自己的做法（加嚴的寫 `AGENTS.md` 專用規則，其餘寫專案自己的操作食譜）。
-- **寫法**：按模式分檔，入口只放路由與禁令；寫現況，不留日期與經過；步驟錯了就地改，不留舊寫法；被 hook 或制度檢查擋住的步驟縮成一句「X 會擋」。
+- **寫法**：按模式分檔，入口只放路由與禁令；寫現況，不留日期與經過；步驟錯了就地改，不留舊寫法；被 hook 或制度檢查擋住的步驟縮成一句「X 會擋」，交接程式做完的步驟縮成一句「跑 X」，同一段步驟只寫一份。
 - **什麼時候寫**：範本改版時在範本端改，部署專案由更新程式整份換掉；部署專案不就地改。
 - **誰能寫**：
   - 部署專案裡：只由程式（更新程式）。
@@ -596,49 +599,49 @@ hook 腳本不搬出 `.claude/`。`.json` 與 `.toml` 不能加標記，按鍵�
 <!-- kit-file: docs/roadmap.md -->
 ````
 
-### 3.8 `.claude/skills/handoff/SKILL.md`、`.claude/skills/handoff/mode-a.md`、`.claude/skills/handoff/mode-a-stop.md`、`.claude/skills/handoff/mode-b.md`、`.claude/skills/handoff/mode-0.md`、`.claude/skills/handoff/env.md`（交接程序，本骨架的核心）
+### 3.8 `.bootstrap/handoff/SKILL.md`、`.bootstrap/handoff/mode-a.md`、`.bootstrap/handoff/mode-a-stop.md`、`.bootstrap/handoff/mode-b.md`、`.bootstrap/handoff/mode-0.md`、`.bootstrap/handoff/env.md`（交接程序，本骨架的核心）
 
 > **這一份就是「教 agent 自動交接同步」的東西。** 內容不要改（安裝程式與 update 原樣寫入），包含檔頭的 `source:` 版本標記——它讓你日後能一眼看出某個專案的副本是不是落後了。
 > **這支 skill 是六個檔的目錄**：正常接棒只需要入口與 `mode-a.md`，其餘按需讀取（F22）。六個檔的 `source:` 標記必須是同一個版本，同步時整個目錄一起覆蓋。下面六個區塊依序對應標題上的六個檔名。
 
-**`.claude/skills/handoff/SKILL.md`**——參考檔入口：按需讀取。適用判斷、要細節時讀哪個檔、全程禁令、必須停下來問人的清單；session 命名指回 `AGENTS.md`。
+**`.bootstrap/handoff/SKILL.md`**——參考檔入口：按需讀取。適用判斷、要細節時讀哪個檔、全程禁令、必須停下來問人的清單；session 命名指回 `AGENTS.md`。
 
 ````markdown
-<!-- kit-file: .claude/skills/handoff/SKILL.md -->
+<!-- kit-file: .bootstrap/handoff/SKILL.md -->
 ````
 
-**`.claude/skills/handoff/mode-a.md`**——接棒的正常路徑，是摘要；跟下一份衝突時以下一份為準。
+**`.bootstrap/handoff/mode-a.md`**——接棒的正常路徑，是摘要；跟下一份衝突時以下一份為準。
 
 ````markdown
-<!-- kit-file: .claude/skills/handoff/mode-a.md -->
+<!-- kit-file: .bootstrap/handoff/mode-a.md -->
 ````
 
-**`.claude/skills/handoff/mode-a-stop.md`**——接棒的完整判讀表與異常處理（狀態轉移、A1–A6）。開場 `[facts]` 有不正常的值時才讀。
+**`.bootstrap/handoff/mode-a-stop.md`**——接棒的完整判讀表與異常處理（狀態轉移、A1–A6）。開場 `[facts]` 有不正常的值時才讀。
 
 ````markdown
-<!-- kit-file: .claude/skills/handoff/mode-a-stop.md -->
+<!-- kit-file: .bootstrap/handoff/mode-a-stop.md -->
 ````
 
-**`.claude/skills/handoff/mode-b.md`**——交棒 B1–B9、中途同步 C、交棒計數。
+**`.bootstrap/handoff/mode-b.md`**——交棒 B1–B9、中途同步 C、交棒計數。
 
 ````markdown
-<!-- kit-file: .claude/skills/handoff/mode-b.md -->
+<!-- kit-file: .bootstrap/handoff/mode-b.md -->
 ````
 
-**`.claude/skills/handoff/mode-0.md`**——建制 0-1–0-8。
+**`.bootstrap/handoff/mode-0.md`**——建制 0-1–0-8。
 
 ````markdown
-<!-- kit-file: .claude/skills/handoff/mode-0.md -->
+<!-- kit-file: .bootstrap/handoff/mode-0.md -->
 ````
 
-**`.claude/skills/handoff/env.md`**——工具與平台差異。在 Codex 或 Windows 上碰到對應狀況才讀；只寫環境怪癖與操作提醒，不改變共用狀態的判讀，要加會讓交接結果不同的規則就不放這裡。
+**`.bootstrap/handoff/env.md`**——工具與平台差異。在 Codex 或 Windows 上碰到對應狀況才讀；只寫環境怪癖與操作提醒，不改變共用狀態的判讀，要加會讓交接結果不同的規則就不放這裡。
 
 ````markdown
-<!-- kit-file: .claude/skills/handoff/env.md -->
+<!-- kit-file: .bootstrap/handoff/env.md -->
 ````
 
-**同步規則（重要）**：這個 skill 目錄（六個檔）會同時存在於 ①本範本 ②每個專案的 `.claude/skills/handoff/` ③（選用）全域 `~/.claude/skills/handoff/`。
-⚠️ **在 Claude Code 裡，③ 會蓋掉 ②**（2026-11-12 在 2.1.321 實測）：兩處都有同名 skill 時，skill 清單與 Skill 工具用的是家目錄那份，專案那份只靠入口一句「專案有就讀那裡」救回來。所以全域副本一定要跟範本同版；不同時 3.10 的開場 hook 會印一行提醒，列出哪些檔不一樣。
+**同步規則（重要）**：這個 skill 目錄（六個檔）會同時存在於 ①本範本 ②每個專案的 `.bootstrap/handoff/` ③（選用）全域 `~/.claude/skills/handoff/`。
+⚠️ **在 Claude Code 裡，③ 會蓋掉 ②**（2026-11-12 在 2.1.321 實測）：兩處都有同名 skill 時，skill 清單與 Skill 工具用的是家目錄那份，專案那份只靠入口一句「專案有就讀那裡」救回來。專案的 `.claude/skills/handoff/` 只有指標（3.16），指向 `.bootstrap/handoff/`。所以全域副本一定要跟範本同版；不同時 3.10 的開場 hook 會印一行提醒，列出哪些檔不一樣。
 **權威版是本範本**；要改就改這裡，再覆蓋下去，不要在單一專案裡就地改——那正是「同一個事實有多個家」的典型失控起點。
 
 ### 3.9 `.claude/settings.json`
@@ -651,19 +654,19 @@ hook 腳本不搬出 `.claude/`。`.json` 與 `.toml` 不能加標記，按鍵�
 
 > Codex 的接線見 3.17——它掛的是**同樣這兩個 `.sh`**，不要複製第二份腳本進 `.codex/`。兩份各自演化就會出現「Claude 端會擋、Codex 端不會擋」的不對稱。
 
-> 🔴 **腳本路徑前面那個 `$(git rev-parse --show-cdup)` 不是裝飾，拿掉就只有「從 repo 根目錄開的 session」才有防護。** hook 的 `command` 以 **session 的 cwd** 執行（Claude Code 的 handler「runs in the current directory」；Codex 官方文件同樣明寫，並直接建議改從 Git root 解析 repo hook），而人會從子目錄開 session——`cd tools && claude`。那時候 `bash .claude/hooks/git-freshness.sh` 是 **exit 127、No such file**，而 **SessionStart 失敗跟「檢查過了沒事」在畫面上一模一樣**：落後的本機、別台機器的「工作中」標記、骨架落後提醒三件事同時無聲消失。`--show-cdup` 回傳的是**到 repo 根目錄的相對路徑**（根目錄是空字串、子目錄是 `../`），所以修掉這個洞之後接線裡**仍然沒有任何絕對路徑**，本 repo 專用規則 3 的「不寫本機絕對路徑」原封不動；不在 git repo 裡時它是空字串，行為等於沒掛這段（多一行 git 的 fatal 到 stderr，刻意不消音——這套骨架的失效一向是太安靜而不是太吵）。`verify_bootstrap.py` 的「接線 cwd 定位」在 root、`tools/`、`docs/ai-notes` 三處實跑，連同 Windows 啟動鏈與兩個負向測試（沒掛 `--show-cdup` 的形式、混合斜線）一起釘住（F05）。
+> 🔴 **腳本路徑前面那個 `$(git rev-parse --show-cdup)` 不是裝飾，拿掉就只有「從 repo 根目錄開的 session」才有防護。** hook 的 `command` 以 **session 的 cwd** 執行（Claude Code 的 handler「runs in the current directory」；Codex 官方文件同樣明寫，並直接建議改從 Git root 解析 repo hook），而人會從子目錄開 session——`cd tools && claude`。那時候 `bash .bootstrap/hooks/git-freshness.sh` 是 **exit 127、No such file**，而 **SessionStart 失敗跟「檢查過了沒事」在畫面上一模一樣**：落後的本機、別台機器的「工作中」標記、骨架落後提醒三件事同時無聲消失。`--show-cdup` 回傳的是**到 repo 根目錄的相對路徑**（根目錄是空字串、子目錄是 `../`），所以修掉這個洞之後接線裡**仍然沒有任何絕對路徑**，本 repo 專用規則 3 的「不寫本機絕對路徑」原封不動；不在 git repo 裡時它是空字串，行為等於沒掛這段（多一行 git 的 fatal 到 stderr，刻意不消音——這套骨架的失效一向是太安靜而不是太吵）。`verify_bootstrap.py` 的「接線 cwd 定位」在 root、`tools/`、`docs/ai-notes` 三處實跑，連同 Windows 啟動鏈與兩個負向測試（沒掛 `--show-cdup` 的形式、混合斜線）一起釘住（F05）。
 
-### 3.10 `.claude/hooks/git-freshness.sh`
+### 3.10 `.bootstrap/hooks/git-freshness.sh`
 
 > **只報事實**：fetch 一次，把最多五行 `[facts]` 放入 SessionStart 的 `hookSpecificOutput.additionalContext`，不下指示、不判讀。用 Claude Code 與 Codex 都支援的 JSON 外殼，Antigravity 再經 3.27 轉成 `injectSteps`，因為 Codex 0.169.0 會把裸的 `[facts]` 開頭輸出誤認為壞 JSON，丟掉整段 context（2026-11-14 實測）。
 >
-> Windows 需要 Git for Windows 附的 bash（Claude Code 內建可用）。建立後在 macOS／Linux 上加執行權限：`chmod +x .claude/hooks/git-freshness.sh`。
+> Windows 需要 Git for Windows 附的 bash（Claude Code 內建可用）。建立後在 macOS／Linux 上加執行權限：`chmod +x .bootstrap/hooks/git-freshness.sh`。
 
 ````bash
-<!-- kit-file: .claude/hooks/git-freshness.sh -->
+<!-- kit-file: .bootstrap/hooks/git-freshness.sh -->
 ````
 
-### 3.11 `.claude/hooks/pre-push-handoff.sh`（AI push 提醒）
+### 3.11 `.bootstrap/hooks/pre-push-handoff.sh`（AI push 提醒）
 
 > **AI push 提醒，不是 Git 原生 pre-push 或發布保證。** 只對殼層指令（payload 的 `command` 欄位）含字面 `git push` 的呼叫，依目前分支與本機 `origin` 追蹤 ref 判斷；不解析 shell、選項、實際 remote 或 refspec。`git -c … push`、GUI、間接執行的 script 可能漏判，指令裡只是提到 `git push`（例如 `echo`）也可能誤擋；編輯檔案等非殼層工具的內容提到它不算；feature 分支與判斷不了時放行。需要硬閘門時另評估 Git 原生 pre-push 與伺服器保護。
 > 不核對 session ID：缺資訊就擋，違反本段「判斷不了時放行」與 D1「標記是訊號不是鎖」。要加入，先依 D14 對照、由使用者決定，而且四種工具／平台組合用同一條規則。
@@ -671,7 +674,7 @@ hook 腳本不搬出 `.claude/`。`.json` 與 `.toml` 不能加標記，按鍵�
 > 退出碼 2 會擋下該次 Bash 呼叫並把訊息交給模型——這是唯一能讓 agent「當場改走交棒程序」的機制，警告訊息模型不一定看得到。
 
 ````bash
-<!-- kit-file: .claude/hooks/pre-push-handoff.sh -->
+<!-- kit-file: .bootstrap/hooks/pre-push-handoff.sh -->
 ````
 
 ### 3.12 `.gitignore`
@@ -700,18 +703,22 @@ hook 腳本不搬出 `.claude/`。`.json` 與 `.toml` 不能加標記，按鍵�
 <!-- kit-file: tools/verify_state.py -->
 ````
 
-### 3.16 `.agents/skills/handoff/SKILL.md`（給 Codex 與 Antigravity 的指標）
+### 3.16 `.claude/skills/handoff/SKILL.md`、`.agents/skills/handoff/SKILL.md`（給 Claude Code、Codex 與 Antigravity 的指標）
 
 > **這是 Codex 與 Antigravity 的專案層 skill 入口。** `codex debug prompt-input` 印的「Skill roots」表證實 Codex CLI `0.164.0` 把 repo 的 `.agents/skills/` 當成 skill 來源（官方另外列 `$CWD/../.agents/skills`、`$HOME/.agents/skills`、`/etc/codex/skills`）。
 > 仍然**只放指標、不放內容**——複製一份程序在這裡，兩份就會各自演化，最後一份說要先 fetch、另一份沒說。
 > ⚠️ **但既然它會被自動發現，`description` 就必須保持完整的觸發詞**：agent 是看 `description` 決定要不要去開那個檔的，把它寫短就等於把這個入口關掉，而關掉的時候毫無跡象。所以它跟權威版用同一個 `description`。
-> 只用得到 Claude Code 的專案可以不建這個檔；建了也不影響其他工具。
+> Claude Code 只從 `.claude/skills/` 找專案層 skill，所以那裡放同樣的指標；內容只有 `.bootstrap/handoff/` 一份。下面兩個區塊依序對應標題上的兩個檔名。
+
+````markdown
+<!-- kit-file: .claude/skills/handoff/SKILL.md -->
+````
 
 ````markdown
 <!-- kit-file: .agents/skills/handoff/SKILL.md -->
 ````
 
-### 3.17 `.codex/hooks.json`、`.claude/hooks/codex-hook.cmd`（給 Codex 的 hook 接線與 Windows 啟動器）
+### 3.17 `.codex/hooks.json`、`.bootstrap/hooks/codex-hook.cmd`（給 Codex 的 hook 接線與 Windows 啟動器）
 
 > **CLI 與桌面 App 都用得到這個檔**（App `26.506` 起有 hooks 的 in-app 信任審核流程）。**對外部工具能力的斷言都有保鮮期**，拿它做「做不到所以不做」的決定之前先重查（保鮮期機制見開頭那一節）。
 > hooks 與 Claude Code **同格式、同語意**：讀 `<repo>/.codex/hooks.json`，context 由 stdin 傳 JSON。所以這裡掛的是**同樣那兩個 `.sh`**，不要另外複製一份到 `.codex/hooks/`。
@@ -730,7 +737,7 @@ hook 腳本不搬出 `.claude/`。`.json` 與 `.toml` 不能加標記，按鍵�
 <!-- kit-file: .codex/hooks.json -->
 ````
 
-**Windows 用 `commandWindows` 經下面的啟動器找 Git Bash**，macOS／Linux 仍用原本的 `command`。它只處理管線，不複製任何 git 或交接判斷；stdin、stderr 與腳本結束碼原樣傳遞，否則 `PreToolUse` 的 exit 2 防呆會被吃掉；stdout 在原內容前加一行純文字標頭以免 JSON 誤判。接線自己先用 `$(git rev-parse --show-cdup)` 算出 repo 根目錄（F05：子目錄開的 session 不能假設 cwd 是 repo 根目錄），啟動器再用 `%~dp0` 找腳本，兩層都不靠當下 cwd。⚠️ **Windows 這一欄要多做一次斜線正規化**：`--show-cdup` 回的是 `../`（正斜線），而 `cmd /d /c "../.claude\hooks\codex-hook.cmd"` 會死在 `'..' is not recognized`（2026-11-02 從子目錄實測），所以用 PowerShell 的 `-replace '/','\'` 先換成反斜線——`commandWindows` 本來就由 Codex 外層的 PowerShell 執行，用得上它。不直接用 PATH 的 `bash`：Windows 上它可能是 WSL，缺少 `/bin/bash`（2026-11-01，CLI `0.166.0` 真 repo 實測）；這個案例不能倒推成另一組 exec／TUI 探針差異的原因，那組差異仍未查明（經過見 project-bootstrap repo 的歷史紀錄）。
+**Windows 用 `commandWindows` 經下面的啟動器找 Git Bash**，macOS／Linux 仍用原本的 `command`。它只處理管線，不複製任何 git 或交接判斷；stdin、stderr 與腳本結束碼原樣傳遞，否則 `PreToolUse` 的 exit 2 防呆會被吃掉；stdout 在原內容前加一行純文字標頭以免 JSON 誤判。接線自己先用 `$(git rev-parse --show-cdup)` 算出 repo 根目錄（F05：子目錄開的 session 不能假設 cwd 是 repo 根目錄），啟動器再用 `%~dp0` 找腳本，兩層都不靠當下 cwd。⚠️ **Windows 這一欄要多做一次斜線正規化**：`--show-cdup` 回的是 `../`（正斜線），而 `cmd /d /c "../.bootstrap\hooks\codex-hook.cmd"` 會死在 `'..' is not recognized`（2026-11-02 從子目錄實測），所以用 PowerShell 的 `-replace '/','\'` 先換成反斜線——`commandWindows` 本來就由 Codex 外層的 PowerShell 執行，用得上它。不直接用 PATH 的 `bash`：Windows 上它可能是 WSL，缺少 `/bin/bash`（2026-11-01，CLI `0.166.0` 真 repo 實測）；這個案例不能倒推成另一組 exec／TUI 探針差異的原因，那組差異仍未查明（經過見 project-bootstrap repo 的歷史紀錄）。
 
 **`PreToolUse` 的 Windows 命令末尾必須保留 `; exit $LASTEXITCODE`。** 只在原生 cmd 測到 exit 2 不夠：Codex 外層的 PowerShell `-Command` 會把最後一個 native 命令的失敗折成 exit 1，於是畫面只報 Hook failed、工具仍被放行。加上明確 exit 才把 2 交回 Codex（2026-11-01 真阻擋驗收）。驗證器同時測完整 PowerShell → cmd → Git Bash 啟動鏈與拿掉明確 exit 的負向情境，避免用少一層的測試報成功。
 
@@ -739,7 +746,7 @@ hook 腳本不搬出 `.claude/`。`.json` 與 `.toml` 不能加標記，按鍵�
 保持 **ASCII、全 LF、單行 if、沒有 label 與多行括號區塊**。尋找順序是 PATH 上 `git.exe` 的安裝位置、兩種 Program Files、使用者安裝位置；刻意不執行 PATH 上未驗明來源的 `bash`，以免又選到 WSL。找不到 Git Bash 就在 stderr 明確報錯並 exit 1，不假裝驗收成功。另量到 `0.166.0` 對以 `[` 開頭的純文字 stdout 會報 `invalid session start JSON output`；同一支腳本只加上 `Git status check:` 標頭後，互動驗收由 `HOOK_ABSENT` 變成 `HOOK_PRESENT`。所以標頭留在啟動器，不改兩支共用 `.sh` 的既有標記。
 
 ````bat
-<!-- kit-file: .claude/hooks/codex-hook.cmd -->
+<!-- kit-file: .bootstrap/hooks/codex-hook.cmd -->
 ````
 
 ### 3.18–3.20（空號）
@@ -837,12 +844,12 @@ description: <跟權威版的 description 相同>
 <!-- kit-file: docs/doc-guide.md -->
 ````
 
-### 3.27 `.claude/hooks/ag-wrap.sh`（Antigravity 轉接程式）
+### 3.27 `.bootstrap/hooks/ag-wrap.sh`（Antigravity 轉接程式）
 
 從腳本位置找專案根目錄。開場只轉送共用腳本的 additionalContext；有效的 run_command 事件交給共用 push 前腳本，exit 2 轉成 deny 並附原因，exit 0 明確回 allow，後續仍由工具審核權限。macOS CLI 1.5.25 實測回空物件時讀檔遭拒，因此不依賴預設值。
 
 ````bash
-<!-- kit-file: .claude/hooks/ag-wrap.sh -->
+<!-- kit-file: .bootstrap/hooks/ag-wrap.sh -->
 ````
 
 ### 3.28 `.agents/hooks.json`（Antigravity 接線）
@@ -853,29 +860,41 @@ macOS 與 Windows 的 CLI 和 App 探針都從 `.agents/` 執行。接線透過�
 <!-- kit-file: .agents/hooks.json -->
 ````
 
-### 3.29 `.claude/skills/self-check/SKILL.md`、`.claude/skills/self-check/report.tmpl`（結構與文件自檢與覆核）
+### 3.29 `.bootstrap/self-check/SKILL.md`、`.bootstrap/self-check/report.tmpl`（結構與文件自檢與覆核）
 
 按需讀取，使用者要求「自檢」或「覆核」時才讀（不自動、不排程）。以 `docs/doc-guide.md`（含文件設計原則）、`ARCHITECTURE.md`、`AGENTS.md` 與 `tools/check_system.py` 為基準，產出固定版面報告至 `docs/check/checking-YYMMDD.md`，只報告不修，支援最多兩位獨立覆核者。
+
+````markdown
+<!-- kit-file: .bootstrap/self-check/SKILL.md -->
+````
+
+````markdown
+<!-- kit-file: .bootstrap/self-check/report.tmpl -->
+````
+
+### 3.30 `.claude/skills/self-check/SKILL.md`、`.agents/skills/self-check/SKILL.md`（給 Claude Code、Codex 與 Antigravity 的自檢指標）
+
+只放指標，不複製內容；`description` 由 `tools/build_kit.py` 從權威版 3.29 同步。下面兩個區塊依序對應標題上的兩個檔名。
 
 ````markdown
 <!-- kit-file: .claude/skills/self-check/SKILL.md -->
 ````
 
 ````markdown
-<!-- kit-file: .claude/skills/self-check/report.tmpl -->
+<!-- kit-file: .agents/skills/self-check/SKILL.md -->
 ````
 
-### 3.30 `.agents/skills/self-check/SKILL.md`（給 Codex 與 Antigravity 的自檢指標）
+### 3.31 `.bootstrap/handoff.py`（交接程式）
 
-只放指標，不複製內容；`description` 由 `tools/build_kit.py` 從權威版 3.29 同步。
+接棒、中途提交與交棒的固定步驟：takeover 印 git 狀態與 origin 的 `HANDOFF.md`，狀態正常才跑 `tools/verify_state.py` 與 `tools/check_system.py`（只記錄），加 `--claim` 再寫開工標記；commit 核對標記、逐檔 stage、`check_system.py --staged` 通過才提交推送；handoff 另把「工作中」改回 `無（已交棒）`、填交接時間、把 `verify_state.py` 的結果寫進 `HANDOFF.md`。只用標準函式庫，從腳本位置找專案根目錄；任何一步不對就停在那裡，不 reset、不 force、不 stash。要判斷的部分（交接文件寫什麼、異常怎麼選）留在 3.8 的 skill。
 
-````markdown
-<!-- kit-file: .agents/skills/self-check/SKILL.md -->
+````python
+<!-- kit-file: .bootstrap/handoff.py -->
 ````
 
 ## 4. 之後怎麼維持（一頁操作卡）
 
-**每次開工／收工**：跟 AI 說「接棒」或「交棒」（Claude Code 也可以打 `/handoff`）；工具沒自動找到 skill 時，指它讀 `.claude/skills/handoff/SKILL.md` 的 A 或 B 模式。**順序永遠是先交棒、後接棒**（舊 session 先把狀態寫進 `HANDOFF.md` 並 push，新 session 才讀得到）。
+**每次開工／收工**：跟 AI 說「接棒」或「交棒」（Claude Code 也可以打 `/handoff`）；工具沒自動找到 skill 時，指它讀 `.bootstrap/handoff/SKILL.md` 的 A 或 B 模式。**順序永遠是先交棒、後接棒**（舊 session 先把狀態寫進 `HANDOFF.md` 並 push，新 session 才讀得到）。
 
 **改到共用制度、skill 或 hook 時**：權威版在本範本，不在單一專案就地改。改範本、重生 `bootstrap.py`、跳 `VERSION`、發布前兩個平台的驗證，順序照 project-bootstrap repo 的專用規則 5 與操作食譜 kit-change；送到已部署的專案照操作食譜 sync-projects，本節不另寫一份順序。專案那一端用 `python3 bootstrap.py update --target <專案>`：只換 core 與 adapter 擁有的部分（`owners.json`），專案自己的內容不動。`VERSION` 是發布的版本號，跟本檔開頭的「版本」行同一個值；每個共用檔檔頭的 `source:` 標記一律等於 `VERSION`，由 `tools/build_kit.py` 寫入，不手寫；它寫的是「這份副本來自哪一次發布」：看到比 `VERSION` 舊的標記，就是那份副本沒跟著更新。
 

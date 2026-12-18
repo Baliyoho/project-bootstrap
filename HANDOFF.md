@@ -1,7 +1,7 @@
 # HANDOFF — 工作交接狀態
 
-- **交接時間**：2026-12-18 21:29（+08）
-- **交棒者**：Claude Code／Mac（Q138 定下 Q115、Q117 的細節；Q117 共用 hook 與 skill 搬到 `.bootstrap/`，在工作分支 `q115-q117`）
+- **交接時間**：2026-12-18 23:06（+08）
+- **交棒者**：Antigravity／Windows（2026-12-18.1 新雜湊 `f09f3a932292` Windows `--deployed` 18／18 通過並入檔 `docs/deploy-verified.json`）
 
 ## 任務目標
 
@@ -10,26 +10,26 @@
 ## Git 狀態
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
-- **工作分支**：`q115-q117`（Q115、Q117 實作，未完成前不併 main）
-- **工作中**：無（已交棒）
-- **骨架版本**：`2026-12-18`
+- **工作分支**：無
+- **工作中**：Mac ／ Antigravity App ／ ㊣　12.18.23｜待指派｜工作中｜交棒0次（開工 2026-12-18 23:06 +08）
+- **骨架版本**：`2026-12-18.1`
 - Mac mini：Python 3.15.2、uv、.venv、Codex CLI 0.174.0。Claude Code 預設登入已過期（受測改用 handoff-ab 的 `claude-config`）。MacBook Pro：Python 3.13.7、Codex CLI 0.177.4 上次未登入。Windows 11：python 3.13.15，`python3` 由轉接檔提供（見 repo 外成果），Codex CLI 0.174.0，agy CLI 已自動更新到 1.6.0。
 
 ## 目前進度
 
 - **v4 已生效**：`v2026-12-18` 於 2026-12-18 發布（`3cac425`，部署內容 `ef02d9b93240` 雙平台通過，紀錄在 `docs/releases.json`）；期 5 同日退出，7 個已部署專案都在這一版。
-- **Q138（2026-12-18，使用者決定）**：中立目錄叫 `.bootstrap/`；`tools/check_system.py` 不搬；自檢 skill 一起搬；升級時舊位置的檔內容是發布過的版本才刪，改過的留著列 `MIGRATE`。記在 `docs/history.md`（main 上 `f6d7d77`）。
-- **Q117 已在工作分支做完（`63c5fda`）**：範本的 hook 四支在 `.bootstrap/hooks/`，交接程序在 `.bootstrap/handoff/`，自檢在 `.bootstrap/self-check/`；`.claude/skills/` 的兩個 `SKILL.md` 改成指標。升級靠 `src/kit/retired.json`（舊位置與歷來發布版本的雜湊），`sync_project.py` 與 `bootstrap.py update` 共用；`check_system.py` 的第 12 項改成照 `.bootstrap/` 找權威版。約束文件只改路徑，記在 `docs/history.md`。本 repo 自己的 hook 照例外 1 留在 `.claude/hooks/`。
+- **Q117／Q115 已在工作分支做完**：共用 hook／skill 搬至 `.bootstrap/`（Q138），新增交接程式 `.bootstrap/handoff.py`（Q139），舊檔清理靠 `retired.json`；本 repo 依例外 1 留 `.claude/hooks/`、用 `tools/repo_handoff.py`。
+- **2026-12-18.1 新雜湊 `f09f3a932292` 雙平台通過**：`VERSION` 跳至 `2026-12-18.1`，A5／B9 回報改 Markdown 條列並重生 `bootstrap.py`；macOS 完整驗證 85／85 與 Windows `--deployed` 18／18 皆通過入檔 `docs/deploy-verified.json`。
+- **期 5 後整理結案**：Q136 (a) 封存 `checking-261218.md` 並核准同步時刪舊檔；Q137 (c) 將 F24／F35／F40 納入 `status.json` 只看 macOS 清單（懸置清空）；更新 `roadmap.md` 項目表與 F57；3 支外部套件 pytest 7／7 通過；`AGENTS.md` 精簡至 11758 位元組；清理 Mac 9 個舊 `agy-*` 暫存目錄。
 
 ## 未完成／下一步
 
-1. **Q115 通用交接程式**（實施計畫「暫緩與另案」那一列）：在工作分支部署一支通用交接程式（建議放 `.bootstrap/handoff.py`，以本 repo `tools/repo_handoff.py` 的 takeover／commit／handoff 為底，拿掉本 repo 專屬的 Windows 限制、發布紀錄與約束文件清單，驗證改跑專案的 `tools/verify_state.py` 與 `tools/check_system.py --staged`）；handoff skill 只留要判斷的部分，正常接棒的步驟只留一份，跟 `tools/skill_split_baseline.json` 一起改，不改安全條件。改到範本說明第 2 節或共用規則的條文先問使用者。
-2. Q115 做完：範本 `README.md.tmpl` 協作方式區段補建制／接棒／交棒／自檢／覆核常用說法表；跳 `VERSION`，macOS 完整驗證、Windows 部署驗證（三工具的接線，Codex 每個專案要重新審核 hook）都通過才併 `main`、發布、同步 7 個已部署專案；同步時更新本機全域 handoff skill 副本。
+1. 回 macOS 將 `q115-q117` 併 `main`、發布 `v2026-12-18.1`、同步 7 個已部署專案（Codex 每個專案要重新審核 hook，並依 Q136 (a) 逐案刪除舊檔 `.claude/skills/handoff/reasons.md` 與 `鍵鼠同部署_mac` 的 `GEMINI.md`、`docs/ai-notes/handover-protocol.md`），並更新本機全域 handoff skill 副本。
 
 ## 地雷與注意事項
 
 - 約束文件提交前見[驗證器食譜](.claude/skills/verifier-change/SKILL.md#新增或改規則)。回報需求同列項次與 ID。跑 handoff-ab 前讀 `experiments/handoff-ab/README.md`「v4 批次的操作注意」。
-- `AGENTS.md` 12253 位元組，距 12 KiB 剩 35。Q116 維持 Q101。其他 clone 還有舊分支與標籤，勿用 `git push --all` 或 `--tags`。
+- `AGENTS.md` 11758 位元組，距 12 KiB 剩 530。Q116 維持 Q101。其他 clone 還有舊分支與標籤，勿用 `git push --all` 或 `--tags`。
 - 同步或發布前依專用規則 5 跳版，用新雜湊在 macOS 與 Windows 重驗。
 - agy hook 從 `.agents/` 啟動，先從該處驗計數器，找不到檔案仍會呼叫模型。用新專案名與新起點。合成事件或串接提交、推送不能替代獨立拒推。
 - 舊互動 CLI 會覆寫 keyring。跑前查 antigravity 程序，每格對照 CLI 日誌帳號和 agy usage。重登用 agy acp --login。
@@ -37,22 +37,23 @@
 
 ## repo 外成果
 
-- Mac 暫存 `agy-q132-ykCgxQ`（Q132 後 device 2／2 現場）、`agy-q129b-9se4lv`、`agy-d4a2-XPw13u`、`agy-d4a-Vc7d6L`、`agy-midway-q129-ClYc3T`、`agy-d4cli-a3Pe1q`、`agy-f42a-other-72zpi25d`、`agy-f42a-reset-94b8fxdf`、`agy-mac.uyIEbre9` 均留原位，勿推勿清。
 - Windows 暫存都保留：`%TEMP%` 下五個 `agy-*` 目錄與 `agy-out.txt`、`agy-err.txt`；`C:\tmp\` 下 `pb-agy-win-*`（`-check`、`runs/` 空；`-d4b`、`-f56b`、`-d4c` 為 12-18 現場）、`pb-cap-win-1218`、`pb-codex-d10-r4-win`、`pb-claude-d10-r4-win`、`pb-selftmp-1218`。App 側欄 `WinApp*1217` 10 個與 `WinApp*1218` 5 個專案是現場，對話都已改回 Request Review。
 - Windows `python3` 轉接：`~/bin/python3.exe` 是 `py.exe` 副本，`~/bin` 在使用者 PATH 最前面，已實測。撤銷：刪檔並從使用者 PATH 拿掉。
 - Windows Cua Driver 0.73.7：裝於 `%LOCALAPPDATA%\Programs\Cua\cua-driver\bin`（排程 running），已在 Antigravity App 實測 MCP 通過（`health_report`、UIA、截圖正常）。
 - 全域 handoff 六檔：Mac mini 與 Windows 三工具（agy／Claude Code／Codex）皆已同步至 `v2026-12-18`（六檔與範本逐字相同）；MacBook Pro 舊版暫緩。
-- 7 個已部署專案：都在 `v2026-12-18`，成果已推上各自 origin 並交棒（NAA_TR、grist-workflow 在各自工作分支）；grist 的 `HISTORY_EDIT_OK` 加了 `163c9aa`（使用者決定）。舊檔清理待 Q136。
+- 7 個已部署專案：都在 `v2026-12-18`，成果已推上各自 origin 並交棒（NAA_TR、grist-workflow 在各自工作分支）；grist 的 `HISTORY_EDIT_OK` 加了 `163c9aa`（使用者決定）。Q136 (a) 已核准於同步 `v2026-12-18.1` 時逐案刪除舊檔。
 - 部署清單 .git/deployed-projects.json 不提交。隔離環境見 experiments/handoff-ab/README.md。
 
 ## 專案驗證與期望快照
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
-- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-18 21:29（+08），`--staged` 判定：通過——範本驗證 85 項全部通過（23 秒）
-- 12-18 本棒（Claude Code／Mac，工作分支）：完整驗證 85／85 通過（21:25，2 項提醒：`1fbd8cb` 純文字校正；全域 handoff skill 跟新範本不同，刻意等發布時才換）；新增的搬家測試（用 `v2026-12-18` 裝、再用新版升級）通過。上一棒在 main：完整驗證 85／85 通過（21:01）；`tests/test_release_repo.py`、`tests/test_deploy_records_repo.py` 30 項通過；`deploy_records.py` 判 `ef02d9b93240` 兩筆通過；`release.py projects` 7 個已確認、待確認 0。各已部署專案的 `check_system.py --staged` 都通過，專案驗證指令的結果寫在各專案交接快照。
+- 交棒提交的驗證（`handoff` 自動填，不手寫）：Windows 2026-12-18 23:06（+08），`--staged` 判定：通過——交接文件檢查，其他項目沒查（1 秒）
+- 12-18 本棒（Antigravity／Windows）：`2026-12-18.1`（`f09f3a932292`）Windows `--deployed` 18／18 通過（23:04），已入檔 `docs/deploy-verified.json`；本 repo 維護檢查依專用規則 7 不在 Windows 跑。
+- 12-18 上一棒（Antigravity／Mac）：`2026-12-18.1`（`b93e7da`，`f09f3a932292`）macOS 完整驗證 85／85 通過（22:53，2 提醒）；需外部套件的 3 支 pytest（`test_mdlinks`、`test_mdlinks_repo`、`test_schema_check`）7／7 通過（0.21 秒）。
 - 未驗證：
-  - Q117 搬家：Windows 部署驗證、三工具在 `.bootstrap/` 新路徑下的實際開場與 push 前提醒、已部署專案真實升級（含 Codex 重新審核 hook）、`VERSION` 未跳版。
-  - 需外部套件的 3 支 pytest（`test_mdlinks`、`test_mdlinks_repo`、`test_schema_check`）；部署專案由真實模型實跑自檢與覆核；`cua-driver` 鍵鼠寫入；Windows F56 遭拒後 git 沙箱外請求選 Yes；A6。
+  - Q115 交接程式：三工具的模型照新版 skill 真的去跑它；macOS 只在暫存專案試跑過一輪接棒／提交／交棒，Windows 已隨部署驗證跑過 `test_handoff_program_repo`。
+  - Q117 搬家：三工具在 `.bootstrap/` 新路徑下的實際開場與 push 前提醒、已部署專案真實升級（含 Codex 重新審核 hook）。
+  - 部署專案由真實模型實跑自檢與覆核；`cua-driver` 鍵鼠寫入；Windows F56 遭拒後 git 沙箱外請求選 Yes；A6。
   - 非本機清單的已部署專案 `AGENTS.md` 是否超出 12 KiB。Antigravity：Q129／Q132 效果的大規模重複性、花費限制的實際攔截、計數上限後被拒嘗試的費用、PostToolUse、網路遠端、同一工作樹不中斷的完整交接、Mac 其他工作區信任、macOS 的 skill 全文自動載入、D6 未設定的專案檢查。
   - 沒在真實情況用過：用量守門真的擋下一次呼叫、`handoff` 推送失敗後重跑。
   - 已部署專案：新版 hook（含 Antigravity 接線）在新 session 的實際執行；NAS_MAINT windhall2（Tailscale 連不到）、grist `--nas` 與要 `.env` 的 5 個測試、4 個專案 `verify_state.py` 未設定檢查項。
@@ -63,5 +64,4 @@
 
 ## 懸置事項（AI 勿自行處理）
 
-- Q136：自檢報告封存與已部署專案舊檔的清理。
-- Q137：F24、F35、F40 的平台範圍算不算 Q90 的兩個平台。
+- 無。

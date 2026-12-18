@@ -281,7 +281,7 @@ def handoff_text(template, written, conflicts, blanks, answers, now):
     except StopIteration:
         raise InstallError('HANDOFF.md 範本沒有「## 未完成」一節')
     end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith('## ')), len(lines))
-    body = ['', '安裝後的第一批工作，做法在 `.claude/skills/handoff/mode-0.md`：', '']
+    body = ['', '安裝後的第一批工作，做法在 `.bootstrap/handoff/mode-0.md`：', '']
     body += ['%d. %s' % (n, t) for n, t in enumerate(first_tasks(conflicts, blanks, answers), 1)]
     if '**工作中**：無（已交棒）' not in text:
         raise InstallError('HANDOFF.md 範本的「工作中」不是「無（已交棒）」')
@@ -370,7 +370,7 @@ def install(target, kit, answers, now=None, init_git=True, out=print):
         '有 %d 個不符' % len(bad) if bad else '全部相符'))
     if not bad and not note.startswith('FAIL'):
         first = 'HANDOFF.md' + (SIDECAR if 'HANDOFF.md' in conflicts else '')
-        mode = '.claude/skills/handoff/mode-0.md'
+        mode = '.bootstrap/handoff/mode-0.md'
         if mode in conflicts:
             mode += SIDECAR
         out('下一步：在這個資料夾開 Claude Code、Codex 或 Antigravity，說「請繼續首次建制，讀 %s，從 0-4 處理 %s 的第一批工作」。'

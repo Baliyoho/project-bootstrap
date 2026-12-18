@@ -62,7 +62,7 @@ BOOTSTRAP = ROOT / 'bootstrap.py'
 SHARED = (
     'read', 'write', 'by_update', 'INSERTS', 'report_update', 'document_lines', 'repair_headings',
     'repair_roadmap_columns',
-    'SKILL_DIR', 'SKILL_ENTRY', 'SKILL_PARTS', 'WHOLE', 'SURGICAL', 'SETTINGS_START', 'SETTINGS_END',
+    'SKILL_DIR', 'SKILL_ENTRY', 'LEGACY_SKILL_DIR', 'LEGACY_SKILL', 'LEGACY_HOOKS', 'HANDOFF_PROGRAM', 'SELF_CHECK', 'SKILL_PARTS', 'WHOLE', 'SURGICAL', 'SETTINGS_START', 'SETTINGS_END',
     'WIRING', 'OWNED_SCRIPTS', 'CODEX_WIRING', 'CODEX_LAUNCHER', 'CODEX_RULES', 'AG_WIRING', 'AG_WRAPPER', 'PARTIAL', 'INSTANCE',
     'BUSY_FIELD', 'HANDOFF_RENAMES', 'VERIFY_FIELD', 'DEFAULT_VERIFY', 'OUTSIDE_SECTION', 'MOVES', 'REGIONS', 'SHARED_REGION', 'SHARED_START', 'SHARED_END',
     'LEGACY_HANDOFF_HEADINGS', 'LEGACY_RULES_HEADING',
@@ -285,10 +285,13 @@ def stamp_guide(files, prose):
 
 # ── Codex／Antigravity 指標檔的 description：從權威版的 frontmatter 取（通則 1）──
 POINTER = '.agents/skills/handoff/SKILL.md'
-AUTHORITY = '.claude/skills/handoff/SKILL.md'
+AUTHORITY = '.bootstrap/handoff/SKILL.md'
+# 權威內容在工具中立的 .bootstrap/（Q117、Q138）；Claude Code 只從 .claude/skills/ 找 skill，所以那裡也是指標。
 POINTER_PAIRS = (
-    ('.claude/skills/handoff/SKILL.md', '.agents/skills/handoff/SKILL.md'),
-    ('.claude/skills/self-check/SKILL.md', '.agents/skills/self-check/SKILL.md'),
+    (AUTHORITY, '.claude/skills/handoff/SKILL.md'),
+    (AUTHORITY, '.agents/skills/handoff/SKILL.md'),
+    ('.bootstrap/self-check/SKILL.md', '.claude/skills/self-check/SKILL.md'),
+    ('.bootstrap/self-check/SKILL.md', '.agents/skills/self-check/SKILL.md'),
 )
 DESCRIPTION = re.compile(r'^description: (.*)$', re.M)
 
@@ -496,6 +499,8 @@ def build_bootstrap(files, installer_text, sync_text, owners):
     if not version_match:
         raise KitError('AGENTS.md template has no shared-section version marker')
     version = version_match.group(1)
+    retired = json.loads(read_lf(SOURCE / 'retired.json'))
+    retired = {'moves': retired['moves'], 'replace': retired.get('replace', {})}
     out = ['#!/usr/bin/env python3',
            '# -*- coding: utf-8 -*-',
            '"""AI 協作專案管理骨架的安裝程式（v%s）。' % version,
@@ -517,6 +522,10 @@ def build_bootstrap(files, installer_text, sync_text, owners):
            '# ── 內嵌的範本 ─────────────────────────────────────────────',
            'OWNERS = %s' % json.dumps(owners, ensure_ascii=False, indent=1, sort_keys=True),
            'UPDATES = {rel: entry[\'update\'] for rel, entry in OWNERS.items()}',
+           # 搬走的共用檔與可直接換新的無標記檔（src/kit/retired.json，Q138）；sync_project.py 用 load_retired() 讀同一份。
+           'RETIRED_DATA = %s' % json.dumps(retired, ensure_ascii=False, sort_keys=True),
+           'RETIRED = tuple((m[\'from\'], m[\'to\'], frozenset(m[\'digests\'])) for m in RETIRED_DATA[\'moves\'])',
+           'REPLACEABLE = {rel: frozenset(v) for rel, v in RETIRED_DATA[\'replace\'].items()}',
            'TEMPLATES = {}']
     for rel in sorted(files):
         out.append('TEMPLATES[%r] = %r' % (rel, files[rel]))

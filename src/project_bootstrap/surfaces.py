@@ -1,6 +1,6 @@
 """F14: one shared contract for the session-start check, thin adapters per surface.
 
-The contract: ``.claude/hooks/git-freshness.sh`` runs at the project root and
+The contract: ``.bootstrap/hooks/git-freshness.sh`` runs at the project root and
 prints the ``[git-check]``／``[handoff]`` lines; that text is the whole result.
 Each surface reaches it through its own wiring file: Claude Code and Codex
 run the wiring's ``command`` with a shell, from the project root or any folder

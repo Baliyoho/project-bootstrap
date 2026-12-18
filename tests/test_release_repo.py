@@ -336,8 +336,8 @@ class ProjectsTest(Sandbox):
         one = self.lab / 'one'
         self.assertEqual(self.call('projects', self.inventory, '--confirm', one)[0], 0)
         self.assertEqual(self.states()[1]['one'][0], '已確認')
-        for rel, why in (('.claude/hooks/pre-push-handoff.sh', 'check_system.py 沒通過'),
-                         ('.claude/skills/handoff/mode-b.md', 'check_system.py 沒通過'),
+        for rel, why in (('.bootstrap/hooks/pre-push-handoff.sh', 'check_system.py 沒通過'),
+                         ('.bootstrap/handoff/mode-b.md', 'check_system.py 沒通過'),
                          ('HANDOFF.md', 'check_system.py 沒通過'),
                          ('tools/check_system.py', '沒有 tools/check_system.py')):
             with self.subTest(missing=rel):

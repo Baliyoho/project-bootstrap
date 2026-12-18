@@ -20,7 +20,7 @@
 
 **共用規則與專用規則分開編號**（v3 Q58）：共用制度歸範本管，條數一變，接在後面編號的專案規則就得跟著改號；Q56 改成接續編號後，隔天 Q57 去重就讓範本、理由檔與維護手冊的引用全部翻一輪。分開編號後，共用規則增減不再牽動專用規則。代價是同一個數字在兩份清單都有，所以引用一律寫「共用規則 N」或「專用規則 N」，沒有前綴的寫法由驗證器「規則引用有前綴」擋。
 
-共用規則本身的理由 12-08 起寫在部署文件裡：範本 [src/kit/files/docs/rationale.md.tmpl](../src/kit/files/docs/rationale.md.tmpl) 的「共用規則的理由」段，每條一節，部署後出現在各專案的 `docs/rationale.md`。每段寫為什麼與一兩句關鍵事故；session 命名細則在 handoff skill 的 `mode-b.md`，漏交棒的補救在 `mode-a-stop.md` 的 A6（範本在 [src/kit/files/.claude/skills/handoff/](../src/kit/files/.claude/skills/handoff/SKILL.md.tmpl)）。這裡都不重抄。
+共用規則本身的理由 12-08 起寫在部署文件裡：範本 [src/kit/files/docs/rationale.md.tmpl](../src/kit/files/docs/rationale.md.tmpl) 的「共用規則的理由」段，每條一節，部署後出現在各專案的 `docs/rationale.md`。每段寫為什麼與一兩句關鍵事故；session 命名細則在 handoff skill 的 `mode-b.md`，漏交棒的補救在 `mode-a-stop.md` 的 A6（範本在 [src/kit/files/.bootstrap/handoff/](../src/kit/files/.bootstrap/handoff/SKILL.md.tmpl)）。這裡都不重抄。
 
 <a id="start"></a>
 
@@ -28,7 +28,7 @@
 
 本 repo 跟部署出去的專案不一樣的地方（開場 hook 叫 `repo-git-check.sh`、沒有專案層 skill，例外 1、2）寫在 `AGENTS.md` 而不只放開場 hook，是因為有些工具不跑 hook（還沒被信任的 Codex 就不會跑），而 `AGENTS.md` 是每個工具都保證會讀到的入口；只放在 hook 裡，這些事實會在一部分工具上無聲消失（2026-11-01 補：範本範本一直有這一節，缺的反而是來源自己）。
 
-寫成「本 repo 沒有 X，改用 Y」（v3 Q58），是因為讀的人帶著部署專案的寫法進來：共用規則 14 叫它讀 `.claude/skills/handoff/`，交接程序叫它重跑 `git-freshness.sh`，這兩個在本 repo 都不存在。2026-11-10（F16a）乾淨 clone 加空家目錄實測時，舊句就叫人開一個不存在的檔。
+寫成「本 repo 沒有 X，改用 Y」（v3 Q58），是因為讀的人帶著部署專案的寫法進來：共用規則 14 叫它讀 `.bootstrap/handoff/`，交接程序叫它重跑 `git-freshness.sh`，這兩個在本 repo 都不存在。2026-11-10（F16a）乾淨 clone 加空家目錄實測時，舊句就叫人開一個不存在的檔。
 
 <a id="what"></a>
 
@@ -42,7 +42,7 @@
 
 **本 repo 對 F46 的正式例外**（D4 的使用者宣告、F34 的看得見；使用者 2026-11-06 決定，2026-11-14 撤銷 pre-push 一項；2026-12-07 從需求決策書 v3 第 4 節搬來，需求 v4 的 F46 指向這裡）：
 
-> **宣告的內容**：這個 repo 刻意不裝 **handoff skill**、**`check_system.py`** 兩項。替代保障：接棒程序讀全域副本 `~/.claude/skills/handoff/`（沒有時讀 `src/kit/files/.claude/skills/handoff/`）、`.md` 的死連結與日期標頭由 `verify_bootstrap.py` 顧、交接快照由 B6 逐項核對。`verify_bootstrap.py`「來源例外可見性」每輪印出這兩項。
+> **宣告的內容**：這個 repo 刻意不裝 **handoff skill**、**`check_system.py`** 兩項。替代保障：接棒程序讀全域副本 `~/.claude/skills/handoff/`（沒有時讀 `src/kit/files/.bootstrap/handoff/`）、`.md` 的死連結與日期標頭由 `verify_bootstrap.py` 顧、交接快照由 B6 逐項核對。`verify_bootstrap.py`「來源例外可見性」每輪印出這兩項。
 >
 > 宣告不等於 F46 已達成，實作狀態看[需求狀態表](status.json)。要撤銷這條宣告（改成補裝），是改使用者的決定，不是改措辭。
 

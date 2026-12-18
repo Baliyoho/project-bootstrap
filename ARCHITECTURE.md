@@ -12,7 +12,7 @@
 | 這個 repo 是什麼、怎麼跑、怎麼確認成果 | [README.md](README.md) |
 | 碰到不確定的名詞 | [名詞表](docs/glossary.md) |
 | 目標、需求、驗收或設計原則 | [目標](docs/design/goal.md)、[需求](docs/design/requirements.md)、[設計原則](docs/design/principles.md)；各份約束到哪見 `AGENTS.md` 專用規則 1 |
-| 整理 repo 結構與文件的自檢報告（不查交接） | 目前無進行中的檢查（最近一次結案：[checking-261218.md](docs/check/checking-261218.md)）。使用者說「自檢」時照操作食譜 [self-check](.claude/skills/self-check/SKILL.md) 做，版面照範本 [report.tmpl](.claude/skills/self-check/report.tmpl)，新報告放 `docs/check/`，寫法見[文件指南](docs/doc-guide.md#專案文件)。2026-12-17 的首份報告與複查見[封存索引](archive/docs/README.md) |
+| 整理 repo 結構與文件的自檢報告（不查交接） | 目前無進行中的檢查。使用者說「自檢」時照操作食譜 [self-check](.claude/skills/self-check/SKILL.md) 做，版面照範本 [report.tmpl](.claude/skills/self-check/report.tmpl)，新報告放 `docs/check/`，寫法見[文件指南](docs/doc-guide.md#專案文件)。已封存報告（2026-12-17、2026-12-18）見[封存索引](archive/docs/README.md) |
 | 待決事項 | [待決事項](docs/design/open-questions.md) |
 | 新內容該寫進哪份、每份文件怎麼寫 | [文件指南](docs/doc-guide.md)：共用部分由範本說明第 2 節產生，本 repo 自己的 `docs/` 文件在「專案文件」 |
 | 部署專案有哪些文件與機制、每份寫什麼怎麼寫 | [範本說明](src/kit/kit.md)第 2 節 |
@@ -53,10 +53,11 @@
 | `docs/glossary.md` | 有 |
 | `docs/doc-guide.md` | 有；共用區段由 `tools/build_kit.py` 產生，跟部署出去的相同 |
 | `docs/roadmap.md` | 有；上半「目標與分期」，下半「項目」是實施計畫的 I1–I14 |
-| `.claude/hooks/` 四支、`.claude/settings.json`、`.codex/hooks.json`、`.agents/hooks.json` | 接線有；hook 是本 repo 自己的 `repo-*.sh`（例外 1），`codex-hook.cmd` 有 |
+| `.bootstrap/hooks/` 四支、`.claude/settings.json`、`.codex/hooks.json`、`.agents/hooks.json` | 接線有；hook 放在 `.claude/hooks/`，是本 repo 自己的 `repo-*.sh`（例外 1），`codex-hook.cmd` 也在那裡 |
 | `.codex/rules/handoff.rules` | 有 |
-| `.claude/skills/handoff/`、`.agents/skills/handoff/SKILL.md` | 沒有，讀全域副本（例外 2） |
-| `.claude/skills/self-check/`、`.agents/skills/self-check/SKILL.md` | 有，本 repo 專用版（多查 `docs/design/` 與暫存骨架），與部署版各自獨立 |
+| `.bootstrap/handoff.py`（交接程式） | 沒有；本 repo 用同源的 `tools/repo_handoff.py`，多了 Windows 限制、發布紀錄與約束文件清單（專用規則 7） |
+| `.bootstrap/handoff/` 與兩個指標 `.claude/skills/handoff/SKILL.md`、`.agents/skills/handoff/SKILL.md` | 沒有，讀全域副本（例外 2） |
+| `.bootstrap/self-check/` 與兩個指標 | 沒有；`.claude/skills/self-check/` 是本 repo 專用的自檢食譜（多查 `docs/design/` 與暫存骨架），與部署版各自獨立 |
 | `.claude/skills/<名稱>/`、`.agents/skills/<名稱>/`（條件式：專案操作食譜） | 有六份（見檔案地圖「操作食譜」），各有 `.agents/skills/` 的指標 |
 | `tools/check_system.py`、`tools/verify_state.py` | 沒有，由 `tools/verify_bootstrap.py` 做（例外 2、專用規則 7） |
 | `.bootstrap/answers.json`（條件式） | 不適用：本 repo 不是用安裝程式裝的 |
@@ -76,7 +77,7 @@
 | 路徑 | 是什麼 |
 |---|---|
 | [bootstrap.py](bootstrap.py) | **安裝程式**，唯一產出物：安裝時訪談並寫檔，`update` 依 `owners.json` 只換骨架的部分；內嵌全部範本與 `sync_project.py` 的合併函式，由 `tools/build_kit.py` 生成，不手改 |
-| [src/kit/](src/kit/kit.md) | **制度的權威來源**：`kit.md` 是範本說明：第 1 節是訪談與安裝程式規格，第 2 節是共用協作文件結構（約束，見 `AGENTS.md` 專用規則 1），第 3 節是各範本；`files/<部署路徑>.tmpl` 是範本；`owners.json` 是每個範本的歸屬，`sync_project.py` 的檔案清單由它算出；`capabilities.json` 是能力矩陣，「跨工具與跨平台」兩張表由它生成 |
+| [src/kit/](src/kit/kit.md) | **制度的權威來源**：`kit.md` 是範本說明：第 1 節是訪談與安裝程式規格，第 2 節是共用協作文件結構（約束，見 `AGENTS.md` 專用規則 1），第 3 節是各範本；`files/<部署路徑>.tmpl` 是範本；`owners.json` 是每個範本的歸屬，`sync_project.py` 的檔案清單由它算出；`retired.json` 是搬走的共用檔舊位置與歷來發布版本的雜湊，升級時判斷舊檔改過沒有；`capabilities.json` 是能力矩陣，「跨工具與跨平台」兩張表由它生成 |
 | [src/project_bootstrap/installer.py](src/project_bootstrap/installer.py) | 安裝程式的安裝與更新邏輯原始碼；測試直接 import 它 |
 | [tools/build_kit.py](tools/build_kit.py) | 由 `src/kit/` 生成 `bootstrap.py`；`kit_text()` 在記憶體組出範本全文給驗證器與同步器；`--check` 只比對 |
 | [tools/sync_project.py](tools/sync_project.py) | **範本的發佈工具**：把最新內容推到已部署的專案，保留專案自己的設定；`AGENTS.md` 只換共用制度標記之間。寫入前核對兩個平台的驗證紀錄；只改檔案，不 commit |
@@ -130,7 +131,7 @@
 | `.claude/hooks/repo-git-check.sh` | 開場時取得 Git 狀態與占用資訊 |
 | `.claude/hooks/repo-pre-push.sh` | 推送前核對交接狀態 |
 | `.claude/hooks/repo-ag-wrap.sh` | Antigravity 事件與本 repo 兩支 `repo-*.sh` 的格式轉換（對應範本 3.27） |
-| [`.claude/hooks/codex-hook.cmd`](.claude/hooks/codex-hook.cmd) | Codex 在 Windows 呼叫 Git Bash 的啟動器，對照[啟動器範本](src/kit/files/.claude/hooks/codex-hook.cmd.tmpl) |
+| [`.claude/hooks/codex-hook.cmd`](.claude/hooks/codex-hook.cmd) | Codex 在 Windows 呼叫 Git Bash 的啟動器，對照[啟動器範本](src/kit/files/.bootstrap/hooks/codex-hook.cmd.tmpl) |
 | `.codex/rules/handoff.rules` | Codex 的執行規則，信任本專案的 `.codex/` 後載入 |
 | `.gitignore`、`.gitattributes` | 本機檔案排除與換行設定 |
 
@@ -153,13 +154,13 @@ docs/glossary.md 標為 deploy 的共用名詞
   └─→ tools/build_kit.py → src/kit/files/docs/glossary.md.tmpl 的共用名詞段 → bootstrap.py
 
 handoff skill 目錄（六個檔，同版本，整個目錄一起覆蓋）
-  src/kit/files/.claude/skills/handoff/（權威，範本 3.8）
+  src/kit/files/.bootstrap/handoff/（權威，範本 3.8）
     ├─→ bootstrap.py（內嵌）
-    └─→ 各專案 .claude/skills/handoff/
+    └─→ 各專案 .bootstrap/handoff/
           ├─→ （選用）~/.claude/skills/handoff/   ← 模式 0 建制真正載入的地方；本 repo 沒有專案層 skill，也讀這份
           ├─→ （選用）~/.codex/skills/handoff/    ← Codex CLI 與桌面 App
           ├─→ （選用）~/.gemini/config/skills/handoff/ ← Antigravity CLI 與桌面 App
-          └─→ .agents/skills/handoff/SKILL.md     ← 只放指標，不複製內容；description 與權威版相同
+          └─→ .claude/skills/handoff/SKILL.md、.agents/skills/handoff/SKILL.md ← 只放指標，不複製內容；description 與權威版相同
 
 AGENTS.md 共用制度（開始與結束標記之間）
   src/kit/files/AGENTS.md.tmpl（權威，範本 3.1）
@@ -168,7 +169,7 @@ AGENTS.md 共用制度（開始與結束標記之間）
 
 兩支 hook .sh
   範本 3.10／3.11（權威）
-    ├─→ 各專案 .claude/hooks/*.sh  ← 只有這一份腳本，兩份接線都指向它
+    ├─→ 各專案 .bootstrap/hooks/*.sh  ← 只有這一份腳本，三份接線都指向它
     └─→ 本 repo repo-git-check.sh、repo-pre-push.sh  ← 手貼，驗證器逐位元組比對
 
 Codex 規則檔
@@ -181,12 +182,17 @@ Codex 規則檔
     ├─→ 各專案 .gitignore、.gitattributes   ← sync_project.py 只換標記之間
     └─→ 本 repo .gitignore、.gitattributes  ← 手貼，驗證器「本 repo 的產生區段」逐字比對
 
+交接程式
+  範本 3.31 .bootstrap/handoff.py（權威）
+    ├─→ 各專案 .bootstrap/handoff.py
+    └─→ 本 repo tools/repo_handoff.py  ← 不是副本：同一套步驟加本 repo 專屬的限制，兩邊改正常路徑時要一起看
+
 check_system.py
   範本 3.14（權威，「專案設定」區塊除外）
     └─→ 各專案 tools/check_system.py
 
 Antigravity 接線
-  範本 3.28 .agents/hooks.json → Git 單次別名啟動 Bash → 3.27 .claude/hooks/ag-wrap.sh → 3.10／3.11 共用腳本
+  範本 3.28 .agents/hooks.json → Git 單次別名啟動 Bash → 3.27 .bootstrap/hooks/ag-wrap.sh → 3.10／3.11 共用腳本
   本 repo .agents/hooks.json → Git 單次別名啟動 Bash → .claude/hooks/repo-ag-wrap.sh → repo-git-check.sh／repo-pre-push.sh
 
 Claude Code 與 Codex 兩份 hook 接線（JSON）

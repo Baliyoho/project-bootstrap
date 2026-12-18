@@ -35,8 +35,8 @@ NEEDS_UV_MARKER = "raise unittest.SkipTest('needs "
 # 讀本 repo 真文件的測試（2026-12-10 逐檔稽核）：verify_bootstrap.py 的快速驗證只跑這幾支與需求狀態表，
 # 其餘測試的結果只隨程式而變，留給完整驗證。新增讀 repo 文件的測試要加進來；漏加的，run_unit 判那一個測試錯誤。
 QUICK_TESTS = ('test_contradictions_repo', 'test_registry_repo', 'test_resume_repo', 'test_trail_repo')
-# 部署驗證跑的測試：在暫存資料夾實跑建好的 bootstrap.py、部署出去的 hook 與 .gitignore（Q94）。
-DEPLOYED_TESTS = ('test_bootstrap_repo', 'test_gitignore_repo')
+# 部署驗證跑的測試：在暫存資料夾實跑建好的 bootstrap.py、部署出去的 hook、.gitignore 與交接程式（Q94、Q115）。
+DEPLOYED_TESTS = ('test_bootstrap_repo', 'test_gitignore_repo', 'test_handoff_program_repo')
 BOOK = 'docs/design/requirements.md'
 INDEX = 'docs/status.json'
 
@@ -90,7 +90,7 @@ def run_unit(unit):
 
 
 # 拆成單一測試或單一類別分批跑的模組：只影響快慢，不影響跑了哪些測試（2026-12-10 實測這三支最慢）。
-SPLIT_MODULES = ('test_bootstrap_repo', 'test_surfaces_repo', 'test_repo_handoff_repo')
+SPLIT_MODULES = ('test_bootstrap_repo', 'test_surfaces_repo', 'test_repo_handoff_repo', 'test_handoff_program_repo')
 
 
 def discover(scope='full'):

@@ -38,7 +38,7 @@ class RepoLinkTests(unittest.TestCase):
         # AGENTS.md carries a verbatim copy of the kit's shared section (2026-11-14); it links
         # the deployed skill path, which this repo deliberately lacks (it reads the global copy).
         # verify_bootstrap checks the copy is byte-identical to the kit template.
-        shared_copy = ('.claude/skills/handoff/SKILL.md',)
+        shared_copy = ('.bootstrap/handoff/SKILL.md',)
 
         def template(document, target):
             if document == 'AGENTS.md' and str(target).split('#')[0] in shared_copy:

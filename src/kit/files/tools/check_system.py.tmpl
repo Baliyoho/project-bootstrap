@@ -59,9 +59,10 @@
                   （資料夾一節也算），每節有回答什麼、放什麼、不放什麼、誰能寫四欄。找不到的文件跟
                   不存在一樣，寫了卻不存在的路徑會被下一棒照著去找；沒寫規定的文件，下一棒不知道
                   該往裡放什麼。只查在不在，不查內容寫得對不對
- 12. 操作食譜   ——`.claude/skills/<名稱>/`（handoff 以外）的 `SKILL.md` 有 frontmatter 的 `name` 與
+ 12. 操作食譜   ——`.claude/skills/<名稱>/`（handoff、self-check 以外）的 `SKILL.md` 有 frontmatter 的 `name` 與
                   `description`、`name` 等於目錄名、入口不超過字元上限、四個段落標題（入口或同目錄
-                  子檔裡）齊全；`.agents/skills/<名稱>/SKILL.md` 指標（含 handoff 的，handoff 本身不套食譜格式）要有權威版、`name` 與
+                  子檔裡）齊全；`.agents/skills/<名稱>/SKILL.md` 指標，以及 handoff、self-check 在兩個 skill 目錄的指標
+                  （權威版在 `.bootstrap/<名稱>/`，不套食譜格式）要有權威版、`name` 與
                   `description` 跟權威版相同、內文只放權威版連結與一句提醒。食譜長了沒人讀完，指標跟權威版
                   一分岔，照指標做的那一棒就走舊步驟。只查格式，不查步驟對不對、坑寫全沒有；
                   孤兒與死連結由第 11、1 項查
@@ -76,7 +77,7 @@
 
 每行保留細的狀態，最後一行用三種判定彙總：有問題是未達成（結束碼 2），有項目跳過或沒跑成是未驗證（結束碼 1），全部查過而且乾淨才是通過（結束碼 0）。`--docs-only` 跳過第 7 項，所以至多是未驗證。Git 還在追蹤、工作樹上卻沒有的檔（搬走或刪掉還沒 stage）先列出來，算未達成。本工具唯讀，絕不修改任何檔案。
 
-source: src/kit v2026-12-18 — 權威版在範本，改這裡之前先改範本再同步各專案。
+source: src/kit v2026-12-18.1 — 權威版在範本，改這裡之前先改範本再同步各專案。
 「專案設定」區塊以外的內容應與權威版一致；副本落後時用這一行辨識。
 """
 import argparse
@@ -147,14 +148,14 @@ CLAUDE_LINE = '@AGENTS.md'
 REQUIRED_PATHS = (
     'AGENTS.md', 'CLAUDE.md', 'HANDOFF.md', 'README.md', 'ARCHITECTURE.md',
     'docs/roadmap.md', 'docs/rationale.md', 'docs/history.md', 'docs/glossary.md', 'docs/doc-guide.md',
-    '.agents/hooks.json', '.claude/hooks/ag-wrap.sh',
-    '.claude/hooks/git-freshness.sh', '.claude/hooks/pre-push-handoff.sh', '.claude/hooks/codex-hook.cmd',
-    '.claude/settings.json', '.codex/hooks.json', '.codex/rules/handoff.rules',
-    '.claude/skills/handoff/SKILL.md', '.claude/skills/handoff/env.md', '.claude/skills/handoff/mode-0.md',
-    '.claude/skills/handoff/mode-a.md', '.claude/skills/handoff/mode-a-stop.md',
-    '.claude/skills/handoff/mode-b.md',
-    '.agents/skills/handoff/SKILL.md',
-    '.claude/skills/self-check/SKILL.md', '.claude/skills/self-check/report.tmpl',
+    '.agents/hooks.json', '.bootstrap/hooks/ag-wrap.sh',
+    '.bootstrap/hooks/git-freshness.sh', '.bootstrap/hooks/pre-push-handoff.sh', '.bootstrap/hooks/codex-hook.cmd',
+    '.bootstrap/handoff.py', '.claude/settings.json', '.codex/hooks.json', '.codex/rules/handoff.rules',
+    '.bootstrap/handoff/SKILL.md', '.bootstrap/handoff/env.md', '.bootstrap/handoff/mode-0.md',
+    '.bootstrap/handoff/mode-a.md', '.bootstrap/handoff/mode-a-stop.md',
+    '.bootstrap/handoff/mode-b.md',
+    '.claude/skills/handoff/SKILL.md', '.agents/skills/handoff/SKILL.md',
+    '.bootstrap/self-check/SKILL.md', '.bootstrap/self-check/report.tmpl', '.claude/skills/self-check/SKILL.md',
     '.agents/skills/self-check/SKILL.md',
     'tools/verify_state.py', 'tools/check_system.py',
     '.gitignore', '.gitattributes',
@@ -170,7 +171,9 @@ REQUIRED_HEADINGS = {
     'docs/doc-guide.md': ('### 文件設計原則', '## 專案文件'),
 }
 # 第 12 項：專案操作食譜。段落標題與入口上限的權威是範本，範本驗證程式核對這裡跟範本一致；改這裡之前先改範本。
-RECIPE_DIR, RECIPE_POINTER_DIR, RECIPE_SKIP = '.claude/skills', '.agents/skills', ('handoff',)
+RECIPE_DIR, RECIPE_POINTER_DIR = '.claude/skills', '.agents/skills'
+# 範本管的 skill：內容在工具中立的 .bootstrap/<名稱>/，兩個工具的 skill 目錄都只放指標。
+SHARED_SKILL_DIR, SHARED_SKILLS = '.bootstrap', ('handoff', 'self-check')
 RECIPE_HEADINGS = ('## 什麼時候用', '## 步驟', '## 坑', '## 做完怎麼確認')
 RECIPE_MAX_CHARS = 6000
 ARCH_FILE = 'ARCHITECTURE.md'
@@ -839,29 +842,58 @@ def frontmatter(text):
     return keys, '\n'.join(lines[end + 1:])
 
 
+def pointer_problems(pointer, keys_auth, target):
+    """一份指標：name、description 跟權威版相同，內文只放權威版連結與一句勿複製的提醒。"""
+    bad = []
+    rel = pointer.as_posix()
+    keys, body = frontmatter(pointer.read_text(encoding='utf-8'))
+    keys = keys or {}
+    for key in ('name', 'description'):
+        if keys.get(key) != keys_auth.get(key):
+            bad.append('%s 的 %s 跟權威版 %s 不同' % (rel, key, target))
+    link = '../../../' + target
+    content = [line.strip() for line in body.splitlines() if line.strip()
+               and not line.startswith('<!-- source: ') and line != '# 本檔只是指標，請讀權威版']
+    if not any('](' + link + ')' in line for line in content):
+        bad.append('%s 沒連到權威版 %s' % (rel, target))
+    if any(l.startswith('## ') for l in strip_code(body).split('\n')):
+        bad.append('%s 是指標卻有段落標題——內容只寫在權威版' % rel)
+    elif (len(content) != 2 or not re.fullmatch(
+            r'(?:\*\*權威版：)?\[[^\]]+\]\(' + re.escape(link) + r'\)(?:\*\*)?', content[0])
+          or not re.fullmatch(r'[^。！？]*(?:勿|不要|禁止)[^。！？]*複製[^。！？]*(?:改|寫|更新)[^。！？]*權威版[。！]?', content[1])):
+        bad.append('%s 指標只放權威版連結與一句勿複製、直接改權威版的提醒' % rel)
+    return bad
+
+
 def check_recipes():
     """第 12 項：操作食譜與指標的格式。
 
     天花板：只查格式。步驟還對不對、坑寫全沒有、有沒有把規則寫進來、description 會不會被觸發，靠寫的人。
     """
     bad = []
-    recipes = {}
+    recipes = {}                     # 名稱 → (權威版 frontmatter, 權威版路徑)
+    for name in SHARED_SKILLS:       # 範本管的 skill 不套食譜格式，只記下 frontmatter 給指標比對
+        entry = pathlib.Path(SHARED_SKILL_DIR, name, 'SKILL.md')
+        if entry.is_file():
+            recipes[name] = (frontmatter(entry.read_text(encoding='utf-8'))[0] or {}, entry.as_posix())
+    pointers = []                    # (指標檔, 名稱)
     root = pathlib.Path(RECIPE_DIR)
     for folder in sorted(root.iterdir()) if root.is_dir() else []:
         if not folder.is_dir():
             continue
         entry = folder / 'SKILL.md'
         rel = entry.as_posix()
-        if folder.name in RECIPE_SKIP:   # handoff skill 不套食譜的格式，只記下 frontmatter 給它的指標比對
+        # 範本管的 skill 只在 .bootstrap/ 有權威版時才當指標；還沒升級的舊專案那裡是整份，照食譜查。
+        if folder.name in SHARED_SKILLS and folder.name in recipes:
             if entry.is_file():
-                recipes[folder.name] = frontmatter(entry.read_text(encoding='utf-8'))[0] or {}
+                pointers.append((entry, folder.name))
             continue
         if not entry.is_file():
             bad.append('%s/ 沒有 SKILL.md（食譜的入口）' % folder.as_posix())
             continue
         text = entry.read_text(encoding='utf-8')
         keys, _ = frontmatter(text)
-        recipes[folder.name] = keys or {}
+        recipes[folder.name] = (keys or {}, rel)
         if keys is None:
             bad.append('%s 開頭沒有 `---` 圍起的 frontmatter' % rel)
         else:
@@ -881,35 +913,19 @@ def check_recipes():
     proot = pathlib.Path(RECIPE_POINTER_DIR)
     for folder in sorted(proot.iterdir()) if proot.is_dir() else []:
         pointer = folder / 'SKILL.md'
-        if not folder.is_dir() or not pointer.is_file():
+        if folder.is_dir() and pointer.is_file():
+            pointers.append((pointer, folder.name))
+    for pointer, name in pointers:
+        if name not in recipes:
+            home = SHARED_SKILL_DIR if name in SHARED_SKILLS else RECIPE_DIR
+            bad.append('%s 是指標，但權威版 %s/%s/SKILL.md 不存在' % (pointer.as_posix(), home, name))
             continue
-        rel = pointer.as_posix()
-        target = '%s/%s/SKILL.md' % (RECIPE_DIR, folder.name)
-        if folder.name not in recipes:
-            bad.append('%s 是指標，但權威版 %s 不存在' % (rel, target))
-            continue
-        keys, body = frontmatter(pointer.read_text(encoding='utf-8'))
-        keys = keys or {}
-        for key in ('name', 'description'):
-            if keys.get(key) != recipes[folder.name].get(key):
-                bad.append('%s 的 %s 跟權威版 %s 不同' % (rel, key, target))
-        link = '../../../' + target
-        content = [line.strip() for line in body.splitlines() if line.strip()
-                   and not line.startswith('<!-- source: ') and line != '# 本檔只是指標，請讀權威版']
-        if not any('](' + link + ')' in line for line in content):
-            bad.append('%s 沒連到權威版 %s' % (rel, target))
-        if any(l.startswith('## ') for l in strip_code(body).split('\n')):
-            bad.append('%s 是指標卻有段落標題——內容只寫在權威版' % rel)
-        elif (len(content) != 2 or not re.fullmatch(
-                r'(?:\*\*權威版：)?\[[^\]]+\]\(' + re.escape(link) + r'\)(?:\*\*)?', content[0])
-              or not re.fullmatch(r'[^。！？]*(?:勿|不要|禁止)[^。！？]*複製[^。！？]*(?:改|寫|更新)[^。！？]*權威版[。！]?', content[1])):
-            bad.append('%s 指標只放權威版連結與一句勿複製、直接改權威版的提醒' % rel)
+        bad.extend(pointer_problems(pointer, *recipes[name]))
     return bad
-
 
 FILL_LATER = '<部署後填'
 # handoff skill 與指標裡的「<部署後填>」是在教怎麼填，不是待填的洞。
-FILL_LATER_SKIP = ('.claude/', '.agents/')
+FILL_LATER_SKIP = ('.claude/', '.agents/', '.bootstrap/')
 
 
 def check_fill_later(files):
@@ -940,25 +956,52 @@ def check_counts(files):
 # build_kit.py 依 owners.json 重生。只比對範本管理的部分，個別專案不用保存範本。
 MANAGED = {
   ".agents/hooks.json": {
-    "whole": "d82897278c5bf151b86b7c7a4cfd746ebdcd6bc927b81ef39f1fe82e18aa029e"
+    "whole": "5f523ad2a522a208aaec344428c941c57749f5ed4f3e2461ed4db703467e8ffe"
   },
   ".agents/skills/handoff/SKILL.md": {
-    "whole": "9ca33f4adef78b3e5126c8801635fa7f517bd7fa7cd401a9e9c0df5cf983259b"
+    "whole": "98400d4936779552160da1cd1c53af44fc9db1b8d05d7fa2f151afff57b13d91"
   },
   ".agents/skills/self-check/SKILL.md": {
-    "whole": "0cc7e2b413d9cea5cc8c7b309a741966b05ba67f09821719e0d8aff283787236"
+    "whole": "3f0de8290bc9a7fb0389580b0c91fb670c39b5e9dced8958ba8978a360b7accb"
   },
-  ".claude/hooks/ag-wrap.sh": {
-    "whole": "524efdd34790f3e7e04ca416c66827433cf54324b0a1e733100f1f4532d410c0"
+  ".bootstrap/handoff.py": {
+    "whole": "8c0b9d440b534af349c310dfc4f73a8e21e94ccd82a6a1c247dc27df6dd236d0"
   },
-  ".claude/hooks/codex-hook.cmd": {
-    "whole": "ffbcf5027e3eb530039b29652f9bcc95ac1e121fffd5ba76d9bb140d562d8798"
+  ".bootstrap/handoff/SKILL.md": {
+    "whole": "10b1d6837c522840c4a55e9eedae52577e92399838e9bfa778dd5d40ab5ef0cd"
   },
-  ".claude/hooks/git-freshness.sh": {
-    "whole": "f6f4bb4804c4bd88d60cda7bfe1ead82ac92c586120259459fc1276345bfa57d"
+  ".bootstrap/handoff/env.md": {
+    "whole": "0a3d35b64b87490fe39ec8c6bc7375d00af4ffbb4d258066b86bd63555bd3a97"
   },
-  ".claude/hooks/pre-push-handoff.sh": {
-    "whole": "3da0f1ede40e7bf1a30f98f5630eda7b36dd4155c66d5c5d60cde36978a7e762"
+  ".bootstrap/handoff/mode-0.md": {
+    "whole": "ce593b7ac19f37b358fcc6e47eac1f03f4e1c85c117c33e7b26954992bc99ac0"
+  },
+  ".bootstrap/handoff/mode-a-stop.md": {
+    "whole": "d6b121cf16287fba1aac2a0a68a9565c26e77b51c2f06309f173aed390b787ee"
+  },
+  ".bootstrap/handoff/mode-a.md": {
+    "whole": "3ca5fa1cfceb6c3cfa8c0c6e366da5660133087ef1c2b15d3932dfde7c37502f"
+  },
+  ".bootstrap/handoff/mode-b.md": {
+    "whole": "ea8415c342659b9f1018a87cdcc9df1aad0df3214a611d0460e09aa610a500ac"
+  },
+  ".bootstrap/hooks/ag-wrap.sh": {
+    "whole": "919bd8a37c481ed437c85c778bfcd587d3b6d03be7da0a3c11e4068d6f68d959"
+  },
+  ".bootstrap/hooks/codex-hook.cmd": {
+    "whole": "bf429c871e91b73c24b351648ecc3b0043434fecc33e071d63a56f0172a0126f"
+  },
+  ".bootstrap/hooks/git-freshness.sh": {
+    "whole": "18230083ffae5808005f0df781b570215e76659f026ae88eb2956c64603de6a1"
+  },
+  ".bootstrap/hooks/pre-push-handoff.sh": {
+    "whole": "8241dfeb0eb0a3883c0465ad0db9c1b3a07213c905f5d795b4742151213e943f"
+  },
+  ".bootstrap/self-check/SKILL.md": {
+    "whole": "e807efab8e5763370b60c696f718f322098461e65f4eb088310151fd8f4ba119"
+  },
+  ".bootstrap/self-check/report.tmpl": {
+    "whole": "9ad07ce9d687d9ea2ed22d768bb5e07106b6065575bc406dab25e9c1ca43df63"
   },
   ".claude/settings.json": {
     "keys": [
@@ -967,10 +1010,10 @@ MANAGED = {
     ],
     "parts": {
       "hooks.PreToolUse": [
-        "2cca33cc698813a884cb65fde306763a1abebdc4c0079396d6c7b1b5366cdd50"
+        "320b1a0ee1b1b242c20b5b7024a8019b1202ac450b654436b608eb4d100f33b1"
       ],
       "hooks.SessionStart": [
-        "8df145b62609e17d94e88d52d7e4071761590587b420dc4d1a9f41446504e6fa"
+        "f622bde8fc49ebdd3fff4ba8711dcb5647c6c9b8f6ddf8b14c4bd06c83847cb2"
       ],
       "permissions.deny": [
         "1360bf267715e5649d28c4f3bc109c9827aff260f5f35affede31eb3ac60ea69",
@@ -1029,28 +1072,10 @@ MANAGED = {
     }
   },
   ".claude/skills/handoff/SKILL.md": {
-    "whole": "7499b95a7fe5aaae80115fac47fdb54bdf98c0dd3915e408b855f5951d67abb3"
-  },
-  ".claude/skills/handoff/env.md": {
-    "whole": "79d93453b56deb2b94664e4c5f3d82666591ed06d1495ba055b5999b6058fcb7"
-  },
-  ".claude/skills/handoff/mode-0.md": {
-    "whole": "40dd08a0ec08b6dfaf5aa721c67ed08078f11f8cd684be576c8199334f576397"
-  },
-  ".claude/skills/handoff/mode-a-stop.md": {
-    "whole": "6142f4d9ef994e7b9718be460d3101ab460d7961771c19f1203002670fdfc32a"
-  },
-  ".claude/skills/handoff/mode-a.md": {
-    "whole": "083d45761c69ff2f892e4fa896dcb661844342bc0fa6bf507532cf0c313e6cad"
-  },
-  ".claude/skills/handoff/mode-b.md": {
-    "whole": "d2343bc6412de834de2c92093c90c0daee662c482d18dafe7dade579a1cbf2cd"
+    "whole": "98400d4936779552160da1cd1c53af44fc9db1b8d05d7fa2f151afff57b13d91"
   },
   ".claude/skills/self-check/SKILL.md": {
-    "whole": "bd0f4ffa451601cba74515a2dd224cbdfdc7aac14a374ace158da096b9b2e0e7"
-  },
-  ".claude/skills/self-check/report.tmpl": {
-    "whole": "0b0e5c3f65b417116a6c890e749cf57fd1a74cbd456274698bb77ef4ca3798d8"
+    "whole": "3f0de8290bc9a7fb0389580b0c91fb670c39b5e9dced8958ba8978a360b7accb"
   },
   ".codex/hooks.json": {
     "keys": [
@@ -1058,35 +1083,35 @@ MANAGED = {
     ],
     "parts": {
       "hooks.PreToolUse": [
-        "22fa26c80620d8fee50106d0909291c1de723174c3d62584c065418be44367d1"
+        "098c2314de00672df233f7682d5d1efb6f3d103275b68fb3546e1b162fd7df28"
       ],
       "hooks.SessionStart": [
-        "86e9df5bd46a3649d69e6aa8e07c08c02ad14d3f87b856ab3daa880fa0db98b4"
+        "a796b5634cf98139f9ae77e8534343c3a18bb2238c2a338c872c7bd956671bf6"
       ]
     }
   },
   ".codex/rules/handoff.rules": {
-    "whole": "44d9ad2d53af28bd9d5320407a3e5d6207131a3ad12d536ae4830f510ca1beb4"
+    "whole": "6261ad8618edfdb42bacfa2b91551d39ef83301227eb2c8b697f9b4289748ccd"
   },
   ".gitattributes": {
     "regions": {
-      "換行規則": "c0106ad14dd6c656288814edac39f63614a22ea5bb4e9cde621e842b31778f63"
+      "換行規則": "84e80106982610de1997baf03da011d685851992cad3b306a62d78e77533483d"
     }
   },
   ".gitignore": {
     "regions": {
-      "祕密與本機檔": "3b63da10daf889cfad07e436d6648ffcff87250d0e824dc3edf6dd357e4f7b8b"
+      "祕密與本機檔": "befc955d2f3e13b62bfad51e808d1e38615704f1c6939ce32c8d944555269816"
     }
   },
   "AGENTS.md": {
     "regions": {
-      "共用制度": "edbc68e4e3fae5ee03252deffb703431330a26616c6b5a1e507f10ef13516676",
-      "按需讀取": "92e382a0d4c0a8b8a5c3533db27e010d114bb0d901c875767bb9257ea6d7fe83"
+      "共用制度": "f7b4d1c16116818ea6b44e19710d28e171d6e53f570778628067203998a9be3c",
+      "按需讀取": "32a66bf430da76500e1ae19aeacdbb9b2852bf490427498bb9bf32d14e81fdb2"
     }
   },
   "ARCHITECTURE.md": {
     "regions": {
-      "共用結構": "ebae422106d2acc6f718e6ad188a2b79ea327c436207cd3bd3023464f7c62fc9"
+      "共用結構": "92624d262ac74f49482464b25adbb5af8f2c722aa216abbc9b4e39f90e0d2798"
     }
   },
   "CLAUDE.md": {
@@ -1094,34 +1119,34 @@ MANAGED = {
   },
   "README.md": {
     "regions": {
-      "協作方式": "e3ca86107228837bc2e4fbde41e6f18d08805f21b5e2ef869248d64c05b0cd77"
+      "協作方式": "2d8ae26a3be15211a265322e36a5056b7723e14d07f30edb21fefdcbaf6f8ccf"
     }
   },
   "docs/doc-guide.md": {
     "regions": {
-      "共用文件規定": "829eeecc436e1cb0311079aa733dc4a9180fdc76ddec05e49899e0f56e097336"
+      "共用文件規定": "8a265d7b723a18254b574054489a06f0cc4dede86951efad1f990d18b3919c64"
     }
   },
   "docs/glossary.md": {
     "regions": {
-      "共用名詞": "7347b1953a4903166d3ccf427ceb781ea67f5b2aff688a278a451123f95d8f6a",
-      "檔頭": "3b96cc11883db94b8283f7e1cbcb07b6951512701035c3f1370f7e826ad59583"
+      "共用名詞": "0cc34804136c461f3cd7a9b710ec0c44bafbfababf1c78060223659f27a56bd3",
+      "檔頭": "faf8a8b216773fabc9e1df1727b2a3e17fa8e6c4792b0fa0b639bf6197baf2c6"
     }
   },
   "docs/history.md": {
     "regions": {
-      "檔頭": "0ce0dade02a7fbe60c78ecc8ab3bd0f2fb17e61e73821d3911d6f2809cfd6870"
+      "檔頭": "b86926f55f2ccaf5f72a72f169a9fd1d165676ff6784f9ed538740c909b44238"
     }
   },
   "docs/rationale.md": {
     "regions": {
-      "共用規則的理由": "9c5e80473a00c64fdbf48b7673f71add4f732d277a194e298838f54cf66d72af",
-      "檔頭": "d9eab3a7d2abd7429ab60ff3b854e76774ea2e395ca28983563e5c4ad0ac8ecb"
+      "共用規則的理由": "d17536d934001db5d7c600f4fb893567c10d2273d37e1c7563ca50fa36af8f90",
+      "檔頭": "76f8acf9b7980875bb55a654f47e753342dce75ca135f77c0bdba791ede22cb4"
     }
   },
   "docs/roadmap.md": {
     "regions": {
-      "檔頭": "1174ba05cc1815cce4658ff3de358699d2f6dd41cfd3c2c2a210d35053439144"
+      "檔頭": "5a3edaf8a61cda9db1e144448b11e7e8716e8be8a8a9dbf52c9924e72e58a966"
     }
   }
 }

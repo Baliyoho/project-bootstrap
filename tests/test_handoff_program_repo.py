@@ -1,0 +1,241 @@
+"""部署出去的交接程式 .bootstrap/handoff.py：接棒只讀或寫開工標記、中途提交與交棒都先核對 origin 上的
+「工作中」、check_system.py --staged 不過就不提交、交棒寫驗證結果後再驗一次、push 失敗後重跑只重推。
+
+在暫存資料夾建一個有 bare origin 的專案，放進範本的程式與兩支假的驗證程式（結束碼由環境變數決定，
+每次被呼叫就在專案外留一行紀錄），實跑各情境。macOS 與 Windows 的部署驗證都跑這支。
+"""
+import os
+import pathlib
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+TEMPLATE = ROOT / 'src/kit/files/.bootstrap/handoff.py.tmpl'
+ME = 'Mac ／ Claude Code ／ s1'
+FAKE = '''import os, sys
+name = os.path.basename(__file__)
+log = os.environ['FAKE_LOG']
+open(log, 'a', encoding='utf-8').write(name + ' ' + ' '.join(sys.argv[1:]) + '\\n')
+key = 'FAKE_' + name.split('.')[0].upper()
+codes = os.environ.get(key, '0').split(',')
+n = int(os.environ.get(key + '_N', '0'))
+seen = sum(1 for line in open(log, encoding='utf-8') if line.startswith(name))
+print('判定：假的 %s' % name)
+sys.exit(int(codes[min(seen - 1, len(codes) - 1)]))
+'''
+HANDOFF = '''# HANDOFF
+
+- **交接時間**：2026-01-01 00:00（+08）
+
+## Git 狀態
+
+- **工作分支**：無。
+- **工作中**：無（已交棒）
+
+## 專案驗證與期望快照
+
+- **驗證指令**：`python -X utf8 tools/verify_state.py`
+'''
+
+
+class HandoffProgramTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = pathlib.Path(tempfile.mkdtemp(prefix='handoff-program-'))
+        self.origin = self.tmp / 'origin.git'
+        self.work = self.tmp / 'work'
+        self.log = self.tmp / 'calls.log'
+        self.env = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM='1', FAKE_LOG=str(self.log))
+        for key in ('FAKE_VERIFY_STATE', 'FAKE_CHECK_SYSTEM'):
+            self.env.pop(key, None)
+        self.git(self.tmp, 'init', '-q', '--bare', '-b', 'main', str(self.origin))
+        self.git(self.tmp, 'init', '-q', '-b', 'main', str(self.work))
+        self.git(self.work, 'config', 'user.name', 't')
+        self.git(self.work, 'config', 'user.email', 't@example.invalid')
+        (self.work / '.bootstrap').mkdir()
+        (self.work / 'tools').mkdir()
+        shutil.copy(TEMPLATE, self.work / '.bootstrap/handoff.py')
+        for name in ('verify_state.py', 'check_system.py'):
+            (self.work / 'tools' / name).write_text(FAKE, encoding='utf-8')
+        (self.work / '.gitignore').write_text('__pycache__/\n', encoding='utf-8')
+        (self.work / 'HANDOFF.md').write_text(HANDOFF, encoding='utf-8', newline='\n')
+        self.git(self.work, 'add', '.')
+        self.git(self.work, 'commit', '-qm', 'start')
+        self.git(self.work, 'remote', 'add', 'origin', str(self.origin))
+        self.git(self.work, 'push', '-q', '-u', 'origin', 'main')
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def git(self, cwd, *args, ok=True):
+        done = subprocess.run(['git', *args], cwd=cwd, env=self.env, capture_output=True, text=True,
+                              encoding='utf-8')
+        if ok:
+            self.assertEqual(done.returncode, 0, done.stderr)
+        return done.stdout.strip()
+
+    def run_tool(self, *args, cwd=None, **env):
+        return subprocess.run([sys.executable, '-X', 'utf8', str(self.work / '.bootstrap/handoff.py'), *args],
+                              cwd=cwd or self.work, env=dict(self.env, **env), capture_output=True, text=True,
+                              encoding='utf-8')
+
+    def calls(self):
+        return self.log.read_text(encoding='utf-8').splitlines() if self.log.exists() else []
+
+    def origin_busy(self):
+        text = self.git(self.work, 'show', 'origin/main:HANDOFF.md')
+        return [line for line in text.splitlines() if '**工作中**' in line]
+
+    def claim(self):
+        done = self.run_tool('takeover', '--claim', ME)
+        self.assertEqual(done.returncode, 0, done.stdout)
+        self.log.unlink(missing_ok=True)
+
+    def test_takeover_read_only_runs_both_checks_and_takes_the_worse_code(self):
+        done = self.run_tool('takeover', FAKE_VERIFY_STATE='1', FAKE_CHECK_SYSTEM='0')
+        self.assertEqual(done.returncode, 1, done.stdout)
+        self.assertIn('**工作中**：無（已交棒）', done.stdout)
+        self.assertEqual(self.calls(), ['verify_state.py ', 'check_system.py --quiet'])
+        self.assertEqual(self.origin_busy(), ['- **工作中**：無（已交棒）'])
+
+    def test_takeover_dirty_or_wrong_branch_skips_checks_and_claim(self):
+        (self.work / 'note.txt').write_text('x', encoding='utf-8')
+        done = self.run_tool('takeover', '--claim', ME)
+        self.assertEqual(done.returncode, 3, done.stdout)
+        self.assertEqual(self.calls(), [])
+        (self.work / 'note.txt').unlink()
+        text = HANDOFF.replace('- **工作分支**：無。', '- **工作分支**：`feature/x`')
+        (self.work / 'HANDOFF.md').write_text(text, encoding='utf-8', newline='\n')
+        self.git(self.work, 'commit', '-qam', 'branch')
+        self.git(self.work, 'push', '-q')
+        done = self.run_tool('takeover', '--claim', ME)
+        self.assertEqual(done.returncode, 3, done.stdout)
+        self.assertIn('git switch feature/x', done.stdout)
+        self.assertEqual(self.calls(), [])
+
+    def test_takeover_claim_writes_marker_in_the_documented_format(self):
+        done = self.run_tool('takeover', '--claim', ME, cwd=self.work / 'tools')
+        self.assertEqual(done.returncode, 0, done.stdout)
+        busy = self.origin_busy()
+        self.assertEqual(len(busy), 1)
+        self.assertTrue(busy[0].startswith('- **工作中**：`Mac` ／ `Claude Code` ／ `s1`，'), busy)
+        self.assertTrue(busy[0].endswith(' 開工'), busy)
+        self.assertIn('[next]', done.stdout)
+        again = self.run_tool('takeover', '--claim', ME)
+        self.assertEqual(again.returncode, 0, again.stdout)
+        self.assertIn('已經是本 session', again.stdout)
+
+    def test_takeover_claim_stops_when_someone_else_holds_it(self):
+        text = HANDOFF.replace('無（已交棒）', '`Win` ／ `Codex CLI` ／ `s9`，2026-01-01 00:00 (+08) 開工')
+        (self.work / 'HANDOFF.md').write_text(text, encoding='utf-8', newline='\n')
+        self.git(self.work, 'commit', '-qam', 'other')
+        self.git(self.work, 'push', '-q')
+        done = self.run_tool('takeover', '--claim', ME)
+        self.assertEqual(done.returncode, 3, done.stdout)
+        self.assertIn('Win', self.origin_busy()[0])
+
+    def test_claim_needs_machine_and_tool(self):
+        for bad in ('Mac', 'Mac ／ ', 'Mac ／ ㊣　01.01.00｜x｜工作中｜交棒0次'):
+            done = self.run_tool('takeover', '--claim', bad)
+            self.assertEqual(done.returncode, 3, (bad, done.stdout))
+        self.assertEqual(self.calls(), [])
+
+    def test_commit_requires_my_marker(self):
+        (self.work / 'a.txt').write_text('a', encoding='utf-8')
+        done = self.run_tool('commit', '--claim', ME, '-m', 'add a', 'a.txt')
+        self.assertEqual(done.returncode, 3, done.stdout)
+        self.assertEqual(self.git(self.work, 'diff', '--cached', '--name-only'), '')
+        (self.work / 'a.txt').unlink()
+        self.claim()
+        (self.work / 'a.txt').write_text('a', encoding='utf-8')
+        done = self.run_tool('commit', '--claim', 'Mac ／ Claude Code', '-m', 'add a', 'a.txt')
+        self.assertEqual(done.returncode, 3, done.stdout)
+
+    def test_commit_stages_named_files_checks_and_pushes(self):
+        self.claim()
+        (self.work / 'a.txt').write_text('a', encoding='utf-8')
+        (self.work / 'b.txt').write_text('b', encoding='utf-8')
+        done = self.run_tool('commit', '--claim', ME, '-m', 'add a', 'a.txt')
+        self.assertEqual(done.returncode, 0, done.stdout)
+        self.assertEqual(self.calls(), ['check_system.py --staged --quiet'])
+        self.assertEqual(self.git(self.work, 'show', '--name-only', '--format=', 'origin/main'), 'a.txt')
+        self.assertTrue((self.work / 'b.txt').exists())
+
+    def test_commit_stops_when_check_fails_or_unnamed_file_is_staged(self):
+        self.claim()
+        (self.work / 'a.txt').write_text('a', encoding='utf-8')
+        done = self.run_tool('commit', '--claim', ME, '-m', 'add a', 'a.txt', FAKE_CHECK_SYSTEM='2')
+        self.assertEqual(done.returncode, 2, done.stdout)
+        self.assertEqual(self.git(self.work, 'diff', '--cached', '--name-only'), 'a.txt')
+        (self.work / 'b.txt').write_text('b', encoding='utf-8')
+        done = self.run_tool('commit', '--claim', ME, '-m', 'add b', 'b.txt')
+        self.assertEqual(done.returncode, 3, done.stdout)
+        self.assertIn('沒指定的檔', done.stdout)
+
+    def test_commit_stops_on_whitespace_errors(self):
+        self.claim()
+        (self.work / 'a.txt').write_text('a  \n', encoding='utf-8')
+        done = self.run_tool('commit', '--claim', ME, '-m', 'add a', 'a.txt')
+        self.assertEqual(done.returncode, 3, done.stdout)
+        self.assertEqual(self.calls(), [])
+
+    def test_handoff_frees_marker_records_result_and_checks_twice(self):
+        self.claim()
+        done = self.run_tool('handoff', '--claim', ME, '-m', 'handoff', FAKE_VERIFY_STATE='1')
+        self.assertEqual(done.returncode, 0, done.stdout)
+        self.assertEqual(self.origin_busy(), ['- **工作中**：無（已交棒）'])
+        self.assertEqual(self.calls(), ['verify_state.py ', 'check_system.py --staged --quiet',
+                                        'check_system.py --staged --quiet'])
+        text = self.git(self.work, 'show', 'origin/main:HANDOFF.md')
+        self.assertNotIn('2026-01-01 00:00', text)
+        recorded = [line for line in text.splitlines() if line.startswith('- 交棒提交的驗證')]
+        self.assertEqual(len(recorded), 1, text)
+        self.assertIn('exit=1', recorded[0])
+        self.assertIn('[next]', done.stdout)
+
+    def test_handoff_stops_when_check_fails_and_when_not_mine(self):
+        done = self.run_tool('handoff', '--claim', ME, '-m', 'handoff')
+        self.assertEqual(done.returncode, 3, done.stdout)
+        self.claim()
+        done = self.run_tool('handoff', '--claim', ME, '-m', 'handoff', FAKE_CHECK_SYSTEM='2')
+        self.assertEqual(done.returncode, 2, done.stdout)
+        self.assertNotIn('無（已交棒）', self.origin_busy()[0])
+
+    def test_handoff_rerun_after_failed_push_pushes_the_same_commit(self):
+        self.claim()
+        hook = self.origin / 'hooks/pre-receive'
+        hook.write_text('#!/bin/sh\nexit 1\n', encoding='utf-8')
+        hook.chmod(0o755)
+        done = self.run_tool('handoff', '--claim', ME, '-m', 'handoff')
+        self.assertEqual(done.returncode, 3, done.stdout)
+        head = self.git(self.work, 'rev-parse', 'HEAD')
+        hook.unlink()
+        self.log.unlink(missing_ok=True)
+        done = self.run_tool('handoff', '--claim', ME, '-m', 'handoff')
+        self.assertEqual(done.returncode, 0, done.stdout)
+        self.assertEqual(self.git(self.work, 'rev-parse', 'origin/main'), head)
+        self.assertEqual(self.calls(), [])
+        done = self.run_tool('handoff', '--claim', ME, '-m', 'handoff')
+        self.assertEqual(done.returncode, 0, done.stdout)
+        self.assertIn('已交棒完成', done.stdout)
+
+    def test_handoff_keeps_room_for_the_next_claim(self):
+        self.claim()
+        path = self.work / 'HANDOFF.md'
+        path.write_text(path.read_text(encoding='utf-8') + 'x' * 9900 + '\n', encoding='utf-8', newline='\n')
+        before = path.read_text(encoding='utf-8')
+        done = self.run_tool('handoff', '--claim', ME, '-m', 'handoff')
+        self.assertEqual(done.returncode, 3, done.stdout)
+        self.assertEqual(path.read_text(encoding='utf-8'), before)
+
+    def test_limit_matches_checker(self):
+        checker = (ROOT / 'src/kit/files/tools/check_system.py.tmpl').read_text(encoding='utf-8')
+        program = TEMPLATE.read_text(encoding='utf-8')
+        self.assertIn('HANDOFF_MAX_BYTES = 80, 10 * 1024', checker.replace('HANDOFF_MAX_LINES, ', ''))
+        self.assertIn('HANDOFF_MAX_BYTES = 10 * 1024', program)
+
+
+if __name__ == '__main__':
+    unittest.main()

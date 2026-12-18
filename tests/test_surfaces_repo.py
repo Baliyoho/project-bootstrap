@@ -172,7 +172,7 @@ class RepoSurfaceTests(Fixture):
         # so the session-start check names the files that differ, on every surface alike.
         self.assertNotIn('家目錄 ~/.claude/skills/handoff/', self.compare())
         home = self.tmp / '.claude' / 'skills' / 'handoff'
-        shutil.copytree(self.work / '.claude' / 'skills' / 'handoff', home)
+        shutil.copytree(self.work / '.bootstrap' / 'handoff', home)
         self.assertNotIn('家目錄 ~/.claude/skills/handoff/', self.compare())
         (home / 'mode-b.md').write_text('# 舊版\n', encoding='utf-8')
         (home / 'mode-a-stop.md').unlink()
@@ -269,7 +269,7 @@ class RepoProcedureTests(Fixture):
         # Without the project pointer Codex falls back to ~/.codex/skills/handoff/.
         shutil.rmtree(self.work / '.agents' / 'skills')
         stale = self.tmp / 'home' / '.codex' / 'skills' / 'handoff'
-        shutil.copytree(self.work / '.claude' / 'skills' / 'handoff', stale)
+        shutil.copytree(self.work / '.bootstrap' / 'handoff', stale)
         (stale / 'mode-a.md').write_text('# 舊版\n', encoding='utf-8')
         result = surfaces.compare_procedure(self.work, ('claude-code', 'codex-cli', 'codex-app'), self.tmp / 'home')
         self.assertEqual((result['equal'], result['differ']), (False, ['files']))
@@ -278,7 +278,7 @@ class RepoProcedureTests(Fixture):
         # Measured 2026-11-12 on Claude Code 2.1.321: with a handoff skill in both
         # ~/.claude/skills/ and the project, the Skill tool loaded the home copy.
         home = self.tmp / 'home' / '.claude' / 'skills' / 'handoff'
-        shutil.copytree(self.work / '.claude' / 'skills' / 'handoff', home)
+        shutil.copytree(self.work / '.bootstrap' / 'handoff', home)
         result = surfaces.compare_procedure(self.work, ALL, self.tmp / 'home')
         self.assertTrue(result['equal'], result['differ'])
         (home / 'mode-b.md').write_text('# 別版\n', encoding='utf-8')

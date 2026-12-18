@@ -37,6 +37,8 @@ TOOLS = tuple(WIRINGS)
 
 # v3 最後一個發布版（2026-11-21.3）的 bootstrap.py 所在 commit，F18b 拿它當「舊版專案」。
 OLD_RELEASE = 'd7303e5'
+# hook 與 skill 搬到 .bootstrap/（Q117）之前最後一個發布版。
+MOVE_RELEASE = 'v2026-12-18'
 
 
 def owners():
@@ -97,7 +99,7 @@ class BootstrapRepoTests(unittest.TestCase):
             self.assertIn('docs/rationale.md', tasks)
             if conflict:
                 self.assertEqual((target / 'HANDOFF.md').read_text(encoding='utf-8'), 'original')
-            skill = target / '.claude/skills/handoff'
+            skill = target / '.bootstrap/handoff'
             entry = (skill / 'SKILL.md').read_text(encoding='utf-8')
             self.assertLess(entry.index('繼續首次建制'), entry.index('有 `AGENTS.md` ＋ `HANDOFF.md`'))
             self.assertIn('既有專案缺遠端仍照模式 A 停下', entry)
@@ -107,7 +109,7 @@ class BootstrapRepoTests(unittest.TestCase):
         """F56 (Q127): each deployed handoff path points to the sandbox-block handling without pre-asking."""
         target, done = self.install('turbo')
         self.assertEqual(done.returncode, 0, done.stdout)
-        skill = target / '.claude/skills/handoff'
+        skill = target / '.bootstrap/handoff'
         for name in ('SKILL', 'mode-a', 'mode-a-stop', 'mode-b'):
             with self.subTest(name=name):
                 text = (skill / (name + '.md')).read_text(encoding='utf-8')
@@ -230,7 +232,7 @@ class BootstrapRepoTests(unittest.TestCase):
         target, done = self.install('agy-update')
         self.assertEqual(done.returncode, 0, done.stdout)
         wiring = target / '.agents/hooks.json'
-        wrapper = target / '.claude/hooks/ag-wrap.sh'
+        wrapper = target / '.bootstrap/hooks/ag-wrap.sh'
         expected = wiring.read_bytes()
         wrapper.unlink()
         wiring.unlink()
@@ -265,7 +267,7 @@ class BootstrapRepoTests(unittest.TestCase):
         settings = json.loads((target / '.claude/settings.json').read_text(encoding='utf-8'))
         settings['permissions'] = {'allow': ['Bash(ls)']}
         (target / '.claude/settings.json').write_text(json.dumps(settings), encoding='utf-8')
-        mode_a = target / '.claude/skills/handoff/mode-a.md'
+        mode_a = target / '.bootstrap/handoff/mode-a.md'
         pristine = mode_a.read_bytes()
         mode_a.write_text('drifted\n', encoding='utf-8')
         before = {rel: (target / rel).read_text(encoding='utf-8') for rel in edits}
@@ -289,10 +291,10 @@ class BootstrapRepoTests(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stdout)
         for args in ((), ('--write',)):
             self.assertNotIn('缺檔', self.bootstrap('update', '--target', str(target), *args).stdout)
-        gone = ('.claude/hooks/pre-push-handoff.sh', 'docs/glossary.md')
+        gone = ('.bootstrap/hooks/pre-push-handoff.sh', 'docs/glossary.md')
         for rel in gone:
             (target / rel).unlink()
-        (target / '.claude/skills/handoff/mode-a.md').unlink()      # update 會補的不算缺
+        (target / '.bootstrap/handoff/mode-a.md').unlink()      # update 會補的不算缺
         os.replace(target / 'ARCHITECTURE.md', target / 'ARCHITECT.md')   # 會搬回來的也不算缺
         for args in ((), ('--write',)):
             done = self.bootstrap('update', '--target', str(target), *args)
@@ -384,7 +386,7 @@ class BootstrapRepoTests(unittest.TestCase):
         crlf = skill.read_bytes()
         preview = self.bootstrap('update', '--target', str(target))
         self.assertIn('預演：0 個檔要改', preview.stdout)
-        mode_a = target / '.claude/skills/handoff/mode-a.md'
+        mode_a = target / '.bootstrap/handoff/mode-a.md'
         mode_a.write_bytes(b'drifted\r\n')
         done = self.bootstrap('update', '--target', str(target), '--write')
         self.assertEqual(done.returncode, 0, done.stdout)
@@ -416,7 +418,7 @@ class BootstrapRepoTests(unittest.TestCase):
         self.git(self.base, 'init', '-q', '--bare', '-b', 'main', str(remote))
         self.git(target, 'remote', 'add', 'origin', str(remote))
         self.git(target, 'push', '-qu', 'origin', 'main')
-        facts = subprocess.run([bash, '.claude/hooks/git-freshness.sh'], cwd=target, capture_output=True,
+        facts = subprocess.run([bash, '.bootstrap/hooks/git-freshness.sh'], cwd=target, capture_output=True,
                                text=True, encoding='utf-8', env=GIT_ENV)
         self.assertEqual(facts.returncode, 0, facts.stderr)
         context = json.loads(facts.stdout)['hookSpecificOutput']['additionalContext']
@@ -425,7 +427,7 @@ class BootstrapRepoTests(unittest.TestCase):
 
         def pre_push(command):
             payload = json.dumps({'tool_name': 'Bash', 'tool_input': {'command': command}})
-            return subprocess.run([bash, '.claude/hooks/pre-push-handoff.sh'], cwd=target, input=payload,
+            return subprocess.run([bash, '.bootstrap/hooks/pre-push-handoff.sh'], cwd=target, input=payload,
                                   capture_output=True, text=True, encoding='utf-8', env=GIT_ENV)
         self.assertEqual(pre_push('git status').returncode, 0)
         (target / 'README.md').write_text('changed\n', encoding='utf-8')
@@ -506,7 +508,7 @@ class BootstrapRepoTests(unittest.TestCase):
 
         target, done = self.install('update-locked')
         self.assertEqual(done.returncode, 0, done.stdout)
-        skill = target / '.claude/skills/handoff'
+        skill = target / '.bootstrap/handoff'
         (skill / 'mode-a.md').write_text('drifted\n', encoding='utf-8')
         self.lock_dir(skill, True)
         try:
@@ -544,6 +546,45 @@ class BootstrapRepoTests(unittest.TestCase):
         self.assertIn('預演：1 個檔要改', preview.stdout)
         self.assertRegex(preview.stdout, r'UPDATE AGENTS\.md（換成權威版「共用制度」')
         self.assertNotIn('UPDATE tools/check_system.py', preview.stdout)
+
+    def test_update_moves_shared_files_to_bootstrap_folder(self):
+        """Q117、Q138：用 v2026-12-18（hook 與 skill 還在 .claude/）裝，再用現在的 bootstrap.py 升級。
+
+        搬到 .bootstrap/ 之後，舊位置沒改過的檔刪掉、改過的留著並列 MIGRATE；專案自己的 hook 不動；
+        三份接線換成新路徑、同一支腳本不掛兩次；.agents/hooks.json 是發布過的舊版就直接換，不另存待合併檔。"""
+        old = self.git(ROOT, 'show', MOVE_RELEASE + ':bootstrap.py', check=False)
+        if old.returncode:
+            self.skipTest('沒有 %s 的 bootstrap.py（淺層 clone？）' % MOVE_RELEASE)
+        old_bootstrap = self.base / 'move-bootstrap.py'
+        old_bootstrap.write_text(old.stdout, encoding='utf-8')
+        target = self.base / 'move'
+        target.mkdir()
+        done = subprocess.run([sys.executable, '-X', 'utf8', str(old_bootstrap), '--target', str(target),
+                               '--answers', str(self.answers), '--non-interactive'],
+                              capture_output=True, text=True, encoding='utf-8', env=GIT_ENV)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertTrue((target / '.claude/hooks/git-freshness.sh').is_file())
+        edited = target / '.claude/hooks/pre-push-handoff.sh'
+        edited.write_text(edited.read_text(encoding='utf-8') + '# 專案就地改的\n', encoding='utf-8')
+        own = target / '.claude/hooks/project-own.sh'
+        own.write_text('#!/usr/bin/env bash\n', encoding='utf-8')
+
+        done = self.bootstrap('update', '--target', str(target), '--write')
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn('MIGRATE .claude/hooks/pre-push-handoff.sh', done.stdout)
+        fresh, made = self.install('move-fresh')
+        self.assertEqual(made.returncode, 0, made.stdout)
+        for rel, spec in owners().items():
+            if spec.get('owner') in ('core', 'adapter') and spec.get('update') in ('whole', 'wiring'):
+                self.assertEqual((target / rel).read_bytes(), (fresh / rel).read_bytes(), rel)
+        for rel in ('.claude/hooks/git-freshness.sh', '.claude/hooks/ag-wrap.sh', '.claude/hooks/codex-hook.cmd',
+                    '.claude/skills/handoff/mode-a.md', '.claude/skills/handoff/env.md',
+                    '.claude/skills/self-check/report.tmpl', '.agents/hooks.json.bootstrap-new'):
+            self.assertFalse((target / rel).exists(), rel)
+        self.assertEqual(edited.read_text(encoding='utf-8').count('專案就地改的'), 1)
+        self.assertTrue(own.is_file())
+        preview = self.bootstrap('update', '--target', str(target))
+        self.assertIn('預演：0 個檔要改', preview.stdout)
 
     def test_update_upgrades_an_old_release_and_keeps_project_content(self):
         """F18b：用舊版（v3 最後一版）bootstrap.py 裝、加專案內容，再用現在的 bootstrap.py 升級。"""

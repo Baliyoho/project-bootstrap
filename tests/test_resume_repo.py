@@ -21,7 +21,7 @@ class ResumeRepoTests(unittest.TestCase):
         self.assertEqual((result['result'], result['reasons'], result['missing']),
                          ('通過', [], []))
         # 2026-11-18 (decision v3 Q50): the fallback is the skill template in src/kit, not the retired package.
-        self.assertIn('src/kit/files/.claude/skills/handoff/SKILL.md.tmpl', [p['path'] for p in result['procedures']])
+        self.assertIn('src/kit/files/.bootstrap/handoff/SKILL.md.tmpl', [p['path'] for p in result['procedures']])
         version = (ROOT / 'VERSION').read_text(encoding='utf-8').strip()
         self.assertTrue(all(p['source'] for p in result['procedures']))
         # The procedure's marker follows its own edits, so it may be ahead of VERSION, not behind.
@@ -45,9 +45,9 @@ class ResumeRepoTests(unittest.TestCase):
             self.assertEqual((result['result'], result['reasons'], result['missing']),
                              ('通過', [], []))
             self.assertEqual([p['path'] for p in result['procedures']],
-                             ['.claude/skills/handoff/SKILL.md'])
+                             ['.bootstrap/handoff/SKILL.md'])
             # Without the deployed copy a new machine has nothing to follow.
-            (project / '.claude/skills/handoff/SKILL.md').unlink()
+            (project / '.bootstrap/handoff/SKILL.md').unlink()
             result = check(project, home, heading=heading)
             self.assertEqual(result['result'], '不通過')
             self.assertIn('procedure-not-in-repo', result['reasons'])

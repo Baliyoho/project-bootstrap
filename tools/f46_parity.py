@@ -141,7 +141,7 @@ def reminders(home):
     bash = verify_bootstrap.find_bash()
     if not bash:
         raise Invalid('找不到 bash，跑不了範本的開場 hook')
-    hook = sh(bash, '.claude/hooks/git-freshness.sh', cwd=DEP, **env).stdout
+    hook = sh(bash, '.bootstrap/hooks/git-freshness.sh', cwd=DEP, **env).stdout
     if '[facts]' not in hook:
         raise Invalid('範本的開場 hook 沒有印 [facts]：' + hook)
     ours = sh(sys.executable, '-X', 'utf8', 'tools/verify_bootstrap.py', '--quick', '--quiet', cwd=SRC, **env).stdout

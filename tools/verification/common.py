@@ -31,17 +31,18 @@ def kit_text():
 EXPECTED = {
     'AGENTS.md', 'ARCHITECTURE.md', 'CLAUDE.md', 'HANDOFF.md', 'README.md',
     'docs/roadmap.md', 'docs/rationale.md', 'docs/history.md', 'docs/glossary.md', 'docs/doc-guide.md',
-    '.claude/skills/handoff/SKILL.md', '.claude/skills/handoff/mode-a.md',
-    '.claude/skills/handoff/mode-a-stop.md', '.claude/skills/handoff/mode-b.md',
-    '.claude/skills/handoff/mode-0.md',
-    '.claude/skills/handoff/env.md',
-    '.claude/skills/self-check/SKILL.md', '.claude/skills/self-check/report.tmpl',
+    '.bootstrap/handoff/SKILL.md', '.bootstrap/handoff/mode-a.md',
+    '.bootstrap/handoff/mode-a-stop.md', '.bootstrap/handoff/mode-b.md',
+    '.bootstrap/handoff/mode-0.md',
+    '.bootstrap/handoff/env.md',
+    '.bootstrap/self-check/SKILL.md', '.bootstrap/self-check/report.tmpl',
+    '.claude/skills/handoff/SKILL.md', '.claude/skills/self-check/SKILL.md',
     '.claude/settings.json',
-    '.agents/hooks.json', '.claude/hooks/ag-wrap.sh',
-    '.claude/hooks/git-freshness.sh', '.claude/hooks/pre-push-handoff.sh',
+    '.agents/hooks.json', '.bootstrap/hooks/ag-wrap.sh',
+    '.bootstrap/hooks/git-freshness.sh', '.bootstrap/hooks/pre-push-handoff.sh', '.bootstrap/handoff.py',
     '.codex/hooks.json', '.codex/rules/handoff.rules', '.agents/skills/handoff/SKILL.md',
     '.agents/skills/self-check/SKILL.md',
-    '.claude/hooks/codex-hook.cmd',
+    '.bootstrap/hooks/codex-hook.cmd',
     '.gitignore', '.gitattributes',
     'tools/check_system.py', 'tools/verify_state.py',
 }
@@ -161,7 +162,7 @@ def write_lf(path, text, encoding='utf-8'):
         fh.write(text)
 
 
-SKILL_DIR = '.claude/skills/handoff/'
+SKILL_DIR = '.bootstrap/handoff/'
 # 入口排最前、新寫的正常路徑摘要排最後：下面依標題找段落的檢查（「### A5 」之類）要先碰到
 # 逐字搬來的原文，摘要另外由「skill 拆分」那一項守。
 SKILL_FILES = ('SKILL.md', 'mode-a-stop.md', 'mode-b.md', 'mode-0.md', 'env.md', 'mode-a.md')
