@@ -1,7 +1,7 @@
 # HANDOFF — 工作交接狀態
 
-- **交接時間**：2026-12-18 11:51（+08）
-- **交棒者**：Claude Code／Windows（Windows 補測四批、全域 skill 更新）
+- **交接時間**：2026-12-18 16:52（+08）
+- **交棒者**：Antigravity／Windows（裝 Cua Driver 0.73.7 與 Antigravity MCP）
 
 ## 任務目標
 
@@ -11,7 +11,7 @@
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：`v4_draft`
-- **工作中**：DESKTOP-M8MRS05 ／ Antigravity ／ ㊣　12.18.16｜待指派｜工作中｜交棒0次（開工 2026-12-18 16:41 +08）
+- **工作中**：無（已交棒）
 - **骨架版本**：`2026-12-15.1`
 - Mac mini：Python 3.15.2、uv、.venv、Codex CLI 0.174.0。Claude Code 預設登入已過期（受測改用 handoff-ab 的 `claude-config`）。MacBook Pro：Python 3.13.7、Codex CLI 0.177.4 上次未登入。Windows 11：python 3.13.15，`python3` 由轉接檔提供（見 repo 外成果），Codex CLI 0.174.0，agy CLI 已自動更新到 1.6.0。
 
@@ -51,16 +51,17 @@
 - Mac 暫存 `agy-q132-ykCgxQ`（Q132 後 device 2／2 現場）、`agy-q129b-9se4lv`、`agy-d4a2-XPw13u`、`agy-d4a-Vc7d6L`、`agy-midway-q129-ClYc3T`、`agy-d4cli-a3Pe1q`、`agy-f42a-other-72zpi25d`、`agy-f42a-reset-94b8fxdf`、`agy-mac.uyIEbre9` 均留原位，勿推勿清。
 - Windows 暫存都保留：`%TEMP%` 下五個 `agy-*` 目錄與 `agy-out.txt`、`agy-err.txt`；`C:\tmp\` 下 `pb-agy-win-*`（`-check` 的 `runs/` 空、用途未驗證；`-d4b`、`-f56b` 是 12-18 下午）、`pb-cap-win-1218`（能力表補格）、`pb-codex-d10-r4-win`、`pb-claude-d10-r4-win`、`pb-selftmp-1218`。App 側欄 `WinApp*1217` 10 個與 `WinApp*1218` 5 個專案是現場，對話都已改回 Request Review。
 - Windows `python3` 轉接：`~/bin/python3.exe` 是 `py.exe` 副本，`~/bin` 在使用者 PATH 最前面，已實測。撤銷：刪檔並從使用者 PATH 拿掉。
+- Windows Cua Driver 0.73.7：裝於 `%LOCALAPPDATA%\Programs\Cua\cua-driver\bin`（排程 running、自檢過），已註冊 `~/.gemini/config/mcp_config.json`（63 工具握手過）與全域 skill，待重開 App 驗 MCP。
 - 全域 handoff 六檔：Mac mini 三工具已同步 12-17 最新版；Windows agy（`~/.gemini/config/skills/handoff/`）12-17 新裝；Windows Claude Code／Codex 12-18 使用者同意後更新為最新版（舊版多的 `reasons.md` 留著）；MacBook Pro 舊版暫緩。
 - 部署清單 .git/deployed-projects.json 不提交。隔離環境見 experiments/handoff-ab/README.md。
 
 ## 專案驗證與期望快照
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
-- 交棒提交的驗證（`handoff` 自動填，不手寫）：Windows 2026-12-18 11:51（+08），`--staged` 判定：通過——交接文件檢查，其他項目沒查（1 秒）
-- 12-18 本棒（Claude Code／Windows）：接棒照專用規則 7 沒跑驗證器（Windows），部署紀錄兩平台通過；跑批次前 `selfcheck.py`、`v4_selfcheck.py`、`codex_selfcheck.py` 通過。模型呼叫：能力表 4 次、D10-R4 6 次、agy CLI 71 輪、App 10 輪，都經使用者批准、只用訂閱額度。
+- 交棒提交的驗證（`handoff` 自動填，不手寫）：Windows 2026-12-18 16:52（+08），`--staged` 判定：通過——交接文件檢查，其他項目沒查（1 秒）
+- 12-18 本棒（Antigravity／Windows）：接棒依專用規則 7 不跑維護驗證器，部署紀錄雙平台過；未改 repo 檔；Cua Driver 自檢與 MCP 握手過。
 - 未驗證：
-  - Windows F56 遭拒後 git 沙箱外請求選 Yes 的行為；跳版後雙平台發布驗證；已部署專案升級、A6。
+  - Antigravity App 重開後載入 `cua-driver` MCP；Windows F56 遭拒後 git 沙箱外請求選 Yes 的行為；跳版後雙平台發布驗證；已部署專案升級、A6。
   - 非本機清單的已部署專案 `AGENTS.md` 是否超出 12 KiB。Antigravity：Windows 剩餘項目見驗收計畫、Q129／Q132 效果的大規模重複性、花費限制的實際攔截、計數上限後被拒嘗試的費用、PostToolUse、網路遠端、同一工作樹不中斷的完整交接、Mac 其他工作區信任、macOS 的 skill 全文自動載入、D6 未設定的專案檢查。
   - 沒在真實情況用過：用量守門真的擋下一次呼叫、`release.py` 正式發布、`handoff` 推送失敗後重跑。
   - Codex：Windows 可執行的 `workspace-write`（elevated 要 UAC 安裝；unelevated 推本機 bare repo 被 `sh.exe` 擋）下擋不擋 `git push origin main --force`；互動模式實推；已部署專案同步後的 hook。
