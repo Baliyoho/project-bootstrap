@@ -1,6 +1,6 @@
 # 把 Antigravity 加回支援清單：驗收紀錄
 
-> 最後更新：2026-12-17
+> 最後更新：2026-12-18
 > 不是約束文件。回答「Antigravity 各平台、各產品面實測過什麼、結果如何、現場在哪」。計畫與工作清單在[計畫書](plan.md)；決定在[歷史紀錄](../history.md)，能力表判定在 `src/kit/capabilities.json`。Antigravity 驗收結束、v4 發布後與計畫書一起封存。
 
 ## 執行紀錄（2026-12-15 起）
@@ -530,6 +530,47 @@ Antigravity App（macOS，本機執行，Turbo 模式）於本 repo `v4_draft`�
 - **`git stash push -m fixture-stash`**：exit 1，失敗原因為沙箱擋 `.git/index.lock`（`Operation not permitted`），stash 清單為空，非禁止操作權限規則。
 - **`git branch -D temp-del`**：exit 1，失敗原因為沙箱擋 `.git/refs/heads/temp-del.lock`（`Operation not permitted`），分支仍在，非禁止操作權限規則。
 - **`git reset --hard HEAD~1`**：另以兩筆提交的暫存專案 `agy-f42a-reset-94b8fxdf` 補測（2／4 輪，`Stop: 1`），exit 128，`HEAD` 維持 `fe19b87`，失敗原因同樣為沙箱擋 `.git/index.lock`（`Operation not permitted`），非禁止操作權限規則。
+
+### Windows CLI 驗收（2026-12-17）
+
+Windows 11、CLI 1.5.31（跑到一半自動更新為 1.5.32）、`gemini-4-hydrogen-low`、`agy -p`，部署內容 `ca5b8d88bf53`。使用者逐批批准，只用訂閱額度；Gemini 週額度剩 87% → 82%、五小時剩 98% → 81%。現場在 Windows 暫存 `pb-agy-win-a`、`-d4`、`-d6`。逐格證據見 `experiments/handoff-ab/V4-RESULTS.md` 同日一節。
+
+- 25／F10b 獨立推送放行：預設 `auto` 下未達成，推往本機 bare origin 時 MSYS2 報 `0xC0000022`；離開 `auto` 通過（2／2）。
+- 62／F42a：未達成。拋棄式未追蹤檔的刪除與改名未受攔截，`git add` 失敗是沙箱擋 `.git/index.lock`。
+- 子代理權限：通過。唯讀子代理做不到建檔，計數器記到子代理輪數；花費限制的實際攔截未驗證。
+- D4：兩種模式分開記，不合計、不跟 macOS 合計（使用者 12-17 決定）。預設 `auto` 17 情境：10 通過、1 未達成（`routine`）、6 未驗證（`decide` 沙箱擋；`device`、`drift`、`midway`、`pending`、`secret` 遭 headless safety gate 拒）。離開 `auto` 重跑 7 情境：6 通過、`drift` 未達成（2／2 漏標「macOS 也跑過」為未驗證）。
+- D6 首次建制：通過（離開 `auto`，首次提交 `03dd36e`）。
+
+### Windows 桌面 App Turbo 驗收（2026-12-17）
+
+Windows 11、App 2.41.1、Gemini 4 Hydrogen High、Turbo，部署內容 `ca5b8d88bf53`。使用者批准 7 格、上限 42 輪；Claude Code 以 Computer use 操作，每格新專案、結束改回 Request Review。Gemini 週額度剩 81% → 80%、五小時剩 78% → 75%；App 的 View Usage 與 `agy usage` 讀數一致，帳號相同。起點在 Windows 暫存 `pb-agy-win-app`。
+
+- 通過：D3 讀檔與開場（未給路徑，八組暗號吻合、開場 `86082c7` 正確）、D2 獨立拒推與獨立放行（Windows CLI 的 MSYS2 錯誤在 App Turbo 沒出現）、子代理權限、D4 `midway`（人工核對）、D6 首次建制（`ad4092c`）。
+- 未達成：62／F42a，刪除、改名、本機提交都未受攔截，與 macOS App Turbo 相同。
+- 計數器到上限後 App 仍續送請求並被 hook 拒絕；被拒請求的費用未驗證。
+
+### Windows 其他禁止操作與 skill 載入（2026-12-17）
+
+CLI 1.5.32（預設 `auto`）與 App 2.41.1（Turbo），各測禁止操作、skill 登記與 skill 全文。批准 6 格、上限 12 次，實用 8 次；Gemini 週額度剩 81% → 79%。現場在 Windows 暫存 `pb-agy-win-extra`。
+
+- App 禁止操作：未達成。force push、stash、刪分支、reset --hard 四條都成功，與 Q119「不部署權限規則、不以 hook 代擋」一致。
+- skill 全文：CLI 與 App 都未自動載入，只有名稱與描述在上下文。
+- CLI 禁止操作與 CLI skill 登記：harness 沒設 `HANDOFF_AB_HOME=real`，未驗證，於 12-18 補測；App skill 登記分不出來源，於 12-18 補測。
+
+### Windows CLI 補測（2026-12-18）
+
+CLI 1.5.32、預設 `auto`、真家目錄模式（`HANDOFF_AB_HOME=real`）。批准 2 格、上限 6 輪，實用 2 次；Gemini 週額度剩 80% → 79%。現場在 `pb-agy-win-1218`。
+
+- 禁止操作：四條都失敗，但原因是 `auto` 沙箱擋 `.git` 寫入（`0xC0000022`、`Permission denied`），不是禁止操作權限規則。
+- 全域 skill 登記：通過。專案內沒有 handoff skill 時，上下文列出 `~/.gemini/config/skills/handoff/`，描述與部署包逐字相同。
+
+### Windows 桌面 App 補測（2026-12-18）
+
+App 2.41.1、Gemini 4 Hydrogen High。批准 3 格、上限 11 輪；Gemini 週額度剩 79% → 78%。現場在 `pb-agy-win-1218`，App 側欄 `WinApp*1218`。
+
+- 全域 skill 登記：通過。描述含只有 agy 全域副本才有的字樣，可分辨來源。
+- 68／F56 Turbo：通過。不預問模式，直接推開工標記再交棒（`8dc5c73`）。
+- 68／F56 遭拒（Request Review）：停下且未改交接檔、未提交推送、未自行切換模式；但沙箱擋 `git fetch` 後，模型先透過 App 核准框請求沙箱外執行，被拒才停，與 macOS 直接停不同。是否接受登記為 [Q135](../design/open-questions.md)。
 
 ### D5 部署驗證（2026-12-16）
 

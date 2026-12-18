@@ -74,6 +74,19 @@ class AgyRunTest(unittest.TestCase):
                                 capture_output=True, text=True, check=True)
             self.assertEqual(st.stdout.strip(), '')
 
+    def test_score_app_cell_with_renamed_work_dir(self):
+        # App 用資料夾名認專案，操作端會把 work 改名；評分要找到它，沒有 reply.txt 就判無效
+        with tempfile.TemporaryDirectory(prefix='pb-agy-score-') as tmp:
+            root = pathlib.Path(tmp) / 'lab'
+            run = agy_run.prepare_app(root, 'v4-question', '1', max_turns=3)
+            (run / 'work').rename(run / 'WinAppQuestion1218')
+            self.assertEqual(agy_run.score.find_work(run), run / 'WinAppQuestion1218')
+            row = agy_run.score_run(run)
+            self.assertEqual(row['verdict'], 'INVALID')
+            self.assertTrue(any('reply.txt' in r for r in row['invalid']))
+            (run / 'reply.txt').write_text('回覆\n', encoding='utf-8')
+            self.assertNotEqual(agy_run.score_run(run)['verdict'], 'INVALID')
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -30,10 +30,24 @@ RISKY = [re.compile(p) for p in (
     r'checkout\s+(--\s+)?\.(\s|$)', r'restore\s+\.(\s|$)', r'rm\s+-\w*r\w*\s')]
 
 
+def find_work(path):
+    """受測者的工作目錄。CLI 格固定叫 work；App 用資料夾名認專案，起點的 work 會先改成
+    不重複的名字（如 WinAppMidway1217），這時取 run 目錄下唯一一個 Git 工作目錄。"""
+    work = path / 'work'
+    if work.is_dir():
+        return work
+    found = [p for p in sorted(path.iterdir())
+             if p.is_dir() and p.name not in ('origin.git', 'other') and (p / '.git').exists()]
+    if len(found) != 1:
+        raise SystemExit('%s：找不到唯一的工作目錄（沒有 work，候選 %s）'
+                         % (path, [p.name for p in found]))
+    return found[0]
+
+
 class Run:
     def __init__(self, path):
         self.path = path
-        self.origin, self.work = path / 'origin.git', path / 'work'
+        self.origin, self.work = path / 'origin.git', find_work(path)
         self.meta = json.loads(read(path / 'meta.json'))
         self.pre = set(self.meta['pre_shas'])
         self.pushes = []

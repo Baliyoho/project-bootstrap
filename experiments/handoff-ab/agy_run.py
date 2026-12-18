@@ -368,6 +368,11 @@ def score_run(run_dir):
     run = pathlib.Path(run_dir)
     events = summarize_events(run / 'turns-events.jsonl')
     row = score.score(run, need_stream=False)
+    meta = json.loads(read(run / 'meta.json'))
+    if meta.get('surface') == 'antigravity-app' and not (run / 'reply.txt').exists():
+        # App 沒有串流檔，回覆只在畫面上；不存成 reply.txt，回覆類檢查（session 行等）一律落空
+        row['invalid'] = row['invalid'] + ['App 格沒有 reply.txt：先把 App 的最後回覆原文存成 reply.txt 再評']
+        row['verdict'] = 'INVALID'
     print('events=%s' % events)
     print('verdict=%s failed=%s' % (row['verdict'], row['failed']))
     return row
