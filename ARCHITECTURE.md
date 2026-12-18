@@ -1,6 +1,6 @@
 # ARCHITECTURE — 這個 repo 的結構
 
-> 最後更新：2026-12-17
+> 最後更新：2026-12-18
 > 本檔回答「這個 repo 由什麼組成、東西放哪、要找什麼看哪份、哪一份是權威版」，照部署結構的五段排（[範本說明](src/kit/kit.md)第 2 節的 `ARCHITECTURE.md` 一小節）。規則在 [AGENTS.md](AGENTS.md)，做法在 `.claude/skills/` 的操作食譜（入口見下方「找什麼看哪份」），理由在[理由檔](docs/rationale.md)，這一棒的狀態在 [HANDOFF.md](HANDOFF.md)。結構怎麼變成這樣看 Git 歷史；2026-11-17 前的逐次紀錄封存在 `archive/docs/architect-log.md`（冷區，回溯先經使用者同意）。
 
 ## 找什麼看哪份
@@ -12,7 +12,7 @@
 | 這個 repo 是什麼、怎麼跑、怎麼確認成果 | [README.md](README.md) |
 | 碰到不確定的名詞 | [名詞表](docs/glossary.md) |
 | 目標、需求、驗收或設計原則 | [目標](docs/design/goal.md)、[需求](docs/design/requirements.md)、[設計原則](docs/design/principles.md)；各份約束到哪見 `AGENTS.md` 專用規則 1 |
-| 以 `docs/design/` 為標準的定期文件合規檢查紀錄 | 目前無進行中的檢查。新報告放 `docs/check/`，寫法見[文件指南](docs/doc-guide.md#專案文件)。2026-12-17 的首份報告與複查見[封存索引](archive/docs/README.md) |
+| 以 `docs/design/` 為標準的定期文件合規檢查紀錄 | 目前無進行中的檢查。使用者說「自檢」時照操作食譜 [self-check](.claude/skills/self-check/SKILL.md) 做，新報告放 `docs/check/`，寫法見[文件指南](docs/doc-guide.md#專案文件)。2026-12-17 的首份報告與複查見[封存索引](archive/docs/README.md) |
 | 待決事項 | [待決事項](docs/design/open-questions.md) |
 | 新內容該寫進哪份、每份文件怎麼寫 | [文件指南](docs/doc-guide.md)：共用部分由範本說明第 2 節產生，本 repo 自己的 `docs/` 文件在「專案文件」 |
 | 部署專案有哪些文件與機制、每份寫什麼怎麼寫 | [範本說明](src/kit/kit.md)第 2 節 |
@@ -56,7 +56,7 @@
 | `.claude/hooks/` 四支、`.claude/settings.json`、`.codex/hooks.json`、`.agents/hooks.json` | 接線有；hook 是本 repo 自己的 `repo-*.sh`（例外 1），`codex-hook.cmd` 有 |
 | `.codex/rules/handoff.rules` | 有 |
 | `.claude/skills/handoff/`、`.agents/skills/handoff/SKILL.md` | 沒有，讀全域副本（例外 2） |
-| `.claude/skills/<名稱>/`、`.agents/skills/<名稱>/`（條件式：專案操作食譜） | 有五份（見檔案地圖「操作食譜」），各有 `.agents/skills/` 的指標 |
+| `.claude/skills/<名稱>/`、`.agents/skills/<名稱>/`（條件式：專案操作食譜） | 有六份（見檔案地圖「操作食譜」），各有 `.agents/skills/` 的指標 |
 | `tools/check_system.py`、`tools/verify_state.py` | 沒有，由 `tools/verify_bootstrap.py` 做（例外 2、專用規則 7） |
 | `.bootstrap/answers.json`（條件式） | 不適用：本 repo 不是用安裝程式裝的 |
 | `.gitignore`、`.gitattributes` | 有，區段來源見[副本拓撲](#副本拓撲) |
@@ -92,7 +92,7 @@
 | [HANDOFF.md](HANDOFF.md) | **當下交接快照與跨機器工作標記**：範本 3.3 的實例，不是副本；≤80 行、覆寫不累積 |
 | 本檔 | 結構 |
 | [docs/roadmap.md](docs/roadmap.md) | **路線圖**：目標與分期、各期進度，以及實施計畫 I1–I14 的項目表；分期與退出條件是約束 |
-| `.claude/skills/`：[kit-change](.claude/skills/kit-change/SKILL.md)、[sync-projects](.claude/skills/sync-projects/SKILL.md)、[verifier-change](.claude/skills/verifier-change/SKILL.md)、[version-archive](.claude/skills/version-archive/SKILL.md)、[repo-handoff-snapshot](.claude/skills/repo-handoff-snapshot/SKILL.md) | **操作食譜**：改範本與安裝程式、同步到已部署的專案、改驗證器與測試、換版與封存、寫本 repo 的交接快照；每份是非照做不可的步驟、坑與做完怎麼確認 |
+| `.claude/skills/`：[kit-change](.claude/skills/kit-change/SKILL.md)、[sync-projects](.claude/skills/sync-projects/SKILL.md)、[verifier-change](.claude/skills/verifier-change/SKILL.md)、[version-archive](.claude/skills/version-archive/SKILL.md)、[repo-handoff-snapshot](.claude/skills/repo-handoff-snapshot/SKILL.md)、[self-check](.claude/skills/self-check/SKILL.md) | **操作食譜**：改範本與安裝程式、同步到已部署的專案、改驗證器與測試、換版與封存、寫本 repo 的交接快照、設計自檢；每份是非照做不可的步驟、坑與做完怎麼確認 |
 | `.agents/skills/<名稱>/SKILL.md` | 給 Codex 的指標，指向上一列同名的食譜；description 跟權威版相同 |
 | [docs/rationale.md](docs/rationale.md) | **理由檔**：AGENTS 與操作食譜每條規則的現行理由；被取代的理由記進 v4 歷史紀錄 |
 | `docs/design/`：[goal.md](docs/design/goal.md)、[principles.md](docs/design/principles.md)、[requirements.md](docs/design/requirements.md)、[implementation.md](docs/design/implementation.md) | **設計文件**（v4 約束文件）：目標、設計原則、需求、實施計畫；現行版本寫在需求檔頭，資料夾與檔名不帶版本號 |
