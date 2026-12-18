@@ -2,7 +2,7 @@
 
 把「跨 session、跨模型、跨機器協作」需要的制度，打包成**一支安裝程式**：[bootstrap.py](bootstrap.py)。
 
-> 最後更新：2026-12-16
+> 最後更新：2026-12-18
 
 ## 為什麼做
 
@@ -16,13 +16,13 @@
 | 文件說 A、實際是 B，AI 照文件做就炸 | 以實況為準＋`verify_state.py`＋`check_system.py` |
 | 祕密／運行資料被推上 GitHub | 規則＋`.gitignore`＋提交前固定檢查 staged 清單 |
 
-制度寫成文件，agent 不一定會照做，所以交接靠幾層把漏做的機會壓低（不是保證發生）：開場 hook 自動 fetch、只印事實；`AGENTS.md` 的共用制度寫必守條件；`skills/handoff/` 是按需讀取的程序參考；push 前 hook 在沒寫交接時提醒並阻擋。每一層做什麼、怎麼分工、限制在哪，見範本說明 [src/kit/kit.md](src/kit/kit.md) 的「交接自動化怎麼運作」；部署後的專案有哪些檔、各自回答什麼，見同一份的第 2 節。
+制度寫成文件，agent 不一定會照做，所以交接靠幾層把漏做的機會壓低（不是保證發生）：開場 hook 自動 fetch、只印事實；`AGENTS.md` 的共用制度寫必守條件；`skills/handoff/` 是按需讀取的程序參考；push 前 hook 在沒寫交接時提醒並阻擋。另外附一個自檢 skill（`skills/self-check/`），使用者說「自檢」或「覆核」時才跑，找出結構與文件裡放錯、重複、過時或斷掉的地方，只報告不修。每一層做什麼、怎麼分工、限制在哪，見範本說明 [src/kit/kit.md](src/kit/kit.md) 的「交接自動化怎麼運作」；部署後的專案有哪些檔、各自回答什麼，見同一份的第 2 節。
 
 給誰用：用 AI 工具做、而且不只一個 session 或一台機器在做的專案。制度從兩個實際運行的專案萃取：一個是表單資料庫＋NAS＋custom widget 的案件審核工作流，另一個是文本識別系統，兩個都是多模型、多機器（Windows↔macOS）協作。
 
 刻意不做的：
 
-- v4 的[支援範圍](docs/design/requirements.md#範圍)包含 Claude Code、Codex CLI 與 Antigravity（CLI、桌面 App 的 Turbo 模式，不含 IDE）。各工具在 macOS、Windows 上做到哪，見範本說明的「跨工具與跨平台」。
+- 不支援 IDE 版的 AI 工具。[支援範圍](docs/design/requirements.md#範圍)是 Claude Code、Codex CLI 與 Antigravity（CLI，以及桌面 App 的 Turbo 模式）；各工具在 macOS、Windows 上做到哪，見範本說明的「跨工具與跨平台」。
 - 安裝程式只碰本機：不連網、不 commit、不推送、不建 GitHub repo。
 - hook 只是讓人不必記得，不是制度成立的前提：Codex 要先信任專案、每個專案各審一次，條件不成立時整層靜默跳過；hook 需要 bash（Windows 用 Git for Windows 附的那支，不是 WSL）。「讀得到」也不等於「照做」。
 
@@ -45,7 +45,7 @@ python3 bootstrap.py --target <新專案資料夾>
 python3 bootstrap.py update --target <專案>
 ```
 
-先預演，加 `--write` 才寫入；只換骨架擁有的部分，專案自己的內容不動。舊專案留著的交接協定 `handover-protocol.md` 跟 skill 衝突時，**核心優先序：SKILL.md**，升級時須人工遷移；使用者明確指示仍優先。
+先預演，加 `--write` 才寫入；只換骨架擁有的部分，專案自己的內容不動；缺 `docs/doc-guide.md` 時會依範本補一份初稿。舊專案留著的交接協定 `handover-protocol.md` 跟 skill 衝突時，**核心優先序：SKILL.md**，升級時須人工遷移；使用者明確指示仍優先。
 
 **讓空白資料夾一句話就能建制**：把 handoff skill 裝成全域的，之後跟 agent 說「幫我把交接機制建起來」，它就跑 `bootstrap.py` 再做第一批工作（skill 的模式 0）。一次就好：
 
