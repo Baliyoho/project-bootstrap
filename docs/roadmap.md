@@ -27,7 +27,7 @@
 
 貫穿各期的約束：D15 的成本上限、D13 的機械手段、D9 的權限委託，在每一期都適用。
 
-Antigravity 加入範圍（Q119，已定 12-15）時期 2、期 3 已退出，不重開；它的部分併進期 4 的退出條件：I5、I6 的測試在 Antigravity（CLI 與桌面 App，驗收模式依[需求 D8](design/requirements.md#範圍)）兩平台通過，接不上的照 D2 標「未達成」；能力表的 Antigravity 欄每格有判定；F14、F15 的 handoff-ab 情境在 Antigravity 兩平台各跑一次：CLI 跑全部情境，桌面 App 只跑與 CLI 不同的差異項（Git 寫入權限、hook 啟動路徑、工具自稱），其餘情境以同平台 CLI 的結果代表（Q128）。桌面 App 在兩平台依 F56 驗收接棒與交棒的 Turbo 直接通過與非 Turbo 沙箱阻擋提醒。做法與步驟見[計畫書](add-agy-back/plan.md)。F28 的情境需要兩條分支，排在第 3 期與其他 handoff-ab 情境一起跑。
+Antigravity 加入範圍（Q119，已定 12-15）時期 2、期 3 已退出，不重開；它的部分併進期 4 的退出條件：I5、I6 的測試在 Antigravity（CLI 與桌面 App，驗收模式依[需求 D8](design/requirements.md#範圍)）兩平台通過，接不上的照 D2 標「未達成」；能力表的 Antigravity 欄每格有判定；F14、F15 的 handoff-ab 情境在 Antigravity 兩平台各跑一次：CLI 跑全部情境，桌面 App 只跑與 CLI 不同的差異項（Git 寫入權限、hook 啟動路徑、工具自稱），其餘情境以同平台 CLI 的結果代表（Q128）。桌面 App 在兩平台依 F56 驗收接棒與交棒的 Turbo 直接通過與非 Turbo 沙箱阻擋提醒。做法與步驟見[計畫書](../archive/docs/add-agy-back-plan.md)。F28 的情境需要兩條分支，排在第 3 期與其他 handoff-ab 情境一起跑。
 
 期 3 開跑前，F52、F53 情境依賴的部分要已在 v4 分支的範本裡：`ARCHITECTURE.md` 的查找索引與共用結構段、`AGENTS.md` 觸發索引的共用列、roadmap 與 history 的範本、結構表的寫入規則；開跑時記下受測範本的 commit。F52 的兩次各記受測 commit、入口與進度檔路徑：部署專案那一次依賴上列範本部分；本 repo 那一次依賴的是把接棒者引到進度檔的那段指引（`AGENTS.md` 或 `HANDOFF.md` 裡實際用到的那段）與「各期進度」表的位置，`HANDOFF.md` 其餘內容每棒都會改、不是進度來源，不列入。期 4 驗收 F52、F53 時，各自依賴的部分自記下的 commit 起沒變，就採用期 3 的結果；變了，受影響的那一次或情境照 D2 標「未驗證」，重跑照 D15 逐批請准。Q65 在期 3 開跑前由使用者決定（已定 12-06），期 3 考的範本含裁定後的規定。
 
@@ -39,8 +39,8 @@ Antigravity 加入範圍（Q119，已定 12-15）時期 2、期 3 已退出，�
 | 1 接力核心 | 已退出（2026-12-08，使用者決定）：退出條件列的需求判定見[需求狀態表](status.json)。 |
 | 2 跨工具與跨平台 | 已退出（2026-12-12，使用者決定，Q84，見[歷史紀錄](history.md)同日那一筆）：需求判定見[需求狀態表](status.json)。退出時的限制：Codex 的實推都用 `codex exec`，互動模式沒有實推。 |
 | 3 行為權限與結果檢查 | 已退出（2026-12-14，使用者決定，Q91，見[歷史紀錄](history.md)同日那一筆）：需求判定見[需求狀態表](status.json)，各格結果在 `experiments/handoff-ab/cells.json`。退出時的限制：handoff-ab 每格只跑一次，可靠性未驗證。 |
-| 4 文件結構與證據 | 已退出（2026-12-18，使用者決定，見[歷史紀錄](history.md)同日那一筆）：發布步驟與專案清單（I9 沙箱）、規則帳與證據取回方法（I13）、Antigravity 兩平台驗收（[驗收紀錄](add-agy-back/results.md)，維持於 v4 發布後封存）與 55／D10 共用規則 4 退場裁定均已結案；需求判定見[需求狀態表](status.json)。退出時的限制：Antigravity Windows CLI `v4-drift` 漏標未驗證（使用者接受為已知限制）；55／D10 共用規則 4 對照止於 18／24 格，Windows 無 `[facts]` 變體與縮減後條文未測。 |
-| 5 v4 生效 | 進行中（2026-12-18）：已於 `v4_draft` 跳版至 `2026-12-18`，待雙平台部署驗證通過後合進 `main` 並發布。 |
+| 4 文件結構與證據 | 已退出（2026-12-18，使用者決定，見[歷史紀錄](history.md)同日那一筆）：發布步驟與專案清單（I9 沙箱）、規則帳與證據取回方法（I13）、Antigravity 兩平台驗收（[驗收紀錄](../experiments/handoff-ab/AGY-RESULTS.md)，v4 發布後移至 `experiments/handoff-ab/` 保留為現役證據）與 55／D10 共用規則 4 退場裁定均已結案；需求判定見[需求狀態表](status.json)。退出時的限制：Antigravity Windows CLI `v4-drift` 漏標未驗證（使用者接受為已知限制）；55／D10 共用規則 4 對照止於 18／24 格，Windows 無 `[facts]` 變體與縮減後條文未測。 |
+| 5 v4 生效 | 進行中（2026-12-18）：`v4_draft` 已合進 `main` 並正式發布 `v2026-12-18`（雙平台部署驗證 `ef02d9b93240` 通過，紀錄於 `docs/releases.json`）；待已部署專案同步與確認（F24、F30、F40）後退出。 |
 
 ## 項目
 
@@ -57,7 +57,7 @@ Antigravity 加入範圍（Q119，已定 12-15）時期 2、期 3 已退出，�
 | I7 | [安裝與更新程式](design/implementation.md#i7-安裝與更新程式) | 1、3、5 | 未達成 | I1、I4 | P3 | AI | 版本例外尚未實作。5／F18b 在實際專案用 `bootstrap.py update` 升級未驗證，不能從 I9 的同步狀態推定。 |
 | I8 | [驗證程式](design/implementation.md#i8-驗證程式) | 1、4、5 | 未達成 | I7、I11 | P1 | AI | Windows 部署驗證 2026-12-15 首次實跑通過（部署內容 `f5078f609017`），見 I9。變異測試範圍見[需求狀態表](status.json) 10／F29。 |
 | I9 | [發布與專案清單](design/implementation.md#i9-發布與專案清單) | 4、5 | 未達成 | I8 | P1 | AI，發布須授權 | 兩個平台的驗證紀錄 2026-12-15 首次對同一份部署內容都通過；待期 5 正式發布。各專案同步與確認狀態查[專案清單](../tools/release.py)的 `projects`。 |
-| I10 | [結果檢查：handoff-ab 情境與評分器](design/implementation.md#i10-結果檢查handoff-ab-情境與評分器) | 3 | 未驗證 | I2、I3 | P4 | AI，模型實測須批准 | 用量守門在真實超額時是否阻止呼叫仍未驗證。Antigravity 兩平台驗收已於 2026-12-18 結束（見[驗收紀錄](add-agy-back/results.md)）：macOS CLI 17／17 通過、macOS 與 Windows App Turbo 差異項皆通過（Q128）；Windows CLI 1.5.32／1.6.0 離開 `auto` 唯 `v4-drift` 漏標未驗證，使用者已決定接受為已知限制。macOS 的 CLI `auto`、App Request Review／Auto 與 Windows CLI 預設 `auto` 均會擋 `.git/` 寫入。 |
+| I10 | [結果檢查：handoff-ab 情境與評分器](design/implementation.md#i10-結果檢查handoff-ab-情境與評分器) | 3 | 未驗證 | I2、I3 | P4 | AI，模型實測須批准 | 用量守門在真實超額時是否阻止呼叫仍未驗證。Antigravity 兩平台驗收已於 2026-12-18 結束（見[驗收紀錄](../experiments/handoff-ab/AGY-RESULTS.md)）：macOS CLI 17／17 通過、macOS 與 Windows App Turbo 差異項皆通過（Q128）；Windows CLI 1.5.32／1.6.0 離開 `auto` 唯 `v4-drift` 漏標未驗證，使用者已決定接受為已知限制。macOS 的 CLI `auto`、App Request Review／Auto 與 Windows CLI 預設 `auto` 均會擋 `.git/` 寫入。 |
 | I11 | [共用協作文件結構](design/implementation.md#i11-共用協作文件結構) | 1、4 | 未達成 | I1 | P1 | AI | 期 4 結構核對及[生效清單](design/implementation.md#v4-生效時要一起做的事)尚未全部完成。預設分支、工作分支與按需讀取節名已採新稱，仍需核對其餘用語。 |
 | I12 | [權限委託與能力表](design/implementation.md#i12-權限委託與能力表) | 2、3 | 未達成 | I7 | P4 | AI | 命令寫法與沙箱設定會影響阻擋範圍，尚缺的實測見能力表。Antigravity 四欄 32 格全有判定；F56（Q127 新版）在 macOS 與 Windows App 兩半皆已通過（Windows 上午一格多核准框由 Q135 接受，下午兩格直接停）；Claude Code／Codex 兩平台子代理權限與非互動 SessionEnd 皆已通過。 |
 | I13 | [證據表與規則帳](design/implementation.md#i13-證據表與規則帳) | 4、5 | 未達成 | I10 | P2 | AI，對照須批准 | 共用規則 4 對照已於 2026-12-18 裁定於 18／24 格結案，Windows 無 `[facts]` 變體與縮減後條文列為限制；部分外部來源的取得時間未知。 |

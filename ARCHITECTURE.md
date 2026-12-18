@@ -12,7 +12,7 @@
 | 這個 repo 是什麼、怎麼跑、怎麼確認成果 | [README.md](README.md) |
 | 碰到不確定的名詞 | [名詞表](docs/glossary.md) |
 | 目標、需求、驗收或設計原則 | [目標](docs/design/goal.md)、[需求](docs/design/requirements.md)、[設計原則](docs/design/principles.md)；各份約束到哪見 `AGENTS.md` 專用規則 1 |
-| 整理 repo 結構與文件的自檢報告（不查交接） | 進行中：[checking-261218.md](docs/check/checking-261218.md)。使用者說「自檢」時照操作食譜 [self-check](.claude/skills/self-check/SKILL.md) 做，版面照範本 [report.tmpl](.claude/skills/self-check/report.tmpl)，新報告放 `docs/check/`，寫法見[文件指南](docs/doc-guide.md#專案文件)。2026-12-17 的首份報告與複查見[封存索引](archive/docs/README.md) |
+| 整理 repo 結構與文件的自檢報告（不查交接） | 目前無進行中的檢查（最近一次結案：[checking-261218.md](docs/check/checking-261218.md)）。使用者說「自檢」時照操作食譜 [self-check](.claude/skills/self-check/SKILL.md) 做，版面照範本 [report.tmpl](.claude/skills/self-check/report.tmpl)，新報告放 `docs/check/`，寫法見[文件指南](docs/doc-guide.md#專案文件)。2026-12-17 的首份報告與複查見[封存索引](archive/docs/README.md) |
 | 待決事項 | [待決事項](docs/design/open-questions.md) |
 | 新內容該寫進哪份、每份文件怎麼寫 | [文件指南](docs/doc-guide.md)：共用部分由範本說明第 2 節產生，本 repo 自己的 `docs/` 文件在「專案文件」 |
 | 部署專案有哪些文件與機制、每份寫什麼怎麼寫 | [範本說明](src/kit/kit.md)第 2 節 |
@@ -100,10 +100,8 @@
 | `docs/design/`：[spec-rationale.md](docs/design/spec-rationale.md)、[open-questions.md](docs/design/open-questions.md) | 設計文件的理由與依據、待決事項；不是約束文件 |
 | [docs/glossary.md](docs/glossary.md) | **名詞表**（v4 約束文件）：定義約束全套文件的用語；部署結構每個專案都有，所以不放 `docs/design/` |
 | [docs/history.md](docs/history.md) | 本 repo 的歷史紀錄；不是約束文件 |
-| [docs/add-agy-back/plan.md](docs/add-agy-back/plan.md) | 把 Antigravity 加回支援清單的計畫書（2026-12-15 Q119 已決定支援 CLI 與 App，不含 IDE）：舊支援經過、現行規格、要做的事與驗證 |
-| [docs/add-agy-back/results.md](docs/add-agy-back/results.md) | Antigravity 各平台、各產品面的實測結果與現場位置（驗收紀錄），跟計畫書一起在驗收結束後封存 |
 | [docs/status.json](docs/status.json) | **需求狀態表**：逐 ID 的實作狀態與現行證據。`registry.validate`、`schema_check`、`tools/run_tests.py` 與 `test_registry_repo` 讀它 |
-| [experiments/handoff-ab/](experiments/handoff-ab/README.md) | 完整版與極簡版骨架的對照實測，v3 的依據 E1；v4 期 3 的驗收情境與評分（`V4-SCENARIOS.md`）；情境對應哪條需求在 `status-mapping.md`；`F50.md` 是 session 命名在互動 session 裡的驗證。原始紀錄沒進 Git |
+| [experiments/handoff-ab/](experiments/handoff-ab/README.md) | 完整版與極簡版骨架的對照實測，v3 的依據 E1；v4 期 3 的驗收情境與評分（`V4-SCENARIOS.md`）；Antigravity 兩平台驗收紀錄（`AGY-RESULTS.md`）；情境對應哪條需求在 `status-mapping.md`；`F50.md` 是 session 命名在互動 session 裡的驗證。原始紀錄沒進 Git |
 | [experiments/handoff-efficiency/](experiments/handoff-efficiency/baseline.md) | 接棒、交棒的效率基準與複測，量測程式 `measure_handoff.py` 和它的測試 |
 | [LICENSE](LICENSE) | MIT |
 
@@ -118,7 +116,7 @@
 | [tools/f46_parity.py](tools/f46_parity.py) | **F46 的比較**：同一組反例在本 repo 複本與新裝專案各跑一次，看兩邊擋不擋得下；改了驗證器或 `check_system.py` 範本才手動跑 |
 | [tools/repo_handoff.py](tools/repo_handoff.py) | **本 repo 接棒、提交與交棒的機械步驟**：`takeover`、`commit`、`handoff` 三個子指令，各做什麼與在 Windows 的限制在它的檔頭；什麼時候用照 `AGENTS.md` 專用規則 7 |
 | [tools/deploy_records.py](tools/deploy_records.py)、`docs/deploy-verified.json` | **部署內容的驗證紀錄**（F35）：在 macOS 跑完整驗證、在 Windows 跑部署驗證，結果連同 `bootstrap.py` 的雜湊寫進紀錄檔；打標籤、同步寫入與推上 `main` 前由它核對兩筆都通過 |
-| [tools/release.py](tools/release.py) | **發布步驟與專案清單**：`verify`、`tag`、`projects` 三個子指令，各做什麼在它的檔頭 |
+| [tools/release.py](tools/release.py)、`docs/releases.json` | **發布步驟與專案清單**：`verify`、`tag`、`projects` 三個子指令，各做什麼在它的檔頭；正式發布紀錄寫在 `docs/releases.json` |
 | [tools/run_tests.py](tools/run_tests.py) | **測試入口**：核對需求狀態表與需求 v4 的 F ID，跑全套 unittest；驗證器每輪背景跑它 |
 | [src/project_bootstrap/](src/project_bootstrap/__init__.py) | **本 repo 自己的檢查**：`mdlinks`、`trail`／`trail_sources`、`surfaces`、`resume`、`capabilities`、`contradictions`、`registry`／`schema_check` 與 `mutants.py`／`mutants.json`（變異測試） |
 | [tests/](tests/test_layout.py) | 上面那些檢查的測試，加上開發骨架與驗證器自己的測試；讀本 repo 真文件的叫 `*_repo.py`，不放進變異組 |

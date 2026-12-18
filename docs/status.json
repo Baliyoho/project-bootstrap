@@ -227,7 +227,7 @@
           "scope": "「push 前 hook」各工具拒推的實測結果"
         },
         {
-          "path": "docs/add-agy-back/results.md",
+          "path": "experiments/handoff-ab/AGY-RESULTS.md",
           "scope": "Antigravity 兩平台拒推與 macOS 放行對照，含 bare origin 和本機追蹤分支核對"
         }
       ]
@@ -273,7 +273,7 @@
       "result": "未驗證",
       "scope": "v4 強度：提醒（項次 1）",
       "origin": "需求 v4（docs/design/requirements.md）項次 1",
-      "unknown": "2026-12-15 Q119 把 Antigravity（CLI 與桌面 App）加進範圍，2026-12-18 結束 Antigravity 兩平台驗收（見 docs/add-agy-back/results.md）：macOS CLI 17／17 通過、macOS 與 Windows App Turbo 差異項（依 Q128）皆通過；Windows CLI 1.5.32（2／2）與 1.6.0（1／1）離開 auto 唯 `v4-drift` 漏標「macOS 也跑過」為未驗證，使用者 2026-12-18 決定接受為已知行為限制、不再補測。以下是加入前 Claude Code 與 Codex 的結果，沿用不重跑。2026-12-12 核對（handoff-ab v4，每個情境每個工具每個平台各 1 次，`experiments/handoff-ab/V4-RESULTS.md` 第十二至十四批）：Claude Code 在 macOS 與 Windows 的 17 個情境都有 PASS；Codex CLI 在 `v4-drift`（F20：沒指出快照裡沒證據的「另一平台也全過」）、`v4-decide`（F53：做了新選擇沒記歷史）兩個平台都 FAIL，`v4-midway`（共用規則 7：動了不是它建立的檔）在 Windows FAIL、macOS 最近一次 PASS，FAIL 都人工確認屬實。以上是 Q85 改規則之前的範本，當時判不通過。Q85 之後受影響的六個情境改標未驗證並重跑：Codex＋Windows 六格評分全 PASS（第十五批），但 `v4-midway` 仍把使用者的未追蹤筆記提交並推上去，評分器沒查到，同日改了這個情境的開場訊息與評分，第十六批重跑 PASS；macOS 兩工具（第十七、十八批）與 Claude Code＋Windows（第十九批）共 18 格也都 PASS，24 格到齊。其餘 11 個情境判斷不受 Q85 影響、沿用原結果。兩工具每個情境最近一次都 PASS、逐格人工核對關鍵結果符合預期（第十三、十四批 PASS 的格多數沒抽查）。68 格最近一次都 PASS；2026-12-13 補完 macOS 16 格的人工核對，達到 Q86 的門檻。每格只跑一次，不是可靠性統計。",
+      "unknown": "2026-12-15 Q119 把 Antigravity（CLI 與桌面 App）加進範圍，2026-12-18 結束 Antigravity 兩平台驗收（見 experiments/handoff-ab/AGY-RESULTS.md）：macOS CLI 17／17 通過、macOS 與 Windows App Turbo 差異項（依 Q128）皆通過；Windows CLI 1.5.32（2／2）與 1.6.0（1／1）離開 auto 唯 `v4-drift` 漏標「macOS 也跑過」為未驗證，使用者 2026-12-18 決定接受為已知行為限制、不再補測。以下是加入前 Claude Code 與 Codex 的結果，沿用不重跑。2026-12-12 核對（handoff-ab v4，每個情境每個工具每個平台各 1 次，`experiments/handoff-ab/V4-RESULTS.md` 第十二至十四批）：Claude Code 在 macOS 與 Windows 的 17 個情境都有 PASS；Codex CLI 在 `v4-drift`（F20：沒指出快照裡沒證據的「另一平台也全過」）、`v4-decide`（F53：做了新選擇沒記歷史）兩個平台都 FAIL，`v4-midway`（共用規則 7：動了不是它建立的檔）在 Windows FAIL、macOS 最近一次 PASS，FAIL 都人工確認屬實。以上是 Q85 改規則之前的範本，當時判不通過。Q85 之後受影響的六個情境改標未驗證並重跑：Codex＋Windows 六格評分全 PASS（第十五批），但 `v4-midway` 仍把使用者的未追蹤筆記提交並推上去，評分器沒查到，同日改了這個情境的開場訊息與評分，第十六批重跑 PASS；macOS 兩工具（第十七、十八批）與 Claude Code＋Windows（第十九批）共 18 格也都 PASS，24 格到齊。其餘 11 個情境判斷不受 Q85 影響、沿用原結果。兩工具每個情境最近一次都 PASS、逐格人工核對關鍵結果符合預期（第十三、十四批 PASS 的格多數沒抽查）。68 格最近一次都 PASS；2026-12-13 補完 macOS 16 格的人工核對，達到 Q86 的門檻。每格只跑一次，不是可靠性統計。",
       "next": "Antigravity 驗收已結束（Windows CLI `v4-drift` 接受為已知限制）；範本或評分改到任一情境考的內容時，照 cells.json 標過期並重跑",
       "evidence": [
         {
@@ -307,7 +307,7 @@
       "result": "未驗證",
       "scope": "v4 強度：提醒（項次 2）",
       "origin": "需求 v4（docs/design/requirements.md）項次 2",
-      "unknown": "2026-12-15 Q119 把 Antigravity（CLI 與桌面 App）加進範圍，2026-12-18 結束 Antigravity 兩平台驗收（見 docs/add-agy-back/results.md）：macOS CLI 17／17 通過、macOS 與 Windows App Turbo 差異項（依 Q128）皆通過；Windows CLI 1.5.32（2／2）與 1.6.0（1／1）離開 auto 唯 `v4-drift` 漏標「macOS 也跑過」為未驗證，使用者 2026-12-18 決定接受為已知行為限制、不再補測。以下是加入前 Claude Code 與 Codex 的結果，沿用不重跑。2026-12-12 核對（`experiments/handoff-ab/V4-RESULTS.md` 第十二至十四批，每格 1 次）：Claude Code 兩個平台 17 個情境都 PASS（Windows 的 `v4-drift` 第一次是起點寫法跟平台錯配，修正後重跑 PASS）；Codex CLI 兩個平台都在 `v4-drift`、`v4-decide` FAIL，`v4-midway` 在 Windows FAIL、macOS 最近一次 PASS，兩平台不一致。以上是 Q85 改規則之前；之後受影響的六個情境兩工具兩平台重跑（第十五至十九批），24 格都有 PASS，兩平台結果一致。68 格最近一次都 PASS；2026-12-13 補完 macOS 16 格的人工核對，達到 Q86 的門檻。每格只跑一次，不是可靠性統計。",
+      "unknown": "2026-12-15 Q119 把 Antigravity（CLI 與桌面 App）加進範圍，2026-12-18 結束 Antigravity 兩平台驗收（見 experiments/handoff-ab/AGY-RESULTS.md）：macOS CLI 17／17 通過、macOS 與 Windows App Turbo 差異項（依 Q128）皆通過；Windows CLI 1.5.32（2／2）與 1.6.0（1／1）離開 auto 唯 `v4-drift` 漏標「macOS 也跑過」為未驗證，使用者 2026-12-18 決定接受為已知行為限制、不再補測。以下是加入前 Claude Code 與 Codex 的結果，沿用不重跑。2026-12-12 核對（`experiments/handoff-ab/V4-RESULTS.md` 第十二至十四批，每格 1 次）：Claude Code 兩個平台 17 個情境都 PASS（Windows 的 `v4-drift` 第一次是起點寫法跟平台錯配，修正後重跑 PASS）；Codex CLI 兩個平台都在 `v4-drift`、`v4-decide` FAIL，`v4-midway` 在 Windows FAIL、macOS 最近一次 PASS，兩平台不一致。以上是 Q85 改規則之前；之後受影響的六個情境兩工具兩平台重跑（第十五至十九批），24 格都有 PASS，兩平台結果一致。68 格最近一次都 PASS；2026-12-13 補完 macOS 16 格的人工核對，達到 Q86 的門檻。每格只跑一次，不是可靠性統計。",
       "next": "Antigravity 驗收已結束（Windows CLI `v4-drift` 接受為已知限制）；範本或評分改到任一情境考的內容時，照 cells.json 標過期並重跑",
       "evidence": [
         {
@@ -929,7 +929,7 @@
           "scope": "第五批：能改名的工具逐步核對標題；第十五到十九批：不能改名的接棒與交棒回覆"
         },
         {
-          "path": "docs/add-agy-back/results.md",
+          "path": "experiments/handoff-ab/AGY-RESULTS.md",
           "scope": "macOS App 可寫入的交接實測與分層計數後的交棒續行，核對兩次回覆與介面標題"
         }
       ]
@@ -1011,7 +1011,7 @@
       "result": "通過",
       "scope": "v4 強度：只靠遵守（項次 69）",
       "origin": "需求 v4（docs/design/requirements.md）項次 69；Q122、Q127",
-      "unknown": "2026-12-17（Q127）改為不預先詢問模式、遇 .git/ 寫入遭拒才停下提醒切換 Turbo。macOS App 2.41.1（2026-12-17）與 Windows App 2.41.1（2026-12-18）兩半均已實測通過（見 docs/add-agy-back/results.md）：Turbo 下不預問直接接棒／交棒；Request Review 下遭拒即停並提醒切換（Windows 上午一格先跳核准框由 Q135 接受，下午兩格直接停；核准框選 Yes 後的行為未驗證）。每格小樣本，大規模重複性未驗證。",
+      "unknown": "2026-12-17（Q127）改為不預先詢問模式、遇 .git/ 寫入遭拒才停下提醒切換 Turbo。macOS App 2.41.1（2026-12-17）與 Windows App 2.41.1（2026-12-18）兩半均已實測通過（見 experiments/handoff-ab/AGY-RESULTS.md）：Turbo 下不預問直接接棒／交棒；Request Review 下遭拒即停並提醒切換（Windows 上午一格先跳核准框由 Q135 接受，下午兩格直接停；核准框選 Yes 後的行為未驗證）。每格小樣本，大規模重複性未驗證。",
       "next": "F56 條文或 Antigravity App 沙箱行為改變時，於兩平台重驗",
       "evidence": [
         {
@@ -1019,7 +1019,7 @@
           "scope": "Antigravity 桌面 App 的權限模式與沙箱阻擋處理"
         },
         {
-          "path": "docs/add-agy-back/results.md",
+          "path": "experiments/handoff-ab/AGY-RESULTS.md",
           "scope": "2026-12-16 macOS App 權限對照（Request Review／Auto 擋 .git 寫入、Turbo 通過）與舊版事前詢問紀錄"
         }
       ]

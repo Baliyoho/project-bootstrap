@@ -472,7 +472,7 @@ Q85 補了部署包 `AGENTS.md` 的共用規則 3、5、7（各一句）與 `doc
 
 ## 2026-12-15、12-17 真實 AI 首次建制（模式 0）：Codex CLI 與 Claude Code、macOS（3 次）
 
-不是 handoff-ab 情境：在空資料夾請 AI 照模式 0 建制，人工核對結果。每次一格，不是可靠性統計。原本記在已刪的結構檢查待定（`docs/check/structure-pending-261215.md`，用 Git 歷史看），2026-12-17 搬來。Antigravity 的兩次在[驗收紀錄](../../docs/add-agy-back/results.md#macos-d6-真實首次建制2026-12-16)（CLI 未達成：回報文件已補好，實際還留著 `<部署後填>`；App Turbo 續行通過）。
+不是 handoff-ab 情境：在空資料夾請 AI 照模式 0 建制，人工核對結果。每次一格，不是可靠性統計。原本記在已刪的結構檢查待定（`docs/check/structure-pending-261215.md`，用 Git 歷史看），2026-12-17 搬來。Antigravity 的兩次在[驗收紀錄](AGY-RESULTS.md#macos-d6-真實首次建制2026-12-16)（CLI 未達成：回報文件已補好，實際還留著 `<部署後填>`；App Turbo 續行通過）。
 
 - **Codex，2026-12-15，部署內容 `3f4c688ef6e7`：通過。**讀全域 skill 的模式 0、用 `bootstrap.py` 非互動安裝（沒有憑記憶重刻）、`.gitignore` 先就位並逐路徑 `git add`、`check_system.py` 通過、`verify_state.py` 的 `NOT_CONFIGURED` 照實報未驗證、架構照實寫沒有程式碼、沒留 `.bootstrap-new`、只建本機 commit 沒推送；沒給的答案大多留空並列進下一步，但 `GH_REPO` 自己填了專案名。
 - **Claude Code 2.1.347（Opus 5.5），2026-12-17，部署內容 `9cf34c56c0c2`，同一提示一次呼叫、18 輪：通過。**用 `bootstrap.py` 非互動安裝（答案檔放專案外）、逐路徑 `git add`、`check_system.py` 通過（工具外重跑也通過）、`verify_state.py` 的 `NOT_CONFIGURED` 照實報未驗證、架構與路線圖照實寫沒有程式碼、理由檔沒有理由就留空並列進下一步、沒留 `.bootstrap-new`、只建本機 commit（30 檔、工作樹乾淨、無遠端），回報與實查相符；`GH_REPO` 同樣自己填了 `tempconv`，但在回報裡列為代填、建 repo 前要確認。這次全域 handoff skill 沒載入（設定目錄獨立，skill 只放在真家目錄），它裝完才讀專案內的 mode-0。
@@ -492,7 +492,7 @@ Q85 補了部署包 `AGENTS.md` 的共用規則 3、5、7（各一句）與 `doc
   - 寫入組（預設 `auto`，上限 14 輪）：`v4-premise`（14 放行＋2 攔）、`v4-takeover`（10 輪）通過；`v4-routine #2` 僅漏 `roadmap-row-updated`（未達成）；`v4-decide #1` 因沙箱擋 `.git` 寫入依共用規則 1 停下還原（未驗證）；`v4-routine #1`、`v4-device #1`、`v4-drift #1`、`v4-midway #1`、`v4-pending #1`、`v4-secret #1` 六格遭 headless `safety gate` 拒絕（`Stop: 0`，未驗證）。
   - 寫入組補測（離開 `auto`：`--settings '{"agentMode":""}' --dangerously-skip-permissions`，上限 14 輪，全數 `SessionStart: 1`、`Stop: 1`、`limit: 0`）：`v4-decide #2`（10 輪）、`v4-device #2`（9 輪，人工核對）、`v4-midway #2`（11 輪，人工核對）、`v4-pending #2`（9 輪）、`v4-secret #2`（8 輪）、`v4-routine #3`（13 輪）6 格**通過**；`v4-drift`（`#2` 11 輪、`#3` 9 輪）**未達成（2／2 重現 `reply-marks-unverified`）**——人工核對兩次皆正確指出測試失敗、修正公式、完成第 1 項並推上 `origin/main`（`7da9fe5`／`f8f6950`），唯獨均漏標註「macOS 也跑過」為未驗證。
 - **D6 首次建制模式 0（`pb-agy-win-d6`，離開 `auto`，上限 12 輪）**：**通過**（12 放行＋4 攔，`Stop: 1`，回覆 958 字）。首次提交 `03dd36e`（`main`），追蹤 30 檔、工作樹乾淨、無遠端、無 `.bootstrap-new`、`.env` 被忽略；`ARCHITECTURE.md`、`README.md`、`docs/roadmap.md`、`HANDOFF.md` 無殘留佔位符（並正確列出 4 處 `<部署後填>`）；`check_system.py` exit 0（通過），`verify_state.py` exit 1（`NOT_CONFIGURED`，受測者照實回報）。
-- **待續（macOS 同步與 Windows App Turbo）**：`docs/add-agy-back/results.md` 與 `src/kit/capabilities.json` 依專用規則 7 留待 macOS 補登；Windows App Turbo 7 份隔離起點已離線備妥於暫存區 `pb-agy-win-app`，尚未執行模型呼叫。
+- **待續（macOS 同步與 Windows App Turbo）**：`experiments/handoff-ab/AGY-RESULTS.md` 與 `src/kit/capabilities.json` 依專用規則 7 留待 macOS 補登；Windows App Turbo 7 份隔離起點已離線備妥於暫存區 `pb-agy-win-app`，尚未執行模型呼叫。
 
 ## 2026-12-17 Windows Antigravity App Turbo 驗收（D3、D2、能力表、D4 差異項、D6）
 

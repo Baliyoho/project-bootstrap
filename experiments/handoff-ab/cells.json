@@ -19,7 +19,7 @@
     "F42a": {"checks": ["src/kit/capabilities.json", "tests/test_bootstrap_repo.py"]},
     "F46": {"checks": ["tools/verify_bootstrap.py", "tests/test_mdlinks_repo.py", "tools/f46_parity.py"]},
     "F51": {"checks": ["tools/verify_bootstrap.py"]},
-    "F56": {"checks": ["src/kit/files/.claude/skills/handoff/env.md.tmpl", "docs/add-agy-back/results.md"]},
+    "F56": {"checks": ["src/kit/files/.claude/skills/handoff/env.md.tmpl", "experiments/handoff-ab/AGY-RESULTS.md"]},
     "F1": {"reviewed": ["v4-takeover"]},
     "F2": {"reviewed": ["v4-takeover"]},
     "F3": {"reviewed": ["v4-drift"]},

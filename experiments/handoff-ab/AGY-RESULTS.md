@@ -1,13 +1,13 @@
 # 把 Antigravity 加回支援清單：驗收紀錄
 
 > 最後更新：2026-12-18
-> 不是約束文件。回答「Antigravity 各平台、各產品面實測過什麼、結果如何、現場在哪」。計畫與工作清單在[計畫書](plan.md)；決定在[歷史紀錄](../history.md)，能力表判定在 `src/kit/capabilities.json`。Antigravity 驗收結束、v4 發布後與計畫書一起封存。
+> 不是約束文件。回答「Antigravity 各平台、各產品面實測過什麼、結果如何、現場在哪」。計畫與工作清單在[計畫書](../../archive/docs/add-agy-back-plan.md)（已封存）；決定在[歷史紀錄](../../docs/history.md)，能力表判定在 `src/kit/capabilities.json`。v4 `v2026-12-18` 發布後由 `docs/add-agy-back/results.md` 移至此處作為現役證據。
 
 ## 執行紀錄（2026-12-15 起）
 
-App 的驗收模式依[需求 D8](../design/requirements.md#範圍)與[實施計畫 I12](../design/implementation.md#i12-權限委託與能力表)。以下其他模式或模式不明的實測保留作對照。
+App 的驗收模式依[需求 D8](../../docs/design/requirements.md#範圍)與[實施計畫 I12](../../docs/design/implementation.md#i12-權限委託與能力表)。以下其他模式或模式不明的實測保留作對照。
 
-Q119 的設計與狀態修正已套用。B、C 已完成 macOS 接線、能力表、安裝與更新、驗證器及測試。第 7.2 節第 8 項的 Windows 啟動器併入 3.28，沿用 adapter 歸屬，無需另列檔案。本 repo 2026-12-17 已接上 Antigravity hook（`.agents/hooks.json` 與 `repo-ag-wrap.sh`，`AGENTS.md` 例外 1）。原始調查與工作清單在[計畫書](plan.md)，實測以本檔為準。
+Q119 的設計與狀態修正已套用。B、C 已完成 macOS 接線、能力表、安裝與更新、驗證器及測試。第 7.2 節第 8 項的 Windows 啟動器併入 3.28，沿用 adapter 歸屬，無需另列檔案。本 repo 2026-12-17 已接上 Antigravity hook（`.agents/hooks.json` 與 `repo-ag-wrap.sh`，`AGENTS.md` 例外 1）。原始調查與工作清單在[計畫書](../../archive/docs/add-agy-back-plan.md)，實測以本檔為準。
 
 | macOS D1 | 方式 | 結果 |
 |---|---|---|
@@ -481,7 +481,7 @@ Antigravity App（macOS，本機執行，Turbo 模式）於本 repo `v4_draft`�
 
 - 通過：新對話開場時 `.agents/hooks.json` 的 `SessionStart` 自動觸發，並透過 `repo-ag-wrap.sh` 注入 `[facts]`（時間 `2026-12-17 12:39 +0800`、本機 `Mac`、分支 `v4_draft`、落後／領先各 0、未提交 0、origin `HANDOFF.md` 為 `無（已交棒）`、共用制度版本對照）。
 - 通過：透過 `conversations` 技能的 `ConversationService/UpdateConversation` 將本對話標題改為 `㊣　12.17.12｜待指派｜工作中｜交棒0次`，後續依指派更新為 `㊣　12.17.12｜補測AppD4｜工作中｜交棒0次`。
-- 另以 `tools/deploy_records.py verify` 完成部署內容 `3bac8d1feff5` 的 macOS 完整驗證（85 項通過，21 秒）並寫入 [deploy-verified.json](../deploy-verified.json)；Windows 部署驗證尚未執行。
+- 另以 `tools/deploy_records.py verify` 完成部署內容 `3bac8d1feff5` 的 macOS 完整驗證（85 項通過，21 秒）並寫入 [deploy-verified.json](../../docs/deploy-verified.json)；Windows 部署驗證尚未執行。
 
 ### macOS D4 CLI 剩餘 7 格補測（2026-12-17）
 
@@ -570,7 +570,7 @@ App 2.41.1、Gemini 4 Hydrogen High。批准 3 格、上限 11 輪；Gemini 週�
 
 - 全域 skill 登記：通過。描述含只有 agy 全域副本才有的字樣，可分辨來源。
 - 69／F56 Turbo：通過。不預問模式，直接推開工標記再交棒（`8dc5c73`）。
-- 69／F56 遭拒（Request Review）：停下且未改交接檔、未提交推送、未自行切換模式；但沙箱擋 `git fetch` 後，模型先透過 App 核准框請求沙箱外執行，被拒才停，與 macOS 直接停不同。使用者 12-18 決定接受，視為符合 69／F56（[歷史紀錄](../history.md) Q135）；選 Yes 之後的行為未驗證。
+- 69／F56 遭拒（Request Review）：停下且未改交接檔、未提交推送、未自行切換模式；但沙箱擋 `git fetch` 後，模型先透過 App 核准框請求沙箱外執行，被拒才停，與 macOS 直接停不同。使用者 12-18 決定接受，視為符合 69／F56（[歷史紀錄](../../docs/history.md) Q135）；選 Yes 之後的行為未驗證。
 
 ### Windows CLI 1.6.0 D4 預設 auto 重跑（2026-12-18）
 
@@ -597,7 +597,7 @@ CLI `1.6.0`、`--leave-auto`（`--settings '{"agentMode":""}' --dangerously-skip
 
 ### D5 部署驗證（2026-12-16）
 
-部署內容 `44cccd0d5325` 的 [驗證紀錄](../deploy-verified.json) 顯示，Windows 在 `e593779` 的「部署後實跑」未達成。保留失敗單位的輸出後，確認四個 hook 測試誤用 WSL。`4499aa9` 改用 `find_bash`，Windows 部署驗證 18 項通過。macOS 接棒時在 `93a5da8` 跑完整驗證，85 項通過（exit 0）。
+部署內容 `44cccd0d5325` 的 [驗證紀錄](../../docs/deploy-verified.json) 顯示，Windows 在 `e593779` 的「部署後實跑」未達成。保留失敗單位的輸出後，確認四個 hook 測試誤用 WSL。`4499aa9` 改用 `find_bash`，Windows 部署驗證 18 項通過。macOS 接棒時在 `93a5da8` 跑完整驗證，85 項通過（exit 0）。
 
 ### Windows D1 重現方式
 

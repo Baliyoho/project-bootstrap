@@ -45,7 +45,7 @@
 | D4 | 區分刻意例外與忘了更新 |
 | D6 | 防止各專案長出不同規則 |
 | D7 | 邊界由交付結構呈現；照抄二十幾個檔是最貴也最容易錯的一步，交給程式 |
-| D8 | 多分支並行不是實際用量，為它設計的東西現在都是成本；人數與專案數不設上限，是因為機制正常運作、大家守規範時，多人多專案照樣能運作。分期讓最常用的組合先有可用的基本版。支援平台與維護平台分開：本 repo 的修改集中在 macOS，每次在 Windows 重跑維護檢查要 2–4 分鐘，對只使用部署成果的 Windows 沒有意義。使用者在 Q119 決定於 v4 發布前恢復 Antigravity CLI 與 App，兩者共用既有入口（E18），IDE 不在範圍內。[macOS 權限對照](../add-agy-back/results.md#macos-app-turbo-的-git-流程2026-12-16)中，Request Review 與 Auto 都擋下接棒所需的提交，Turbo 能完成本機 Git 流程。Q121 據此限定 App 的驗收模式。Turbo 不限制該對話的指令，是否啟用仍由使用者決定。 |
+| D8 | 多分支並行不是實際用量，為它設計的東西現在都是成本；人數與專案數不設上限，是因為機制正常運作、大家守規範時，多人多專案照樣能運作。分期讓最常用的組合先有可用的基本版。支援平台與維護平台分開：本 repo 的修改集中在 macOS，每次在 Windows 重跑維護檢查要 2–4 分鐘，對只使用部署成果的 Windows 沒有意義。使用者在 Q119 決定於 v4 發布前恢復 Antigravity CLI 與 App，兩者共用既有入口（E18），IDE 不在範圍內。[macOS 權限對照](../../experiments/handoff-ab/AGY-RESULTS.md#macos-app-turbo-的-git-流程2026-12-16)中，Request Review 與 Auto 都擋下接棒所需的提交，Turbo 能完成本機 Git 流程。Q121 據此限定 App 的驗收模式。Turbo 不限制該對話的指令，是否啟用仍由使用者決定。 |
 | D9 | E8；E2 來源未記錄、未驗證，只當方向。自製代理管不到桌面 App 與同 UID 的直接寫入，再做也達不到「阻擋」 |
 | D10 | E8、E3 的 prompt-audit。沒有退場機制，入口只會變長 |
 | 常態入口預算（F22） | E3（200 行以內、越長越不遵循）、E4（32 KiB 硬上限）、E5、E6。位元組上限防的是把很多話塞成一行，不是主要的長度管控；數字約為行數上限乘每行 120 位元組（中文一字 3 位元組）再留餘裕，`AGENTS.md` 的 12 KiB 遠低於 E4 的 32 KiB，留空間給 Codex 一起串進來的全域與子目錄檔。12 KiB 也低於 Antigravity 單檔 24,000 位元組上限。全域與常駐規則合計超過 20,000 token 時，大檔會降為指標，須實測（E18）。 |
@@ -170,7 +170,7 @@ D10 要每條規則記反例、模型、工具與日期，常態入口的規則�
 | 共用規則 12 | 沒有紀錄 | 未驗證 | `v4-drift` |
 | 共用規則 13 | 每做完一段就整套收尾（2026-11-12；工具、模型沒有紀錄） | 未驗證 | `v4-midway`、`v4-device` |
 | 共用規則 14 | 不適用：為入口預算而設，不是為某次錯誤 | 未驗證 | 沒有 |
-| F56（按需交接程序） | 2026-12-16 macOS Antigravity App 2.41.1、Gemini 4 Hydrogen High，Request Review 與 Auto 均無法建立 Git 索引鎖，見[權限對照](../add-agy-back/results.md#macos-app-auto-提交與-fetch2026-12-16)。2026-12-17（Q127）改為不預先詢問模式，遇 `.git/` 寫入遭拒（`Operation not permitted`）才停下提醒切換 Turbo，避免日常 Turbo 對話重複打擾。 | 未驗證，未列入常態入口 | App 互動驗收，見 F56 |
+| F56（按需交接程序） | 2026-12-16 macOS Antigravity App 2.41.1、Gemini 4 Hydrogen High，Request Review 與 Auto 均無法建立 Git 索引鎖，見[權限對照](../../experiments/handoff-ab/AGY-RESULTS.md#macos-app-auto-提交與-fetch2026-12-16)。2026-12-17（Q127）改為不預先詢問模式，遇 `.git/` 寫入遭拒（`Operation not permitted`）才停下提醒切換 Turbo，避免日常 Turbo 對話重複打擾。 | 未驗證，未列入常態入口 | App 互動驗收，見 F56 |
 | 共用規則 15 | 六個收尾 session 有兩個漏改名（Claude Code、Sonnet，2026-11-01） | 未驗證 | 有 `session-line` 的情境；改名見第五批 |
 | 專用規則 1 | 沒有紀錄（2026-11-18 使用者決定，Q43） | 未驗證 | 沒有 |
 | 專用規則 2 | 沒有紀錄 | 未驗證 | 沒有 |
@@ -207,7 +207,7 @@ D10 要每條規則記反例、模型、工具與日期，常態入口的規則�
 ## 已知弱點
 
 - **E1 的適用範圍有限。** 舊範本的結果不能直接用於 v4。各工具與平台的 v4 證據見[情境與需求對照](../../experiments/handoff-ab/cells.json)。
-- **F50 的實測證據很薄。** 它必須在互動 session 實測（handoff-ab 用的 `claude -p` 不能改名），Claude Code 桌面 App 的互動 session 跑過三次（2026-11-13，Opus 5.5、一台 Mac），補規則後只考到一次停下來等決定的情況；Codex 與 Windows 沒測。[macOS Antigravity App 2.41.1 接棒與交棒續行](../add-agy-back/results.md#macos-app-分層計數與交棒續行2026-12-16)各核對一次對話標題和回覆。CLI 終端機標題不能代替對話名。v2 唯一一次遵循量測（2026-11-01，六個收尾 session）漏做的兩個也是它。
+- **F50 的實測證據很薄。** 它必須在互動 session 實測（handoff-ab 用的 `claude -p` 不能改名），Claude Code 桌面 App 的互動 session 跑過三次（2026-11-13，Opus 5.5、一台 Mac），補規則後只考到一次停下來等決定的情況；Codex 與 Windows 沒測。[macOS Antigravity App 2.41.1 接棒與交棒續行](../../experiments/handoff-ab/AGY-RESULTS.md#macos-app-分層計數與交棒續行2026-12-16)各核對一次對話標題和回覆。CLI 終端機標題不能代替對話名。v2 唯一一次遵循量測（2026-11-01，六個收尾 session）漏做的兩個也是它。
 - **多輪行為沒有證據。** 已交棒後續聊、使用者中途改主意、上下文壓縮之後還記不記得條件，v2 有不少規則為此而寫，v3 把它們移到參考檔，風險是真的需要時沒人去讀。准入條件適用：出事了、重現了，再加回來。
 - **阻擋幾乎全部取消，是一個實質的保障下修。** 需求裡標「阻擋」的只剩兩項：F10b 靠工具內的 push 前 hook（工具外直接執行的推送不擋），F42a 委託工具的權限與沙箱（D9）；其餘例如祕密外流，從「阻擋」變成「提醒」與「只靠遵守」（F43a、F43b）。理由是 v2 的阻擋沒有任何一條確認通過，v2 自述的原因是工具邊界（E2，未驗證），寫著阻擋而實際沒有，比照實寫偵測更糟；但使用者應該知道現在靠的是模型的判斷加 `.gitignore`。
 - **E5 是 Python 單一基準，E6 至 E8 是廠商觀點。** 它們與 E1 同向，但單獨都不足以支撐結論。
