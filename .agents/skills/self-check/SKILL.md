@@ -1,6 +1,6 @@
 ---
 name: self-check
-description: 使用者說「自檢」時才讀，不自動跑。以 docs/design/ 為標準檢查本 repo 與在暫存目錄實裝的部署骨架（check_system.py、verify_state.py），另找可合併、拆開、拿掉的檔；報告寫進 docs/check/checking-YYMMDD.md（版面定死在 report.tmpl：總表加逐項細節，固定編號），只報告不修；也涵蓋覆核別人的自檢報告（最多兩位覆核者，只填預留的覆核位置）。Triggers on 自檢、設計自檢、合規檢查、文件合規、覆核報告、self-check。
+description: 使用者說「自檢」或「覆核」時才讀，不自動跑。「自檢」：以 docs/design/ 為標準檢查本 repo 與在暫存目錄實裝的部署骨架（check_system.py、verify_state.py），另找可合併、拆開、拿掉的檔；報告寫進 docs/check/checking-YYMMDD.md（版面定死在 report.tmpl：總表加逐項細節，固定編號），只報告不修。「覆核」：找 docs/check/ 最新一份自檢報告，照規範覆核（最多兩位覆核者，只填預留的覆核位置）。Triggers on 自檢、設計自檢、合規檢查、文件合規、覆核、覆核報告、self-check、review report。
 ---
 
 # 本檔只是指標，請讀權威版
