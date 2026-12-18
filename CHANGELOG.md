@@ -3,7 +3,11 @@
 > 最後更新：2026-12-18
 > 新的在上面。每一條只寫範本改了什麼、已部署專案要做什麼。為什麼改：現行理由在 [docs/rationale.md](docs/rationale.md)，決定與被取代的理由在 [docs/history.md](docs/history.md)；2026-12-08 以前寫在本檔的理由與決定，整理在歷史紀錄的「整合時移出的內容」，原文用 `git show 1b3bb8a:CHANGELOG.md` 看。目前版本在 [src/kit/kit.md](src/kit/kit.md) 開頭的「版本」行；發布新一版時，把舊的版本行改寫成「前一版」移到本檔最上面。
 
-## 2026-12-18（v4 分支，尚未跳版）
+## 2026-12-18（v4 期 5 跳版，待雙平台驗證）
+
+為期 5 發布與同步已部署專案跳版（`AGENTS.md` 專用規則 5），涵蓋 2026-12-15.1 之後至 2026-12-18 的累積改動。
+
+### 2026-12-18
 
 `sync_project.py` 與 `bootstrap.py update` 升級時若專案缺少 `docs/doc-guide.md`，依範本自動建立初稿（填入當日日期）；既有專案升級後只需在「專案文件」補填專案自建文件即可。
 
@@ -11,7 +15,7 @@
 
 handoff skill 的 `env.md` 補錄 Windows Antigravity CLI（1.5.31／1.5.32／1.6.0）預設 `auto` 沙箱封鎖與 1.6.0 headless 串接指令遭 safety-gate 自動拒權的現象與建議。既有專案隨下次更新取得，無需調整設定。
 
-## 2026-12-17（v4 分支，尚未跳版）
+### 2026-12-17
 
 首次建制的 `mode-0.md` 改為逐檔加入 Git，制度檢查以「判定：通過」驗收。新專案的交接快照提示改用「未驗證」並附原因。既有專案更新後沿用自己的快照。
 
@@ -29,7 +33,7 @@ Antigravity 桌面 App 的 handoff 程序（`env.md` 與各模式檔）取消接
 
 handoff skill 的 `env.md` 補上 Antigravity 桌面 App 與 CLI 的環境辨識方式（無法確定時一律先照桌面 App 確認 Turbo）及桌面 App 透過 `conversations` 技能改名說明；`mode-a.md` 工具慣用名補上 `Antigravity App`／`Antigravity CLI`；`mode-b.md` 寫明在預設分支開工但改於新分支交棒時，須回原分支更新工作分支並釋出開工標記（Q125）。既有專案隨下次更新取得，無需調整設定。
 
-## 2026-12-16（v4 分支，尚未跳版）
+### 2026-12-16
 
 能力表補上 macOS Antigravity 桌面 App 在 Turbo 下獨立拒推與放行的實測結果。既有專案無需調整。
 
@@ -51,7 +55,7 @@ handoff skill 的 `env.md` 與範本說明的 Antigravity 限制段寫明：預�
 
 Antigravity 的 push 前轉接程式在共用腳本放行時明確回覆 `allow`，修正 macOS CLI 1.5.25 讀取 handoff 指標時遭拒的問題。既有專案待新版兩平台驗證通過後更新轉接程式。
 
-## 2026-12-15.1（v4 分支，Antigravity 實測，還沒發布）
+## 前一版 2026-12-15.1（v4 分支，Antigravity 實測，未發布）
 
 Antigravity 接線改由 Git 啟動 Bash，避免 Windows 誤用 WSL。已有不同的 `.agents/hooks.json` 時，更新後比對 `.bootstrap-new`。
 
