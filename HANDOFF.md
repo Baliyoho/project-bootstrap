@@ -33,11 +33,12 @@
 3. Q115、Q117 排在 v4 發布後。
 4. 54／D10 共用規則 4 已縮減，對照 12／24 次。見 `V4-RESULTS.md` 的 D10-R4。
 5. 設計自檢食譜 12-18 已寫成 `.claude/skills/self-check/`（Codex 指標在 `.agents/skills/`），使用者說「自檢」才跑；還沒實際跑過一次。`AGENTS.md` 按需讀取列見懸置 Q133。
+6. 部署骨架也要有自檢功能（使用者 12-18 要求，時程未定）：目前 self-check 只在本 repo。會新增需求、動部署內容，動手前先跟使用者定範圍並改需求，跳版後雙平台重驗。
 
 ## 地雷與注意事項
 
 - 約束文件提交前見[驗證器食譜](.claude/skills/verifier-change/SKILL.md#新增或改規則)。回報需求同列項次與 ID。跑 handoff-ab 前讀 `experiments/handoff-ab/README.md`「v4 批次的操作注意」。
-- `AGENTS.md` 12253 位元組，距 12 KiB 剩 35。Q116 維持 Q101。其他 clone 還有舊分支與標籤，勿用 `git push --all` 或 `--tags`。
+- `AGENTS.md` 12276 位元組，距 12 KiB 剩 12。Q116 維持 Q101。其他 clone 還有舊分支與標籤，勿用 `git push --all` 或 `--tags`。
 - 同步或發布前依專用規則 5 跳版，用新雜湊在 macOS 與 Windows 重驗。
 - agy hook 從 `.agents/` 啟動，先從該處驗計數器，找不到檔案仍會呼叫模型。用新專案名與新起點。合成事件或串接提交、推送不能替代獨立拒推。
 - Windows 跑 agy CLI 格要設 `HANDOFF_AB_HOME=real`，否則 agy 在工作區 `home` 重建 `.gemini`，看不到全域 skill。
