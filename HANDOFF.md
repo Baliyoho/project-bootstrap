@@ -22,7 +22,7 @@
 
 ## 未完成／下一步
 
-1. **已部署專案升級與確認（期 5 退出條件 F24、F30、F40）**：跑 `python3 -X utf8 tools/release.py projects .git/deployed-projects.json` 檢視清單，照 `sync-projects` 食譜逐案接棒、用 `sync_project.py --write` 升級並以 `release.py projects ... --confirm` 確認，全數通過後提案退出期 5。
+1. **期 5 退出提案（F24、F30、F40）**：7 個已部署專案已於 2026-12-18 用 `sync_project.py --write` 升級到 `v2026-12-18` 並各自交棒，`release.py projects .git/deployed-projects.json` 列 7 個已確認、待確認 0。新版檢查在各專案抓到的格式問題已就地修（文件指南補「專案文件」、academic 路線圖 `R8.5`→`R8a` 等、NAS 與 grist 對照表改條列、grist #9 `9-x`→`Nx`，經過記在各專案 `docs/history.md`；grist 另豁免誤改舊筆的 `163c9aa`）。退出期 5 要使用者在聊天中決定。
 2. **後續排程**：Q115（通用交接程式）與 Q117（工具中立目錄）排在期 5 退出後同一輪做；範本 `README.md.tmpl` 協作方式區段補建制／接棒／交棒／自檢／覆核常用說法表（本 repo README 已有手寫版，`594bdc1` 之後那筆），等這輪同步做完跟下一版一起改（改了雜湊會變、要雙平台重驗）；[checking-261218.md](docs/check/checking-261218.md) 待使用者指示再封存至 `archive/docs/`。
 
 ## 地雷與注意事項
