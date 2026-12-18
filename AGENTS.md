@@ -66,7 +66,7 @@
     - 擋不到：全域副本比部署包舊（驗證器只印提醒）、憑記憶重刻程序。[為什麼](docs/rationale.md#what)
 3. README 的協作方式：偏離部署結構「`README.md` 的協作方式是產生的區段」。本 repo 的 `README.md` 照範本的段落排，但「協作方式」手寫本 repo 版，不放產生區段的標記；範本的協作方式區段改了不必重貼，本 repo 的協作方式改了要自己核對指令與連結。
     - 擋不到：協作方式寫的指令或文件過期。[為什麼](docs/rationale.md#readme)
-4. 覆核：偏離共用規則 1 的「工作中」與專用規則 7 的 Windows 限制。說「覆核」時不寫「工作中」，只提交 `docs/check/` 的報告；push hook 擋就設 `HANDOFF_HOOK=off`。
+4. 覆核：偏離共用規則 1 的「工作中」與專用規則 7 的 Windows 限制。說「覆核」時不寫「工作中」，只提交 `docs/check/` 的報告；push hook 擋就停下問使用者。
     - 擋不到：順手改報告以外的檔。[為什麼](docs/rationale.md#self-check)
 
 ### 按需讀取
