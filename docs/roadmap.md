@@ -39,7 +39,7 @@ Antigravity 加入範圍（Q119，已定 12-15）時期 2、期 3 已退出，�
 | 1 接力核心 | 已退出（2026-12-08，使用者決定）：退出條件列的需求判定見[需求狀態表](status.json)。 |
 | 2 跨工具與跨平台 | 已退出（2026-12-12，使用者決定，Q84，見[歷史紀錄](history.md)同日那一筆）：需求判定見[需求狀態表](status.json)。退出時的限制：Codex 的實推都用 `codex exec`，互動模式沒有實推。 |
 | 3 行為權限與結果檢查 | 已退出（2026-12-14，使用者決定，Q91，見[歷史紀錄](history.md)同日那一筆）：需求判定見[需求狀態表](status.json)，各格結果在 `experiments/handoff-ab/cells.json`。退出時的限制：handoff-ab 每格只跑一次，可靠性未驗證。 |
-| 4 文件結構與證據 | 進行中（2026-12-13 開工）：已做發布步驟與專案清單（I9 的沙箱部分）、規則帳與證據取回方法（I13）；需求判定見[需求狀態表](status.json)。Antigravity 兩平台驗收已於 2026-12-18 結束（使用者接受 Windows CLI `v4-drift` 漏標未驗證為已知限制，[驗收紀錄](add-agy-back/results.md)維持於 v4 發布後封存）。還差 54／D10 的撤規則對照與使用者裁定（範圍見[規則帳](design/spec-rationale.md#規則帳)）。 |
+| 4 文件結構與證據 | 已退出（2026-12-18，使用者決定，見[歷史紀錄](history.md)同日那一筆）：發布步驟與專案清單（I9 沙箱）、規則帳與證據取回方法（I13）、Antigravity 兩平台驗收（[驗收紀錄](add-agy-back/results.md)，維持於 v4 發布後封存）與 54／D10 共用規則 4 退場裁定均已結案；需求判定見[需求狀態表](status.json)。退出時的限制：Antigravity Windows CLI `v4-drift` 漏標未驗證（使用者接受為已知限制）；54／D10 共用規則 4 對照止於 18／24 格，Windows 無 `[facts]` 變體與縮減後條文未測。 |
 | 5 v4 生效 | 未開始 |
 
 ## 項目
@@ -60,5 +60,5 @@ Antigravity 加入範圍（Q119，已定 12-15）時期 2、期 3 已退出，�
 | I10 | [結果檢查：handoff-ab 情境與評分器](design/implementation.md#i10-結果檢查handoff-ab-情境與評分器) | 3 | 未驗證 | I2、I3 | P4 | AI，模型實測須批准 | 用量守門在真實超額時是否阻止呼叫仍未驗證。Antigravity 兩平台驗收已於 2026-12-18 結束（見[驗收紀錄](add-agy-back/results.md)）：macOS CLI 17／17 通過、macOS 與 Windows App Turbo 差異項皆通過（Q128）；Windows CLI 1.5.32／1.6.0 離開 `auto` 唯 `v4-drift` 漏標未驗證，使用者已決定接受為已知限制。macOS 的 CLI `auto`、App Request Review／Auto 與 Windows CLI 預設 `auto` 均會擋 `.git/` 寫入。 |
 | I11 | [共用協作文件結構](design/implementation.md#i11-共用協作文件結構) | 1、4 | 未達成 | I1 | P1 | AI | 期 4 結構核對及[生效清單](design/implementation.md#v4-生效時要一起做的事)尚未全部完成。預設分支、工作分支與按需讀取節名已採新稱，仍需核對其餘用語。 |
 | I12 | [權限委託與能力表](design/implementation.md#i12-權限委託與能力表) | 2、3 | 未達成 | I7 | P4 | AI | 命令寫法與沙箱設定會影響阻擋範圍，尚缺的實測見能力表。Antigravity 四欄 32 格全有判定；F56（Q127 新版）在 macOS 與 Windows App 兩半皆已通過（Windows 上午一格多核准框由 Q135 接受，下午兩格直接停）；Claude Code／Codex 兩平台子代理權限與非互動 SessionEnd 皆已通過。 |
-| I13 | [證據表與規則帳](design/implementation.md#i13-證據表與規則帳) | 4、5 | 未達成 | I10 | P2 | AI，對照須批准 | 共用規則 4 尚缺無開場事實及 Windows 對照。部分外部來源的取得時間未知。 |
+| I13 | [證據表與規則帳](design/implementation.md#i13-證據表與規則帳) | 4、5 | 未達成 | I10 | P2 | AI，對照須批准 | 共用規則 4 對照已於 2026-12-18 裁定於 18／24 格結案，Windows 無 `[facts]` 變體與縮減後條文列為限制；部分外部來源的取得時間未知。 |
 | I14 | [想要的項目](design/implementation.md#i14-想要的項目) | 不排期 | 未達成 | — | 未排期 | 待使用者決定 | 尚未實作，不列入退出條件。 |
