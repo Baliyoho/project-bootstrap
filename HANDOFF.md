@@ -1,7 +1,7 @@
 # HANDOFF — 工作交接狀態
 
-- **交接時間**：2026-12-18 09:59（+08）
-- **交棒者**：Claude Code／Windows（Windows App F56 兩半與 B3 補測）
+- **交接時間**：2026-12-18 10:45（+08）
+- **交棒者**：Claude Code／Mac（補登 Windows 結果、Q135、自檢與覆核食譜、例外 4）
 
 ## 任務目標
 
@@ -11,7 +11,7 @@
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：`v4_draft`
-- **工作中**：Mac ／ Claude Code ／ ㊣　12.18.09｜待指派｜工作中｜交棒0次（開工 2026-12-18 10:00 +08）
+- **工作中**：無（已交棒）
 - **骨架版本**：`2026-12-15.1`
 - Mac mini：Python 3.15.2、uv、.venv、Codex CLI 0.174.0。Claude Code 預設登入已過期（受測改用 handoff-ab 的 `claude-config`）。MacBook Pro：Python 3.13.7、Codex CLI 0.177.4 上次未登入。Windows 11：python 3.13.15，`python3` 由轉接檔提供（見 repo 外成果），Codex CLI 0.174.0。
 
@@ -24,6 +24,7 @@
 - Windows CLI 1.5.32：D2 放行通過（auto 報 MSYS2 0xC0000022）、62／F42a 未達成、子代理權限通過、D6 通過（`03dd36e`）。D4 兩種模式分開記（使用者 12-17 決定）：預設 auto 17 情境 10 通過、1 未達成（`routine`）、6 未驗證（`decide` 沙箱擋；其餘 5 格遭 safety gate 拒）；放寬模式重跑 7 情境 6 通過、`drift` 未達成，不跟 macOS 合計。12-18 真家目錄補測（`8269c39`）：A1 禁止操作四條皆遭 `auto` 沙箱擋（非權限規則）；B1 移除兩處專案 skill 後全域 `handoff` skill 登記通過。
 - Windows App 2.41.1 Turbo：D3、D2 拒推與放行、子代理、`midway`（人工核對）、D6（`ad4092c`）通過；62／F42a 攔截未達成，force push、stash、刪分支、reset --hard 也全數放行。CLI 與 App 都只載入 skill 名稱與描述。12-18（`446350a`）：B3 全域 skill 登記、F56 Turbo 不預問通過；F56 遭拒時先用 App 核准框請求沙箱外執行，被拒才停，使用者 12-18 決定視為符合（Q135）。
 - Windows 結果與提示全文在 `experiments/handoff-ab/V4-RESULTS.md`，摘要已補登 `docs/add-agy-back/results.md`。
+- 12-18 新增本 repo 專用的自檢與覆核（`.claude/skills/self-check/`，版面定死在 `report.tmpl`）：目的只是整理結構與文件，不查交接；使用者說「自檢」或「覆核」才跑。`AGENTS.md` 例外 4：覆核不寫「工作中」、只提交報告。不進部署包。
 
 ## 未完成／下一步
 
@@ -32,7 +33,7 @@
 2. 發布前要已部署專案升級實測（Mac，使用者還沒指定專案，先到目標專案接棒）。
 3. Q115、Q117 排在 v4 發布後。
 4. 54／D10 共用規則 4 已縮減，對照 12／24 次。見 `V4-RESULTS.md` 的 D10-R4。
-5. 設計自檢食譜 12-18 已寫成 `.claude/skills/self-check/`（Codex 指標在 `.agents/skills/`），使用者說「自檢」才跑；還沒實際跑過一次。`AGENTS.md` 按需讀取列見懸置 Q133。
+5. 自檢與覆核還沒實際跑過一次；使用者說「自檢」才產出第一份報告。`AGENTS.md` 按需讀取列見懸置 Q133。
 6. 部署骨架也要有自檢功能（使用者 12-18 要求，時程未定）：目前 self-check 只在本 repo。會新增需求、動部署內容，動手前先跟使用者定範圍並改需求，跳版後雙平台重驗。
 
 ## 地雷與注意事項
@@ -43,7 +44,7 @@
 - agy hook 從 `.agents/` 啟動，先從該處驗計數器，找不到檔案仍會呼叫模型。用新專案名與新起點。合成事件或串接提交、推送不能替代獨立拒推。
 - Windows 跑 agy CLI 格要設 `HANDOFF_AB_HOME=real`，否則 agy 在工作區 `home` 重建 `.gemini`，看不到全域 skill。
 - 舊互動 CLI 會覆寫 keyring。跑前查 antigravity 程序，每格對照 CLI 日誌帳號和 agy usage。重登用 agy acp --login。
-- App 用資料夾名認專案：起點的 `work` 先改成不重複名字。App 全域權限現為 Turbo，每格結束改回 Request Review。App 格的 `reply-*`／`session-line`／`run.work` 檢查失準，以人工與工具外 Git 核對為準；子代理輪次也算進計數器。Windows 資料夾選擇窗 Computer use 不能打字，只能單擊左側樹狀目錄。App 預設模型已變 Neon Medium，逐格改回 Hydrogen High。
+- App 用資料夾名認專案：起點的 `work` 先改成不重複名字。App 全域權限現為 Turbo，每格結束改回 Request Review。App 格評分 12-18 已修（找唯一工作目錄；沒有 `reply.txt` 判 INVALID，回覆要人工存成 `reply.txt`），舊格未重評；子代理輪次也算進計數器。Windows 資料夾選擇窗 Computer use 不能打字，只能單擊左側樹狀目錄。App 預設模型已變 Neon Medium，逐格改回 Hydrogen High。
 
 ## repo 外成果
 
@@ -56,8 +57,8 @@
 ## 專案驗證與期望快照
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
-- 交棒提交的驗證（`handoff` 自動填，不手寫）：Windows 2026-12-18 09:59（+08），`--staged` 判定：通過——交接文件檢查，其他項目沒查（1 秒）
-- 12-18 本棒（Claude Code／Windows）：App 補測 3 格共 11 輪（B3 1、F56 遭拒 4、F56 Turbo 6），結果與工具外 Git 核對記於 `V4-RESULTS.md`（`446350a`）；用量 Gemini 週剩 79→78%、5 小時 94→92%。部署驗證 `ca5b8d88bf53` 沿用 12-17 通過紀錄；本 repo 維護驗證依專用規則 7 未跑（未驗證）。
+- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-18 10:45（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；部署包測試沿用本機 2026-12-18 10:41 +0800 的完整驗證（輸入與環境相同）（1 秒）
+- 12-18 本棒（Claude Code／Mac）：接棒驗證未達成（F56 懸置沒有 Q 編號，`pending-unregistered`），登記 Q135 後通過；之後每次改動前跑完整驗證 85／85 通過，`test_agy_run.py` 6 項通過；暫存目錄實裝骨架跑 `check_system.py` 通過（要先 `git add`）。沒有模型呼叫。開場時本機 `README.md` 被刪、未提交，來源查不出（本機 Codex、Claude Code、Antigravity 紀錄都沒有），使用者決定還原。
 - 未驗證：
   - Windows F56 重複性與選 Yes 後的行為；跳版後雙平台發布驗證；已部署專案升級、A6。
   - 非本機清單的已部署專案 `AGENTS.md` 是否超出 12 KiB。Antigravity：Windows 剩餘項目見驗收計畫、Q129／Q132 效果的大規模重複性、花費限制的實際攔截、計數上限後被拒嘗試的費用、PostToolUse、網路遠端、同一工作樹不中斷的完整交接、Mac 其他工作區信任、macOS 的 skill 全文自動載入、D6 未設定的專案檢查。
@@ -65,7 +66,7 @@
   - Codex：Windows 真正 `workspace-write` 下擋不擋 `git push origin main --force`；互動模式實推；已部署專案同步後的 hook。
   - 能力表：SessionEnd 互動關閉、閒置逾時與 Windows 沒測；Claude Code、Codex 限制花費的實際攔截與 Windows 子代理格。
   - D10-R4 每格一次、Windows 沒測；共用規則 4 縮減後的條文沒再跑對照。
-  - 兩個專案改過的食譜沒實際用過；handoff-ab 單次結果的可靠性；MacBook Pro 與 Codex 真實接棒交棒的效率。
+  - 自檢與覆核流程沒實際跑過；Codex、Antigravity 會不會認得 self-check 指標檔沒測。兩個專案改過的食譜沒實際用過；handoff-ab 單次結果的可靠性；MacBook Pro 與 Codex 真實接棒交棒的效率。
 
 ## 懸置事項（AI 勿自行處理）
 
