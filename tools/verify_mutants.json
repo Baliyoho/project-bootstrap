@@ -87,7 +87,7 @@
     {"check": "結構摘要一致性", "file": "tools/verification/documents.py", "old": "                bad.append(name + ' 沒寫 CLAUDE.md 用 import')", "new": "                pass"},
     {"check": "部署生命週期", "file": "tools/verification/deployed.py", "old": "def deployment_order_problems(skill, readme):", "new": "def deployment_order_problems(skill, readme):\n    return []"},
     {"check": "共用檔版本標記", "file": "tools/build_kit.py", "old": "        bad.extend('%s 的版本標記 v%s 與 VERSION %s 不同' % (rel, v, version) for v in found if v != version)", "new": "        pass"},
-    {"check": "範本裡的產生副本", "file": "tools/build_kit.py", "old": "    return text[:match.start()] + pointer_description(files) + text[match.end():]", "new": "    return text"},
+    {"check": "範本裡的產生副本", "file": "tools/build_kit.py", "old": "    return text[:match.start()] + pointer_description(files, authority, pointer) + text[match.end():]", "new": "    return text"},
     {"check": "全域 handoff skill 跟部署包同版", "file": "tools/verification/development.py", "old": "def global_skill_problems(home, templates):", "new": "def global_skill_problems(home, templates):\n    return [], []"},
     {"check": "重生骨架", "file": "tools/verification/deployed.py", "old": "def expected_gaps(written, expected=None):", "new": "def expected_gaps(written, expected=None):\n    return set(), set()"},
     {"check": "填佔位符", "file": "tools/verification/deployed.py", "old": "                unknown.add(key)", "new": "                pass"},
@@ -108,8 +108,8 @@
     {"check": "Codex Windows 判讀", "file": "tools/verification/hooks.py", "old": "def missing_git_problem(result):", "new": "def missing_git_problem(result):\n    return False"},
     {"check": "Codex Windows 判讀", "file": "tools/verification/hooks.py", "old": "def exit_chain_problem(code):", "new": "def exit_chain_problem(code):\n    return False"},
     {"check": "接線 cwd 定位", "file": "tools/verification/hooks.py", "old": "def cwd_wiring_problems(name, cfg):", "new": "def cwd_wiring_problems(name, cfg):\n    return []"},
-    {"check": "範本裡的產生副本", "file": "tools/build_kit.py", "old": "    return stamp_region(files, GUIDE_FILE, GUIDE_REGION, GUIDE_HEAD + '\\n\\n' + structure_copy(prose))", "new": "    return stamp_region(files, GUIDE_FILE, GUIDE_REGION, structure_copy(prose))"},
-    {"check": "範本裡的產生副本", "file": "tools/build_kit.py", "old": "                        GUIDE_HEAD + '\\n\\n' + structure_copy(prose))", "new": "                        structure_copy(prose))"},
+    {"check": "範本裡的產生副本", "file": "tools/build_kit.py", "old": "    return stamp_region(files, GUIDE_FILE, GUIDE_REGION,\n                        GUIDE_HEAD + '\\n\\n' + principles_section() + '\\n\\n' + structure_copy(prose))", "new": "    return stamp_region(files, GUIDE_FILE, GUIDE_REGION, structure_copy(prose))"},
+    {"check": "範本裡的產生副本", "file": "tools/build_kit.py", "old": "    return stamp_region({GUIDE_FILE: read_lf(ROOT / GUIDE_FILE)}, GUIDE_FILE, GUIDE_REGION,\n                        GUIDE_HEAD + '\\n\\n' + principles_section() + '\\n\\n' + structure_copy(prose))", "new": "    return stamp_region({GUIDE_FILE: read_lf(ROOT / GUIDE_FILE)}, GUIDE_FILE, GUIDE_REGION, structure_copy(prose))"},
     {"check": "範本裡的產生副本", "file": "tools/build_kit.py", "old": "        out += ['', heading, '', '| 路徑 | 回答什麼 | 必備／條件式 |', '|---|---|---|']", "new": "        out += ['', heading, '', '| 路徑 | 用途 | 必備／條件式 |', '|---|---|---|']"}
   ]
 }

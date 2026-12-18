@@ -56,6 +56,7 @@
 | `.claude/hooks/` 四支、`.claude/settings.json`、`.codex/hooks.json`、`.agents/hooks.json` | 接線有；hook 是本 repo 自己的 `repo-*.sh`（例外 1），`codex-hook.cmd` 有 |
 | `.codex/rules/handoff.rules` | 有 |
 | `.claude/skills/handoff/`、`.agents/skills/handoff/SKILL.md` | 沒有，讀全域副本（例外 2） |
+| `.claude/skills/self-check/`、`.agents/skills/self-check/SKILL.md` | 有，本 repo 專用版（多查 `docs/design/` 與暫存骨架），與部署版各自獨立 |
 | `.claude/skills/<名稱>/`、`.agents/skills/<名稱>/`（條件式：專案操作食譜） | 有六份（見檔案地圖「操作食譜」），各有 `.agents/skills/` 的指標 |
 | `tools/check_system.py`、`tools/verify_state.py` | 沒有，由 `tools/verify_bootstrap.py` 做（例外 2、專用規則 7） |
 | `.bootstrap/answers.json`（條件式） | 不適用：本 repo 不是用安裝程式裝的 |

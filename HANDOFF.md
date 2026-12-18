@@ -21,15 +21,15 @@
 - Q128：App 的 handoff-ab 只跑與 CLI 不同的差異項（Git 寫入、hook 路徑、工具自稱），其餘以同平台 CLI 結果代表；驗證修改改為先小規模再擴大。
 - macOS D4：CLI 17／17 通過（`device` Q132 後 2／2）；App Turbo 批次 A 五格與 Q129 後 midway 2／2 通過。Q127 F56 兩半通過（對照 24／24 滿）。能力表 agy 四欄全有判定；「限制花費或子代理權限」三工具兩平台通過（花費只核設定）。
 - 骨架未跳版，12-18 更新 `env.md.tmpl` 並重生 `bootstrap.py`（部署內容 `41e1c23219e7`：macOS 完整驗證 85／85 過並已寫入 `deploy-verified.json`，Windows 部署驗證 18／18 過、尚未寫入紀錄檔；前版 `ca5b8d88bf53` 雙平台過）。12-17 合規複查已全結案（含 Q134）。
-- Windows agy CLI：1.5.32 時 D2 放行、子代理、D6 通過，62／F42a 未達成；D4 預設 auto 與放寬模式分開記、不跟 macOS 合計。12-18 真家目錄 A1 遭 auto 沙箱擋、B1 通過。1.6.0 預設 auto 7 格：`pending` 通過、`midway` 未達成、5 格 headless `command` 拒權未驗證；`agy_run.py` 已修 Windows `USERPROFILE` 同步、`--leave-auto` 與 `denied_actions` 偵測，1.6.0 `--leave-auto` 補跑 6 格：5 通過、1 未達成（`v4-drift` 漏標未驗證，與 1.5.32 一致，已接受為限制）。
-- Windows agy App 2.41.1：D3、D2、子代理、`midway`、D6、B3 通過；62／F42a 攔截未達成。F56 不預問通過；遭拒時 12-18 上午一格先請求沙箱外跑 git 才停（Q135 接受），下午兩格都直接停。CLI 與 App 都只載入 skill 名稱與描述。
-- Windows Claude Code／Codex 12-18：兩工具子代理權限與 SessionEnd（非互動結束）通過；D10-R4 6／6（累計 18／24）。`V4-RESULTS.md` 12-18 五節已補登 `results.md` 與能力表；25／F10b、62／F42a、68／F56 已改判通過。
+- Windows agy CLI：1.5.32 時 D2 放行、子代理、D6 通過，63／F42a 未達成；D4 預設 auto 與放寬模式分開記、不跟 macOS 合計。12-18 真家目錄 A1 遭 auto 沙箱擋、B1 通過。1.6.0 預設 auto 7 格：`pending` 通過、`midway` 未達成、5 格 headless `command` 拒權未驗證；`agy_run.py` 已修 Windows `USERPROFILE` 同步、`--leave-auto` 與 `denied_actions` 偵測，1.6.0 `--leave-auto` 補跑 6 格：5 通過、1 未達成（`v4-drift` 漏標未驗證，與 1.5.32 一致，已接受為限制）。
+- Windows agy App 2.41.1：D3、D2、子代理、`midway`、D6、B3 通過；63／F42a 攔截未達成。F56 不預問通過；遭拒時 12-18 上午一格先請求沙箱外跑 git 才停（Q135 接受），下午兩格都直接停。CLI 與 App 都只載入 skill 名稱與描述。
+- Windows Claude Code／Codex 12-18：兩工具子代理權限與 SessionEnd（非互動結束）通過；D10-R4 6／6（累計 18／24）。`V4-RESULTS.md` 12-18 五節已補登 `results.md` 與能力表；25／F10b、63／F42a、69／F56 已改判通過。
 - 本 repo 專用的自檢與覆核（`.claude/skills/self-check/`）：只整理結構與文件，使用者說「自檢」或「覆核」才跑；`AGENTS.md` 例外 4：覆核不寫「工作中」、只提交報告；不在 `AGENTS.md` 按需讀取佔列（Q133）。不進部署包。
 
 ## 未完成／下一步
 
 1. 發布前要已部署專案升級實測（Mac，使用者還沒指定專案，先到目標專案接棒）。
-2. 54／D10 共用規則 4 已縮減，對照 18／24 次，待決定是否補測或退場裁定。見 `V4-RESULTS.md` 的 D10-R4。
+2. 55／D10 共用規則 4 已縮減，對照 18／24 次，待決定是否補測或退場裁定。見 `V4-RESULTS.md` 的 D10-R4。
 3. 自檢與覆核還沒實際跑過一次；使用者說「自檢」才產出第一份報告。
 4. 部署骨架也要有自檢功能（使用者 12-18 要求，時程未定）：目前 self-check 只在本 repo。會新增需求、動部署內容，動手前先跟使用者定範圍並改需求，跳版後雙平台重驗。
 5. Q115、Q117 排在 v4 發布後；期 5 發布前跳版並雙平台重驗。

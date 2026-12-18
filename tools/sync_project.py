@@ -862,7 +862,12 @@ def sync(project, gen, codex_only=False):
             adds_launcher = rel in (CODEX_LAUNCHER, CODEX_RULES) and (project / CODEX_WIRING).exists()
             adds_ag = rel in (AG_WIRING, AG_WRAPPER) and all(
                 (project / '.claude/hooks' / name).is_file() for name in OWNED_SCRIPTS)
-            if not (adds_part or adds_launcher or adds_ag):
+            # F57（2026-12-18）：有 handoff skill 的已部署專案升級時一併補齊 self-check。
+            adds_self_check = (rel in ('.claude/skills/self-check/SKILL.md',
+                                       '.claude/skills/self-check/report.tmpl',
+                                       '.agents/skills/self-check/SKILL.md')
+                               and (project / SKILL_ENTRY).is_file())
+            if not (adds_part or adds_launcher or adds_ag or adds_self_check):
                 plan.skip(rel, '這個專案沒有這個檔')
                 continue
         new = read(src)

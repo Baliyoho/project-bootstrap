@@ -19,15 +19,15 @@
 | 編號 | 判定 | 類別 | 一句話 | 覆核 1 | 覆核 2 | 使用者決定 |
 |---|---|---|---|---|---|---|
 | C-01 | 未達成（已壞） | 46／F53 | 文件指南對自檢食譜的步驟編號引用已過時 | 同意 | — | 改（已做） |
-| C-02 | 未達成（已壞） | 46／F53 | 部署版 ARCHITECTURE 共用結構短表留有懸空指向 | 部分同意 | — | 改（排期 5 跳版） |
-| C-03 | 未達成（已壞） | 46／F53 | 部署初始交接檔仍寫「兩個 hook」且漏列新必備檔 | 同意 | — | 改（排期 5 跳版） |
+| C-02 | 未達成（已壞） | 46／F53 | 部署版 ARCHITECTURE 共用結構短表留有懸空指向 | 部分同意 | — | 改（已做，待期 5 跳版） |
+| C-03 | 未達成（已壞） | 46／F53 | 部署初始交接檔仍寫「兩個 hook」且漏列新必備檔 | 同意 | — | 改（已做，待期 5 跳版） |
 | C-04 | 未達成（已壞） | 46／F53 | 本 repo 架構、理由與範本說明未同步 Antigravity 接線與驗收現況 | 同意 | — | 改（已做） |
-| C-05 | 未達成（已壞） | 54／D10 | 規則帳共用規則 4 未同步 Windows 實測結果 | 同意 | — | 改（已做） |
-| C-06 | 未達成（已壞） | 57／D16 | 範本說明主標題仍用已退役的單檔檔名 | 同意 | — | 改（已做） |
+| C-05 | 未達成（已壞） | 55／D10 | 規則帳共用規則 4 未同步 Windows 實測結果 | 同意 | — | 改（已做） |
+| C-06 | 未達成（已壞） | 58／D16 | 範本說明主標題仍用已退役的單檔檔名 | 同意 | — | 改（已做） |
 | C-07 | 未達成（已壞） | 合併拆分 | 範本說明第 4、5 節已成空殼指向，可合併或移入他節 | 同意 | — | 改（已做） |
 | C-08 | 未達成（已壞） | 合併拆分 | 範本說明第 0 節與 README 為什麼做重疊且殘留舊詞 | 部分同意 | — | 改（已做） |
 
-通過的需求：8／D3、41／F22、43／F6、44／F7、45／F8、49／F34、50／F36、51／F51、53／D6、55／D12
+通過的需求：8／D3、41／F22、43／F6、44／F7、45／F8、49／F34、50／F36、51／F51、54／D6、56／D12
 
 ## 逐項細節
 
@@ -47,7 +47,7 @@
 - 建議處理：修改 `tools/build_kit.py` 抽取 `ARCHITECTURE.md` 共用結構短表的規則，或在 `src/kit/kit.md` 第 2 節改寫該三列為明確指向 `docs/doc-guide.md`。會動部署雜湊（動 `src/kit/kit.md` 第 2 節或 `tools/build_kit.py` 重生 `ARCHITECTURE.md.tmpl` 與 `bootstrap.py`）。
 - 覆核 1：部分同意：在 scratchpad 重新實裝骨架確認，部署版 `ARCHITECTURE.md:62` 的「範圍見下」底下接的是 `## 專案本體`，懸空屬實（同一列在部署版 `docs/doc-guide.md` 裡下方確有制度檢查範圍，抽到 ARCHITECTURE 才斷）。但「（通則 4）」「（通則 1）」不算懸空：通則定義在部署版 `docs/doc-guide.md:72`，部署專案讀得到，同列也點名 `docs/doc-guide.md`，頂多是沒連結，不算已壞。另提醒：改 `src/kit/kit.md` 第 2 節是改約束文件，照專用規則 1 要使用者在聊天中決定並同一個 commit 記歷史，建議處理沒寫到。
 - 覆核 2：—
-- 使用者決定：改（2026-12-18，選 (a) 只改 `tools/build_kit.py` 抽取規則把「範圍見下」改寫為指向 `docs/doc-guide.md`，不動 `kit.md` 第 2 節，排期 5 跳版與 C-03 一起做）
+- 使用者決定：改（2026-12-18，選 (a) 只改 `tools/build_kit.py` 抽取規則把「範圍見下」改寫為指向 `docs/doc-guide.md`，不動 `kit.md` 第 2 節，已併 F57 修改，待期 5 跳版雙平台重驗）
 
 ### C-03 部署初始交接檔仍寫「兩個 hook」且漏列新必備檔
 
@@ -56,7 +56,7 @@
 - 建議處理：改寫 `src/kit/files/HANDOFF.md.tmpl:19` 為概括描述（例如「管理骨架與三工具接線（共 30 個檔，完整清單見 `ARCHITECTURE.md` 共用結構）已寫入」，或避免硬編數字改寫「管理骨架、文件與三工具 hook 接線已寫入」）。會動部署雜湊（動 `src/kit/files/HANDOFF.md.tmpl` 與重生 `bootstrap.py`）。
 - 覆核 1：同意：scratchpad 實裝 30 檔，`.claude/hooks/` 有 4 支，部署版 `HANDOFF.md:19` 仍寫「兩個 `.claude` hook」且列舉漏了 `docs/` 四份與 `.codex/`、`.agents/` 接線，與實況不符屬實；建議改成不列舉、不寫數字的概括描述較耐久。會動部署雜湊，同意排在期 5 跳版批次。
 - 覆核 2：—
-- 使用者決定：改（2026-12-18，確認排在期 5 跳版批次與 C-02 一起改）
+- 使用者決定：改（2026-12-18，已併 F57 修改 `HANDOFF.md.tmpl`，待期 5 跳版雙平台重驗）
 
 ### C-04 本 repo 架構、理由與範本說明未同步 Antigravity 接線與驗收現況
 
@@ -70,7 +70,7 @@
 ### C-05 規則帳共用規則 4 未同步 Windows 實測結果
 
 - 證據：`docs/design/spec-rationale.md:162` 規則帳「共用規則 4」對照結果欄仍寫「Windows 未驗證」，但 `HANDOFF.md:26,66` 記載 2026-12-18 已完成 Windows Claude Code／Codex 的 D10-R4 6／6 實測（累計 18／24），僅「Windows 沒測無 `[facts]` 變體；共用規則 4 縮減後的條文沒再跑對照」。
-- 為什麼算問題：違反 `docs/design/requirements.md` 54／D10（規則帳須反映實際重驗紀錄）與 `docs/design/principles.md` 原則 6，現況紀錄落後於最新實測。
+- 為什麼算問題：違反 `docs/design/requirements.md` 55／D10（規則帳須反映實際重驗紀錄）與 `docs/design/principles.md` 原則 6，現況紀錄落後於最新實測。
 - 建議處理：補登 2026-12-18 Windows D10-R4 6／6 結果至 `docs/design/spec-rationale.md:162`，並精確註明未測範圍為「Windows 無 `[facts]` 變體與縮減後條文」。不會動部署雜湊。
 - 覆核 1：同意：`docs/design/spec-rationale.md:162` 仍寫「Windows 未驗證」，`experiments/handoff-ab/V4-RESULTS.md:580` 有 2026-12-18 `D10-R4/5`、`/6` Windows 6 格紀錄，`HANDOFF.md:26` 也記 6／6；規則帳落後屬實。`spec-rationale.md` 是理由文件、不是約束文件，可直接補登。
 - 覆核 2：—
@@ -79,7 +79,7 @@
 ### C-06 範本說明主標題仍用已退役的單檔檔名
 
 - 證據：`src/kit/kit.md:1` 仍為 `# PROJECT-BOOTSTRAP.md — AI 協作專案管理骨架（部署包）`。經 grep `tools/`、`src/`、`tests/` 確認，沒有任何程式或測試依賴此標題文字（程式僅擋 `PROJECT-BOOTSTRAP.md` 檔案復現與舊 `source:` 標記）。
-- 為什麼算問題：違反 `docs/design/requirements.md` 57／D16（現行區不留已退役舊檔名）與 `AGENTS.md` 專用規則 4，主標題容易誤導讀者以為 `PROJECT-BOOTSTRAP.md` 仍為現行檔案。
+- 為什麼算問題：違反 `docs/design/requirements.md` 58／D16（現行區不留已退役舊檔名）與 `AGENTS.md` 專用規則 4，主標題容易誤導讀者以為 `PROJECT-BOOTSTRAP.md` 仍為現行檔案。
 - 建議處理：將 `src/kit/kit.md:1` 改為 `# 範本說明 — AI 協作專案管理骨架`（或含英文對照）。不會動部署雜湊（不影響 `kit.md` 第 2 節與 `bootstrap.py`）。
 - 覆核 1：同意：`src/kit/kit.md:1` 原文屬實，`tools/build_kit.py` 只用 `PROJECT-BOOTSTRAP.md` 擋檔案復現（`RETIRED`），不讀標題；改標題不動部署雜湊。標題裡的「部署包」屬已知過渡差異的期 5 名詞替換，改標題時可一併處理或留到期 5。
 - 覆核 2：—

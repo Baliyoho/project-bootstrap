@@ -1,6 +1,6 @@
 # 實施計畫
 
-> 最後更新：2026-12-17
+> 最後更新：2026-12-18
 > 效力見 `AGENTS.md` 專用規則 1，生效條件見[目標](goal.md)檔頭。本檔回答「[需求](requirements.md)的每一項靠哪些實作做到」（implementation plan）；排在哪一期、各期做到哪在路線圖 `docs/roadmap.md`。唯一的需求標準是[目標](goal.md)、[設計原則](principles.md)與[需求](requirements.md)三份；本檔只連結這三份，以 ID 指向需求條文，不重述條文。I7、I8、I11 照範本說明 `src/kit/kit.md` 第 2 節（共用協作文件結構）做，本檔只寫路徑、不連結。
 
 ## 怎麼讀
@@ -128,6 +128,7 @@
 | F36、D6 | `owners.json` 是制度與專案邊界的唯一表述；專案自訂只落在專案區與可填空位。 |
 | D4、F34 | 預設安裝最新正式版；指定其他版本時要求專案在例外小節宣告（F34）。 |
 | F53 | 安裝清單由範本路徑產生，I8 核對必備檔。 |
+| F57 | `bootstrap.py` 部署 `.claude/skills/self-check/`（`SKILL.md`、`report.tmpl`）與 `.agents/skills/self-check/SKILL.md`（指標），並於 `docs/doc-guide.md` 共用區段內嵌設計原則條文；`owners.json` 標記為 `core`／`adapter` 整份更新。 |
 | F43a | `.gitignore` 裡範本給的祕密檔樣式是產生的區段，專案自己的排除寫在標記外；實際拒絕加入由 git 本身做。 |
 | D16 | 新穩定版生效時，依版本更替表把舊版檔名、目錄名與識別字改名或移除；有答案檔的專案由 `update` 做，沒有答案檔的已部署專案由 `sync_project.py` 做，兩者合併邏輯同一套。v4 這一次照 v3 已定（Q60，2026-12-03）：已部署專案的改名與搬檔都由 `sync_project.py` 處理，例如把 `ARCHITECT.md` 改名 `ARCHITECTURE.md`（Q60 的本題）、`docs/ai-notes/roadmap.md` 搬到 `docs/roadmap.md`、`tools/check_docs.py` 改名 `tools/check_system.py`。 |
 
@@ -142,6 +143,7 @@
 | F53 | 部署後逐項核對必備路徑，條件成立時核對條件式文件；核對交接文件的欄位與各文件的段落標題齊全；報出孤兒文件，即沒列在查找索引或共用結構段的現行文件；報出部署文件裡指向不部署之物的引用（範本說明的章節、本 repo 的決策編號），能機械抓到的部分；報出 `ARCHITECTURE.md` 專案本體表列了、實際不存在的路徑。 |
 | F6 | 報出沒帶理由連結的專用規則。 |
 | F53 | 報出改了 `AGENTS.md` 專用規則或例外、同一個 commit 卻沒改歷史紀錄的 commit。 |
+| F57 | 核對 `.claude/skills/self-check/`、`report.tmpl` 與指標存在、指標與權威版一致、文件指南含「文件設計原則」小節，並放行條件式目錄 `docs/check/`。 |
 | F20 | 制度檢查隨部署包更新，專案驗證獨立成檔，供專案包裝自己的命令。I4 記錄接棒時的驗證入口。執行時機見結構表「驗證程式」，內容對錯與待辦完成度由接棒者判讀。 |
 | F51 | 列出改動共用制度或約束文件、卻沒在同一 commit 改動成對歷史紀錄的 commit，交人逐筆核對是否屬純文字校正。 |
 | D16 | 掃描現行區，報出舊版的檔名、目錄名、程式識別字與標籤，以及現行程式對封存目錄的依賴；草稿與封存區不掃。 |
@@ -180,7 +182,8 @@
 |---|---|
 | F53 | 結構表（`src/kit/kit.md` 第 2 節）供 I7 建立文件、I8 核對結構。 |
 | F8、F6 | 跨檔寫入依結構表的通則。I8 核對理由連結及歷史配對，語意一致性靠人工核對。 |
-| D3、D6 | 建置程式將結構表轉為 `docs/doc-guide.md` 的共用區段與 `ARCHITECTURE.md` 共用結構段的短表，從名詞表 `docs/glossary.md` 抽出部署用詞，I7 逐段更新。 |
+| D3、D6 | 建置程式將結構表與 `docs/design/principles.md` 條文轉為 `docs/doc-guide.md` 的共用區段，並將結構表轉為 `ARCHITECTURE.md` 共用結構段的短表、從名詞表 `docs/glossary.md` 抽出部署用詞，I7 逐段更新。 |
+| F57 | 部署版自檢食譜（A 自檢／B 覆核／C 記決定）與固定報告範本隨範本部署，以 `docs/doc-guide.md`（含文件設計原則）、`ARCHITECTURE.md`、`AGENTS.md` 與 `tools/check_system.py` 為基準；不動 `AGENTS.md` 共用制度；本 repo 專用版與部署版各自獨立。 |
 | F53、F52 | 完整索引設在 `ARCHITECTURE.md`。`AGENTS.md` 僅放觸發索引，共用列隨產生區段更新。 |
 | F8 | 目標與實施計畫各有固定唯一的路徑，其他文件只放連結。 |
 | F52 | `docs/roadmap.md` 項目 ID 供交接文件引用，I8 核對引用。 |
@@ -248,7 +251,7 @@
 | F16b | I14（I5） | F43a | **I7**（`.gitignore` 範本）、I10 | D7 | **I7** |
 | F17 | **I7** | F43b | **I3**、I8、I10 | D8 | **I10**（測試矩陣）、I12 |
 | F18a | **I5**、I1 | F56 | **I2**、I12 | D9 | **I12** |
-| F18b | **I7**、I4 | | | D10 | **I13**、I10 |
+| F18b | **I7**、I4 | F57 | **I11**、I7、I8 | D10 | **I13**、I10 |
 | | | | | D12 | **I11**、I8 |
 | | | | | D13 | **I6**、I12 |
 | | | | | D14 | **I10** |

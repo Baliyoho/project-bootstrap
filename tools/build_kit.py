@@ -137,9 +137,9 @@ STRUCTURE_REGION = ('<!-- 共用結構開始', '<!-- 共用結構結束 -->')
 GUIDE_FILE = 'docs/doc-guide.md'
 GUIDE_REGION = ('<!-- 共用文件規定開始', '<!-- 共用文件規定結束 -->')
 GUIDE_HEAD = ('> **本檔回答**：新內容該寫進哪份文件；每份文件放什麼、不放什麼、怎麼寫、誰能寫。'
-              '東西在哪看 [`ARCHITECTURE.md`](../ARCHITECTURE.md)。本區段是範本的結構表與文件規定；'
+              '東西在哪看 [`ARCHITECTURE.md`](../ARCHITECTURE.md)。本區段是範本的文件設計原則、結構表與文件規定；'
               '專案自己新增的文件寫在下方「專案文件」。\n\n'
-              '**快速查找**　[內容放哪](#內容放哪) · [文件一覽](#文件) · [機制](#機制) · '
+              '**快速查找**　[文件設計原則](#文件設計原則) · [內容放哪](#內容放哪) · [文件一覽](#文件) · [機制](#機制) · '
               '[常態入口預算](#常態入口預算) · [專案文件](#專案文件)\n\n'
               '**各檔寫法**　[規則](#agentsmd) · [交接](#handoffmd) · [使用說明](#readmemd) · '
               '[結構](#architecturemd) · [路線圖](#docsroadmapmd) · [理由](#docsrationalemd) · '
@@ -158,15 +158,26 @@ STRUCTURE_REWRITES = (
     ('- **判定與結束碼照 D2**：', '- **判定與結束碼**：'),
     ('只靠遵守：內容是否當下狀態；有沒有混進歷史由 F53 的 handoff-ab 情境驗。',
      '只靠遵守：內容是否當下狀態，有沒有混進歷史。'),
-    # 設計原則不部署：部署專案讀不到，句中提到的改寫成不靠它也讀得懂，括號裡的編號下面整組去掉
-    ('；設計原則照 12-03 只放連結', ''),
+    # 設計原則併入文件指南共用區段：ARCHITECTURE 短表不提，doc-guide 裡改稱「文件設計原則」
+    ('（如設計原則併入 `docs/doc-guide.md` 共用區段）', '（如文件設計原則已併入 `docs/doc-guide.md` 共用區段）'),
     ('設計原則 0 的「理解它所需的知識都有索引可循」不另開一份檔', '「理解文件所需的知識都有索引可循」不另開一份檔'),
-    ('- **設計原則**：不部署，範本說明與專案文件只放連結。\n', ''),
     ('；設計原則的連結除外（通則 2）', '（通則 2）'),
     # 部署專案讀不到範本自己的檔：擁有者的分類照樣寫，檔名拿掉
     ('- **擁有者**照 `owners.json`：core', '- **擁有者**分三種：core'),
     ('- **`owners.json`**：留在範本裡、由安裝程式內嵌，不部署到專案。\n', ''),
 )
+PRINCIPLES_FILE = 'docs/design/principles.md'
+
+
+def principles_section():
+    """從 docs/design/principles.md 抽出原則 0–11 正文，嵌入 docs/doc-guide.md 共用區段。"""
+    lines = read_lf(ROOT / PRINCIPLES_FILE).split('\n')
+    try:
+        start = next(i for i, line in enumerate(lines) if line.startswith('0. '))
+    except StopIteration:
+        raise KitError('%s 找不到「0. 」開頭的原則條文' % PRINCIPLES_FILE)
+    body = '\n'.join(lines[start:]).strip()
+    return '### 文件設計原則\n\n' + body
 
 
 def structure_body(prose):
@@ -208,7 +219,7 @@ def deployable(text):
     text = re.sub(r'[、，,；;]\s*(?=[）)])', '', text)   # 去掉編號後剩下的連接符號
     text = '\n'.join(line.rstrip() for line in text.split('\n'))
     left = (re.findall(r'[FDIQR]\d+[ab]?', text) + re.findall(r'owners\.json', text)
-            + re.findall(r'設計原則', text))
+            + re.findall(r'(?<!文件)設計原則', text))
     if left:
         raise KitError('共用結構段還留著部署專案讀不到的編號 %s：在 kit.md 第 2 節改寫那一句，'
                        '或把它加進 build_kit 的 STRUCTURE_REWRITES' % '、'.join(sorted(set(left))))
@@ -235,7 +246,9 @@ def short_table(prose):
         if len(rows) < 2:
             raise KitError('kit.md 第 2 節「%s」沒有表格' % heading)
         out += ['', heading, '', '| 路徑 | 回答什麼 | 必備／條件式 |', '|---|---|---|']
-        out += ['| %s | %s | %s |' % (r[0], r[1], r[2]) for r in rows[1:]]
+        for r in rows[1:]:
+            desc = r[1].replace('，範圍見下', '，範圍見 `docs/doc-guide.md`') if r[0] == '`tools/check_system.py`' else r[1]
+            out.append('| %s | %s | %s |' % (r[0], desc, r[2]))
     return deployable('\n'.join(out))
 
 
@@ -260,28 +273,33 @@ def stamp_structure(files, prose):
 def stamp_repo_guide(prose):
     """本 repo 自己的 docs/doc-guide.md：共用文件規定跟部署出去的那份相同（本 repo 照部署結構）。"""
     return stamp_region({GUIDE_FILE: read_lf(ROOT / GUIDE_FILE)}, GUIDE_FILE, GUIDE_REGION,
-                        GUIDE_HEAD + '\n\n' + structure_copy(prose))
+                        GUIDE_HEAD + '\n\n' + principles_section() + '\n\n' + structure_copy(prose))
 
 
 def stamp_guide(files, prose):
-    """docs/doc-guide.md 範本的共用文件規定（第 2 節全文）。"""
-    return stamp_region(files, GUIDE_FILE, GUIDE_REGION, GUIDE_HEAD + '\n\n' + structure_copy(prose))
+    """docs/doc-guide.md 範本的共用文件規定（文件設計原則＋第 2 節全文）。"""
+    return stamp_region(files, GUIDE_FILE, GUIDE_REGION,
+                        GUIDE_HEAD + '\n\n' + principles_section() + '\n\n' + structure_copy(prose))
 
 
-# ── Codex 指標檔的 description：從權威版的 frontmatter 取（通則 1）──────────
+# ── Codex／Antigravity 指標檔的 description：從權威版的 frontmatter 取（通則 1）──
 POINTER = '.agents/skills/handoff/SKILL.md'
 AUTHORITY = '.claude/skills/handoff/SKILL.md'
+POINTER_PAIRS = (
+    ('.claude/skills/handoff/SKILL.md', '.agents/skills/handoff/SKILL.md'),
+    ('.claude/skills/self-check/SKILL.md', '.agents/skills/self-check/SKILL.md'),
+)
 DESCRIPTION = re.compile(r'^description: (.*)$', re.M)
 
 
-def pointer_description(files):
+def pointer_description(files, authority=AUTHORITY, pointer=POINTER):
     """指標檔該有的 description 行。"""
-    for rel in (AUTHORITY, POINTER):
+    for rel in (authority, pointer):
         if rel not in files:
             raise KitError('少了 %s 範本' % rel)
-    match = DESCRIPTION.search(files[AUTHORITY])
+    match = DESCRIPTION.search(files[authority])
     if not match:
-        raise KitError('%s 的 frontmatter 沒有 description' % AUTHORITY)
+        raise KitError('%s 的 frontmatter 沒有 description' % authority)
     # 指標與權威版的 description 必須逐字相同。
     return 'description: ' + match.group(1)
 
@@ -304,13 +322,13 @@ def stamp_glossary(files, source):
     return text[:start.end()] + '\n'.join(rows) + '\n' + text[text.index(end):]
 
 
-def stamp_pointer(files):
+def stamp_pointer(files, authority=AUTHORITY, pointer=POINTER):
     """把指標檔的 description 換成權威版的；回傳新的範本內容（沒變就回原文）。"""
-    text = files[POINTER]
+    text = files[pointer]
     match = DESCRIPTION.search(text)
     if not match:
-        raise KitError('%s 的 frontmatter 沒有 description' % POINTER)
-    return text[:match.start()] + pointer_description(files) + text[match.end():]
+        raise KitError('%s 的 frontmatter 沒有 description' % pointer)
+    return text[:match.start()] + pointer_description(files, authority, pointer) + text[match.end():]
 
 
 def read_lf(path):
@@ -587,18 +605,21 @@ def main(argv=None):
             else:
                 write_lf(FILES / (GLOSSARY + SUFFIX), glossary)
                 print('build_kit: 已照 docs/glossary.md 重生部署共用名詞')
-        pointer = stamp_pointer(raw_files)
-        if pointer != raw_files[POINTER]:
-            if args.check:
-                print('build_kit: %s 的 description 跟權威版不同；'
-                      '跑 python3 -X utf8 tools/build_kit.py 寫入' % POINTER)
-            else:
-                write_lf(FILES / (POINTER + SUFFIX), pointer)
-                print('build_kit: 已照權威版重生 %s 的 description' % POINTER)
+        pointers_changed = []
+        for auth, ptr in POINTER_PAIRS:
+            updated = stamp_pointer(raw_files, auth, ptr)
+            if updated != raw_files[ptr]:
+                pointers_changed.append(ptr)
+                if args.check:
+                    print('build_kit: %s 的 description 跟權威版不同；'
+                          '跑 python3 -X utf8 tools/build_kit.py 寫入' % ptr)
+                else:
+                    write_lf(FILES / (ptr + SUFFIX), updated)
+                    print('build_kit: 已照權威版重生 %s 的 description' % ptr)
         structure_stale = sum(1 for changed in (structure != raw_files[STRUCTURE_FILE],
                                                 guide != raw_files[GUIDE_FILE],
                                                 repo_guide != read_lf(ROOT / GUIDE_FILE),
-                                                pointer != raw_files[POINTER],
+                                                bool(pointers_changed),
                                                 glossary != raw_files[GLOSSARY])
                               if args.check and changed)
         if not args.check:

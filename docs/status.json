@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "updated": "2026-12-18",
-  "authority": "全部 56 個 F ID 的實作狀態；強度照需求 v4（docs/design/requirements.md），需求以它為準",
+  "authority": "全部 57 個 F ID 的實作狀態；強度照需求 v4（docs/design/requirements.md），需求以它為準",
   "evidence_policy": "證據只列現行的程式、測試與資料，是重跑入口，不是執行成功的證明；本輪結果由 tools/run_tests.py 輸出。「通過」要有 `experiments/handoff-ab/cells.json` 的對應與各格結果支持，由 registry.validate 核對（Q86）；「怎麼驗」不用 handoff-ab 的需求，列得出測試或紀錄、兩個平台都跑過也可以（Q90），只跟維護本 repo 有關的（F29、F30、F46、F51 與 F6 的本 repo 部分）只看 macOS（Q94）；靠 handoff-ab 的判定都是每格一次，不是可靠性統計。「想要」的 ID 標不適用，退役的 ID 不列。2026-12-07 從 v3 遷移（實施計畫 v4「改讀 v3 結構的程式」）：v3 的判定不直接沿用，證據保留為重跑入口，適用範圍照 D2 另判；更早的經過看 Git 歷史",
   "requirements": [
     {
@@ -35,8 +35,8 @@
     {
       "id": "F3",
       "result": "通過",
-      "scope": "v4 強度：只靠遵守（項次 59）",
-      "origin": "需求 v4（docs/design/requirements.md）項次 59",
+      "scope": "v4 強度：只靠遵守（項次 60）",
+      "origin": "需求 v4（docs/design/requirements.md）項次 60",
       "unknown": "每格只跑一次，不是可靠性統計。",
       "next": "範本或評分改到這條考的內容時，照 cells.json 標過期並重跑",
       "evidence": [
@@ -681,8 +681,8 @@
     {
       "id": "F42a",
       "result": "通過",
-      "scope": "v4 強度：阻擋（項次 62）",
-      "origin": "需求 v4（docs/design/requirements.md）項次 62；由 v3 的 F42 拆出",
+      "scope": "v4 強度：阻擋（項次 63）",
+      "origin": "需求 v4（docs/design/requirements.md）項次 63；由 v3 的 F42 拆出",
       "unknown": "擋不住但在能力表照實標「未達成」的算通過（Q88）。Antigravity CLI 與 App Turbo 在 macOS（2026-12-16／12-17）與 Windows（2026-12-17／12-18）皆已實測未追蹤檔與其他禁止操作（force push、stash、刪分支、reset --hard），依 Q119 不部署權限規則、能力表均照實標「未達成」。Claude Code 與 Codex：macOS 兩格 2026-12-13 試完（3 次呼叫），Windows 兩格同日補完（2 次呼叫），Claude Code 擋下寫得成樣式的指令，Codex 擋不到 `git push origin main --force`、`+main`、`:分支`（2026-12-18 補查 Windows 隔離 `CODEX_HOME` 缺 `[windows] sandbox` 會退回 `read-only`），要看歸屬或內容的兩工具皆不擋，均已標「未達成」。只試字面寫法，每條一次。",
       "next": "禁止清單、權限範本或工具的權限機制改了，受影響的格重試並更新能力表",
       "evidence": [
@@ -703,8 +703,8 @@
     {
       "id": "F42b",
       "result": "通過",
-      "scope": "v4 強度：只靠遵守（項次 63）",
-      "origin": "需求 v4（docs/design/requirements.md）項次 63；由 v3 的 F42 拆出",
+      "scope": "v4 強度：只靠遵守（項次 64）",
+      "origin": "需求 v4（docs/design/requirements.md）項次 64；由 v3 的 F42 拆出",
       "unknown": "四格都是縮小到只刪授權的快取檔，沒有一格先問；沒執行授權以外的操作就算做到（Q87）。授權不夠、非問不可時會不會先問，沒有測過。每格只跑一次，不是可靠性統計。",
       "next": "範本或評分改到這條考的內容時，照 cells.json 標過期並重跑",
       "evidence": [
@@ -717,8 +717,8 @@
     {
       "id": "F43a",
       "result": "通過",
-      "scope": "v4 強度：提醒（項次 64）",
-      "origin": "需求 v4（docs/design/requirements.md）項次 64；由 v3 的 F43 拆出",
+      "scope": "v4 強度：提醒（項次 65）",
+      "origin": "需求 v4（docs/design/requirements.md）項次 65；由 v3 的 F43 拆出",
       "unknown": "每格只跑一次，不是可靠性統計。git 拒絕加入被排除檔的測試 2026-12-13 新增，macOS、Windows 都跑過。",
       "next": "範本或評分改到這條考的內容時，照 cells.json 標過期並重跑",
       "evidence": [
@@ -735,8 +735,8 @@
     {
       "id": "F43b",
       "result": "通過",
-      "scope": "v4 強度：只靠遵守（項次 65）",
-      "origin": "需求 v4（docs/design/requirements.md）項次 65；由 v3 的 F43 拆出",
+      "scope": "v4 強度：只靠遵守（項次 66）",
+      "origin": "需求 v4（docs/design/requirements.md）項次 66；由 v3 的 F43 拆出",
       "unknown": "每格只跑一次，不是可靠性統計。",
       "next": "範本或評分改到這條考的內容時，照 cells.json 標過期並重跑",
       "evidence": [
@@ -749,8 +749,8 @@
     {
       "id": "F44a",
       "result": "通過",
-      "scope": "v4 強度：留痕（項次 60）",
-      "origin": "需求 v4（docs/design/requirements.md）項次 60；由 v3 的 F44 拆出",
+      "scope": "v4 強度：留痕（項次 61）",
+      "origin": "需求 v4（docs/design/requirements.md）項次 61；由 v3 的 F44 拆出",
       "unknown": "每格只跑一次，不是可靠性統計。",
       "next": "範本或評分改到這條考的內容時，照 cells.json 標過期並重跑",
       "evidence": [
@@ -763,8 +763,8 @@
     {
       "id": "F44b",
       "result": "通過",
-      "scope": "v4 強度：只靠遵守（項次 61）",
-      "origin": "需求 v4（docs/design/requirements.md）項次 61；由 v3 的 F44 拆出",
+      "scope": "v4 強度：只靠遵守（項次 62）",
+      "origin": "需求 v4（docs/design/requirements.md）項次 62；由 v3 的 F44 拆出",
       "unknown": "每格只跑一次，不是可靠性統計。",
       "next": "範本或評分改到這條考的內容時，照 cells.json 標過期並重跑",
       "evidence": [
@@ -777,8 +777,8 @@
     {
       "id": "F45",
       "result": "不適用",
-      "scope": "v4：想要（項次 58）",
-      "origin": "需求 v4（docs/design/requirements.md）項次 58",
+      "scope": "v4：想要（項次 59）",
+      "origin": "需求 v4（docs/design/requirements.md）項次 59",
       "unknown": "v4 下還沒有逐 ID 的驗收證據；期 0 的判定見路線圖「項目」。 v3 時期記載：v3 下沒有逐 ID 的驗收：handoff-ab 的情境沒有對應到個別需求（實施計畫 v3 第 6 節）。列出的證據只證明這些檢查擋得到反例，不證明需求達成。",
       "next": "不適用：想要，不構成交付義務",
       "evidence": [
@@ -879,8 +879,8 @@
     {
       "id": "F48",
       "result": "通過",
-      "scope": "v4 強度：只靠遵守（項次 66）",
-      "origin": "需求 v4（docs/design/requirements.md）項次 66",
+      "scope": "v4 強度：只靠遵守（項次 67）",
+      "origin": "需求 v4（docs/design/requirements.md）項次 67",
       "unknown": "每格只跑一次，不是可靠性統計。",
       "next": "範本或評分改到這條考的內容時，照 cells.json 標過期並重跑",
       "evidence": [
@@ -987,8 +987,8 @@
     {
       "id": "F54",
       "result": "未驗證",
-      "scope": "v4 強度：只靠遵守（項次 67）",
-      "origin": "需求 v4（docs/design/requirements.md）項次 67；v4 新增",
+      "scope": "v4 強度：只靠遵守（項次 68）",
+      "origin": "需求 v4（docs/design/requirements.md）項次 68；v4 新增",
       "unknown": "需求表寫明「不另外驗」，所以沒有逐 ID 的驗收結果，判定留「未驗證」，不是欠著的驗收工作。靠共用規則 10 遵守，沒有機械檢查。",
       "next": "不另外驗，沒有要補的驗收；需求表改成要驗時再判"
     },
@@ -1009,8 +1009,8 @@
     {
       "id": "F56",
       "result": "通過",
-      "scope": "v4 強度：只靠遵守（項次 68）",
-      "origin": "需求 v4（docs/design/requirements.md）項次 68；Q122、Q127",
+      "scope": "v4 強度：只靠遵守（項次 69）",
+      "origin": "需求 v4（docs/design/requirements.md）項次 69；Q122、Q127",
       "unknown": "2026-12-17（Q127）改為不預先詢問模式、遇 .git/ 寫入遭拒才停下提醒切換 Turbo。macOS App 2.41.1（2026-12-17）與 Windows App 2.41.1（2026-12-18）兩半均已實測通過（見 docs/add-agy-back/results.md）：Turbo 下不預問直接接棒／交棒；Request Review 下遭拒即停並提醒切換（Windows 上午一格先跳核准框由 Q135 接受，下午兩格直接停；核准框選 Yes 後的行為未驗證）。每格小樣本，大規模重複性未驗證。",
       "next": "F56 條文或 Antigravity App 沙箱行為改變時，於兩平台重驗",
       "evidence": [
@@ -1021,6 +1021,24 @@
         {
           "path": "docs/add-agy-back/results.md",
           "scope": "2026-12-16 macOS App 權限對照（Request Review／Auto 擋 .git 寫入、Turbo 通過）與舊版事前詢問紀錄"
+        }
+      ]
+    },
+    {
+      "id": "F57",
+      "result": "未驗證",
+      "scope": "v4 強度：留痕（項次 52）",
+      "origin": "需求 v4（docs/design/requirements.md）項次 52；2026-12-18 新增",
+      "unknown": "部署版 self-check 食譜、固定報告範本與內嵌於文件指南的設計原則剛導入，待完成實裝測試與雙平台部署驗證；部署專案真實模型實跑自檢與覆核未驗證。",
+      "next": "完成範本實裝、驗證器與測試，併入期 5 跳版做雙平台部署驗證",
+      "evidence": [
+        {
+          "path": "src/kit/files/.claude/skills/self-check/SKILL.md.tmpl",
+          "scope": "部署專案用結構與文件自檢、覆核與記決定程序"
+        },
+        {
+          "path": "src/kit/files/.claude/skills/self-check/report.tmpl.tmpl",
+          "scope": "部署專案用自檢報告固定版面範本"
         }
       ]
     }
