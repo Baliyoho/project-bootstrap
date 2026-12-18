@@ -23,7 +23,7 @@
 ## 未完成／下一步
 
 1. **已部署專案升級與確認（期 5 退出條件 F24、F30、F40）**：跑 `python3 -X utf8 tools/release.py projects .git/deployed-projects.json` 檢視清單，照 `sync-projects` 食譜逐案接棒、用 `sync_project.py --write` 升級並以 `release.py projects ... --confirm` 確認，全數通過後提案退出期 5。
-2. **後續排程**：Q115（通用交接程式）與 Q117（工具中立目錄）排在期 5 退出後同一輪做；[checking-261218.md](docs/check/checking-261218.md) 待使用者指示再封存至 `archive/docs/`。
+2. **後續排程**：Q115（通用交接程式）與 Q117（工具中立目錄）排在期 5 退出後同一輪做；範本 `README.md.tmpl` 協作方式區段補建制／接棒／交棒／自檢／覆核常用說法表（本 repo README 已有手寫版，`594bdc1` 之後那筆），等這輪同步做完跟下一版一起改（改了雜湊會變、要雙平台重驗）；[checking-261218.md](docs/check/checking-261218.md) 待使用者指示再封存至 `archive/docs/`。
 
 ## 地雷與注意事項
 

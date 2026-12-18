@@ -47,7 +47,7 @@ python3 bootstrap.py update --target <專案>
 
 先預演，加 `--write` 才寫入；只換骨架擁有的部分，專案自己的內容不動；缺 `docs/doc-guide.md` 時會依範本補一份初稿。舊專案留著的交接協定 `handover-protocol.md` 跟 skill 衝突時，**核心優先序：SKILL.md**，升級時須人工遷移；使用者明確指示仍優先。
 
-**讓空白資料夾一句話就能建制**：把 handoff skill 裝成全域的，之後跟 agent 說「幫我把交接機制建起來」，它就跑 `bootstrap.py` 再做第一批工作（skill 的模式 0）。一次就好：
+**讓空白資料夾一句話就能建制**：把 handoff skill 裝成全域的，之後跟 agent 說「幫我把交接機制建起來」，它就跑 `bootstrap.py` 再做第一批工作（skill 的模式 0；其他常用說法見[協作方式](#協作方式)）。一次就好：
 
 ```bash
 mkdir -p ~/.claude/skills/handoff && cp <某個已部署專案>/.claude/skills/handoff/*.md ~/.claude/skills/handoff/
@@ -69,6 +69,16 @@ python3 -X utf8 tools/verify_bootstrap.py
 ## 協作方式
 
 這個 repo 由 AI session 輪流做。開工時跟 AI 說「接棒」，收工時說「交棒」；要先讓舊 session 交棒，新 session 才讀得到最新狀態。這一段是手寫的本 repo 版，不是範本的產生區段（`AGENTS.md` 例外 3）。
+
+常用的說法：
+
+| 跟 AI 說 | 在哪說 | 它會做什麼 |
+|---|---|---|
+| 建制（或「幫我把交接機制建起來」） | 還沒裝制度的資料夾，要先裝好全域 handoff skill（見[快速開始](#快速開始)） | 跑 `bootstrap.py` 把骨架裝進去，再完成首次建制（模式 0） |
+| 接棒 | 已裝制度的專案 | 同步 origin、把「工作中」改成自己、跑驗證，回報現況與下一步 |
+| 交棒 | 同上 | 把成果推上 origin、改寫 `HANDOFF.md`、把「工作中」改回「無（已交棒）」 |
+| 自檢 | 同上 | 檢查結構與文件，報告寫進 `docs/check/`，只報告不修 |
+| 覆核 | 同上 | 由另一位 AI 覆核最新一份自檢報告，只填報告裡預留的位置 |
 
 | 想知道什麼 | 看哪份 |
 |---|---|
