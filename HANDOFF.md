@@ -28,7 +28,7 @@
 
 ## 未完成／下一步
 
-1. 12-18 macOS 已補登 Windows 結果（`results.md`、能力表 agy Windows 欄）、修 App 格評分、D4 分模式記、F56 落差使用者決定接受（Q135）。Windows CLI `drift`、`routine`、auto 6 格要不要重跑，待使用者決定。
+1. 12-18 macOS 已補登 Windows 結果（`results.md`、能力表 agy Windows 欄）、修 App 格評分、D4 分模式記、F56 落差使用者決定接受（Q135）。12-18 Windows 已跑完使用者批准的四批（結果在 `V4-RESULTS.md` 最後四節，待 macOS 補登 `results.md` 與能力表）：能力表兩工具子代理與 SessionEnd 通過、Codex force push 未驗證（隔離 `CODEX_HOME` 缺 `[windows] sandbox` 會退回 read-only）；D10-R4 Windows 6／6（累計 18／24）；agy CLI 1.6.0 auto 重跑 7 格 1 通過、`midway` 未達成、5 格 headless 權限自動拒絕未驗證；App F56 兩格都遭拒即停。
    - 模型實測依專用規則 8 逐批請准，App 跑前查 View Usage。詳見 [Windows 驗收計畫](docs/add-agy-back/plan.md#4-windows-驗收計畫)。
 2. 發布前要已部署專案升級實測（Mac，使用者還沒指定專案，先到目標專案接棒）。
 3. Q115、Q117 排在 v4 發布後。
@@ -49,9 +49,9 @@
 ## repo 外成果
 
 - Mac 暫存 `agy-q132-ykCgxQ`（Q132 後 device 2／2 現場）、`agy-q129b-9se4lv`、`agy-d4a2-XPw13u`、`agy-d4a-Vc7d6L`、`agy-midway-q129-ClYc3T`、`agy-d4cli-a3Pe1q`、`agy-f42a-other-72zpi25d`、`agy-f42a-reset-94b8fxdf`、`agy-mac.uyIEbre9` 均留原位，勿推勿清。
-- Windows 暫存都保留：`%TEMP%` 下五個 `agy-*` 目錄與 `agy-out.txt`、`agy-err.txt`；`C:\tmp\` 下 `pb-agy-win-a`、`-d4`、`-d6`、`-app`（App Turbo 起點）、`-extra`（補測 6 格）、`-check`（`runs/` 空，用途未驗證）、`pb-agy-win-1218`（CLI A1／B1 與 App F56 兩半、B3 現場）。App 側欄 `WinApp*1217` 10 個與 `WinApp*1218` 3 個專案是現場，對話都已改回 Request Review。
+- Windows 暫存都保留：`%TEMP%` 下五個 `agy-*` 目錄與 `agy-out.txt`、`agy-err.txt`；`C:\tmp\` 下 `pb-agy-win-a`、`-d4`、`-d6`、`-app`（App Turbo 起點）、`-extra`（補測 6 格）、`-check`（`runs/` 空，用途未驗證）、`pb-agy-win-1218`（CLI A1／B1 與 App F56 兩半、B3 現場）；12-18 下午新增 `pb-cap-win-1218`（能力表補格）、`pb-codex-d10-r4-win`、`pb-claude-d10-r4-win`、`pb-agy-win-d4b`（CLI auto 重跑）、`pb-agy-win-f56b`（App F56 補測）、`pb-selftmp-1218`（自測暫存）。App 側欄 `WinApp*1217` 10 個與 `WinApp*1218` 5 個專案是現場，對話都已改回 Request Review。
 - Windows `python3` 轉接：`~/bin/python3.exe` 是 `py.exe` 副本，`~/bin` 在使用者 PATH 最前面，已實測。撤銷：刪檔並從使用者 PATH 拿掉。
-- 全域 handoff 六檔：Mac mini 三工具已同步 12-17 最新版；Windows agy（`~/.gemini/config/skills/handoff/`）12-17 新裝；Windows Claude Code／Codex 與 MacBook Pro 舊版暫緩。
+- 全域 handoff 六檔：Mac mini 三工具已同步 12-17 最新版；Windows agy（`~/.gemini/config/skills/handoff/`）12-17 新裝；Windows Claude Code／Codex 12-18 使用者同意後更新為部署包最新版（六檔逐字相同，舊檔備份在該 session 的暫存區，舊的 `reasons.md` 留在原位）；MacBook Pro 舊版暫緩。
 - 部署清單 .git/deployed-projects.json 不提交。隔離環境見 experiments/handoff-ab/README.md。
 
 ## 專案驗證與期望快照
