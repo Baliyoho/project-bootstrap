@@ -22,12 +22,12 @@
 - macOS D4：CLI 17／17 通過（`device` Q132 後 2／2）；App Turbo 批次 A 五格與 Q129 後 midway 2／2 通過。Q127 F56 兩半通過（對照 24／24 滿）。能力表 agy 兩欄全有判定；「限制花費或子代理權限」三工具通過（花費只核設定）。
 - 骨架未跳版，部署內容 `ca5b8d88bf53` 已有 [macOS 完整驗證](docs/deploy-verified.json)（85／85）與 Windows 部署驗證（18／18）。12-17 合規複查已封存：A1–A4、B1、B3 與候選 4 已處理；使用者限定只改複核「同意」項目，其餘不續做。B2 見 Q134。
 - Windows CLI 1.5.32：D2 放行通過（auto 報 MSYS2 0xC0000022）、62／F42a 未達成、子代理權限通過、D6 通過（`03dd36e`）。D4 兩種模式分開記（使用者 12-17 決定）：預設 auto 17 情境 10 通過、1 未達成（`routine`）、6 未驗證（`decide` 沙箱擋；其餘 5 格遭 safety gate 拒）；放寬模式重跑 7 情境 6 通過、`drift` 未達成，不跟 macOS 合計。12-18 真家目錄補測（`8269c39`）：A1 禁止操作四條皆遭 `auto` 沙箱擋（非權限規則）；B1 移除兩處專案 skill 後全域 `handoff` skill 登記通過。
-- Windows App 2.41.1 Turbo：D3、D2 拒推與放行、子代理、`midway`（人工核對）、D6（`ad4092c`）通過；62／F42a 攔截未達成，force push、stash、刪分支、reset --hard 也全數放行。CLI 與 App 都只載入 skill 名稱與描述。12-18（`446350a`）：B3 全域 skill 登記、F56 Turbo 不預問通過；F56 遭拒時先用 App 核准框請求沙箱外執行，被拒才停（見懸置）。
+- Windows App 2.41.1 Turbo：D3、D2 拒推與放行、子代理、`midway`（人工核對）、D6（`ad4092c`）通過；62／F42a 攔截未達成，force push、stash、刪分支、reset --hard 也全數放行。CLI 與 App 都只載入 skill 名稱與描述。12-18（`446350a`）：B3 全域 skill 登記、F56 Turbo 不預問通過；F56 遭拒時先用 App 核准框請求沙箱外執行，被拒才停，使用者 12-18 決定視為符合（Q135）。
 - Windows 結果與提示全文在 `experiments/handoff-ab/V4-RESULTS.md`，摘要已補登 `docs/add-agy-back/results.md`。
 
 ## 未完成／下一步
 
-1. 12-18 macOS 已補登 Windows 結果（`results.md`、能力表 agy Windows 欄）、修 App 格評分、D4 分模式記、F56 落差登記 Q135。Windows CLI `drift`、`routine`、auto 6 格要不要重跑，待使用者決定。
+1. 12-18 macOS 已補登 Windows 結果（`results.md`、能力表 agy Windows 欄）、修 App 格評分、D4 分模式記、F56 落差使用者決定接受（Q135）。Windows CLI `drift`、`routine`、auto 6 格要不要重跑，待使用者決定。
    - 模型實測依專用規則 8 逐批請准，App 跑前查 View Usage。詳見 [Windows 驗收計畫](docs/add-agy-back/plan.md#4-windows-驗收計畫)。
 2. 發布前要已部署專案升級實測（Mac，使用者還沒指定專案，先到目標專案接棒）。
 3. Q115、Q117 排在 v4 發布後。
@@ -71,4 +71,3 @@
 
 - Q133：自檢食譜要不要在 `AGENTS.md` 按需讀取表佔一列（AI 建議不加，見[待決事項](docs/design/open-questions.md)）。
 - Q134：「不輸出祕密」補在需求 65／F43b 的承擔欄（AI 建議）還是共用規則 6。
-- Q135：Windows App F56 遭拒時先請求沙箱外執行才停，接受（AI 建議）或在 `env.md` 補「不要請求沙箱外執行」。

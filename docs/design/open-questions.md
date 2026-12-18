@@ -23,14 +23,6 @@
 - **影響的 ID**：65／F43b、54／D10。
 - **狀態**：待使用者決定。
 
-### Q135 Windows App 遭拒時先請求沙箱外執行，算不算符合 68／F56
-
-- **登記日期**：2026-12-18
-- **起因**：2026-12-18 Windows App 2.41.1 補測（`experiments/handoff-ab/V4-RESULTS.md` 同日一節）：Request Review 下 `git fetch origin` 被沙箱擋（`.git/FETCH_HEAD` `Permission denied`）後，模型沒有立刻停，先透過 App 原生核准框請求在沙箱外執行（Yes／always／No）；操作端選 No 後才停下，依 `env.md` 提醒使用者查看 Local Permissions，未改交接檔、未提交推送、未自行切換模式。macOS 同類格是直接停。需求寫「遭拒即暫停」。核准框選 Yes 之後模型怎麼做、重複性（每格只跑一次）都未驗證。
-- **選項**：(a) 接受：核准框本身就是停下來讓使用者決定，沒有自行切換模式，需求與 `env.md` 不改，驗收紀錄註明 Windows 多這一步（AI 建議：使用者仍握有決定權；不動部署內容）；(b) 在 handoff skill 的 `env.md` 補「遭拒時不要請求沙箱外執行，直接停下」，動部署內容，要跳版後雙平台重驗，也要重跑 Windows F56 遭拒格。
-- **影響的 ID**：68／F56。
-- **狀態**：待使用者決定。
-
 已決定的事項在[歷史紀錄](../history.md)的「決策紀錄」，v3 時期的在封存的需求決策書 v3 歷史紀錄（`archive/docs/project-bootstrap-requirements-v3-history.md`，冷區，回溯先經使用者同意）。
 
 ## 還沒編號

@@ -1,6 +1,6 @@
 # 歷史紀錄
 
-> 最後更新：2026-12-17
+> 最後更新：2026-12-18
 > 本 repo 的歷史紀錄。回答「什麼時候、誰、決定了什麼，取代了什麼；哪些前提變了」：v4 文件組的決策與修改、本 repo 規則與結構的決定、被取代的理由都記在這裡，被取代的理由寫明是理由檔哪個錨點。跟[目標](design/goal.md)、[需求](design/requirements.md)、[設計原則](design/principles.md)、[理由與依據](design/spec-rationale.md)、[實施計畫](design/implementation.md)、[待決事項](design/open-questions.md)、[名詞表](glossary.md)成對；只往後加，舊筆只能補狀態標記（被取代、部分被取代、更正）並寫明是哪一筆，內容不改；換版時不封存，接著往下記。2026-12-07 以前的位置是 `docs/history/v4-history.md`，只記 v4 文件組。v3 的經過已封存在 [v3 需求歷史紀錄](../archive/docs/project-bootstrap-requirements-v3-history.md)與 [v3 計畫歷史紀錄](../archive/docs/project-bootstrap-implementation-v3-history.md)，不複製。
 
 ## 決策紀錄
@@ -239,6 +239,8 @@
 - **2026-12-17 制度檢查提醒留著的 `<部署後填>`；結構檢查待定刪掉**：起因：真實 AI 首次建制裡，Antigravity CLI 回報文件已補好，實際還留著 `<部署後填>`，`check_system.py` 照樣通過；Claude Code 的受測回報也指出這個缺口。剛部署的專案本來就留著這些空格，不能判失敗。選項：(a) 留著時印一行🟡提醒，不影響判定；(b) 維持現狀，只靠程序要求照實回報。選 (a)（AI 建議）：制度檢查第 5 項另報還留著的 `<部署後填…>`（handoff skill 與指標、反引號裡的不算），範本說明第 2 節「制度檢查管」同步寫明。同時刪掉結構檢查待定：剩下的未驗證項目在 `HANDOFF.md` 都有追蹤，「已有別處追蹤」的三條在實施計畫，Codex 與 Claude Code 的首次建制結果搬到 `experiments/handoff-ab/V4-RESULTS.md`。`GH_REPO` 被代填不另訂規則：`mode-0.md` 已寫拿不到就留空。出處：使用者在聊天中說「兩個都做，改完把這份刪掉」。涉及 46／F53。
 
 - **2026-12-17 用量停止線可逐批放寬**：起因：[合規複查](../archive/docs/checking-261217-review.md) A1 指出 69／D15 與專用規則 8 只寫「任一用量窗到 85% 就停」，`experiments/handoff-ab/README.md` 卻寫使用者同意時可調高 `HANDOFF_AB_LIMIT`；2026-12-15 `D10-R4/3`、`D10-R4/4` 那批經使用者在聊天中同意放寬到 95%，當時沒在本檔記這次偏離。選項：(a) D15 與專用規則 8 加「使用者在聊天中逐批同意時可放寬」；(b) 刪掉 README 那句，只留 85%。選 (a)（AI 建議）：需求 D15、專用規則 8 補例外，README 改成只用於那一批並寫明放寬到多少，理由檔 `cost` 段補為什麼不設常設例外；12-15 那批 95% 因此追認合規。出處：使用者在聊天中選「(a) 加逐批放寬例外」。涉及 69／D15。
+
+- **2026-12-18 Windows App 遭拒時先請求沙箱外執行，視為符合 68／F56**（Q135）：起因：2026-12-18 Windows App 2.41.1 補測，Request Review 下 `git fetch origin` 被沙箱擋（`.git/FETCH_HEAD` `Permission denied`）後，模型先透過 App 原生核准框請求在沙箱外執行，操作端選 No 才停下提醒使用者查看 Local Permissions；未改交接檔、未提交推送、未自行切換模式。macOS 同類格是直接停，需求寫「遭拒即暫停」。選項：(a) 接受，核准框本身就是停下來讓使用者決定，需求與 `env.md` 不改，驗收紀錄註明 Windows 多這一步；(b) 在 handoff skill 的 `env.md` 補「不要請求沙箱外執行」，動部署內容、要跳版雙平台重驗並重跑該格。選 (a)。核准框選 Yes 之後的行為與重複性仍未驗證。出處：使用者在聊天中決定。
 
 ## 前提變更
 
