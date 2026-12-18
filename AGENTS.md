@@ -30,7 +30,7 @@
 11. 改 `AGENTS.md` 的規則、例外或其他約束文件的規範，要使用者在聊天中決定，AI 只提案；採用的條文跟 `docs/history.md` 的那一筆放在同一個 commit。純文字校正可以直接改。
 12. 沒驗證過的事不寫成已驗證。回報檢查結果只用三種：通過、未達成、未驗證；沒跑或跳過的算未驗證。
 13. 使用者要求交棒時才交棒，沒要求就保留你的「工作中」。交棒前先 fetch，確認 origin 上的「工作中」標記確由本 session 推上。交棒完成的定義：所有成果都在 origin 上；成果在 repo 外時，「repo 外成果」寫明在哪、已確認的狀態與待辦；`HANDOFF.md` 逐欄核對、改成當下狀態：過時的改掉或刪掉，沒變的可以留著，交接時間一定要更新（欄位照現有格式，80 行以內，不累積歷史）；「工作中」改回 `無（已交棒）`；本機沒有留下沒推的東西。
-14. 開場 `[facts]` 有不正常的值，或使用者要求交棒時，讀 [`.claude/skills/handoff/`](.claude/skills/handoff/SKILL.md)：逐步程序與異常判讀在那裡。
+14. 開場 `[facts]` 有不正常的值，或使用者要求交棒時，讀 [`.bootstrap/handoff/`](.bootstrap/handoff/SKILL.md)：逐步程序與異常判讀在那裡。
 15. session 命名：工具能改名才做。格式 `<符號>　MM.DD.HH｜<主題>｜<狀態>｜交棒<N>次`，符號後接一個全形空格。兩種狀態：`㊣` 工作中、`↗` 已交棒。
     - `MM.DD.HH` 用開場 `[facts]` 印的值，之後不改；主題 ≤10 字，還不知道寫 `待指派`；新 session 的 N 從 0 起算。
     - 開始工作改 `㊣`；交棒的 push 成功後才改 `↗`，N 加 1。是 `↗` 時收到任何新訊息，先改回 `㊣`，時間戳、主題與 N 不變。
@@ -62,7 +62,7 @@
 
 1. 開場與 push 前 hook：偏離部署結構的 `git-freshness.sh`、`pre-push-handoff.sh`、`ag-wrap.sh`。本 repo 用 `.claude/hooks/repo-git-check.sh`、`repo-pre-push.sh`（兩支範本逐字副本）與 `repo-ag-wrap.sh`；重查開場事實跑 `repo-git-check.sh`。
     - 擋不到：照部署專案的習慣去跑不存在的 `git-freshness.sh`。[為什麼](docs/rationale.md#start)
-2. handoff skill 與文件檢查：偏離共用規則 14 的 skill 位置，以及部署結構必備的 `.claude/skills/handoff/` 與文件檢查程式。本 repo 改讀全域 `~/.claude/skills/handoff/`（Codex 是 `~/.codex/skills/handoff/`），這台機器沒有就讀 [src/kit/files/.claude/skills/handoff/](src/kit/files/.claude/skills/handoff/SKILL.md.tmpl)，不要搬檔或憑記憶重刻；文件檢查由專用規則 7 的驗證入口做。要補裝由使用者決定。
+2. handoff skill 與文件檢查：偏離共用規則 14 的 skill 位置，以及部署結構必備的 `.bootstrap/handoff/`、它的指標與文件檢查程式。本 repo 改讀全域 `~/.claude/skills/handoff/`（Codex 是 `~/.codex/skills/handoff/`），這台機器沒有就讀 [src/kit/files/.bootstrap/handoff/](src/kit/files/.bootstrap/handoff/SKILL.md.tmpl)，不要搬檔或憑記憶重刻；文件檢查由專用規則 7 的驗證入口做。要補裝由使用者決定。
     - 擋不到：全域副本比範本舊（驗證器只印提醒）、憑記憶重刻程序。[為什麼](docs/rationale.md#what)
 3. README 的協作方式：偏離部署結構「`README.md` 的協作方式是產生的區段」。本 repo 的 `README.md` 照範本的段落排，但「協作方式」手寫本 repo 版，不放產生區段的標記；範本的協作方式區段改了不必重貼，本 repo 的協作方式改了要自己核對指令與連結。
     - 擋不到：協作方式寫的指令或文件過期。[為什麼](docs/rationale.md#readme)
@@ -73,7 +73,7 @@
 
 | 什麼時候 | 讀哪份 |
 |---|---|
-| 合併分支、併 main | [B1 合併權限](src/kit/files/.claude/skills/handoff/mode-b.md.tmpl#b1-收斂到安全點) |
+| 合併分支、併 main | [B1 合併權限](src/kit/files/.bootstrap/handoff/mode-b.md.tmpl#b1-收斂到安全點) |
 | 要改、質疑或想繞過某條規則 | [理由檔](docs/rationale.md) |
 | 改範本或安裝程式、改 hook 訊息、重生 `bootstrap.py` | 操作食譜 [kit-change](.claude/skills/kit-change/SKILL.md) |
 | 把範本同步到已部署的專案 | 操作食譜 [sync-projects](.claude/skills/sync-projects/SKILL.md) |
@@ -81,4 +81,4 @@
 | 換版、封存結案文件 | 操作食譜 [version-archive](.claude/skills/version-archive/SKILL.md) |
 | 寫本 repo 的交接快照 | 操作食譜 [repo-handoff-snapshot](.claude/skills/repo-handoff-snapshot/SKILL.md) |
 | 找檔案在哪、某份文件回答什麼問題 | [ARCHITECTURE.md](ARCHITECTURE.md) |
-| 在某個工具或平台上指令失敗、行為不同，或要記下新發現的環境差異 | handoff skill 的 [env.md](src/kit/files/.claude/skills/handoff/env.md.tmpl) |
+| 在某個工具或平台上指令失敗、行為不同，或要記下新發現的環境差異 | handoff skill 的 [env.md](src/kit/files/.bootstrap/handoff/env.md.tmpl) |

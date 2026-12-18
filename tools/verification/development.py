@@ -520,7 +520,7 @@ def step_kit_source():
     bad = build_kit.marker_problems(files, owners, version)
     cases = []
     if not bad:
-        hook = '.claude/hooks/git-freshness.sh'
+        hook = '.bootstrap/hooks/git-freshness.sh'
         cases = [
             ('hook 標記落後', build_kit.marker_problems(
                 dict(files, **{hook: files[hook].replace('v' + version, 'v2000-01-01', 1)}), owners, version)),
@@ -546,7 +546,7 @@ def global_skill_problems(home, templates):
     """家目錄的兩份全域 handoff skill 跟範本範本比對（2026-11-18 使用者指定）。
 
     回傳 (已安裝的目錄, 問題)。templates 是 {檔名: 內容}，取自 src/kit 的
-    `.claude/skills/handoff/*.tmpl`（這六個範本沒有佔位符，部署出去就是原文）。
+    `.bootstrap/handoff/*.tmpl`（這六個範本沒有佔位符，部署出去就是原文）。
     比對整份內容而不只看 `source:` 版本號：同版號但內容不同也算過期。
     """
     installed, problems = [], []
@@ -576,7 +576,7 @@ def global_skill_problems(home, templates):
 def step_global_skill():
     """只提醒、不影響結束碼（使用者 2026-11-18 選定）；兩份都沒裝印 skip。"""
     title = '全域 handoff skill 跟範本同版'
-    folder = ROOT / 'src/kit/files/.claude/skills/handoff'
+    folder = ROOT / 'src/kit/files/.bootstrap/handoff'
     templates = {p.name[:-len('.tmpl')]: p.read_text(encoding='utf-8')
                  for p in sorted(folder.glob('*.tmpl'))}
     with tempfile.TemporaryDirectory() as raw:
@@ -601,7 +601,7 @@ def step_global_skill():
     if not installed:
         record('SKIP', title, '本機沒有 ~/%s 也沒有 ~/%s' % GLOBAL_SKILL_DIRS)
     elif problems:
-        record('NOTE', title, '；'.join(problems) + '。要重裝：把 src/kit/files/.claude/skills/handoff/ '
+        record('NOTE', title, '；'.join(problems) + '。要重裝：把 src/kit/files/.bootstrap/handoff/ '
                '的六個範本去掉 .tmpl 覆蓋過去（%d 個負向測試）' % len(cases))
     else:
         record('OK', title, '%s 六個檔跟範本逐字相同；%d 個負向測試' % ('、'.join(installed), len(cases)))

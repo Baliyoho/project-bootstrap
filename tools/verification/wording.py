@@ -443,7 +443,7 @@ def step_flow_contract(dest, tmp):
     write_lf(work / 'file', 'local\n')
     must(['commit', '-qam', 'local'], work)
     # 本 repo 的 repo-git-check.sh 是 3.10 的逐字副本（「本 repo 開場 hook」逐位元組比對），不重跑。
-    scripts = [('部署 hook', read_lf(dest / '.claude/hooks/git-freshness.sh'))]
+    scripts = [('部署 hook', read_lf(dest / '.bootstrap/hooks/git-freshness.sh'))]
     issues = []
     # 2026-11-13（v3 D12）：部署出去的 hook 只報事實，「停下來」寫在 AGENTS.md 的共用規則 3；
     # 不准建議 rebase。
@@ -579,7 +579,7 @@ ENTRY_MUST = (
 SHARED_MUST = (
     '## 共用制度', '### 協作目標', '### 環境事實', '### 共用規則',
     '本機的檔案可能是舊的', '唯一的訊號是 origin 上 `HANDOFF.md` 的「工作中」那一行',
-    '`[facts]`', '開場 `[facts]` 有不正常的值，或使用者要求交棒時', '.claude/skills/handoff/',
+    '`[facts]`', '開場 `[facts]` 有不正常的值，或使用者要求交棒時', '.bootstrap/handoff/',
     'session 命名：工具能改名才做',
     '要先推成你自己', '推不上去就不算', '只讀、只回答問題的 session 不寫',
     '「工作分支」寫了分支名，就在那條分支上做', '`main` 上的測試要一直是過的',
@@ -603,7 +603,7 @@ SHARED_MUST = (
     '各寫一行 `session：<實際標題>`', '`session：不適用：<原因>；交棒<N>次`',
 )
 MODE_A_MUST = (
-    '印出幾行 `[facts]`', 'bash .claude/hooks/git-freshness.sh', '不要自己判斷「大概沒事」', '`mode-a-stop.md`',
+    '印出幾行 `[facts]`', 'bash .bootstrap/hooks/git-freshness.sh', '不要自己判斷「大概沒事」', '`mode-a-stop.md`',
     '切換後重做 A1', '都不能寫成通過',
     'session：㊣　<MM.DD.HH｜主題>｜工作中｜交棒<N>次（已改）／不適用：<本工具不能改名>；交棒<N>次',
     '只讀、只問問題的 session 不寫開工標記', '**工具欄不能省**', '遠端 SHA 跟 A1 記下的不同就停',

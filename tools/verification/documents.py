@@ -681,9 +681,10 @@ def step_requirement_pairs():
 
 # 本 repo 跟部署結構刻意不同的地方（AGENTS.md 例外 1、2，ARCHITECTURE.md「共用結構」）：結構核對報這幾樣不算問題。
 REPO_STRUCTURE_OK = (
-    '.agents/hooks.json', '.claude/hooks/ag-wrap.sh',
-    '.claude/hooks/git-freshness.sh', '.claude/hooks/pre-push-handoff.sh', '.claude/skills/handoff/',
-    '.agents/skills/handoff/', 'tools/verify_state.py', 'tools/check_system.py')
+    '.agents/hooks.json', '.bootstrap/hooks/ag-wrap.sh',
+    '.bootstrap/hooks/git-freshness.sh', '.bootstrap/hooks/pre-push-handoff.sh', '.bootstrap/hooks/codex-hook.cmd',
+    '.bootstrap/handoff/', '.claude/skills/handoff/', '.agents/skills/handoff/',
+    '.bootstrap/self-check/', 'tools/verify_state.py', 'tools/check_system.py')
 REPO_HEADINGS_OK = ()
 # 舊筆文字被改、逐筆核對過可以放行的 commit：{完整 hash: 理由}；已推送的 commit 改不掉，只能核對後列在這裡。
 HISTORY_EDITS_REVIEWED = {}
@@ -756,7 +757,7 @@ def step_repo_documents():
 
 
 SOURCE_EXCEPTIONS = (
-    ('handoff skill', '.claude/skills/handoff/SKILL.md'),
+    ('handoff skill', '.bootstrap/handoff/SKILL.md'),
     ('check_system.py', 'tools/check_system.py'),
 )
 

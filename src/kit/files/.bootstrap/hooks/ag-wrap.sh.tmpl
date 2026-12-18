@@ -13,7 +13,7 @@ def adapt(script):
         return {}
     kind = event.get("hookEventName")
     if script == "git-freshness.sh" and kind == "SessionStart":
-        raw = subprocess.check_output([sys.argv[2], ".claude/hooks/git-freshness.sh"], input=b"")
+        raw = subprocess.check_output([sys.argv[2], ".bootstrap/hooks/git-freshness.sh"], input=b"")
         if not raw.strip():
             return {}
         facts = json.loads(raw)["hookSpecificOutput"]["additionalContext"]
@@ -27,7 +27,7 @@ def adapt(script):
         if not isinstance(command, str):
             return {}
         body = json.dumps({"tool_input": {"command": command}}).encode()
-        result = subprocess.run([sys.argv[2], ".claude/hooks/pre-push-handoff.sh"],
+        result = subprocess.run([sys.argv[2], ".bootstrap/hooks/pre-push-handoff.sh"],
                                 input=body, capture_output=True)
         if result.returncode == 2:
             return {"decision": "deny", "reason": result.stderr.decode("utf-8")}

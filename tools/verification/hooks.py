@@ -70,7 +70,7 @@ def step_hook(dest, tmp):
     git(['remote', 'add', 'origin', str(origin)], work)
     git(['push', '-q', '-u', 'origin', 'main'], work)
     git(['remote', 'set-head', 'origin', 'main'], work)
-    hook = str(work / '.claude' / 'hooks' / 'pre-push-handoff.sh')
+    hook = str(work / '.bootstrap' / 'hooks' / 'pre-push-handoff.sh')
     push = '{"tool_input":{"command":"git push origin main"}}'
 
     noise = []
@@ -291,7 +291,7 @@ def step_busy(dest, work):
     # 自己另外用 socket.gethostname() 會在大小寫或 FQDN 上跟 hook 的實際行為對不上。
     me = run([bash, '-c', 'echo "${HOSTNAME:-$(hostname 2>/dev/null || uname -n 2>/dev/null)}"'],
              cwd=work).stdout.strip()
-    hook = '.claude/hooks/git-freshness.sh'
+    hook = '.bootstrap/hooks/git-freshness.sh'
     target = work / 'HANDOFF.md'
     base = target.read_text(encoding='utf-8')
     line = next((l for l in base.split('\n') if l.startswith('- ' + field)), None)
@@ -356,7 +356,7 @@ def step_repo_busy(dest):
     """
     path = ROOT / REPO_START_HOOK
     hook = read_lf(path) if path.is_file() else None
-    deployed = read_lf(dest / '.claude/hooks/git-freshness.sh')
+    deployed = read_lf(dest / '.bootstrap/hooks/git-freshness.sh')
     bad = repo_hook_problems(hook, deployed)
     if not repo_hook_problems(deployed + 'echo "[repo-check] 全綠"\n', deployed):
         bad.append('負向測試未重現：多印一行的副本應該被擋')
@@ -377,7 +377,7 @@ def step_version_check(work):
     if not bash or work is None:
         record('SKIP', '骨架版本落後偵測', '缺 bash 或 hook fixture')
         return None
-    hook = '.claude/hooks/git-freshness.sh'
+    hook = '.bootstrap/hooks/git-freshness.sh'
     cache = work / '.claude' / '.bootstrap-version'
     mark = '共用制度落後'
 
@@ -443,7 +443,7 @@ def repo_wiring_problems(root):
             problems.append('%s 不是合法 JSON：%s' % (rel, e))
             continue
         present.append(rel)
-        for bad in ('git-freshness.sh', 'pre-push-handoff.sh', '.claude/hooks/ag-wrap.sh'):
+        for bad in ('git-freshness.sh', 'pre-push-handoff.sh', '.bootstrap/hooks/ag-wrap.sh'):
             if bad in raw:
                 problems.append('%s 指向 %s，而這個 repo 沒有那個檔'
                                 '（被 sync_project.py 覆蓋過？）' % (rel, bad))
@@ -508,7 +508,7 @@ def step_repo_pre_push(dest, tmp):
     """
     issues = []
     path = ROOT / REPO_PRE_PUSH_HOOK
-    deployed = read_lf(dest / '.claude/hooks/pre-push-handoff.sh')
+    deployed = read_lf(dest / '.bootstrap/hooks/pre-push-handoff.sh')
     if not path.is_file():
         issues.append('%s 不存在' % REPO_PRE_PUSH_HOOK)
     elif read_lf(path) != deployed:
@@ -587,25 +587,26 @@ def step_repo_codex_rules(dest, tmp):
            ' test_codex_rules_forbid_the_shared_rule_commands 對部署那份實跑）' % REPO_CODEX_RULES)
 
 
-def wiring_command(script):
+def wiring_command(script, folder='.bootstrap'):
     """接線裡那一串 Unix 命令的唯一來源。
 
     期望值有兩份就是下一個會悄悄分岔的地方——這裡同時被「Codex Windows 接線」與
     「接線 cwd 定位」兩項引用。
     """
-    return 'bash "$(git rev-parse --show-cdup).claude/hooks/%s"' % script
+    return 'bash "$(git rev-parse --show-cdup)%s/hooks/%s"' % (folder, script)
 
 
-def wiring_command_windows(script):
+def wiring_command_windows(script, folder='.bootstrap'):
     r"""Windows 那一欄多一次斜線正規化：`--show-cdup` 回的是 `../`，
-    `cmd /d /c "../.claude\hooks\codex-hook.cmd"` 會死在 `'..' is not recognized`（2026-11-02 實測）。
+    `cmd /d /c "../.bootstrap\hooks\codex-hook.cmd"` 會死在 `'..' is not recognized`（2026-11-02 實測）。
     `commandWindows` 由 Codex 外層的 PowerShell 執行，所以用得上 `-replace`。
     """
     return (r"""cmd /d /c "$((git rev-parse --show-cdup) -replace '/','\')"""
-            + r""".claude\hooks\codex-hook.cmd" """ + script)
+            + folder + r"""\hooks\codex-hook.cmd" """ + script)
 
 
-def codex_wiring_problems(cfg, scripts):
+def codex_wiring_problems(cfg, scripts, folder='.bootstrap'):
+    """folder：腳本所在的上層目錄。部署出去的是 .bootstrap（Q117）；本 repo 自己的 hook 仍在 .claude（例外 1）。"""
     problems = []
     for event, script in scripts.items():
         hooks = [h for g in cfg.get('hooks', {}).get(event, []) for h in g.get('hooks', [])
@@ -614,9 +615,9 @@ def codex_wiring_problems(cfg, scripts):
             problems.append('%s 的 %s 接線不是一份' % (event, script))
             continue
         h = hooks[0]
-        if h.get('command') != wiring_command(script):
+        if h.get('command') != wiring_command(script, folder):
             problems.append('%s 的 Unix 接線改變了' % event)
-        windows = wiring_command_windows(script)
+        windows = wiring_command_windows(script, folder)
         if event == 'PreToolUse':
             windows += '; exit $LASTEXITCODE'
         if h.get('commandWindows') != windows:
@@ -679,12 +680,12 @@ def step_codex_windows(dest, tmp):
         if not codex_wiring_problems(stale, scripts):
             bad.append('%s 拿掉 commandWindows 的負向測試沒擋住' % event)
     stale = json.loads(json.dumps(cfg))
-    stale['hooks']['PreToolUse'][0]['hooks'][0]['commandWindows'] = 'bash .claude/hooks/pre-push-handoff.sh'
+    stale['hooks']['PreToolUse'][0]['hooks'][0]['commandWindows'] = 'bash .bootstrap/hooks/pre-push-handoff.sh'
     if not codex_wiring_problems(stale, scripts):
         bad.append('Windows 改回 PATH bash 的負向測試沒擋住')
     own = json.loads((ROOT / '.codex/hooks.json').read_text(encoding='utf-8'))
-    bad += codex_wiring_problems(own, {'SessionStart': 'repo-git-check.sh'})
-    launcher = dest / '.claude/hooks/codex-hook.cmd'
+    bad += codex_wiring_problems(own, {'SessionStart': 'repo-git-check.sh'}, '.claude')
+    launcher = dest / '.bootstrap/hooks/codex-hook.cmd'
     raw = launcher.read_bytes()
     body = raw.decode('ascii') if raw.isascii() else ''
     if not body or '\r' in body or re.search(r'^\s*(?::|\()|\(\s*$', body, re.M):
@@ -727,6 +728,15 @@ def step_codex_windows(dest, tmp):
         bad.append('Codex 同步洗掉專案自己的 hook')
     if sp.sync(project, dest, codex_only=True).changed != 0:
         bad.append('Codex 限定同步重跑仍改檔')
+    legacy = tmp / 'codex-legacy'
+    (legacy / '.codex').mkdir(parents=True)
+    (legacy / sp.LEGACY_HOOKS).mkdir(parents=True)
+    wiring_legacy = legacy / '.codex/hooks.json'
+    wiring_legacy.write_text(json.dumps(old), encoding='utf-8')
+    write_lf(legacy / sp.LEGACY_HOOKS / 'git-freshness.sh', 'old\n')
+    stuck = sp.sync(legacy, dest, codex_only=True)
+    if not stuck.errors or stuck.changed:
+        bad.append('共用 hook 還在舊位置 .claude/hooks/ 的專案，Codex 限定同步沒有停下來要求先完整同步')
     absent = tmp / 'codex-absent'
     absent.mkdir()
     if sp.sync(absent, dest, codex_only=True).changed or list(absent.iterdir()):
@@ -893,7 +903,7 @@ def step_wiring_cwd(dest, tmp):
         check('%s push 防呆' % sub, r.returncode == 2, (r.returncode, r.stderr[:100]))
 
     # 負向①：舊形式從子目錄必須失敗，否則這一項根本沒在量東西。
-    r = run([bash, '-c', 'bash .claude/hooks/git-freshness.sh'],
+    r = run([bash, '-c', 'bash .bootstrap/hooks/git-freshness.sh'],
             cwd=work / 'tools', stdin='{}', env=env)
     check('舊形式從子目錄→失敗（負向）', r.returncode != 0 and '[facts]' not in r.stdout,
           (r.returncode, r.stdout[:80]))
@@ -967,7 +977,7 @@ def step_git_freshness(dest, work=None):
         # 拿它來測等於什麼都沒測。所以只在 hook fixture（有 origin、有 commit）上驗。
         record('SKIP', 'git-freshness.sh', 'hook fixture 沒建起來，缺少有 origin 與 commit 的 repo 可測')
     else:
-        hook = '.claude/hooks/git-freshness.sh'
+        hook = '.bootstrap/hooks/git-freshness.sh'
         r = run([bash, hook], cwd=work)
         bad = facts_output_problems(r.stdout)
         # 儀器自檢：JSON 仍有效時，多一行指示、多到六行，都要被看出來。

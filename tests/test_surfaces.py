@@ -13,7 +13,7 @@ from project_bootstrap.surfaces import AdapterError
 
 # Fixtures moved here from the archived selftest tests on 2026-11-18 (decision v3 Q46).
 SETTINGS = {'hooks': {'SessionStart': [{'hooks': [
-    {'type': 'command', 'command': 'bash "$(git rev-parse --show-cdup).claude/hooks/git-freshness.sh"'}]}]}}
+    {'type': 'command', 'command': 'bash "$(git rev-parse --show-cdup).bootstrap/hooks/git-freshness.sh"'}]}]}}
 # A tool the capability matrix does not list.
 UNLISTED = 'unknown-cli'
 
@@ -139,9 +139,9 @@ if __name__ == '__main__':
 
 
 PUSH_SETTINGS = {'hooks': {'PreToolUse': [{'matcher': 'Bash|PowerShell', 'hooks': [
-    {'type': 'command', 'command': 'bash "$(git rev-parse --show-cdup).claude/hooks/pre-push-handoff.sh"'}]}]}}
+    {'type': 'command', 'command': 'bash "$(git rev-parse --show-cdup).bootstrap/hooks/pre-push-handoff.sh"'}]}]}}
 PUSH_CODEX = {'hooks': {'PreToolUse': [{'hooks': [
-    {'type': 'command', 'command': 'bash "$(git rev-parse --show-cdup).claude/hooks/pre-push-handoff.sh"'}]}]}}
+    {'type': 'command', 'command': 'bash "$(git rev-parse --show-cdup).bootstrap/hooks/pre-push-handoff.sh"'}]}]}}
 
 
 class PushAdapterTests(unittest.TestCase):
@@ -233,7 +233,7 @@ class StderrTests(unittest.TestCase):
 
 
 AUTH = 'Triggers on 接棒、建立交接機制。'
-POINTER_BODY = '**權威版：[`.claude/skills/handoff/SKILL.md`](../../../.claude/skills/handoff/SKILL.md)**\n'
+POINTER_BODY = '**權威版：[`.bootstrap/handoff/SKILL.md`](../../../.bootstrap/handoff/SKILL.md)**\n'
 
 
 def skill(description, body='# 入口\n'):
@@ -248,8 +248,9 @@ class ProcedureTests(unittest.TestCase):
         self.project, self.home = self.tmp / 'p', self.tmp / 'home'
         self.put('AGENTS.md', '# AGENTS\n')
         self.put('CLAUDE.md', '@AGENTS.md\n')
-        self.put('.claude/skills/handoff/SKILL.md', skill(AUTH))
-        self.put('.claude/skills/handoff/mode-a.md', 'A\n')
+        self.put('.bootstrap/handoff/SKILL.md', skill(AUTH))
+        self.put('.bootstrap/handoff/mode-a.md', 'A\n')
+        self.put('.claude/skills/handoff/SKILL.md', skill(AUTH, POINTER_BODY))
         self.put('.agents/skills/handoff/SKILL.md', skill(AUTH, POINTER_BODY))
 
     def tearDown(self):
@@ -280,7 +281,7 @@ class ProcedureTests(unittest.TestCase):
 
     def test_pointer_needs_an_existing_target(self):
         self.put('.agents/skills/handoff/SKILL.md',
-                 skill(AUTH, POINTER_BODY.replace('(../../../.claude/skills/handoff/', '(../../../.claude/skills/gone/')))
+                 skill(AUTH, POINTER_BODY.replace('(../../../.bootstrap/handoff/', '(../../../.bootstrap/gone/')))
         with self.assertRaisesRegex(AdapterError, '不存在'):
             self.compare()
 

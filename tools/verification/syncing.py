@@ -62,7 +62,7 @@ def fixture_origin(project, claim=False):
 
 def wiring_preservation_problems(sp):
     """R01／R02：保存內容與觸發條件，不能只靠成功退出推定。"""
-    own = {'type': 'command', 'command': 'bash .claude/hooks/pre-push-handoff.sh'}
+    own = {'type': 'command', 'command': 'bash .bootstrap/hooks/pre-push-handoff.sh'}
     auth_group = {'matcher': 'Bash|PowerShell', 'hooks': [dict(own, timeout=30)]}
     auth = json.dumps({'hooks': {'PreToolUse': [auth_group]}})
     bad = []
@@ -135,7 +135,7 @@ def step_sync_safety(tmp):
     def J(o):
         return json.dumps(o, ensure_ascii=False, indent=2)
 
-    own = {'type': 'command', 'command': 'bash .claude/hooks/pre-push-handoff.sh'}
+    own = {'type': 'command', 'command': 'bash .bootstrap/hooks/pre-push-handoff.sh'}
     mine = {'type': 'command', 'command': 'echo project-own'}
     auth = J({'hooks': {'PreToolUse': [{'matcher': 'Bash|PowerShell',
                                         'hooks': [dict(own, timeout=30)]}]}})
@@ -171,7 +171,7 @@ def step_sync_safety(tmp):
 
     # ④ 分組方式跟權威版不同（兩支腳本擠在一組）→ 拒絕，不要在後面另外補一組，
     #    否則同一支腳本掛兩次：開場印兩遍、防呆跑兩次
-    other = {'type': 'command', 'command': 'bash .claude/hooks/git-freshness.sh'}
+    other = {'type': 'command', 'command': 'bash .bootstrap/hooks/git-freshness.sh'}
     lumped = J({'hooks': {'PreToolUse': [{'matcher': 'Bash', 'hooks': [own, other]}]}})
     merged, _, err = sp.merge_wiring(auth, lumped)
     if err is None:
@@ -183,7 +183,7 @@ def step_sync_safety(tmp):
     # ⑤ 只有 commandWindows 的 handler 也要算成骨架的（Codex 的 Windows 接線就是這形狀）
     if 'pre-push-handoff.sh' not in sp.handler_scripts(
             {'type': 'command', 'commandWindows':
-             'cmd /d /c "$((git rev-parse --show-cdup) -replace \'/\',\'\\\').claude\\hooks\\codex-hook.cmd" pre-push-handoff.sh; exit $LASTEXITCODE'}):
+             'cmd /d /c "$((git rev-parse --show-cdup) -replace \'/\',\'\\\').bootstrap\\hooks\\codex-hook.cmd" pre-push-handoff.sh; exit $LASTEXITCODE'}):
         bad.append('只有 commandWindows 的 handler 沒被認成骨架的')
 
     # ⑥ HANDOFF 舊節名「## 已完成」改名「## 目前進度」：註記保留、內文不動、新名不動
@@ -700,25 +700,25 @@ def sync_mode_problems(sp, dest, tmp):
         return result
     work = tmp / 'mode-upgrade'
     work.mkdir(parents=True, exist_ok=True)
-    wrapper = work / '.claude/hooks/git-freshness.sh'
+    wrapper = work / '.bootstrap/hooks/git-freshness.sh'
     wrapper.parent.mkdir(parents=True, exist_ok=True)
-    original = read_lf(dest / '.claude/hooks/git-freshness.sh')
+    original = read_lf(dest / '.bootstrap/hooks/git-freshness.sh')
     write_lf(wrapper, original + '\n# before upgrade\n')
     wrapper.chmod(0o755)
     must(['git', 'init', '-q', work.as_posix()])
     must(['git', 'config', 'core.filemode', 'true'], work)
     must(['git', 'add', '.'], work)
-    must(['git', 'update-index', '--chmod=+x', '.claude/hooks/git-freshness.sh'], work)
+    must(['git', 'update-index', '--chmod=+x', '.bootstrap/hooks/git-freshness.sh'], work)
     must(['git', 'commit', '-qm', 'before mode upgrade'], work)
     plan = sp.Plan()
-    plan.update(wrapper, '.claude/hooks/git-freshness.sh', original + '\n# after upgrade\n')
+    plan.update(wrapper, '.bootstrap/hooks/git-freshness.sh', original + '\n# after upgrade\n')
     bad = []
     copier = sp.shutil.copymode
     with mock.patch.object(sp.shutil, 'copymode', wraps=copier) as copied:
         done, error = sp.apply_plan(plan)
         if copied.call_args_list != [mock.call(wrapper, wrapper.with_name('git-freshness.sh.sync-tmp'))]:
             bad.append('替換前未複製既存 mode')
-    if error or done != ['.claude/hooks/git-freshness.sh'] or '# after upgrade' not in read_lf(wrapper):
+    if error or done != ['.bootstrap/hooks/git-freshness.sh'] or '# after upgrade' not in read_lf(wrapper):
         bad.append('升級內容未完成')
     if os.name == 'posix':
         if stat.S_IMODE(wrapper.stat().st_mode) != 0o755:

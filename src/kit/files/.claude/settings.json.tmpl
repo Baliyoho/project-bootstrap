@@ -61,7 +61,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$(git rev-parse --show-cdup).claude/hooks/git-freshness.sh\"",
+            "command": "bash \"$(git rev-parse --show-cdup).bootstrap/hooks/git-freshness.sh\"",
             "timeout": 30,
             "statusMessage": "檢查 git 是否與 origin 同步…"
           }
@@ -74,7 +74,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$(git rev-parse --show-cdup).claude/hooks/pre-push-handoff.sh\"",
+            "command": "bash \"$(git rev-parse --show-cdup).bootstrap/hooks/pre-push-handoff.sh\"",
             "timeout": 15
           }
         ]

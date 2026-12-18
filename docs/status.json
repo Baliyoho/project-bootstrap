@@ -1031,7 +1031,7 @@
       "next": "F56 條文或 Antigravity App 沙箱行為改變時，於兩平台重驗",
       "evidence": [
         {
-          "path": "src/kit/files/.claude/skills/handoff/env.md.tmpl",
+          "path": "src/kit/files/.bootstrap/handoff/env.md.tmpl",
           "scope": "Antigravity 桌面 App 的權限模式與沙箱阻擋處理"
         },
         {
@@ -1049,11 +1049,11 @@
       "next": "完成範本實裝、驗證器與測試，併入期 5 跳版做雙平台部署驗證",
       "evidence": [
         {
-          "path": "src/kit/files/.claude/skills/self-check/SKILL.md.tmpl",
+          "path": "src/kit/files/.bootstrap/self-check/SKILL.md.tmpl",
           "scope": "部署專案用結構與文件自檢、覆核與記決定程序"
         },
         {
-          "path": "src/kit/files/.claude/skills/self-check/report.tmpl.tmpl",
+          "path": "src/kit/files/.bootstrap/self-check/report.tmpl.tmpl",
           "scope": "部署專案用自檢報告固定版面範本"
         }
       ]

@@ -156,13 +156,13 @@ fi
 
 # 家目錄的 handoff skill 與專案那份不同：實測 Claude Code 2.1.321 會用家目錄那份蓋掉專案的同名 skill。逐檔比內容，只有一邊有的檔也算不同。
 home_skill=${HOME:-}/.claude/skills/handoff
-if [ -f .claude/skills/handoff/SKILL.md ] && [ -n "${HOME:-}" ] && [ -d "$home_skill" ]; then
+if [ -f .bootstrap/handoff/SKILL.md ] && [ -n "${HOME:-}" ] && [ -d "$home_skill" ]; then
   skill_diff=''
-  for f in .claude/skills/handoff/*.md "$home_skill"/*.md; do
+  for f in .bootstrap/handoff/*.md "$home_skill"/*.md; do
     [ -f "$f" ] || continue
     name=${f##*/}
     case " $skill_diff " in *" $name "*) continue ;; esac
-    cmp -s ".claude/skills/handoff/$name" "$home_skill/$name" || skill_diff="$skill_diff $name"
+    cmp -s ".bootstrap/handoff/$name" "$home_skill/$name" || skill_diff="$skill_diff $name"
   done
   [ -n "$skill_diff" ] && note "家目錄 ~/.claude/skills/handoff/ 與本專案的 handoff skill 不同（${skill_diff# }）；Claude Code 載入的是家目錄那份"
 fi

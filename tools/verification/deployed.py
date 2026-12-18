@@ -227,7 +227,7 @@ def step_check_system(dest):
 
 def ag_wiring_valid(data):
     def handler(script):
-        return {'type': 'command', 'command': 'git -c "alias.ag-hook=!exec /bin/bash" ag-hook .claude/hooks/ag-wrap.sh ' + script, 'timeout': 30}
+        return {'type': 'command', 'command': 'git -c "alias.ag-hook=!exec /bin/bash" ag-hook .bootstrap/hooks/ag-wrap.sh ' + script, 'timeout': 30}
 
     return data == {'project-handoff': {
         'enabled': True,
@@ -249,7 +249,7 @@ def step_ag_wiring(dest):
                 raise ValueError('沒擋下反例 ' + old)
         for shim in (dest / '.agents').glob('*.cmd'):
             shim.read_bytes().decode('ascii')
-        if not (dest / '.claude/hooks/ag-wrap.sh').is_file():
+        if not (dest / '.bootstrap/hooks/ag-wrap.sh').is_file():
             raise ValueError('缺轉接程式')
     except (OSError, ValueError) as exc:
         record('FAIL', title, str(exc))
@@ -604,7 +604,7 @@ def handoff_flow_case(dest, tmp, bash):
     origin, writer, reader = home / 'origin.git', home / 'writer', home / 'reader'
     home.mkdir()
     shutil.copytree(dest, writer, ignore=shutil.ignore_patterns('.git'))
-    hook_rel = '.claude/hooks/git-freshness.sh'
+    hook_rel = '.bootstrap/hooks/git-freshness.sh'
     free_mark, foreign_mark = '- **工作中**：無（已交棒）', '- **工作中**：`other-box`'
     needle = 'origin/${branch}:HANDOFF.md'
 
@@ -1678,7 +1678,7 @@ def step_deployment_lifecycle(tmp):
     if not bash:
         record('SKIP', '部署生命週期', '缺少 Git Bash，無法驗 clone 後執行開場 hook')
         return
-    r = run([bash, '.claude/hooks/git-freshness.sh'], cwd=clone,
+    r = run([bash, '.bootstrap/hooks/git-freshness.sh'], cwd=clone,
             env=tool_env(BOOTSTRAP_VERSION_CHECK='off'))
     if r.returncode or '[facts]' not in r.stdout:
         bad.append('clone 後開場 hook 執行失敗')

@@ -94,6 +94,19 @@ def load_owners(path=OWNERS_FILE):
     return files
 
 
+RETIRED_FILE = ROOT / 'src' / 'kit' / 'retired.json'
+
+
+def load_retired(path=RETIRED_FILE):
+    """retired.json：搬走的共用檔（舊位置, 新位置, 歷來發布版本的雜湊）與可直接換新的無標記檔。"""
+    data = json.loads(path.read_text(encoding='utf-8'))
+    if not isinstance(data, dict) or data.get('schema') != 1:
+        raise ValueError('retired.json 格式不對')
+    moves = tuple((m['from'], m['to'], frozenset(m['digests'])) for m in data.get('moves', ()))
+    replace = {rel: frozenset(v) for rel, v in data.get('replace', {}).items()}
+    return moves, replace
+
+
 def load_updates(path=OWNERS_FILE):
     """{範本路徑: 更新方式}，依 owners.json 的順序。"""
     return {rel: entry['update'] for rel, entry in load_owners(path).items()}
@@ -105,13 +118,21 @@ def by_update(updates, kind):
 
 OWNERS = load_owners()
 UPDATES = {rel: entry['update'] for rel, entry in OWNERS.items()}
+RETIRED, REPLACEABLE = load_retired()
 
 # 整份覆蓋就對的檔：純制度內容，沒有任何專案專屬的值。
 # handoff skill 是一個目錄：入口 SKILL.md 加模式、理由與環境差異檔。
 # 模式檔排在入口前面寫：寫到一半失敗時，舊入口還在而且不會提到模式檔，多出來的檔不會被讀到；
 # 反過來先換入口，就會留下一個指向不存在檔案的新入口。
-SKILL_DIR = '.claude/skills/handoff/'
+SKILL_DIR = '.bootstrap/handoff/'
 SKILL_ENTRY = SKILL_DIR + 'SKILL.md'
+# Q117、Q138：內容搬到工具中立的 .bootstrap/，Claude Code 的 .claude/skills/handoff/ 只剩指標。
+# 舊版專案在那裡放的是整份 skill：看到它就當成有裝骨架，升級時補齊新位置、舊檔照 RETIRED 處理。
+LEGACY_SKILL_DIR = '.claude/skills/handoff/'
+LEGACY_SKILL = LEGACY_SKILL_DIR + 'SKILL.md'
+LEGACY_HOOKS = '.claude/hooks/'
+SELF_CHECK = ('.bootstrap/self-check/SKILL.md', '.bootstrap/self-check/report.tmpl',
+              '.claude/skills/self-check/SKILL.md', '.agents/skills/self-check/SKILL.md')
 SKILL_PARTS = tuple(rel for rel in by_update(UPDATES, 'whole')
                     if rel.startswith(SKILL_DIR) and rel != SKILL_ENTRY)
 WHOLE = SKILL_PARTS + (SKILL_ENTRY,) + tuple(
@@ -130,13 +151,13 @@ SETTINGS_END = '# ── 專案設定結束'
 WIRING = by_update(UPDATES, 'wiring')
 OWNED_SCRIPTS = ('git-freshness.sh', 'pre-push-handoff.sh')
 CODEX_WIRING = '.codex/hooks.json'
-CODEX_LAUNCHER = '.claude/hooks/codex-hook.cmd'
+CODEX_LAUNCHER = '.bootstrap/hooks/codex-hook.cmd'
 # Codex 的執行規則（Q68 (a)）：有 Codex 接線的專案就補上，跟 Windows 啟動器同一個條件。
 CODEX_RULES = '.codex/rules/handoff.rules'
 
 # Q119：有共用 hook 的專案補齊 Antigravity 接線。既有同名檔可能是舊版或專案自訂。
 AG_WIRING = '.agents/hooks.json'
-AG_WRAPPER = '.claude/hooks/ag-wrap.sh'
+AG_WRAPPER = '.bootstrap/hooks/ag-wrap.sh'
 
 # 只補單一欄位／單一行，其餘歸專案自己。
 PARTIAL = by_update(UPDATES, 'lines')
@@ -235,14 +256,21 @@ def merge_check_system(authority, current):
 
 
 def known_hook_commands(script):
-    """只承認已發布的命令形狀，不用 shell 解析猜所有權（2026-11-03／R01）。"""
-    return {
-        'bash .claude/hooks/' + script,
-        'bash "$(git rev-parse --show-cdup).claude/hooks/' + script + '"',
-        'cmd /d /c "$(git rev-parse --show-cdup).claude/hooks/codex-hook.cmd" ' + script,
-        'cmd /d /c "$((git rev-parse --show-cdup) -replace \'/\',\'\\\').claude\\hooks\\codex-hook.cmd" ' + script,
-        'cmd /d /c "$((git rev-parse --show-cdup) -replace \'/\',\'\\\').claude\\hooks\\codex-hook.cmd" ' + script + '; exit $LASTEXITCODE',
-    }
+    """只承認已發布的命令形狀，不用 shell 解析猜所有權（2026-11-03／R01）。
+
+    Q117 把腳本從 .claude/hooks/ 搬到 .bootstrap/hooks/：兩個位置的形狀都認，舊接線才會被換成新的，
+    而不是當成專案自己的 hook 留著、再補一組新的（同一支腳本掛兩次）。"""
+    found = set()
+    for unix, win in (('.claude/hooks/', '.claude\\hooks\\'), ('.bootstrap/hooks/', '.bootstrap\\hooks\\')):
+        found |= {
+            'bash ' + unix + script,
+            'bash "$(git rev-parse --show-cdup)' + unix + script + '"',
+            'cmd /d /c "$(git rev-parse --show-cdup)' + unix + 'codex-hook.cmd" ' + script,
+            'cmd /d /c "$((git rev-parse --show-cdup) -replace \'/\',\'\\\')' + win + 'codex-hook.cmd" ' + script,
+            'cmd /d /c "$((git rev-parse --show-cdup) -replace \'/\',\'\\\')' + win + 'codex-hook.cmd" ' + script
+            + '; exit $LASTEXITCODE',
+        }
+    return found
 
 
 def handler_scripts(handler):
@@ -677,6 +705,7 @@ class Plan:
         self.errors = []
         self.writes = []                      # [(path, text, rel)]
         self.moves = []                       # [(舊 path, 新 path, 說明)]
+        self.removes = []                     # [(path, rel)]：搬走後舊位置沒改過的檔
         self.skips = []                       # [rel]：專案沒有，沒更新也沒比對
 
     def ok(self, rel):
@@ -698,9 +727,13 @@ class Plan:
         self.msgs.append('  MOVE   %s → %s（內容原樣搬過去）' % (rel, new_rel or new.name))
         self.moves.append((old, new, rel))
 
+    def remove(self, path, rel, new_rel):
+        self.msgs.append('  REMOVE %s（已搬到 %s；內容跟歷來發布的版本相同，沒改過）' % (rel, new_rel))
+        self.removes.append((path, rel))
+
     @property
     def changed(self):
-        return len(self.writes) + len(self.moves)
+        return len(self.writes) + len(self.moves) + len(self.removes)
 
 
 def apply_plan(plan):
@@ -734,6 +767,17 @@ def apply_plan(plan):
             done.append(rel)
         except OSError as e:
             return done, (rel, str(e))
+    # 刪舊位置排在最後：新位置都寫好了才刪，中途失敗時舊的還在、照舊能用。
+    for path, rel in plan.removes:
+        try:
+            os.remove(path)
+            done.append(rel + '（刪除）')
+        except OSError as e:
+            return done, (rel, str(e))
+        try:
+            path.parent.rmdir()              # 只在變成空目錄時成功
+        except OSError:
+            pass
     return done, None
 
 
@@ -862,8 +906,8 @@ def sync(project, gen, codex_only=False):
     plan = Plan()
     if not codex_only:
         sync_moves(project, plan)
-        core = read(project / '.claude/skills/handoff/SKILL.md') or ''
-        target = read(gen / '.claude/skills/handoff/SKILL.md') or ''
+        core = read(project / SKILL_ENTRY) or read(project / LEGACY_SKILL) or ''
+        target = read(gen / SKILL_ENTRY) or ''
         def source(text):
             return next((s.strip() for s in text.splitlines() if '<!-- source:' in s), '無版本標記')
         plan.msgs.append('  核心版本：%s → %s' % (source(core), source(target)))
@@ -879,6 +923,12 @@ def sync(project, gen, codex_only=False):
         sync_shared_section(project, gen, plan)
         sync_regions(project, gen, plan)
 
+    if (codex_only and (project / LEGACY_HOOKS / 'git-freshness.sh').is_file()
+            and not (project / '.bootstrap/hooks/git-freshness.sh').is_file()):
+        plan.fail(CODEX_WIRING, '共用 hook 還在舊位置 %s，先做一次完整同步（不加 --codex-only）' % LEGACY_HOOKS)
+        return plan
+    has_skill = (project / SKILL_ENTRY).is_file() or (project / LEGACY_SKILL).is_file()
+    moved_to = {new: old for old, new, _ in RETIRED}
     for rel in WHOLE:
         if codex_only and rel not in (CODEX_LAUNCHER, CODEX_RULES):
             continue
@@ -887,20 +937,22 @@ def sync(project, gen, codex_only=False):
         if cur is None:
             # 模式檔是 2026-11-10 才有的：專案有入口就補上，不能因為「原本沒有」而跳過，
             # 否則新入口會指向五個不存在的檔。
-            adds_part = rel in SKILL_PARTS and (project / SKILL_ENTRY).is_file()
+            adds_part = rel in SKILL_PARTS + (SKILL_ENTRY,) and has_skill
+            # 搬到新位置的檔：舊位置有就在新位置補上（舊的之後照 RETIRED 處理）。
+            adds_moved = rel in moved_to and (project / moved_to[rel]).is_file()
             adds_launcher = rel in (CODEX_LAUNCHER, CODEX_RULES) and (project / CODEX_WIRING).exists()
             adds_ag = rel in (AG_WIRING, AG_WRAPPER) and all(
-                (project / '.claude/hooks' / name).is_file() for name in OWNED_SCRIPTS)
+                (project / '.bootstrap/hooks' / name).is_file() or (project / LEGACY_HOOKS / name).is_file()
+                for name in OWNED_SCRIPTS)
             # F57（2026-12-18）：有 handoff skill 的已部署專案升級時一併補齊 self-check。
-            adds_self_check = (rel in ('.claude/skills/self-check/SKILL.md',
-                                       '.claude/skills/self-check/report.tmpl',
-                                       '.agents/skills/self-check/SKILL.md')
-                               and (project / SKILL_ENTRY).is_file())
-            if not (adds_part or adds_launcher or adds_ag or adds_self_check):
+            adds_self_check = rel in SELF_CHECK and has_skill
+            if not (adds_part or adds_moved or adds_launcher or adds_ag or adds_self_check):
                 plan.skip(rel, '這個專案沒有這個檔')
                 continue
         new = read(src)
-        if rel == AG_WIRING and cur is not None and cur != new:
+        if (rel == AG_WIRING and cur is not None and cur != new
+                and hashlib.sha256(cur.replace('\r\n', '\n').encode('utf-8')).hexdigest()
+                not in REPLACEABLE.get(rel, ())):
             # JSON 沒有 source 標記，不能假定同名檔由範本擁有。
             rel += '.bootstrap-new'
             dst = project / rel
@@ -914,12 +966,26 @@ def sync(project, gen, codex_only=False):
         else:
             plan.update(dst, rel, new)
 
-    if not codex_only and (project / SKILL_DIR).is_dir():
-        known = {pathlib.PurePosixPath(rel).name for rel in SKILL_PARTS + (SKILL_ENTRY,)}
-        for extra in sorted(p.name for p in (project / SKILL_DIR).iterdir()
-                            if p.name not in known and not p.name.endswith('.sync-tmp')):
-            plan.msgs.append('  EXTRA  %s%s（骨架不認得的檔，同步不會動它；確認是不是舊版留下或專案就地加的）'
-                             % (SKILL_DIR, extra))
+    if not codex_only:
+        # 搬走的舊位置（Q138）：內容是歷來發布過的版本就刪，改過的留著交給人。
+        for old_rel, new_rel, digests in RETIRED:
+            text = read(project / old_rel)
+            if text is None:
+                continue
+            if hashlib.sha256(text.replace('\r\n', '\n').encode('utf-8')).hexdigest() in digests:
+                plan.remove(project / old_rel, old_rel, new_rel)
+            else:
+                plan.msgs.append('  MIGRATE %s：已搬到 %s；舊位置這份跟歷來發布的版本都不同（改過），同步不刪，'
+                                 '請人工比對後處理' % (old_rel, new_rel))
+        retired_names = {pathlib.PurePosixPath(old).name for old, _, _ in RETIRED if old.startswith(LEGACY_SKILL_DIR)}
+        for folder, known in ((SKILL_DIR, {pathlib.PurePosixPath(rel).name for rel in SKILL_PARTS + (SKILL_ENTRY,)}),
+                              (LEGACY_SKILL_DIR, retired_names | {'SKILL.md'})):
+            if not (project / folder).is_dir():
+                continue
+            for extra in sorted(p.name for p in (project / folder).iterdir()
+                                if p.name not in known and not p.name.endswith('.sync-tmp')):
+                plan.msgs.append('  EXTRA  %s%s（骨架不認得的檔，同步不會動它；確認是不是舊版留下或專案就地加的）'
+                                 % (folder, extra))
 
     if codex_only:
         sync_wiring(project, gen, (CODEX_WIRING,), plan)
