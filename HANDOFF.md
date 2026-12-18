@@ -26,7 +26,7 @@
 ## 未完成／下一步
 
 1. 在 Windows 接棒跑 `2026-12-18.1` 新雜湊 `f09f3a932292` 的 `--deployed` 驗證並入檔 `docs/deploy-verified.json`。
-2. 雙平台通過後回 macOS 將 `q115-q117` 併 `main`、發布 `v2026-12-18.1`、同步 7 個已部署專案（Codex 每個專案要重新審核 hook），並更新本機全域 handoff skill 副本。
+2. 雙平台通過後回 macOS 將 `q115-q117` 併 `main`、發布 `v2026-12-18.1`、同步 7 個已部署專案（Codex 每個專案要重新審核 hook，並依 Q136 (a) 逐案刪除舊檔 `.claude/skills/handoff/reasons.md` 與 `鍵鼠同部署_mac` 的 `GEMINI.md`、`docs/ai-notes/handover-protocol.md`），並更新本機全域 handoff skill 副本。
 
 ## 地雷與注意事項
 
@@ -44,7 +44,7 @@
 - Windows `python3` 轉接：`~/bin/python3.exe` 是 `py.exe` 副本，`~/bin` 在使用者 PATH 最前面，已實測。撤銷：刪檔並從使用者 PATH 拿掉。
 - Windows Cua Driver 0.73.7：裝於 `%LOCALAPPDATA%\Programs\Cua\cua-driver\bin`（排程 running），已在 Antigravity App 實測 MCP 通過（`health_report`、UIA、截圖正常）。
 - 全域 handoff 六檔：Mac mini 與 Windows 三工具（agy／Claude Code／Codex）皆已同步至 `v2026-12-18`（六檔與範本逐字相同）；MacBook Pro 舊版暫緩。
-- 7 個已部署專案：都在 `v2026-12-18`，成果已推上各自 origin 並交棒（NAA_TR、grist-workflow 在各自工作分支）；grist 的 `HISTORY_EDIT_OK` 加了 `163c9aa`（使用者決定）。舊檔清理待 Q136。
+- 7 個已部署專案：都在 `v2026-12-18`，成果已推上各自 origin 並交棒（NAA_TR、grist-workflow 在各自工作分支）；grist 的 `HISTORY_EDIT_OK` 加了 `163c9aa`（使用者決定）。Q136 (a) 已核准於同步 `v2026-12-18.1` 時逐案刪除舊檔。
 - 部署清單 .git/deployed-projects.json 不提交。隔離環境見 experiments/handoff-ab/README.md。
 
 ## 專案驗證與期望快照
@@ -68,5 +68,4 @@
 
 ## 懸置事項（AI 勿自行處理）
 
-- Q136：自檢報告封存與已部署專案舊檔的清理。
 - Q137：F24、F35、F40 的平台範圍算不算 Q90 的兩個平台。
