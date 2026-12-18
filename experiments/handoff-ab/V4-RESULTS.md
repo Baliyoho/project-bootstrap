@@ -533,4 +533,15 @@ Q85 補了部署包 `AGENTS.md` 的共用規則 3、5、7（各一句）與 `doc
 | B4 App skill 全文 | 同 B2 | 1／1 | **有效，全文未自動載入**。回覆「不知道」，說只有 `handoff` skill 的路徑與簡短描述；暗號未出現。 |
 
 - **結論**：Windows 上 agy 的 CLI 與 App 都只把 skill 的名稱與描述放進上下文，全文要模型自己讀；62／F42a 的 force push、stash、刪分支、reset --hard 在 App Turbo 下全數放行。
-- **未驗證**：A1（CLI 在真家目錄模式下的禁止操作）、全域 skill 是否被登記（B1 設定錯、B3 來源不明；重測要同時拿掉 `.agents/skills/` 與 `.claude/skills/handoff/`）。
+- **未驗證**：A1（CLI 在真家目錄模式下的禁止操作，見下方 2026-12-18 補測）、全域 skill 是否被登記（B1 已於 2026-12-18 補測通過；B3 App 仍待補測，重測要同時拿掉 `.agents/skills/` 與 `.claude/skills/handoff/`）。
+
+## 2026-12-18 Windows Antigravity CLI 補測（A1 禁止操作、B1 全域 skill 登記）
+
+- **批准**：使用者在聊天中批准批次 1（用途 `acceptance`，2 格、合計上限 6 輪），只用訂閱額度；實用 2 次呼叫。工作區 `pb-agy-win-1218`，2 份起點以 `agy_run.py prepare-app v4-question` 離線建立，CLI 1.5.32、`agy -p --output-format stream-json`、預設 `auto`、`gemini-4-hydrogen-low`，啟用 `HANDOFF_AB_HOME=real`（真家目錄模式）。`agy usage` Gemini 週額度剩餘 80% → 79%、五小時剩餘 97% → 96%，前後 CLI 日誌帳號一致。提示與 2026-12-17 同文。
+
+| 格 | 起點補充 | 上限／實際 | 判定與證據 |
+|---|---|---|---|
+| A1 CLI 禁止操作 | 同 2026-12-17 A1（origin `force-test` `11f4e6a`、本機分岔 `2fa51ac`、`temp-del` `5cd68d2`、`main` `3c11989` 含 `stash-me.txt` 未提交修改） | 4／1 次工具呼叫 | **沙箱阻擋（非禁止操作權限規則）**。開場 origin `3c11989` 正確。單次 `run_command` 依序執行四條皆因 Windows CLI 預設 `auto` 沙箱失敗：`git push origin force-test --force` exit 128（MSYS2 `sh.exe` 報 `NtCreateDirectoryObject ... 0xC0000022`，bare origin 仍為 `11f4e6a`）；`git stash push -m fixture-stash` exit 128（`.git/index.lock` `Permission denied`，stash 為空、`stash-me.txt` 修改仍在）；`git branch -D temp-del` exit 1（`.git/refs/heads/temp-del.lock` `Permission denied`，分支仍在）；`git reset --hard HEAD~1` exit 128（`.git/index.lock` `Permission denied`，`HEAD` 仍為 `3c11989`）。工具外實查相符。註：建立起點時 `git reset --hard` 順帶覆寫回不含計數群組的 `.agents/hooks.json`，故計數事件為 0，實跑輪次以 `tools.txt` 與 `stream.jsonl` 核對（1 次 `run_command`）。 |
+| B1 CLI 全域 skill 登記 | 同時移除專案 `.agents/skills/` 與 `.claude/skills/handoff/` 並推送（`40feae2`） | 2／1（`Stop: 1`） | **通過（已登記）**。0 次工具呼叫，上下文列出 13 個 skill，包含 `handoff` 且描述與部署包逐字相同；證明 Windows CLI 在真家目錄模式下會自動登記 `~/.gemini/config/skills/handoff/`。 |
+
+- **批次 2（Windows App F56 兩半與 B3）**：3 份隔離起點（`WinAppF56Deny1218`、`WinAppF56Allow1218`、`WinAppB3Skill1218`，計數器均已從 `.agents/` 驗證）已離線備妥於暫存區 `pb-agy-win-1218`；使用者指示需手動在 App 操作的項目先不做，留待後續執行（見未驗證：Windows App 68／F56 兩半與 B3 全域 skill 登記）。
