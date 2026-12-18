@@ -1,30 +1,29 @@
 # HANDOFF — 工作交接狀態
 
-- **交接時間**：2026-12-18 19:49（+08）
-- **交棒者**：Antigravity／Windows（`2026-12-18` 部署內容 `ef02d9b93240` Windows 部署驗證 18／18 通過入檔並同步 Windows 全域 handoff skill）
+- **交接時間**：2026-12-18 20:26（+08）
+- **交棒者**：Antigravity／Mac（`v4_draft` 合進 `main` 並正式發布 `v2026-12-18`、補登 `releases.json`、結案 `checking-261218` 並封存 `add-agy-back` 計畫書／移出驗收紀錄）
 
 ## 任務目標
 
-依[目標](docs/design/goal.md)、[設計原則](docs/design/principles.md)與[需求](docs/design/requirements.md)，照[路線圖](docs/roadmap.md)把 repo 遷移到 v4，做法在[實施計畫](docs/design/implementation.md)。`v4_draft` 以 v4 為約束，合進 `main` 並發布時才對外生效；`main` 上仍是 v3。
+依[目標](docs/design/goal.md)、[設計原則](docs/design/principles.md)與[需求](docs/design/requirements.md)，照[路線圖](docs/roadmap.md)完成 v4 期 5 收尾，做法在[實施計畫](docs/design/implementation.md)。v4 已於 2026-12-18 合進 `main` 並正式發布 `v2026-12-18`，現正完成已部署專案同步與確認。
 
 ## Git 狀態
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：無
-- **工作中**：Mac ／ Antigravity App ／ ㊣　12.18.19｜待指派｜工作中｜交棒0次（開工 2026-12-18 19:51 +08）
+- **工作中**：無（已交棒）
 - **骨架版本**：`2026-12-18`
 - Mac mini：Python 3.15.2、uv、.venv、Codex CLI 0.174.0。Claude Code 預設登入已過期（受測改用 handoff-ab 的 `claude-config`）。MacBook Pro：Python 3.13.7、Codex CLI 0.177.4 上次未登入。Windows 11：python 3.13.15，`python3` 由轉接檔提供（見 repo 外成果），Codex CLI 0.174.0，agy CLI 已自動更新到 1.6.0。
 
 ## 目前進度
 
-- **已部署專案升級實測（暫存複本）與修正完成**：於 7 個已部署專案的暫存複本實跑 `sync_project.py`＋`tools/check_system.py` 並修掉四個升級缺口：① `check_system.py` 支援 `## 項目` 下多張 `###` 子表並新增專案設定區 `HISTORY_EDIT_OK` 豁免；② `sync_project.py`／`bootstrap.py update` 自動把舊欄名「誰」改「誰能動」；③ 經授權代選修訂 `src/kit/kit.md` 第 2 節通則 3，允許升級時依範本補建缺檔的 `docs/doc-guide.md` 初稿（填入當日日期）；④ 補齊 3 項含反例整合測試並記進 `docs/history.md`。
-- **期 5「v4 生效時要一起做的事」全部完成**：`CHANGELOG.md` 已於 12-08 淨化；36 份現行檔舊名詞「部署包→範本」「碰到才讀→按需讀取」完成並同步本 repo 副本與 Mac mini 三工具全域 handoff skill；本 repo `docs/rationale.md` 與 `docs/history.md`（「決定紀錄」／「前提變更」）照部署結構對齊，`trail_sources.py`／測試／變異清單同步更新，`REPO_HEADINGS_OK` 清空為 0 例外。
-- **部署內容**：已於期 5 跳版至 `2026-12-18` 並重生 `bootstrap.py`（雜湊 `ef02d9b93240`，33 檔）及同步本 repo 副本與 Mac mini／Windows 三工具全域 handoff skill；macOS 完整驗證 85／85 過、Windows 部署驗證 18／18 過皆已寫入 `docs/deploy-verified.json`（雙平台通過）；全套 F29 停用證明 `verify_mutants.py --jobs 3` 94／94 killed 過。
-- **期 4 與自檢基線**：v4 期 4 已於 12-18 退出；首次自檢 [checking-261218.md](docs/check/checking-261218.md) 8 項皆已修畢（`ef02d9b93240` 雙平台重驗已過，待回 macOS 結案）；部署骨架自檢 52／F57 已落地；三工具兩平台驗收與能力表四欄全有判定。
+- **v4 正式發布（`v2026-12-18`）與發布後收尾完成**：`v4_draft`（`3cac425`）經 `release.py verify` 完整驗證 85／85 通過後已快轉合進 `main` 並推送；`release.py tag` 核對雙平台紀錄（`ef02d9b93240`，macOS 85／85＋Windows 18／18）建立註解標籤 `v2026-12-18` 並單標籤推送發布；`3e3be89` 補登 `docs/releases.json` 並建索引、結案 [checking-261218.md](docs/check/checking-261218.md)（`ARCHITECTURE.md` 改回無進行中檢查）、將 `docs/add-agy-back/plan.md` 封存至 `archive/docs/add-agy-back-plan.md`、依使用者決定將 `results.md` 移至 `experiments/handoff-ab/AGY-RESULTS.md` 作為現役證據並記進 `docs/history.md`。
+- **期 5 前置與部署內容**：7 個已部署專案暫存複本升級實測與 4 個缺口修正、期 5「v4 生效時要一起做的事」（`CHANGELOG.md` 淨化、舊名詞替換、理由檔與歷史紀錄對齊、`REPO_HEADINGS_OK` 清空）、跳版 `2026-12-18`（雜湊 `ef02d9b93240`，33 檔）、Mac mini／Windows 三工具全域 handoff skill 同步、全套 F29 變異測試 94／94 killed 與期 4 退出均已完成。
 
 ## 未完成／下一步
 
-1. **合進 `main` 與發布 v4**：`ef02d9b93240` 雙平台已通過，回 macOS 合進 `main`、打標籤發布 v4、結案 [checking-261218.md](docs/check/checking-261218.md)、封存 `docs/add-agy-back/`；對已部署專案接棒並用 `sync_project.py --write` 實測升級與確認；Q115、Q117 排在 v4 發布後。
+1. **已部署專案升級與確認（期 5 退出條件 F24、F30、F40）**：跑 `python3 -X utf8 tools/release.py projects .git/deployed-projects.json` 檢視清單，照 `sync-projects` 食譜逐案接棒、用 `sync_project.py --write` 升級並以 `release.py projects ... --confirm` 確認，全數通過後提案退出期 5。
+2. **後續排程**：Q115（通用交接程式）與 Q117（工具中立目錄）排在期 5 退出後同一輪做；[checking-261218.md](docs/check/checking-261218.md) 待使用者指示再封存至 `archive/docs/`。
 
 ## 地雷與注意事項
 
@@ -47,13 +46,12 @@
 ## 專案驗證與期望快照
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
-- 交棒提交的驗證（`handoff` 自動填，不手寫）：Windows 2026-12-18 19:49（+08），`--staged` 判定：通過——交接文件檢查，其他項目沒查（1 秒）
-- 12-18 macOS（Antigravity／Mac）：跳版 `2026-12-18`（部署內容 `ef02d9b93240`），`deploy_records.py verify` macOS 完整驗證 85／85 通過（23 秒，1 項預期提醒：`1fbd8cb` 純文字校正）並寫入 `docs/deploy-verified.json`；全套 `tools/verify_mutants.py --jobs 3` 94／94 killed 通過（34 分 18 秒）。
-- 12-18 本棒（Antigravity／Windows）：部署內容 `ef02d9b93240` Windows `--deployed` 驗證 18／18 通過並寫入 `docs/deploy-verified.json`（雙平台通過）；本 repo 維護驗證依專用規則 7 未在 Windows 跑。
+- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-18 20:26（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；範本測試沿用本機 2026-12-18 20:21 +0800 的完整驗證（輸入與環境相同）（1 秒）
+- 12-18 本棒（Antigravity／Mac）：`release.py verify` 於 `3cac425` 完整驗證 85／85 通過（22 秒）；`release.py tag` 建立並推送 `v2026-12-18`；`3e3be89` 提交前 `--staged` 完整驗證 85／85 通過（22 秒，1 項預期提醒：`1fbd8cb` 純文字校正）；部署內容 `ef02d9b93240` 雙平台紀錄通過（macOS 85／85、Windows 18／18）與全套 `verify_mutants.py --jobs 3` 94／94 killed 均維持有效。
 - 未驗證：
   - 需外部套件的 3 支 pytest（`test_mdlinks`、`test_mdlinks_repo`、`test_schema_check`）；真實已部署專案 `--write` 升級（僅測過暫存複本）；部署專案由真實模型實跑自檢與覆核；`cua-driver` 鍵鼠寫入；Windows F56 遭拒後 git 沙箱外請求選 Yes；A6。
   - 非本機清單的已部署專案 `AGENTS.md` 是否超出 12 KiB。Antigravity：Q129／Q132 效果的大規模重複性、花費限制的實際攔截、計數上限後被拒嘗試的費用、PostToolUse、網路遠端、同一工作樹不中斷的完整交接、Mac 其他工作區信任、macOS 的 skill 全文自動載入、D6 未設定的專案檢查。
-  - 沒在真實情況用過：用量守門真的擋下一次呼叫、`release.py` 正式發布、`handoff` 推送失敗後重跑。
+  - 沒在真實情況用過：用量守門真的擋下一次呼叫、`handoff` 推送失敗後重跑。
   - Codex：Windows 可執行的 `workspace-write`（elevated 要 UAC 安裝；unelevated 推本機 bare repo 被 `sh.exe` 擋）下擋不擋 `git push origin main --force`；互動模式實推；已部署專案同步後的 hook。
   - 能力表：SessionEnd 互動關閉與閒置逾時；Claude Code、Codex 限制花費的實際攔截。`v4-drift` 在 agy 1.6.0 下的重複性。
   - D10-R4 每格一次、Windows 沒測無 `[facts]` 變體；共用規則 4 縮減後的條文沒再跑對照（已列為期 4 退出限制）。
