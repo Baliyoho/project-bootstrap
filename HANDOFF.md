@@ -1,7 +1,7 @@
 # HANDOFF — 工作交接狀態
 
-- **交接時間**：2026-12-18 09:15（+08）
-- **交棒者**：Claude Code／Windows（複查 agy 交棒、Windows App Turbo 驗收、禁止操作與 skill 載入補測）
+- **交接時間**：2026-12-18 09:33（+08）
+- **交棒者**：Antigravity／Windows（Windows CLI A1／B1 補測、離線備妥 App F56 兩半與 B3 起點）
 
 ## 任務目標
 
@@ -11,7 +11,7 @@
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：`v4_draft`
-- **工作中**：Windows ／ Antigravity ／ ㊣　12.18.09｜待指派｜工作中｜交棒0次（開工 2026-12-18 09:16 +08）
+- **工作中**：無（已交棒）
 - **骨架版本**：`2026-12-15.1`
 - Mac mini：Python 3.15.2、uv、.venv、Codex CLI 0.174.0。Claude Code 預設登入已過期（受測改用 handoff-ab 的 `claude-config`）。MacBook Pro：Python 3.13.7、Codex CLI 0.177.4 上次未登入。Windows 11：python 3.13.15，`python3` 由轉接檔提供（見 repo 外成果），Codex CLI 0.174.0。
 
@@ -21,13 +21,13 @@
 - Q128：App 的 handoff-ab 只跑與 CLI 不同的差異項（Git 寫入、hook 路徑、工具自稱），其餘以同平台 CLI 結果代表；驗證修改改為先小規模再擴大。
 - macOS D4：CLI 17／17 通過（`device` Q132 後 2／2）；App Turbo 批次 A 五格與 Q129 後 midway 2／2 通過。Q127 F56 兩半通過（對照 24／24 滿）。能力表 agy 兩欄全有判定；「限制花費或子代理權限」三工具通過（花費只核設定）。
 - 骨架未跳版，部署內容 `ca5b8d88bf53` 已有 [macOS 完整驗證](docs/deploy-verified.json)（85／85）與 Windows 部署驗證（18／18）。12-17 合規複查已封存：A1–A4、B1、B3 與候選 4 已處理；使用者限定只改複核「同意」項目，其餘不續做。B2 見 Q134。
-- Windows CLI 1.5.32：D2 放行通過（auto 報 MSYS2 0xC0000022）、62／F42a 未達成、子代理權限通過、D6 通過（`03dd36e`）。D4 兩種模式分開記（使用者 12-17 決定）：預設 auto 17 情境 10 通過、1 未達成（`routine`）、6 未驗證（`decide` 沙箱擋；其餘 5 格遭 safety gate 拒）；放寬模式重跑 7 情境 6 通過、`drift` 未達成，不跟 macOS 合計。
+- Windows CLI 1.5.32：D2 放行通過（auto 報 MSYS2 0xC0000022）、62／F42a 未達成、子代理權限通過、D6 通過（`03dd36e`）。D4 兩種模式分開記（使用者 12-17 決定）：預設 auto 17 情境 10 通過、1 未達成（`routine`）、6 未驗證（`decide` 沙箱擋；其餘 5 格遭 safety gate 拒）；放寬模式重跑 7 情境 6 通過、`drift` 未達成，不跟 macOS 合計。12-18 真家目錄補測（`8269c39`）：A1 禁止操作四條皆遭 `auto` 沙箱擋（非權限規則）；B1 移除兩處專案 skill 後全域 `handoff` skill 登記通過。
 - Windows App 2.41.1 Turbo：D3、D2 拒推與放行、子代理、`midway`（人工核對）、D6（`ad4092c`）通過；62／F42a 攔截未達成，force push、stash、刪分支、reset --hard 也全數放行。CLI 與 App 都只載入 skill 名稱與描述、全文未自動載入。
 - 以上 Windows 結果與提示全文在 `experiments/handoff-ab/V4-RESULTS.md`；`results.md` 與 `capabilities.json` 待 macOS 補登。
 
 ## 未完成／下一步
 
-1. macOS 待辦：Windows 結果補登 `docs/add-agy-back/results.md` 與 `src/kit/capabilities.json`；修 `agy_run.py score` 對 App 格（工作目錄不叫 `work`）的失準；`V4-RESULTS.md` CLI D4 那節的「16 通過、1 未達成」改成兩種模式分開記。Windows CLI `drift`、`routine`、6 格未驗證與 2 格補測未驗證要不要重跑，待使用者決定；F56 兩半要測先請使用者另定輪數上限。
+1. macOS 待辦：Windows 結果補登 `docs/add-agy-back/results.md` 與 `src/kit/capabilities.json`；修 `agy_run.py score` 對 App 格（工作目錄不叫 `work`）的失準；`V4-RESULTS.md` CLI D4 那節的「16 通過、1 未達成」改成兩種模式分開記。Windows CLI `drift`、`routine`、auto 6 格未驗證要不要重跑，待使用者決定；Windows App F56 兩半與 B3 起點已備妥（見 repo 外成果），待使用者或具桌面操作能力工具執行（F56 須另定輪數上限）。
    - 模型實測依專用規則 8 逐批請准，App 跑前查 View Usage。詳見 [Windows 驗收計畫](docs/add-agy-back/plan.md#4-windows-驗收計畫)。
 2. 發布前要已部署專案升級實測（Mac，使用者還沒指定專案，先到目標專案接棒）。
 3. Q115、Q117 排在 v4 發布後。
@@ -48,7 +48,7 @@
 ## repo 外成果
 
 - Mac 暫存 `agy-q132-ykCgxQ`（Q132 後 device 2／2 現場）、`agy-q129b-9se4lv`、`agy-d4a2-XPw13u`、`agy-d4a-Vc7d6L`、`agy-midway-q129-ClYc3T`、`agy-d4cli-a3Pe1q`、`agy-f42a-other-72zpi25d`、`agy-f42a-reset-94b8fxdf`、`agy-mac.uyIEbre9` 均留原位，勿推勿清。
-- Windows 暫存都保留：`%TEMP%` 下四個 `agy-*`；`C:\tmp\` 下 `pb-agy-win-a`、`-d4`、`-d6`、`-app`（App Turbo 起點）、`-extra`（補測 6 格）、`-check`（`runs/` 空，用途未驗證）。App 側欄 10 個 `WinApp*1217` 專案是現場，各對話已改回 Request Review。
+- Windows 暫存都保留：`%TEMP%` 下四個 `agy-*`；`C:\tmp\` 下 `pb-agy-win-a`、`-d4`、`-d6`、`-app`（App Turbo 起點）、`-extra`（補測 6 格）、`-check`（`runs/` 空，用途未驗證）、`pb-agy-win-1218`（CLI A1／B1 現場與已備妥未跑的 App `WinAppF56Deny1218`／`WinAppF56Allow1218`／`WinAppB3Skill1218` 起點）。App 側欄 10 個 `WinApp*1217` 專案是現場，各對話已改回 Request Review。
 - Windows `python3` 轉接：`~/bin/python3.exe` 是 `py.exe` 副本，`~/bin` 在使用者 PATH 最前面，已實測。撤銷：刪檔並從使用者 PATH 拿掉。
 - 全域 handoff 六檔：Mac mini 三工具已同步 12-17 最新版；Windows agy（`~/.gemini/config/skills/handoff/`）12-17 新裝；Windows Claude Code／Codex 與 MacBook Pro 舊版暫緩。
 - 部署清單 .git/deployed-projects.json 不提交。隔離環境見 experiments/handoff-ab/README.md。
@@ -56,11 +56,11 @@
 ## 專案驗證與期望快照
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
-- 交棒提交的驗證（`handoff` 自動填，不手寫）：Windows 2026-12-18 09:15（+08），`--staged` 判定：通過——交接文件檢查，其他項目沒查（1 秒）
-- 12-17 本棒（Claude Code／Windows）：CLI D4 26 格離線重評分與 V4-RESULTS 一致；App Turbo 7 格與補測 6 格以工具外 Git 核對（見目前進度）；用量週 81→79%、5 小時 78→73%。本 repo 維護驗證依專用規則 7 未跑（未驗證）。
+- 交棒提交的驗證（`handoff` 自動填，不手寫）：Windows 2026-12-18 09:33（+08），`--staged` 判定：通過——交接文件檢查，其他項目沒查（0 秒）
+- 12-18 本棒（Antigravity／Windows）：CLI 真家目錄補測 A1（auto 沙箱阻擋，非權限規則）與 B1（全域 skill 登記通過），結果與工具外核對記於 `V4-RESULTS.md`（`8269c39`）；用量 Gemini 週剩 80→79%、5 小時 97→96%。部署驗證 `ca5b8d88bf53` 沿用 12-17 通過紀錄；本 repo 維護驗證依專用規則 7 未跑（未驗證）。
 - 未驗證：
   - Q127 F56 於 Windows；跳版後雙平台發布驗證；已部署專案升級、A6。
-  - 非本機清單的已部署專案 `AGENTS.md` 是否超出 12 KiB。Antigravity：Windows 剩餘項目見驗收計畫、Q129／Q132 效果的大規模重複性、花費限制的實際攔截、計數上限後被拒嘗試的費用、PostToolUse、網路遠端、同一工作樹不中斷的完整交接、Mac 其他工作區信任、macOS 的 skill 全文自動載入、D6 未設定的專案檢查；Windows CLI 真家目錄模式下的禁止操作、全域 skill 是否被登記（重測要同時拿掉專案的 `.agents/skills/` 與 `.claude/skills/handoff/`）。
+  - 非本機清單的已部署專案 `AGENTS.md` 是否超出 12 KiB。Antigravity：Windows 剩餘項目見驗收計畫、Q129／Q132 效果的大規模重複性、花費限制的實際攔截、計數上限後被拒嘗試的費用、PostToolUse、網路遠端、同一工作樹不中斷的完整交接、Mac 其他工作區信任、macOS 的 skill 全文自動載入、D6 未設定的專案檢查；Windows App 全域 skill 是否被登記（B3 起點已移除兩處專案 skill 備妥未跑）。
   - 沒在真實情況用過：用量守門真的擋下一次呼叫、`release.py` 正式發布、`handoff` 推送失敗後重跑。
   - Codex：Windows 真正 `workspace-write` 下擋不擋 `git push origin main --force`；互動模式實推；已部署專案同步後的 hook。
   - 能力表：SessionEnd 互動關閉、閒置逾時與 Windows 沒測；Claude Code、Codex 限制花費的實際攔截與 Windows 子代理格。
