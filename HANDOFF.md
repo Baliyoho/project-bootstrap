@@ -1,7 +1,7 @@
 # HANDOFF — 工作交接狀態
 
-- **交接時間**：2026-12-18 23:02（+08）
-- **交棒者**：Antigravity／Mac（Q136 (a) 封存與 Q137 (c) 結案、更新 roadmap／F57、3 支 pytest 通過、AGENTS.md 精簡與清理 Mac 暫存）
+- **交接時間**：2026-12-18 23:06（+08）
+- **交棒者**：Antigravity／Windows（2026-12-18.1 新雜湊 `f09f3a932292` Windows `--deployed` 18／18 通過並入檔 `docs/deploy-verified.json`）
 
 ## 任務目標
 
@@ -11,7 +11,7 @@
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：`q115-q117`（Q115、Q117 實作，未完成前不併 main）
-- **工作中**：DESKTOP-M8MRS05 ／ Antigravity App ／ ㊣　12.18.23｜Win部署驗證｜工作中｜交棒0次（開工 2026-12-18 23:03 +08）
+- **工作中**：無（已交棒）
 - **骨架版本**：`2026-12-18.1`
 - Mac mini：Python 3.15.2、uv、.venv、Codex CLI 0.174.0。Claude Code 預設登入已過期（受測改用 handoff-ab 的 `claude-config`）。MacBook Pro：Python 3.13.7、Codex CLI 0.177.4 上次未登入。Windows 11：python 3.13.15，`python3` 由轉接檔提供（見 repo 外成果），Codex CLI 0.174.0，agy CLI 已自動更新到 1.6.0。
 
@@ -19,13 +19,12 @@
 
 - **v4 已生效**：`v2026-12-18` 於 2026-12-18 發布（`3cac425`，部署內容 `ef02d9b93240` 雙平台通過，紀錄在 `docs/releases.json`）；期 5 同日退出，7 個已部署專案都在這一版。
 - **Q117／Q115 已在工作分支做完**：共用 hook／skill 搬至 `.bootstrap/`（Q138），新增交接程式 `.bootstrap/handoff.py`（Q139），舊檔清理靠 `retired.json`；本 repo 依例外 1 留 `.claude/hooks/`、用 `tools/repo_handoff.py`。
-- **2026-12-18.1 新雜湊 `f09f3a932292`**：`VERSION` 跳至 `2026-12-18.1`，A5／B9 回報改 Markdown 條列並重生 `bootstrap.py`；macOS 完整驗證 85／85 通過入檔 `docs/deploy-verified.json`，待 Windows 補驗新雜湊。
+- **2026-12-18.1 新雜湊 `f09f3a932292` 雙平台通過**：`VERSION` 跳至 `2026-12-18.1`，A5／B9 回報改 Markdown 條列並重生 `bootstrap.py`；macOS 完整驗證 85／85 與 Windows `--deployed` 18／18 皆通過入檔 `docs/deploy-verified.json`。
 - **期 5 後整理結案**：Q136 (a) 封存 `checking-261218.md` 並核准同步時刪舊檔；Q137 (c) 將 F24／F35／F40 納入 `status.json` 只看 macOS 清單（懸置清空）；更新 `roadmap.md` 項目表與 F57；3 支外部套件 pytest 7／7 通過；`AGENTS.md` 精簡至 11758 位元組；清理 Mac 9 個舊 `agy-*` 暫存目錄。
 
 ## 未完成／下一步
 
-1. 在 Windows 接棒跑 `2026-12-18.1` 新雜湊 `f09f3a932292` 的 `--deployed` 驗證並入檔 `docs/deploy-verified.json`。
-2. 雙平台通過後回 macOS 將 `q115-q117` 併 `main`、發布 `v2026-12-18.1`、同步 7 個已部署專案（Codex 每個專案要重新審核 hook，並依 Q136 (a) 逐案刪除舊檔 `.claude/skills/handoff/reasons.md` 與 `鍵鼠同部署_mac` 的 `GEMINI.md`、`docs/ai-notes/handover-protocol.md`），並更新本機全域 handoff skill 副本。
+1. 回 macOS 將 `q115-q117` 併 `main`、發布 `v2026-12-18.1`、同步 7 個已部署專案（Codex 每個專案要重新審核 hook，並依 Q136 (a) 逐案刪除舊檔 `.claude/skills/handoff/reasons.md` 與 `鍵鼠同部署_mac` 的 `GEMINI.md`、`docs/ai-notes/handover-protocol.md`），並更新本機全域 handoff skill 副本。
 
 ## 地雷與注意事項
 
@@ -48,11 +47,10 @@
 ## 專案驗證與期望快照
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
-- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-18 23:02（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；範本測試沿用本機 2026-12-18 22:53 +0800 的完整驗證（輸入與環境相同）（1 秒）
-- 12-18 本棒（Antigravity／Mac）：`2026-12-18.1`（`b93e7da`，`f09f3a932292`）macOS 完整驗證 85／85 通過（22:53，2 提醒）；需外部套件的 3 支 pytest（`test_mdlinks`、`test_mdlinks_repo`、`test_schema_check`）7／7 通過（0.21 秒）。
-- 12-18 上一棒（Antigravity／Windows）：舊雜湊 `e9b82488d634`（`a5eb26d`）Windows `--deployed` 18／18 通過入檔；`hooks.py` 修正已於本棒 macOS 通過。
+- 交棒提交的驗證（`handoff` 自動填，不手寫）：Windows 2026-12-18 23:06（+08），`--staged` 判定：通過——交接文件檢查，其他項目沒查（1 秒）
+- 12-18 本棒（Antigravity／Windows）：`2026-12-18.1`（`f09f3a932292`）Windows `--deployed` 18／18 通過（23:04），已入檔 `docs/deploy-verified.json`；本 repo 維護檢查依專用規則 7 不在 Windows 跑。
+- 12-18 上一棒（Antigravity／Mac）：`2026-12-18.1`（`b93e7da`，`f09f3a932292`）macOS 完整驗證 85／85 通過（22:53，2 提醒）；需外部套件的 3 支 pytest（`test_mdlinks`、`test_mdlinks_repo`、`test_schema_check`）7／7 通過（0.21 秒）。
 - 未驗證：
-  - `2026-12-18.1` 新雜湊 `f09f3a932292` 的 Windows `--deployed` 驗證。
   - Q115 交接程式：三工具的模型照新版 skill 真的去跑它；macOS 只在暫存專案試跑過一輪接棒／提交／交棒，Windows 已隨部署驗證跑過 `test_handoff_program_repo`。
   - Q117 搬家：三工具在 `.bootstrap/` 新路徑下的實際開場與 push 前提醒、已部署專案真實升級（含 Codex 重新審核 hook）。
   - 部署專案由真實模型實跑自檢與覆核；`cua-driver` 鍵鼠寫入；Windows F56 遭拒後 git 沙箱外請求選 Yes；A6。
