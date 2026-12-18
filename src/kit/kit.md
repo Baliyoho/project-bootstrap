@@ -8,7 +8,7 @@
 >
 > 它問完第 1 節的訪談，把第 3 節的每個檔寫進去（已存在的同名檔不覆寫，新內容寫成 `<路徑>.bootstrap-new`），逐檔比對雜湊，再把安裝後要由 agent 做的第一批工作寫進 `HANDOFF.md`。有同名檔時，第一批工作在 `HANDOFF.md.bootstrap-new`。依安裝輸出請 Claude Code、Codex 或 Antigravity 從模式 0 的 0-4 繼續首次建制。已部署的專案升級跑 `python3 bootstrap.py update --target <專案>`（先預演，加 `--write` 才寫入）。
 > 本檔（`src/kit/kit.md`）是範本的說明，範本全文在 `src/kit/files/`。不生成成 `PROJECT-BOOTSTRAP.md` 提交：驗證器與同步器需要全文時，由 `tools/build_kit.py` 在記憶體把兩者組起來；下面的「第 N 節」「3.x」指的就是組出來的全文。不複製進專案。
-> 版本：**2026-12-18**。每一版改了什麼在 project-bootstrap repo 的 `CHANGELOG.md`，理由與決定在它的 `docs/history.md`（部署後用不到）；專案背景與萃取來源見 `README.md`「為什麼做」。
+> 版本：**2026-12-18.1**。每一版改了什麼在 project-bootstrap repo 的 `CHANGELOG.md`，理由與決定在它的 `docs/history.md`（部署後用不到）；專案背景與萃取來源見 `README.md`「為什麼做」。
 
 ## 交接自動化怎麼運作（本骨架的核心）
 

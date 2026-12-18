@@ -3,9 +3,11 @@
 > 最後更新：2026-12-18
 > 新的在上面。每一條只寫範本改了什麼、已部署專案要做什麼。為什麼改：現行理由在 [docs/rationale.md](docs/rationale.md)，決定與被取代的理由在 [docs/history.md](docs/history.md)；2026-12-08 以前寫在本檔的理由與決定，整理在歷史紀錄的「整合時移出的內容」，原文用 `git show 1b3bb8a:CHANGELOG.md` 看。目前版本在 [src/kit/kit.md](src/kit/kit.md) 開頭的「版本」行；發布新一版時，把舊的版本行改寫成「前一版」移到本檔最上面。
 
-## 未發布（工作分支 `q115-q117`）
+## 2026-12-18.1（工作分支 `q115-q117`，待雙平台驗證後發布）
 
 ### 2026-12-18
+
+`README.md` 協作方式區段補上常用說法表（建制／接棒／交棒／自檢／覆核）。已部署專案升級時自動更新協作方式區段，無需調整設定。
 
 共用的 hook 與 skill 內容搬到工具中立的 `.bootstrap/`（Q117、Q138）：`.bootstrap/hooks/` 放四支腳本（開場、push 前、Antigravity 轉接、Codex Windows 啟動器），`.bootstrap/handoff/` 放交接程序六個檔，`.bootstrap/self-check/` 放自檢程序與報告範本。`.claude/skills/handoff/SKILL.md`、`.claude/skills/self-check/SKILL.md` 改成指標，跟 `.agents/skills/` 的指標一樣。`tools/check_system.py` 留在原位。已部署專案升級時（`bootstrap.py update` 或 `sync_project.py`）補上新位置、接線換成新路徑；舊位置的檔內容是發布過的版本就刪，改過的留著並列 `MIGRATE`，請人工比對後處理。Codex 接線改過，升級後要重新審核 hook。
 
