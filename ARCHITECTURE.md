@@ -93,7 +93,7 @@
 | 本檔 | 結構 |
 | [docs/roadmap.md](docs/roadmap.md) | **路線圖**：目標與分期、各期進度，以及實施計畫 I1–I14 的項目表；分期與退出條件是約束 |
 | `.claude/skills/`：[kit-change](.claude/skills/kit-change/SKILL.md)、[sync-projects](.claude/skills/sync-projects/SKILL.md)、[verifier-change](.claude/skills/verifier-change/SKILL.md)、[version-archive](.claude/skills/version-archive/SKILL.md)、[repo-handoff-snapshot](.claude/skills/repo-handoff-snapshot/SKILL.md)、[self-check](.claude/skills/self-check/SKILL.md) | **操作食譜**：改範本與安裝程式、同步到已部署的專案、改驗證器與測試、換版與封存、寫本 repo 的交接快照、設計自檢；每份是非照做不可的步驟、坑與做完怎麼確認 |
-| `.agents/skills/<名稱>/SKILL.md` | 給 Codex 的指標，指向上一列同名的食譜；description 跟權威版相同 |
+| `.agents/skills/<名稱>/SKILL.md` | 給 Codex 與 Antigravity 的指標，指向上一列同名的食譜；description 跟權威版相同 |
 | [docs/rationale.md](docs/rationale.md) | **理由檔**：AGENTS 與操作食譜每條規則的現行理由；被取代的理由記進 v4 歷史紀錄 |
 | `docs/design/`：[goal.md](docs/design/goal.md)、[principles.md](docs/design/principles.md)、[requirements.md](docs/design/requirements.md)、[implementation.md](docs/design/implementation.md) | **設計文件**（v4 約束文件）：目標、設計原則、需求、實施計畫；現行版本寫在需求檔頭，資料夾與檔名不帶版本號 |
 | `docs/design/`：[spec-rationale.md](docs/design/spec-rationale.md)、[open-questions.md](docs/design/open-questions.md) | 設計文件的理由與依據、待決事項；不是約束文件 |

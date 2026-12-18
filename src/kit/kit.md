@@ -1,4 +1,4 @@
-# PROJECT-BOOTSTRAP.md — AI 協作專案管理骨架（部署包）
+# 範本說明 — AI 協作專案管理骨架
 
 > **本檔不是安裝途徑。** 新專案跑 project-bootstrap repo 根目錄的 `bootstrap.py`：
 >
@@ -25,7 +25,7 @@
 不部署 `docs/ai-notes/handover-protocol.md`；舊專案留著的那一份是不同步的實例，程序細節上以同步的 skill 為準，這樣不同步的舊實例才不會推翻已升級的制度（v3 查核報告 F10）。
 
 **還沒有這套制度的資料夾走 skill 的模式 0（建制）**：使用者講一句「幫我把交接機制建起來」，agent 就跑 `bootstrap.py`，再處理它寫進 `HANDOFF.md` 的第一批工作，而不是憑印象重刻——憑印象生出來的版本缺的永遠是最貴的那部分（每條規則後面的「為什麼」、hook 的邊界條件），看起來像那套制度，實際擋不住任何事。寫檔也交給程式：讓 agent 逐檔照抄二十幾個檔最貴，也最容易抄錯。
-這裡有個雞生蛋問題：skill 是部署**之後**才存在於專案裡的。所以模式 0 真正會被載入的地方是**全域副本**（`~/.claude/skills/handoff/`、`~/.codex/skills/handoff/`）；專案內那份仍保留模式 0，是為了讓副本可以無腦整份覆蓋，不必維護兩種版本。
+這裡有個雞生蛋問題：skill 是部署**之後**才存在於專案裡的。所以模式 0 真正會被載入的地方是**全域副本**（`~/.claude/skills/handoff/`、`~/.codex/skills/handoff/`、`~/.gemini/config/skills/handoff/`）；專案內那份仍保留模式 0，是為了讓副本可以無腦整份覆蓋，不必維護兩種版本。
 
 ## 跨工具與跨平台
 
@@ -68,7 +68,7 @@
 
 ## 0. 這套骨架在解決什麼問題
 
-跨 session、跨模型（Claude／Codex）、跨機器（PC↔Mac）協作時，反覆出現的失效模式與對策：
+跨 session、跨工具（Claude Code／Codex／Antigravity）、跨機器（PC↔Mac）協作時，反覆出現的失效模式與對策：
 
 | 失效模式（都真的發生過） | 對策（本骨架的組成） |
 |---|---|
@@ -110,7 +110,7 @@
 - 只用 Python 標準函式庫、範本全部內嵌；只支援 macOS 與 Windows；最低 Python 3.12（`pyproject.toml` 的 `requires-python`）。
 - 已存在的同名檔一律不覆寫，新內容寫成 `<路徑>.bootstrap-new`；寫完逐檔比對雜湊，換行依 `.gitattributes`。
 - 不碰網路、不推送、不建 GitHub repo；不在任何 Git 工作樹裡時 `git init -b main`，不 add、不 commit。
-- 寫完的 `HANDOFF.md` 工作中標記是 `無（已交棒）`，下一步列第一批工作，agent 從模式 0 的 0-4 繼續首次建制。
+- 寫完的 `HANDOFF.md` 工作中標記是 `無（已交棒）`，下一步列第一批工作，agent 從模式 0 的 0-4 繼續首次建制；本機驗收（0-5）與遠端、工具驗收清單（0-6）皆在 3.8 的 `mode-0.md`，未驗證不能宣稱通過。
 - 安裝與更新是同一支程式，合併邏輯與 `sync_project.py` 同一套；不是用 `bootstrap.py` 裝的已部署專案（沒有答案檔）由 `sync_project.py` 升級。
 - `bootstrap.py` 由 `tools/build_kit.py` 從 `src/kit/` 生成，不手改。
 
@@ -848,25 +848,13 @@ description: <跟權威版的 description 相同>
 
 ### 3.28 `.agents/hooks.json`（Antigravity 接線）
 
-macOS 與 Windows 的 CLI 和 App 探針都從 `.agents/` 執行。接線透過單次 `git -c` 別名從 Git 工作樹根目錄啟動 3.27，Windows 由 Git for Windows 的殼層解析 `/bin/bash`，避開 PATH 上的 WSL。專案要開在 Git 根目錄。Windows 正式接線的讀檔、開場與拒推已通過，放行未驗證，見能力表。舊版或自訂的同名接線保留，更新時比對 `.bootstrap-new` 後手動整合。
+macOS 與 Windows 的 CLI 和 App 探針都從 `.agents/` 執行。接線透過單次 `git -c` 別名從 Git 工作樹根目錄啟動 3.27，Windows 由 Git for Windows 的殼層解析 `/bin/bash`，避開 PATH 上的 WSL。專案要開在 Git 根目錄。Windows 正式接線的讀檔、開場、拒推與放行皆已通過，見能力表。舊版或自訂的同名接線保留，更新時比對 `.bootstrap-new` 後手動整合。
 
 ````json
 <!-- kit-file: .agents/hooks.json -->
 ````
 
-## 4. 先本機驗收，再首次發布
-
-這一步是安裝後 agent 的第一批工作，做法在 3.8 的 `mode-0.md`「0-5 本機驗收後才首次發布」：`.gitignore` 先就位再逐檔 `git add`、`git check-ignore` 逐一確認憑證與運行路徑、`check_system.py` 與 `verify_state.py` 通過才第一個 commit，建 GitHub repo 前先問使用者。安裝程式本身不 add、不 commit、不碰網路。指令寫在 `mode-0.md`，不寫在這裡：部署包不在專案裡，專案裡讀得到的只有 skill。
-
----
-
-## 5. 部署後自檢清單
-
-清單在 3.8 的 `mode-0.md`「0-6 遠端與工具驗收」，理由同第 4 節。安裝程式寫完會逐檔比對雜湊，但遠端、runtime 與工具實際注入仍要照那份清單驗，未驗證不能宣稱通過。
-
----
-
-## 6. 之後怎麼維持（一頁操作卡）
+## 4. 之後怎麼維持（一頁操作卡）
 
 **每次開工／收工**：跟 AI 說「接棒」或「交棒」（Claude Code 也可以打 `/handoff`）；工具沒自動找到 skill 時，指它讀 `.claude/skills/handoff/SKILL.md` 的 A 或 B 模式。**順序永遠是先交棒、後接棒**（舊 session 先把狀態寫進 `HANDOFF.md` 並 push，新 session 才讀得到）。
 
