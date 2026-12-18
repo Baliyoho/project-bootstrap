@@ -5,7 +5,7 @@
 
 ## 任務目標
 
-依[目標](docs/design/goal.md)、[設計原則](docs/design/principles.md)與[需求](docs/design/requirements.md)，照[路線圖](docs/roadmap.md)完成 v4 期 5 收尾，做法在[實施計畫](docs/design/implementation.md)。v4 已於 2026-12-18 合進 `main` 並正式發布 `v2026-12-18`，現正完成已部署專案同步與確認。
+依[目標](docs/design/goal.md)、[設計原則](docs/design/principles.md)與[需求](docs/design/requirements.md)，照[路線圖](docs/roadmap.md)與[實施計畫](docs/design/implementation.md)推進。v4 已於 2026-12-18 正式發布（`v2026-12-18`）並生效，期 0–5 全部退出；接下來是期 5 退出後排定的工作。
 
 ## Git 狀態
 
@@ -19,11 +19,12 @@
 
 - **v4 正式發布（`v2026-12-18`）與發布後收尾完成**：`v4_draft`（`3cac425`）經 `release.py verify` 完整驗證 85／85 通過後已快轉合進 `main` 並推送；`release.py tag` 核對雙平台紀錄（`ef02d9b93240`，macOS 85／85＋Windows 18／18）建立註解標籤 `v2026-12-18` 並單標籤推送發布；`3e3be89` 補登 `docs/releases.json` 並建索引、結案 [checking-261218.md](docs/check/checking-261218.md)（`ARCHITECTURE.md` 改回無進行中檢查）、將 `docs/add-agy-back/plan.md` 封存至 `archive/docs/add-agy-back-plan.md`、依使用者決定將 `results.md` 移至 `experiments/handoff-ab/AGY-RESULTS.md` 作為現役證據並記進 `docs/history.md`。
 - **期 5 前置與部署內容**：7 個已部署專案暫存複本升級實測與 4 個缺口修正、期 5「v4 生效時要一起做的事」（`CHANGELOG.md` 淨化、舊名詞替換、理由檔與歷史紀錄對齊、`REPO_HEADINGS_OK` 清空）、跳版 `2026-12-18`（雜湊 `ef02d9b93240`，33 檔）、Mac mini／Windows 三工具全域 handoff skill 同步、全套 F29 變異測試 94／94 killed 與期 4 退出均已完成。
+- **期 5 已退出（2026-12-18，使用者決定）**：7 個已部署專案升級到 `v2026-12-18` 並逐案確認（待確認 0），新版檢查在各專案抓到的格式問題就地修、經過記在各專案 `docs/history.md`（grist 另豁免誤改舊筆的 `163c9aa`）；D16 與 F24、F30、F35、F40 用正式發布的那一版查核通過，退出限制見[路線圖](docs/roadmap.md)「各期進度」。
 
 ## 未完成／下一步
 
-1. **期 5 退出提案（F24、F30、F40）**：7 個已部署專案已於 2026-12-18 用 `sync_project.py --write` 升級到 `v2026-12-18` 並各自交棒，`release.py projects .git/deployed-projects.json` 列 7 個已確認、待確認 0。新版檢查在各專案抓到的格式問題已就地修（文件指南補「專案文件」、academic 路線圖 `R8.5`→`R8a` 等、NAS 與 grist 對照表改條列、grist #9 `9-x`→`Nx`，經過記在各專案 `docs/history.md`；grist 另豁免誤改舊筆的 `163c9aa`）。退出期 5 要使用者在聊天中決定。
-2. **後續排程**：Q115（通用交接程式）與 Q117（工具中立目錄）排在期 5 退出後同一輪做；範本 `README.md.tmpl` 協作方式區段補建制／接棒／交棒／自檢／覆核常用說法表（本 repo README 已有手寫版，`594bdc1` 之後那筆），等這輪同步做完跟下一版一起改（改了雜湊會變、要雙平台重驗）；[checking-261218.md](docs/check/checking-261218.md) 待使用者指示再封存至 `archive/docs/`。
+1. **期 5 退出後的排程**：Q115（通用交接程式）與 Q117（工具中立目錄）同一輪做；範本 `README.md.tmpl` 協作方式區段補建制／接棒／交棒／自檢／覆核常用說法表（本 repo README 已有手寫版），跟下一版一起改（改了雜湊會變、要雙平台重驗）。
+2. **待使用者決定的清理**：[checking-261218.md](docs/check/checking-261218.md) 待使用者指示再封存至 `archive/docs/`；7 個已部署專案都留著範本已不管的 `.claude/skills/handoff/reasons.md`，鍵鼠同部署_mac 另有 `GEMINI.md` 與 `docs/ai-notes/handover-protocol.md`，刪不刪由使用者決定。
 
 ## 地雷與注意事項
 

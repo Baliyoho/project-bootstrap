@@ -486,15 +486,23 @@
     },
     {
       "id": "F24",
-      "result": "未驗證",
+      "result": "通過",
       "scope": "v4 強度：只靠遵守（項次 16）",
       "origin": "需求 v4（docs/design/requirements.md）項次 16",
-      "unknown": "兩個沙箱專案沿用同一份共用驗證結果、各自的部署結果另查（2026-12-13）；照路線圖用 v4 正式發布的那一版驗（期 5）。",
-      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判",
+      "unknown": "2026-12-18 用正式發布的 `v2026-12-18` 驗：7 個已部署專案沿用同一份共用驗證結果（`docs/releases.json` 的雙平台紀錄），各自的部署結果由 `release.py projects --confirm` 重跑該專案的 `check_system.py`（全部通過），專案差異照各專案 HANDOFF 的驗證指令另跑、結果記在各專案交接快照。限制：差異部分有未跑到的項目（windhall2 連不到、grist `--nas`、4 個專案 `verify_state.py` 未設定），由各專案標未驗證。平台範圍：跨專案升級與確認只在 macOS 做（已部署專案都在 Mac 上同步）；Windows 部分是發布紀錄裡同一份部署內容的部署驗證。",
+      "next": "改了 `tools/release.py`、`tools/deploy_records.py` 或同步工具，在 macOS 重跑 `tests/test_release_repo.py` 與 `tests/test_deploy_records_repo.py`；下次發布照同樣方式查核",
       "evidence": [
         {
           "path": "tests/test_release_repo.py",
           "scope": "ProjectsTest：有對得上的發布紀錄才沿用，並印出來源、取得時間與適用範圍"
+        },
+        {
+          "path": "tools/release.py",
+          "scope": "`projects --confirm`：沿用共用驗證結果並重跑專案的 `check_system.py`"
+        },
+        {
+          "path": "docs/releases.json",
+          "scope": "`v2026-12-18` 的發布紀錄與雙平台驗證"
         }
       ]
     },
@@ -618,11 +626,11 @@
     },
     {
       "id": "F35",
-      "result": "未驗證",
+      "result": "通過",
       "scope": "v4 強度：提醒（項次 7）",
       "origin": "需求 v4（docs/design/requirements.md）項次 7",
-      "unknown": "2026-12-14 條文改成兩個平台各一筆紀錄（Q94）：缺任一筆、結果不是通過、雜湊不同時，打標籤、同步與推上 `main` 都停下，沙箱測試在 macOS 通過。2026-12-15 部署內容 `f5078f609017` 首次兩個平台都有通過紀錄（macOS 完整驗證、Windows 部署驗證），`tools/deploy_records.py` 核對判可以發出；同日跳版 `2026-12-15`，新的部署內容要兩個平台重驗。發布步驟 2026-12-13 在沙箱走過（含用真的驗證器），還沒有正式發布的版本可以查核；照路線圖用 v4 正式發布的那一版驗（期 5）。",
-      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判",
+      "unknown": "2026-12-18 核對已發布的 `v2026-12-18`：`docs/releases.json` 兩筆紀錄（macOS 完整驗證 2026-12-18T19:01、Windows 部署驗證 2026-12-18T19:47）結果都是通過，部署內容雜湊同為 `ef02d9b93240`，與標籤上的 `bootstrap.py` 一致；同日在 macOS 重跑 `tests/test_release_repo.py`、`tests/test_deploy_records_repo.py` 30 項通過（缺任一筆、沒通過、雜湊不同都停下）。限制：反例測試這次只在 macOS 重跑。平台範圍：兩筆紀錄分屬 macOS 與 Windows；打標籤與同步只在 macOS 做（專用規則 7）。",
+      "next": "改了 `tools/release.py`、`tools/deploy_records.py` 或同步工具，在 macOS 重跑 `tests/test_release_repo.py` 與 `tests/test_deploy_records_repo.py`；下次發布照同樣方式查核",
       "evidence": [
         {
           "path": "tools/release.py",
@@ -639,6 +647,10 @@
         {
           "path": "tests/test_deploy_records_repo.py",
           "scope": "缺任一筆、沒通過、雜湊不同、沒提交都停下；Windows 接棒到交棒走一遍（在 macOS 模擬）"
+        },
+        {
+          "path": "docs/releases.json",
+          "scope": "`v2026-12-18` 的兩筆平台紀錄與部署內容雜湊"
         }
       ]
     },
@@ -666,15 +678,19 @@
     },
     {
       "id": "F40",
-      "result": "未驗證",
+      "result": "通過",
       "scope": "v4 強度：留痕（項次 47）",
       "origin": "需求 v4（docs/design/requirements.md）項次 47",
-      "unknown": "證據表有來源、取得時間與適用範圍，外部網頁的取得時間多半是「未知」；跨專案沿用時由 `release.py projects --confirm` 印出三項。照路線圖用 v4 正式發布的那一版驗（期 5）。",
-      "next": "照實施計畫 v4 的分期驗收；v3 的判定不沿用，證據照 D2 另判",
+      "unknown": "2026-12-18 在 F24 的跨專案案例（7 個已部署專案）中，`release.py projects --confirm` 印出共用部分的來源（`v2026-12-18`，受驗 `3cac425`）、取得時間（2026-12-18T19:54:09+08:00）與適用範圍（共用部分在所列環境；各專案的部署結果與專案差異另查），並分列專案部分與專案差異，可沿用與須查核的分得開。證據表外部網頁的取得時間多半仍是「未知」。平台範圍：同 F24，`--confirm` 只在 macOS 跑。",
+      "next": "改了 `tools/release.py`、`tools/deploy_records.py` 或同步工具，在 macOS 重跑 `tests/test_release_repo.py` 與 `tests/test_deploy_records_repo.py`；下次發布照同樣方式查核",
       "evidence": [
         {
           "path": "docs/design/spec-rationale.md",
           "scope": "「證據」一節的表與「適用範圍與怎麼取回」"
+        },
+        {
+          "path": "tools/release.py",
+          "scope": "`projects --confirm` 印出共用部分的來源、取得時間與適用範圍"
         }
       ]
     },
