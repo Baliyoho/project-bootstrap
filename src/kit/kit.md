@@ -19,6 +19,7 @@
 | **事實** | `.bootstrap/hooks/git-freshness.sh`（SessionStart hook） | 每次 session 開始自動 fetch 一次，印出最多五行 `[facts]`：時間、與 origin 的落後與領先、未提交檔數（本機 `HANDOFF.md` 跟 origin 那份不同時另註一句）、origin 的「工作中」原文。**只報事實，不下指示** |
 | **參考** | `.bootstrap/handoff/SKILL.md`（各工具從自己 skill 目錄的指標進來） | 按需讀取：異常判讀、交棒步驟、建制、理由。必守的條件在 `AGENTS.md` 的共用制度一節 |
 | **AI push 提醒** | `.bootstrap/hooks/pre-push-handoff.sh`（PreToolUse hook） | 有限字面判讀，缺已提交 HANDOFF 差異時提醒並阻擋；保障範圍見 3.11 |
+| **固定步驟** | `.bootstrap/handoff.py`（交接程式） | agent 接棒、中途提交、交棒時呼叫：核對標記、驗證、提交與推送一條指令做完；要判斷的留在 skill，見 3.31 |
 
 **分工**：`AGENTS.md` 的共用制度＝必守條件；skill＝**怎麼做**（指令、判讀表、模板）；理由在 `docs/rationale.md`；專案自己的 override 寫在 `AGENTS.md` 共用制度結束標記後、接著編號的規則，只可加嚴。
 不部署 `docs/ai-notes/handover-protocol.md`；舊專案留著的那一份是不同步的實例，程序細節上以同步的 skill 為準，這樣不同步的舊實例才不會推翻已升級的制度（v3 查核報告 F10）。
@@ -198,6 +199,7 @@
 | `.agents/hooks.json` | Antigravity CLI 與 App 的開場與 push 前接線 | 必備 | adapter | 只由更新程式換 |
 | `.bootstrap/hooks/ag-wrap.sh` | Antigravity 事件與共用 hook 的格式轉換 | 必備 | adapter | 只由更新程式換 |
 | `.codex/rules/handoff.rules` | Codex 的執行規則：共用規則 6、7 寫得成指令開頭的禁止操作標 forbidden（I12）；只在專案的 `.codex/` 被信任時載入，只比指令開頭 | 必備 | adapter | 只由更新程式換；專案自己的規則寫同目錄另一個 `.rules` 檔 |
+| `.bootstrap/handoff.py` | 交接程式：接棒（驗證、寫開工標記）、中途提交、交棒（改回已交棒、填交接時間、驗證後提交與推送）的固定步驟一條指令做完；只做程式能確定的事，要判斷的留在下一列的 skill；不放寬共用規則的任何條件 | 必備 | core | 只由更新程式換 |
 | `.bootstrap/handoff/`（六個檔） | 交接程序的參考檔，按需讀取，不是制度成立的前提；不自帶寫入去處表，要提就連 `docs/doc-guide.md`（通則 4）；規則的理由與關鍵事故在 `docs/rationale.md` 的「共用規則的理由」段，skill 不另存理由與事故，做某一步要避開的錯誤寫成那一步旁的一句坑 | 必備部署，選讀 | core | 只由更新程式換 |
 | `.claude/skills/handoff/SKILL.md`、`.agents/skills/handoff/SKILL.md` | 給 Claude Code、Codex 與 Antigravity 的指標，指向上一列；description 由產生程式從權威版的 frontmatter 取得，驗證程式核對（通則 1） | 必備 | adapter | 只由更新程式換 |
 | `.bootstrap/self-check/`（`SKILL.md`、`report.tmpl`） | 結構與文件自檢、覆核與記決定的參考檔及固定報告範本，按需讀取；使用者要求「自檢」或「覆核」時才執行（不自動、不排程），只報告不修 | 必備部署，選讀 | core | 只由更新程式換 |
@@ -229,7 +231,7 @@
 
 | 這段內容是 | 家 | 什麼時候會被讀到 |
 |---|---|---|
-| 程式能確定判斷或做完的事（擋錯、檢查、固定步驟） | 程式：hook、`tools/check_system.py`、`tools/verify_state.py`；文件只留一句「X 會擋」或「跑 X」 | 執行時 |
+| 程式能確定判斷或做完的事（擋錯、檢查、固定步驟） | 程式：hook、`.bootstrap/handoff.py`、`tools/check_system.py`、`tools/verify_state.py`；文件只留一句「X 會擋」或「跑 X」 | 執行時 |
 | 必守的界線：不能做什麼、什麼情況要停、怎樣算做完；大多數 session 都會碰到，或錯了救不回來 | `AGENTS.md` 的規則清單 | 每個 session 自動讀 |
 | 做某件事之前必須先讀哪份，只放做錯會出事的時機 | `AGENTS.md` 的按需讀取 | 每個 session 自動讀 |
 | 這一棒的狀態、交給下一棒的事 | `HANDOFF.md` | 每次接棒 |
@@ -505,7 +507,7 @@
   - 坑：做某一步要避開的錯誤，寫成那一步旁的一句，理由連到 `docs/rationale.md` 的錨點。
   - 指標：`description` 跟權威版相同，內文只放權威版連結與一句勿複製、直接改權威版的提醒。
 - **不放什麼**：規則本身（`AGENTS.md` 共用制度，衝突時以它為準）；規則的理由與關鍵事故（`docs/rationale.md`「共用規則的理由」段）；事故的完整經過（範本 repo 的歷史紀錄，不部署）；寫入去處表與文件規定（`docs/doc-guide.md`）；範本 repo 的決策編號、需求 ID 與範本說明章節；搬遷與改版的經過（「某天從哪裡搬來」「舊版寫…」，留在 commit 訊息與範本 repo 的歷史紀錄）；專案自己的做法（加嚴的寫 `AGENTS.md` 專用規則，其餘寫專案自己的操作食譜）。
-- **寫法**：按模式分檔，入口只放路由與禁令；寫現況，不留日期與經過；步驟錯了就地改，不留舊寫法；被 hook 或制度檢查擋住的步驟縮成一句「X 會擋」。
+- **寫法**：按模式分檔，入口只放路由與禁令；寫現況，不留日期與經過；步驟錯了就地改，不留舊寫法；被 hook 或制度檢查擋住的步驟縮成一句「X 會擋」，交接程式做完的步驟縮成一句「跑 X」，同一段步驟只寫一份。
 - **什麼時候寫**：範本改版時在範本端改，部署專案由更新程式整份換掉；部署專案不就地改。
 - **誰能寫**：
   - 部署專案裡：只由程式（更新程式）。
@@ -880,6 +882,14 @@ macOS 與 Windows 的 CLI 和 App 探針都從 `.agents/` 執行。接線透過�
 
 ````markdown
 <!-- kit-file: .agents/skills/self-check/SKILL.md -->
+````
+
+### 3.31 `.bootstrap/handoff.py`（交接程式）
+
+接棒、中途提交與交棒的固定步驟：takeover 印 git 狀態與 origin 的 `HANDOFF.md`，狀態正常才跑 `tools/verify_state.py` 與 `tools/check_system.py`（只記錄），加 `--claim` 再寫開工標記；commit 核對標記、逐檔 stage、`check_system.py --staged` 通過才提交推送；handoff 另把「工作中」改回 `無（已交棒）`、填交接時間、把 `verify_state.py` 的結果寫進 `HANDOFF.md`。只用標準函式庫，從腳本位置找專案根目錄；任何一步不對就停在那裡，不 reset、不 force、不 stash。要判斷的部分（交接文件寫什麼、異常怎麼選）留在 3.8 的 skill。
+
+````python
+<!-- kit-file: .bootstrap/handoff.py -->
 ````
 
 ## 4. 之後怎麼維持（一頁操作卡）

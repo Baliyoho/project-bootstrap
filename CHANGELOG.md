@@ -9,6 +9,8 @@
 
 共用的 hook 與 skill 內容搬到工具中立的 `.bootstrap/`（Q117、Q138）：`.bootstrap/hooks/` 放四支腳本（開場、push 前、Antigravity 轉接、Codex Windows 啟動器），`.bootstrap/handoff/` 放交接程序六個檔，`.bootstrap/self-check/` 放自檢程序與報告範本。`.claude/skills/handoff/SKILL.md`、`.claude/skills/self-check/SKILL.md` 改成指標，跟 `.agents/skills/` 的指標一樣。`tools/check_system.py` 留在原位。已部署專案升級時（`bootstrap.py update` 或 `sync_project.py`）補上新位置、接線換成新路徑；舊位置的檔內容是發布過的版本就刪，改過的留著並列 `MIGRATE`，請人工比對後處理。Codex 接線改過，升級後要重新審核 hook。
 
+新增交接程式 `.bootstrap/handoff.py`（Q115）：`takeover` 接棒（印 git 狀態與 origin 的 `HANDOFF.md`、跑 `tools/verify_state.py` 與 `tools/check_system.py`，加 `--claim` 寫開工標記）、`commit` 中途提交（核對標記、逐檔 stage、`check_system.py --staged` 通過才提交推送）、`handoff` 交棒（改回已交棒、填交接時間、把驗證結果寫進 `HANDOFF.md`、驗證後提交推送）。handoff skill 的正常接棒步驟只留在 `mode-a.md`，交棒的機械步驟改成跑這支程式，判斷的部分不變。已部署專案升級時自動補上這支程式；之後接棒、交棒照新版 skill 跑它。
+
 ## 2026-12-18（v4 正式發布，`v2026-12-18`）
 
 為期 5 發布與同步已部署專案跳版（`AGENTS.md` 專用規則 5），涵蓋 2026-12-15.1 之後至 2026-12-18 的累積改動。

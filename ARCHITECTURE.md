@@ -55,6 +55,7 @@
 | `docs/roadmap.md` | 有；上半「目標與分期」，下半「項目」是實施計畫的 I1–I14 |
 | `.bootstrap/hooks/` 四支、`.claude/settings.json`、`.codex/hooks.json`、`.agents/hooks.json` | 接線有；hook 放在 `.claude/hooks/`，是本 repo 自己的 `repo-*.sh`（例外 1），`codex-hook.cmd` 也在那裡 |
 | `.codex/rules/handoff.rules` | 有 |
+| `.bootstrap/handoff.py`（交接程式） | 沒有；本 repo 用同源的 `tools/repo_handoff.py`，多了 Windows 限制、發布紀錄與約束文件清單（專用規則 7） |
 | `.bootstrap/handoff/` 與兩個指標 `.claude/skills/handoff/SKILL.md`、`.agents/skills/handoff/SKILL.md` | 沒有，讀全域副本（例外 2） |
 | `.bootstrap/self-check/` 與兩個指標 | 沒有；`.claude/skills/self-check/` 是本 repo 專用的自檢食譜（多查 `docs/design/` 與暫存骨架），與部署版各自獨立 |
 | `.claude/skills/<名稱>/`、`.agents/skills/<名稱>/`（條件式：專案操作食譜） | 有六份（見檔案地圖「操作食譜」），各有 `.agents/skills/` 的指標 |
@@ -180,6 +181,11 @@ Codex 規則檔
   src/kit/files/.gitignore.tmpl、.gitattributes.tmpl（權威，範本 3.12、3.13）
     ├─→ 各專案 .gitignore、.gitattributes   ← sync_project.py 只換標記之間
     └─→ 本 repo .gitignore、.gitattributes  ← 手貼，驗證器「本 repo 的產生區段」逐字比對
+
+交接程式
+  範本 3.31 .bootstrap/handoff.py（權威）
+    ├─→ 各專案 .bootstrap/handoff.py
+    └─→ 本 repo tools/repo_handoff.py  ← 不是副本：同一套步驟加本 repo 專屬的限制，兩邊改正常路徑時要一起看
 
 check_system.py
   範本 3.14（權威，「專案設定」區塊除外）

@@ -131,6 +131,8 @@ SKILL_ENTRY = SKILL_DIR + 'SKILL.md'
 LEGACY_SKILL_DIR = '.claude/skills/handoff/'
 LEGACY_SKILL = LEGACY_SKILL_DIR + 'SKILL.md'
 LEGACY_HOOKS = '.claude/hooks/'
+# Q115（2026-12-18）：交接程式。有 handoff skill 的已部署專案升級時一併補上，skill 的正常路徑靠它。
+HANDOFF_PROGRAM = '.bootstrap/handoff.py'
 SELF_CHECK = ('.bootstrap/self-check/SKILL.md', '.bootstrap/self-check/report.tmpl',
               '.claude/skills/self-check/SKILL.md', '.agents/skills/self-check/SKILL.md')
 SKILL_PARTS = tuple(rel for rel in by_update(UPDATES, 'whole')
@@ -946,7 +948,8 @@ def sync(project, gen, codex_only=False):
                 for name in OWNED_SCRIPTS)
             # F57（2026-12-18）：有 handoff skill 的已部署專案升級時一併補齊 self-check。
             adds_self_check = rel in SELF_CHECK and has_skill
-            if not (adds_part or adds_moved or adds_launcher or adds_ag or adds_self_check):
+            adds_program = rel == HANDOFF_PROGRAM and has_skill
+            if not (adds_part or adds_moved or adds_launcher or adds_ag or adds_self_check or adds_program):
                 plan.skip(rel, '這個專案沒有這個檔')
                 continue
         new = read(src)

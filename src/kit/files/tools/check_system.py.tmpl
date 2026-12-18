@@ -150,7 +150,7 @@ REQUIRED_PATHS = (
     'docs/roadmap.md', 'docs/rationale.md', 'docs/history.md', 'docs/glossary.md', 'docs/doc-guide.md',
     '.agents/hooks.json', '.bootstrap/hooks/ag-wrap.sh',
     '.bootstrap/hooks/git-freshness.sh', '.bootstrap/hooks/pre-push-handoff.sh', '.bootstrap/hooks/codex-hook.cmd',
-    '.claude/settings.json', '.codex/hooks.json', '.codex/rules/handoff.rules',
+    '.bootstrap/handoff.py', '.claude/settings.json', '.codex/hooks.json', '.codex/rules/handoff.rules',
     '.bootstrap/handoff/SKILL.md', '.bootstrap/handoff/env.md', '.bootstrap/handoff/mode-0.md',
     '.bootstrap/handoff/mode-a.md', '.bootstrap/handoff/mode-a-stop.md',
     '.bootstrap/handoff/mode-b.md',
@@ -964,8 +964,11 @@ MANAGED = {
   ".agents/skills/self-check/SKILL.md": {
     "whole": "ef9f9a8c2d130d9f4b77f10c335289f31f72dc0c704328ccda98e843797db447"
   },
+  ".bootstrap/handoff.py": {
+    "whole": "4e1b6a9ef66ecd22d66df48f9786abede6060af88f0a53dfbca937c0be33f5db"
+  },
   ".bootstrap/handoff/SKILL.md": {
-    "whole": "ed6432cb0cdbb8a34c2272b6d9c49c16d19eb3d0929e189b7b8ac2c2d71b2275"
+    "whole": "d6343b1df1b08089cb44ab36b1a3a5ac64bf8240706ab80854ab47a78adbfd76"
   },
   ".bootstrap/handoff/env.md": {
     "whole": "b62a0cdf6e5d8fd3941b8e35027168375738ef46e7aa667ce3df340d249947f7"
@@ -974,13 +977,13 @@ MANAGED = {
     "whole": "23b6a32529d084bad8a97ff6ca399f61c843299a398322918e2e32bc70e07ac4"
   },
   ".bootstrap/handoff/mode-a-stop.md": {
-    "whole": "6142f4d9ef994e7b9718be460d3101ab460d7961771c19f1203002670fdfc32a"
+    "whole": "d2245dd341742a57159e400f8ab15688388cb4b353ee6c54a08f9f1a2c93b7d5"
   },
   ".bootstrap/handoff/mode-a.md": {
-    "whole": "9ec433322fcc3c7806ab440d6ba04be8033c3a586c87ee8cd411d88252ce3084"
+    "whole": "bd3fc71c158104f5987d5e1e308baebefce483a411db4545c40b944dadd6620e"
   },
   ".bootstrap/handoff/mode-b.md": {
-    "whole": "d2343bc6412de834de2c92093c90c0daee662c482d18dafe7dade579a1cbf2cd"
+    "whole": "ddd388991edec3d9308c2d37c33c61daae5abee1883af196c663d6146f011b1e"
   },
   ".bootstrap/hooks/ag-wrap.sh": {
     "whole": "e4ce260251ee5789bc8103dd290bc331b8ef0e9e4ce2d8328eed4ee8ab2d98a0"
@@ -1108,7 +1111,7 @@ MANAGED = {
   },
   "ARCHITECTURE.md": {
     "regions": {
-      "共用結構": "1f318887dcc2f1b32de075a5ae76d059637e28481cd810cb357bde1579d02bc4"
+      "共用結構": "853f3b747b96219001bcb7f139ebb2c6933e14c19c4f9f53a86a9342e3e908c2"
     }
   },
   "CLAUDE.md": {
@@ -1121,7 +1124,7 @@ MANAGED = {
   },
   "docs/doc-guide.md": {
     "regions": {
-      "共用文件規定": "9b216fe1089398d08b01761eee36aba94aa8e7eaf904de343f1fb285b94bd1bc"
+      "共用文件規定": "f993c1967dbb649496552e27e02b1a4a59643856ea5e261daa4a24f46bfe3464"
     }
   },
   "docs/glossary.md": {

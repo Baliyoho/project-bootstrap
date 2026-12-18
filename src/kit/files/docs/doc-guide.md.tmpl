@@ -112,6 +112,7 @@
 | `.agents/hooks.json` | Antigravity CLI 與 App 的開場與 push 前接線 | 必備 | adapter | 只由更新程式換 |
 | `.bootstrap/hooks/ag-wrap.sh` | Antigravity 事件與共用 hook 的格式轉換 | 必備 | adapter | 只由更新程式換 |
 | `.codex/rules/handoff.rules` | Codex 的執行規則：共用規則 6、7 寫得成指令開頭的禁止操作標 forbidden；只在專案的 `.codex/` 被信任時載入，只比指令開頭 | 必備 | adapter | 只由更新程式換；專案自己的規則寫同目錄另一個 `.rules` 檔 |
+| `.bootstrap/handoff.py` | 交接程式：接棒（驗證、寫開工標記）、中途提交、交棒（改回已交棒、填交接時間、驗證後提交與推送）的固定步驟一條指令做完；只做程式能確定的事，要判斷的留在下一列的 skill；不放寬共用規則的任何條件 | 必備 | core | 只由更新程式換 |
 | `.bootstrap/handoff/`（六個檔） | 交接程序的參考檔，按需讀取，不是制度成立的前提；不自帶寫入去處表，要提就連 `docs/doc-guide.md`（通則 4）；規則的理由與關鍵事故在 `docs/rationale.md` 的「共用規則的理由」段，skill 不另存理由與事故，做某一步要避開的錯誤寫成那一步旁的一句坑 | 必備部署，選讀 | core | 只由更新程式換 |
 | `.claude/skills/handoff/SKILL.md`、`.agents/skills/handoff/SKILL.md` | 給 Claude Code、Codex 與 Antigravity 的指標，指向上一列；description 由產生程式從權威版的 frontmatter 取得，驗證程式核對（通則 1） | 必備 | adapter | 只由更新程式換 |
 | `.bootstrap/self-check/`（`SKILL.md`、`report.tmpl`） | 結構與文件自檢、覆核與記決定的參考檔及固定報告範本，按需讀取；使用者要求「自檢」或「覆核」時才執行（不自動、不排程），只報告不修 | 必備部署，選讀 | core | 只由更新程式換 |
@@ -142,7 +143,7 @@
 
 | 這段內容是 | 家 | 什麼時候會被讀到 |
 |---|---|---|
-| 程式能確定判斷或做完的事（擋錯、檢查、固定步驟） | 程式：hook、`tools/check_system.py`、`tools/verify_state.py`；文件只留一句「X 會擋」或「跑 X」 | 執行時 |
+| 程式能確定判斷或做完的事（擋錯、檢查、固定步驟） | 程式：hook、`.bootstrap/handoff.py`、`tools/check_system.py`、`tools/verify_state.py`；文件只留一句「X 會擋」或「跑 X」 | 執行時 |
 | 必守的界線：不能做什麼、什麼情況要停、怎樣算做完；大多數 session 都會碰到，或錯了救不回來 | `AGENTS.md` 的規則清單 | 每個 session 自動讀 |
 | 做某件事之前必須先讀哪份，只放做錯會出事的時機 | `AGENTS.md` 的按需讀取 | 每個 session 自動讀 |
 | 這一棒的狀態、交給下一棒的事 | `HANDOFF.md` | 每次接棒 |
@@ -418,7 +419,7 @@
  - 坑：做某一步要避開的錯誤，寫成那一步旁的一句，理由連到 `docs/rationale.md` 的錨點。
  - 指標：`description` 跟權威版相同，內文只放權威版連結與一句勿複製、直接改權威版的提醒。
 - **不放什麼**：規則本身（`AGENTS.md` 共用制度，衝突時以它為準）；規則的理由與關鍵事故（`docs/rationale.md`「共用規則的理由」段）；事故的完整經過（範本 repo 的歷史紀錄，不部署）；寫入去處表與文件規定（`docs/doc-guide.md`）；範本 repo 的決策編號、需求 ID 與範本說明章節；搬遷與改版的經過（「某天從哪裡搬來」「舊版寫…」，留在 commit 訊息與範本 repo 的歷史紀錄）；專案自己的做法（加嚴的寫 `AGENTS.md` 專用規則，其餘寫專案自己的操作食譜）。
-- **寫法**：按模式分檔，入口只放路由與禁令；寫現況，不留日期與經過；步驟錯了就地改，不留舊寫法；被 hook 或制度檢查擋住的步驟縮成一句「X 會擋」。
+- **寫法**：按模式分檔，入口只放路由與禁令；寫現況，不留日期與經過；步驟錯了就地改，不留舊寫法；被 hook 或制度檢查擋住的步驟縮成一句「X 會擋」，交接程式做完的步驟縮成一句「跑 X」，同一段步驟只寫一份。
 - **什麼時候寫**：範本改版時在範本端改，部署專案由更新程式整份換掉；部署專案不就地改。
 - **誰能寫**：
  - 部署專案裡：只由程式（更新程式）。

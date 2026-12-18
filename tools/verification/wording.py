@@ -87,6 +87,11 @@ def agents_stop_problems(agents):
 RENAME_LINE = 'session：'
 
 
+# 有回報模板的兩個步驟。A5 的模板只在 mode-a.md 的「## A5」（2026-12-18 Q115：正常接棒的步驟只留一份）；
+# 前面接換行，才不會先找到 mode-a-stop.md 的「### A5」。
+REPORT_HEADINGS = ('\n## A5 ', '### B9 ')
+
+
 def rename_block(text, heading):
     """取某個步驟標題底下第一個 ```text 區塊的內容；找不到回 None。"""
     i = text.find(heading)
@@ -104,7 +109,7 @@ def rename_block(text, heading):
 def rename_line_problems(skill):
     """回傳問題清單；空清單＝兩個模板都把改名寫進去了。"""
     problems = []
-    for heading in ('### A5 ', '### B9 '):
+    for heading in REPORT_HEADINGS:
         block = rename_block(skill, heading)
         if block is None:
             problems.append('%s 底下找不到 ```text 回報模板' % heading.strip())
@@ -186,7 +191,7 @@ def session_resume_problems(skill, agents):
         '舊 session 要明確重新讀取新版 skill',
     )
     problems.extend('命名程序缺規則：' + rule for rule in required if rule not in naming)
-    for heading in ('### A5 ', '### B9 '):
+    for heading in REPORT_HEADINGS:
         block = rename_block(skill, heading) or ''
         session_line = next((l for l in block.splitlines() if l.strip().startswith(RENAME_LINE)), '')
         # 可改名與不適用兩邊都要留計數，避免沒有工具時默默丟失 N。
@@ -221,7 +226,7 @@ def step_session_resume(dest):
     )
     cases = [(rule, skill.replace(rule, ''), pointer) for rule in rules]
     cases.append(('AGENTS.md 續聊恢復規則', skill, pointer.replace(SESSION_RESUME_RULE, '')))
-    for heading in ('### A5 ', '### B9 '):
+    for heading in REPORT_HEADINGS:
         block = rename_block(skill, heading) or ''
         cases.append((heading + '計數', skill.replace(block, block.replace('交棒<N>次', '')), pointer))
     for name, changed_skill, changed_pointer in cases:

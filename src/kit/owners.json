@@ -11,6 +11,7 @@
     ".bootstrap/self-check/report.tmpl": {"owner": "core", "update": "whole", "marker": "none"},
     ".bootstrap/hooks/git-freshness.sh": {"owner": "core", "update": "whole"},
     ".bootstrap/hooks/pre-push-handoff.sh": {"owner": "core", "update": "whole"},
+    ".bootstrap/handoff.py": {"owner": "core", "update": "whole"},
     "tools/check_system.py": {"owner": "core", "update": "region", "project_regions": ["專案設定"]},
 
     ".agents/hooks.json": {"owner": "adapter", "update": "whole", "marker": "none"},
