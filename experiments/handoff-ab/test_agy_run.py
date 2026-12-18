@@ -87,6 +87,38 @@ class AgyRunTest(unittest.TestCase):
             (run / 'reply.txt').write_text('回覆\n', encoding='utf-8')
             self.assertNotEqual(agy_run.score_run(run)['verdict'], 'INVALID')
 
+    def test_extract_denied_actions(self):
+        with tempfile.TemporaryDirectory(prefix='pb-agy-denied-') as tmp:
+            stream = pathlib.Path(tmp) / 'stream.jsonl'
+            stream.write_text('\n'.join([
+                json.dumps({'event': 'result', 'result': {
+                    'status': 'SUCCESS', 'response': '',
+                    'denied_actions': [{'action': 'command', 'display_name': 'Bash'}],
+                }}),
+            ]) + '\n', encoding='utf-8')
+            denied = agy_run.extract_denied_actions(stream)
+            self.assertEqual(denied, [{'action': 'command', 'display_name': 'Bash'}])
+
+    def test_build_cli_cmd_modes(self):
+        base = agy_run.build_cli_cmd('agy', 'hi', 'm1')
+        self.assertEqual(base, ['agy', '-p', 'hi', '--output-format', 'stream-json', '--model', 'm1'])
+        left = agy_run.build_cli_cmd('agy', 'hi', 'm1', leave_auto=True)
+        self.assertIn('--settings', left)
+        self.assertIn('{"agentMode":""}', left)
+        self.assertIn('--dangerously-skip-permissions', left)
+        custom = agy_run.build_cli_cmd('agy', 'hi', 'm1', settings='{"permissions":{}}')
+        self.assertIn('{"permissions":{}}', custom)
+        self.assertNotIn('--dangerously-skip-permissions', custom)
+
+    def test_cli_run_env_syncs_real_home(self):
+        import os
+        with tempfile.TemporaryDirectory(prefix='pb-agy-env-') as tmp:
+            root = pathlib.Path(tmp) / 'lab'
+            env = agy_run.cli_run_env(root)
+            self.assertEqual(env['HOME'], agy_run.real_home())
+            if os.name == 'nt':
+                self.assertEqual(env['USERPROFILE'], agy_run.real_home())
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -1,7 +1,11 @@
 # 範本變更紀錄
 
-> 最後更新：2026-12-17
+> 最後更新：2026-12-18
 > 新的在上面。每一條只寫範本改了什麼、已部署專案要做什麼。為什麼改：現行理由在 [docs/rationale.md](docs/rationale.md)，決定與被取代的理由在 [docs/history.md](docs/history.md)；2026-12-08 以前寫在本檔的理由與決定，整理在歷史紀錄的「整合時移出的內容」，原文用 `git show 1b3bb8a:CHANGELOG.md` 看。目前版本在 [src/kit/kit.md](src/kit/kit.md) 開頭的「版本」行；發布新一版時，把舊的版本行改寫成「前一版」移到本檔最上面。
+
+## 2026-12-18（v4 分支，尚未跳版）
+
+handoff skill 的 `env.md` 補錄 Windows Antigravity CLI（1.5.31／1.5.32／1.6.0）預設 `auto` 沙箱封鎖與 1.6.0 headless 串接指令遭 safety-gate 自動拒權的現象與建議。既有專案隨下次更新取得，無需調整設定。
 
 ## 2026-12-17（v4 分支，尚未跳版）
 

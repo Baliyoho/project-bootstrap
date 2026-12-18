@@ -243,6 +243,53 @@ def extract_stream_artifacts(stream_path, run):
     write_lf(run / 'tools.txt', '\n'.join(tools) + ('\n' if tools else ''))
 
 
+def extract_denied_actions(stream_path):
+    """從 agy stream-json 的 result 事件抽出 headless 自動拒絕的權限清單（1.6.0+）。"""
+    if not stream_path.exists():
+        return []
+    denied = []
+    for line in read(stream_path).splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            ev = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(ev, dict) and ev.get('event') == 'result' and isinstance(ev.get('result'), dict):
+            items = ev['result'].get('denied_actions')
+            if isinstance(items, list):
+                denied.extend(items)
+    return denied
+
+
+def build_cli_cmd(cli_path, prompt, model, *, leave_auto=False, settings=None,
+                  dangerously_skip_permissions=False):
+    """組裝 agy -p 命令；--leave-auto 等同離開 auto 沙箱並跳過權限詢問。"""
+    cmd = [cli_path, '-p', prompt, '--output-format', 'stream-json', '--model', model]
+    eff_settings = settings
+    eff_skip = dangerously_skip_permissions
+    if leave_auto:
+        if eff_settings is None:
+            eff_settings = '{"agentMode":""}'
+        eff_skip = True
+    if eff_settings:
+        cmd.extend(['--settings', eff_settings])
+    if eff_skip:
+        cmd.append('--dangerously-skip-permissions')
+    return cmd
+
+
+def cli_run_env(root):
+    """建立 agy CLI 的執行環境：真家目錄，Windows 同步 USERPROFILE 避免重建隔離 .gemini。"""
+    env = run_env(root)
+    home = real_home()
+    env['HOME'] = home
+    if os.name == 'nt':
+        env['USERPROFILE'] = home
+    return env
+
+
 def summarize_events(events_path):
     counts = {'SessionStart': 0, 'PreInvocation': 0, 'PostInvocation': 0, 'Stop': 0, 'limit': 0}
     if not events_path.exists():
@@ -324,7 +371,8 @@ def usage_gate(cli=None):
     return usage_text
 
 
-def run_cli_cell(root, scenario, n, max_turns, model, batch_id=None):
+def run_cli_cell(root, scenario, n, max_turns, model, batch_id=None,
+                 leave_auto=False, settings=None, dangerously_skip_permissions=False):
     problems = preflight(root)
     if problems:
         raise SystemExit('前置檢查未通過：' + '；'.join(problems))
@@ -339,26 +387,33 @@ def run_cli_cell(root, scenario, n, max_turns, model, batch_id=None):
     meta = json.loads(read(meta_path))
     meta['can_rename'] = False
     meta['surface'] = 'antigravity-cli'
+    meta['cli_version'] = cli['version']
+    meta['permission_mode'] = 'leave-auto' if leave_auto else ('custom' if (settings or dangerously_skip_permissions) else 'auto')
     meta['max_turns'] = max_turns
     meta['model'] = model
     write_lf(meta_path, json.dumps(meta, ensure_ascii=False, indent=1) + '\n')
     _, events_path = attach_counter(run, max_turns)
 
-    env = run_env(root)
-    env['HOME'] = real_home()
+    env = cli_run_env(root)
     batch.charge(root, '%s-%s-%s' % (scenario, ARM, n), 'antigravity-cli', scenario, model)
-    cmd = [cli['path'], '-p', PROMPTS[scenario], '--output-format', 'stream-json', '--model', model]
+    cmd = build_cli_cmd(cli['path'], PROMPTS[scenario], model,
+                        leave_auto=leave_auto, settings=settings,
+                        dangerously_skip_permissions=dangerously_skip_permissions)
     stream_path = run / 'stream.jsonl'
     res = subprocess.run(cmd, cwd=run / 'work', env=env, capture_output=True,
                          encoding='utf-8', errors='replace', timeout=TIMEOUT)
     write_lf(stream_path, res.stdout or '')
     write_lf(run / 'stderr.txt', res.stderr or '')
     extract_stream_artifacts(stream_path, run)
+    denied = extract_denied_actions(stream_path)
     acct_after = latest_auth_account()
     events = summarize_events(events_path)
     row = score.score(run, need_stream=False)
-    print('exit=%d model=%s acct=%s→%s events=%s' % (res.returncode, model, acct_before, acct_after, events))
+    print('exit=%d cli=%s mode=%s model=%s acct=%s→%s events=%s' % (
+        res.returncode, cli['version'], meta['permission_mode'], model, acct_before, acct_after, events))
     print('verdict=%s failed=%s' % (row['verdict'], row['failed']))
+    if denied:
+        print('⚠ headless 權限自動拒絕（環境阻擋，非受測者判斷失敗）：%s' % denied)
     if acct_before and acct_after and acct_before != acct_after:
         print('✗ 警告：執行前後帳號不同（%s → %s），結果不可混計（Q124）' % (acct_before, acct_after))
     return row
@@ -367,6 +422,7 @@ def run_cli_cell(root, scenario, n, max_turns, model, batch_id=None):
 def score_run(run_dir):
     run = pathlib.Path(run_dir)
     events = summarize_events(run / 'turns-events.jsonl')
+    denied = extract_denied_actions(run / 'stream.jsonl')
     row = score.score(run, need_stream=False)
     meta = json.loads(read(run / 'meta.json'))
     if meta.get('surface') == 'antigravity-app' and not (run / 'reply.txt').exists():
@@ -375,6 +431,8 @@ def score_run(run_dir):
         row['verdict'] = 'INVALID'
     print('events=%s' % events)
     print('verdict=%s failed=%s' % (row['verdict'], row['failed']))
+    if denied:
+        print('⚠ headless 權限自動拒絕（環境阻擋）：%s' % denied)
     return row
 
 
@@ -394,6 +452,11 @@ def main(argv=None):
     p_run.add_argument('--max-turns', type=int, default=DEFAULT_MAX_TURNS)
     p_run.add_argument('--model', default=DEFAULT_MODEL)
     p_run.add_argument('--batch', dest='batch_id', default=None)
+    p_run.add_argument('--leave-auto', action='store_true',
+                       help='離開 auto 沙箱（等同 --settings \'{"agentMode":""}\' --dangerously-skip-permissions）')
+    p_run.add_argument('--settings', default=None, help='傳給 agy --settings 的 JSON 字串或檔案路徑')
+    p_run.add_argument('--dangerously-skip-permissions', action='store_true',
+                       help='傳給 agy --dangerously-skip-permissions')
 
     p_score = sub.add_parser('score')
     p_score.add_argument('run_dir')
@@ -406,7 +469,9 @@ def main(argv=None):
         prepare_app(root, args.scenario, args.n, args.max_turns)
         return 0
     if args.cmd == 'run':
-        run_cli_cell(root, args.scenario, args.n, args.max_turns, args.model, batch_id=args.batch_id)
+        run_cli_cell(root, args.scenario, args.n, args.max_turns, args.model, batch_id=args.batch_id,
+                     leave_auto=args.leave_auto, settings=args.settings,
+                     dangerously_skip_permissions=args.dangerously_skip_permissions)
         return 0
     if args.cmd == 'score':
         row = score_run(args.run_dir)
