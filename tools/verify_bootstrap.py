@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""驗證部署包（src/kit 與生成的 bootstrap.py）本身還能不能用，本 repo 唯一的驗證腳本。
+"""驗證範本（src/kit 與生成的 bootstrap.py）本身還能不能用，本 repo 唯一的驗證腳本。
 
 本 repo 的交接快照、開場 hook 與文件也由這個入口檢查（AGENTS.md 專用規則 7）。
 
@@ -27,15 +27,15 @@
 | 跨平台防呆 | 無絕對路徑、有 `python3` 退路 | 換一台機器會靜默失效 |
 | AI push 提醒情境 | staged／unstaged 不放行、已提交開工／交棒放行；命令選項、remote、refspec、GUI／script 的已知邊界；恢復舊捷徑的負向測試 | 未提交修改不會隨 push 上傳，不能拿來放行；有限提醒不能冒充發布保證（F06） |
 | 工作中標記 | 範本有欄位，且 git-freshness 讀 `origin` 那一份後照原文印出（v3 D12）：別台機器、主題含「無」原文完整、已交棒、欄位重複說有幾列、欄位不存在明講讀不到、工具環境變數不改變輸出；拿掉印出那一行的負向測試 | 下一棒看不到誰握著分支（F4 偵測） |
-| `VERSION` 檔 | 與部署包版本行一致 | 落後偵測會說謊，落後的專案以為自己最新 |
+| `VERSION` 檔 | 與範本版本行一致 | 落後偵測會說謊，落後的專案以為自己最新 |
 | 版本落後偵測 | 共用制度版本取自 `AGENTS.md` 開始標記；餵**比本機新**的版本要講落後、餵**比本機舊**的要說「比上游新」、同版與 `BOOTSTRAP_VERSION_CHECK=off` 要閉嘴 | 專案不再自己回報落後（F18 提示） |
 | 本 repo 自己的文件 | 用部署後 `check_system.py` 的同一份函式、換上本 repo 的設定查：`.md` 無死連結、`AGENTS.md`／`ARCHITECTURE.md`／`docs/ai-notes/` 有日期標頭、受管檔無已知部署佔位符；`src/kit/`、`bootstrap.py` 另有規則，`archive/docs/` 封存區不讀（v3 Q39）；`AGENTS.md` 的共用制度連到部署後的路徑，讀檔時塗白 | 改檔名或搬段落留下死連結，或把未填的部署欄位帶進公開來源。本 repo 不裝副本卻跑同一份程式，F46 的「保護不低於產物」在文件這一面是構造上成立 |
 | 封存原件 | `archive/docs/` 的 v2 決策書 Git blob 不變（只看 index 記的 blob，不開檔）；程式、測試與設定檔不出現它的路徑（`ARCHIVE_READERS` 登記的除外，登記前要使用者同意）；文件檢查不讀封存區但不外溢。引用、改內容、搬走、略過外溢四種反例都要擋，已登記讀取者放行（v3 Q39） | 有程式又開始讀 v2，或封存原件被改、被搬走 |
 | 版本更替 | 現行版本取 AGENTS 連到的需求書的檔頭版本行或檔名（兩邊都有時要相同）；`archive/` 以外的檔名、資料夾名與程式識別字不得帶比它舊的版本號，程式不得引用 `archive/` 底下的版本封存資料夾。文件內文的對照與歷史說明、`v2.1.277` 這種工具版本號不算；本檔自己的反例在執行時拼出版本號，換版後不會擋到自己。版本來源 3 種、檔名／識別字／封存引用 4 種反例（v3 Q47） | 新版成為權威後，舊版本名稱的檔案或程式還留在現行區；也就是 v2 的程式留在 main 那種情形（v3 Q46） |
 | 版本更替殘留（舊名） | 版本號以外的舊名字（從 `sync_project.py` 的版本更替表與 `RETIRED_NAMES` 讀）不得出現在現行區的檔名、資料夾名、程式字串（註解行不算）與 `source:` 標籤；文件內文點名舊項目、封存區、草稿區、歷史紀錄與 `RESIDUE_HOLDERS` 列的檔放行；路線圖期 5 退出前只列提醒，之後 FAIL；5 種反例、7 種放行、期 5 狀態 3 種 | D16：新版生效時舊名要清掉；只掃版本號會漏掉改名而不帶版本號的檔與欄位（`check_docs.py`、「待續分支」、`PROJECT-BOOTSTRAP.md` 標籤） |
-| 範本不引用不部署的東西 | `src/kit/files` 每個範本不得出現需求、實施、決策或查核編號（`F04`、`D12`、`Q27`、`R07`）、「查核報告」「決策書」或範本說明的章節（「見 3.11」「部署包第 5 節」）；shell 變數、版本號與狀態碼放行；5 種反例、2 種放行，停用比對後反例不再報出 | 部署專案讀不到這些編號指向的文件，讀到只會卡住（F53、通則 2；使用者 2026-12-08 決定連 hook 與程式註解一起清） |
-| 本 repo push 前 hook | `repo-pre-push.sh` 跟部署包 3.11 逐位元組相同；三份接線的 PreToolUse 都指向它；接線守門 10 個負向測試（沒接、指向別支、matcher 錯、接回 PostToolUse、SessionStart 指錯、腳本不存在）（v3 F10） | 改了 3.11 卻沒重貼，或接線被改掉，本 repo 推 `main` 時沒寫開工標記也不會被擋 |
-| 本 repo Codex 規則檔 | `.codex/rules/handoff.rules` 跟部署包 3.25 逐位元組相同；2 個負向測試（少一條、檔不存在） | 改了 3.25 卻沒重貼，Codex 在本 repo 擋的跟部署專案不一樣；本 repo 不是同步目標，沒人會發現 |
+| 範本不引用不部署的東西 | `src/kit/files` 每個範本不得出現需求、實施、決策或查核編號（`F04`、`D12`、`Q27`、`R07`）、「查核報告」「決策書」或範本說明的章節（「見 3.11」「範本第 5 節」）；shell 變數、版本號與狀態碼放行；5 種反例、2 種放行，停用比對後反例不再報出 | 部署專案讀不到這些編號指向的文件，讀到只會卡住（F53、通則 2；使用者 2026-12-08 決定連 hook 與程式註解一起清） |
+| 本 repo push 前 hook | `repo-pre-push.sh` 跟範本 3.11 逐位元組相同；三份接線的 PreToolUse 都指向它；接線守門 10 個負向測試（沒接、指向別支、matcher 錯、接回 PostToolUse、SessionStart 指錯、腳本不存在）（v3 F10） | 改了 3.11 卻沒重貼，或接線被改掉，本 repo 推 `main` 時沒寫開工標記也不會被擋 |
+| 本 repo Codex 規則檔 | `.codex/rules/handoff.rules` 跟範本 3.25 逐位元組相同；2 個負向測試（少一條、檔不存在） | 改了 3.25 卻沒重貼，Codex 在本 repo 擋的跟部署專案不一樣；本 repo 不是同步目標，沒人會發現 |
 | Antigravity 接線 | 檢查開場與 push 的事件格式、轉接路徑與 matcher | 錯誤的設定會靜默放行 |
 | 本 repo 三份接線 | `.claude/settings.json`、`.codex/hooks.json` 與 `.agents/hooks.json` 都是合法 JSON、`SessionStart` 都指向 `repo-git-check.sh`、`PreToolUse` 都指向 `repo-pre-push.sh`，其他事件一律拒絕，而且沒被改成指向 `git-freshness.sh`／`pre-push-handoff.sh`／`ag-wrap.sh` | 開場檢查靜默不執行——看起來有防護、實際上沒有。這三個檔是 JSON、塞不進 `source:` 標記，落後偵測看不到它們，這一項是唯一的守門人 |
 | sync 拒絕本 repo | `sync_project.py <本 repo 路徑>` 要印出拒絕，**而且預演輸出裡零 `UPDATE`** | 一次手打路徑就把兩份接線改成指向這裡不存在的腳本。只檢查「有印拒絕」的話，一個印了話卻照樣改檔的版本會通過，比沒有這項更糟 |
@@ -43,7 +43,7 @@
 | 續聊狀態與計數 | `AGENTS.md` 共用制度有「`↗` 時收到新訊息先改回 `㊣`」（v3 第 5 節、Q54）；skill 參考檔保留時間與計數、只讀不寫 Git、改檔重跑 A、成功交棒才累加；附 17 個負向測試 | 已交棒後續聊沒恢復工作中，或計數被重算 |
 | 本 repo 的產生區段 | 本 repo `.gitignore`、`.gitattributes` 標記之間跟範本的產生區段逐字相同（用 `sync_project.py` 同一份合併函式算）；區段內改一個字、拿掉標記兩個負向測試 | 改了範本的區段卻沒重貼，本 repo 自己的排除與換行規則跟部署出去的不一樣（2026-12-08） |
 | 本 repo 交接狀態 | 必要欄位與章節、≤80 行、骨架版本符合 VERSION、禁止這次已知過期待辦與只改兩欄的入口規則；附負向測試 | 標記清了卻保留已完成待辦，下一棒被迫從聊天重建現況；不保證任意待辦的語意正確，仍需 B6 人工核對 |
-| 規則理由連結 | AGENTS.md 與 `.claude/skills/` 的操作食譜每節至少一個、專用規則／例外，以及任何有項目自帶連結的節（不靠節名認，改節名照樣查）每條各一個指向 `docs/rationale.md` 的連結（從各自的位置算相對路徑），連結的段落存在且非空；只有表格列的「碰到才讀」索引節免連結，夾帶規則句就照一般章節要求；AGENTS 照「## 大段／### 節」切，只放小節的大段標題不算一節（v3 Q58）；附負向測試 | 理由搬到別的檔之後被悄悄刪掉、新增規則沒有理由、連結指向不存在的段落。只查連結與段落存在，不判斷理由寫得對不對 |
+| 規則理由連結 | AGENTS.md 與 `.claude/skills/` 的操作食譜每節至少一個、專用規則／例外，以及任何有項目自帶連結的節（不靠節名認，改節名照樣查）每條各一個指向 `docs/rationale.md` 的連結（從各自的位置算相對路徑），連結的段落存在且非空；只有表格列的「按需讀取」索引節免連結，夾帶規則句就照一般章節要求；AGENTS 照「## 大段／### 節」切，只放小節的大段標題不算一節（v3 Q58）；附負向測試 | 理由搬到別的檔之後被悄悄刪掉、新增規則沒有理由、連結指向不存在的段落。只查連結與段落存在，不判斷理由寫得對不對 |
 | 規則引用有前綴 | 現行文件、範本與程式註解引用 AGENTS 的規則編號時寫「共用規則 N」或「專用規則 N」（「副本規則 N」是操作食譜自己的清單，放行）；`CHANGELOG.md`、`docs/history.md`、`archive/`、`experiments/` 是經過，不查；3 個負向測試（v3 Q58） | 共用與專用分開編號後，沒有前綴的「規則 N」分不出指哪一份，舊編號也會躲在裡面不被發現 |
 | 約束文件歷史配對 | 從 `docs/history.md` 出現起，改了約束文件（路線圖只比「分期與退出條件」、範本說明只比第 2 節；現行檔切不出這一段就 FAIL，免得節名改了比對悄悄失效）或共用制度的 commit，同一個 commit 要改 `docs/history.md`；訊息寫「純文字校正」的列提醒交人核對，沒寫的 FAIL；只換產生區段標記的版本不算；上線前逐筆核對過的列在 `HISTORY_PAIR_REVIEWED`；6 種反例與停用比對的負向測試 | 規範變更由使用者決定、條文與決定同一個 commit（F51）；分兩次提交之後只看得到規則變了、看不到為什麼（使用者 2026-12-08 選定訊息分流） |
 | 本 repo 協作文件 | 部署後 `check_system.py` 第 11、13 項的同一份函式查本 repo：必備文件、段落標題、沒列進 `ARCHITECTURE.md` 的文件、`HANDOFF.md` 提到卻不在路線圖項目表的 ID；另查最近改 `docs/history.md` 的 commit 有沒有動舊筆內容（補狀態標記、改連結路徑放行）；4 個負向測試 | 2026-12-13 拿同一組反例比過：部署專案擋得下孤兒文件與不存在的項目 ID，本 repo 擋不到，保護低於產物（F46） |
@@ -53,14 +53,14 @@
 | 部署後文件設定情境 | 10 種專案設定情境：非 Markdown 已知佔位符、未知樣板、專案自訂過期字串、同列歷史文字、連結／佔位符／過期字串路徑豁免，以及留著 `<部署後填>` 只提醒不擋 | 專案改了「專案設定」區塊後檢查失準；任意專案設定與跨工具遵循仍待驗 |
 | 來源提交候選一致性（F46 部分） | 來源 `verify_bootstrap.py --staged` 拒絕未暫存或未追蹤檔；完整／部分 stage 與產物 `check_system.py --staged` 跑同組 fixture，並對來源未追蹤檔作負向測試 | 用未提交的工作樹內容證明另一份 staged 內容；只驗提交候選形狀，不代表實際接手流程已驗收 |
 | 部署後接手流程情境 | 在部署出去的專案上用本機 bare origin 實跑：遠端占用→陳舊接手阻擋→釋出→A2.5／A5 SHA 變更→本機開工→任務推送→交棒；把 hook 改讀本機快照的負向變異要重現錯誤放行。本 repo 的 hook 是逐字副本，不重跑 | hook 讀錯快照，別台機器的「工作中」被當成已交棒；hook 只提醒，模型遵循未驗 |
-| 本 repo 開場 hook | `repo-git-check.sh` 跟部署包 3.10 逐位元組相同；多一行與檔案不存在兩個負向測試 | 改了 3.10 卻沒重貼，本 repo 開場印的跟共用制度說的不一樣，或退回會下指示的判讀版 |
+| 本 repo 開場 hook | `repo-git-check.sh` 跟範本 3.10 逐位元組相同；多一行與檔案不存在兩個負向測試 | 改了 3.10 卻沒重貼，本 repo 開場印的跟共用制度說的不一樣，或退回會下指示的判讀版 |
 | 同步清單涵蓋骨架 | `sync_project.py` 的四份清單加起來要等於 `EXPECTED` | 新增範本沒歸類＝那個檔沒人同步，而且沒有徵兆。2026-10-30 就是這樣查出兩份 hook 接線從來沒被發下去 |
 | 同步安全 | F02：骨架只擁有**指向骨架腳本的 handler**（同組的自訂 hook 要保留，matcher 衝突／重複組／異常分組要拒絕，`commandWindows` 要認得）；HANDOFF 的「## 已完成」改名「## 目前進度」。F03：任一項算不出來就零寫入，失敗與不存在的目標要非零退出、不准宣稱最新版 | 同步靜默刪掉專案設定；或失敗一半卻回 exit 0 並宣稱最新版，而落後的專案以為自己同步過了（F02、F03） |
 | 同步升級 mode | 替換前複製既存 mode；複製失敗保留原檔；新依賴仍可建立；移除複製的負向變異必須失敗。POSIX 另驗 0755／0640、開場 hook 直接執行、Git 無 mode diff | 新 inode 預設權限會讓更新後的 POSIX hook 無法執行；Windows 通過不代表 POSIX 實測 |
 | 結構摘要一致性 | 本 repo 與生成 ARCHITECTURE 寫明 `CLAUDE.md` 用 import；兩個負向測試 | 權威範本已改，結構表格仍教舊寫法 |
 | 接線合併 | 餵一份「舊 matcher ＋ 專案自己加的 permissions 與 hook」進去，要換掉舊值、保住專案設定、已一致時不動 | 同步會洗掉專案設定，或落後的專案根本修不好 |
 | 跨工具表保鮮期 | 「跨工具與跨平台」那節含 Antigravity 的 hooks、rules、skills 重查頁。「查證日期」不得超過 90 天（`BOOTSTRAP_FRESHNESS=off` 可跳過） | 對外部工具能力的斷言在無聲中過期。這一項只保證有人看過日期，**不保證有人真的重查**——買到的是「必須有意識地決定」。會做成 fail 而不是警告，是因為上一次的對策就是一句警告，而警告沒擋住第二次（Antigravity 的 hooks、Codex 桌面 App 的 hooks，兩次同一種錯） |
-| 跨工具過期敘述 | 部署包正文、本 repo 結構說明、重生的結構範本與 handoff skill，不得復活 CLI／2.0 測試狀態、Antigravity 接線、skill 入口與 IDE 追查決定的已知舊斷言；附回歸負向測試與範圍測試 | 同一份文件的表改對了，散文卻仍教下一棒照舊事實行動。只檢查已知回歸，不做通用語意判讀、不代替外部查證；表頭的歷史變更記錄與 IDE 未解結果仍保留 |
+| 跨工具過期敘述 | 範本正文、本 repo 結構說明、重生的結構範本與 handoff skill，不得復活 CLI／2.0 測試狀態、Antigravity 接線、skill 入口與 IDE 追查決定的已知舊斷言；附回歸負向測試與範圍測試 | 同一份文件的表改對了，散文卻仍教下一棒照舊事實行動。只檢查已知回歸，不做通用語意判讀、不代替外部查證；表頭的歷史變更記錄與 IDE 未解結果仍保留 |
 | Codex Windows 接線 | `commandWindows` 經 Git Bash 啟動器，兩個事件與本 repo 都指向原本那支 `.sh`；三個負向測試 | 真部署的已信任 hook 曾選到 WSL 而 exit 1 |
 | Codex Windows 判讀 | 判讀啟動鏈結果的三個函式：改壞一項的輸出要照實報出、正常輸出不誤報；每個平台都跑 | Windows 部署驗證會把壞掉的啟動鏈當成通過 |
 | Codex Windows 結束碼 | 實跑 PowerShell → cmd → Git Bash；保留 exit 2，拿掉明確 exit 時必須重現 exit 1 | 只測原生 cmd 會把工具仍放行的版本誤報成功；此項只在 Windows 執行 |
@@ -74,7 +74,7 @@
 | 操作食譜格式 | 部署的 `check_system.py` 第 12 項：`.claude/skills/` 下 handoff 以外的食譜有 frontmatter 的 `name`、`description`，`name` 等於目錄名、入口不超過 6000 字元、四個段落（入口或同目錄子檔）齊全；`.agents/skills/` 的指標有權威版、`name` 與 `description` 相同、只放權威版連結與一句勿複製、直接改權威版的提醒；正反情境，停用後同一反例不再報出；本 repo 的食譜也照同一份函式查 | 食譜長了沒人讀完；指標跟權威版分岔，照指標做的那一棒就走舊步驟（範本說明第 2 節「專案操作食譜」） |
 | 協作文件之間 | 部署的 `check_system.py` 第 13 項（含項目表欄位與重複 ID）與第 8 項的 `CLAUDE.md` 一行：`HANDOFF.md` 提到的項目 ID 都在 `docs/roadmap.md` 項目表、`docs/rationale.md` 專案部分的段落都有 `AGENTS.md` 的規則連進來、`docs/history.md` 舊筆只改了狀態、`CLAUDE.md` 恰好 `@AGENTS.md` 一行；正反情境，停用後同一反例不再報出 | Q65 定的十欄規定裡寫得成機械檢查的部分：HANDOFF 指向不存在的項目、撤銷的規則留下理由、改寫歷史、在 `CLAUDE.md` 塞規則，都沒有別的徵兆 |
 | Python 版本下限 | 兩支維護工具與安裝程式的 `MIN_PY` 存在、在檔頭擋下舊版，跟 `pyproject.toml` 的 `requires-python` 同號；README 範本寫出同一個下限；4 個負向測試（2026-11-21 使用者選定全部對齊 3.12） | 下限各處說法不一，有人照比較低的那個去裝，跑到用了新 API 的那一行才炸（F14） |
-| 已修正的主張沒復活 | 部署包有 skill 入口的工具不得被散文說成沒有 skill、交接 prompt 不得有自己的 A／B 編號且要寫出模式、`verify_state` 不得以憑證為前提、版本標記只有一種定義（一律等於 `VERSION`）、可攜層不得寫成「到哪都成立」；附九個負向測試 | 事實在部署包被改對，範本、操作卡與入口文件裡的舊說法照樣部署出去。綁結構不綁禁句，「」裡的引用不算主張（規則的理由不能刪，要留為什麼）；守不了一整段敘述的準確度（F15） |
+| 已修正的主張沒復活 | 範本有 skill 入口的工具不得被散文說成沒有 skill、交接 prompt 不得有自己的 A／B 編號且要寫出模式、`verify_state` 不得以憑證為前提、版本標記只有一種定義（一律等於 `VERSION`）、可攜層不得寫成「到哪都成立」；附九個負向測試 | 事實在範本被改對，範本、操作卡與入口文件裡的舊說法照樣部署出去。綁結構不綁禁句，「」裡的引用不算主張（規則的理由不能刪，要留為什麼）；守不了一整段敘述的準確度（F15） |
 | 協作狀態契約／Git 異常提示 | 六狀態與步驟契約、21 個負向測試，含 R07 先 stage 再驗證。Git 異常：部署 hook 實跑領先／分岔／fetch 失敗要照實報出、不得建議 rebase，`AGENTS.md` 共用制度要有停止條件；本 repo hook 照舊要求停止；2 個負向測試 | 程序順序矛盾或工具提示教人自行 rebase |
 | 核心與實例優先序 | skill／README 宣告一致、override 範圍明確、7 個負向測試；同步對舊實例列版本與 MIGRATE，不改寫 | 不同步的舊協定會推翻新程序（F10） |
 | 接力協調邊界 | A2.5／A5 明列協調訊號非鎖、SHA 比對與禁止自動奪權，4 個文字負向測試 | 不宣稱並行互斥；原子 claim 留待另案（F12） |
@@ -88,10 +88,10 @@
 | 部署生命週期 | 訪談自訂 ignore、本機檢查→首 commit→local bare push→clone，clone 後開場 hook 印出 `[facts]`；`mode-0.md` 0-5 的驗收、提交、發布順序與不整批 `git add`（v3 Q49）；6 個負向測試 | 圍欄外追加規則及發布後才驗收無法保護首 commit |
 | 安裝程式由來源生成 | `bootstrap.py` 與 `src/kit`、`installer.py`、`sync_project.py` 的生成結果逐位元組相同；5 個負向測試（手改、改範本／installer／合併函式沒重生、少一個共用函式）。安裝、衝突、更新、CRLF 與兩支 hook 由 `tests/test_bootstrap_repo.py` 在暫存資料夾實跑 | 手改了安裝程式，或改了來源沒重生（v3 Q49） |
 | 範本裡的產生副本 | `docs/doc-guide.md` 的共用文件規定等於 kit.md 第 2 節的副本、`ARCHITECTURE.md` 共用結構段是從文件表與機制表產生的短表（且沒有需求編號、範本說明章節號與範本自己的檔名）、Codex 指標檔的 description 取自權威版 frontmatter；3 個負向測試 | 手抄的副本抄完就各自演進：指標檔的版本標記曾停在 2026-11-13，結構表一旦有兩個家就會分岔（通則 1、4） |
-| 部署包由來源生成 | `src/kit` 組得出部署包全文、每個範本剛好用一次、範本集合等於 `EXPECTED`，而且 `PROJECT-BOOTSTRAP.md` 沒被放回來；7 個負向測試（放回來、多／少範本、指錯、重複、缺結尾換行、範本含收尾圍籬） | 部署包全文是範本的第二份副本；2026-11-18 起不提交（v3 Q50），放回來就又多一份會過期的家 |
+| 範本由來源生成 | `src/kit` 組得出範本全文、每個範本剛好用一次、範本集合等於 `EXPECTED`，而且 `PROJECT-BOOTSTRAP.md` 沒被放回來；7 個負向測試（放回來、多／少範本、指錯、重複、缺結尾換行、範本含收尾圍籬） | 範本全文是範本的第二份副本；2026-11-18 起不提交（v3 Q50），放回來就又多一份會過期的家 |
 | 共用檔版本標記 | `src/kit/files` 每個範本的 `source:` 標記都等於 `VERSION`，制度擁有（core、adapter，JSON 接線除外）的檔與 `AGENTS.md` 都有標記；3 個負向測試（hook 標記落後、制度擁有的檔拿掉標記、專案擁有的檔帶舊標記）與 1 個放行對照（JSON 接線沒有標記） | 標記跟版本號不同時，接棒者報不出依循哪一版（F32），也看不出哪份副本落後；2026-12-07 起由 `tools/build_kit.py` 照 `VERSION` 寫入（專用規則 5） |
 | 開發骨架 | pyproject 依賴都在 `uv.lock`、外部套件都有 sha256 與授權、最低 Python 3.12、`package = false`；`tools/` 與 `src/project_bootstrap` 的程式除 `DEV_EXTRAS` 列的模組外不 import 鎖檔裡的套件，也不 import 那些模組；import 它們的測試缺套件時 SkipTest；10 個負向測試。不需要 uv，鎖檔是否最新要另跑 `uv lock --check` | 依賴沒鎖或沒審授權；A4 在沒裝 uv 的機器跑不起來 |
-| 全域 handoff skill 跟部署包同版 | 家目錄 `~/.claude/skills/handoff/`、`~/.codex/skills/handoff/` 的六個檔跟 `src/kit` 範本逐字相同（不只比 `source:` 版本號）；不同只印「提醒」、不影響結束碼，兩份都沒裝印 skip；4 個負向測試 | 改了部署包卻忘了重裝全域副本，沒有專案層 skill 的 session 讀到舊程序（2026-11-18 使用者指定） |
+| 全域 handoff skill 跟範本同版 | 家目錄 `~/.claude/skills/handoff/`、`~/.codex/skills/handoff/` 的六個檔跟 `src/kit` 範本逐字相同（不只比 `source:` 版本號）；不同只印「提醒」、不影響結束碼，兩份都沒裝印 skip；4 個負向測試 | 改了範本卻忘了重裝全域副本，沒有專案層 skill 的 session 讀到舊程序（2026-11-18 使用者指定） |
 | 完整層的輸入範圍 | `PLAN` 標 `tier='full'` 的步驟，跑的時候沒有讀 `FULL_INPUT_EXEMPT` 的文件；只看得到本行程的 Python 讀檔。不在 `QUICK_TESTS` 的測試讀了，那一個測試算錯誤（`run_tests.py`） | 那份文件改了不會重跑它，之後沿用的是過期的結果 |
 | 部署後實跑 | 只在部署驗證出現：`run_tests.DEPLOYED_TESTS` 在暫存資料夾實跑安裝、更新與兩支 hook；完整驗證時這些測試算在「測試套件與需求狀態表」 | 部署內容在這個平台裝不起來、升不上去或 hook 不動作 |
 | F29 停用證明 | 每一項檢查要有停用證明：步驟內自己停用再重跑反例（`PLAN` 那一筆的 `proves`，紀錄要寫到「停用」），或 `tools/verify_mutants.json` 有一筆停用它的 mutant（`tools/verify_mutants.py` 實跑，慢，不在這裡跑）；這裡只核對 mutant 的原文在檔裡恰好一次、指到的項目存在，列出還沒有證明的項目（提醒） | F29：反例被抓到不證明是那項檢查抓的；停用之後抓不到，才證明報告來自它 |
@@ -101,7 +101,7 @@ Python 版本下限：兩支維護工具、安裝程式與開發環境都是 3.1
 「Python 版本下限」那一項只查各處宣告同號，不掃有沒有用到更新的 API。
 
 兩層（2026-12-10 Q79，AGENTS.md 專用規則 7）：快速驗證每次跑上表查本 repo 現況與範本文字的項目；完整驗證另跑
-`PLAN` 標 `tier='full'` 的部署包情境、昂貴的反例與全套測試，只在輸入（扣掉 `FULL_INPUT_EXEMPT` 的檔）或環境版本跟本機
+`PLAN` 標 `tier='full'` 的範本情境、昂貴的反例與全套測試，只在輸入（扣掉 `FULL_INPUT_EXEMPT` 的檔）或環境版本跟本機
 上次完整驗證通過時不同、或加 `--full` 時跑。紀錄在 `.git/verify-bootstrap-full.json`，只在本機。
 
 部署驗證（2026-12-14 Q94）：只跑 `PLAN` 標 `deployed=True` 的步驟與 `run_tests.DEPLOYED_TESTS`，每次都真的跑、不沿用，也不寫
@@ -188,8 +188,8 @@ class Step(typing.NamedTuple):
                             # （測試跟檢查共用行程池）、'misread' 只在完整層的步驟讀了哪些範圍外的文件
     when: str = None        # 'gate'＝骨架與 check_system 都過才跑、'seen'＝骨架過才跑、None＝一定跑
     group: str = None       # None＝自成一組、'main'＝在主行程回放到那裡時才跑、其他＝同名的在同一個行程依序跑
-    tier: str = 'quick'     # 'quick'＝每次都跑、'full'＝只在完整驗證跑。部署包程式的情境模擬放 'full'（2026-12-10 Q79），
-                            # 結果只隨部署包與工具的程式或機器環境而變，所以不能讀 FULL_INPUT_EXEMPT 列的文件
+    tier: str = 'quick'     # 'quick'＝每次都跑、'full'＝只在完整驗證跑。範本程式的情境模擬放 'full'（2026-12-10 Q79），
+                            # 結果只隨範本與工具的程式或機器環境而變，所以不能讀 FULL_INPUT_EXEMPT 列的文件
     slow: int = None        # 慢的先送出，免得最後才開跑、拖長總時間；數字小的先（2026-12-10 實測秒數排的）
     deployed: bool = False  # 部署驗證也跑：部署出去的東西在這個平台實際執行的那幾步（Q94）
     proves: tuple = ()      # 步驟自己停用檢查、重跑反例的項目名稱（F29），紀錄裡要寫到「停用」
@@ -392,7 +392,7 @@ def why_full(stamp, inputs, env):
     if not isinstance(stamp, dict):
         return '這台機器沒有完整驗證通過的紀錄'
     if stamp.get('inputs') != inputs:
-        return '部署包或工具的程式跟本機上次完整驗證通過時不同'
+        return '範本或工具的程式跟本機上次完整驗證通過時不同'
     if stamp.get('env') != env:
         changed = sorted(k for k in set(env) | set(stamp.get('env') or {}) if (stamp.get('env') or {}).get(k) != env.get(k))
         return '環境跟上次不同：' + '、'.join(changed)
@@ -589,7 +589,7 @@ def main():
     elif reason:
         print('[mode] 快速驗證（--quick）；完整驗證需要卻沒跑：%s' % reason)
     else:
-        print('[mode] 快速驗證：部署包測試沿用本機 %s 的完整驗證（輸入與環境相同）' % stamp.get('at', '?'))
+        print('[mode] 快速驗證：範本測試沿用本機 %s 的完整驗證（輸入與環境相同）' % stamp.get('at', '?'))
 
     tmp = pathlib.Path(tempfile.mkdtemp(prefix='verify-bootstrap-'))
     dest = tmp / 'gen'
@@ -628,9 +628,9 @@ def main():
         if RUN.full_completed and stamp_path and inputs and inputs == full_inputs_digest():
             stamp_path.write_text(json.dumps({'inputs': inputs, 'env': env, 'at': datetime.datetime.now().astimezone()
                                               .strftime('%Y-%m-%d %H:%M %z')}, ensure_ascii=False), encoding='utf-8')
-        print('判定：通過——部署包驗證 %d 項全部通過' % len(results))
+        print('判定：通過——範本驗證 %d 項全部通過' % len(results))
         return 0
-    print('判定：通過——快速驗證 %d 項全部通過；部署包測試沿用本機 %s 的完整驗證（輸入與環境相同）'
+    print('判定：通過——快速驗證 %d 項全部通過；範本測試沿用本機 %s 的完整驗證（輸入與環境相同）'
           % (len(results), stamp.get('at', '?')))
     return 0
 

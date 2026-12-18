@@ -514,7 +514,7 @@ def build_bootstrap(files, installer_text, sync_text, owners):
            installer_body(installer_text).rstrip('\n'),
            '',
            '',
-           '# ── 內嵌的部署包 ─────────────────────────────────────────────',
+           '# ── 內嵌的範本 ─────────────────────────────────────────────',
            'OWNERS = %s' % json.dumps(owners, ensure_ascii=False, indent=1, sort_keys=True),
            'UPDATES = {rel: entry[\'update\'] for rel, entry in OWNERS.items()}',
            'TEMPLATES = {}']

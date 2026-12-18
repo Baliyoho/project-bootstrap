@@ -784,7 +784,7 @@
       "evidence": [
         {
           "path": "src/project_bootstrap/contradictions.py",
-          "scope": "同一條規則在 README、AGENTS、部署包、HANDOFF、決策書的寫法互相矛盾會被報出；HANDOFF 懸置要引用仍待決的 Q"
+          "scope": "同一條規則在 README、AGENTS、範本、HANDOFF、決策書的寫法互相矛盾會被報出；HANDOFF 懸置要引用仍待決的 Q"
         },
         {
           "path": "tests/test_contradictions.py",
@@ -860,11 +860,11 @@
       "evidence": [
         {
           "path": "src/kit/capabilities.json",
-          "scope": "能力表的唯一來源，部署包的跨工具表由它生成"
+          "scope": "能力表的唯一來源，範本的跨工具表由它生成"
         },
         {
           "path": "src/project_bootstrap/capabilities.py",
-          "scope": "讀能力表並生成部署包的跨工具表：按工具列欄，Antigravity 分 CLI 與 App，每項機制分 macOS、Windows 兩列，每格只用三種判定，通過與未達成要附證據"
+          "scope": "讀能力表並生成範本的跨工具表：按工具列欄，Antigravity 分 CLI 與 App，每項機制分 macOS、Windows 兩列，每格只用三種判定，通過與未達成要附證據"
         },
         {
           "path": "tests/test_capabilities.py",
@@ -872,7 +872,7 @@
         },
         {
           "path": "tests/test_capabilities_repo.py",
-          "scope": "本 repo：部署包的跨工具表由能力表生成，改了能力表沒重生會被抓；涵蓋 D8 的三個工具與 Q119 指定的兩種 Antigravity 介面"
+          "scope": "本 repo：範本的跨工具表由能力表生成，改了能力表沒重生會被抓；涵蓋 D8 的三個工具與 Q119 指定的兩種 Antigravity 介面"
         }
       ]
     },

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""把部署包的最新內容推到已經部署過的專案（本 repo 唯一的「發佈」工具）。
+"""把範本的最新內容推到已經部署過的專案（本 repo 唯一的「發佈」工具）。
 
 為什麼有這支：`verify_bootstrap.py` 只驗**權威版對不對**，沒有任何東西負責把它**發下去**，
 所以歷來每次同步都是手工的。2026-10-30 盤點這台機器時，9 個裝過骨架的專案得用 find 掃才
@@ -228,7 +228,7 @@ def merge_check_system(authority, current):
     a = split_settings(authority, require_end=True)
     c = split_settings(current, require_end=False)
     if a is None:
-        return None, '權威版切不出設定區塊（部署包的標記被改壞了？）'
+        return None, '權威版切不出設定區塊（範本的標記被改壞了？）'
     if c is None:
         return None, '專案這份切不出設定區塊，不敢動——請人工比對'
     return '\n'.join(a[0] + c[1] + a[2]), None
@@ -320,7 +320,7 @@ def merge_wiring(authority, current):
     try:
         a = json.loads(authority)
     except Exception as e:
-        return None, None, '權威版不是合法 JSON（部署包被改壞了？）：%s' % e
+        return None, None, '權威版不是合法 JSON（範本被改壞了？）：%s' % e
     try:
         c = json.loads(current)
     except Exception as e:
@@ -553,7 +553,7 @@ def ensure_handoff_v4(text):
 def ensure_progress_heading(text):
     """「## 已完成」改名「## 目前進度」，標題後面的註記保留，內容不動。已經是新名就不動。
 
-    部署包的 check_system.py 要求「目前進度」；不改名，已部署專案一同步就被擋。
+    範本的 check_system.py 要求「目前進度」；不改名，已部署專案一同步就被擋。
     內容等該專案下次交棒時照 B6 整份重寫。
     """
     lines = text.split('\n')
@@ -656,7 +656,7 @@ def legacy_rule_sections(text):
 
 
 def legacy_handoff_sections(text):
-    """共用制度以外、舊版部署包留下的交接段落標題。"""
+    """共用制度以外、舊版範本留下的交接段落標題。"""
     span = shared_block(text)
     outside = text if span is None else text[:span[0]] + text[span[1]:]
     return [l.strip() for l in outside.split('\n')
@@ -870,12 +870,12 @@ def sync(project, gen, codex_only=False):
         protocol = read(project / 'docs/ai-notes/handover-protocol.md')
         # 2026-11-17（v3 Q41）起不再部署這一份；已部署的舊實例不改寫也不刪，只提示人工遷移。
         if protocol is not None:
-            plan.msgs.append('  MIGRATE docs/ai-notes/handover-protocol.md：已不在部署包（v3 Q41），不改寫也不刪；'
+            plan.msgs.append('  MIGRATE docs/ai-notes/handover-protocol.md：已不在範本（v3 Q41），不改寫也不刪；'
                              '專案 override 搬進 AGENTS.md 的規則後由使用者決定刪不刪，程序細節以新 skill 核心為準')
-        # 2026-11-17：本專案明確不支援 Gemini，部署包不再產出 GEMINI.md；已部署的那一份是
+        # 2026-11-17：本專案明確不支援 Gemini，範本不再產出 GEMINI.md；已部署的那一份是
         # 專案自己的檔（原本就是 seed），不改寫也不刪，只提示。
         if (project / 'GEMINI.md').exists():
-            plan.msgs.append('  MIGRATE GEMINI.md：已不在部署包（本專案不支援 Gemini），不改寫也不刪；刪不刪由使用者決定')
+            plan.msgs.append('  MIGRATE GEMINI.md：已不在範本（本專案不支援 Gemini），不改寫也不刪；刪不刪由使用者決定')
         sync_shared_section(project, gen, plan)
         sync_regions(project, gen, plan)
 
@@ -901,7 +901,7 @@ def sync(project, gen, codex_only=False):
                 continue
         new = read(src)
         if rel == AG_WIRING and cur is not None and cur != new:
-            # JSON 沒有 source 標記，不能假定同名檔由部署包擁有。
+            # JSON 沒有 source 標記，不能假定同名檔由範本擁有。
             rel += '.bootstrap-new'
             dst = project / rel
             plan.msgs.append('  REVIEW 保留 .agents/hooks.json，請比對 ' + rel)

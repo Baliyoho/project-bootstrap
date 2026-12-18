@@ -2,7 +2,7 @@
 
 > 最後更新：2026-12-18
 
-<!-- 共用制度開始 source: src/kit v2026-12-15.1 — 到下方的結束標記為止由部署包管理；專案只能加嚴或填空，要改回部署包改再同步 -->
+<!-- 共用制度開始 source: src/kit v2026-12-15.1 — 到下方的結束標記為止由範本管理；專案只能加嚴或填空，要改回範本改再同步 -->
 ## 共用制度
 
 ### 協作目標
@@ -39,7 +39,7 @@
 
 ## 專案專用
 
-上面兩個標記之間是部署包共用制度的副本；下面是專用規則、例外與按需讀取，驗證器擋不到、要自己守的寫在各條底下。[為什麼](docs/rationale.md#shared)
+上面兩個標記之間是範本共用制度的副本；下面是專用規則、例外與按需讀取，驗證器擋不到、要自己守的寫在各條底下。[為什麼](docs/rationale.md#shared)
 
 ### 專用規則
 
@@ -47,9 +47,9 @@
     - 擋不到：改了約束文件卻沒記歷史。[為什麼](docs/rationale.md#rule-7)
 2. 根目錄 `archive/` 是冷區：平常不讀，要回溯先經使用者同意。
     - 擋不到：AI 自己開檔讀封存區。[為什麼](docs/rationale.md#doc-roles)
-3. 這是公開 repo（MIT）：不寫客戶／單位名稱、內部代號、本機絕對路徑。部署包會發到每個專案，只放通用制度與佔位符，不放專案專屬內容（網址、docId、憑證檔名、業務規則）。
-    - 擋不到：部署包內容是不是專案專屬；本 repo 自己文件裡的絕對路徑、名稱與代號。提交前自己看 staged 內容。[為什麼](docs/rationale.md#rule-6)
-4. 部署包的權威是 `src/kit/`。本檔共用制度標記之間是 `src/kit/files/AGENTS.md.tmpl` 的逐字副本，改範本後手動重貼，不要就地改。改 `src/kit/` 的來源、`src/project_bootstrap/installer.py` 或 `tools/sync_project.py` 的合併函式後，跑 `python3 -X utf8 tools/build_kit.py` 重生 `bootstrap.py`，來源與產物同一個 commit；不要手改 `bootstrap.py`，不要把 `PROJECT-BOOTSTRAP.md` 放回來。[為什麼](docs/rationale.md#rule-1)
+3. 這是公開 repo（MIT）：不寫客戶／單位名稱、內部代號、本機絕對路徑。範本會發到每個專案，只放通用制度與佔位符，不放專案專屬內容（網址、docId、憑證檔名、業務規則）。
+    - 擋不到：範本內容是不是專案專屬；本 repo 自己文件裡的絕對路徑、名稱與代號。提交前自己看 staged 內容。[為什麼](docs/rationale.md#rule-6)
+4. 範本的權威是 `src/kit/`。本檔共用制度標記之間是 `src/kit/files/AGENTS.md.tmpl` 的逐字副本，改範本後手動重貼，不要就地改。改 `src/kit/` 的來源、`src/project_bootstrap/installer.py` 或 `tools/sync_project.py` 的合併函式後，跑 `python3 -X utf8 tools/build_kit.py` 重生 `bootstrap.py`，來源與產物同一個 commit；不要手改 `bootstrap.py`，不要把 `PROJECT-BOOTSTRAP.md` 放回來。[為什麼](docs/rationale.md#rule-1)
 5. `VERSION` 是發布的版本號：要把共用檔的改動發給各專案時才跳；v4 分支上平常不跳，要同步到已部署專案之前先跳一次，期 5 發布時再跳。跳版後的部署內容，macOS 完整驗證與 Windows 部署驗證都有通過紀錄，才推上 `main`、打標籤或同步。每個共用檔檔頭的 `source:` 標記一律等於 `VERSION`，由 `tools/build_kit.py` 寫入，不手寫。
     - 擋不到：該發布卻沒跳版。[為什麼](docs/rationale.md#rule-2)
 6. 別處引用規則一律寫「共用規則 N」或「專用規則 N」，例外寫「例外 N」。[為什麼](docs/rationale.md#shared)
@@ -63,7 +63,7 @@
 1. 開場與 push 前 hook：偏離部署結構的 `git-freshness.sh`、`pre-push-handoff.sh`、`ag-wrap.sh`。本 repo 用 `.claude/hooks/repo-git-check.sh`、`repo-pre-push.sh`（兩支範本逐字副本）與 `repo-ag-wrap.sh`；重查開場事實跑 `repo-git-check.sh`。
     - 擋不到：照部署專案的習慣去跑不存在的 `git-freshness.sh`。[為什麼](docs/rationale.md#start)
 2. handoff skill 與文件檢查：偏離共用規則 14 的 skill 位置，以及部署結構必備的 `.claude/skills/handoff/` 與文件檢查程式。本 repo 改讀全域 `~/.claude/skills/handoff/`（Codex 是 `~/.codex/skills/handoff/`），這台機器沒有就讀 [src/kit/files/.claude/skills/handoff/](src/kit/files/.claude/skills/handoff/SKILL.md.tmpl)，不要搬檔或憑記憶重刻；文件檢查由專用規則 7 的驗證入口做。要補裝由使用者決定。
-    - 擋不到：全域副本比部署包舊（驗證器只印提醒）、憑記憶重刻程序。[為什麼](docs/rationale.md#what)
+    - 擋不到：全域副本比範本舊（驗證器只印提醒）、憑記憶重刻程序。[為什麼](docs/rationale.md#what)
 3. README 的協作方式：偏離部署結構「`README.md` 的協作方式是產生的區段」。本 repo 的 `README.md` 照範本的段落排，但「協作方式」手寫本 repo 版，不放產生區段的標記；範本的協作方式區段改了不必重貼，本 repo 的協作方式改了要自己核對指令與連結。
     - 擋不到：協作方式寫的指令或文件過期。[為什麼](docs/rationale.md#readme)
 4. 覆核：偏離共用規則 1 的「工作中」與專用規則 7 的 Windows 限制。說「覆核」時不寫「工作中」，只提交 `docs/check/` 的報告；push hook 擋就停下問使用者。

@@ -1588,7 +1588,7 @@ def step_verify_state_unfilled(dest):
 def deployment_order_problems(skill, readme):
     """本機驗收、首次提交、發布的順序（2026-11-18 起在 mode-0.md 的 0-5，決策書 v3 Q49）。
 
-    部署包第 4 節的指令搬進了 skill：安裝後由 agent 做，部署包不在專案裡。
+    範本第 4 節的指令搬進了 skill：安裝後由 agent 做，範本不在專案裡。
     """
     bad = []
     section = skill.split('### 0-5 ', 1)[-1].split('### 0-6 ', 1)[0] if '### 0-5 ' in skill else ''

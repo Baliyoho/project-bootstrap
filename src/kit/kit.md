@@ -7,7 +7,7 @@
 > ```
 >
 > 它問完第 1 節的訪談，把第 3 節的每個檔寫進去（已存在的同名檔不覆寫，新內容寫成 `<路徑>.bootstrap-new`），逐檔比對雜湊，再把安裝後要由 agent 做的第一批工作寫進 `HANDOFF.md`。有同名檔時，第一批工作在 `HANDOFF.md.bootstrap-new`。依安裝輸出請 Claude Code、Codex 或 Antigravity 從模式 0 的 0-4 繼續首次建制。已部署的專案升級跑 `python3 bootstrap.py update --target <專案>`（先預演，加 `--write` 才寫入）。
-> 本檔（`src/kit/kit.md`）是部署包的說明，範本全文在 `src/kit/files/`。不生成成 `PROJECT-BOOTSTRAP.md` 提交：驗證器與同步器需要全文時，由 `tools/build_kit.py` 在記憶體把兩者組起來；下面的「第 N 節」「3.x」指的就是組出來的全文。不複製進專案。
+> 本檔（`src/kit/kit.md`）是範本的說明，範本全文在 `src/kit/files/`。不生成成 `PROJECT-BOOTSTRAP.md` 提交：驗證器與同步器需要全文時，由 `tools/build_kit.py` 在記憶體把兩者組起來；下面的「第 N 節」「3.x」指的就是組出來的全文。不複製進專案。
 > 版本：**2026-12-15.1**。每一版改了什麼在 project-bootstrap repo 的 `CHANGELOG.md`，理由與決定在它的 `docs/history.md`（部署後用不到）；專案背景與萃取來源見 `README.md`「為什麼做」。
 
 ## 交接自動化怎麼運作（本骨架的核心）
@@ -17,7 +17,7 @@
 | 層 | 檔案 | 什麼時候動 |
 |---|---|---|
 | **事實** | `.claude/hooks/git-freshness.sh`（SessionStart hook） | 每次 session 開始自動 fetch 一次，印出最多五行 `[facts]`：時間、與 origin 的落後與領先、未提交檔數（本機 `HANDOFF.md` 跟 origin 那份不同時另註一句）、origin 的「工作中」原文。**只報事實，不下指示** |
-| **參考** | `.claude/skills/handoff/SKILL.md` | 碰到才讀：異常判讀、交棒步驟、建制、理由。必守的條件在 `AGENTS.md` 的共用制度一節 |
+| **參考** | `.claude/skills/handoff/SKILL.md` | 按需讀取：異常判讀、交棒步驟、建制、理由。必守的條件在 `AGENTS.md` 的共用制度一節 |
 | **AI push 提醒** | `.claude/hooks/pre-push-handoff.sh`（PreToolUse hook） | 有限字面判讀，缺已提交 HANDOFF 差異時提醒並阻擋；保障範圍見 3.11 |
 
 **分工**：`AGENTS.md` 的共用制度＝必守條件；skill＝**怎麼做**（指令、判讀表、模板）；理由在 `docs/rationale.md`；專案自己的 override 寫在 `AGENTS.md` 共用制度結束標記後、接著編號的規則，只可加嚴。
@@ -549,7 +549,7 @@ hook 腳本不搬出 `.claude/`。`.json` 與 `.toml` 不能加標記，按鍵�
 
 ### 3.1 `AGENTS.md`
 
-> 開始與結束標記之間是共用制度，由部署包管理，≤ 40 行；全檔 ≤ 100 行。整份分兩大段：標記之間是「## 共用制度」（協作目標、環境事實、共用規則），標記後是「## 專案專用」（專用規則、例外、按需讀取），大段用 `##`、各節用 `###`。共用規則與專用規則各自從 1 編號，別處引用寫「共用規則 N」或「專用規則 N」；專案只在專用那一段加自己的規則（連線資料在 README）。共用制度不寫逐步程序；開始標記裡的 `source:` 版本給開場 hook 比對上游用。
+> 開始與結束標記之間是共用制度，由範本管理，≤ 40 行；全檔 ≤ 100 行。整份分兩大段：標記之間是「## 共用制度」（協作目標、環境事實、共用規則），標記後是「## 專案專用」（專用規則、例外、按需讀取），大段用 `##`、各節用 `###`。共用規則與專用規則各自從 1 編號，別處引用寫「共用規則 N」或「專用規則 N」；專案只在專用那一段加自己的規則（連線資料在 README）。共用制度不寫逐步程序；開始標記裡的 `source:` 版本給開場 hook 比對上游用。
 
 ````markdown
 <!-- kit-file: AGENTS.md -->
@@ -599,9 +599,9 @@ hook 腳本不搬出 `.claude/`。`.json` 與 `.toml` 不能加標記，按鍵�
 ### 3.8 `.claude/skills/handoff/SKILL.md`、`.claude/skills/handoff/mode-a.md`、`.claude/skills/handoff/mode-a-stop.md`、`.claude/skills/handoff/mode-b.md`、`.claude/skills/handoff/mode-0.md`、`.claude/skills/handoff/env.md`（交接程序，本骨架的核心）
 
 > **這一份就是「教 agent 自動交接同步」的東西。** 內容不要改（安裝程式與 update 原樣寫入），包含檔頭的 `source:` 版本標記——它讓你日後能一眼看出某個專案的副本是不是落後了。
-> **這支 skill 是六個檔的目錄**：正常接棒只需要入口與 `mode-a.md`，其餘碰到才讀（F22）。六個檔的 `source:` 標記必須是同一個版本，同步時整個目錄一起覆蓋。下面六個區塊依序對應標題上的六個檔名。
+> **這支 skill 是六個檔的目錄**：正常接棒只需要入口與 `mode-a.md`，其餘按需讀取（F22）。六個檔的 `source:` 標記必須是同一個版本，同步時整個目錄一起覆蓋。下面六個區塊依序對應標題上的六個檔名。
 
-**`.claude/skills/handoff/SKILL.md`**——參考檔入口：碰到才讀。適用判斷、要細節時讀哪個檔、全程禁令、必須停下來問人的清單；session 命名指回 `AGENTS.md`。
+**`.claude/skills/handoff/SKILL.md`**——參考檔入口：按需讀取。適用判斷、要細節時讀哪個檔、全程禁令、必須停下來問人的清單；session 命名指回 `AGENTS.md`。
 
 ````markdown
 <!-- kit-file: .claude/skills/handoff/SKILL.md -->
@@ -637,9 +637,9 @@ hook 腳本不搬出 `.claude/`。`.json` 與 `.toml` 不能加標記，按鍵�
 <!-- kit-file: .claude/skills/handoff/env.md -->
 ````
 
-**同步規則（重要）**：這個 skill 目錄（六個檔）會同時存在於 ①本部署包 ②每個專案的 `.claude/skills/handoff/` ③（選用）全域 `~/.claude/skills/handoff/`。
-⚠️ **在 Claude Code 裡，③ 會蓋掉 ②**（2026-11-12 在 2.1.321 實測）：兩處都有同名 skill 時，skill 清單與 Skill 工具用的是家目錄那份，專案那份只靠入口一句「專案有就讀那裡」救回來。所以全域副本一定要跟部署包同版；不同時 3.10 的開場 hook 會印一行提醒，列出哪些檔不一樣。
-**權威版是本部署包**；要改就改這裡，再覆蓋下去，不要在單一專案裡就地改——那正是「同一個事實有多個家」的典型失控起點。
+**同步規則（重要）**：這個 skill 目錄（六個檔）會同時存在於 ①本範本 ②每個專案的 `.claude/skills/handoff/` ③（選用）全域 `~/.claude/skills/handoff/`。
+⚠️ **在 Claude Code 裡，③ 會蓋掉 ②**（2026-11-12 在 2.1.321 實測）：兩處都有同名 skill 時，skill 清單與 Skill 工具用的是家目錄那份，專案那份只靠入口一句「專案有就讀那裡」救回來。所以全域副本一定要跟範本同版；不同時 3.10 的開場 hook 會印一行提醒，列出哪些檔不一樣。
+**權威版是本範本**；要改就改這裡，再覆蓋下去，不要在單一專案裡就地改——那正是「同一個事實有多個家」的典型失控起點。
 
 ### 3.9 `.claude/settings.json`
 
@@ -877,7 +877,7 @@ macOS 與 Windows 的 CLI 和 App 探針都從 `.agents/` 執行。接線透過�
 
 **每次開工／收工**：跟 AI 說「接棒」或「交棒」（Claude Code 也可以打 `/handoff`）；工具沒自動找到 skill 時，指它讀 `.claude/skills/handoff/SKILL.md` 的 A 或 B 模式。**順序永遠是先交棒、後接棒**（舊 session 先把狀態寫進 `HANDOFF.md` 並 push，新 session 才讀得到）。
 
-**改到共用制度、skill 或 hook 時**：權威版在本部署包，不在單一專案就地改。改範本、重生 `bootstrap.py`、跳 `VERSION`、發布前兩個平台的驗證，順序照 project-bootstrap repo 的專用規則 5 與操作食譜 kit-change；送到已部署的專案照操作食譜 sync-projects，本節不另寫一份順序。專案那一端用 `python3 bootstrap.py update --target <專案>`：只換 core 與 adapter 擁有的部分（`owners.json`），專案自己的內容不動。`VERSION` 是發布的版本號，跟本檔開頭的「版本」行同一個值；每個共用檔檔頭的 `source:` 標記一律等於 `VERSION`，由 `tools/build_kit.py` 寫入，不手寫；它寫的是「這份副本來自哪一次發布」：看到比 `VERSION` 舊的標記，就是那份副本沒跟著更新。
+**改到共用制度、skill 或 hook 時**：權威版在本範本，不在單一專案就地改。改範本、重生 `bootstrap.py`、跳 `VERSION`、發布前兩個平台的驗證，順序照 project-bootstrap repo 的專用規則 5 與操作食譜 kit-change；送到已部署的專案照操作食譜 sync-projects，本節不另寫一份順序。專案那一端用 `python3 bootstrap.py update --target <專案>`：只換 core 與 adapter 擁有的部分（`owners.json`），專案自己的內容不動。`VERSION` 是發布的版本號，跟本檔開頭的「版本」行同一個值；每個共用檔檔頭的 `source:` 標記一律等於 `VERSION`，由 `tools/build_kit.py` 寫入，不手寫；它寫的是「這份副本來自哪一次發布」：看到比 `VERSION` 舊的標記，就是那份副本沒跟著更新。
 
 **新知識該寫哪一份**：照第 2 節的[內容放哪](#內容放哪)表與各文件的十欄規定（通則 4：寫入規則只有一個家，這裡不另寫一份）。新開的文件要列進 `ARCHITECTURE.md` 的查找索引，否則制度檢查報孤兒文件。
 

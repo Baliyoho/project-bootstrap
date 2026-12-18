@@ -28,10 +28,10 @@
 | 換版、封存結案文件 | 操作食譜 [version-archive](.claude/skills/version-archive/SKILL.md) |
 | 寫本 repo 的交接快照 | 操作食譜 [repo-handoff-snapshot](.claude/skills/repo-handoff-snapshot/SKILL.md) |
 | 某條規則為什麼這樣 | [理由檔](docs/rationale.md)；v4 以前被取代的理由已封存（見[封存索引](archive/docs/README.md)） |
-| 改本 repo 自己的檢查 | 程式在 `src/project_bootstrap/`、測試在 `tests/`，入口 `tools/run_tests.py`；部署包的檢查在 `tools/verification/`，入口 `tools/verify_bootstrap.py` |
+| 改本 repo 自己的檢查 | 程式在 `src/project_bootstrap/`、測試在 `tests/`，入口 `tools/run_tests.py`；範本的檢查在 `tools/verification/`，入口 `tools/verify_bootstrap.py` |
 | 怎麼發布一版、各專案更新到哪 | [tools/release.py](tools/release.py) 的檔頭 |
 | 每條規則有沒有反例與對照、本 repo 的替代保障夠不夠強 | [spec-rationale.md](docs/design/spec-rationale.md)「規則帳」「本 repo 的替代保障跟範本比」 |
-| 部署包每一版改了什麼 | [CHANGELOG.md](CHANGELOG.md) |
+| 範本每一版改了什麼 | [CHANGELOG.md](CHANGELOG.md) |
 | 有哪些檔、副本在哪 | 本檔「專案本體」的檔案地圖與副本拓撲 |
 | handoff-ab 情境對應哪條需求、狀態表何時能標通過 | [status-mapping.md](experiments/handoff-ab/status-mapping.md)；各格最近一次結果在 [cells.json](experiments/handoff-ab/cells.json) |
 | 接棒、交棒效率的基準、複測與怎麼量 | [baseline.md](experiments/handoff-efficiency/baseline.md) |
@@ -65,7 +65,7 @@
 
 ## 專案本體
 
-唯一的產出物是安裝程式 [bootstrap.py](bootstrap.py)：只用標準函式庫、內嵌所有範本的單一檔，新專案跑它就寫出整套制度。它由 [src/kit/](src/kit/kit.md) 生成，部署包的說明與範本都在那裡。其餘每個檔案都是它的來源、說明、指標或測試；例外是 `HANDOFF.md`，它是範本 3.3 的實例，放本 repo 的交接快照與「工作中」標記。
+唯一的產出物是安裝程式 [bootstrap.py](bootstrap.py)：只用標準函式庫、內嵌所有範本的單一檔，新專案跑它就寫出整套制度。它由 [src/kit/](src/kit/kit.md) 生成，範本的說明與範本都在那裡。其餘每個檔案都是它的來源、說明、指標或測試；例外是 `HANDOFF.md`，它是範本 3.3 的實例，放本 repo 的交接快照與「工作中」標記。
 
 ### 檔案地圖
 
@@ -76,12 +76,12 @@
 | 路徑 | 是什麼 |
 |---|---|
 | [bootstrap.py](bootstrap.py) | **安裝程式**，唯一產出物：安裝時訪談並寫檔，`update` 依 `owners.json` 只換骨架的部分；內嵌全部範本與 `sync_project.py` 的合併函式，由 `tools/build_kit.py` 生成，不手改 |
-| [src/kit/](src/kit/kit.md) | **制度的權威來源**：`kit.md` 是部署包說明：第 1 節是訪談與安裝程式規格，第 2 節是共用協作文件結構（約束，見 `AGENTS.md` 專用規則 1），第 3 節是各範本；`files/<部署路徑>.tmpl` 是範本；`owners.json` 是每個範本的歸屬，`sync_project.py` 的檔案清單由它算出；`capabilities.json` 是能力矩陣，「跨工具與跨平台」兩張表由它生成 |
+| [src/kit/](src/kit/kit.md) | **制度的權威來源**：`kit.md` 是範本說明：第 1 節是訪談與安裝程式規格，第 2 節是共用協作文件結構（約束，見 `AGENTS.md` 專用規則 1），第 3 節是各範本；`files/<部署路徑>.tmpl` 是範本；`owners.json` 是每個範本的歸屬，`sync_project.py` 的檔案清單由它算出；`capabilities.json` 是能力矩陣，「跨工具與跨平台」兩張表由它生成 |
 | [src/project_bootstrap/installer.py](src/project_bootstrap/installer.py) | 安裝程式的安裝與更新邏輯原始碼；測試直接 import 它 |
-| [tools/build_kit.py](tools/build_kit.py) | 由 `src/kit/` 生成 `bootstrap.py`；`kit_text()` 在記憶體組出部署包全文給驗證器與同步器；`--check` 只比對 |
-| [tools/sync_project.py](tools/sync_project.py) | **部署包的發佈工具**：把最新內容推到已部署的專案，保留專案自己的設定；`AGENTS.md` 只換共用制度標記之間。寫入前核對兩個平台的驗證紀錄；只改檔案，不 commit |
-| [VERSION](VERSION) | 一行版本號，等於部署包的版本行；各專案的開場 hook 抓它判斷自己落後沒有 |
-| [CHANGELOG.md](CHANGELOG.md) | 部署包的逐版變更與已部署專案要做什麼，新的在上面；理由在理由檔與歷史紀錄 |
+| [tools/build_kit.py](tools/build_kit.py) | 由 `src/kit/` 生成 `bootstrap.py`；`kit_text()` 在記憶體組出範本全文給驗證器與同步器；`--check` 只比對 |
+| [tools/sync_project.py](tools/sync_project.py) | **範本的發佈工具**：把最新內容推到已部署的專案，保留專案自己的設定；`AGENTS.md` 只換共用制度標記之間。寫入前核對兩個平台的驗證紀錄；只改檔案，不 commit |
+| [VERSION](VERSION) | 一行版本號，等於範本的版本行；各專案的開場 hook 抓它判斷自己落後沒有 |
+| [CHANGELOG.md](CHANGELOG.md) | 範本的逐版變更與已部署專案要做什麼，新的在上面；理由在理由檔與歷史紀錄 |
 
 #### 文件
 
@@ -111,7 +111,7 @@
 
 | 路徑 | 是什麼 |
 |---|---|
-| [tools/verify_bootstrap.py](tools/verify_bootstrap.py) | **部署包的測試**，也守本 repo 的文件與接線；分快速與完整兩層，另有 Windows 用的部署驗證 `--deployed`（專用規則 7）；每一項守什麼、失敗代表什麼列在它的檔頭；檔裡只有入口、`PLAN` 排程與兩層的判斷 |
+| [tools/verify_bootstrap.py](tools/verify_bootstrap.py) | **範本的測試**，也守本 repo 的文件與接線；分快速與完整兩層，另有 Windows 用的部署驗證 `--deployed`（專用規則 7）；每一項守什麼、失敗代表什麼列在它的檔頭；檔裡只有入口、`PLAN` 排程與兩層的判斷 |
 | [tools/verification/](tools/verification/__init__.py) | **驗證器各項檢查的程式**：`common` 共用工具、`deployed` 重生骨架與部署後情境、`hooks` hook 與接線、`documents` 本 repo 的文件、`wording` 規則與 skill 的文字、`syncing` 同步工具、`development` 開發環境與產物、`reads` 完整驗證的輸入範圍 |
 | [tools/skill_split_baseline.json](tools/skill_split_baseline.json) | 拆分前單檔 `SKILL.md` 每一行的雜湊，加上刻意改寫的行與去處；「skill 拆分」用它確認沒有行被弄丟 |
 | [tools/verify_mutants.py](tools/verify_mutants.py)、`tools/verify_mutants.json` | **驗證器的停用證明**（F29）：清單每一筆停用驗證器的一項檢查，在 repo 複本上重跑驗證，那一項要變 FAIL；另行執行，驗證器只核對清單沒過期 |
@@ -131,7 +131,7 @@
 | `.claude/settings.json`、`.codex/hooks.json`、`.agents/hooks.json` | 本 repo 的 Claude Code、Codex 與 Antigravity 接線，來源關係見[副本拓撲](#副本拓撲) |
 | `.claude/hooks/repo-git-check.sh` | 開場時取得 Git 狀態與占用資訊 |
 | `.claude/hooks/repo-pre-push.sh` | 推送前核對交接狀態 |
-| `.claude/hooks/repo-ag-wrap.sh` | Antigravity 事件與本 repo 兩支 `repo-*.sh` 的格式轉換（對應部署包 3.27） |
+| `.claude/hooks/repo-ag-wrap.sh` | Antigravity 事件與本 repo 兩支 `repo-*.sh` 的格式轉換（對應範本 3.27） |
 | [`.claude/hooks/codex-hook.cmd`](.claude/hooks/codex-hook.cmd) | Codex 在 Windows 呼叫 Git Bash 的啟動器，對照[啟動器範本](src/kit/files/.claude/hooks/codex-hook.cmd.tmpl) |
 | `.codex/rules/handoff.rules` | Codex 的執行規則，信任本專案的 `.codex/` 後載入 |
 | `.gitignore`、`.gitattributes` | 本機檔案排除與換行設定 |
@@ -155,7 +155,7 @@ docs/glossary.md 標為 deploy 的共用名詞
   └─→ tools/build_kit.py → src/kit/files/docs/glossary.md.tmpl 的共用名詞段 → bootstrap.py
 
 handoff skill 目錄（六個檔，同版本，整個目錄一起覆蓋）
-  src/kit/files/.claude/skills/handoff/（權威，部署包 3.8）
+  src/kit/files/.claude/skills/handoff/（權威，範本 3.8）
     ├─→ bootstrap.py（內嵌）
     └─→ 各專案 .claude/skills/handoff/
           ├─→ （選用）~/.claude/skills/handoff/   ← 模式 0 建制真正載入的地方；本 repo 沒有專案層 skill，也讀這份
@@ -164,35 +164,35 @@ handoff skill 目錄（六個檔，同版本，整個目錄一起覆蓋）
           └─→ .agents/skills/handoff/SKILL.md     ← 只放指標，不複製內容；description 與權威版相同
 
 AGENTS.md 共用制度（開始與結束標記之間）
-  src/kit/files/AGENTS.md.tmpl（權威，部署包 3.1）
+  src/kit/files/AGENTS.md.tmpl（權威，範本 3.1）
     ├─→ 本 repo AGENTS.md          ← 手貼，驗證器逐字比對
     └─→ 各專案 AGENTS.md           ← sync_project.py 只換標記之間
 
 兩支 hook .sh
-  部署包 3.10／3.11（權威）
+  範本 3.10／3.11（權威）
     ├─→ 各專案 .claude/hooks/*.sh  ← 只有這一份腳本，兩份接線都指向它
     └─→ 本 repo repo-git-check.sh、repo-pre-push.sh  ← 手貼，驗證器逐位元組比對
 
 Codex 規則檔
-  部署包 3.25（權威）
+  範本 3.25（權威）
     ├─→ 各專案 .codex/rules/handoff.rules
     └─→ 本 repo .codex/rules/handoff.rules  ← 手貼，驗證器「本 repo Codex 規則檔」逐位元組比對
 
 .gitignore、.gitattributes 的產生區段（開始與結束標記之間）
-  src/kit/files/.gitignore.tmpl、.gitattributes.tmpl（權威，部署包 3.12、3.13）
+  src/kit/files/.gitignore.tmpl、.gitattributes.tmpl（權威，範本 3.12、3.13）
     ├─→ 各專案 .gitignore、.gitattributes   ← sync_project.py 只換標記之間
     └─→ 本 repo .gitignore、.gitattributes  ← 手貼，驗證器「本 repo 的產生區段」逐字比對
 
 check_system.py
-  部署包 3.14（權威，「專案設定」區塊除外）
+  範本 3.14（權威，「專案設定」區塊除外）
     └─→ 各專案 tools/check_system.py
 
 Antigravity 接線
-  部署包 3.28 .agents/hooks.json → Git 單次別名啟動 Bash → 3.27 .claude/hooks/ag-wrap.sh → 3.10／3.11 共用腳本
+  範本 3.28 .agents/hooks.json → Git 單次別名啟動 Bash → 3.27 .claude/hooks/ag-wrap.sh → 3.10／3.11 共用腳本
   本 repo .agents/hooks.json → Git 單次別名啟動 Bash → .claude/hooks/repo-ag-wrap.sh → repo-git-check.sh／repo-pre-push.sh
 
 Claude Code 與 Codex 兩份 hook 接線（JSON）
-  部署包 3.9／3.17（權威，只管指向骨架腳本的那幾組；專案自己加的設定原樣保留）
+  範本 3.9／3.17（權威，只管指向骨架腳本的那幾組；專案自己加的設定原樣保留）
     ├─→ 各專案 .claude/settings.json
     └─→ 各專案 .codex/hooks.json
 

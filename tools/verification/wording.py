@@ -15,7 +15,7 @@ from verification.common import (
 from verification.hooks import FACTS_MAX_LINES, facts_output_problems
 SKILL_ROUTINE = ('SKILL.md', 'mode-a.md')       # 正常接棒要讀的兩個檔
 SKILL_FILE_LIMIT = 12000   # 入口與 mode-a.md 以外，每個檔的上限（範本說明第 2 節 handoff skill 的膨脹控制，2026-12-09 Q67）
-SKILL_ROUTINE_LIMIT = 6000                       # skill 拆分設計稿第 3 節（2026-11-10）。v3 起 skill 是碰到才讀的參考檔（D12），這個上限只守它的大小
+SKILL_ROUTINE_LIMIT = 6000                       # skill 拆分設計稿第 3 節（2026-11-10）。v3 起 skill 是按需讀取的參考檔（D12），這個上限只守它的大小
 KIT_DOC = ROOT / 'src/kit/kit.md'
 # 常態入口預算的數字只寫在範本說明第 2 節（F22）；這裡照句型讀出來，句子改寫時讀不到就 FAIL，
 # 不退回寫死的數字。
@@ -239,8 +239,8 @@ def step_session_resume(dest):
 
 
 FRESHNESS_DAYS = 90
-# 權威清單在部署包「這張表的保鮮期」那一段，這裡只是它的副本（用途只有放進 fail 訊息）。
-# 網址要跟部署包同步改，指著轉址等於每次重查都先撞一次牆。
+# 權威清單在範本「這張表的保鮮期」那一段，這裡只是它的副本（用途只有放進 fail 訊息）。
+# 網址要跟範本同步改，指著轉址等於每次重查都先撞一次牆。
 FRESHNESS_PAGES = ('code.claude.com/docs/en/hooks', 'code.claude.com/docs/en/memory',
                    'learn.chatgpt.com/docs/hooks', 'learn.chatgpt.com/docs/build-skills',
                    'antigravity.google/docs/hooks.md', 'antigravity.google/docs/rules.md',
@@ -303,7 +303,7 @@ def stale_tool_prose_problems(text):
 
 def step_tool_prose(dest):
     documents = (
-        ('部署包正文', kit_text()),
+        ('範本正文', kit_text()),
         ('本 repo ARCHITECTURE', (ROOT / 'ARCHITECTURE.md').read_text(encoding='utf-8')),
         ('重生 ARCHITECTURE', (dest / 'ARCHITECTURE.md').read_text(encoding='utf-8')),
         ('重生 handoff skill', skill_text(dest)),
@@ -486,7 +486,7 @@ def step_flow_contract(dest, tmp):
 
 
 def core_priority_problems(skill, protocol=None, readme=None):
-    """2026-11-17（v3 Q41）起部署包不再產出交接協定，protocol 只在測舊實例時才給。"""
+    """2026-11-17（v3 Q41）起範本不再產出交接協定，protocol 只在測舊實例時才給。"""
     bad = []
     for name, text in (('skill', skill), ('protocol', protocol)):
         if text is None:
@@ -540,7 +540,7 @@ def step_core_priority(dest, tmp):
 
 
 def coordination_problems(skill):
-    """2026-11-17（v3 Q41）：交接協定移出部署包，只剩 skill 的 A2.5 與 A5 要帶著這些邊界。"""
+    """2026-11-17（v3 Q41）：交接協定移出範本，只剩 skill 的 A2.5 與 A5 要帶著這些邊界。"""
     bad = []
     a25 = skill.split('### A2.5 ', 1)[-1].split('### A3 ', 1)[0]
     a5 = skill.split('### A5 ', 1)[-1].split('### A6 ', 1)[0]

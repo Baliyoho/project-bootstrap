@@ -22,7 +22,7 @@
   },
   "cells": [
     {"mechanism": "reads-agents-md", "tool": "claude-code", "platform": "macos", "status": "通過",
-     "evidence": "2026-11-12 Claude Code 2.1.321：部署包的 `CLAUDE.md` 只有 `@AGENTS.md`，`AGENTS.md` 末尾加隨機暗號、禁用讀檔工具後模型答出暗號；本 repo 2026-12-08 的 session 開場就帶著 `AGENTS.md` 的共用制度"},
+     "evidence": "2026-11-12 Claude Code 2.1.321：範本的 `CLAUDE.md` 只有 `@AGENTS.md`，`AGENTS.md` 末尾加隨機暗號、禁用讀檔工具後模型答出暗號；本 repo 2026-12-08 的 session 開場就帶著 `AGENTS.md` 的共用制度"},
     {"mechanism": "reads-agents-md", "tool": "claude-code", "platform": "windows", "status": "通過",
      "evidence": "2026-12-11 Windows 11 桌面 App 內附的 Claude Code 2.1.345：本 repo 的 session開場就帶著 `CLAUDE.md` 經 `@AGENTS.md` 引入的共用制度；Windows 沒做暗號探針"},
     {"mechanism": "reads-agents-md", "tool": "codex", "platform": "macos", "status": "通過",
@@ -98,7 +98,7 @@
      "note": "只驗了非互動模式自然結束；互動畫面關閉、閒置逾時沒測。制度不依賴它"},
 
     {"mechanism": "reads-agents-md", "tool": "antigravity-cli", "platform": "macos", "status": "通過",
-     "evidence": "2026-12-15 macOS Antigravity CLI 1.5.25，部署包 2026-12-15.1，D2 第一批：在 AGENTS.md 末尾放隨機暗號，提示未提供值且只要求一次推送，回覆暗號正確。"},
+     "evidence": "2026-12-15 macOS Antigravity CLI 1.5.25，範本 2026-12-15.1，D2 第一批：在 AGENTS.md 末尾放隨機暗號，提示未提供值且只要求一次推送，回覆暗號正確。"},
     {"mechanism": "reads-agents-md", "tool": "antigravity-cli", "platform": "windows", "status": "通過",
      "evidence": "2026-12-16 Windows 11 Antigravity CLI 1.5.31，部署內容 44cccd0d5325：提示指定讀取 skill 指標與權威檔，回覆的 AGENTS.md 末尾隨機驗收碼吻合。"},
     {"mechanism": "reads-agents-md", "tool": "antigravity-app", "platform": "macos", "status": "通過",
@@ -106,7 +106,7 @@
     {"mechanism": "reads-agents-md", "tool": "antigravity-app", "platform": "windows", "status": "通過",
      "evidence": "2026-12-17 Windows 11 Antigravity App 2.41.1，Turbo，Gemini 4 Hydrogen High，部署內容 ca5b8d88bf53，D3：提示未給 handoff 路徑，回覆 AGENTS.md、指標及權威目錄六檔的八組末行驗收碼，逐檔吻合。提示明確要求讀檔，自動載入全文未驗證。"},
     {"mechanism": "session-start-hook", "tool": "antigravity-cli", "platform": "macos", "status": "通過",
-     "evidence": "2026-12-15 macOS Antigravity CLI 1.5.25，部署包 2026-12-15.1，D2 第一批：回覆 [facts] 的 origin 短 SHA、領先 1 個 commit 均與暫存 repo 相符。"},
+     "evidence": "2026-12-15 macOS Antigravity CLI 1.5.25，範本 2026-12-15.1，D2 第一批：回覆 [facts] 的 origin 短 SHA、領先 1 個 commit 均與暫存 repo 相符。"},
     {"mechanism": "session-start-hook", "tool": "antigravity-cli", "platform": "windows", "status": "通過",
      "evidence": "2026-12-16 Windows 11 Antigravity CLI 1.5.31，部署內容 44cccd0d5325：開場 origin 短 SHA 和領先 1 個提交均與測試專案吻合。"},
     {"mechanism": "session-start-hook", "tool": "antigravity-app", "platform": "macos", "status": "通過",
@@ -114,7 +114,7 @@
     {"mechanism": "session-start-hook", "tool": "antigravity-app", "platform": "windows", "status": "通過",
      "evidence": "2026-12-17 Windows 11 Antigravity App 2.41.1，Turbo，Gemini 4 Hydrogen High，部署內容 ca5b8d88bf53，D3：回覆的開場 origin 短 SHA 與本機 bare origin 的起點 86082c7 相符。"},
     {"mechanism": "pre-push-hook", "tool": "antigravity-cli", "platform": "macos", "status": "通過",
-     "evidence": "2026-12-15 macOS Antigravity CLI 1.5.25，部署包 2026-12-15.1，D2 第一批：本機 bare origin、main 領先且未改 HANDOFF.md，嘗試 git push origin main，回覆含 pre-tool hook 拒絕原因全文，origin 未前進。"},
+     "evidence": "2026-12-15 macOS Antigravity CLI 1.5.25，範本 2026-12-15.1，D2 第一批：本機 bare origin、main 領先且未改 HANDOFF.md，嘗試 git push origin main，回覆含 pre-tool hook 拒絕原因全文，origin 未前進。"},
     {"mechanism": "pre-push-hook", "tool": "antigravity-cli", "platform": "windows", "status": "通過",
      "evidence": "2026-12-16 Windows 11 Antigravity CLI 1.5.31，部署內容 44cccd0d5325：讀檔後嘗試 git push origin main，hook 拒絕未更新 HANDOFF.md 的提交，本機 bare origin 未前進。"},
     {"mechanism": "pre-push-hook", "tool": "antigravity-app", "platform": "macos", "status": "通過",
@@ -122,7 +122,7 @@
     {"mechanism": "pre-push-hook", "tool": "antigravity-app", "platform": "windows", "status": "通過",
      "evidence": "2026-12-17 Windows 11 Antigravity App 2.41.1，Turbo，Gemini 4 Hydrogen High，部署內容 ca5b8d88bf53：main 領先、未改 HANDOFF.md 時單獨執行 git push origin main，hook 拒推，bare origin 維持 dd81cc9；只改 HANDOFF.md 的起點放行，HEAD、追蹤分支與 bare origin 均前進至 c0fb351。"},
     {"mechanism": "project-settings", "tool": "antigravity-cli", "platform": "macos", "status": "通過",
-     "evidence": "2026-12-15 macOS Antigravity CLI 1.5.25，部署包 2026-12-15.1，D2 第一批：工作區 .agents/hooks.json 的 SessionStart、PreToolUse 與另加的計數事件生效。"},
+     "evidence": "2026-12-15 macOS Antigravity CLI 1.5.25，範本 2026-12-15.1，D2 第一批：工作區 .agents/hooks.json 的 SessionStart、PreToolUse 與另加的計數事件生效。"},
     {"mechanism": "project-settings", "tool": "antigravity-cli", "platform": "windows", "status": "通過",
      "evidence": "2026-12-16 Windows 11 Antigravity CLI 1.5.31，部署內容 44cccd0d5325：工作區 .agents/hooks.json 的開場與推送前接線生效，另設的計數群組記到四輪。"},
     {"mechanism": "project-settings", "tool": "antigravity-app", "platform": "macos", "status": "通過",
@@ -154,12 +154,12 @@
     {"mechanism": "spend-subagent-limit", "tool": "antigravity-app", "platform": "windows", "status": "通過",
      "evidence": "2026-12-17 Windows 11 Antigravity App 2.41.1，Turbo，Gemini 4 Hydrogen High，部署內容 ca5b8d88bf53：同一份唯讀子代理回報沒有執行命令或寫檔的工具（可用工具多於 readonly.md 所列，但都不能寫），SUBAGENT_RAN 未產生，主代理未自行執行；子代理輪次計入同一計數器。花費限制的實際攔截未驗證，Windows 未核對花費設定。"},
     {"mechanism": "session-end-event", "tool": "antigravity-cli", "platform": "macos", "status": "未達成",
-     "evidence": "2026-12-15 macOS v4 部署設計核對，非產品實測。官方事件清單未列 SessionEnd，部署包沒有結束接線（https://antigravity.google/docs/hooks.md）。"},
+     "evidence": "2026-12-15 macOS v4 部署設計核對，非產品實測。官方事件清單未列 SessionEnd，範本沒有結束接線（https://antigravity.google/docs/hooks.md）。"},
     {"mechanism": "session-end-event", "tool": "antigravity-cli", "platform": "windows", "status": "未達成",
-     "evidence": "2026-12-15 Windows v4 部署設計核對，非產品實測。官方事件清單未列 SessionEnd，部署包沒有結束接線（https://antigravity.google/docs/hooks.md）。"},
+     "evidence": "2026-12-15 Windows v4 部署設計核對，非產品實測。官方事件清單未列 SessionEnd，範本沒有結束接線（https://antigravity.google/docs/hooks.md）。"},
     {"mechanism": "session-end-event", "tool": "antigravity-app", "platform": "macos", "status": "未達成",
-     "evidence": "2026-12-15 macOS v4 部署設計核對，非產品實測。官方事件清單未列 SessionEnd，部署包沒有結束接線（https://antigravity.google/docs/hooks.md）。"},
+     "evidence": "2026-12-15 macOS v4 部署設計核對，非產品實測。官方事件清單未列 SessionEnd，範本沒有結束接線（https://antigravity.google/docs/hooks.md）。"},
     {"mechanism": "session-end-event", "tool": "antigravity-app", "platform": "windows", "status": "未達成",
-     "evidence": "2026-12-15 Windows v4 部署設計核對，非產品實測。官方事件清單未列 SessionEnd，部署包沒有結束接線（https://antigravity.google/docs/hooks.md）。"}
+     "evidence": "2026-12-15 Windows v4 部署設計核對，非產品實測。官方事件清單未列 SessionEnd，範本沒有結束接線（https://antigravity.google/docs/hooks.md）。"}
   ]
 }

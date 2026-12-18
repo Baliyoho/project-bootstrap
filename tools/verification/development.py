@@ -1,4 +1,4 @@
-"""開發環境與產物：測試套件、依賴鎖定、部署包與副本由來源生成。"""
+"""開發環境與產物：測試套件、依賴鎖定、範本與副本由來源生成。"""
 import json
 import pathlib
 import re
@@ -6,7 +6,7 @@ import sys
 import tempfile
 
 from verification.common import EXPECTED, kit_text, read_lf, record, ROOT, run
-# 部署包全文不再是檔案（v3 Q50，見 kit_text）；KIT 只剩一個名字，用來擋有人把 PROJECT-BOOTSTRAP.md 放回來。
+# 範本全文不再是檔案（v3 Q50，見 kit_text）；KIT 只剩一個名字，用來擋有人把 PROJECT-BOOTSTRAP.md 放回來。
 KIT = ROOT / 'PROJECT-BOOTSTRAP.md'
 
 
@@ -117,14 +117,14 @@ def json_problem(text):
 
 
 def version_file_problem(version, kit):
-    """VERSION 檔內容（None 表示不存在）對部署包開頭「> 版本：**…**」那一行；一致回空字串。"""
+    """VERSION 檔內容（None 表示不存在）對範本開頭「> 版本：**…**」那一行；一致回空字串。"""
     kit_ver = re.search(r'^> 版本：\*\*([^*]+)\*\*', kit, re.M)
     if version is None:
         return '不存在——落後偵測沒有依據'
     if not kit_ver:
-        return '部署包找不到「> 版本：**…**」那一行'
+        return '範本找不到「> 版本：**…**」那一行'
     if version.strip() != kit_ver.group(1).strip():
-        return 'VERSION=%s 但部署包版本行=%s' % (version.strip(), kit_ver.group(1).strip())
+        return 'VERSION=%s 但範本版本行=%s' % (version.strip(), kit_ver.group(1).strip())
     return ''
 
 
@@ -142,20 +142,20 @@ def step_misc(dest):
         else:
             record('OK', f'{label} 合法 JSON', '1 個反例')
 
-    # VERSION 檔是落後偵測的依據：各專案抓它跟自己的 source 標記比。它跟部署包開頭
+    # VERSION 檔是落後偵測的依據：各專案抓它跟自己的 source 標記比。它跟範本開頭
     # 「版本：**…**」那一行必須一致——不一致的話偵測就會說謊，而那種謊沒有任何徵兆：
     # 落後的專案會以為自己是最新的，正好是這個機制要解決的問題本身。
     vfile = ROOT / 'VERSION'
     kit = kit_text()
     problem = version_file_problem(vfile.read_text(encoding='utf-8') if vfile.exists() else None, kit)
-    # 反例：VERSION 跟部署包版本行不同、部署包沒有版本行，都要被報出來（F29：兩者一致時這項本來沒有東西可抓）。
+    # 反例：VERSION 跟範本版本行不同、範本沒有版本行，都要被報出來（F29：兩者一致時這項本來沒有東西可抓）。
     if not version_file_problem('1999-01-01', kit) or not version_file_problem('1999-01-01', '# 沒有版本行\n'):
         problem = problem or '反例沒被抓到：版本不一致或缺版本行被當成一致'
     if problem:
         record('FAIL', 'VERSION 檔', problem)
         ok = False
     else:
-        record('OK', 'VERSION 檔', '與部署包版本行一致（%s）；2 個反例' % vfile.read_text(encoding='utf-8').strip())
+        record('OK', 'VERSION 檔', '與範本版本行一致（%s）；2 個反例' % vfile.read_text(encoding='utf-8').strip())
     return ok
 
 
@@ -371,15 +371,15 @@ def bootstrap_source_problems(build_kit, files, installer, sync, current):
 
 
 def kit_source_problems(build_kit, prose, files, retired_exists):
-    """src/kit 生得出部署包全文、範本集合等於 EXPECTED，而且 PROJECT-BOOTSTRAP.md 沒被放回來。
+    """src/kit 生得出範本全文、範本集合等於 EXPECTED，而且 PROJECT-BOOTSTRAP.md 沒被放回來。
 
-    部署包全文只在記憶體生成（kit_text，v3 Q50）；那個檔放回來就多一份會過期的範本副本。
+    範本全文只在記憶體生成（kit_text，v3 Q50）；那個檔放回來就多一份會過期的範本副本。
     範本內容對不對由其他模組的各項驗。
     """
     try:
         build_kit.build(prose, files)
     except build_kit.KitError as exc:
-        return ['src/kit 生不出部署包：%s' % exc]
+        return ['src/kit 生不出範本：%s' % exc]
     bad = []
     if retired_exists:
         bad.append('PROJECT-BOOTSTRAP.md 已退休（v3 Q50），不要提交回來；說明在 src/kit/kit.md')
@@ -460,10 +460,10 @@ def step_kit_source():
         import build_kit
         prose, files = build_kit.load_source()
     except (ImportError, OSError) as exc:
-        record('FAIL', '部署包由來源生成', '讀不到 tools/build_kit.py 或 src/kit：%s' % exc)
+        record('FAIL', '範本由來源生成', '讀不到 tools/build_kit.py 或 src/kit：%s' % exc)
         return
     except Exception as exc:  # build_kit.KitError（例如範本少了 .tmpl）
-        record('FAIL', '部署包由來源生成', str(exc))
+        record('FAIL', '範本由來源生成', str(exc))
         return
     finally:
         sys.path.remove(str(ROOT / 'tools'))
@@ -474,7 +474,7 @@ def step_kit_source():
         name = 'AGENTS.md'
         directive = '<!-- kit-file: %s -->' % name
         cases = [
-            ('部署包又被放回來', kit_source_problems(build_kit, prose, files, True)),
+            ('範本又被放回來', kit_source_problems(build_kit, prose, files, True)),
             ('多一個沒用到的範本', kit_source_problems(build_kit, prose, dict(files, **{'extra.md': 'x\n'}), retired)),
             ('kit.md 指到不存在的範本', kit_source_problems(build_kit, prose.replace(
                 directive, '<!-- kit-file: missing.md -->', 1), files, retired)),
@@ -490,8 +490,8 @@ def step_kit_source():
         for label, problems in cases:
             if not problems:
                 bad.append('負向測試未擋：' + label)
-    record('FAIL' if bad else 'OK', '部署包由來源生成', '；'.join(bad) if bad else
-           'src/kit（kit.md＋%d 個 .tmpl 範本）生得出部署包全文，PROJECT-BOOTSTRAP.md 沒被放回來；'
+    record('FAIL' if bad else 'OK', '範本由來源生成', '；'.join(bad) if bad else
+           'src/kit（kit.md＋%d 個 .tmpl 範本）生得出範本全文，PROJECT-BOOTSTRAP.md 沒被放回來；'
            '%d 個負向測試（只證明全文生得出來，範本內容由其他各項驗）' % (len(files), len(cases)))
     installer = read_lf(ROOT / 'src/project_bootstrap/installer.py')
     sync = read_lf(ROOT / 'tools/sync_project.py')
@@ -543,7 +543,7 @@ GLOBAL_SKILL_DIRS = ('.claude/skills/handoff', '.codex/skills/handoff')
 
 
 def global_skill_problems(home, templates):
-    """家目錄的兩份全域 handoff skill 跟部署包範本比對（2026-11-18 使用者指定）。
+    """家目錄的兩份全域 handoff skill 跟範本範本比對（2026-11-18 使用者指定）。
 
     回傳 (已安裝的目錄, 問題)。templates 是 {檔名: 內容}，取自 src/kit 的
     `.claude/skills/handoff/*.tmpl`（這六個範本沒有佔位符，部署出去就是原文）。
@@ -568,14 +568,14 @@ def global_skill_problems(home, templates):
             found = re.search(r'source: (?:src/kit|PROJECT-BOOTSTRAP\.md) v([0-9][0-9.-]*)',
                               (folder / 'SKILL.md').read_text(encoding='utf-8', errors='replace')
                               if (folder / 'SKILL.md').is_file() else '')
-            problems.append('~/%s 是 %s，跟部署包不同的檔：%s' % (
+            problems.append('~/%s 是 %s，跟範本不同的檔：%s' % (
                 rel, found.group(1) if found else '版本不明', '、'.join(stale)))
     return installed, problems
 
 
 def step_global_skill():
     """只提醒、不影響結束碼（使用者 2026-11-18 選定）；兩份都沒裝印 skip。"""
-    title = '全域 handoff skill 跟部署包同版'
+    title = '全域 handoff skill 跟範本同版'
     folder = ROOT / 'src/kit/files/.claude/skills/handoff'
     templates = {p.name[:-len('.tmpl')]: p.read_text(encoding='utf-8')
                  for p in sorted(folder.glob('*.tmpl'))}
@@ -604,4 +604,4 @@ def step_global_skill():
         record('NOTE', title, '；'.join(problems) + '。要重裝：把 src/kit/files/.claude/skills/handoff/ '
                '的六個範本去掉 .tmpl 覆蓋過去（%d 個負向測試）' % len(cases))
     else:
-        record('OK', title, '%s 六個檔跟部署包逐字相同；%d 個負向測試' % ('、'.join(installed), len(cases)))
+        record('OK', title, '%s 六個檔跟範本逐字相同；%d 個負向測試' % ('、'.join(installed), len(cases)))

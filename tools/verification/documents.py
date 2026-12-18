@@ -166,10 +166,10 @@ REASON_LINK = reason_link_re(REASON_FILE)
 # 那一節就是逐條附理由的寫法，每一條都要有（例如 kit-change 的坑）。節名怎麼改都照樣查；
 # 要讓一節不再逐條查，得把每一條的連結都拿掉，而不是改個標題就悄悄失效。
 REASON_ITEM_SECTIONS = ('專用規則', '例外')
-# 「碰到才讀」是「什麼時候 → 讀哪份」的索引表（原則草稿第 4 節），不要求理由連結；但這一節只能有表格列，
+# 「按需讀取」是「什麼時候 → 讀哪份」的索引表（原則草稿第 4 節），不要求理由連結；但這一節只能有表格列，
 # 夾帶一句規則就照一般章節要求理由連結，免得規則躲進索引逃掉理由連結。
-# 2026-12-07 起本 repo 叫「按需讀取」（11-24 定的名稱）；範本改名前仍叫「碰到才讀」，兩個都認。
-REASON_INDEX_SECTIONS = ('按需讀取', '碰到才讀')
+# 2026-12-07 起本 repo 叫「按需讀取」（11-24 定的名稱）；範本改名前仍叫「按需讀取」，兩個都認。
+REASON_INDEX_SECTIONS = ('按需讀取', '按需讀取')
 REASON_MIN_BODY = 40
 # 2026-12-08（Q66）：維護手冊拆成 .claude/skills/ 底下的操作食譜，同一套理由連結檢查；
 # 食譜的 ## 是固定的四段、### 是「坑」底下的細目，切到 ###。
@@ -184,9 +184,9 @@ def recipe_files():
 
 
 def blank_shared_copy(text):
-    """本 repo AGENTS.md 裡的共用制度是部署包的逐字副本（2026-11-14 使用者決定貼入）：
+    """本 repo AGENTS.md 裡的共用制度是範本的逐字副本（2026-11-14 使用者決定貼入）：
     它連到部署後才存在的 skill 路徑、章節也沒有本 repo 的理由連結，這兩項檢查跳過它，
-    改由 shared_copy_problems 要求它跟部署包逐字相同。行數保留，錯誤行號才對得上。
+    改由 shared_copy_problems 要求它跟範本逐字相同。行數保留，錯誤行號才對得上。
 
     2026-11-21（v3 Q58）：共用規則與專用規則分開編號，專用規則在結束標記後自己的「### 專用規則」，
     不再接在共用規則底下，所以標記之間整段塗白（取代 Q56 留最後一個標題的做法）。"""
@@ -200,7 +200,7 @@ def blank_shared_copy(text):
 
 
 def shared_copy_problems(agents, template):
-    """本 repo AGENTS.md 的共用制度副本：要剛好一份，而且跟部署包範本逐字相同。"""
+    """本 repo AGENTS.md 的共用制度副本：要剛好一份，而且跟範本範本逐字相同。"""
     def block(text):
         if text.count(SHARED_START) != 1 or text.count(SHARED_END) != 1:
             return None
@@ -209,11 +209,11 @@ def shared_copy_problems(agents, template):
         return text[a:b] if b > a else None
     want, have = block(template), block(agents)
     if want is None:
-        return ['部署包範本找不到共用制度']
+        return ['範本範本找不到共用制度']
     if have is None:
         return ['本 repo AGENTS.md 沒有剛好一份共用制度（全域 handoff skill 指向它）']
     if have != want:
-        return ['本 repo AGENTS.md 的共用制度跟部署包不同：改完部署包要手動重貼（sync_project 拒絕本 repo）']
+        return ['本 repo AGENTS.md 的共用制度跟範本不同：改完範本要手動重貼（sync_project 拒絕本 repo）']
     return []
 
 
@@ -391,7 +391,7 @@ def step_reason_links():
         return False
     record('OK', title,
            'AGENTS.md 與 %d 份操作食譜每節、專用規則／例外與任何有項目自帶連結的節每條都連到 %s 的非空段落（不靠節名認）；%d 個負向測試通過'
-           '；共用制度副本與部署包逐字相同（3 個負向測試）'
+           '；共用制度副本與範本逐字相同（3 個負向測試）'
            '（只查連結與段落存在，不判斷理由寫得對不對）' % (len(recipes), REASON_FILE, len(cases) + len(contrib_cases)))
     return True
 
@@ -414,7 +414,7 @@ def bare_rule_refs(text):
 # 訊息寫了「純文字校正」的只列提醒、交人核對；沒寫的算未達成（使用者 2026-12-08 選定）。
 HISTORY_FILE = 'docs/history.md'
 TEXT_FIX_MARK = '純文字校正'
-# 產生區段的開始標記帶部署包版本，跳 `VERSION` 時由程式一起改（專用規則 5），不是改規範，比對時不算
+# 產生區段的開始標記帶範本版本，跳 `VERSION` 時由程式一起改（專用規則 5），不是改規範，比對時不算
 # （Q92，使用者 2026-12-14 選定）。只認標記那一行裡的版本號；同一行的其他字、標記以外的內容照樣比。
 VERSION_STAMP = re.compile(r'(?m)^(<!-- [^\s]+開始 source: src/kit v)[0-9][0-9.-]*(?= — )')
 
@@ -438,7 +438,7 @@ def md_section(text, head):
 def agents_rules_region(text):
     """本 repo AGENTS.md 的規範部分：共用制度副本、專用規則與例外，到按需讀取為止。"""
     a = text.find(SHARED_START)
-    b = min([i for i in (text.find('### 按需讀取'), text.find('### 碰到才讀')) if i >= 0] or [len(text)])
+    b = min([i for i in (text.find('### 按需讀取'), text.find('### 按需讀取')) if i >= 0] or [len(text)])
     return text[a if a >= 0 else 0:b]
 
 
@@ -927,7 +927,7 @@ def step_self():
     """
     ok = True
     tracked_files = [p for p in run(['git', 'ls-files', '-z'], cwd=ROOT).stdout.split('\0') if p]
-    # src/kit/ 由「部署包由來源生成」照部署包的豁免規則查，這裡再查會誤報。
+    # src/kit/ 由「範本由來源生成」照範本的豁免規則查，這裡再查會誤報。
     # 封存區不讀（v3 Q39、Q45）：v2 原件逐位元組凍結，檔內相對連結失效是已宣告例外。
     tracked_files = repo_scanned_files(tracked_files)
     mds = [p for p in tracked_files if p.endswith('.md')]
@@ -1274,7 +1274,7 @@ def step_version_names(tmp):
 # D16 殘留掃描的另一半：版本號以外的舊名字。舊名從版本更替表（sync_project.py 的 MOVES、
 # HANDOFF_RENAMES）讀，再加上整份退役、沒有新名字可搬的檔。文件內文點名舊項目是說明（D16 允許），
 # 不查；要查的是檔名與資料夾名、程式（不含註解行）裡的字串，以及任何檔裡的 `source:` 標籤。
-RETIRED_NAMES = {'PROJECT-BOOTSTRAP.md': 'v3 的部署包單檔；2026-11-18 起由 src/kit 生成，不再存在（專用規則 4）'}
+RETIRED_NAMES = {'PROJECT-BOOTSTRAP.md': 'v3 的範本單檔；2026-11-18 起由 src/kit 生成，不再存在（專用規則 4）'}
 # 要認得舊名才能做事的檔，整份不掃；每一個寫明為什麼。
 RESIDUE_HOLDERS = {
     'tools/sync_project.py': '版本更替表本身，要認得舊名才搬得動',
@@ -1461,17 +1461,17 @@ def step_eol(dest):
 
 # ── 已修正的主張不得在別處復活（F15）──────────────────────────────────────
 # 這裡刻意**不是**一張「禁句表」：查核報告 F15 的改善建議明寫「不要只增加特定舊句的禁止
-# regex，因為新的措辭會再次繞過」。所以每一項都綁在一個**結構**上——部署包給該工具的 skill 入口、
+# regex，因為新的措辭會再次繞過」。所以每一項都綁在一個**結構**上——範本給該工具的 skill 入口、
 # skill 的字母對應、同一條規則的單一定義——句子怎麼改寫都還是得跟那個結構對得起來。
 # 2026-12-07 專用規則 5：標記一律等於 VERSION。日期加序號的兩種算法與「跟版本行不保證同號」都退役了。
 CLAIM_MARKER = '標記一律等於 `VERSION`'
-RETIRED_MARKER_CLAIMS = ('不保證同號', '當天第幾個帶 `source:` 標記的改動', '部署包當天的第幾次修改')
+RETIRED_MARKER_CLAIMS = ('不保證同號', '當天第幾個帶 `source:` 標記的改動', '範本當天的第幾次修改')
 # 否認句要**跟工具名相鄰**才算在講那個工具：`AGENTS.md` 有一行同時提到 Codex 與「沒有全域
 # 副本、或工具不會自動載入 skill」，那是在講這個 repo 少一個檔，不是在講 Codex 少一層機制。
 # 兩件事同形，只靠「同一行」分不開（加這一項的當下就誤判到）。
 CLAIM_DENY = r'%s[^。\n]{0,20}(?:沒有|不支援)[^。\n]{0,16}skill'
 CLAIM_QUOTE = re.compile(r'「[^」]*」')
-# 各工具的 skill 載入器讀的入口（3.8、3.16）。部署包有這個檔，散文就不得說那個工具沒有 skill。
+# 各工具的 skill 載入器讀的入口（3.8、3.16）。範本有這個檔，散文就不得說那個工具沒有 skill。
 # 2026-12-08 以前綁在能力表「自動載入程序檔」那一格；能力表改成兩欄後沒有這一列，改綁部署的檔。
 SKILL_ENTRIES = {'Claude Code': '.claude/skills/handoff/SKILL.md', 'Codex': '.agents/skills/handoff/SKILL.md',
                  'Antigravity': '.agents/skills/handoff/SKILL.md'}
@@ -1488,14 +1488,14 @@ def claim_text(line):
 def claim_problems(docs, skill_tools):
     """docs：{'kit', 'readme', 'dep_readme', 'dep_skill', 'agents'} → 問題清單。
 
-    skill_tools：部署包有 skill 入口的工具名（見 SKILL_ENTRIES）。
+    skill_tools：範本有 skill 入口的工具名（見 SKILL_ENTRIES）。
     """
     problems = []
 
-    # ① 散文不得否認部署包給了 skill 入口的工具有 skill。
+    # ① 散文不得否認範本給了 skill 入口的工具有 skill。
     yes = set(skill_tools)
     if not yes:
-        problems.append('部署包沒有任何工具的 skill 入口，這一項無從判斷')
+        problems.append('範本沒有任何工具的 skill 入口，這一項無從判斷')
     else:
         for name in sorted(docs):
             for line in docs[name].split('\n'):
@@ -1506,13 +1506,13 @@ def claim_problems(docs, skill_tools):
                         # 命中的那一段，不能整行放行：要擋的句子跟「handoff skill」常在同一行。
                         if 'handoff skill' in hit.group(0):
                             continue
-                        problems.append('%s 有一句說「%s 沒有 skill」，但部署包有它的 skill 入口：%s'
+                        problems.append('%s 有一句說「%s 沒有 skill」，但範本有它的 skill 入口：%s'
                                         % (name, tool, hit.group(0)[:40]))
 
     # ② 交接 prompt 不得有自己的字母編號（曾經跟 skill 正好相反）。README 範本不放交接 prompt
     #    （v3 Q40）：README 部署後不更新，放在那裡的程序一定會過期。
     if '**A 接棒**' not in docs['kit'] or '**B 交棒**' not in docs['kit']:
-        problems.append('部署包的 skill 模式表沒有「**A 接棒**／**B 交棒**」，字母對應無從比對')
+        problems.append('範本的 skill 模式表沒有「**A 接棒**／**B 交棒**」，字母對應無從比對')
     sec = docs['dep_readme']
     if '## 換一個 AI 接手工作' in sec or re.search(r'^#+ .*(?:收工時|開工時)', sec, re.M):
         problems.append('README 範本又放了交接 prompt——程序的家是 AGENTS 共用制度與 handoff skill')
@@ -1529,7 +1529,7 @@ def claim_problems(docs, skill_tools):
             if 'verify_state' in line and re.search(r'有憑證(?:才|就)', claim_text(line)):
                 problems.append('%s 把 verify_state 寫成有憑證才跑：%s'
                                 % (name, line.strip()[:50]))
-    # 交接協定已移出部署包（v3 Q41），「一律跑」由 skill 的 A4 帶著。
+    # 交接協定已移出範本（v3 Q41），「一律跑」由 skill 的 A4 帶著。
     if '**一律跑**' not in docs['dep_skill']:
         problems.append('handoff skill 的一鍵驗證沒有寫「一律跑」')
 
@@ -1546,7 +1546,7 @@ def claim_problems(docs, skill_tools):
 
     # ⑤ 可攜層不得被寫成「到哪都成立」——載入、遵循、執行是三種不同的證據。
     if '載入、遵循、執行是三種不同的證據' not in docs['kit']:
-        problems.append('部署包沒有把「載入／遵循／執行是三種證據」寫出來')
+        problems.append('範本沒有把「載入／遵循／執行是三種證據」寫出來')
     for name in sorted(docs):
         for line in docs[name].split('\n'):
             if '到哪都成立' in claim_text(line):

@@ -343,13 +343,13 @@ def repo_hook_problems(hook_text, deployed_text):
     if hook_text is None:
         return ['repo-git-check.sh 不存在']
     if hook_text != deployed_text:
-        return ['repo-git-check.sh 跟部署包 3.10 的 git-freshness.sh 不同：'
-                '改完部署包要手動重貼（sync_project 拒絕本 repo）']
+        return ['repo-git-check.sh 跟範本 3.10 的 git-freshness.sh 不同：'
+                '改完範本要手動重貼（sync_project 拒絕本 repo）']
     return []
 
 
 def step_repo_busy(dest):
-    """本 repo 的開場 hook 要跟部署包 3.10 逐位元組相同（v3 D12）。
+    """本 repo 的開場 hook 要跟範本 3.10 逐位元組相同（v3 D12）。
 
     sync_project.py 掃不到本 repo，副本落後不會有徵兆，所以由這一項逐位元組比對。
     部署 hook 的行為由「git-freshness 工作中標記」「Git 異常提示」等項實跑，這裡不重跑。
@@ -363,7 +363,7 @@ def step_repo_busy(dest):
     if not repo_hook_problems(None, deployed):
         bad.append('負向測試未重現：hook 不存在應該被擋')
     record('FAIL' if bad else 'OK', '本 repo 開場 hook', '；'.join(bad) if bad else
-           'repo-git-check.sh 跟部署包 3.10 逐位元組相同（只報事實、最多 5 行）；2 個負向測試')
+           'repo-git-check.sh 跟範本 3.10 逐位元組相同（只報事實、最多 5 行）；2 個負向測試')
     return not bad
 
 
@@ -424,7 +424,7 @@ REPO_WIRING = ('.claude/settings.json', '.codex/hooks.json', '.agents/hooks.json
 def repo_wiring_problems(root):
     """本 repo 三份接線的問題清單；抽成函式讓負向測試能對暫存目錄跑。
 
-    這三份指向本 repo 自己的 `repo-*.sh`，跟部署包的接線只是長得像，沒有 `source:` 標記、
+    這三份指向本 repo 自己的 `repo-*.sh`，跟範本的接線只是長得像，沒有 `source:` 標記、
     落後偵測看不到，這一項是唯一的守門人。SessionStart 只能指向 `repo-git-check.sh`、
     PreToolUse 只能指向 `repo-pre-push.sh`，其他事件一律拒絕；被 sync_project.py 改成指向
     不存在的 `git-freshness.sh`／`pre-push-handoff.sh`／`ag-wrap.sh` 時，開場檢查會靜默失效。
@@ -492,7 +492,7 @@ def repo_wiring_problems(root):
         if rel == '.claude/settings.json':
             matchers = [g.get('matcher') for g in hooks.get('PreToolUse') or []]
             if matchers and any(m != 'Bash|PowerShell' for m in matchers):
-                problems.append('%s 的 PreToolUse matcher 不是 Bash|PowerShell（跟部署包 3.9 不同）' % rel)
+                problems.append('%s 的 PreToolUse matcher 不是 Bash|PowerShell（跟範本 3.9 不同）' % rel)
     for rel in (REPO_START_HOOK, REPO_PRE_PUSH_HOOK, REPO_AG_WRAP):
         if not (root / rel).exists():
             problems.append('%s 不存在——接線指著一個不在的腳本' % rel)
@@ -500,7 +500,7 @@ def repo_wiring_problems(root):
 
 
 def step_repo_pre_push(dest, tmp):
-    """本 repo 的 push 前 hook 要跟部署包 3.11 逐位元組相同（v3 F10）。
+    """本 repo 的 push 前 hook 要跟範本 3.11 逐位元組相同（v3 F10）。
 
     F10 是 v3 唯一要「阻擋」的需求：推權威分支、這次推送沒改 HANDOFF.md、origin 的「工作中」
     又是「無（已交棒）」時擋下。行為由「AI push 提醒情境」對部署 hook 實跑；接線由
@@ -512,7 +512,7 @@ def step_repo_pre_push(dest, tmp):
     if not path.is_file():
         issues.append('%s 不存在' % REPO_PRE_PUSH_HOOK)
     elif read_lf(path) != deployed:
-        issues.append('%s 跟部署包 3.11 不同：改完部署包要手動重貼（sync_project 拒絕本 repo）'
+        issues.append('%s 跟範本 3.11 不同：改完範本要手動重貼（sync_project 拒絕本 repo）'
                       % REPO_PRE_PUSH_HOOK)
 
     good = {rel: (ROOT / rel).read_text(encoding='utf-8') for rel in REPO_WIRING}
@@ -555,16 +555,16 @@ def step_repo_pre_push(dest, tmp):
     if not wiring(drop=(REPO_AG_WRAP,)):
         issues.append('負向測試沒擋住：Antigravity 轉接腳本不存在')
     record('FAIL' if issues else 'OK', '本 repo push 前 hook', '；'.join(issues) if issues else
-           'repo-pre-push.sh 跟部署包 3.11 逐位元組相同，三份接線的 PreToolUse 都指向它；接線守門 %d 個負向測試都擋住'
+           'repo-pre-push.sh 跟範本 3.11 逐位元組相同，三份接線的 PreToolUse 都指向它；接線守門 %d 個負向測試都擋住'
            '（行為由「AI push 提醒情境」對部署 hook 實跑）' % (len(breakers) + 2))
 
 
 def codex_rules_copy_problem(path, deployed):
-    """本 repo 的 Codex 規則檔要是部署包 3.25 的逐位元組副本；回傳問題或 None。"""
+    """本 repo 的 Codex 規則檔要是範本 3.25 的逐位元組副本；回傳問題或 None。"""
     if not path.is_file():
         return '%s 不存在' % REPO_CODEX_RULES
     if read_lf(path) != deployed:
-        return '%s 跟部署包 3.25 不同：改完部署包要手動重貼（sync_project 拒絕本 repo）' % REPO_CODEX_RULES
+        return '%s 跟範本 3.25 不同：改完範本要手動重貼（sync_project 拒絕本 repo）' % REPO_CODEX_RULES
     return None
 
 
@@ -583,7 +583,7 @@ def step_repo_codex_rules(dest, tmp):
     if not codex_rules_copy_problem(fake / 'missing.rules', deployed):
         issues.append('負向測試沒擋住：檔不存在')
     record('FAIL' if issues else 'OK', title, '；'.join(issues) if issues else
-           '%s 跟部署包 3.25 逐位元組相同；2 個負向測試都擋住（少一條、檔不存在；擋得住什麼指令由'
+           '%s 跟範本 3.25 逐位元組相同；2 個負向測試都擋住（少一條、檔不存在；擋得住什麼指令由'
            ' test_codex_rules_forbid_the_shared_rule_commands 對部署那份實跑）' % REPO_CODEX_RULES)
 
 

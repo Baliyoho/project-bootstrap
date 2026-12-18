@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 本 repo 的 Antigravity 轉接程式（對應部署包 3.27，改呼叫 repo-git-check.sh 與 repo-pre-push.sh）
+# 本 repo 的 Antigravity 轉接程式（對應範本 3.27，改呼叫 repo-git-check.sh 與 repo-pre-push.sh）
 set -eu
 cd "$(dirname "$0")/../.."
 for py in python3 python; do

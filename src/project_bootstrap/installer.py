@@ -42,7 +42,7 @@ SECRET_PATTERNS = (
     re.compile(r'[A-Za-z0-9+/_=-]{40,}'),
 )
 
-# 訪談題目（部署包第 1 節的表）。judgment=True 的題目有判斷空間，程式只記下使用者的
+# 訪談題目（範本第 1 節的表）。judgment=True 的題目有判斷空間，程式只記下使用者的
 # 原話；留空或怎麼落實，列進安裝後 agent 的第一批工作。
 QUESTIONS = (
     {'key': 'PROJECT_NAME', 'prompt': '專案名稱', 'default': 'folder', 'required': True},
