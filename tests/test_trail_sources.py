@@ -67,7 +67,7 @@ class SourceTests(unittest.TestCase):
 
 HISTORY = '''# 歷史紀錄
 
-## 決策紀錄
+## 決定紀錄
 
 - **2026-11-23 甲方案**（已取代 → 2026-12-03 乙方案）：先做甲。出處：使用者。
 - **2026-12-03 乙方案**：改做乙。出處：使用者。
@@ -77,14 +77,14 @@ HISTORY = '''# 歷史紀錄
 - **沒有日期的一筆**：不算。
   - **2026-12-07 巢狀**：不是頂層。
 
-## 放棄的路線
+### 放棄的路線
 
 - **保留舊分期**：2026-11-01 提出，沿用估算；代價是對不上。否決：2026-11-17 使用者選「不算數」。
 - **另一條**：沒寫日期也沒寫原因以外的東西。
 
 ## 之後
 
-- **2026-12-08 別節**：不屬於決策紀錄，也不是放棄的路線。
+- **2026-12-08 別節**：不屬於決定紀錄，也不是放棄的路線。
 '''
 
 
@@ -97,7 +97,7 @@ class HistoryTests(unittest.TestCase):
                           'history:2026-12-06 空的'])
         self.assertEqual(decisions[2], {'id': 'history:2026-12-04 丙方案', 'title': '丙方案',
                                         'status': 'accepted', 'date': '2026-12-04',
-                                        'baseline': '歷史紀錄「決策紀錄」', 'rationale': '補丙。'})
+                                        'baseline': '歷史紀錄「決定紀錄」', 'rationale': '補丙。'})
 
     def test_replacement_links_up_and_a_dangling_one_is_reported(self):
         decisions = decisions_from_history(HISTORY)

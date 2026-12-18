@@ -9,7 +9,7 @@
 
 - 無。
 
-已決定的事項在[歷史紀錄](../history.md)的「決策紀錄」，v3 時期的在封存的需求決策書 v3 歷史紀錄（`archive/docs/project-bootstrap-requirements-v3-history.md`，冷區，回溯先經使用者同意）。
+已決定的事項在[歷史紀錄](../history.md)的「決定紀錄」，v3 時期的在封存的需求決策書 v3 歷史紀錄（`archive/docs/project-bootstrap-requirements-v3-history.md`，冷區，回溯先經使用者同意）。
 
 ## 還沒編號
 

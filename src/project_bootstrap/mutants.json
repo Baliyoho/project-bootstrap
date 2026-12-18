@@ -358,7 +358,7 @@
     {
      "file": "src/project_bootstrap/trail_sources.py",
      "old": "    body, _ = _section(text, r'放棄的路線')\n",
-     "new": "    body, _ = _section(text, r'決策紀錄')\n"
+     "new": "    body, _ = _section(text, r'決定紀錄')\n"
     },
     {
      "file": "src/project_bootstrap/trail_sources.py",
@@ -407,7 +407,7 @@
     },
     {
      "file": "src/project_bootstrap/trail_sources.py",
-     "old": "    body, _ = _section(text, r'決策紀錄')\n    decisions = []\n    for line in body.splitlines():\n",
+     "old": "    body, _ = _section(text, r'決定紀錄')\n    decisions = []\n    for line in body.splitlines():\n",
      "new": "    body = text\n    decisions = []\n    for line in body.splitlines():\n"
     }
    ]

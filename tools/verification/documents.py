@@ -684,8 +684,7 @@ REPO_STRUCTURE_OK = (
     '.agents/hooks.json', '.claude/hooks/ag-wrap.sh',
     '.claude/hooks/git-freshness.sh', '.claude/hooks/pre-push-handoff.sh', '.claude/skills/handoff/',
     '.agents/skills/handoff/', 'tools/verify_state.py', 'tools/check_system.py')
-REPO_HEADINGS_OK = (('docs/rationale.md', '## 共用規則的理由'), ('docs/rationale.md', '## 專用規則的理由'),
-                    ('docs/history.md', '## 決定紀錄'))
+REPO_HEADINGS_OK = ()
 # 舊筆文字被改、逐筆核對過可以放行的 commit：{完整 hash: 理由}；已推送的 commit 改不掉，只能核對後列在這裡。
 HISTORY_EDITS_REVIEWED = {}
 HISTORY_EDITS_LOOKBACK = 30

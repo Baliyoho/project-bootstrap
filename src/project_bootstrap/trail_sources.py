@@ -117,7 +117,7 @@ def rules_from_agents(agents, reasons):
     parts = _ANCHOR.split(reasons)
     decisions = []
     for anchor, body in zip(parts[1::2], parts[2::2]):
-        heading = re.match(r'\s*## (.+)\n', body)
+        heading = re.match(r'\s*#{2,3} (.+)\n', body)
         rationale = body[heading.end():].strip() if heading else body.strip()
         days = sorted(_DAY.findall(rationale))
         decisions.append({'id': 'reasons#' + anchor,
@@ -134,14 +134,14 @@ _REPLACED_BY = re.compile(r'^（已取代 → ([^）]+)）')
 
 
 def decisions_from_history(text):
-    """Bullets of the history file's ``決策紀錄`` section (v4; 2026-12-07 replaced the v3 reader).
+    """Bullets of the history file's ``決定紀錄`` section (v4; 2026-12-07 replaced the v3 reader).
 
     The id is ``history:<date> <title>`` from the bold lead; the rest of the bullet
     is the rationale. A ``（已取代 → <date> <title>）`` marker right after the lead
     makes the decision superseded by that bullet, which then supersedes it; a
     marker naming no bullet is left dangling for ``check_decisions`` to report.
     """
-    body, _ = _section(text, r'決策紀錄')
+    body, _ = _section(text, r'決定紀錄')
     decisions = []
     for line in body.splitlines():
         lead = _LEAD.match(line)
@@ -149,7 +149,7 @@ def decisions_from_history(text):
             continue
         day, title, rest = lead.group(1), lead.group(2).strip(), lead.group(3)
         decision = {'id': 'history:%s %s' % (day, title), 'title': title, 'status': 'accepted',
-                    'date': day, 'baseline': '歷史紀錄「決策紀錄」'}
+                    'date': day, 'baseline': '歷史紀錄「決定紀錄」'}
         replaced = _REPLACED_BY.match(rest)
         if replaced:
             decision.update(status='superseded', superseded_by='history:' + replaced.group(1).strip())
