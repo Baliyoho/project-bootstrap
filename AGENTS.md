@@ -1,6 +1,6 @@
 # AGENTS.md — 改這個 repo 之前先讀
 
-> 最後更新：2026-12-17
+> 最後更新：2026-12-18
 
 <!-- 共用制度開始 source: src/kit v2026-12-15.1 — 到下方的結束標記為止由部署包管理；專案只能加嚴或填空，要改回部署包改再同步 -->
 ## 共用制度
@@ -53,7 +53,7 @@
 5. `VERSION` 是發布的版本號：要把共用檔的改動發給各專案時才跳；v4 分支上平常不跳，要同步到已部署專案之前先跳一次，期 5 發布時再跳。跳版後的部署內容，macOS 完整驗證與 Windows 部署驗證都有通過紀錄，才推上 `main`、打標籤或同步。每個共用檔檔頭的 `source:` 標記一律等於 `VERSION`，由 `tools/build_kit.py` 寫入，不手寫。
     - 擋不到：該發布卻沒跳版。[為什麼](docs/rationale.md#rule-2)
 6. 別處引用規則一律寫「共用規則 N」或「專用規則 N」，例外寫「例外 N」。[為什麼](docs/rationale.md#shared)
-7. 本 repo 只在 macOS 上修改與驗證。Windows 只為部署驗證（`tools/verify_bootstrap.py --deployed`）或使用者批准的產品實測接棒，只提交結果與 `HANDOFF.md`。驗證入口是 `python3 -X utf8 tools/verify_bootstrap.py`，不是部署出去的 `verify_state.py`；它自己決定跑快速或完整驗證，`--full` 強制完整。接棒跑一次，只記錄不修：直接跑 `python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`，它會印出 `HANDOFF.md` 全文，不必先讀；例：`--claim "Mac ／ Claude Code ／ ㊣　12.10.20｜待指派｜工作中｜交棒0次"`，要先載入改名工具的跟它同一次送出（Codex 桌面版直接用 `set_thread_title`）。交棒提交與改到約束文件的提交，提交前跑一次 `--staged`，exit 0 才提交。其他中途提交不必跑：要證明改對就自己跑，沒跑的照共用規則 12 報未驗證。`tools/repo_handoff.py` 的 `commit` 與 `handoff` 照這條自動決定。
+7. 本 repo 只在 macOS 上修改與驗證。Windows 只為部署驗證（`tools/verify_bootstrap.py --deployed`）或使用者批准的產品實測接棒，只提交結果與 `HANDOFF.md`。驗證入口是 `python3 -X utf8 tools/verify_bootstrap.py`，不是部署出去的 `verify_state.py`；它自己決定跑快速或完整驗證，`--full` 強制完整。接棒跑一次，只記錄不修：直接跑 `python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（例見 repo-handoff-snapshot）。交棒與改到約束文件的提交，先跑 `--staged`，exit 0 才提交。其他中途提交不必跑，要證明改對就自己跑。`tools/repo_handoff.py` 的 `commit` 與 `handoff` 照這條自動決定。
     - 擋不到：Windows 上直接用 git 提交別的檔；手動提交時忘了跑；完整驗證漏列會改變結果的檔。[為什麼](docs/rationale.md#rule-4)
 8. 跑 handoff-ab 或其他拿模型實測制度的批次之前，每批標明用途、情境、工具、平台與預計呼叫數，等使用者批准才跑；同一個決策的對照實測累計不超過 24 次呼叫，拆批不重設；只用訂閱額度；任一用量窗到 85% 就停，使用者逐批同意可放寬；不為制度維護常態並行多個 agent。
     - 擋不到：用途標錯、帳本沒推、Codex 首格用量。[為什麼](docs/rationale.md#cost)
@@ -66,6 +66,8 @@
     - 擋不到：全域副本比部署包舊（驗證器只印提醒）、憑記憶重刻程序。[為什麼](docs/rationale.md#what)
 3. README 的協作方式：偏離部署結構「`README.md` 的協作方式是產生的區段」。本 repo 的 `README.md` 照範本的段落排，但「協作方式」手寫本 repo 版，不放產生區段的標記；範本的協作方式區段改了不必重貼，本 repo 的協作方式改了要自己核對指令與連結。
     - 擋不到：協作方式寫的指令或文件過期。[為什麼](docs/rationale.md#readme)
+4. 覆核：偏離共用規則 1 的「工作中」與專用規則 7 的 Windows 限制。說「覆核」時不寫「工作中」，只提交 `docs/check/` 的報告；push hook 擋就設 `HANDOFF_HOOK=off`。
+    - 擋不到：順手改報告以外的檔。[為什麼](docs/rationale.md#self-check)
 
 ### 按需讀取
 
