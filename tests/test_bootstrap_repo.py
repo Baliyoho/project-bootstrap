@@ -956,6 +956,23 @@ class BootstrapRepoTests(unittest.TestCase):
         r3 = run_check()
         self.assertEqual(r3.returncode, 0, r3.stdout + r3.stderr)
 
+    def test_update_seeds_missing_doc_guide_but_skips_other_missing_region_files(self):
+        """舊專案升級缺 docs/doc-guide.md 時依範本建立初稿並填日期；其他缺檔的 regions 檔仍跳過不補裝。"""
+        target, _ = self.deployed_with_origin('seed_guide')
+        (target / 'docs/doc-guide.md').unlink()
+        (target / 'docs/glossary.md').unlink()
+
+        upd = self.bootstrap('update', '--target', str(target), '--write')
+        self.assertEqual(upd.returncode, 0, upd.stdout + upd.stderr)
+        guide = target / 'docs/doc-guide.md'
+        self.assertTrue(guide.is_file())
+        content = guide.read_text(encoding='utf-8')
+        self.assertNotIn('{{' + 'TODAY}}', content)
+        self.assertIn('### 文件設計原則', content)
+        self.assertIn('## 專案文件', content)
+        # 反例：其他缺檔的 regions 檔不補裝
+        self.assertFalse((target / 'docs/glossary.md').exists())
+
 
 if __name__ == '__main__':
     unittest.main()

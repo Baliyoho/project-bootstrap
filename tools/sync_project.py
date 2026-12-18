@@ -35,6 +35,7 @@ Python 版本下限見下面的 MIN_PY 與 `verify_bootstrap.py` 檔頭那一段
 """
 import argparse
 import copy
+import datetime
 import hashlib
 import json
 import os
@@ -820,6 +821,10 @@ def sync_region_file(project, gen, plan, rel):
     """一個有產生區段的部署文件。"""
     cur = project_read(project, plan, rel)
     if cur is None:
+        if rel == 'docs/doc-guide.md' and (project / 'AGENTS.md').is_file():
+            seeded = (read(gen / rel) or '').replace('{{' + 'TODAY}}', datetime.date.today().isoformat())
+            plan.update(project / rel, rel, seeded, '依範本建立初稿（專案文件節留空，請補填）')
+            return seeded
         plan.skip(rel, '這個專案沒有這個檔')
         return None
     authority = read(gen / rel) or ''
