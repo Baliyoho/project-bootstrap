@@ -1,7 +1,7 @@
 # HANDOFF — 工作交接狀態
 
-- **交接時間**：2026-12-19 11:43（+08）
-- **交棒者**：Codex／Mac（發布 `v2026-12-18.3`，同步 7 個專案並驗收 Codex 開場）
+- **交接時間**：2026-12-19 11:52（+08）
+- **交棒者**：Codex／Windows（更新三工具全域 handoff skill 並逐檔驗收）
 
 ## 任務目標
 
@@ -11,7 +11,7 @@
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：無。
-- **工作中**：DESKTOP-M8MRS05 ／ Codex ／ ㊣　12.19.11｜全域交接更新｜工作中｜交棒0次（開工 2026-12-19 11:47 +08）
+- **工作中**：無（已交棒）
 - **骨架版本**：`2026-12-18.3`
 - Mac mini：Python 3.15.2、uv、.venv、Codex CLI 0.174.0。Claude Code 預設登入已過期（受測改用 handoff-ab 的 `claude-config`）。MacBook Pro：Python 3.13.7、Codex CLI 0.177.4 上次未登入。Windows 11：python 3.13.15，`python3` 由轉接檔提供（見 repo 外成果），Codex CLI 0.174.0，agy CLI 已自動更新到 1.6.0。
 
@@ -45,10 +45,11 @@
 ## 專案驗證與期望快照
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
-- 12-19 Codex／Mac：合併提交完整驗證 85／85 通過，發布紀錄見 `docs/releases.json`。7 案更新預演 0 項、制度檢查通過。Codex CLI 0.174.0 兩種 hook 均已逐案審核，7 案新 session 都收到 `[facts]`。使用者核准 7 次與補跑 1 次，首案預設模型遭拒，改用 gpt-6-sol，總計 8 次，僅用訂閱，結束時用量 18%／68%。
-- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-19 11:43（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；範本測試沿用本機 2026-12-19 11:35 +0800 的完整驗證（輸入與環境相同）（1 秒）
+- 2026-12-19 Codex／Windows：全域 skill 18／18 通過，詳見「repo 外成果」。部署內容未變，接棒程式沿用雙平台通過紀錄，未重跑。未改 hook 接線或發布內容，跳版與重新部署不適用。
+- Mac 的 7 案更新預演 0 項、制度檢查通過。Codex CLI 0.174.0 兩種 hook 均已逐案審核，7 案新 session 都收到 `[facts]`。使用者核准 7 次與補跑 1 次，首案預設模型遭拒，改用 gpt-6-sol，總計 8 次，僅用訂閱，結束時用量 18%／68%。
+- 交棒提交的驗證（`handoff` 自動填，不手寫）：Windows 2026-12-19 11:52（+08），`--staged` 判定：通過——交接文件檢查，其他項目沒查（0 秒）
 - 未驗證：
-  - Q115：三工具是否會自主依新版 skill 執行完整交接。這輪 Codex 在 Mac 已用交接程式完成 7 案多檔交棒，Windows 只跑過部署測試。
+  - Q115：三工具新 session 是否自主載入新版 skill 並完成交接。Mac Codex 已用交接程式完成 7 案多檔交棒。Windows Codex 在原 session 手動重讀新版交棒程序。
   - Q117：Claude Code、Antigravity 實際開場，三工具推送前提醒，Windows 實際升級與 hook 執行。
   - 部署專案由真實模型實跑自檢與覆核；`cua-driver` 鍵鼠寫入；Windows F56 遭拒後 git 沙箱外請求選 Yes；A6。
   - 非本機清單的已部署專案 `AGENTS.md` 是否超出 12 KiB。Antigravity：Q129／Q132 效果的大規模重複性、花費限制的實際攔截、計數上限後被拒嘗試的費用、PostToolUse、網路遠端、同一工作樹不中斷的完整交接、Mac 其他工作區信任、macOS 的 skill 全文自動載入、D6 未設定的專案檢查。
