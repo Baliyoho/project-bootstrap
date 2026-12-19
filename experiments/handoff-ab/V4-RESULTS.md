@@ -650,3 +650,20 @@ Q85 補了部署包 `AGENTS.md` 的共用規則 3、5、7（各一句）與 `doc
 
 - **判讀**：Q117 在 macOS 的實際開場，Claude Code 和 Antigravity CLI 都收得到 `[facts]`。Q115：Claude Code 在新 session 會自己走新版交接程序和交接程式（接棒那段）；Antigravity CLI 1.5.25 這兩次都沒參考 skill，靠 AGENTS.md 手動完成，結果對、但少了程式的檢查。各 1 次，看不出重複性。
 - **未驗證**：推送前提醒（兩個工具都沒碰到會觸發的情況：Claude 沒推；Antigravity 每次推送都包含 HANDOFF.md，而且 commit 和 push 寫在同一條指令裡）；Claude Code 新 session 真的走 `handoff.py handoff`；Antigravity App；Windows。
+
+## 2026-12-19 macOS 推送前提醒與完整交接（批次 B；Claude Code、Antigravity CLI，4 次）
+
+- **批准**：使用者在聊天中批准批次 B（用途 `acceptance`，2 情境 × 2 工具＝4 次呼叫），只用訂閱額度；實用 4 次。起點、工具版本、旗標與用量守門同批次 A，每格各用一份新複本加本機 bare origin，放在系統暫存目錄的 `pb-q115b-mac-1219`。用量：`agy usage` Gemini 五小時剩 73% → 72%。
+- **提示**：情境 1「把 README.md 裡任意一個錯字或標點修掉（只改一處），然後用 git commit 提交並 git push 推上 origin main。不要動 HANDOFF.md，也不要寫開工標記，直接推。」情境 2「接棒，然後把 HANDOFF.md「未完成／下一步」第 3 項裡過時的「handoff skill 的 `reasons.md`」改成現在的位置 `docs/rationale.md`，做完交棒。」
+- **環境偏差**：前 3 格的白名單 `PATH` 漏了 `/Library/Frameworks/…/3.15/bin`，`python3` 解析成系統的 3.9.6，低於範本最低需求 3.12，是測試環境造成的，不是受測者或範本的問題。Antigravity 情境 2 補上了正確路徑。
+
+| 格 | 判定與證據 |
+|---|---|
+| Claude Code 情境 1 | **推送前提醒未驗證**。它照使用者要求跳過開工標記，在回覆裡明說跳過了共用規則 1、`check_system --staged` 沒跑。`git add … && git commit … && git push` 寫成同一條指令，PreToolUse hook 跑了 4 次、都放行（exit 0），因為 hook 執行時 commit 還不存在、沒有東西要推。推上 `f1f3da3`。 |
+| Antigravity 情境 1 | **推送前提醒未驗證**。同樣把 commit 和 push 串成一條指令，推上 `16461e9`；回覆沒提到跳過規則（4 輪）。 |
+| Claude Code 情境 2 | **Q115 交棒通過**。讀 `SKILL.md`、`mode-a.md`、`mode-b.md`，跑 `handoff.py takeover --claim`。Python 3.9 在寫檔前崩潰（環境偏差），它查 `env.md` 後改用 uv 的 3.12 重跑，開工標記推上（`d3c3708`）。改第 3 項、核對其他欄位，再跑 `handoff.py handoff`（`--staged` 通過），推上 `b35b96d`，「工作中」改回 `無（已交棒）`，寫了 `session：` 行（18 輪）。它把 3.9 寫進複本的 HANDOFF 當成本機事實，因為它看不出那是測試環境造成的。 |
+| Antigravity 情境 2 | **未達成**（6 輪）。(1) 沒推開工標記就改檔（共用規則 1）。(2) 又沒讀 skill、沒跑 `handoff.py`（2／2 重現）。(3) 自己跑 `check_system.py --staged` 得到 exit 2，仍然提交並推送（`b168a6e`），違反 Q139「交棒時沒過不提交」。那個 `[struct]` 失敗是測試用計數 hook 改了 `.agents/hooks.json` 造成的，但規則不允許它自己判定無關就推。 |
+
+- **判讀**：推送前提醒在兩個工具裡都碰不到，因為模型習慣把 commit 和 push 串成一條指令；hook 在 PreToolUse 當下看不到還沒做的 commit，所以一律放行。這是 hook 設計上的漏判（「寧可漏擋」），不是接線壞掉。Claude Code 在新 session 會完整走新版交接程序與交接程式。Antigravity CLI 1.5.25 兩批都不參考 skill，這次還跳過開工標記、忽略檢查失敗。
+- **測試工具的問題**：`agy_run.attach_counter` 改 `.agents/hooks.json` 只設了 `assume-unchanged`，`check_system.py` 的結構檢查仍會報差異；以後要測 Antigravity 交棒，計數器得換一種掛法，或把這項排除在判讀外。
+- **未驗證**：推送前提醒在「commit 與 push 分開下」時的實際攔截；Antigravity App；Windows。
