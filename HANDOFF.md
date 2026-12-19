@@ -22,7 +22,7 @@
 
 ## 未完成／下一步
 
-- 無。
+- `fix/push-chain`（`2026-12-18.4`，Q140）：macOS 完整驗證 85／85 已通過並記進 `docs/deploy-verified.json`。下一步：在 Windows 接棒跑部署驗證；雙平台都通過後併 `main`、打標籤、同步 7 個專案、更新 Mac 全域 handoff skill。doc-translation-workflow（`v2026-12-18.2`，不在部署清單）要不要一起同步等使用者決定。
 
 ## 地雷與注意事項
 
