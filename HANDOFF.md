@@ -1,7 +1,7 @@
 # HANDOFF — 工作交接狀態
 
-- **交接時間**：2026-12-19 18:47（+08）
-- **交棒者**：Antigravity App／Windows（`2026-12-18.4` Windows 部署驗證 18／18 通過）
+- **交接時間**：2026-12-19 19:16（+08）
+- **交棒者**：Antigravity App／Windows（記錄 Q141 裁定、條件式文件／decisions.md 與部署名詞表待辦）
 
 ## 任務目標
 
@@ -11,7 +11,7 @@
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：`fix/push-chain`（`2026-12-18.4`，未發布；`main` 仍是 `.3`）。
-- **工作中**：DESKTOP-M8MRS05 ／ Antigravity App ／ ㊣　12.19.18｜待指派｜工作中｜交棒0次（開工 2026-12-19 18:48 +08）
+- **工作中**：無（已交棒）
 - **骨架版本**：`2026-12-18.4`
 - Mac mini：Python 3.15.2、uv、.venv、Codex CLI 0.174.0、agy CLI 1.5.25；Claude Code CLI 2.1.353 只在 App 內（`CLAUDE_CODE_EXECPATH`），handoff-ab 的 `claude-config` 登入到 2027-01-08。MacBook Pro：Python 3.13.7、Codex CLI 0.177.4 上次未登入。Windows 11：python 3.13.15，`python3` 由轉接檔提供（見 repo 外成果），Codex CLI 0.174.0，agy CLI 1.6.0。
 
@@ -49,7 +49,7 @@
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
 - 2026-12-19 Antigravity App／Windows：`fix/push-chain`（`2026-12-18.4`，部署內容 `4729c49f5cfa`）Windows 部署驗證 18／18 通過，結果已寫進 `docs/deploy-verified.json`。上一棒（Claude Code／Mac）：`fix/push-chain` 完整驗證 85／85 通過；批次 A、B 各 4 次呼叫，僅用訂閱；結束時 Claude 五小時窗 9%、週窗 42%，Gemini 週剩 50%、五小時剩 72%。
-- 交棒提交的驗證（`handoff` 自動填，不手寫）：Windows 2026-12-19 18:47（+08），`--staged` 判定：通過——交接文件檢查，其他項目沒查（1 秒）
+- 交棒提交的驗證（`handoff` 自動填，不手寫）：Windows 2026-12-19 19:16（+08），`--staged` 判定：通過——交接文件檢查，其他項目沒查（1 秒）
 - 未驗證：
   - `2026-12-18.4` 新 hook 在真實工具裡擋下串接推送（只在驗證器的情境裡測過）。
   - Q115：Windows 三工具新 session 是否自己走 `handoff.py`（Mac Codex 已用它完成 7 案交棒）；Antigravity 在 Mac 已知未達成（2／2）。
