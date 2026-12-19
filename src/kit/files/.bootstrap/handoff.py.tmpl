@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """接棒、中途提交與交棒的機械步驟，一條指令做完（交接程序的正常路徑）。
 
-source: src/kit v2026-12-18.1 — 權威版在範本，改這裡之前先改範本再同步各專案。
+source: src/kit v2026-12-18.2 — 權威版在範本，改這裡之前先改範本再同步各專案。
 
 用法（在專案裡任何位置都可以；沒有 python 就用 python3）：
   python -X utf8 .bootstrap/handoff.py takeover [--claim "機器 ／ 工具 ／ session 名" [-m 訊息]]
@@ -140,7 +140,7 @@ def run_check(name, *extra):
     print('\n'.join(kept))
     if done.stderr.strip():
         print(done.stderr.strip())
-    verdict = next((line for line in reversed(kept) if line.startswith('判定：')), '（沒印判定）')
+    verdict = next((line for line in reversed(kept) if line.startswith('判定：')), '沒印判定')
     print('[verify] %s：exit=%d' % (' '.join((name,) + extra), done.returncode))
     return done.returncode, verdict
 
@@ -330,7 +330,7 @@ def handoff(args):
         PLATFORMS.get(sys.platform, sys.platform), when.strftime('%Y-%m-%d %H:%M'), offset,
         VERIFY_STATE, service, service_verdict.removeprefix('判定：'), CHECK_SYSTEM)
     if record(path, value):
-        if stage([str(path)]) is None:
+        if stage(files) is None:
             return failed_handoff(STOP)
         print('[verify] %s 寫了驗證結果，再驗一次要提交的內容' % HANDOFF)
         code = gate()

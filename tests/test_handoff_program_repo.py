@@ -195,6 +195,26 @@ class HandoffProgramTests(unittest.TestCase):
         self.assertIn('exit=1', recorded[0])
         self.assertIn('[next]', done.stdout)
 
+    def test_handoff_commits_other_files_and_deletions_along_with_handoff(self):
+        (self.work / 'old.txt').write_text('old\n', encoding='utf-8')
+        self.git(self.work, 'add', 'old.txt')
+        self.git(self.work, 'commit', '-qm', 'add old')
+        self.git(self.work, 'push', '-q')
+        self.claim()
+        (self.work / 'note.txt').write_text('hello\n', encoding='utf-8')
+        (self.work / 'old.txt').unlink()
+        (self.work / 'tools/verify_state.py').write_text('print("verify_state=NOT_CONFIGURED")\n', encoding='utf-8')
+        done = self.run_tool('handoff', '--claim', ME, '-m', 'handoff with files', 'note.txt', 'old.txt')
+        self.assertEqual(done.returncode, 0, done.stdout)
+        self.assertEqual(self.origin_busy(), ['- **工作中**：無（已交棒）'])
+        self.assertEqual(self.git(self.work, 'show', 'origin/main:note.txt'), 'hello')
+        self.assertNotIn('old.txt', self.git(self.work, 'ls-tree', '--name-only', 'origin/main').splitlines())
+        text = self.git(self.work, 'show', 'origin/main:HANDOFF.md')
+        recorded = [line for line in text.splitlines() if line.startswith('- 交棒提交的驗證')]
+        self.assertEqual(len(recorded), 1, text)
+        self.assertIn('exit=0（沒印判定）', recorded[0])
+        self.assertNotIn('（（', recorded[0])
+
     def test_handoff_stops_when_check_fails_and_when_not_mine(self):
         done = self.run_tool('handoff', '--claim', ME, '-m', 'handoff')
         self.assertEqual(done.returncode, 3, done.stdout)
