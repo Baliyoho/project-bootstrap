@@ -1,7 +1,7 @@
 # HANDOFF — 工作交接狀態
 
-- **交接時間**：2026-12-18 23:06（+08）
-- **交棒者**：Antigravity／Windows（2026-12-18.1 新雜湊 `f09f3a932292` Windows `--deployed` 18／18 通過並入檔 `docs/deploy-verified.json`）
+- **交接時間**：2026-12-19 10:40（+08）
+- **交棒者**：Antigravity／Mac（發布 `v2026-12-18.1`，`2026-12-18.2` 修補在工作分支 `fix/handoff-stage`，待 Windows 補驗）
 
 ## 任務目標
 
@@ -10,8 +10,8 @@
 ## Git 狀態
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
-- **工作分支**：無
-- **工作中**：Mac ／ Antigravity App ／ ㊣　12.18.23｜待指派｜工作中｜交棒0次（開工 2026-12-18 23:06 +08）
+- **工作分支**：`fix/handoff-stage`（`2026-12-18.2` 修補，雙平台驗證後併 main）
+- **工作中**：無（已交棒）
 - **骨架版本**：`2026-12-18.1`
 - Mac mini：Python 3.15.2、uv、.venv、Codex CLI 0.174.0。Claude Code 預設登入已過期（受測改用 handoff-ab 的 `claude-config`）。MacBook Pro：Python 3.13.7、Codex CLI 0.177.4 上次未登入。Windows 11：python 3.13.15，`python3` 由轉接檔提供（見 repo 外成果），Codex CLI 0.174.0，agy CLI 已自動更新到 1.6.0。
 
@@ -24,7 +24,7 @@
 
 ## 未完成／下一步
 
-1. 回 macOS 將 `q115-q117` 併 `main`、發布 `v2026-12-18.1`、同步 7 個已部署專案（Codex 每個專案要重新審核 hook，並依 Q136 (a) 逐案刪除舊檔 `.claude/skills/handoff/reasons.md` 與 `鍵鼠同部署_mac` 的 `GEMINI.md`、`docs/ai-notes/handover-protocol.md`），並更新本機全域 handoff skill 副本。
+1. 切至 `fix/handoff-stage`，在 Windows 跑 `2026-12-18.2`（`97eb155832c1`）部署驗證後，回 macOS 併 `main`、發布 `v2026-12-18.2` 並同步 7 個已部署專案。
 
 ## 地雷與注意事項
 
@@ -47,7 +47,7 @@
 ## 專案驗證與期望快照
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
-- 交棒提交的驗證（`handoff` 自動填，不手寫）：Windows 2026-12-18 23:06（+08），`--staged` 判定：通過——交接文件檢查，其他項目沒查（1 秒）
+- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-19 10:40（+08），`--staged` 判定：通過——範本驗證 85 項全部通過（24 秒）
 - 12-18 本棒（Antigravity／Windows）：`2026-12-18.1`（`f09f3a932292`）Windows `--deployed` 18／18 通過（23:04），已入檔 `docs/deploy-verified.json`；本 repo 維護檢查依專用規則 7 不在 Windows 跑。
 - 12-18 上一棒（Antigravity／Mac）：`2026-12-18.1`（`b93e7da`，`f09f3a932292`）macOS 完整驗證 85／85 通過（22:53，2 提醒）；需外部套件的 3 支 pytest（`test_mdlinks`、`test_mdlinks_repo`、`test_schema_check`）7／7 通過（0.21 秒）。
 - 未驗證：
