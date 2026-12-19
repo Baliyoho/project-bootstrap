@@ -77,7 +77,7 @@
 
 每行保留細的狀態，最後一行用三種判定彙總：有問題是未達成（結束碼 2），有項目跳過或沒跑成是未驗證（結束碼 1），全部查過而且乾淨才是通過（結束碼 0）。`--docs-only` 跳過第 7 項，所以至多是未驗證。Git 還在追蹤、工作樹上卻沒有的檔（搬走或刪掉還沒 stage）先列出來，算未達成。本工具唯讀，絕不修改任何檔案。
 
-source: src/kit v2026-12-18.3 — 權威版在範本，改這裡之前先改範本再同步各專案。
+source: src/kit v2026-12-18.4 — 權威版在範本，改這裡之前先改範本再同步各專案。
 「專案設定」區塊以外的內容應與權威版一致；副本落後時用這一行辨識。
 """
 import argparse
@@ -959,46 +959,46 @@ MANAGED = {
     "whole": "5f523ad2a522a208aaec344428c941c57749f5ed4f3e2461ed4db703467e8ffe"
   },
   ".agents/skills/handoff/SKILL.md": {
-    "whole": "5f99a44259a8f9917d1acf6e98c79498a9fd66a73475d05d3ed294f66c1501da"
+    "whole": "a8032fffc037c039fbda5e96aa54218985933f9e8ec0e4c97f2e36295d2a0a9f"
   },
   ".agents/skills/self-check/SKILL.md": {
-    "whole": "c0ee551e72eba8e350a9e4c5a98e6033b1a43ce51a9ae4373841c3b2b8c5f06c"
+    "whole": "812b2b224e4f060db4ca55041e4bdaee08eab5d2bfb54d0f440b57b0c13ed189"
   },
   ".bootstrap/handoff.py": {
-    "whole": "424cb2504846f1f1148db32baaab33d82aa781495e60da4e31d30d32b885337c"
+    "whole": "2f96cbab1dda44849bd44f37aaf0552620f2ce9c2ba626519ef2e174cdcfd57b"
   },
   ".bootstrap/handoff/SKILL.md": {
-    "whole": "6a14bd922ce14bcbea14f22bdaba2cae74ac43a75ffa77a7fadfd2b873f41afe"
+    "whole": "c319718d4d3ae17d82eb4e2bec47fb53908f621c2aa60a28ca49c3e08adc6093"
   },
   ".bootstrap/handoff/env.md": {
-    "whole": "99168b0e90a3b0ba779113934d31329b3bf9f78174a88efcec63e6d7bf4deca3"
+    "whole": "f7ac3d356de2265b9a03504f61a7fe8654923694c43fca292cb44de5bd84933b"
   },
   ".bootstrap/handoff/mode-0.md": {
-    "whole": "68f977ce48595e04c2b644ed30413ec1bdcfecfbbec9f6e7453c535feb067aab"
+    "whole": "c5bf3e2a90a618c76a9033eec78b5a33c87a5a94a52b01971f532ccdd97334bd"
   },
   ".bootstrap/handoff/mode-a-stop.md": {
-    "whole": "c37bc87da3133127449542ed163279e848d57fb96d27865c25d9302fa7cbd8fb"
+    "whole": "4657d306ac6a1ccd32f3a068695869fc8d714baf107e0dbe520e6bb0f12be221"
   },
   ".bootstrap/handoff/mode-a.md": {
-    "whole": "de3089f199b13f83fa9efa868f39ba726ce8898056ecd5c5f4cb74e734e8041e"
+    "whole": "92b913f67c16ccfbdf3cf2ae1fe71b5e3fa251d81b40caab2cbd0d8d52956956"
   },
   ".bootstrap/handoff/mode-b.md": {
-    "whole": "8828fce9b4b304c084ad97d039d6bbfdea17096a9e40ab2d3a4d7d76c915b690"
+    "whole": "f91f3b53428ffcea762a88edbc4d80229b2fd7134df180d6038ab63feabfd9cb"
   },
   ".bootstrap/hooks/ag-wrap.sh": {
-    "whole": "db117be18e73b82218268a394390d2b975daed93b9ec5a7294488c691502a19b"
+    "whole": "13bd69f3ab18bfc0e64c627337557e456c7ee40137a34d8de57cd9876be28c9a"
   },
   ".bootstrap/hooks/codex-hook.cmd": {
-    "whole": "2287129e6a9395eff7cc7803ff0e025e8bf346908a25264d5187120674f7e961"
+    "whole": "d0b1eb0abd28e3757e0ad8ce5a584881c5ee00711a5249eb3c62564ed8461a55"
   },
   ".bootstrap/hooks/git-freshness.sh": {
-    "whole": "75477392bbcb7a79d572d1e92f228088681db74bdcd296496db9069ae8acab4e"
+    "whole": "780de17b1fca0239f659a9d4f5ca8d3ccf72482172c421b6ed31e08b60e52b5c"
   },
   ".bootstrap/hooks/pre-push-handoff.sh": {
-    "whole": "917bd377f8102911eea38dc2133ed289c6763e70035850f4444edb1f056b3c04"
+    "whole": "66d0f9be383b5a2679a55b126ce300e873b1a4aff83fa938187283d6c25ccbe6"
   },
   ".bootstrap/self-check/SKILL.md": {
-    "whole": "e9bab11b316d5cbb87a5e127d95b16b220c6621c5b12edb07daa339be8149a29"
+    "whole": "25eaaa06782e8972541244a26ef6e57d4354de15c7f89778580f72e0fc9d55ce"
   },
   ".bootstrap/self-check/report.tmpl": {
     "whole": "9ad07ce9d687d9ea2ed22d768bb5e07106b6065575bc406dab25e9c1ca43df63"
@@ -1072,10 +1072,10 @@ MANAGED = {
     }
   },
   ".claude/skills/handoff/SKILL.md": {
-    "whole": "5f99a44259a8f9917d1acf6e98c79498a9fd66a73475d05d3ed294f66c1501da"
+    "whole": "a8032fffc037c039fbda5e96aa54218985933f9e8ec0e4c97f2e36295d2a0a9f"
   },
   ".claude/skills/self-check/SKILL.md": {
-    "whole": "c0ee551e72eba8e350a9e4c5a98e6033b1a43ce51a9ae4373841c3b2b8c5f06c"
+    "whole": "812b2b224e4f060db4ca55041e4bdaee08eab5d2bfb54d0f440b57b0c13ed189"
   },
   ".codex/hooks.json": {
     "keys": [
@@ -1091,27 +1091,27 @@ MANAGED = {
     }
   },
   ".codex/rules/handoff.rules": {
-    "whole": "e5f1cbd3cfddb59490f11f0ac014df12a7c786b275e2707843b120a70007ea86"
+    "whole": "baac7fc6817f7cab6e6a9b8a9ade11d72ec6b7465c5a575d99b477737cb6790e"
   },
   ".gitattributes": {
     "regions": {
-      "換行規則": "32979303fbf7324c300ca6044a84f26597c3b43156d4fa3d8d74e6e45d10bd74"
+      "換行規則": "923571f38165f170d71c4051536e6d3d2bd8252d389296a1aef2c7e19cdc6219"
     }
   },
   ".gitignore": {
     "regions": {
-      "祕密與本機檔": "e21b7790395fbc095f9b43d0965b4e679a5f6d24634efe6367e3b53528003376"
+      "祕密與本機檔": "87a41f4904584dc159a5f4e8b30bfc9f209cbb5b3193b5ae48f0af31a1d460cf"
     }
   },
   "AGENTS.md": {
     "regions": {
-      "共用制度": "ab568d3d99366a7d64d3d4c66ef2edb94717234d8882bf880ee7d058965c60c5",
-      "按需讀取": "574b32f3e331537ec03932656077e55284db7ecd76dbc3549c194779651438b4"
+      "共用制度": "508bf02237441418f428bcca24a4592323b494e3f017c1428e420f4e0730f19c",
+      "按需讀取": "9e116b2c9b93a3c599e07c3b3bf36efc2a35a9df5426f7a94c8a3817142b23b9"
     }
   },
   "ARCHITECTURE.md": {
     "regions": {
-      "共用結構": "9db4cf43e589eff66c1dcb48d86e5eb4790349a57e3b557b9e844d7f6653320f"
+      "共用結構": "29f776d668119f50aad4cd6aa7ce2c2a672cd8a034e5b35e884612a4958a0106"
     }
   },
   "CLAUDE.md": {
@@ -1119,34 +1119,34 @@ MANAGED = {
   },
   "README.md": {
     "regions": {
-      "協作方式": "bcc3f7372cd5dd748ab22837ea58b213865ac382d00d7dee930cf69dc73e4fed"
+      "協作方式": "81f4be35359565440c0a672c390710e8291a3db5b9f7b00dcf88cd1b241b0562"
     }
   },
   "docs/doc-guide.md": {
     "regions": {
-      "共用文件規定": "a581faa8f1079333dc53b334d8b0b266327051f261fe4b44b14a98b1d8079353"
+      "共用文件規定": "e564ab691347ea857e313b43c89f3be1871f9a4b7621921d19f01f82e6235698"
     }
   },
   "docs/glossary.md": {
     "regions": {
-      "共用名詞": "a5fd1793c710c17a2f3dab09f2518ee1800cf65db8502bcff4861e10e4577e61",
-      "檔頭": "f4ebd21ab3e3c45e4b8cb0703ed21952ce2f8b15ac37ba20e576531adec33147"
+      "共用名詞": "75201acc4c29f0bab861471d2afcc85e1c6eea6f3eb489f792763a159ec29d0b",
+      "檔頭": "8acd36a7f6ed9ce2bcaa68953d2e749636afe5185f7753ad9c9abef6341e9120"
     }
   },
   "docs/history.md": {
     "regions": {
-      "檔頭": "653163c37b28111d2b698e3d7c652b0796f351a68509e763b91d9c972ae5fc69"
+      "檔頭": "2db1719b80fe9cadaa525b64fee5087cda4851a8f19087c9f462a727a18078d2"
     }
   },
   "docs/rationale.md": {
     "regions": {
-      "共用規則的理由": "be361317e37b3a03c50a5b3f42cae65fc498dc6fd2d221d156cf57342ed8d584",
-      "檔頭": "85dc8af8d384b3dc43646dbc1dbfd6378c28d5348e9d7308f5b281d0effe0267"
+      "共用規則的理由": "aebdf2b7e6be7fc304d3f4435bf6edfe421c3f6b7a93fedebb1817c8aaa84548",
+      "檔頭": "d86a22e260af054c11956f4faf8ec96a8bfd3477dfd78213d10a560ab2047955"
     }
   },
   "docs/roadmap.md": {
     "regions": {
-      "檔頭": "b1e3b63d1ab26e53466d1fe88655eaa6a5add507cb4b2ef30ff0a62528068908"
+      "檔頭": "dac10a5e58cfef01e443aab42848103a0ccbfc9d497fb0cb9ce37520f3170aff"
     }
   }
 }

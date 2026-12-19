@@ -84,6 +84,34 @@ def step_hook(dest, tmp):
     cases = []
     cases.append(('非 push 指令', 0, fire('{"tool_input":{"command":"git status -sb"}}')))
 
+    # 2026-12-19：同一條指令先 commit 再 push。hook 跑的當下 commit 還不存在，舊版一律放行。
+    def chained(value):
+        return fire(json.dumps({'tool_input': {'command': value}}))
+
+    readme_commit = 'git add README.md && git commit -m x && git push origin main'
+    (work / 'README.md').open('a', encoding='utf-8', newline='').write('\n串接驗證\n')
+    cases.append(('沒有 commit、只單獨 push（照舊放行）', 0, chained('git push origin main')))
+    cases.append(('串成一條、沒碰 HANDOFF', 2, chained(readme_commit)))
+    (work / 'HANDOFF.md').open('a', encoding='utf-8', newline='').write('\n- 串接驗證\n')
+    cases.append(('串成一條、HANDOFF 只 unstaged 沒加入（F06 仍擋）', 2, chained(readme_commit)))
+    cases.append(('串成一條、指令加入 HANDOFF', 0,
+                  chained('git add HANDOFF.md README.md && git commit -m x && git push origin main')))
+    git(['add', 'HANDOFF.md'], work)
+    cases.append(('串成一條、HANDOFF 已 staged', 0, chained('git commit -m x && git push origin main')))
+    hook_text = read_lf(pathlib.Path(hook))
+    pending_line = "printf '%s' \"$cmd\" | grep -qF 'git commit' && pending=1\n"
+    if hook_text.count(pending_line) != 1:
+        cases.append(('負向：hook 沒有唯一的串接判斷', 'present', 'missing'))
+    else:
+        try:
+            write_lf(pathlib.Path(hook), hook_text.replace(pending_line, ''))
+            git(['reset', '-q', '--', 'HANDOFF.md'], work)
+            cases.append(('負向：拿掉串接判斷重現舊漏擋', 0, chained(readme_commit)))
+        finally:
+            write_lf(pathlib.Path(hook), hook_text)
+    git(['reset', '-q'], work)
+    git(['checkout', '-q', '--', 'README.md', 'HANDOFF.md'], work)
+
     (work / 'README.md').open('a', encoding='utf-8', newline='').write('\n驗證用改動\n')
     git(['commit', '-qam', 'docs: touch'], work)
     cases.append(('權威分支未更新 HANDOFF', 2, fire(push)))
