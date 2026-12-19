@@ -74,7 +74,7 @@
     {"check": "來源／產物交接快照同組情境（F46 部分）", "file": "src/kit/files/tools/check_system.py.tmpl", "old": "    if len(lines) > HANDOFF_MAX_LINES:", "new": "    if False:"},
     {"check": "本 repo Codex 規則檔", "file": "tools/verification/hooks.py", "old": "def codex_rules_copy_problem(path, deployed):", "new": "def codex_rules_copy_problem(path, deployed):\n    return None"},
     {"check": "本 repo push 前 hook", "file": "tools/verification/hooks.py", "old": "def repo_wiring_problems(root):", "new": "def repo_wiring_problems(root):\n    return [], []"},
-    {"check": "部署後接手流程情境", "file": "src/kit/files/.bootstrap/hooks/git-freshness.sh.tmpl", "old": "if ! git fetch --quiet origin 2>/dev/null; then", "new": "if ! true; then"},
+    {"check": "部署後接手流程情境", "file": "src/kit/files/.bootstrap/hooks/git-freshness.sh.tmpl", "old": "if ! fetch_origin; then", "new": "if ! true; then"},
     {"check": "骨架版本落後偵測", "file": "src/kit/files/.bootstrap/hooks/git-freshness.sh.tmpl", "old": "    if [ \"$km\" != \"$kl\" ]; then", "new": "    if false; then"},
     {"check": "接線合併", "file": "tools/sync_project.py", "old": "            cur[at[0]] = merged", "new": "            pass"},
     {"check": "同步安全", "file": "tools/sync_project.py", "old": "    return 1 if failures else 0", "new": "    return 0"},
