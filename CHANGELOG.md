@@ -3,7 +3,13 @@
 > 最後更新：2026-12-19
 > 新的在上面。每一條只寫範本改了什麼、已部署專案要做什麼。為什麼改：現行理由在 [docs/rationale.md](docs/rationale.md)，決定與被取代的理由在 [docs/history.md](docs/history.md)；2026-12-08 以前寫在本檔的理由與決定，整理在歷史紀錄的「整合時移出的內容」，原文用 `git show 1b3bb8a:CHANGELOG.md` 看。目前版本在 [src/kit/kit.md](src/kit/kit.md) 開頭的「版本」行；發布新一版時，把舊的版本行改寫成「前一版」移到本檔最上面。
 
-## 2026-12-18.2（待雙平台驗證後發布）
+## 2026-12-18.3（待雙平台驗證後發布）
+
+### 2026-12-19
+
+開場 hook（`.bootstrap/hooks/git-freshness.sh`）的 fetch 撞到 `.lock`（`cannot lock ref` 等，多半是 IDE 背景 fetch 同時在跑或殘留）時，等 2 秒重試一次；仍失敗時「fetch origin 失敗」那一行附上 git 的第一行錯誤與是否重試過，不自動刪 `.lock`。handoff skill 的 `env.md`「Windows」一節補上撞鎖的排查與關閉背景 fetch 的做法。已部署專案升級時自動更新這兩個檔，無需調整設定。
+
+## 2026-12-18.2（未發布，內容併入 2026-12-18.3）
 
 ### 2026-12-19
 

@@ -165,7 +165,25 @@ class RepoSurfaceTests(Fixture):
 
     def test_fetch_fails(self):
         self.git('remote', 'set-url', 'origin', str(self.tmp / 'gone.git'))
-        self.assertIn('fetch origin 失敗', self.compare())
+        text = self.compare()
+        self.assertIn('fetch origin 失敗', text)
+        self.assertIn('（fatal:', text)
+        self.assertNotIn('重試', text)
+
+    def test_fetch_lock_is_retried_once_and_reported(self):
+        # 2026-12-19：背景 fetch 留下的 .lock 會擋開場 fetch；重試一次，仍失敗就印原因，不刪 .lock
+        other = self.other_clone()
+        (other / 'note.txt').write_text('x\n', encoding='utf-8', newline='\n')
+        self.git('add', 'note.txt', cwd=other)
+        self.git('commit', '-q', '-m', 'ahead', cwd=other)
+        self.git('push', '-q', cwd=other)
+        lock = self.work / '.git' / 'refs' / 'remotes' / 'origin' / 'main.lock'
+        lock.write_text('', encoding='utf-8')
+        text = self.compare()
+        self.assertIn('fetch origin 失敗', text)
+        self.assertIn('cannot lock', text)
+        self.assertIn('等 2 秒重試過一次', text)
+        self.assertTrue(lock.exists())
 
     def test_global_claude_skill_warning(self):
         # Decision Q28 (a): Claude Code loads ~/.claude/skills/handoff/ over the project's,

@@ -196,12 +196,12 @@ class HandoffProgramTests(unittest.TestCase):
         self.assertIn('[next]', done.stdout)
 
     def test_handoff_commits_other_files_and_deletions_along_with_handoff(self):
-        (self.work / 'old.txt').write_text('old\n', encoding='utf-8')
+        (self.work / 'old.txt').write_text('old\n', encoding='utf-8', newline='\n')
         self.git(self.work, 'add', 'old.txt')
         self.git(self.work, 'commit', '-qm', 'add old')
         self.git(self.work, 'push', '-q')
         self.claim()
-        (self.work / 'note.txt').write_text('hello\n', encoding='utf-8')
+        (self.work / 'note.txt').write_text('hello\n', encoding='utf-8', newline='\n')
         (self.work / 'old.txt').unlink()
         (self.work / 'tools/verify_state.py').write_text('print("verify_state=NOT_CONFIGURED")\n', encoding='utf-8')
         done = self.run_tool('handoff', '--claim', ME, '-m', 'handoff with files', 'note.txt', 'old.txt')
