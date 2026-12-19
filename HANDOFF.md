@@ -5,7 +5,7 @@
 
 ## 任務目標
 
-依[目標](docs/design/goal.md)、[設計原則](docs/design/principles.md)與[需求](docs/design/requirements.md)，照[路線圖](docs/roadmap.md)與[實施計畫](docs/design/implementation.md)推進。v4 已於 2026-12-18 正式發布（`v2026-12-18`）並生效，期 0–5 全部退出；現在做期 5 退出後排定的 Q115（通用交接程式）與 Q117（工具中立目錄），同一輪做、一起發布。
+依[目標](docs/design/goal.md)、[設計原則](docs/design/principles.md)與[需求](docs/design/requirements.md)，照[路線圖](docs/roadmap.md)與[實施計畫](docs/design/implementation.md)推進。v4 已於 2026-12-18 正式發布（`v2026-12-18`）並生效，期 0–5 全部退出；Q115 與 Q117 已發布，修補版 `v2026-12-18.3` 已同步到 7 個專案。
 
 ## Git 狀態
 
@@ -24,7 +24,7 @@
 
 ## 未完成／下一步
 
-1. 發布 `v2026-12-18.3`、同步 7 個已部署專案（含 Q136 (a) 刪除舊檔與 Codex 重新審核 hook），並更新 Windows 三工具全域 handoff skill。
+1. Windows 三工具的全域 handoff skill 仍待更新。
 
 ## 地雷與注意事項
 
@@ -41,23 +41,24 @@
 - Windows `python3` 轉接：`~/bin/python3.exe` 是 `py.exe` 副本，`~/bin` 在使用者 PATH 最前面，已實測。撤銷：刪檔並從使用者 PATH 拿掉。
 - Windows Cua Driver 0.73.7：裝於 `%LOCALAPPDATA%\Programs\Cua\cua-driver\bin`（排程 running），已在 Antigravity App 實測 MCP 通過（`health_report`、UIA、截圖正常）。
 - 全域 handoff 六檔：Mac mini 三工具（agy／Claude Code／Codex）已更新至 `v2026-12-18.3`（六檔與範本逐字相同）；Windows 三工具仍為 `v2026-12-18`；MacBook Pro 舊版暫緩。
-- 7 個已部署專案：`claude code內部操作` 在 `v2026-12-18.1`（已刪 `reasons.md`、`f1f522c`、已確認），其餘 6 個在 `v2026-12-18`（均已推上各自 origin 並交棒，NAA_TR、grist-workflow 在各自工作分支）；grist 的 `HISTORY_EDIT_OK` 加了 `163c9aa`。Q136 (a) 已核准於同步 `v2026-12-18.2` 時逐案刪除舊檔。
+- 7 個已部署專案：`v2026-12-18.3`（`0871d6a`）全部已確認、推送並交棒，Q136 (a) 舊檔清理完成。各專案同步前備份在各自的 `.git/pre-sync-20261218.3.tar`。
 - 部署清單 .git/deployed-projects.json 不提交。隔離環境見 experiments/handoff-ab/README.md。
 
 ## 專案驗證與期望快照
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
+- 12-19 Codex／Mac：合併提交完整驗證 85／85 通過，發布紀錄見 `docs/releases.json`。7 案更新預演 0 項、制度檢查通過。Codex CLI 0.174.0 兩種 hook 均已逐案審核，7 案新 session 都收到 `[facts]`。使用者核准 7 次與補跑 1 次，首案預設模型遭拒，改用 gpt-6-sol，總計 8 次，僅用訂閱，結束時用量 18%／68%。
 - 交棒提交的驗證（`handoff` 自動填，不手寫）：Windows 2026-12-19 11:31（+08），`--staged` 判定：通過——交接文件檢查，其他項目沒查（1 秒）
 - 12-19 本棒（Antigravity App／Windows）：`2026-12-18.3`（`8a05878026a3`）Windows `--deployed` 18／18 通過（11:28），已入檔 `docs/deploy-verified.json`；本 repo 維護驗證在 Windows 上未驗證（依專用規則 7 只在 macOS 跑）。
 - 12-19 上一棒（Claude Code／Mac）：`2026-12-18.3`（`8a05878026a3`）macOS 完整驗證 85／85 通過（11:17，提醒：約束文件歷史配對），已入檔；新增的撞鎖與失敗原因測試通過。
 - 未驗證：
   - Q115 交接程式：三工具的模型照新版 skill 真的去跑它；macOS 只在暫存專案試跑過一輪接棒／提交／交棒，Windows 已隨部署驗證跑過 `test_handoff_program_repo`。
-  - Q117 搬家：三工具在 `.bootstrap/` 新路徑下的實際開場與 push 前提醒、已部署專案真實升級（含 Codex 重新審核 hook）。
+  - Q117：Claude Code、Antigravity 實際開場，三工具推送前提醒，Windows 實際升級與 hook 執行。
   - 部署專案由真實模型實跑自檢與覆核；`cua-driver` 鍵鼠寫入；Windows F56 遭拒後 git 沙箱外請求選 Yes；A6。
   - 非本機清單的已部署專案 `AGENTS.md` 是否超出 12 KiB。Antigravity：Q129／Q132 效果的大規模重複性、花費限制的實際攔截、計數上限後被拒嘗試的費用、PostToolUse、網路遠端、同一工作樹不中斷的完整交接、Mac 其他工作區信任、macOS 的 skill 全文自動載入、D6 未設定的專案檢查。
   - 沒在真實情況用過：用量守門真的擋下一次呼叫、`handoff` 推送失敗後重跑；開場 hook 撞 `.lock` 重試只在測試裡造過（Windows 真實 autofetch 未重現）。
-  - 已部署專案：新版 hook（含 Antigravity 接線）在新 session 的實際執行；NAS_MAINT windhall2（Tailscale 連不到）、grist `--nas` 與要 `.env` 的 5 個測試、4 個專案 `verify_state.py` 未設定檢查項。
-  - Codex：Windows 可執行的 `workspace-write`（elevated 要 UAC 安裝；unelevated 推本機 bare repo 被 `sh.exe` 擋）下擋不擋 `git push origin main --force`；互動模式實推；已部署專案同步後的 hook。
+  - 已部署專案：NAS 次要主機連線、Grist `--nas` 與要 `.env` 的 5 個測試、4 個專案 `verify_state.py` 未設定檢查項、鍵鼠專案 Windows 三項。
+  - Codex：Windows 可執行的 `workspace-write`（elevated 要 UAC 安裝；unelevated 推本機 bare repo 被 `sh.exe` 擋）下擋不擋 `git push origin main --force`；互動模式實推；已部署專案同步後的推送前攔截。
   - 能力表：SessionEnd 互動關閉與閒置逾時；Claude Code、Codex 限制花費的實際攔截。`v4-drift` 在 agy 1.6.0 下的重複性。
   - D10-R4 每格一次、Windows 沒測無 `[facts]` 變體；共用規則 4 縮減後的條文沒再跑對照（已列為期 4 退出限制）。
   - Codex 認得 self-check 指標檔；兩個專案改過的食譜沒實際用過；handoff-ab 單次結果的可靠性；MacBook Pro 與 Codex 真實接棒交棒的效率。
