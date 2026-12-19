@@ -11,7 +11,7 @@
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：`fix/handoff-stage`（`2026-12-18.2` 修補，雙平台驗證後併 main）
-- **工作中**：無（已交棒）
+- **工作中**：Mac ／ Claude Code ／ ㊣　12.19.11｜修CRLF與撞鎖｜工作中｜交棒0次（開工 2026-12-19 11:12 +08）
 - **骨架版本**：`2026-12-18.2`
 - Mac mini：Python 3.15.2、uv、.venv、Codex CLI 0.174.0。Claude Code 預設登入已過期（受測改用 handoff-ab 的 `claude-config`）。MacBook Pro：Python 3.13.7、Codex CLI 0.177.4 上次未登入。Windows 11：python 3.13.15，`python3` 由轉接檔提供（見 repo 外成果），Codex CLI 0.174.0，agy CLI 已自動更新到 1.6.0。
 
