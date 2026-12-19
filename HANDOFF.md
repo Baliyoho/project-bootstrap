@@ -1,7 +1,7 @@
 # HANDOFF — 工作交接狀態
 
-- **交接時間**：2026-12-19 11:22（+08）
-- **交棒者**：Claude Code／Mac（修測試 CRLF 與開場 hook 撞鎖，跳版 `2026-12-18.3` 雜湊 `8a05878026a3`，macOS 完整驗證通過，待 Windows `--deployed`）
+- **交接時間**：2026-12-19 11:31（+08）
+- **交棒者**：Antigravity App／Windows（`2026-12-18.3` 雜湊 `8a05878026a3` Windows `--deployed` 18／18 通過並入檔，雙平台驗證完成，待 macOS 併 main 發布）
 
 ## 任務目標
 
@@ -11,7 +11,7 @@
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：`fix/handoff-stage`（`2026-12-18.3` 修補，雙平台驗證後併 main）
-- **工作中**：DESKTOP-M8MRS05 ／ Antigravity App ／ ㊣　12.19.11｜Win部署驗證｜工作中｜交棒0次（開工 2026-12-19 11:27 +08）
+- **工作中**：無（已交棒）
 - **骨架版本**：`2026-12-18.3`
 - Mac mini：Python 3.15.2、uv、.venv、Codex CLI 0.174.0。Claude Code 預設登入已過期（受測改用 handoff-ab 的 `claude-config`）。MacBook Pro：Python 3.13.7、Codex CLI 0.177.4 上次未登入。Windows 11：python 3.13.15，`python3` 由轉接檔提供（見 repo 外成果），Codex CLI 0.174.0，agy CLI 已自動更新到 1.6.0。
 
@@ -20,12 +20,11 @@
 - **v4 與 `v2026-12-18.1` 已發布**：`v2026-12-18`（`3cac425`）期 5 退出；`q115-q117` 已併入 `main` 並發布 `v2026-12-18.1`（`6b7c728`，紀錄在 `docs/releases.json`）。
 - **實跑抓出 `.bootstrap/handoff.py` 錯誤並完成修補**：同步第 1 個專案 `claude code內部操作`（`f1f522c`，已確認）並實跑 `handoff` 帶其他檔案時，發現二次 `stage([str(path)])` 被「staged 裡有沒指定的檔」擋下，與 `verify_state.py` 沒印判定時雙括號兩項問題。
 - **`2026-12-18.2` 未發布、併入 `2026-12-18.3`**：`.2` Windows `--deployed` 未達成（49 項失敗 1：測試 `write_text` 沒設 `newline` 寫出 CRLF）。12-19 Mac 修好該測試，並改開場 hook：fetch 撞 `.lock` 等 2 秒重試一次，仍失敗在「fetch origin 失敗」後附 git 第一行錯誤，不刪 `.lock`；`env.md`「Windows」補排查與關閉 `git.autofetch`。
-- **`2026-12-18.3`（`8a05878026a3`）雙平台驗證現況**：macOS 完整驗證 85／85 通過（已入檔 `docs/deploy-verified.json`）；Windows `--deployed` 未跑。
+- **`2026-12-18.3`（`8a05878026a3`）雙平台驗證現況**：macOS 完整驗證 85／85 通過、Windows `--deployed` 18／18 通過（皆已入檔 `docs/deploy-verified.json`）。
 
 ## 未完成／下一步
 
-1. Windows 接棒跑 `2026-12-18.3`（`8a05878026a3`）`--deployed`（`takeover --claim` 會自動跑），結果入檔。未達成就回 macOS 修、跳版重驗。
-2. 雙平台驗證通過後，在 macOS 將 `fix/handoff-stage` 併 `main`、發布新版、同步 7 個已部署專案（含 Q136 (a) 刪除舊檔與 Codex 重新審核 hook），並更新 Windows 三工具全域 handoff skill。
+1. 在 macOS 將 `fix/handoff-stage` 併 `main`、發布 `v2026-12-18.3`、同步 7 個已部署專案（含 Q136 (a) 刪除舊檔與 Codex 重新審核 hook），並更新 Windows 三工具全域 handoff skill。
 
 ## 地雷與注意事項
 
@@ -48,9 +47,9 @@
 ## 專案驗證與期望快照
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
-- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-19 11:22（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；範本測試沿用本機 2026-12-19 11:17 +0800 的完整驗證（輸入與環境相同）（1 秒）
-- 12-19 本棒（Claude Code／Mac）：`2026-12-18.3`（`8a05878026a3`）macOS 完整驗證 85／85 通過（11:17，提醒：約束文件歷史配對），已入檔；新增的撞鎖與失敗原因測試通過；接棒時 `.2` 完整驗證也是 85／85。
-- 12-19 上一棒（Antigravity／Windows）：`2026-12-18.2` Windows `--deployed` 未達成（49 項失敗 1，原因已修於 `.3`）。
+- 交棒提交的驗證（`handoff` 自動填，不手寫）：Windows 2026-12-19 11:31（+08），`--staged` 判定：通過——交接文件檢查，其他項目沒查（1 秒）
+- 12-19 本棒（Antigravity App／Windows）：`2026-12-18.3`（`8a05878026a3`）Windows `--deployed` 18／18 通過（11:28），已入檔 `docs/deploy-verified.json`；本 repo 維護驗證在 Windows 上未驗證（依專用規則 7 只在 macOS 跑）。
+- 12-19 上一棒（Claude Code／Mac）：`2026-12-18.3`（`8a05878026a3`）macOS 完整驗證 85／85 通過（11:17，提醒：約束文件歷史配對），已入檔；新增的撞鎖與失敗原因測試通過。
 - 未驗證：
   - Q115 交接程式：三工具的模型照新版 skill 真的去跑它；macOS 只在暫存專案試跑過一輪接棒／提交／交棒，Windows 已隨部署驗證跑過 `test_handoff_program_repo`。
   - Q117 搬家：三工具在 `.bootstrap/` 新路徑下的實際開場與 push 前提醒、已部署專案真實升級（含 Codex 重新審核 hook）。
