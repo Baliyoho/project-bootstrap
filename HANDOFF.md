@@ -22,7 +22,8 @@
 
 ## 未完成／下一步
 
-- 雙平台驗證已通過：在 macOS 併 `main`、打 `v2026-12-18.4` 標籤、同步 7 個專案、更新三台機器的全域 handoff skill（Mac 與 Windows 現在是 `.3`）。
+- 雙平台驗證已通過：在 macOS 併 `main`、打 `v2026-12-18.4` 標籤、同步 7 個專案、更新三台機器的全域 handoff skill（Mac 與 Windows 現在是 `.3`）；順便結案 Q141（使用者已裁定 `doc-translation-workflow` 不納入部署清單、不同步，於 `docs/design/open-questions.md` 結案並補記 `docs/history.md`）。
+- 條件式文件與 `docs/decisions.md`（`.4` 發布後在 macOS 開新分支，方向已獲使用者同意）：① 新增條件式文件 `docs/decisions.md`（有決策事項才建、只放當前生效決策），與 `docs/history.md`（純歷史、檔頭加分流提醒）分離；② 補齊 `src/kit/kit.md` 第 2 節缺的十欄規定與最小初始骨架（部署至 `docs/doc-guide.md`）；③ 在 `check_system.py.tmpl` 建對稱的 `CONDITIONAL_DOCS` 清單由驗證器防飄移，並明訂收錄門檻（在 macOS 登記提案與實作）。
 - Antigravity 不走交接程式、跳開工標記（Q115 未達成）：要不要處理、怎麼處理還沒提案。
 
 ## 地雷與注意事項
@@ -64,4 +65,4 @@
 
 ## 懸置事項（AI 勿自行處理）
 
-- Q141：doc-translation-workflow（`v2026-12-18.2`，不在部署清單）要不要納入並同步。
+- 無。
