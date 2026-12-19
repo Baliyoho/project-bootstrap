@@ -22,7 +22,7 @@
 
 ## 未完成／下一步
 
-1. 在 Windows 將 Antigravity、Claude Code、Codex 的全域 handoff skill 更新至 `v2026-12-18.3`，逐工具核對六檔與範本一致。
+- 無。
 
 ## 地雷與注意事項
 
@@ -38,7 +38,7 @@
 - Windows 暫存都保留：`%TEMP%` 下五個 `agy-*` 目錄與 `agy-out.txt`、`agy-err.txt`；`C:\tmp\` 下 `pb-agy-win-*`（`-check`、`runs/` 空；`-d4b`、`-f56b`、`-d4c` 為 12-18 現場）、`pb-cap-win-1218`、`pb-codex-d10-r4-win`、`pb-claude-d10-r4-win`、`pb-selftmp-1218`。App 側欄 `WinApp*1217` 10 個與 `WinApp*1218` 5 個專案是現場，對話都已改回 Request Review。
 - Windows `python3` 轉接：`~/bin/python3.exe` 是 `py.exe` 副本，`~/bin` 在使用者 PATH 最前面，已實測。撤銷：刪檔並從使用者 PATH 拿掉。
 - Windows Cua Driver 0.73.7：裝於 `%LOCALAPPDATA%\Programs\Cua\cua-driver\bin`（排程 running），已在 Antigravity App 實測 MCP 通過（`health_report`、UIA、截圖正常）。
-- 全域 handoff 六檔：Mac mini 三工具（agy／Claude Code／Codex）已更新至 `v2026-12-18.3`（六檔與範本逐字相同）；Windows 三工具仍為 `v2026-12-18`；MacBook Pro 舊版暫緩。
+- 全域 handoff 六檔：Mac mini 與 Windows 的 Antigravity、Claude Code、Codex 均已更新至 `v2026-12-18.3`。Windows 從磁碟重讀，與發布標籤範本逐檔比對內容及 SHA-256，三工具各 6／6 通過。舊版 `v2026-12-18` 備份在 `~/handoff-backups/20261219-679932a/`。三工具實際載入新版未驗證。MacBook Pro 舊版暫緩。
 - 7 個已部署專案：`v2026-12-18.3`（`0871d6a`）全部已確認、推送並交棒，Q136 (a) 舊檔清理完成。各專案同步前備份在各自的 `.git/pre-sync-20261218.3.tar`。
 - 部署清單 .git/deployed-projects.json 不提交。隔離環境見 experiments/handoff-ab/README.md。
 
