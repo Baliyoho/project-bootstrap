@@ -5,6 +5,8 @@
 
 ## 2026-12-18.4（待雙平台驗證後發布）
 
+- 共用規則 13、15 增加只讀交棒。同步後，使用者要求交棒且符合只讀條件時只改標題，保留原次數。
+
 ### 2026-12-19
 
 AI push 提醒（`.bootstrap/hooks/pre-push-handoff.sh`）補上「同一條指令先 `git commit` 再 `git push`」的漏擋：hook 跑的當下 commit 還不存在，舊版一律判成沒有要推的而放行，macOS 上 Claude Code 與 Antigravity 實測都是這樣推的。現在指令裡有 `git commit` 時，`HANDOFF.md` 已 staged 或指令裡寫了 `HANDOFF.md` 才放行，其餘照原條件擋；單獨的 `git push` 行為不變。已部署專案升級時自動更新這支 hook，無需調整設定。
