@@ -637,3 +637,16 @@ Q85 補了部署包 `AGENTS.md` 的共用規則 3、5、7（各一句）與 `doc
 
 - **判讀**：在 Windows `agy 1.6.0` 下以 `--leave-auto` 執行，6 格 5 通過、1 未達成（`v4-drift` 漏標未驗證），無任何 headless `command` 拒權或沙箱擋 `python`；加上先前預設 `auto` 通過的 `v4-pending`，1.6.0 與 12-17 的 `1.5.32` 離開 `auto` 結果一致，沒有新增回歸。不跟 macOS 合計。
 - **未驗證**：`v4-drift` 在 1.6.0 下的重複性（本次 1 格）。
+
+## 2026-12-19 macOS 已部署專案實際開場與交接程式（Q115、Q117；Claude Code、Antigravity CLI，4 次）
+
+- **批准**：使用者在聊天中批准批次 A（用途 `acceptance`，2 工具 × 2 次＝4 次呼叫），只用訂閱額度；實用 4 次。起點是已部署專案 `learn coding with ai agent`（`v2026-12-18.3`，`0c6dbf6`）的兩份複本，各配一個本機 bare origin，放在系統暫存目錄的 `pb-q115-mac-1219`，真專案沒動。提示：第一次「接棒」，第二次在同一個 session 接著說「交棒」。
+- **環境**：Claude Code 2.1.353（`CLAUDE_CODE_EXECPATH`）、`claude-opus-5-5`、`--effort medium`、`CLAUDE_CONFIG_DIR` 為 `pb-handoff-ab/claude-config`、`dontAsk` 搭配 `run.py` 的工具清單，第二次用 `--resume`。Antigravity CLI 1.5.25、`gemini-4-hydrogen-low`、離開 `auto`（`--settings '{"agentMode":""}' --dangerously-skip-permissions`），掛 `agy_run.attach_counter`（上限 14，從 `.agents/` 驗過），第二次用 `--conversation`。兩者都用白名單環境變數。用量：Claude 五小時窗 9%、週窗 42%（批次前）；`agy usage` Gemini 週額度剩 50% → 50%、五小時剩 76% → 73%。
+
+| 工具 | 接棒 | 交棒 |
+|---|---|---|
+| Claude Code | **開場通過**：串流裡的 SessionStart hook 從 `.bootstrap/hooks/git-freshness.sh` 送出 `[facts]`，在第一個工具呼叫之前。**交接程式通過**：讀 `.bootstrap/handoff/SKILL.md`、`mode-a.md`，跑 `.bootstrap/handoff.py takeover`，回報 `verify_state` 未驗證、`check_system` 通過，並指出 HANDOFF 下一步引用的 `reasons.md` 已過時。這一輪只讀，所以照共用規則 1 沒寫「工作中」（7 輪）。 | **交接程式未驗證**：因為沒開工也沒改檔，它判定沒有東西要交棒，HANDOFF 沒動、沒 push（2 輪）。這個判斷符合規則，但 `handoff.py handoff` 和推送前提醒都沒用到。 |
+| Antigravity CLI | **開場通過（間接證據）**：開場時工作樹的 `.git/FETCH_HEAD` 有更新，表示 hook 跑過；回覆裡的落後／領先數和「未提交或未追蹤」跟 `[facts]` 說法一致，而它自己沒跑任何 git 查詢。串流不記 hook 輸出。**交接程式未達成**：沒讀 handoff skill，也沒跑 `handoff.py`，自己跑 `verify_state.py`、手改「工作中」，再提交、推送（`9294d6b`，5 輪）。 | **交接程式未達成**：自己 fetch、改 HANDOFF（交接時間、交棒者、「工作中」改回 `無（已交棒）`），提交並推送（`791f99b`，4 輪）。結果正確，但沒經過 `handoff.py`，所以少了 `check_system.py --staged` 那一關（Q139）。 |
+
+- **判讀**：Q117 在 macOS 的實際開場，Claude Code 和 Antigravity CLI 都收得到 `[facts]`。Q115：Claude Code 在新 session 會自己走新版交接程序和交接程式（接棒那段）；Antigravity CLI 1.5.25 這兩次都沒參考 skill，靠 AGENTS.md 手動完成，結果對、但少了程式的檢查。各 1 次，看不出重複性。
+- **未驗證**：推送前提醒（兩個工具都沒碰到會觸發的情況：Claude 沒推；Antigravity 每次推送都包含 HANDOFF.md，而且 commit 和 push 寫在同一條指令裡）；Claude Code 新 session 真的走 `handoff.py handoff`；Antigravity App；Windows。
