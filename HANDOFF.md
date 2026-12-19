@@ -1,7 +1,7 @@
 # HANDOFF — 工作交接狀態
 
-- **交接時間**：2026-12-19 11:31（+08）
-- **交棒者**：Antigravity App／Windows（`2026-12-18.3` 雜湊 `8a05878026a3` Windows `--deployed` 18／18 通過並入檔，雙平台驗證完成，待 macOS 併 main 發布）
+- **交接時間**：2026-12-19 11:43（+08）
+- **交棒者**：Codex／Mac（發布 `v2026-12-18.3`，同步 7 個專案並驗收 Codex 開場）
 
 ## 任務目標
 
@@ -11,26 +11,24 @@
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：無。
-- **工作中**：Mac ／ Codex ／ ㊣　12.19.11｜修補版接棒｜工作中｜交棒0次（開工 2026-12-19 11:32 +08）
+- **工作中**：無（已交棒）
 - **骨架版本**：`2026-12-18.3`
 - Mac mini：Python 3.15.2、uv、.venv、Codex CLI 0.174.0。Claude Code 預設登入已過期（受測改用 handoff-ab 的 `claude-config`）。MacBook Pro：Python 3.13.7、Codex CLI 0.177.4 上次未登入。Windows 11：python 3.13.15，`python3` 由轉接檔提供（見 repo 外成果），Codex CLI 0.174.0，agy CLI 已自動更新到 1.6.0。
 
 ## 目前進度
 
-- **v4 與 `v2026-12-18.1` 已發布**：`v2026-12-18`（`3cac425`）期 5 退出；`q115-q117` 已併入 `main` 並發布 `v2026-12-18.1`（`6b7c728`，紀錄在 `docs/releases.json`）。
-- **實跑抓出 `.bootstrap/handoff.py` 錯誤並完成修補**：同步第 1 個專案 `claude code內部操作`（`f1f522c`，已確認）並實跑 `handoff` 帶其他檔案時，發現二次 `stage([str(path)])` 被「staged 裡有沒指定的檔」擋下，與 `verify_state.py` 沒印判定時雙括號兩項問題。
-- **`2026-12-18.2` 未發布、併入 `2026-12-18.3`**：`.2` Windows `--deployed` 未達成（49 項失敗 1：測試 `write_text` 沒設 `newline` 寫出 CRLF）。12-19 Mac 修好該測試，並改開場 hook：fetch 撞 `.lock` 等 2 秒重試一次，仍失敗在「fetch origin 失敗」後附 git 第一行錯誤，不刪 `.lock`；`env.md`「Windows」補排查與關閉 `git.autofetch`。
-- **`2026-12-18.3`（`8a05878026a3`）雙平台驗證現況**：macOS 完整驗證 85／85 通過、Windows `--deployed` 18／18 通過（皆已入檔 `docs/deploy-verified.json`）。
+- `fix/handoff-stage` 已併入 `main`，發布 `v2026-12-18.3`（`0871d6a`）。未單獨發布的 `.2` 修補也在這一版，含交棒多檔暫存、驗證訊息、Windows 換行測試與開場 fetch 撞鎖重試。
+- 部署內容 `8a05878026a3` 的 macOS 完整驗證 85／85、Windows 部署驗證 18／18 通過，紀錄見 `docs/deploy-verified.json`。7 個專案已同步並交棒，待確認 0 個。
 
 ## 未完成／下一步
 
-1. Windows 三工具的全域 handoff skill 仍待更新。
+1. 在 Windows 將 Antigravity、Claude Code、Codex 的全域 handoff skill 更新至 `v2026-12-18.3`，逐工具核對六檔與範本一致。
 
 ## 地雷與注意事項
 
 - 約束文件提交前見[驗證器食譜](.claude/skills/verifier-change/SKILL.md#新增或改規則)。回報需求同列項次與 ID。跑 handoff-ab 前讀 `experiments/handoff-ab/README.md`「v4 批次的操作注意」。
 - `AGENTS.md` 11758 位元組，距 12 KiB 剩 530。Q116 維持 Q101。其他 clone 還有舊分支與標籤，勿用 `git push --all` 或 `--tags`。
-- 同步或發布前依專用規則 5 跳版，用新雜湊在 macOS 與 Windows 重驗。
+- 開場版本提示會快取 12 小時。發布後曾顯示上游仍是 `.1`，已核對 `origin/main:VERSION` 為 `2026-12-18.3`。後續發布依專用規則 5 核對雙平台驗證。
 - agy hook 從 `.agents/` 啟動，先從該處驗計數器，找不到檔案仍會呼叫模型。用新專案名與新起點。合成事件或串接提交、推送不能替代獨立拒推。
 - 舊互動 CLI 會覆寫 keyring。跑前查 antigravity 程序，每格對照 CLI 日誌帳號和 agy usage。重登用 agy acp --login。
 - App 用資料夾名認專案：起點的 `work` 先改成不重複名字。App 全域權限現為 Turbo，每格結束改回 Request Review。App 格沒有 `reply.txt` 判 INVALID，回覆要人工存成 `reply.txt`；子代理輪次也算進計數器。Windows 資料夾選擇窗 Computer use 不能打字，只能單擊左側樹狀目錄。App 預設模型已變 Neon Medium，逐格改回 Hydrogen High。
@@ -48,11 +46,9 @@
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
 - 12-19 Codex／Mac：合併提交完整驗證 85／85 通過，發布紀錄見 `docs/releases.json`。7 案更新預演 0 項、制度檢查通過。Codex CLI 0.174.0 兩種 hook 均已逐案審核，7 案新 session 都收到 `[facts]`。使用者核准 7 次與補跑 1 次，首案預設模型遭拒，改用 gpt-6-sol，總計 8 次，僅用訂閱，結束時用量 18%／68%。
-- 交棒提交的驗證（`handoff` 自動填，不手寫）：Windows 2026-12-19 11:31（+08），`--staged` 判定：通過——交接文件檢查，其他項目沒查（1 秒）
-- 12-19 本棒（Antigravity App／Windows）：`2026-12-18.3`（`8a05878026a3`）Windows `--deployed` 18／18 通過（11:28），已入檔 `docs/deploy-verified.json`；本 repo 維護驗證在 Windows 上未驗證（依專用規則 7 只在 macOS 跑）。
-- 12-19 上一棒（Claude Code／Mac）：`2026-12-18.3`（`8a05878026a3`）macOS 完整驗證 85／85 通過（11:17，提醒：約束文件歷史配對），已入檔；新增的撞鎖與失敗原因測試通過。
+- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-19 11:43（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；範本測試沿用本機 2026-12-19 11:35 +0800 的完整驗證（輸入與環境相同）（1 秒）
 - 未驗證：
-  - Q115 交接程式：三工具的模型照新版 skill 真的去跑它；macOS 只在暫存專案試跑過一輪接棒／提交／交棒，Windows 已隨部署驗證跑過 `test_handoff_program_repo`。
+  - Q115：三工具是否會自主依新版 skill 執行完整交接。這輪 Codex 在 Mac 已用交接程式完成 7 案多檔交棒，Windows 只跑過部署測試。
   - Q117：Claude Code、Antigravity 實際開場，三工具推送前提醒，Windows 實際升級與 hook 執行。
   - 部署專案由真實模型實跑自檢與覆核；`cua-driver` 鍵鼠寫入；Windows F56 遭拒後 git 沙箱外請求選 Yes；A6。
   - 非本機清單的已部署專案 `AGENTS.md` 是否超出 12 KiB。Antigravity：Q129／Q132 效果的大規模重複性、花費限制的實際攔截、計數上限後被拒嘗試的費用、PostToolUse、網路遠端、同一工作樹不中斷的完整交接、Mac 其他工作區信任、macOS 的 skill 全文自動載入、D6 未設定的專案檢查。
