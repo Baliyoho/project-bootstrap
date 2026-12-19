@@ -1,7 +1,7 @@
 # HANDOFF — 工作交接狀態
 
-- **交接時間**：2026-12-19 13:39（+08）
-- **交棒者**：Claude Code／Mac（驗 Q115／Q117 兩批實測、修 AI push 提醒串接漏擋並跳版 `2026-12-18.4`）
+- **交接時間**：2026-12-19 18:47（+08）
+- **交棒者**：Antigravity App／Windows（`2026-12-18.4` Windows 部署驗證 18／18 通過）
 
 ## 任務目標
 
@@ -11,19 +11,18 @@
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：`fix/push-chain`（`2026-12-18.4`，未發布；`main` 仍是 `.3`）。
-- **工作中**：DESKTOP-M8MRS05 ／ Antigravity App ／ ㊣　12.19.13｜Win部署驗證｜工作中｜交棒0次（開工 2026-12-19 13:54 +08）
+- **工作中**：無（已交棒）
 - **骨架版本**：`2026-12-18.4`
 - Mac mini：Python 3.15.2、uv、.venv、Codex CLI 0.174.0、agy CLI 1.5.25；Claude Code CLI 2.1.353 只在 App 內（`CLAUDE_CODE_EXECPATH`），handoff-ab 的 `claude-config` 登入到 2027-01-08。MacBook Pro：Python 3.13.7、Codex CLI 0.177.4 上次未登入。Windows 11：python 3.13.15，`python3` 由轉接檔提供（見 repo 外成果），Codex CLI 0.174.0，agy CLI 1.6.0。
 
 ## 目前進度
 
-- Q140：AI push 提醒原本漏擋「`git commit` 與 `git push` 串成一條」（hook 跑的當下 commit 還不存在），兩工具實測都這樣推。改成指令裡有 `git commit` 時，`HANDOFF.md` 已 staged 或指令寫了它才放行；`hooks.py` 加 5 個情境與負向儀器。在 `fix/push-chain`（`fc3242a`），macOS 完整驗證 85／85，部署內容已記進 `docs/deploy-verified.json`。
+- Q140：AI push 提醒原本漏擋「`git commit` 與 `git push` 串成一條」（hook 跑的當下 commit 還不存在），兩工具實測都這樣推。改成指令裡有 `git commit` 時，`HANDOFF.md` 已 staged 或指令寫了它才放行；`hooks.py` 加 5 個情境與負向儀器。在 `fix/push-chain`（`fc3242a`），macOS 完整驗證 85／85、Windows 部署驗證 18／18 均已通過，雙平台紀錄已記進 `docs/deploy-verified.json`。
 - 兩批 macOS 實測（批次 A、B，各 4 次）結果在 `experiments/handoff-ab/V4-RESULTS.md` 最後兩節：Claude Code 開場收到 `[facts]`、新 session 自己走 `handoff.py` 接棒與交棒；Antigravity CLI 1.5.25 開場收到 `[facts]`，但兩批都不讀 skill、不用 `handoff.py`，批次 B 還沒推開工標記就改檔、`check_system --staged` 沒過仍推送。
 
 ## 未完成／下一步
 
-- 在 Windows 接棒（切到 `fix/push-chain`），讓 `takeover --claim` 跑 `2026-12-18.4` 的部署驗證並交棒；沒過也交棒，不就地修。
-- 雙平台通過後：併 `main`、打 `v2026-12-18.4` 標籤、同步 7 個專案、更新三台機器的全域 handoff skill（Mac 兩工具現在是 `.3`）。
+- 雙平台驗證已通過：在 macOS 併 `main`、打 `v2026-12-18.4` 標籤、同步 7 個專案、更新三台機器的全域 handoff skill（Mac 與 Windows 現在是 `.3`）。
 - Antigravity 不走交接程式、跳開工標記（Q115 未達成）：要不要處理、怎麼處理還沒提案。
 
 ## 地雷與注意事項
@@ -48,10 +47,10 @@
 ## 專案驗證與期望快照
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
-- 2026-12-19 Claude Code／Mac：接棒快速驗證 57 項通過；`fix/push-chain` 完整驗證 85／85 通過。Windows 全域 skill 18／18 為上一棒結果。批次 A、B 各 4 次呼叫，僅用訂閱；結束時 Claude 五小時窗 9%、週窗 42%，Gemini 週剩 50%、五小時剩 72%。
-- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-19 13:39（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；範本測試沿用本機 2026-12-19 13:34 +0800 的完整驗證（輸入與環境相同）（1 秒）
+- 2026-12-19 Antigravity App／Windows：`fix/push-chain`（`2026-12-18.4`，部署內容 `4729c49f5cfa`）Windows 部署驗證 18／18 通過，結果已寫進 `docs/deploy-verified.json`。上一棒（Claude Code／Mac）：`fix/push-chain` 完整驗證 85／85 通過；批次 A、B 各 4 次呼叫，僅用訂閱；結束時 Claude 五小時窗 9%、週窗 42%，Gemini 週剩 50%、五小時剩 72%。
+- 交棒提交的驗證（`handoff` 自動填，不手寫）：Windows 2026-12-19 18:47（+08），`--staged` 判定：通過——交接文件檢查，其他項目沒查（1 秒）
 - 未驗證：
-  - `2026-12-18.4` 的 Windows 部署驗證；新 hook 在真實工具裡擋下串接推送（只在驗證器的情境裡測過）。
+  - `2026-12-18.4` 新 hook 在真實工具裡擋下串接推送（只在驗證器的情境裡測過）。
   - Q115：Windows 三工具新 session 是否自己走 `handoff.py`（Mac Codex 已用它完成 7 案交棒）；Antigravity 在 Mac 已知未達成（2／2）。
   - Q117：Antigravity App 與 Windows 的實際開場、Windows 實際升級與 hook 執行。
   - 部署專案由真實模型實跑自檢與覆核；`cua-driver` 鍵鼠寫入；Windows F56 遭拒後 git 沙箱外請求選 Yes；A6。
