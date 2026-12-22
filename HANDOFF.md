@@ -5,7 +5,7 @@
 
 ## 任務目標
 
-依[目標](docs/design/goal.md)、[設計原則](docs/design/principles.md)與[需求](docs/design/requirements.md)，照[路線圖](docs/roadmap.md)與[實施計畫](docs/design/implementation.md)推進。v4 已生效，期 0–5 全部退出。現在發修補版 `2026-12-18.4`。
+依[目標](docs/design/goal.md)、[設計原則](docs/design/principles.md)與[需求](docs/design/requirements.md)，照[路線圖](docs/roadmap.md)與[實施計畫](docs/design/implementation.md)推進。v4 已生效，期 0–5 全部退出。`2026-12-18.4` 已發布，沒有進行中的階段。
 
 ## Git 狀態
 
@@ -17,16 +17,16 @@
 
 ## 目前進度
 
-- `.4` 的內容（Q140 推送提醒補漏、F50 只讀交棒）加上 2026-12-22 的補修（`bd760fe`：push 提醒誤擋、共用規則 13 欄位名、公開文件改用通稱；Q141–Q143 已結案）都已提交。macOS 完整驗證與 Windows 部署驗證都通過，**可以發布，還沒發布**。
+- `v2026-12-18.4` 已於 2026-12-22 發布：併入 `main`、標籤已推送、發布紀錄在 `docs/releases.json`，7 個已部署專案都已同步並確認。
 - 2026-12-22 全面檢查找到的問題列在「下一步」。沒查：Windows 實際行為、`experiments/` 程式、封存區、`verify_mutants.py` 實跑；`src/kit/kit.md` 與實施計畫只做關鍵字搜尋。
 - macOS 實測（`experiments/handoff-ab/V4-RESULTS.md` 最後兩節）：Claude Code 會自己走 `handoff.py`；Antigravity CLI 1.5.25 收得到 `[facts]`，但不讀 skill、不用 `handoff.py`，還會跳過開工標記、檢查沒過仍推送。
 
 ## 未完成／下一步
 
-- **下一棒在 macOS 發布 `.4`**（使用者 2026-12-22：先處理 Q142、Q143 再發布）：併 `main` 並推送、打 `v2026-12-18.4` 標籤並推送、同步 7 個專案、更新 Windows 的全域 handoff skill。`main` 多一個交棒 commit `21a15b6`，試算合併只有 `HANDOFF.md` 衝突，以本分支的為準。順便把 `CHANGELOG.md` 的 `.4` 標題改成已發布。
+- 在 Windows 上把三工具的全域 handoff skill 更新到 `.4`（macOS 做不了；先備份再逐檔比對）。
 - `.4` 之後的版本要修（都已重現；①–④ 會改部署內容，兩平台要重驗）：① `handoff.py.tmpl`、`tools/repo_handoff.py` 的 stage：檔名打錯不報錯，照樣提交並推送其餘檔（`--ignore-unmatch`）；② push 前 hook 叫人設 `HANDOFF_HOOK=off`，寫在指令前面無效；③ `check_system.py` 把 `%20` 連結當死連結；④ `bootstrap.py update` 蓋掉改過的共用檔不提示；⑤ `sync_project.py` 有搬檔又寫入失敗時，「還沒套用」少列。
 - F57 改判通過前，要先在 `experiments/handoff-ab/cells.json` 登記它靠哪些測試證明。
-- 條件式文件、`docs/decisions.md` 與部署名詞表補全（`.4` 發布後在 macOS 開新分支，方向已獲使用者同意）：① 新增條件式文件 `docs/decisions.md`（有決策事項才建、只放當前生效決策），與 `docs/history.md`（純歷史、檔頭加分流提醒）分離；② 補齊 `src/kit/kit.md` 第 2 節缺的十欄規定與最小初始骨架（部署至 `docs/doc-guide.md`）；③ 在 `check_system.py.tmpl` 建對稱的 `CONDITIONAL_DOCS` 清單由驗證器防飄移，並明訂收錄門檻；④ 補全部署版 `docs/glossary.md` 漏掉的 26 個共用名詞（其中 `範本`、`操作食譜`、`文件規定`、`結構表`、`push 前 hook`、`正式例外` 6 項先改寫去掉本 repo 引用再加 `<!-- deploy -->`），並在本 repo 驗證器新增檢查，確保部署檔用到的共用名詞都標 `<!-- deploy -->`（在 macOS 登記提案與實作）。
+- 條件式文件、`docs/decisions.md` 與部署名詞表補全（在 macOS 開新分支，方向已獲使用者同意）：① 新增條件式文件 `docs/decisions.md`（有決策事項才建、只放當前生效決策），與 `docs/history.md`（純歷史、檔頭加分流提醒）分離；② 補齊 `src/kit/kit.md` 第 2 節缺的十欄規定與最小初始骨架（部署至 `docs/doc-guide.md`）；③ 在 `check_system.py.tmpl` 建對稱的 `CONDITIONAL_DOCS` 清單由驗證器防飄移，並明訂收錄門檻；④ 補全部署版 `docs/glossary.md` 漏掉的 26 個共用名詞（其中 `範本`、`操作食譜`、`文件規定`、`結構表`、`push 前 hook`、`正式例外` 6 項先改寫去掉本 repo 引用再加 `<!-- deploy -->`），並在本 repo 驗證器新增檢查，確保部署檔用到的共用名詞都標 `<!-- deploy -->`（在 macOS 登記提案與實作）。
 - Antigravity 不走交接程式、跳開工標記（Q115 未達成）：要不要處理、怎麼處理還沒提案。
 
 ## 地雷與注意事項
@@ -43,7 +43,7 @@
 - Windows `python3` 轉接：`~/bin/python3.exe` 是 `py.exe` 副本，`~/bin` 在使用者 PATH 最前面，已實測。撤銷：刪檔並從使用者 PATH 拿掉。
 - Windows Cua Driver 0.73.7：裝於 `%LOCALAPPDATA%\Programs\Cua\cua-driver\bin`（排程 running），已在 Antigravity App 實測 MCP 通過（`health_report`、UIA、截圖正常）。
 - 全域 handoff 六檔：本機 Mac 三工具已是 `.4` 補修後的內容（`mode-b.md` 有更新），備份在 `~/handoff-backups/20261222-field-fix/`。Windows 三工具是 `v2026-12-18.3`，逐檔比對通過，舊版備份在 `~/handoff-backups/20261219-679932a/`。MacBook Pro 舊版暫緩。
-- 7 個已部署專案：`v2026-12-18.3`（`0871d6a`）全部已確認、推送並交棒，Q136 (a) 舊檔清理完成。各專案同步前備份在各自的 `.git/pre-sync-20261218.3.tar`。
+- 7 個已部署專案：`v2026-12-18.4` 全部已確認、推送並交棒（2026-12-22）。鍵鼠專案這次檢查印 `NotConnected`（那項只印現況、永遠算通過），Mac 沒連上 Windows 的原因未查。`.3` 同步前的備份仍在各專案 `.git/pre-sync-20261218.3.tar`；`.4` 沒另存，用 Git 還原。
 - Mac 暫存目錄 `pb-q115-mac-1219`、`pb-q115b-mac-1219`：批次 A、B 的複本與串流紀錄，不必留。
 - 部署清單 .git/deployed-projects.json 不提交。隔離環境見 experiments/handoff-ab/README.md。
 
@@ -51,7 +51,7 @@
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
 - 部署內容 `5e89177a954a`：macOS 完整驗證 85／85（2026-12-22）；Windows 部署驗證 18／18（2026-12-22）。
-- 2026-12-22 Claude Code／Mac：接棒快速驗證 57／57；補修提交（`bd760fe`）的 `--staged` 完整驗證 85／85。
+- 2026-12-22 Claude Code／Mac：接棒快速驗證 57／57；發布內容（`464edcd`，跟標籤指的 commit 內容相同）完整驗證 85／85。
 - 交棒提交的驗證（`handoff` 自動填，不手寫）：Windows 2026-12-22 11:14（+08），`--staged` 判定：通過——交接文件檢查，其他項目沒查（1 秒）
 - 未驗證：
   - 驗證器提醒：`42c80e4`、`1fbd8cb` 自稱純文字校正，未逐筆核對有沒有改到規範。
