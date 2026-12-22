@@ -47,6 +47,57 @@ def owners():
 
 @unittest.skipIf(sys.version_info < installer.MIN_PY, 'bootstrap.py needs Python 3.12+')
 class BootstrapRepoTests(unittest.TestCase):
+    def test_mode_zero_download(self):
+        import hashlib
+        from unittest.mock import MagicMock, patch
+
+        mode = ROOT / 'src/kit/files/.bootstrap/handoff/mode-0.md.tmpl'
+        code = mode.read_text(encoding='utf-8').split('### 0-2 ')[1].split('```python')[1].split('```')[0]
+        data = b'fixture'
+        release = dict(version='2026-12-18.4', tag='v2026-12-18.4', result='通過',
+                       bootstrap_sha256=hashlib.sha256(data).hexdigest())
+        base = 'https://raw.githubusercontent.com/Baliyoho/project-bootstrap/'
+        manifest = base + 'main/docs/releases.json'
+        script = base + release['tag'] + '/bootstrap.py'
+
+        def response(url, body):
+            handle = MagicMock()
+            stream = handle.__enter__.return_value
+            stream.geturl.return_value = url
+            stream.read.return_value = body
+            return handle
+
+        def records(**changes):
+            return response(manifest, json.dumps([{}, release | changes]).encode())
+
+        with patch('urllib.request.urlopen') as get, patch('subprocess.call') as run, patch('builtins.print'):
+            for replies, error in [
+                ([OSError()], OSError),
+                ([records(), OSError()], OSError),
+                ([records(tag='v2026-12-18')], ValueError),
+                ([records(result='未驗證')], ValueError),
+                ([records(), response(script, b'corrupt')], ValueError),
+                ([records(), response(base + 'other', data)], ValueError),
+            ]:
+                get.side_effect = replies
+                with self.assertRaises(error):
+                    exec(code, {})
+                run.assert_not_called()
+
+            def install(args):
+                self.assertEqual(Path(args[4]).read_bytes(), data)
+                self.assertEqual(args[5:], ['--target', 'a b'])
+                return 7
+
+            get.reset_mock()
+            get.side_effect = [records(), response(script, data)]
+            run.side_effect = install
+            with patch.object(sys, 'argv', ['install.py', '--target', 'a b']), self.assertRaises(SystemExit) as exit_info:
+                exec(code, {})
+            self.assertEqual(exit_info.exception.code, 7)
+            self.assertEqual([call.args[0] for call in get.call_args_list], [manifest, script])
+            self.assertFalse(Path(run.call_args.args[0][4]).exists())
+
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.base = Path(self.tmp.name)

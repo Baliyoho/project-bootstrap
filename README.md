@@ -47,10 +47,14 @@ python3 bootstrap.py update --target <專案>
 
 先預演，加 `--write` 才寫入；只換骨架擁有的部分，專案自己的內容不動；缺 `docs/doc-guide.md` 時會依範本補一份初稿。舊專案留著的交接協定 `handover-protocol.md` 跟 skill 衝突時，**核心優先序：SKILL.md**，升級時須人工遷移；使用者明確指示仍優先。
 
-**讓空白資料夾一句話就能建制**：把 handoff skill 裝成全域的，之後跟 agent 說「幫我把交接機制建起來」，它就跑 `bootstrap.py` 再做第一批工作（skill 的模式 0；其他常用說法見[協作方式](#協作方式)）。一次就好：
+**讓空白資料夾一句話就能建制**：把 handoff skill 裝成全域的，之後跟 agent 說「幫我把交接機制建起來」，它會從 GitHub 讀取 [發布紀錄](docs/releases.json) 最後一筆，下載對應標籤的 `bootstrap.py`，核對版本和 SHA-256 後安裝，再做第一批工作。只有取得或核對失敗時才問路徑。其他常用說法見[協作方式](#協作方式)。首次安裝或更新全域副本可用以下指令。
 
 ```bash
-mkdir -p ~/.claude/skills/handoff && cp <某個已部署專案>/.bootstrap/handoff/*.md ~/.claude/skills/handoff/
+# 從本 repo 根目錄執行
+mkdir -p ~/.claude/skills/handoff
+for file in src/kit/files/.bootstrap/handoff/*.md.tmpl; do
+  cp "$file" ~/.claude/skills/handoff/"$(basename "$file" .tmpl)"
+done
 ```
 
 Codex 放 `~/.codex/skills/handoff/`，Antigravity 放 `~/.gemini/config/skills/handoff/`，同樣複製全部程序檔；少複製一個，入口就會指向不存在的檔。沒裝全域副本也可以：自己跑 `bootstrap.py`，再開 session 照安裝輸出繼續首次建制。
