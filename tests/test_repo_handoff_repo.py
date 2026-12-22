@@ -120,6 +120,22 @@ class RepoHandoffTests(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stdout)
         self.assertEqual(self.git(self.work, 'show', '--name-status', '--format=', 'HEAD'), 'D\tkept.txt')
 
+    def test_mistyped_name_stops_before_anything_is_staged_or_changed(self):
+        self.claimed()
+        before = self.git(self.work, 'rev-parse', 'HEAD')
+        (self.work / 'good.txt').write_text('x', encoding='utf-8')
+        text = (self.work / 'HANDOFF.md').read_bytes()
+        for args in (('commit', '--claim', ME, '-m', 'x', 'good.txt', 'typo.txt'),
+                     ('commit', '--claim', ME, '-m', 'x', 'good.txt', 'HANDOFF.m*'),
+                     ('handoff', '--claim', ME, '-m', 'x', 'good.txt', 'typo.txt')):
+            with self.subTest(args=args):
+                done = self.run_tool(*args)
+                self.assertEqual(done.returncode, 3, done.stdout)
+                self.assertIn('找不到指定的檔：' + args[-1], done.stdout)
+                self.assertEqual(self.git(self.work, 'diff', '--cached', '--name-only'), '')
+                self.assertEqual((self.work / 'HANDOFF.md').read_bytes(), text)
+                self.assertEqual(self.git(self.origin, 'rev-parse', 'main'), before)
+
     def test_commit_stops_when_verifier_fails(self):
         self.claimed()
         before = self.git(self.work, 'rev-parse', 'HEAD')

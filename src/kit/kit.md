@@ -109,6 +109,7 @@
 - 不碰網路、不推送、不建 GitHub repo；不在任何 Git 工作樹裡時 `git init -b main`，不 add、不 commit。
 - 寫完的 `HANDOFF.md` 工作中標記是 `無（已交棒）`，下一步列第一批工作，agent 從模式 0 的 0-4 繼續首次建制；本機驗收（0-5）與遠端、工具驗收清單（0-6）皆在 3.8 的 `mode-0.md`，未驗證不能宣稱通過。
 - 安裝與更新是同一支程式，合併邏輯與 `sync_project.py` 同一套；不是用 `bootstrap.py` 裝的已部署專案（沒有答案檔）由 `sync_project.py` 升級。
+- 安裝與更新把每個檔共用部分的雜湊記進 `.bootstrap/answers.json` 的 `written`；下次更新換掉之前比對，跟紀錄不同或沒有紀錄的列「注意」，只提示不擋。
 - 範本搬家的共用檔（`src/kit/retired.json` 列舊位置與歷來發布版本的雜湊）：更新時補上新位置；舊位置的內容是發布過的版本就刪，改過的留著並列 `MIGRATE` 交給人。接線認得新舊兩種腳本路徑，舊的換成新的，不重複掛。
 - `bootstrap.py` 由 `tools/build_kit.py` 從 `src/kit/` 生成，不手改。
 

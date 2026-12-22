@@ -87,6 +87,7 @@ import pathlib
 import re
 import subprocess
 import sys
+from urllib.parse import unquote
 
 # ── 專案設定（部署後依實際情況調整）────────────────────────────
 # 過期字串：搬遷／改名後不該再出現的東西。留空 list 就跳過這項檢查。
@@ -260,7 +261,7 @@ def strip_code(text):
 
 
 def link_target(raw):
-    """從 `](...)` 裡取出真正的路徑：去掉 <>、去掉 "title"、去掉 anchor。
+    """從 `](...)` 裡取出真正的路徑：去掉 <>、去掉 "title"、去掉 anchor、解開 %20 這類編碼。
 
     `[x](path "title")` 舊版會拿 `path "title"` 去開檔，必然不存在——又一種假警報。
     """
@@ -269,7 +270,8 @@ def link_target(raw):
     link = TITLE_RE.sub('', link).strip()
     if link.startswith('<') and link.endswith('>'):
         link = link[1:-1].strip()
-    return link.split('#')[0].strip()
+    # 先切 anchor 再解碼：檔名裡的 # 寫成 %23，反過來會被切斷。
+    return unquote(link.split('#')[0]).strip()
 
 
 def check_links(files):
@@ -965,7 +967,7 @@ MANAGED = {
     "whole": "812b2b224e4f060db4ca55041e4bdaee08eab5d2bfb54d0f440b57b0c13ed189"
   },
   ".bootstrap/handoff.py": {
-    "whole": "2f96cbab1dda44849bd44f37aaf0552620f2ce9c2ba626519ef2e174cdcfd57b"
+    "whole": "9494f88cb6472c76e2c22ea9cb9b481914dffc66d771a438a1856db0d88db7ae"
   },
   ".bootstrap/handoff/SKILL.md": {
     "whole": "c319718d4d3ae17d82eb4e2bec47fb53908f621c2aa60a28ca49c3e08adc6093"
@@ -995,7 +997,7 @@ MANAGED = {
     "whole": "780de17b1fca0239f659a9d4f5ca8d3ccf72482172c421b6ed31e08b60e52b5c"
   },
   ".bootstrap/hooks/pre-push-handoff.sh": {
-    "whole": "f1ad89a881944918a7e24f9e31eb6a3af5d7218aaaee1604a85ac4699de6d918"
+    "whole": "3800873c1c9df3d1b927b745431bae31b2e90887350ebda38043b26f8f3efebc"
   },
   ".bootstrap/self-check/SKILL.md": {
     "whole": "25eaaa06782e8972541244a26ef6e57d4354de15c7f89778580f72e0fc9d55ce"

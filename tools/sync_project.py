@@ -737,6 +737,12 @@ class Plan:
     def changed(self):
         return len(self.writes) + len(self.moves) + len(self.removes)
 
+    def pending(self, done):
+        """apply_plan 停下時還沒套用的（含失敗的那一個），照它套用的順序：搬、寫、刪。"""
+        order = ([rel for _, _, rel in self.moves] + [rel for _, _, rel in self.writes]
+                 + [rel + '（刪除）' for _, rel in self.removes])
+        return order[len(done):]
+
 
 def apply_plan(plan):
     """逐檔原子替換，回傳 (已套用的 rel, 失敗的 (rel, 原因) 或 None)。
@@ -848,6 +854,34 @@ def sync_moves(project, plan):
                              '請人工合併後刪掉舊的' % (old_rel, new_rel))
             continue
         plan.move(old_path, new_path, old_rel, new_rel)
+
+
+def owned_digest(rel, text):
+    """更新時會整段換掉的部分的雜湊（前 16 碼）：整份檔、check_system.py 的程式區、產生的區段。
+
+    安裝與更新把它記進答案檔，下次更新比對，才分得出專案有沒有就地改過（2026-12-22）。
+    這個檔沒有這種部分、或標記壞了切不開，回傳 None。
+    """
+    if rel in WHOLE:
+        part = text
+    elif rel == SURGICAL:
+        parts = split_settings(text, require_end=False)
+        if parts is None:
+            return None
+        part = '\n'.join(parts[0] + parts[2])
+    else:
+        blocks = []
+        for name, _ in REGIONS.get(rel, ()):
+            try:
+                span = region_span(text, *region_marks(rel, name))
+            except ValueError:
+                return None
+            if span is not None:
+                blocks.append(text[span[0]:span[1]])
+        if not blocks:
+            return None
+        part = '\n'.join(blocks)
+    return hashlib.sha256(part.encode('utf-8')).hexdigest()[:16]
 
 
 def merge_all_regions(authority, current, rel):
@@ -1391,10 +1425,9 @@ def main():
                 done, failed = apply_plan(plan)
                 applied += len(done)
                 if failed:
-                    rest = [r for _, _, r in plan.writes[len(done):]]
                     print('  🔴 寫入失敗：%s（%s）' % failed)
                     print('  已經套用：%s' % ('、'.join(done) or '無'))
-                    print('  還沒套用：%s' % '、'.join(rest))
+                    print('  還沒套用：%s' % '、'.join(plan.pending(done)))
                     failures.append('%s：寫到 %s 失敗（%s），已套用 %d 項'
                                     % (project, failed[0], failed[1], len(done)))
                 else:

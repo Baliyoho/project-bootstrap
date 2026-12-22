@@ -390,6 +390,8 @@ def step_product_documents(dest):
         ('角括號路徑與 title 的死連結', control.replace('[x](README.md)',
                                                  '[x](<missing.md> "title")'), False),
         ('片段連結', control.replace('[x](README.md)', '[x](README.md#section)'), True),
+        ('百分號編碼的連結', control.replace('[x](README.md)', '[x](link%20fixture%231.txt#a)'), True),
+        ('百分號編碼的死連結', control.replace('[x](README.md)', '[x](link%20missing.txt)'), False),
         ('日期標頭超出前八行',
          control.replace('> 最後更新：2026-11-08\n', '\n'.join(['前言'] * 9)
                          + '\n> 最後更新：2026-11-08\n'), False),
@@ -416,8 +418,10 @@ def step_product_documents(dest):
     original = target.read_text(encoding='utf-8')
     nested_target = dest / nested_rel
     nested_original = nested_target.read_text(encoding='utf-8')
+    encoded = dest / 'link fixture#1.txt'
     problems = []
     try:
+        write_lf(encoded, 'x\n')
         for name, body, expected in cases:
             if body is None:
                 target.unlink()
@@ -443,6 +447,7 @@ def step_product_documents(dest):
             if result.returncode != (0 if expected else 2):
                 problems.append('%s：exit %s（預期 %s）' % (name, result.returncode, expected))
     finally:
+        encoded.unlink(missing_ok=True)
         write_lf(target, original)
         git(['add', '--', 'ARCHITECTURE.md'], dest)
         nested_target.parent.mkdir(parents=True, exist_ok=True)
@@ -450,7 +455,7 @@ def step_product_documents(dest):
         git(['add', '--', nested_rel], dest)
     record('FAIL' if problems else 'OK', '部署後文件檢查情境',
            '；'.join(problems) if problems else
-           '%d 種情境，含巢狀文件日期、佔位符、圍欄、角括號與 title、片段；本 repo 用同一份函式（F46）'
+           '%d 種情境，含巢狀文件日期、佔位符、圍欄、角括號與 title、片段、百分號編碼；本 repo 用同一份函式（F46）'
            % (len(cases) + len(nested_cases)))
 
 

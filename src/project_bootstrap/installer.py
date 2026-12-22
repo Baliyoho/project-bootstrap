@@ -288,7 +288,7 @@ def handoff_text(template, written, conflicts, blanks, answers, now):
     return '\n'.join(lines[:start + 1] + body + [''] + lines[end:])
 
 
-def plan_install(target, kit, answers, now):
+def plan_install(target, kit, answers, now, lib=None):
     """算出要寫的檔：{寫到哪: (位元組, 範本路徑)}，與衝突清單。不寫任何東西。"""
     rules = eol_rules(kit['templates'].get('.gitattributes', ''))
     rendered = {rel: render(rel, kit['templates'][rel], answers) for rel in install_order(kit)}
@@ -297,7 +297,10 @@ def plan_install(target, kit, answers, now):
         conflicts.append(ANSWERS_FILE)
     blanks = blank_keys(answers)
     rendered['HANDOFF.md'] = handoff_text(rendered['HANDOFF.md'], rendered, conflicts, blanks, answers, now)
-    rendered[ANSWERS_FILE] = answers_text(kit, answers)
+    # 已經有同名檔的寫到旁邊，專案那一份不是我們寫的，不記。
+    written = {} if lib is None else {rel: lib.owned_digest(rel, text) for rel, text in rendered.items()
+                                      if rel not in conflicts}
+    rendered[ANSWERS_FILE] = answers_text(kit, answers, written)
     writes = {}
     for rel, text in rendered.items():
         dest = rel + SIDECAR if rel in conflicts else rel
@@ -305,9 +308,10 @@ def plan_install(target, kit, answers, now):
     return writes, conflicts, blanks
 
 
-def answers_text(kit, answers):
+def answers_text(kit, answers, written):
     data = {'schema': 1, 'kit_version': kit['version'],
-            'answers': {k: answers.get(k, '') for k in KEYS}}
+            'answers': {k: answers.get(k, '') for k in KEYS},
+            'written': {rel: d for rel, d in sorted(written.items()) if d}}
     return json.dumps(data, ensure_ascii=False, indent=2) + '\n'
 
 
@@ -333,7 +337,7 @@ def git_init(target, enabled=True):
     return 'ok     git init（main，沒有 add、沒有 commit）'
 
 
-def install(target, kit, answers, now=None, init_git=True, out=print):
+def install(target, kit, answers, now=None, init_git=True, out=print, lib=None):
     """寫檔、逐檔比對雜湊、必要時 git init。回傳 exit code。"""
     target = pathlib.Path(target)
     now = now or datetime.datetime.now()
@@ -343,7 +347,7 @@ def install(target, kit, answers, now=None, init_git=True, out=print):
             out('FAIL   ' + p)
         return 2
     try:
-        writes, conflicts, blanks = plan_install(target, kit, answers, now)
+        writes, conflicts, blanks = plan_install(target, kit, answers, now, lib)
     except InstallError as e:
         out('FAIL   ' + str(e))
         return 2
@@ -447,6 +451,21 @@ def missing_files(target, kit, plan):
             if not (target / rel).exists() and target / rel not in coming]
 
 
+def edited_shared(target, plan, lib, written):
+    """這次會換掉的共用部分 → (跟上次寫入的不同, 沒有上次紀錄)。只提示，不擋（F18b）。"""
+    edited, unknown = [], []
+    for _, text, rel in plan.writes:
+        current = lib.project_read(target, plan, rel)
+        mine = None if current is None else lib.owned_digest(rel, current)
+        if mine is None or mine == lib.owned_digest(rel, text):
+            continue
+        if rel not in written:
+            unknown.append(rel)
+        elif written[rel] != mine:
+            edited.append(rel)
+    return edited, unknown
+
+
 def update(target, kit, lib, write=False, out=print):
     """只動 core 與 adapter 擁有的部分（owners.json），project 的內容不碰。
 
@@ -473,6 +492,7 @@ def update(target, kit, lib, write=False, out=print):
             (gen / rel).parent.mkdir(parents=True, exist_ok=True)
             (gen / rel).write_bytes(encode(filled, eol_for(rel, rules)))
         plan = lib.sync(target, gen)
+        authority = {rel: lib.owned_digest(rel, lib.read(gen / rel)) for rel in kit['templates']}
     out('骨架 v%s → %s' % (data.get('kit_version', '?'), target))
     for line in plan.msgs:
         out(line)
@@ -487,6 +507,16 @@ def update(target, kit, lib, write=False, out=print):
     if plan.errors:
         out('FAIL   有 %d 個檔算不出來，整個專案零寫入' % len(plan.errors))
         return 2
+    written = data.get('written') if isinstance(data.get('written'), dict) else {}
+    edited, unknown = edited_shared(target, plan, lib, written)
+    if edited:
+        out('注意   %d 個檔的共用部分跟上次安裝或更新寫入的不同（就地改過，或用別的方式更新過），會換成新版：%s'
+            % (len(edited), '、'.join(edited)))
+    if unknown:
+        out('注意   %d 個檔的共用部分沒有上次寫入的紀錄，看不出有沒有就地改過，會換成新版：%s'
+            % (len(unknown), '、'.join(unknown)))
+    if edited or unknown:
+        out('       要留的內容先移到專案自己的檔；換掉之後只能用 git 找回，沒提交過的找不回來')
     if not write:
         out('預演：%d 個檔要改；加 --write 才寫入' % plan.changed)
         report_missing()
@@ -501,6 +531,11 @@ def update(target, kit, lib, write=False, out=print):
         out('FAIL   ' + p)
     if not bad:
         data['kit_version'] = kit['version']
+        data['written'] = {}
+        for rel, digest in sorted(authority.items()):
+            current = lib.read(target / rel) if digest else None
+            if current is not None and lib.owned_digest(rel, current) == digest:
+                data['written'][rel] = digest
         try:
             write_bytes(path, (json.dumps(data, ensure_ascii=False, indent=2) + '\n').encode('utf-8'))
         except OSError as e:
@@ -556,4 +591,4 @@ def main(argv, kit, lib):
         return 2
     interactive = not args.non_interactive and sys.stdin.isatty()
     answers = interview(target, preset, interactive=interactive)
-    return install(target, kit, answers, init_git=not args.no_git_init)
+    return install(target, kit, answers, init_git=not args.no_git_init, lib=lib)
