@@ -1,9 +1,21 @@
 # 範本變更紀錄
 
-> 最後更新：2026-12-19
+> 最後更新：2026-12-22
 > 新的在上面。每一條只寫範本改了什麼、已部署專案要做什麼。為什麼改：現行理由在 [docs/rationale.md](docs/rationale.md)，決定與被取代的理由在 [docs/history.md](docs/history.md)；2026-12-08 以前寫在本檔的理由與決定，整理在歷史紀錄的「整合時移出的內容」，原文用 `git show 1b3bb8a:CHANGELOG.md` 看。目前版本在 [src/kit/kit.md](src/kit/kit.md) 開頭的「版本」行；發布新一版時，把舊的版本行改寫成「前一版」移到本檔最上面。
 
-## 2026-12-18.3（待雙平台驗證後發布）
+## 2026-12-18.4（`v2026-12-18.4`，2026-12-22 發布）
+
+### 2026-12-22
+
+- 共用規則 13 與 `mode-b.md` 的只讀交棒條件，把「工作分支」更正為工作分支上的「工作中」，意思不變。
+- AI push 提醒不再擋只在提交訊息裡提到 `git push` 的單純 commit；`git commit -a`、`git add -A` 會帶進改過的 `HANDOFF.md` 時也放行。已部署專案升級時自動更新，無需調整設定。
+
+### 2026-12-19
+
+- 共用規則 13、15 增加只讀交棒。同步後，使用者要求交棒且符合只讀條件時只改標題，保留原次數。
+- AI push 提醒（`.bootstrap/hooks/pre-push-handoff.sh`）補上「同一條指令先 `git commit` 再 `git push`」的漏擋：hook 跑的當下 commit 還不存在，舊版一律判成沒有要推的而放行，macOS 上 Claude Code 與 Antigravity 實測都是這樣推的。現在指令裡有 `git commit` 時，`HANDOFF.md` 已 staged 或指令裡寫了 `HANDOFF.md` 才放行，其餘照原條件擋；單獨的 `git push` 行為不變。已部署專案升級時自動更新這支 hook，無需調整設定。
+
+## 2026-12-18.3
 
 ### 2026-12-19
 

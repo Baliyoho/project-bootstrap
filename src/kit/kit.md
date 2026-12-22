@@ -8,7 +8,7 @@
 >
 > 它問完第 1 節的訪談，把第 3 節的每個檔寫進去（已存在的同名檔不覆寫，新內容寫成 `<路徑>.bootstrap-new`），逐檔比對雜湊，再把安裝後要由 agent 做的第一批工作寫進 `HANDOFF.md`。有同名檔時，第一批工作在 `HANDOFF.md.bootstrap-new`。依安裝輸出請 Claude Code、Codex 或 Antigravity 從模式 0 的 0-4 繼續首次建制。已部署的專案升級跑 `python3 bootstrap.py update --target <專案>`（先預演，加 `--write` 才寫入）。
 > 本檔（`src/kit/kit.md`）是範本的說明，範本全文在 `src/kit/files/`。不生成成 `PROJECT-BOOTSTRAP.md` 提交：驗證器與同步器需要全文時，由 `tools/build_kit.py` 在記憶體把兩者組起來；下面的「第 N 節」「3.x」指的就是組出來的全文。不複製進專案。
-> 版本：**2026-12-18.3**。每一版改了什麼在 project-bootstrap repo 的 `CHANGELOG.md`，理由與決定在它的 `docs/history.md`（部署後用不到）；專案背景與萃取來源見 `README.md`「為什麼做」。
+> 版本：**2026-12-18.4**。每一版改了什麼在 project-bootstrap repo 的 `CHANGELOG.md`，理由與決定在它的 `docs/history.md`（部署後用不到）；專案背景與萃取來源見 `README.md`「為什麼做」。
 
 ## 交接自動化怎麼運作（本骨架的核心）
 
@@ -670,7 +670,7 @@
 
 > **AI push 提醒，不是 Git 原生 pre-push 或發布保證。** 只對殼層指令（payload 的 `command` 欄位）含字面 `git push` 的呼叫，依目前分支與本機 `origin` 追蹤 ref 判斷；不解析 shell、選項、實際 remote 或 refspec。`git -c … push`、GUI、間接執行的 script 可能漏判，指令裡只是提到 `git push`（例如 `echo`）也可能誤擋；編輯檔案等非殼層工具的內容提到它不算；feature 分支與判斷不了時放行。需要硬閘門時另評估 Git 原生 pre-push 與伺服器保護。
 > 不核對 session ID：缺資訊就擋，違反本段「判斷不了時放行」與 D1「標記是訊號不是鎖」。要加入，先依 D14 對照、由使用者決定，而且四種工具／平台組合用同一條規則。
-> 不假設「工作樹正在改，等一下會提交」而放行（F06）：staged／unstaged 修改都不會隨 push 上傳，只有已提交的 HANDOFF 差異才算；開工標記與交棒快照都能通過，**不代表內容已驗證或已交棒**。
+> 不假設「工作樹正在改，等一下會提交」而放行（F06）：staged／unstaged 修改都不會隨 push 上傳，只有已提交的 HANDOFF 差異才算；開工標記與交棒快照都能通過，**不代表內容已驗證或已交棒**。例外是同一條指令先 `git commit` 再 `git push`（模型最常這樣寫，hook 跑的當下 commit 還不存在）：這時不因「沒有要推的 commit」放行，改看這次要提交的——`HANDOFF.md` 已 staged、指令裡寫了 `HANDOFF.md`，或 `git commit -a`、`git add -A` 會帶進改過的 `HANDOFF.md` 才放行。只在提交訊息裡提到 `git push` 的單純 commit 不算串接。指令提到 `HANDOFF.md` 卻沒真的加入、串接整段包在 `bash -c "…"` 裡，這兩種會漏擋。
 > 退出碼 2 會擋下該次 Bash 呼叫並把訊息交給模型——這是唯一能讓 agent「當場改走交棒程序」的機制，警告訊息模型不一定看得到。
 
 ````bash

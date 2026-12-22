@@ -84,6 +84,47 @@ def step_hook(dest, tmp):
     cases = []
     cases.append(('非 push 指令', 0, fire('{"tool_input":{"command":"git status -sb"}}')))
 
+    # 2026-12-19：同一條指令先 commit 再 push。hook 跑的當下 commit 還不存在，舊版一律放行。
+    def chained(value):
+        return fire(json.dumps({'tool_input': {'command': value}}))
+
+    readme_commit = 'git add README.md && git commit -m x && git push origin main'
+    (work / 'README.md').open('a', encoding='utf-8', newline='').write('\n串接驗證\n')
+    cases.append(('沒有 commit、只單獨 push（照舊放行）', 0, chained('git push origin main')))
+    cases.append(('串成一條、沒碰 HANDOFF', 2, chained(readme_commit)))
+    cases.append(('串成一條、commit -am 沒改 HANDOFF', 2, chained('git commit -am "x" && git push origin main')))
+    cases.append(('分行串接、沒碰 HANDOFF', 2, chained('git commit -m "x"\ngit push origin main')))
+    # 2026-12-22：只在提交訊息裡提到 git push，沒有真的要推。
+    mention = 'git commit -am "docs: 說明 git push 提醒"'
+    cases.append(('單純 commit、訊息提到 push', 0, chained(mention)))
+    cases.append(('單純 commit、單引號訊息提到 push', 0, chained("git commit -m 'docs: git push 提醒'")))
+    cases.append(('單純 commit、訊息裡有分號接 push', 0, chained('git commit -m "先提交; git push 另外下"')))
+    cases.append(('訊息提到 push、後面真的推', 2, chained(mention + ' && git push')))
+    (work / 'HANDOFF.md').open('a', encoding='utf-8', newline='').write('\n- 串接驗證\n')
+    cases.append(('串成一條、HANDOFF 只 unstaged 沒加入（F06 仍擋）', 2, chained(readme_commit)))
+    cases.append(('串成一條、指令加入 HANDOFF', 0,
+                  chained('git add HANDOFF.md README.md && git commit -m x && git push origin main')))
+    # 2026-12-22：commit -a、add -A 會帶到改過的 HANDOFF，不該擋。
+    cases.append(('串成一條、commit -am 帶到 HANDOFF', 0, chained('git commit -am "x" && git push origin main')))
+    cases.append(('串成一條、add -A 帶到 HANDOFF', 0, chained('git add -A && git commit -m x && git push')))
+    git(['add', 'HANDOFF.md'], work)
+    cases.append(('串成一條、HANDOFF 已 staged', 0, chained('git commit -m x && git push origin main')))
+    hook_text = read_lf(pathlib.Path(hook))
+    pending_line = "  && printf '%s' \"$bare\" | grep -qE '(&&|\\|\\||;|\\(|\\\\n)[[:space:]]*git push' && pending=1\n"
+    if hook_text.count(pending_line) != 1:
+        cases.append(('負向：hook 沒有唯一的串接判斷', 'present', 'missing'))
+    else:
+        try:
+            write_lf(pathlib.Path(hook), hook_text.replace(pending_line, '  && true\n'))
+            git(['reset', '-q', '--', 'HANDOFF.md'], work)
+            cases.append(('負向：拿掉串接判斷重現舊漏擋', 0, chained(readme_commit)))
+            write_lf(pathlib.Path(hook), hook_text.replace(pending_line, '  && pending=1\n'))
+            cases.append(('負向：只認 git commit 重現舊誤擋', 2, chained("git commit -m 'docs: git push 提醒'")))
+        finally:
+            write_lf(pathlib.Path(hook), hook_text)
+    git(['reset', '-q'], work)
+    git(['checkout', '-q', '--', 'README.md', 'HANDOFF.md'], work)
+
     (work / 'README.md').open('a', encoding='utf-8', newline='').write('\n驗證用改動\n')
     git(['commit', '-qam', 'docs: touch'], work)
     cases.append(('權威分支未更新 HANDOFF', 2, fire(push)))

@@ -163,6 +163,13 @@ def step_rename_line(dest):
 SESSION_RESUME_RULE = '是 `↗` 時收到任何新訊息，先改回 `㊣`'
 
 
+READ_ONLY_TITLE = '只讀交棒只改為 `↗ 已交棒`，N 不變'
+READ_ONLY_HANDOFF = (
+    '逐一確認 origin 工作分支上的「工作中」為 `無（已交棒）`、本 session 無未交付成果（含 repo 外）、無需提交或推送',
+    '只改為 `↗ 已交棒`，保留時間、主題與 N',
+)
+
+
 def session_resume_problems(skill, agents):
     """續聊的程序契約；不模擬模型或外部 session 改名工具。
 
@@ -170,12 +177,15 @@ def session_resume_problems(skill, agents):
     skill 這邊守命名與交棒計數的程序句子。
     """
     problems = []
+    if READ_ONLY_TITLE not in shared_rules(agents):
+        problems.append("AGENTS.md 共用制度缺只讀交棒命名規則")
     if SESSION_RESUME_RULE not in shared_rules(agents):
         problems.append('AGENTS.md 共用制度缺續聊恢復規則')
     # 命名規則分散在入口（摘要）與 mode-b.md（計數與細則），所以看整個 skill 目錄；
     # 入口自己該有哪些句子由「skill 拆分」守。
     naming = skill
     required = (
+        *READ_ONLY_HANDOFF,
         '每則使用者新訊息都先檢查 session 狀態',
         '包含只問問題、補充、更正與致謝',
         '先用改名工具恢復 `㊣ 工作中`，再回答或執行任務',
@@ -209,6 +219,7 @@ def step_session_resume(dest):
     problems = session_resume_problems(skill, pointer)
     # 每個守門條件都故意拿掉一次；沒有改到字串也必須失敗，不能空測。
     rules = (
+        *READ_ONLY_HANDOFF,
         '每則使用者新訊息都先檢查 session 狀態',
         '包含只問問題、補充、更正與致謝',
         '先用改名工具恢復 `㊣ 工作中`，再回答或執行任務',
@@ -225,6 +236,7 @@ def step_session_resume(dest):
         '依「同一 session 的交棒計數」將 N 加 1',
     )
     cases = [(rule, skill.replace(rule, ''), pointer) for rule in rules]
+    cases.append(('AGENTS.md 只讀交棒', skill, pointer.replace(READ_ONLY_TITLE, '')))
     cases.append(('AGENTS.md 續聊恢復規則', skill, pointer.replace(SESSION_RESUME_RULE, '')))
     for heading in REPORT_HEADINGS:
         block = rename_block(skill, heading) or ''

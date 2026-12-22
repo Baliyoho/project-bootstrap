@@ -1,6 +1,6 @@
 # 路線圖
 
-> 最後更新：2026-12-18
+> 最後更新：2026-12-22
 > 本 repo 的路線圖（roadmap），v4 文件組的一份。回答「這個 repo 往哪走、每個項目做到哪」：上半是目標與分期，下半是項目表。項目是[實施計畫](design/implementation.md)的實作 I1–I14，每項怎麼做、交付什麼在實施計畫，這裡只寫排在哪一期、做到哪。
 > 效力見 `AGENTS.md` 專用規則 1；改「分期與退出條件」同一個 commit 在[歷史紀錄](history.md)記一筆。「各期進度」與項目表狀態變了只改那一列，沒驗證不標完成。各期狀態只用「未開始」「進行中」「已退出」；項目狀態照 D2 只用「通過」「未達成」「未驗證」。
 
@@ -40,7 +40,7 @@ Antigravity 加入範圍（Q119，已定 12-15）時期 2、期 3 已退出，�
 | 2 跨工具與跨平台 | 已退出（2026-12-12，使用者決定，Q84，見[歷史紀錄](history.md)同日那一筆）：需求判定見[需求狀態表](status.json)。退出時的限制：Codex 的實推都用 `codex exec`，互動模式沒有實推。 |
 | 3 行為權限與結果檢查 | 已退出（2026-12-14，使用者決定，Q91，見[歷史紀錄](history.md)同日那一筆）：需求判定見[需求狀態表](status.json)，各格結果在 `experiments/handoff-ab/cells.json`。退出時的限制：handoff-ab 每格只跑一次，可靠性未驗證。 |
 | 4 文件結構與證據 | 已退出（2026-12-18，使用者決定，見[歷史紀錄](history.md)同日那一筆）：發布步驟與專案清單（I9 沙箱）、規則帳與證據取回方法（I13）、Antigravity 兩平台驗收（[驗收紀錄](../experiments/handoff-ab/AGY-RESULTS.md)，v4 發布後移至 `experiments/handoff-ab/` 保留為現役證據）與 55／D10 共用規則 4 退場裁定均已結案；需求判定見[需求狀態表](status.json)。退出時的限制：Antigravity Windows CLI `v4-drift` 漏標未驗證（使用者接受為已知限制）；55／D10 共用規則 4 對照止於 18／24 格，Windows 無 `[facts]` 變體與縮減後條文未測。 |
-| 5 v4 生效 | 已退出（2026-12-18，使用者決定，見[歷史紀錄](history.md)同日那一筆）：`v4_draft` 已合進 `main` 並正式發布 `v2026-12-18`（雙平台部署驗證 `ef02d9b93240` 通過，紀錄於 `docs/releases.json`）；7 個已部署專案升級到 `v2026-12-18` 並逐案確認；D16 掃描無殘留，F24、F30、F35、F40 用正式發布的那一版查核通過，需求判定見[需求狀態表](status.json)。退出時的限制：新版 hook（含 Antigravity 接線）在已部署專案的新 session 與 Codex 端沒實際跑過；各專案驗證指令有沒跑到的部分（NAS_MAINT windhall2 連不到、grist `--nas` 與要 `.env` 的測試、4 個專案 `verify_state.py` 未設定檢查項），記在各專案的交接快照；期 4 的限制照舊。 |
+| 5 v4 生效 | 已退出（2026-12-18，使用者決定，見[歷史紀錄](history.md)同日那一筆）：`v4_draft` 已合進 `main` 並正式發布 `v2026-12-18`（雙平台部署驗證 `ef02d9b93240` 通過，紀錄於 `docs/releases.json`）；7 個已部署專案升級到 `v2026-12-18` 並逐案確認；D16 掃描無殘留，F24、F30、F35、F40 用正式發布的那一版查核通過，需求判定見[需求狀態表](status.json)。退出時的限制：新版 hook（含 Antigravity 接線）在已部署專案的新 session 與 Codex 端沒實際跑過；各專案驗證指令有沒跑到的部分（維運專案的次要主機連不到、資料表專案的 `--nas` 與要 `.env` 的測試、4 個專案 `verify_state.py` 未設定檢查項），記在各專案的交接快照；期 4 的限制照舊。 |
 
 ## 項目
 
@@ -48,17 +48,17 @@ Antigravity 加入範圍（Q119，已定 12-15）時期 2、期 3 已退出，�
 
 | ID | 項目 | 期 | 狀態 | 相依 | 優先 | 誰能動 | 缺什麼 |
 |---|---|---|---|---|---|---|---|
-| I1 | [共用制度的單一來源與版本標記](design/implementation.md#i1-共用制度的單一來源與版本標記) | 1 | 通過 | — | P3 | AI | `v2026-12-18` 已建立正式標籤；`2026-12-18.1` 待雙平台補驗後發布。 |
+| I1 | [共用制度的單一來源與版本標記](design/implementation.md#i1-共用制度的單一來源與版本標記) | 1 | 通過 | — | P3 | AI | 已發布的標籤與各版紀錄查 [`docs/releases.json`](releases.json)。 |
 | I2 | [共用規則：接力與協調](design/implementation.md#i2-共用規則接力與協調) | 1 | 未驗證 | I1、I5 | P4 | AI | 待依驗收欄核對整項狀態，互動改名證據見[實測紀錄](../experiments/handoff-ab/F50.md)。 |
 | I3 | [共用規則：行為權限與規則變更](design/implementation.md#i3-共用規則行為權限與規則變更) | 1、3 | 未達成 | I2、I12 | P4 | AI | 工具限制見 I12，用量守門的實測範圍見 I10。 |
 | I4 | [交接文件範本（每條分支一份）](design/implementation.md#i4-交接文件範本每條分支一份) | 1 | 未驗證 | I1 | P4 | AI | `sync_project.py` 已在 7 個已部署專案實測升級，但 `bootstrap.py update` 實際專案遷移未驗證，見 I7。 |
 | I5 | [開場 hook（SessionStart hook）](design/implementation.md#i5-開場-hooksessionstart-hook) | 1、2 | 未驗證 | I4 | P4 | AI | 缺少本機能力的提示屬 I14，未排期。Antigravity 兩平台 D1 探針、CLI 與 App Turbo 開場皆已通過。 |
 | I6 | [push 前 hook（pre-push hook）](design/implementation.md#i6-push-前-hookpre-push-hook) | 1、2 | 未驗證 | I4 | P4 | AI | 間接呼叫可能漏判，字串可能誤判。Codex 互動模式實推未驗證。Antigravity CLI（兩平台拒推與放行，Windows 離開 `auto` 放行）與 App Turbo（兩平台獨立拒推與放行）皆已通過。 |
 | I7 | [安裝與更新程式](design/implementation.md#i7-安裝與更新程式) | 1、3、5 | 未達成 | I1、I4 | P3 | AI | 版本例外尚未實作。5／F18b 在實際專案用 `bootstrap.py update` 升級未驗證，不能從 I9 的同步狀態推定。 |
-| I8 | [驗證程式](design/implementation.md#i8-驗證程式) | 1、4、5 | 未達成 | I7、I11 | P1 | AI | `v2026-12-18` 雙平台部署驗證通過；`2026-12-18.1` 新雜湊待 Windows 補驗。變異測試範圍見[需求狀態表](status.json) 10／F29。 |
-| I9 | [發布與專案清單](design/implementation.md#i9-發布與專案清單) | 4、5 | 通過 | I8 | P1 | AI，發布須授權 | `v2026-12-18` 已正式發布並完成 7 個專案逐案確認；`2026-12-18.1` 待 Windows 補驗新雜湊後發布。各專案狀態查[專案清單](../tools/release.py)的 `projects`。 |
+| I8 | [驗證程式](design/implementation.md#i8-驗證程式) | 1、4、5 | 未達成 | I7、I11 | P1 | AI | 各版部署內容的雙平台驗證查 [`docs/deploy-verified.json`](deploy-verified.json)。變異測試範圍見[需求狀態表](status.json) 10／F29。 |
+| I9 | [發布與專案清單](design/implementation.md#i9-發布與專案清單) | 4、5 | 通過 | I8 | P1 | AI，發布須授權 | 各版發布紀錄查 [`docs/releases.json`](releases.json)。各專案狀態查[專案清單](../tools/release.py)的 `projects`。 |
 | I10 | [結果檢查：handoff-ab 情境與評分器](design/implementation.md#i10-結果檢查handoff-ab-情境與評分器) | 3 | 未驗證 | I2、I3 | P4 | AI，模型實測須批准 | 用量守門在真實超額時是否阻止呼叫仍未驗證。Antigravity 兩平台驗收已於 2026-12-18 結束（見[驗收紀錄](../experiments/handoff-ab/AGY-RESULTS.md)）：macOS CLI 17／17 通過、macOS 與 Windows App Turbo 差異項皆通過（Q128）；Windows CLI 1.5.32／1.6.0 離開 `auto` 唯 `v4-drift` 漏標未驗證，使用者已決定接受為已知限制。macOS 的 CLI `auto`、App Request Review／Auto 與 Windows CLI 預設 `auto` 均會擋 `.git/` 寫入。 |
-| I11 | [共用協作文件結構](design/implementation.md#i11-共用協作文件結構) | 1、4 | 未驗證 | I1 | P1 | AI | 期 4 結構核對與期 5 生效清單均已完成；F57 搬至 `.bootstrap/self-check/` 後待 Windows 補驗新雜湊，部署專案真實模型實跑自檢未驗證。 |
+| I11 | [共用協作文件結構](design/implementation.md#i11-共用協作文件結構) | 1、4 | 未驗證 | I1 | P1 | AI | 期 4 結構核對與期 5 生效清單均已完成；F57 搬至 `.bootstrap/self-check/` 後雙平台部署驗證已通過，部署專案真實模型實跑自檢未驗證。 |
 | I12 | [權限委託與能力表](design/implementation.md#i12-權限委託與能力表) | 2、3 | 未達成 | I7 | P4 | AI | 命令寫法與沙箱設定會影響阻擋範圍，尚缺的實測見能力表。Antigravity 四欄 32 格全有判定；F56（Q127 新版）在 macOS 與 Windows App 兩半皆已通過（Windows 上午一格多核准框由 Q135 接受，下午兩格直接停）；Claude Code／Codex 兩平台子代理權限與非互動 SessionEnd 皆已通過。 |
 | I13 | [證據表與規則帳](design/implementation.md#i13-證據表與規則帳) | 4、5 | 未達成 | I10 | P2 | AI，對照須批准 | 共用規則 4 對照已於 2026-12-18 裁定於 18／24 格結案，Windows 無 `[facts]` 變體與縮減後條文列為限制；部分外部來源的取得時間未知。 |
 | I14 | [想要的項目](design/implementation.md#i14-想要的項目) | 不排期 | 未達成 | — | 未排期 | 待使用者決定 | 尚未實作，不列入退出條件。 |
