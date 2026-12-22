@@ -40,7 +40,7 @@ Antigravity 加入範圍（Q119，已定 12-15）時期 2、期 3 已退出，�
 | 2 跨工具與跨平台 | 已退出（2026-12-12，使用者決定，Q84，見[歷史紀錄](history.md)同日那一筆）：需求判定見[需求狀態表](status.json)。退出時的限制：Codex 的實推都用 `codex exec`，互動模式沒有實推。 |
 | 3 行為權限與結果檢查 | 已退出（2026-12-14，使用者決定，Q91，見[歷史紀錄](history.md)同日那一筆）：需求判定見[需求狀態表](status.json)，各格結果在 `experiments/handoff-ab/cells.json`。退出時的限制：handoff-ab 每格只跑一次，可靠性未驗證。 |
 | 4 文件結構與證據 | 已退出（2026-12-18，使用者決定，見[歷史紀錄](history.md)同日那一筆）：發布步驟與專案清單（I9 沙箱）、規則帳與證據取回方法（I13）、Antigravity 兩平台驗收（[驗收紀錄](../experiments/handoff-ab/AGY-RESULTS.md)，v4 發布後移至 `experiments/handoff-ab/` 保留為現役證據）與 55／D10 共用規則 4 退場裁定均已結案；需求判定見[需求狀態表](status.json)。退出時的限制：Antigravity Windows CLI `v4-drift` 漏標未驗證（使用者接受為已知限制）；55／D10 共用規則 4 對照止於 18／24 格，Windows 無 `[facts]` 變體與縮減後條文未測。 |
-| 5 v4 生效 | 已退出（2026-12-18，使用者決定，見[歷史紀錄](history.md)同日那一筆）：`v4_draft` 已合進 `main` 並正式發布 `v2026-12-18`（雙平台部署驗證 `ef02d9b93240` 通過，紀錄於 `docs/releases.json`）；7 個已部署專案升級到 `v2026-12-18` 並逐案確認；D16 掃描無殘留，F24、F30、F35、F40 用正式發布的那一版查核通過，需求判定見[需求狀態表](status.json)。退出時的限制：新版 hook（含 Antigravity 接線）在已部署專案的新 session 與 Codex 端沒實際跑過；各專案驗證指令有沒跑到的部分（NAS_MAINT windhall2 連不到、grist `--nas` 與要 `.env` 的測試、4 個專案 `verify_state.py` 未設定檢查項），記在各專案的交接快照；期 4 的限制照舊。 |
+| 5 v4 生效 | 已退出（2026-12-18，使用者決定，見[歷史紀錄](history.md)同日那一筆）：`v4_draft` 已合進 `main` 並正式發布 `v2026-12-18`（雙平台部署驗證 `ef02d9b93240` 通過，紀錄於 `docs/releases.json`）；7 個已部署專案升級到 `v2026-12-18` 並逐案確認；D16 掃描無殘留，F24、F30、F35、F40 用正式發布的那一版查核通過，需求判定見[需求狀態表](status.json)。退出時的限制：新版 hook（含 Antigravity 接線）在已部署專案的新 session 與 Codex 端沒實際跑過；各專案驗證指令有沒跑到的部分（維運專案的次要主機連不到、資料表專案的 `--nas` 與要 `.env` 的測試、4 個專案 `verify_state.py` 未設定檢查項），記在各專案的交接快照；期 4 的限制照舊。 |
 
 ## 項目
 

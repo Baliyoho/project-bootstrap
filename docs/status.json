@@ -489,7 +489,7 @@
       "result": "通過",
       "scope": "v4 強度：只靠遵守（項次 16）",
       "origin": "需求 v4（docs/design/requirements.md）項次 16",
-      "unknown": "2026-12-18 用正式發布的 `v2026-12-18` 驗：7 個已部署專案沿用同一份共用驗證結果（`docs/releases.json` 的雙平台紀錄），各自的部署結果由 `release.py projects --confirm` 重跑該專案的 `check_system.py`（全部通過），專案差異照各專案 HANDOFF 的驗證指令另跑、結果記在各專案交接快照。限制：差異部分有未跑到的項目（windhall2 連不到、grist `--nas`、4 個專案 `verify_state.py` 未設定），由各專案標未驗證。平台範圍：跨專案升級與確認只在 macOS 做（已部署專案都在 Mac 上同步）；Windows 部分是發布紀錄裡同一份部署內容的部署驗證。",
+      "unknown": "2026-12-18 用正式發布的 `v2026-12-18` 驗：7 個已部署專案沿用同一份共用驗證結果（`docs/releases.json` 的雙平台紀錄），各自的部署結果由 `release.py projects --confirm` 重跑該專案的 `check_system.py`（全部通過），專案差異照各專案 HANDOFF 的驗證指令另跑、結果記在各專案交接快照。限制：差異部分有未跑到的項目（維運專案的次要主機連不到、資料表專案的 `--nas`、4 個專案 `verify_state.py` 未設定），由各專案標未驗證。平台範圍：跨專案升級與確認只在 macOS 做（已部署專案都在 Mac 上同步）；Windows 部分是發布紀錄裡同一份部署內容的部署驗證。",
       "next": "改了 `tools/release.py`、`tools/deploy_records.py` 或同步工具，在 macOS 重跑 `tests/test_release_repo.py` 與 `tests/test_deploy_records_repo.py`；下次發布照同樣方式查核",
       "evidence": [
         {

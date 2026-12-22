@@ -10,8 +10,8 @@
 會自己講），這支負責「一行把它修好」。只有後者的話，你還是得先想起來有哪些專案。
 
 用法（在本 repo 根目錄執行）：
-  python -X utf8 tools/sync_project.py ../NAS_MAINT           # 預演，只印要改什麼
-  python -X utf8 tools/sync_project.py ../NAS_MAINT --owner '<本 session 工作中欄位完整值>' --write
+  python -X utf8 tools/sync_project.py ../my-project           # 預演，只印要改什麼
+  python -X utf8 tools/sync_project.py ../my-project --owner '<本 session 工作中欄位完整值>' --write
   python -X utf8 tools/sync_project.py --all --root ../projects --exclude archived-project
   python -X utf8 tools/sync_project.py --inventory ../private-projects.json
   python -X utf8 tools/sync_project.py --all                 # 批次僅預演；逐專案 A1–A5 後寫入

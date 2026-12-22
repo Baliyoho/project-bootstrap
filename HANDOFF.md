@@ -24,7 +24,7 @@
 ## 未完成／下一步
 
 - **下一棒在 macOS 發布 `.4`**（使用者 2026-12-22：「先交棒，下一棒再發佈」；照現在的內容發，下一項的問題留到之後）：併 `main` 並推送、打 `v2026-12-18.4` 標籤並推送、同步 7 個專案、更新其餘機器的全域 handoff skill。`main` 多一個交棒 commit `21a15b6`，試算合併只有 `HANDOFF.md` 衝突，以本分支的為準。順便把 `CHANGELOG.md` 的 `.4` 標題改成已發布，並結案 Q141（使用者已裁定 `doc-translation-workflow` 不納入清單、不同步；補記 `docs/history.md`）。
-- `.4` 之後的版本要修（都已重現；①–⑤ 會改部署內容，兩平台要重驗）：① `handoff.py.tmpl`、`tools/repo_handoff.py` 的 stage：檔名打錯不報錯，照樣提交並推送其餘檔（`--ignore-unmatch`）；② push 前 hook：`main` 上沒人開工時，提交訊息含 `git push` 的單純提交被擋（`.4` 新增），`git commit -am … && git push` 帶到 `HANDOFF.md` 也被擋；③ 同一支 hook 叫人設 `HANDOFF_HOOK=off`，寫在指令前面無效；④ `check_system.py` 把 `%20` 連結當死連結；⑤ `bootstrap.py update` 蓋掉改過的共用檔不提示；⑥ `sync_project.py` 有搬檔又寫入失敗時，「還沒套用」少列。
+- `.4` 之後的版本要修（都已重現；①–④ 會改部署內容，兩平台要重驗）：① `handoff.py.tmpl`、`tools/repo_handoff.py` 的 stage：檔名打錯不報錯，照樣提交並推送其餘檔（`--ignore-unmatch`）；② push 前 hook 叫人設 `HANDOFF_HOOK=off`，寫在指令前面無效；③ `check_system.py` 把 `%20` 連結當死連結；④ `bootstrap.py update` 蓋掉改過的共用檔不提示；⑤ `sync_project.py` 有搬檔又寫入失敗時，「還沒套用」少列。
 - F57 改判通過前，要先在 `experiments/handoff-ab/cells.json` 登記它靠哪些測試證明。
 - 條件式文件、`docs/decisions.md` 與部署名詞表補全（`.4` 發布後在 macOS 開新分支，方向已獲使用者同意）：① 新增條件式文件 `docs/decisions.md`（有決策事項才建、只放當前生效決策），與 `docs/history.md`（純歷史、檔頭加分流提醒）分離；② 補齊 `src/kit/kit.md` 第 2 節缺的十欄規定與最小初始骨架（部署至 `docs/doc-guide.md`）；③ 在 `check_system.py.tmpl` 建對稱的 `CONDITIONAL_DOCS` 清單由驗證器防飄移，並明訂收錄門檻；④ 補全部署版 `docs/glossary.md` 漏掉的 26 個共用名詞（其中 `範本`、`操作食譜`、`文件規定`、`結構表`、`push 前 hook`、`正式例外` 6 項先改寫去掉本 repo 引用再加 `<!-- deploy -->`），並在本 repo 驗證器新增檢查，確保部署檔用到的共用名詞都標 `<!-- deploy -->`（在 macOS 登記提案與實作）。
 - Antigravity 不走交接程式、跳開工標記（Q115 未達成）：要不要處理、怎麼處理還沒提案。
@@ -62,7 +62,7 @@
   - 部署專案由真實模型實跑自檢與覆核；`cua-driver` 鍵鼠寫入；Windows F56 遭拒後 git 沙箱外請求選 Yes；A6。
   - Antigravity：Q129／Q132 效果的大規模重複性、花費限制的實際攔截、計數上限後被拒嘗試的費用、PostToolUse、網路遠端、同一工作樹不中斷的完整交接、Mac 其他工作區信任、macOS 的 skill 全文自動載入、D6 未設定的專案檢查。
   - 沒在真實情況用過：用量守門真的擋下一次呼叫、`handoff` 推送失敗後重跑；開場 hook 撞 `.lock` 重試只在測試裡造過（Windows 真實 autofetch 未重現）。
-  - 已部署專案：NAS 次要主機連線、Grist `--nas` 與要 `.env` 的 5 個測試、4 個專案 `verify_state.py` 未設定檢查項、鍵鼠專案 Windows 三項。
+  - 已部署專案：維運專案的次要主機連線、資料表專案的 `--nas` 與要 `.env` 的 5 個測試、4 個專案 `verify_state.py` 未設定檢查項、另一個專案的 Windows 三項。
   - Codex：Windows 可執行的 `workspace-write`（elevated 要 UAC 安裝；unelevated 推本機 bare repo 被 `sh.exe` 擋）下擋不擋 `git push origin main --force`；互動模式實推；已部署專案同步後的推送前攔截。
   - 能力表：SessionEnd 互動關閉與閒置逾時；Claude Code、Codex 限制花費的實際攔截。`v4-drift` 在 agy 1.6.0 下的重複性。
   - D10-R4 每格一次、Windows 沒測無 `[facts]` 變體；共用規則 4 縮減後的條文沒再跑對照（已列為期 4 退出限制）。
@@ -70,5 +70,4 @@
 
 ## 懸置事項（AI 勿自行處理）
 
-- Q142：公開 repo 裡的部署專案名與主機名要不要拿掉。不擋發布。
-- Q143：共用規則 13 的用詞更正。不擋發布。
+- 無。

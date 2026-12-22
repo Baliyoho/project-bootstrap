@@ -165,7 +165,7 @@ SESSION_RESUME_RULE = '是 `↗` 時收到任何新訊息，先改回 `㊣`'
 
 READ_ONLY_TITLE = '只讀交棒只改為 `↗ 已交棒`，N 不變'
 READ_ONLY_HANDOFF = (
-    '逐一確認 origin 工作分支為 `無（已交棒）`、本 session 無未交付成果（含 repo 外）、無需提交或推送',
+    '逐一確認 origin 工作分支上的「工作中」為 `無（已交棒）`、本 session 無未交付成果（含 repo 外）、無需提交或推送',
     '只改為 `↗ 已交棒`，保留時間、主題與 N',
 )
 

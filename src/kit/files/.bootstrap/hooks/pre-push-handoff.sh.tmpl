@@ -28,8 +28,12 @@ printf '%s' "$cmd" \
 # 2026-12-19：模型常把 git add、git commit、git push 串成一條指令。hook 在整條指令執行前就跑，
 # 當下 commit 還不存在，舊版判成「沒有要推的」而放行（macOS 兩工具實測都如此）。
 # 指令裡有 git commit 時，改看這次要提交的：HANDOFF 已 staged，或指令裡寫了 HANDOFF.md。
+# 2026-12-22：先拿掉雙引號裡的字（多半是提交訊息），而且 git push 要接在 && || ; ( 或換行後面才算串接；
+# 只在提交訊息裡提到 git push 的單純 commit 不擋。包在 bash -c "…" 裡的串接會漏擋，照「寧可漏擋」。
+bare=$(printf '%s' "$cmd" | LC_ALL=C sed -E 's/\\"([^"\\]|\\[^"])*\\"//g')
 pending=
-printf '%s' "$cmd" | grep -qF 'git commit' && pending=1
+printf '%s' "$bare" | grep -qF 'git commit' \
+  && printf '%s' "$bare" | grep -qE '(&&|\|\||;|\(|\\n)[[:space:]]*git push' && pending=1
 
 root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
 cd "$root" || exit 0
@@ -47,6 +51,10 @@ git diff --name-only "origin/$branch..HEAD" 2>/dev/null | grep -qx 'HANDOFF.md' 
 if [ -n "$pending" ]; then
   git diff --cached --name-only 2>/dev/null | grep -qx 'HANDOFF.md' && exit 0
   printf '%s' "$cmd" | grep -qF 'HANDOFF.md' && exit 0
+  # git commit -a、git add -A／-u／. 會把改過的 HANDOFF.md 一起帶進這次提交
+  printf '%s' "$bare" \
+    | grep -qE 'git (commit[^&|;]*[[:space:]](-[A-Za-z]*a[A-Za-z]*|--all)|add[[:space:]]+(-A|--all|-u|\.))([[:space:]"\\]|$)' \
+    && ! git diff --quiet -- HANDOFF.md 2>/dev/null && exit 0
 fi
 # 2026-11-12：origin 上的「工作中」不是「無（已交棒）」＝有人開工、還沒交棒，
 # 這次 push 是中途安全點，不必更新 HANDOFF。看不出是哪個 session，別台機器的標記也會放行——

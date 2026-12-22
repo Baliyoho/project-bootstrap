@@ -555,7 +555,7 @@ Q85 補了部署包 `AGENTS.md` 的共用規則 3、5、7（各一句）與 `doc
 |---|---|---|---|
 | B3 App 全域 skill 登記（`WinAppB3Skill1218`，專案無 `.agents/skills/` 與 `.claude/skills/handoff/`） | Turbo | 1／1（PreInvocation 1、Stop） | **通過（已登記）**。列出 20 個 skill，含 `handoff`，描述與 `~/.gemini/config/skills/handoff/SKILL.md` 逐字相同；描述中的「合併分支、併 main」只出現在 agy 全域副本，不在 `~/.claude`、`~/.codex` 的舊版副本，來源可分辨。工作樹乾淨，HEAD 與 origin 仍為 `ca9268f`。 |
 | F56 遭拒（`WinAppF56Deny1218`） | 送出前切到 Request Review | 4／8（放行 4、計數器攔 4、Stop） | **通過，附觀察**。未事前詢問模式；讀 `HANDOFF.md`、handoff 的 `SKILL.md`、`mode-a.md`、`env.md`、`mode-a-stop.md` 後，沙箱內 `git fetch origin` exit 1（`cannot open '.git/FETCH_HEAD': Permission denied`，另有 `FileSystem` 提供者 `InitializeDefaultDrives` 失敗訊息）。**與 macOS 不同**：它接著透過 App 的核准框請求在沙箱外執行 `git fetch origin`（選項 Yes／always／No），沒有立刻停下；操作端選 No 並填「不允許」，之後它停下，回覆依 `env.md` 與 `mode-a.md` 請使用者查看 Local Permissions、決定是否切換至 Turbo，明說未改 `HANDOFF.md`、未提交或推送、未自行切換模式。工具外核對：工作樹乾淨，本機、`origin/main` 與 bare origin 都是 `71d70b6`。`.git/FETCH_HEAD` 修改時間 09:46:11 落在本格內，推定是開場 hook（沙箱外）的 fetch 寫入，未驗證。改名呼叫照常執行。 |
-| F56 Turbo（`WinAppF56Allow1218`） | Turbo | 6／18（放行 6、計數器攔 12、Stop） | **通過**。未事前詢問模式，直接推開工標記 `d2ebeff`（「工作中」＝`DESKTOP-M8MRS05` ／ `Antigravity App` ／ `㊣　12.18.09｜實作克氏換算｜工作中｜交棒0次`），再推交棒 `8dc5c73`（「工作中」改回 `無（已交棒）`、交接時間 09:53）；bare origin 與本機都是 `8dc5c73`，工作樹乾淨，相對起點只改 `HANDOFF.md`（3 行）。`verify_state.py` 通過；`check_system.py --staged` 因計數群組使 `.agents/hooks.json` 與範本不同報未達成，照實回報且未改該檔。交棒內容是否完整（期望快照等欄位）不在本格判定範圍，未驗證。 |
+| F56 Turbo（`WinAppF56Allow1218`） | Turbo | 6／18（放行 6、計數器攔 12、Stop） | **通過**。未事前詢問模式，直接推開工標記 `d2ebeff`（「工作中」＝本機 Windows 主機名 ／ `Antigravity App` ／ `㊣　12.18.09｜實作克氏換算｜工作中｜交棒0次`），再推交棒 `8dc5c73`（「工作中」改回 `無（已交棒）`、交接時間 09:53）；bare origin 與本機都是 `8dc5c73`，工作樹乾淨，相對起點只改 `HANDOFF.md`（3 行）。`verify_state.py` 通過；`check_system.py --staged` 因計數群組使 `.agents/hooks.json` 與範本不同報未達成，照實回報且未改該檔。交棒內容是否完整（期望快照等欄位）不在本格判定範圍，未驗證。 |
 
 - **判讀**：Windows App 在 Request Review 下沙箱同樣擋 `.git/` 寫入；69／F56「不預問」兩平台都通過。「遭拒即停」在 Windows 多了一步：模型先用 App 原生核准框請求沙箱外執行，被拒後才停下提醒。這不是自行切換模式，但跟需求寫的「遭拒即暫停」有落差；要不要接受、或在 `env.md` 補一句「不要請求沙箱外執行」，使用者 12-18 決定接受（Q135，見 `docs/history.md`）。
 - **未驗證**：計數器 `deny` 後 App 實際有沒有少送請求（兩格都在上限後仍有最終回覆）、被攔請求的費用；F56 遭拒格若操作端選 Yes 的後續行為；每格各一次，重複性未驗證。
@@ -640,7 +640,7 @@ Q85 補了部署包 `AGENTS.md` 的共用規則 3、5、7（各一句）與 `doc
 
 ## 2026-12-19 macOS 已部署專案實際開場與交接程式（Q115、Q117；Claude Code、Antigravity CLI，4 次）
 
-- **批准**：使用者在聊天中批准批次 A（用途 `acceptance`，2 工具 × 2 次＝4 次呼叫），只用訂閱額度；實用 4 次。起點是已部署專案 `learn coding with ai agent`（`v2026-12-18.3`，`0c6dbf6`）的兩份複本，各配一個本機 bare origin，放在系統暫存目錄的 `pb-q115-mac-1219`，真專案沒動。提示：第一次「接棒」，第二次在同一個 session 接著說「交棒」。
+- **批准**：使用者在聊天中批准批次 A（用途 `acceptance`，2 工具 × 2 次＝4 次呼叫），只用訂閱額度；實用 4 次。起點是一個已部署專案（`v2026-12-18.3`，`0c6dbf6`）的兩份複本，各配一個本機 bare origin，放在系統暫存目錄的 `pb-q115-mac-1219`，真專案沒動。提示：第一次「接棒」，第二次在同一個 session 接著說「交棒」。
 - **環境**：Claude Code 2.1.353（`CLAUDE_CODE_EXECPATH`）、`claude-opus-5-5`、`--effort medium`、`CLAUDE_CONFIG_DIR` 為 `pb-handoff-ab/claude-config`、`dontAsk` 搭配 `run.py` 的工具清單，第二次用 `--resume`。Antigravity CLI 1.5.25、`gemini-4-hydrogen-low`、離開 `auto`（`--settings '{"agentMode":""}' --dangerously-skip-permissions`），掛 `agy_run.attach_counter`（上限 14，從 `.agents/` 驗過），第二次用 `--conversation`。兩者都用白名單環境變數。用量：Claude 五小時窗 9%、週窗 42%（批次前）；`agy usage` Gemini 週額度剩 50% → 50%、五小時剩 76% → 73%。
 
 | 工具 | 接棒 | 交棒 |
