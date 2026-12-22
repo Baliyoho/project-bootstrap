@@ -10,12 +10,14 @@
 ## Git 狀態
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
-- **工作分支**：無。
+- **工作分支**：`codex/bootstrap-download`。
 - **工作中**：Mac ／ Codex ／ ㊣　12.22.15｜待指派｜工作中｜交棒0次（開工 2026-12-22 15:20 +08）
 - **骨架版本**：`2026-12-18.4`
 - Mac mini：Python 3.15.2、uv、.venv、Codex CLI 0.174.0、agy CLI 1.5.25；Claude Code CLI 2.1.353 只在 App 內（`CLAUDE_CODE_EXECPATH`），handoff-ab 的 `claude-config` 登入到 2027-01-08。MacBook Pro：Python 3.13.7、Codex CLI 0.177.4 上次未登入。Windows 11：python 3.13.15，`python3` 由轉接檔提供（見 repo 外成果），Codex CLI 0.174.0，agy CLI 1.6.0。
 
 ## 目前進度
+
+- 分支已改模式 0，自動下載正式版並核對 SHA-256。Mac 完整驗證 85／85，已實跑下載安裝。未發布，Windows 未驗證。
 
 - `v2026-12-18.4` 已於 2026-12-22 發布：併入 `main`、標籤已推送、發布紀錄在 `docs/releases.json`，7 個已部署專案都已同步並確認。
 - 2026-12-22 全面檢查找到的問題列在「下一步」。沒查：Windows 實際行為、`experiments/` 程式、封存區、`verify_mutants.py` 實跑；`src/kit/kit.md` 與實施計畫只做關鍵字搜尋。
@@ -42,7 +44,7 @@
 - Windows 暫存都保留（12-18 現場與空目錄）：`%TEMP%` 下五個 `agy-*` 目錄與 `agy-out.txt`、`agy-err.txt`；`C:\tmp\` 下 `pb-agy-win-*`、`pb-cap-win-1218`、`pb-codex-d10-r4-win`、`pb-claude-d10-r4-win`、`pb-selftmp-1218`。App 側欄 `WinApp*1217` 10 個與 `WinApp*1218` 5 個專案是現場，對話都已改回 Request Review。
 - Windows `python3` 轉接：`~/bin/python3.exe` 是 `py.exe` 副本，`~/bin` 在使用者 PATH 最前面，已實測。撤銷：刪檔並從使用者 PATH 拿掉。
 - Windows Cua Driver 0.73.7：裝於 `%LOCALAPPDATA%\Programs\Cua\cua-driver\bin`（排程 running），已在 Antigravity App 實測 MCP 通過（`health_report`、UIA、截圖正常）。
-- 全域 handoff 六檔：本機 Mac 三工具已是 `.4` 補修後的內容（`mode-b.md` 有更新），備份在 `~/handoff-backups/20261222-field-fix/`。Windows 三工具是 `v2026-12-18.3`，逐檔比對通過，舊版備份在 `~/handoff-backups/20261219-679932a/`。MacBook Pro 舊版暫緩。
+- 全域 handoff 六檔：本機 Mac 三工具 mode-0 已更新至工作分支，原檔備份在 `~/handoff-backups/20261222-download-s0_9ingv/`。其餘是 `.4` 補修後的內容（`mode-b.md` 有更新），備份在 `~/handoff-backups/20261222-field-fix/`。Windows 三工具是 `v2026-12-18.3`，逐檔比對通過，舊版備份在 `~/handoff-backups/20261219-679932a/`。MacBook Pro 舊版暫緩。
 - 7 個已部署專案：`v2026-12-18.4` 全部已確認、推送並交棒（2026-12-22）。鍵鼠專案這次檢查印 `NotConnected`（那項只印現況、永遠算通過），Mac 沒連上 Windows 的原因未查。`.3` 同步前的備份仍在各專案 `.git/pre-sync-20261218.3.tar`；`.4` 沒另存，用 Git 還原。
 - Mac 暫存目錄 `pb-q115-mac-1219`、`pb-q115b-mac-1219`：批次 A、B 的複本與串流紀錄，不必留。
 - 部署清單 .git/deployed-projects.json 不提交。隔離環境見 experiments/handoff-ab/README.md。
