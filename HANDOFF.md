@@ -5,7 +5,7 @@
 
 ## 任務目標
 
-依[目標](docs/design/goal.md)、[設計原則](docs/design/principles.md)與[需求](docs/design/requirements.md)，照[路線圖](docs/roadmap.md)與[實施計畫](docs/design/implementation.md)推進。v4 已生效，期 0–5 全部退出。`2026-12-18.4` 已發布，沒有進行中的階段。
+依[目標](docs/design/goal.md)、[設計原則](docs/design/principles.md)與[需求](docs/design/requirements.md)，照[路線圖](docs/roadmap.md)與[實施計畫](docs/design/implementation.md)推進。v4 已生效，期 0–5 全部退出。`2026-12-18.4` 已發布；`2026-12-22` 已跳版，等 Windows 部署驗證後發布。
 
 ## Git 狀態
 
@@ -19,9 +19,9 @@
 
 - 2026-12-22 Mac Codex Desktop 0.179.0 空目錄單說「建制」未達成（1 次）。開場技能清單只列 handoff 名稱與路徑，未讀技能就詢問範圍。未改全域技能或設定。
 
-- 2026-12-22 `.4` 的五個已知問題都已修好、尚未發布（內容見 `CHANGELOG.md`「未發布」）：檔名打錯就停、push 提醒不再教無效的關閉方法、認得 `%20` 連結、`update` 列出就地改過的共用檔（只提示不擋）、同步失敗時「還沒套用」列全。
+- 2026-12-22 跳版 `2026-12-22`（尚未發布，內容見 `CHANGELOG.md`），含自動下載與 `.4` 的五項修正。
 
-- 安全點 `01d7444`。模式 0 自動下載 GitHub 最新正式版並核對版本與 SHA-256。尚未發布。
+- 安全點 `01d7444`。模式 0 自動下載 GitHub 最新正式版並核對版本與 SHA-256。
 
 - `v2026-12-18.4` 於 2026-12-22 發布，見 `docs/releases.json`，7 個已部署專案都已同步並確認。
 - 2026-12-22 全面檢查未涵蓋：Windows 實際行為、`experiments/` 程式、封存區、`verify_mutants.py` 實跑；`src/kit/kit.md` 與實施計畫只做關鍵字搜尋。
@@ -29,7 +29,7 @@
 
 ## 未完成／下一步
 
-- 發布前跳版、跑全套 `verify_mutants.py --jobs 3`，並重驗兩平台（自動下載與五項修正一起發）。Windows 三工具全域 handoff 仍待更新，先備份再逐檔比對。勿用舊版覆蓋本機 Mac 的新流程。
+- 在 Windows 跑部署驗證（接棒的 `takeover --claim` 會自動跑並寫紀錄，`handoff` 提交），通過後回 Mac 併 `main`、打標籤、同步 7 個專案。Mac 三工具全域 handoff 只差版本標記，發布時一起覆蓋。Windows 三工具全域 handoff 仍待更新，先備份再逐檔比對。勿用舊版覆蓋本機 Mac 的新流程。
 - F57 改判通過前，要先在 `experiments/handoff-ab/cells.json` 登記它靠哪些測試證明。
 - 條件式文件、`docs/decisions.md` 與部署名詞表補全（方向已同意，Mac 開新分支）：① 新增條件式文件 `docs/decisions.md`（有決策事項才建、只放當前生效決策），與 `docs/history.md`（純歷史、檔頭加分流提醒）分離；② 補齊 `src/kit/kit.md` 第 2 節缺的十欄規定與最小初始骨架（部署至 `docs/doc-guide.md`）；③ 在 `check_system.py.tmpl` 建對稱的 `CONDITIONAL_DOCS` 清單由驗證器防飄移，並明訂收錄門檻；④ 補全部署版 `docs/glossary.md` 漏掉的 26 個共用名詞（其中 `範本`、`操作食譜`、`文件規定`、`結構表`、`push 前 hook`、`正式例外` 6 項先改寫去掉本 repo 引用再加 `<!-- deploy -->`），並在本 repo 驗證器新增檢查，確保部署檔用到的共用名詞都標 `<!-- deploy -->`。
 - Antigravity 不走交接程式、跳開工標記（Q115 未達成）：要不要處理、怎麼處理還沒提案。
@@ -56,7 +56,7 @@
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
 - 已發布版部署內容 `5e89177a954a`（2026-12-22）通過 macOS 完整驗證 85／85、Windows 部署驗證 18／18。
-- 2026-12-22 Mac 修完五項後完整驗證 85／85，受影響的檢查停用證明通過；新的部署內容兩平台都還沒登記部署驗證。已實跑下載並在空目錄安裝正式版，三工具全域 mode-0 比對通過。
+- `2026-12-22` 部署內容 `57b86e02dac4`：macOS 完整驗證 85／85 已登記，全套停用證明通過；Windows 還沒驗。已實跑下載並在空目錄安裝正式版，三工具全域 mode-0 比對通過。
 - 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-22 22:49（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；範本測試沿用本機 2026-12-22 15:29 +0800 的完整驗證（輸入與環境相同）（1 秒）
 - 未驗證：
   - 五項修正與新流程的 Windows 部署驗證、三工具真實新對話完成建制及明示「讀 handoff skill，走模式 0 建制」。
