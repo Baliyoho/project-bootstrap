@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-18",
+  "updated": "2026-12-22",
   "authority": "全部 57 個 F ID 的實作狀態；強度照需求 v4（docs/design/requirements.md），需求以它為準",
   "evidence_policy": "證據只列現行的程式、測試與資料，是重跑入口，不是執行成功的證明；本輪結果由 tools/run_tests.py 輸出。「通過」要有 `experiments/handoff-ab/cells.json` 的對應與各格結果支持，由 registry.validate 核對（Q86）；「怎麼驗」不用 handoff-ab 的需求，列得出測試或紀錄、兩個平台都跑過也可以（Q90），只跟維護本 repo 有關的（F24、F29、F30、F35、F40、F46、F51 與 F6 的本 repo 部分；其中 F35 核對的發布紀錄仍須含 Windows 部署驗證）只看 macOS（Q94、Q137）；靠 handoff-ab 的判定都是每格一次，不是可靠性統計。「想要」的 ID 標不適用，退役的 ID 不列。2026-12-07 從 v3 遷移（實施計畫 v4「改讀 v3 結構的程式」）：v3 的判定不直接沿用，證據保留為重跑入口，適用範圍照 D2 另判；更早的經過看 Git 歷史",
   "requirements": [
@@ -1045,8 +1045,8 @@
       "result": "未驗證",
       "scope": "v4 強度：留痕（項次 52）",
       "origin": "需求 v4（docs/design/requirements.md）項次 52；2026-12-18 新增",
-      "unknown": "`v2026-12-18` 舊路徑已隨期 5 通過雙平台部署驗證並同步至 7 個專案；Q117 將自檢搬至 `.bootstrap/self-check/` 後，新雜湊 `f09f3a932292` 已於 macOS 完整驗證通過，待 Windows `--deployed` 補驗。部署專案由真實模型實跑自檢與覆核未驗證。",
-      "next": "Windows 補驗 `2026-12-18.1` 新雜湊 `f09f3a932292` 通過後改判通過",
+      "unknown": "Q117 將自檢搬至 `.bootstrap/self-check/` 後，`v2026-12-18.1`（`f09f3a932292`）的 macOS 完整驗證與 Windows 部署驗證都已通過，見 docs/deploy-verified.json。部署專案由真實模型實跑自檢與覆核未驗證。",
+      "next": "在 experiments/handoff-ab/cells.json 登記 F57 靠哪些測試證明，再改判通過",
       "evidence": [
         {
           "path": "src/kit/files/.bootstrap/self-check/SKILL.md.tmpl",
