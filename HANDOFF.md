@@ -1,7 +1,7 @@
 # HANDOFF — 工作交接狀態
 
-- **交接時間**：2026-12-22 10:55（+08）
-- **交棒者**：Claude Code／Mac（全面檢查完成，`2026-12-18.4` 待發布）
+- **交接時間**：2026-12-22 11:03（+08）
+- **交棒者**：Claude Code／Mac（`2026-12-18.4` 補修完成，待 Windows 重驗）
 
 ## 任務目標
 
@@ -11,19 +11,20 @@
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：`fix/push-chain`（`2026-12-18.4`，未發布；`main` 仍是 `.3`）。
-- **工作中**：Mac ／ Claude Code ／ ㊣　12.22.10｜發布 .4｜工作中｜交棒0次（開工 2026-12-22 10:57 +08）
+- **工作中**：無（已交棒）
 - **骨架版本**：`2026-12-18.4`
 - Mac mini：Python 3.15.2、uv、.venv、Codex CLI 0.174.0、agy CLI 1.5.25；Claude Code CLI 2.1.353 只在 App 內（`CLAUDE_CODE_EXECPATH`），handoff-ab 的 `claude-config` 登入到 2027-01-08。MacBook Pro：Python 3.13.7、Codex CLI 0.177.4 上次未登入。Windows 11：python 3.13.15，`python3` 由轉接檔提供（見 repo 外成果），Codex CLI 0.174.0，agy CLI 1.6.0。
 
 ## 目前進度
 
-- `.4` 的內容（Q140 推送提醒補漏、F50 只讀交棒）已完成，兩平台驗證都通過，可以發布。
+- `.4` 的內容（Q140 推送提醒補漏、F50 只讀交棒）加上 2026-12-22 的補修（`bd760fe`：push 提醒誤擋、共用規則 13 欄位名、公開文件改用通稱；Q141–Q143 已結案）都已提交。macOS 完整驗證通過，**Windows 部署驗證還沒跑，不能發布**。
 - 2026-12-22 全面檢查找到的問題列在「下一步」。沒查：Windows 實際行為、`experiments/` 程式、封存區、`verify_mutants.py` 實跑；`src/kit/kit.md` 與實施計畫只做關鍵字搜尋。
 - macOS 實測（`experiments/handoff-ab/V4-RESULTS.md` 最後兩節）：Claude Code 會自己走 `handoff.py`；Antigravity CLI 1.5.25 收得到 `[facts]`，但不讀 skill、不用 `handoff.py`，還會跳過開工標記、檢查沒過仍推送。
 
 ## 未完成／下一步
 
-- **下一棒在 macOS 發布 `.4`**（使用者 2026-12-22：「先交棒，下一棒再發佈」；照現在的內容發，下一項的問題留到之後）：併 `main` 並推送、打 `v2026-12-18.4` 標籤並推送、同步 7 個專案、更新其餘機器的全域 handoff skill。`main` 多一個交棒 commit `21a15b6`，試算合併只有 `HANDOFF.md` 衝突，以本分支的為準。順便把 `CHANGELOG.md` 的 `.4` 標題改成已發布，並結案 Q141（使用者已裁定 `doc-translation-workflow` 不納入清單、不同步；補記 `docs/history.md`）。
+- **下一棒在 Windows 接棒**：`takeover --claim` 會自動跑部署驗證，通過後交棒回 macOS（機器欄寫 `Windows`，不寫電腦名）。
+- **再下一棒在 macOS 發布 `.4`**（使用者 2026-12-22：先處理 Q142、Q143 再發布）：併 `main` 並推送、打 `v2026-12-18.4` 標籤並推送、同步 7 個專案、更新 Windows 的全域 handoff skill。`main` 多一個交棒 commit `21a15b6`，試算合併只有 `HANDOFF.md` 衝突，以本分支的為準。順便把 `CHANGELOG.md` 的 `.4` 標題改成已發布。
 - `.4` 之後的版本要修（都已重現；①–④ 會改部署內容，兩平台要重驗）：① `handoff.py.tmpl`、`tools/repo_handoff.py` 的 stage：檔名打錯不報錯，照樣提交並推送其餘檔（`--ignore-unmatch`）；② push 前 hook 叫人設 `HANDOFF_HOOK=off`，寫在指令前面無效；③ `check_system.py` 把 `%20` 連結當死連結；④ `bootstrap.py update` 蓋掉改過的共用檔不提示；⑤ `sync_project.py` 有搬檔又寫入失敗時，「還沒套用」少列。
 - F57 改判通過前，要先在 `experiments/handoff-ab/cells.json` 登記它靠哪些測試證明。
 - 條件式文件、`docs/decisions.md` 與部署名詞表補全（`.4` 發布後在 macOS 開新分支，方向已獲使用者同意）：① 新增條件式文件 `docs/decisions.md`（有決策事項才建、只放當前生效決策），與 `docs/history.md`（純歷史、檔頭加分流提醒）分離；② 補齊 `src/kit/kit.md` 第 2 節缺的十欄規定與最小初始骨架（部署至 `docs/doc-guide.md`）；③ 在 `check_system.py.tmpl` 建對稱的 `CONDITIONAL_DOCS` 清單由驗證器防飄移，並明訂收錄門檻；④ 補全部署版 `docs/glossary.md` 漏掉的 26 個共用名詞（其中 `範本`、`操作食譜`、`文件規定`、`結構表`、`push 前 hook`、`正式例外` 6 項先改寫去掉本 repo 引用再加 `<!-- deploy -->`），並在本 repo 驗證器新增檢查，確保部署檔用到的共用名詞都標 `<!-- deploy -->`（在 macOS 登記提案與實作）。
@@ -42,7 +43,7 @@
 - Windows 暫存都保留（12-18 現場與空目錄）：`%TEMP%` 下五個 `agy-*` 目錄與 `agy-out.txt`、`agy-err.txt`；`C:\tmp\` 下 `pb-agy-win-*`、`pb-cap-win-1218`、`pb-codex-d10-r4-win`、`pb-claude-d10-r4-win`、`pb-selftmp-1218`。App 側欄 `WinApp*1217` 10 個與 `WinApp*1218` 5 個專案是現場，對話都已改回 Request Review。
 - Windows `python3` 轉接：`~/bin/python3.exe` 是 `py.exe` 副本，`~/bin` 在使用者 PATH 最前面，已實測。撤銷：刪檔並從使用者 PATH 拿掉。
 - Windows Cua Driver 0.73.7：裝於 `%LOCALAPPDATA%\Programs\Cua\cua-driver\bin`（排程 running），已在 Antigravity App 實測 MCP 通過（`health_report`、UIA、截圖正常）。
-- 全域 handoff 六檔：本機 Mac 三工具已是 `.4` 的內容，備份在 `~/handoff-backups/20261219-readonly/`。Windows 三工具是 `v2026-12-18.3`，逐檔比對通過，舊版備份在 `~/handoff-backups/20261219-679932a/`。MacBook Pro 舊版暫緩。
+- 全域 handoff 六檔：本機 Mac 三工具已是 `.4` 補修後的內容（`mode-b.md` 有更新），備份在 `~/handoff-backups/20261222-field-fix/`。Windows 三工具是 `v2026-12-18.3`，逐檔比對通過，舊版備份在 `~/handoff-backups/20261219-679932a/`。MacBook Pro 舊版暫緩。
 - 7 個已部署專案：`v2026-12-18.3`（`0871d6a`）全部已確認、推送並交棒，Q136 (a) 舊檔清理完成。各專案同步前備份在各自的 `.git/pre-sync-20261218.3.tar`。
 - Mac 暫存目錄 `pb-q115-mac-1219`、`pb-q115b-mac-1219`：批次 A、B 的複本與串流紀錄，不必留。
 - 部署清單 .git/deployed-projects.json 不提交。隔離環境見 experiments/handoff-ab/README.md。
@@ -50,13 +51,13 @@
 ## 專案驗證與期望快照
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
-- 部署內容 `348207897920`：macOS 完整驗證 85／85（2026-12-22 重跑同樣全過）、Windows 部署驗證 18／18。
-- 2026-12-22 Claude Code／Mac：接棒快速驗證 57／57；文件更新提交（`e04f7f2`）的 `--staged` 58／58。
-- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-22 10:55（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；範本測試沿用本機 2026-12-22 10:49 +0800 的完整驗證（輸入與環境相同）（1 秒）
+- 部署內容 `5e89177a954a`：macOS 完整驗證 85／85（2026-12-22）；Windows 部署驗證未跑。
+- 2026-12-22 Claude Code／Mac：接棒快速驗證 57／57；補修提交（`bd760fe`）的 `--staged` 完整驗證 85／85。
+- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-22 11:03（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；範本測試沿用本機 2026-12-22 11:03 +0800 的完整驗證（輸入與環境相同）（1 秒）
 - 未驗證：
   - 驗證器提醒：`42c80e4`、`1fbd8cb` 自稱純文字校正，未逐筆核對有沒有改到規範。
   - 真實新 session 套用只讀交棒。
-  - `2026-12-18.4` 新 hook 在真實工具裡擋下串接推送（只在驗證器的情境裡測過）。
+  - `2026-12-18.4` 新 hook 在真實工具裡擋下串接推送、放行只提到 push 的提交（只在驗證器的情境裡測過）。
   - Q115：Windows 三工具新 session 是否自己走 `handoff.py`（Mac Codex 已用它完成 7 案交棒）；Antigravity 在 Mac 已知未達成（2／2）。
   - Q117：Antigravity App 與 Windows 的實際開場、Windows 實際升級與 hook 執行。
   - 部署專案由真實模型實跑自檢與覆核；`cua-driver` 鍵鼠寫入；Windows F56 遭拒後 git 沙箱外請求選 Yes；A6。
