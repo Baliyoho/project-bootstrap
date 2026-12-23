@@ -201,7 +201,7 @@ def product_checker(path=PRODUCT_CHECKER):
         loader.exec_module(module)
     finally:
         sys.dont_write_bytecode = saved
-    module.DATED_DIRS = ('AGENTS.md', 'ARCHITECTURE.md', 'docs/roadmap.md')
+    module.DATED_DIRS += ('AGENTS.md',)          # 範本查的（docs/、ARCHITECTURE.md）照樣查，不比產物窄（F46）
     module.LINK_OK_PATHS = module.PLACEHOLDER_OK_PATHS = REPO_SKIP
     return module
 

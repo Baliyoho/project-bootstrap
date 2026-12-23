@@ -200,7 +200,7 @@ def blank_shared_copy(text):
 
 
 def shared_copy_problems(agents, template):
-    """本 repo AGENTS.md 的共用制度副本：要剛好一份，而且跟範本範本逐字相同。"""
+    """本 repo AGENTS.md 的共用制度副本：要剛好一份，而且跟範本逐字相同。"""
     def block(text):
         if text.count(SHARED_START) != 1 or text.count(SHARED_END) != 1:
             return None
@@ -209,7 +209,7 @@ def shared_copy_problems(agents, template):
         return text[a:b] if b > a else None
     want, have = block(template), block(agents)
     if want is None:
-        return ['範本範本找不到共用制度']
+        return ['範本找不到共用制度']
     if have is None:
         return ['本 repo AGENTS.md 沒有剛好一份共用制度（全域 handoff skill 指向它）']
     if have != want:
@@ -939,8 +939,8 @@ def step_self():
     try:
         run(['git', 'init', '-q'], cwd=probe)
         (probe / 'docs').mkdir()
-        write_lf(probe / 'docs/roadmap.md', '# probe\n\n[x](no-such-file.md)\n')
-        run(['git', 'add', 'docs/roadmap.md'], cwd=probe)
+        write_lf(probe / 'docs/probe.md', '# probe\n\n[x](no-such-file.md)\n')
+        run(['git', 'add', 'docs/probe.md'], cwd=probe)
         _, probe_dead, probe_undated, _ = repo_document_problems(probe)
     finally:
         shutil.rmtree(probe, ignore_errors=True)

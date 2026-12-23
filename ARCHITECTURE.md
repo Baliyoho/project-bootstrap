@@ -12,7 +12,7 @@
 | 這個 repo 是什麼、怎麼跑、怎麼確認成果 | [README.md](README.md) |
 | 碰到不確定的名詞 | [名詞表](docs/glossary.md) |
 | 目標、需求、驗收或設計原則 | [目標](docs/design/goal.md)、[需求](docs/design/requirements.md)、[設計原則](docs/design/principles.md)；各份約束到哪見 `AGENTS.md` 專用規則 1 |
-| 整理 repo 結構與文件的自檢報告（不查交接） | 進行中：[2026-12-23 自檢報告](docs/check/checking-261223.md)，待覆核與使用者決定。使用者說「自檢」時照操作食譜 [self-check](.claude/skills/self-check/SKILL.md) 做，版面照範本 [report.tmpl](.claude/skills/self-check/report.tmpl)，新報告放 `docs/check/`，寫法見[文件指南](docs/doc-guide.md#專案文件)。已封存報告（2026-12-17、2026-12-18）見[封存索引](archive/docs/README.md) |
+| 整理 repo 結構與文件的自檢報告（不查交接） | 進行中：[2026-12-23 自檢報告](docs/check/checking-261223.md)，C-01 到 C-16 已修，C-17、C-18 待使用者決定（Q148）。使用者說「自檢」時照操作食譜 [self-check](.claude/skills/self-check/SKILL.md) 做，版面照範本 [report.tmpl](.claude/skills/self-check/report.tmpl)，新報告放 `docs/check/`，寫法見[文件指南](docs/doc-guide.md#專案文件)。已封存報告（2026-12-17、2026-12-18）見[封存索引](archive/docs/README.md) |
 | 待決事項 | [待決事項](docs/design/open-questions.md) |
 | 新內容該寫進哪份、每份文件怎麼寫 | [文件指南](docs/doc-guide.md)：共用部分由範本說明第 2 節產生，本 repo 自己的 `docs/` 文件在「專案文件」 |
 | 部署專案有哪些文件與機制、每份寫什麼怎麼寫 | [範本說明](src/kit/kit.md)第 2 節 |
@@ -45,11 +45,10 @@
 | 部署結構的路徑 | 本 repo |
 |---|---|
 | `AGENTS.md`、`CLAUDE.md`、`HANDOFF.md`、`README.md`、`ARCHITECTURE.md` | 有；`README.md` 照範本的段落排，「協作方式」手寫本 repo 版（例外 3） |
-| `AGENTS.md`「按需讀取」的共用列 | 少了 `README.md`、`docs/roadmap.md`、`docs/history.md`、`docs/glossary.md`、`docs/doc-guide.md` 五列，改由本檔「找什麼看哪份」轉接：本 repo `AGENTS.md` 離 12 KiB 上限只剩幾十位元組，放不下（Q116 維持 Q101）。使用者 2026-12-17 決定記在這裡，不另立例外 |
-| `CHANGELOG.md`（條件式：有對外發版） | 有，是範本的逐版紀錄；還夾著少量理由與決策編號 |
-| `docs/rationale.md` | 有，格式是 v3 的，沒有「共用規則的理由」段 |
-| `docs/history.md` | 有；除了「決策紀錄」「前提變更」，還有 v4 文件組沿用的「修改紀錄」「退役的約束與需求」「放棄的路線」「整合時移出的內容」 |
-| 上面三列的差異 | 還沒遷移完，不是例外：照[實施計畫](docs/design/implementation.md)「v4 生效時要一起做的事」對齊 |
+| `AGENTS.md`「按需讀取」的共用列 | 少了 `README.md`、`docs/roadmap.md`、`docs/history.md`、`docs/glossary.md`、`docs/doc-guide.md` 五列，改由本檔「找什麼看哪份」轉接：本 repo `AGENTS.md` 接近 12 KiB 上限，放不下（Q116 維持 Q101）。使用者 2026-12-17 決定記在這裡，不另立例外 |
+| `CHANGELOG.md`（條件式：有對外發版） | 有，是範本的逐版紀錄 |
+| `docs/rationale.md` | 有；「共用規則的理由」一段只指向範本那一份，不重抄 |
+| `docs/history.md` | 有；「決定紀錄」底下另有「退役的約束與需求」「放棄的路線」「整合時移出的內容」三個子節 |
 | `docs/decisions.md`（條件式：有符合收錄門檻的決策） | 沒有：本 repo 有效的決策都寫在約束文件與 `AGENTS.md`，各有自己的家 |
 | `docs/glossary.md` | 有 |
 | `docs/doc-guide.md` | 有；共用區段由 `tools/build_kit.py` 產生，跟部署出去的相同 |

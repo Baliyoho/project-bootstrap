@@ -19,7 +19,7 @@ records out of them so ``trail`` can check them:
   recipes, which link ``../../../docs/rationale.md#x``);
   each section is an accepted decision dated by the earliest date written in it (v4 F6).
 - ``decisions_from_history``: each ``- **YYYY-MM-DD 標題**`` bullet of the
-  history file's ``決策紀錄`` section is a decision dated by its lead; a
+  history file's ``決定紀錄`` section is a decision dated by its lead; a
   ``（已取代 → <later lead>）`` marker makes it superseded by that bullet.
 
 2026-12-07 (v4 phase 1): the readers of the v3 decision book and plan (the

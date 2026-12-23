@@ -114,7 +114,10 @@
     {"check": "Codex Windows 判讀", "file": "tools/verification/hooks.py", "old": "def exit_chain_problem(code):", "new": "def exit_chain_problem(code):\n    return False"},
     {"check": "接線 cwd 定位", "file": "tools/verification/hooks.py", "old": "def cwd_wiring_problems(name, cfg):", "new": "def cwd_wiring_problems(name, cfg):\n    return []"},
     {"check": "範本裡的產生副本", "file": "tools/build_kit.py", "old": "    return stamp_region(files, GUIDE_FILE, GUIDE_REGION,\n                        GUIDE_HEAD + '\\n\\n' + principles_section() + '\\n\\n' + structure_copy(prose))", "new": "    return stamp_region(files, GUIDE_FILE, GUIDE_REGION, structure_copy(prose))"},
-    {"check": "範本裡的產生副本", "file": "tools/build_kit.py", "old": "    return stamp_region({GUIDE_FILE: read_lf(ROOT / GUIDE_FILE)}, GUIDE_FILE, GUIDE_REGION,\n                        GUIDE_HEAD + '\\n\\n' + principles_section() + '\\n\\n' + structure_copy(prose))", "new": "    return stamp_region({GUIDE_FILE: read_lf(ROOT / GUIDE_FILE)}, GUIDE_FILE, GUIDE_REGION, structure_copy(prose))"},
+    {"check": "範本裡的產生副本", "file": "tools/build_kit.py", "old": "    guide = stamp(read_lf(ROOT / GUIDE_FILE) if text is None else text, read_lf(VERSION_FILE).strip())", "new": "    guide = read_lf(ROOT / GUIDE_FILE) if text is None else text"},
+    {"check": "範本裡的產生副本", "file": "tools/build_kit.py", "old": "    return re.sub(r'（通則 \\d+）', '', text)", "new": "    return text"},
+    {"check": "本 repo 自己的文件", "file": "tools/verification/common.py", "old": "    module.DATED_DIRS += ('AGENTS.md',)          # 範本查的（docs/、ARCHITECTURE.md）照樣查，不比產物窄（F46）", "new": "    module.DATED_DIRS = ('AGENTS.md',)"},
+    {"check": "範本裡的產生副本", "file": "tools/build_kit.py", "old": "    return stamp_region({GUIDE_FILE: guide}, GUIDE_FILE, GUIDE_REGION,\n                        GUIDE_HEAD + '\\n\\n' + principles_section() + '\\n\\n' + structure_copy(prose))", "new": "    return stamp_region({GUIDE_FILE: guide}, GUIDE_FILE, GUIDE_REGION, structure_copy(prose))"},
     {"check": "範本裡的產生副本", "file": "tools/build_kit.py", "old": "        out += ['', heading, '', '| 路徑 | 回答什麼 | 必備／條件式 |', '|---|---|---|']", "new": "        out += ['', heading, '', '| 路徑 | 用途 | 必備／條件式 |', '|---|---|---|']"}
   ]
 }

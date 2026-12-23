@@ -25,6 +25,4 @@ Thumbs.db
 # 祕密與本機檔結束
 
 # 本 repo 自己的排除；上面的區段是範本 .gitignore 產生區段的副本，改範本後手動重貼（驗證器「本 repo 的產生區段」核對）
-# dist/ 是 verify_bootstrap.py --zip 的建置產物：它是部署包的副本，進了 Git 就會過期
-dist/
 .venv/

@@ -23,7 +23,7 @@ description: 改本 repo 的驗證器、檢查模組或測試時讀。涵蓋 too
 
 - 讀 `tools/` 或本 repo 真文件的測試不能放進 mutation 群組，所以拆成 `*_repo.py`。
 - 從 repo 根目錄跑模組要 `PYTHONPATH=src`；測試裡用 `-c` 起、要 import 本套件的子程序，`cwd` 要給 `src`。
-- `test_contradictions_repo`、`test_trail_repo` 讀本 repo 真文件。解析器按節名找節、不看節號（待決事項的 Q 標題、歷史紀錄的「決策紀錄」「放棄的路線」、需求表），改節名會讓它們讀不到東西，測試會失敗。測試不要寫死文件目前的內容（例如 `HANDOFF.md` 懸置事項是「無」）。
+- `test_contradictions_repo`、`test_trail_repo` 讀本 repo 真文件。解析器按節名找節、不看節號（待決事項的 Q 標題、歷史紀錄的「決定紀錄」「放棄的路線」、需求表），改節名會讓它們讀不到東西，測試會失敗。測試不要寫死文件目前的內容（例如 `HANDOFF.md` 懸置事項是「無」）。
 - Windows 上不要把空的 heredoc 餵給 `python -`，會卡成背景 REPL。
 - 只用合成的暫存 fixture；原檔、票據、金鑰與合成 Git object 不進本 repo。
 

@@ -232,6 +232,12 @@ def deployable(text):
     return text
 
 
+def short_desc(text):
+    """長表的用途欄搬到短表後指不到東西的字：「見下」改成指向文件指南，通則編號拿掉（通則只在文件指南）。"""
+    text = re.sub(r'(範圍|分段)見下', r'\1見 `docs/doc-guide.md`', text)
+    return re.sub(r'（通則 \d+）', '', text)
+
+
 def short_table(prose):
     """ARCHITECTURE.md 的共用結構段：文件表與機制表各取路徑、用途、必備或條件式三欄。"""
     body = structure_body(prose)
@@ -253,8 +259,7 @@ def short_table(prose):
             raise KitError('kit.md 第 2 節「%s」沒有表格' % heading)
         out += ['', heading, '', '| 路徑 | 回答什麼 | 必備／條件式 |', '|---|---|---|']
         for r in rows[1:]:
-            desc = r[1].replace('，範圍見下', '，範圍見 `docs/doc-guide.md`') if r[0] == '`tools/check_system.py`' else r[1]
-            out.append('| %s | %s | %s |' % (r[0], desc, r[2]))
+            out.append('| %s | %s | %s |' % (r[0], short_desc(r[1]), r[2]))
     return deployable('\n'.join(out))
 
 
@@ -276,9 +281,11 @@ def stamp_structure(files, prose):
     return stamp_region(files, STRUCTURE_FILE, STRUCTURE_REGION, short_table(prose))
 
 
-def stamp_repo_guide(prose):
-    """本 repo 自己的 docs/doc-guide.md：共用文件規定跟部署出去的那份相同（本 repo 照部署結構）。"""
-    return stamp_region({GUIDE_FILE: read_lf(ROOT / GUIDE_FILE)}, GUIDE_FILE, GUIDE_REGION,
+def stamp_repo_guide(prose, text=None):
+    """本 repo 自己的 docs/doc-guide.md：共用文件規定跟部署出去的那份相同（本 repo 照部署結構），
+    標記一起寫成 VERSION（AGENTS.md 專用規則 5）。"""
+    guide = stamp(read_lf(ROOT / GUIDE_FILE) if text is None else text, read_lf(VERSION_FILE).strip())
+    return stamp_region({GUIDE_FILE: guide}, GUIDE_FILE, GUIDE_REGION,
                         GUIDE_HEAD + '\n\n' + principles_section() + '\n\n' + structure_copy(prose))
 
 
