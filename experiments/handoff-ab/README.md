@@ -24,6 +24,7 @@
 | `score.py` | 逐項檢查、有效性判斷、判定門檻 |
 | `selfcheck.py` | 不呼叫模型的自測 |
 | `common.py` | 情境清單、開場訊息、受測環境 |
+| `oneturn.py`、`oneturn_stub.py` | 接棒、交棒各一次回話做完的可靠性對照（Q150），設計與結果在 [reliability.md](../handoff-efficiency/reliability.md) |
 | `batch.py` | 每一批的用途、對照實測的登記與 24 次上限（D15）；帳本是同目錄的 `compare-ledger.jsonl`，第一次登記時建立 |
 
 ## 怎麼跑
