@@ -1,7 +1,7 @@
 # HANDOFF — 工作交接狀態
 
-- **交接時間**：2026-12-23 16:45（+08）
-- **交棒者**：Claude Code／Mac（新交接可靠性測試）
+- **交接時間**：2026-12-23 20:50（+08）
+- **交棒者**：Claude Code／Mac（新交接對照跑完、範本同時接棒修好）
 
 ## 任務目標
 
@@ -11,7 +11,7 @@
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：`feat/decisions-doc`（決策文件、部署名詞表、自檢修正與交接棒精簡）。
-- **工作中**：Mac ／ Claude Code ／ ㊣　12.23.20｜待指派｜工作中｜交棒0次（開工 2026-12-23 20:26 +08）
+- **工作中**：無（已交棒）
 - **骨架版本**：`2026-12-23`
 - 本機能力：Mac mini：Python 3.15.2、uv、.venv、Codex CLI 0.174.0、agy CLI 1.5.25；Claude Code CLI 2.1.354 只在 App 內（`CLAUDE_CODE_EXECPATH`），handoff-ab 的 `claude-config` 登入到 2027-01-08。MacBook Pro：Python 3.13.7、Codex CLI 0.177.4 上次未登入。Windows 11：python 3.13.15，`python3` 由轉接檔提供（見 repo 外成果），Codex CLI 0.174.0，agy CLI 1.6.0。
 
@@ -25,7 +25,7 @@
 
 - `experiments/handoff-ab` 有舊測試沒過（`fd9c761` 之前就這樣，不影響部署）：`test_version_cache.py` 3 個還在找已搬走的 `src/kit/files/.claude/hooks/`；`selfcheck.py` 4 項開場 hook 沒輸出，看來同因、未查。
 - F57 改判通過前，要先在 `experiments/handoff-ab/cells.json` 登記它靠哪些測試證明。
-- `feat/decisions-doc` 還沒併 `main`、沒跳版（時機見懸置事項）：發布前要跑全套停用證明、跳版、兩平台驗證，再同步 7 個專案（食譜 `kit-change`、`sync-projects`）。
+- `feat/decisions-doc` 還沒併 `main`、沒跳版（時機見懸置事項）：發布前要跑全套停用證明、跳版、兩平台驗證，再同步 7 個專案（食譜 `kit-change`、`sync-projects`）；等 7 天額度 12-24 15:00 重設後再開始。
 - Antigravity 不走交接程式（Q115 未達成，`experiments/handoff-ab/V4-RESULTS.md` 最後兩節）：跳開工標記改由 Q144 的 hook 在推送時擋；不讀 skill、不跑程式、檢查沒過仍推送還是限制。
 - 新交接（Q149、Q150，`AGENTS.md` 例外 5，只改本 repo）省量：各滿 3 輪再量（已記接棒 2、交棒 2），見 `experiments/handoff-efficiency/baseline.md` 最後三節；沒省到或出事就撤掉。可靠性（同目錄 `reliability.md`）：模型對照跑完，新版沒有比舊版差（已用 23／24 次，不再開批次）；真實使用要連續 5 輪沒出事，現在 3／5，每次接棒看上一棒有沒有漏，記進該檔「第三層」。
 
@@ -44,17 +44,17 @@
 - Windows Cua Driver 0.73.7：裝於 `%LOCALAPPDATA%\Programs\Cua\cua-driver\bin`（排程 running），Antigravity App 的 MCP 實測通過。
 - 全域 handoff 六檔：Mac 與 Windows 的 `~/.claude`、`~/.agents` 兩處都是 `2026-12-23`（2026-12-23 逐檔比對通過）；兩台的備份都在各自的 `~/handoff-backups/20261223-release-1223/`。Windows 另有 `.3` 備份在 `~/handoff-backups/20261223-4214992/`；`~/.claude` 那份還留一個範本已沒有的 `reasons.md`，沒刪。MacBook Pro 舊版暫緩。
 - 7 個已部署專案：`v2026-12-23` 全部已確認、推送並交棒。鍵鼠專案 2026-12-22 曾印 `NotConnected`，原因未查，2026-12-23 印 `Connected`。`.3` 同步前的備份在各專案 `.git/pre-sync-20261218.3.tar`。
-- Mac 暫存：`pb-oneturn-q150`、`pb-oneturn-q150-old`、`pb-q115-mac-1219`、`pb-q115b-mac-1219` 不必留。
+- Mac 暫存：`pb-oneturn-q150*`、`pb-q115*-mac-1219` 不必留。
 - 部署清單 .git/deployed-projects.json 不提交。隔離環境見 experiments/handoff-ab/README.md。
 
 ## 專案驗證與期望快照
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
 - 已發布版 `v2026-12-23`（標籤指 `aa7c586`）部署內容 `abb33b3ac4e6`：macOS 完整驗證 85／85（2026-12-23），剩 1 項提醒（約束文件歷史配對）；Windows 部署驗證 18／18（2026-12-23）；GitHub 標籤的 `bootstrap.py` SHA-256 相符。
-- 分支 `feat/decisions-doc`（部署內容 `24cac0935773`）：macOS 完整驗證 85／85（2026-12-23），提醒同上 1 項；受影響的停用證明 10 筆有效、接線 2 筆重跑有效，全套沒跑。
-- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-23 16:45（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；範本測試沿用本機 2026-12-23 16:21 +0800 的完整驗證（輸入與環境相同）（1 秒）
+- 分支 `feat/decisions-doc`（部署內容 `24cac0935773`）：macOS 完整驗證 85／85（2026-12-23），提醒同上 1 項；停用證明是改交接程式前跑的（受影響 10 筆、接線 2 筆有效），全套沒跑。
+- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-23 20:50（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；範本測試沿用本機 2026-12-23 20:48 +0800 的完整驗證（輸入與環境相同）（2 秒）
 - 未驗證：
-  - `feat/decisions-doc`：hook 接棒交棒的真實省量（各只 2 輪）、新交接每版只對照 3 條、推送被拒只試 1 次、Windows 與 Codex；Windows 部署驗證、全套停用證明、`tools/f46_parity.py` 修好後整套重跑、真實專案照骨架建 `docs/decisions.md`。
+  - `feat/decisions-doc`：hook 接棒交棒的真實省量（各只 2 輪）、新交接每版只對照 3 條、推送被拒只試 1 次、Windows 與 Codex；Windows 部署驗證、全套停用證明、`tools/f46_parity.py` 修好後整套重跑、真實專案照骨架建 `docs/decisions.md`、交接程式的鎖在 Windows。
   - 全面檢查與自檢都沒看：`experiments/` 程式、封存區；自檢沒讀完的見報告「未驗證範圍」。
   - Q144 的新條件：Windows 與三個工具內實推（25／F10b 因此改判未驗證），實推要先取得使用者批准。
   - 新的全域位置 `~/.agents/skills/handoff/`：macOS 與 Windows 的 Codex CLI 已用 `codex debug prompt-input` 核對會列出；Codex App、Antigravity 未驗證。
