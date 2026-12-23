@@ -1,7 +1,7 @@
 # HANDOFF — 工作交接狀態
 
 - **交接時間**：2026-12-23 10:20（+08）
-- **交棒者**：Claude Code／Mac（審查建議已落實在分支 `fix/push-claim`；使用者已同意發布，由下一棒做）
+- **交棒者**：Claude Code／Mac（`fix/push-claim` 已跳版 `2026-12-23`、macOS 驗過，等 Windows 部署驗證）
 
 ## 任務目標
 
@@ -18,13 +18,13 @@
 ## 目前進度
 
 - [制度過時審查](docs/check/制度過時審查_2026-12-23.md)第 1–7 項已改進 repo，第 8 項延到下次改 Codex 接線（實施計畫「暫緩與另案」）。
-- 分支 `fix/push-claim`：Q144 的 push hook、Q145 的 handoff 文字精簡、全域 skill 改裝兩份。`VERSION` 還是 `2026-12-22`，發布一步都還沒做；已知安全 commit `fd9c761`。
+- 分支 `fix/push-claim`：Q144 的 push hook、Q145 的 handoff 文字精簡、全域 skill 改裝兩份。已跳版 `2026-12-23`，還沒發布；已知安全 commit `94e1369`。
 - 2026-12-22 Mac Codex Desktop 0.179.0 空目錄單說「建制」未達成（1 次）：沒讀技能就詢問範圍。
 - `v2026-12-22` 已發布（`CHANGELOG.md`、`docs/releases.json`），7 個已部署專案都已同步並確認。
 
 ## 未完成／下一步
 
-- 發布 `fix/push-claim`（使用者 2026-12-23 同意）：① Mac 跳版、重生、提交，跑 `tools/deploy_records.py verify` 並提交紀錄（食譜 kit-change 第 5 步、sync-projects 第 1 步）；② 請使用者說交棒，換 Windows 做部署驗證；③ 回 Mac，兩平台都通過才併 `main`、打標籤、同步 7 個專案。併 `main` 時 `HANDOFF.md` 以分支版為準。
+- 發布 `fix/push-claim`（使用者 2026-12-23 同意；Mac 跳版與完整驗證已完成）：① 在 Windows 跑部署驗證：接棒的 `takeover --claim` 會自動跑，照實記錄後交棒，沒通過也不就地修；② 回 Mac 跑 `tools/deploy_records.py`，兩平台都通過才併 `main`、打標籤、同步 7 個專案（食譜 sync-projects）。併 `main` 時 `HANDOFF.md` 以分支版為準。
 - 發布後每台機器改裝全域 skill：六檔裝到 `~/.claude/skills/handoff/` 與 `~/.agents/skills/handoff/`，再問過使用者才移走 `~/.codex/skills/handoff/`、`~/.gemini/config/skills/handoff/`（留著會讀到舊版）。
 - `experiments/handoff-ab` 有舊測試沒過（`fd9c761` 之前就這樣，不影響部署）：`test_version_cache.py` 3 個還在找已搬走的 `src/kit/files/.claude/hooks/`；`selfcheck.py` 4 項開場 hook 沒輸出，看來同因、未查。
 - F57 改判通過前，要先在 `experiments/handoff-ab/cells.json` 登記它靠哪些測試證明。
@@ -50,7 +50,7 @@
 ## 專案驗證與期望快照
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
-- 分支 `fd9c761`：macOS 完整驗證 85／85（2026-12-23），2 項提醒（約束文件歷史配對、全域 skill 跟範本不同，後者發布後改裝就會消失）；部署內容還沒有兩平台的驗證紀錄。
+- 待發布版 `2026-12-23`（`94e1369`）部署內容 `abb33b3ac4e6`：macOS 完整驗證 85／85（2026-12-23），2 項提醒（約束文件歷史配對、全域 skill 跟範本不同，後者發布後改裝就會消失）；Windows 部署驗證還沒有紀錄。
 - 已發布版 `v2026-12-22` 部署內容 `57b86e02dac4`：macOS 85／85、Windows 部署驗證 18／18（2026-12-23）；GitHub 標籤的 `bootstrap.py` SHA-256 相符。
 - 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-23 10:20（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；範本測試沿用本機 2026-12-23 10:08 +0800 的完整驗證（輸入與環境相同）（1 秒）
 - 未驗證：
