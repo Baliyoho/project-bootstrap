@@ -47,6 +47,57 @@ def owners():
 
 @unittest.skipIf(sys.version_info < installer.MIN_PY, 'bootstrap.py needs Python 3.12+')
 class BootstrapRepoTests(unittest.TestCase):
+    def test_mode_zero_download(self):
+        import hashlib
+        from unittest.mock import MagicMock, patch
+
+        mode = ROOT / 'src/kit/files/.bootstrap/handoff/mode-0.md.tmpl'
+        code = mode.read_text(encoding='utf-8').split('### 0-2 ')[1].split('```python')[1].split('```')[0]
+        data = b'fixture'
+        release = dict(version='2026-12-18.4', tag='v2026-12-18.4', result='通過',
+                       bootstrap_sha256=hashlib.sha256(data).hexdigest())
+        base = 'https://raw.githubusercontent.com/Baliyoho/project-bootstrap/'
+        manifest = base + 'main/docs/releases.json'
+        script = base + release['tag'] + '/bootstrap.py'
+
+        def response(url, body):
+            handle = MagicMock()
+            stream = handle.__enter__.return_value
+            stream.geturl.return_value = url
+            stream.read.return_value = body
+            return handle
+
+        def records(**changes):
+            return response(manifest, json.dumps([{}, release | changes]).encode())
+
+        with patch('urllib.request.urlopen') as get, patch('subprocess.call') as run, patch('builtins.print'):
+            for replies, error in [
+                ([OSError()], OSError),
+                ([records(), OSError()], OSError),
+                ([records(tag='v2026-12-18')], ValueError),
+                ([records(result='未驗證')], ValueError),
+                ([records(), response(script, b'corrupt')], ValueError),
+                ([records(), response(base + 'other', data)], ValueError),
+            ]:
+                get.side_effect = replies
+                with self.assertRaises(error):
+                    exec(code, {})
+                run.assert_not_called()
+
+            def install(args):
+                self.assertEqual(Path(args[4]).read_bytes(), data)
+                self.assertEqual(args[5:], ['--target', 'a b'])
+                return 7
+
+            get.reset_mock()
+            get.side_effect = [records(), response(script, data)]
+            run.side_effect = install
+            with patch.object(sys, 'argv', ['install.py', '--target', 'a b']), self.assertRaises(SystemExit) as exit_info:
+                exec(code, {})
+            self.assertEqual(exit_info.exception.code, 7)
+            self.assertEqual([call.args[0] for call in get.call_args_list], [manifest, script])
+            self.assertFalse(Path(run.call_args.args[0][4]).exists())
+
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.base = Path(self.tmp.name)
@@ -546,6 +597,58 @@ class BootstrapRepoTests(unittest.TestCase):
         self.assertIn('預演：1 個檔要改', preview.stdout)
         self.assertRegex(preview.stdout, r'UPDATE AGENTS\.md（換成權威版「共用制度」')
         self.assertNotIn('UPDATE tools/check_system.py', preview.stdout)
+
+    def test_update_names_shared_files_edited_in_place(self):
+        """2026-12-22：update 換掉就地改過的共用檔以前沒有任何提示。只提示、不擋；專案自己的部分不算。"""
+        target, done = self.install('edited')
+        self.assertEqual(done.returncode, 0, done.stdout)
+        answers = target / installer.ANSWERS_FILE
+        written = json.loads(answers.read_text(encoding='utf-8'))['written']
+        edits = {'.bootstrap/handoff/mode-a.md': lambda t: t + '\n就地加的\n',
+                 'tools/check_system.py': lambda t: t + '\n# 就地加的\n',
+                 'AGENTS.md': lambda t: t.replace('### 協作目標', '### 偷改的目標', 1) + '\n- 專案自己的\n'}
+        self.assertLessEqual(set(edits), set(written))
+        self.assertNotIn('HANDOFF.md', written)
+        for rel, edit in edits.items():
+            path = target / rel
+            path.write_text(edit(path.read_text(encoding='utf-8')), encoding='utf-8')
+        with (target / 'README.md').open('a', encoding='utf-8') as f:
+            f.write('\n專案自己的段落\n')
+        for args in ((), ('--write',)):
+            done = self.bootstrap('update', '--target', str(target), *args)
+            self.assertEqual(done.returncode, 0, done.stdout)
+            line = next(l for l in done.stdout.splitlines() if l.startswith('注意'))
+            self.assertIn('3 個檔的共用部分跟上次安裝或更新寫入的不同', line)
+            self.assertEqual(set(line.rsplit('：', 1)[1].split('、')), set(edits))
+        self.assertNotIn('注意', self.bootstrap('update', '--target', str(target)).stdout)
+        self.assertEqual(json.loads(answers.read_text(encoding='utf-8'))['written'], written)
+
+        # 舊版裝的專案沒有紀錄：說看不出來，不說沒改過；更新過一次就有紀錄。
+        data = json.loads(answers.read_text(encoding='utf-8'))
+        del data['written']
+        answers.write_text(json.dumps(data), encoding='utf-8')
+        (target / '.bootstrap/handoff/mode-a.md').write_text('舊版內容\n', encoding='utf-8')
+        done = self.bootstrap('update', '--target', str(target), '--write')
+        self.assertIn('1 個檔的共用部分沒有上次寫入的紀錄，看不出有沒有就地改過，會換成新版：.bootstrap/handoff/mode-a.md',
+                      done.stdout)
+        self.assertEqual(json.loads(answers.read_text(encoding='utf-8'))['written'], written)
+
+    def test_pending_lists_everything_not_applied(self):
+        """2026-12-22：有搬檔時，「還沒套用」拿搬檔的個數去切寫檔清單，少列檔；待刪的也沒列。"""
+        import sync_project
+        base = self.base / 'pending'
+        base.mkdir()
+        (base / 'old').write_text('m', encoding='utf-8')
+        (base / 'gone').write_text('g', encoding='utf-8')
+        (base / 'blocked').write_text('不是資料夾', encoding='utf-8')
+        plan = sync_project.Plan()
+        plan.move(base / 'old', base / 'new', 'old')
+        plan.update(base / 'blocked/a', 'blocked/a', 'a')
+        plan.update(base / 'b', 'b', 'b')
+        plan.remove(base / 'gone', 'gone', 'elsewhere')
+        done, error = sync_project.apply_plan(plan)
+        self.assertEqual((done, error[0]), (['old → new'], 'blocked/a'))
+        self.assertEqual(plan.pending(done), ['blocked/a', 'b', 'gone（刪除）'])
 
     def test_update_moves_shared_files_to_bootstrap_folder(self):
         """Q117、Q138：用 v2026-12-18（hook 與 skill 還在 .claude/）裝，再用現在的 bootstrap.py 升級。

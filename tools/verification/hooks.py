@@ -146,6 +146,7 @@ def step_hook(dest, tmp):
     cases.append(('command 是字串陣列', 2, fire(json.dumps({'tool_input': {'command': ['bash', '-lc', 'git push']}}))))
     cases.append(('push 只出現在 command 以外的欄位', 0,
                   fire(json.dumps({'tool_input': {'command': 'git status', 'description': 'then git push'}}))))
+    cases.append(('停用開關寫在指令前面無效', 2, command('HANDOFF_HOOK=off git push origin main')))
     cases.append(('停用開關確實繞過阻擋', 0, fire(push, env=dict(GIT_ENV, HANDOFF_HOOK='off'))))
 
     (work / 'HANDOFF.md').open('a', encoding='utf-8', newline='').write('\n- 驗證用\n')

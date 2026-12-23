@@ -8,7 +8,7 @@
 >
 > 它問完第 1 節的訪談，把第 3 節的每個檔寫進去（已存在的同名檔不覆寫，新內容寫成 `<路徑>.bootstrap-new`），逐檔比對雜湊，再把安裝後要由 agent 做的第一批工作寫進 `HANDOFF.md`。有同名檔時，第一批工作在 `HANDOFF.md.bootstrap-new`。依安裝輸出請 Claude Code、Codex 或 Antigravity 從模式 0 的 0-4 繼續首次建制。已部署的專案升級跑 `python3 bootstrap.py update --target <專案>`（先預演，加 `--write` 才寫入）。
 > 本檔（`src/kit/kit.md`）是範本的說明，範本全文在 `src/kit/files/`。不生成成 `PROJECT-BOOTSTRAP.md` 提交：驗證器與同步器需要全文時，由 `tools/build_kit.py` 在記憶體把兩者組起來；下面的「第 N 節」「3.x」指的就是組出來的全文。不複製進專案。
-> 版本：**2026-12-18.4**。每一版改了什麼在 project-bootstrap repo 的 `CHANGELOG.md`，理由與決定在它的 `docs/history.md`（部署後用不到）；專案背景與萃取來源見 `README.md`「為什麼做」。
+> 版本：**2026-12-22**。每一版改了什麼在 project-bootstrap repo 的 `CHANGELOG.md`，理由與決定在它的 `docs/history.md`（部署後用不到）；專案背景與萃取來源見 `README.md`「為什麼做」。
 
 ## 交接自動化怎麼運作（本骨架的核心）
 
@@ -109,6 +109,7 @@
 - 不碰網路、不推送、不建 GitHub repo；不在任何 Git 工作樹裡時 `git init -b main`，不 add、不 commit。
 - 寫完的 `HANDOFF.md` 工作中標記是 `無（已交棒）`，下一步列第一批工作，agent 從模式 0 的 0-4 繼續首次建制；本機驗收（0-5）與遠端、工具驗收清單（0-6）皆在 3.8 的 `mode-0.md`，未驗證不能宣稱通過。
 - 安裝與更新是同一支程式，合併邏輯與 `sync_project.py` 同一套；不是用 `bootstrap.py` 裝的已部署專案（沒有答案檔）由 `sync_project.py` 升級。
+- 安裝與更新把每個檔共用部分的雜湊記進 `.bootstrap/answers.json` 的 `written`；下次更新換掉之前比對，跟紀錄不同或沒有紀錄的列「注意」，只提示不擋。
 - 範本搬家的共用檔（`src/kit/retired.json` 列舊位置與歷來發布版本的雜湊）：更新時補上新位置；舊位置的內容是發布過的版本就刪，改過的留著並列 `MIGRATE` 交給人。接線認得新舊兩種腳本路徑，舊的換成新的，不重複掛。
 - `bootstrap.py` 由 `tools/build_kit.py` 從 `src/kit/` 生成，不手改。
 
@@ -207,7 +208,7 @@
 | `.claude/skills/<名稱>/`、`.agents/skills/<名稱>/` | 專案自己的操作食譜；後者只放指標 | 條件式：同一操作做過兩次以上而且踩過坑 | project | 建立或修正食譜時 |
 | `tools/verify_state.py` | 專案驗證：`HANDOFF.md` 的專案驗證指令預設指向它（F20），可包任意命令；查專案自己的服務、測試或要人工確認的項目 | 必備 | project（安裝給骨架，專案填檢查項） | 驗證項目增減時 |
 | `tools/check_system.py` | 制度檢查：每個專案都一樣的機械檢查，範圍見下 | 必備 | core（專案設定區 project） | 只由更新程式換 |
-| `.bootstrap/answers.json` | 安裝訪談的答案，更新時用；不含祕密 | 條件式：用安裝程式裝的專案 | project（安裝與更新程式寫入） | 安裝、更新時 |
+| `.bootstrap/answers.json` | 安裝訪談的答案與共用檔的指紋，更新時用；不含祕密 | 條件式：用安裝程式裝的專案 | project（安裝與更新程式寫入） | 安裝、更新時 |
 | `.gitignore` | 排除祕密樣式與本機檔（F43a） | 必備 | 範本給的行是產生的區段（core），其餘 project | 更新程式換區段；專案新增要排除的檔寫在標記外 |
 | `.gitattributes` | 換行規則 | 必備 | 範本給的行是產生的區段（core），其餘 project | 更新程式換區段；專案自己的規則寫在標記外 |
 

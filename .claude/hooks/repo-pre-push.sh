@@ -6,8 +6,8 @@
 # 同一條指令先 git commit 再 push 時，也看這次要提交的內容。
 # 其他情況（非 push 指令、非殼層工具、feature 分支中途推進度、判斷不了）一律放行——寧可漏擋，不要誤擋。
 # 退出碼：0＝放行；2＝擋下並把 stderr 交給模型（模型會看到訊息並改走交棒程序）。
-# 臨時停用：HANDOFF_HOOK=off
-# source: src/kit v2026-12-18.4 — 權威版在範本，改這裡之前先改範本再同步各專案。
+# 停用：啟動 AI 工具前，在它的環境設 HANDOFF_HOOK=off。寫在 git push 指令前面無效：hook 在指令執行前跑，讀的是工具的環境。
+# source: src/kit v2026-12-22 — 權威版在範本，改這裡之前先改範本再同步各專案。
 
 [ "$HANDOFF_HOOK" = "off" ] && exit 0
 
@@ -64,5 +64,5 @@ git show "origin/$branch:HANDOFF.md" 2>/dev/null | grep -F '**工作中**' | gre
 
 >&2 echo "[handoff-check] AI push 提醒：目前 $branch 相對 origin 的已提交差異（含這條指令要先提交的）沒有更新 HANDOFF.md（沒要提交的修改不算）。"
 >&2 echo "[handoff-check] origin 的「工作中」是「無（已交棒）」：中途 push 先照 A5 寫開工標記再推；使用者要求交棒才走 handoff skill 的 B 模式並在 B7 驗最終快照。"
->&2 echo "[handoff-check] 若真的只是中途推進度：改推 feature 分支，或本次設 HANDOFF_HOOK=off。"
+>&2 echo "[handoff-check] 若真的只是中途推進度：改推 feature 分支；不能改就停下來問使用者。在指令前面加 HANDOFF_HOOK=off 無效。"
 exit 2

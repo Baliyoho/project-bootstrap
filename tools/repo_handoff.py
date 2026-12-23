@@ -307,6 +307,8 @@ def handoff(args):
         print('[handoff] 沒交棒：origin 上的「工作中」不是「%s」（%s），依共用規則 4 停下來；沒有改任何東西'
               % (' ／ '.join(mine), '；'.join(busy) or '讀不到那一行'))
         return STOP
+    if refuse_missing(args.files):      # 要在改 HANDOFF.md 之前查
+        return STOP
     path = ROOT / 'HANDOFF.md'
     lines = path.read_text(encoding='utf-8').split('\n')
     local = [i for i, line in enumerate(lines) if '**工作中**' in line]
@@ -403,14 +405,36 @@ def resume(branch, ahead, dirty, mine):
     return code
 
 
+def refuse_missing(files):
+    """指定的檔在工作樹、index 與上一個 commit 都沒有（多半是檔名打錯）→ 印出來並回傳 True，什麼都不 stage。
+
+    git rm --ignore-unmatch 對不存在的路徑也回 0；不先查，打錯的檔會被默默跳過、其餘照樣提交並推送（2026-12-22）。
+    """
+    missing = []
+    for name in files:
+        path = pathlib.Path(name).resolve()
+        if path.exists() or not path.is_relative_to(ROOT):
+            continue
+        rel = path.relative_to(ROOT).as_posix()
+        if not (git('--literal-pathspecs', 'ls-files', '-z', '--', rel).stdout
+                or git('ls-tree', '-z', 'HEAD', '--', rel).stdout):
+            missing.append(name)
+    if missing:
+        print('[git] 找不到指定的檔：%s（工作樹、index 與上一個 commit 都沒有，檔名打錯？）；沒有 stage、沒有提交'
+              % '、'.join(missing))
+    return bool(missing)
+
+
 def publish(branch, files, message, force, record=None):
     """逐檔 stage、照專用規則 7 決定驗證、commit、push、再 fetch。force 是 None 表示一定不驗證（開工標記）。
     record(判定, 秒數)：驗證通過後改 HANDOFF.md，有改就重新 stage、再驗證一次。"""
+    if refuse_missing(files):
+        return STOP
     wanted = set()
     for name in files:
         path = pathlib.Path(name).resolve()
         # 工作樹上已刪的檔照指定的路徑記成刪除；git add 一個不在 index 也不在工作樹的路徑會失敗。
-        stage = ('rm', '--cached', '--ignore-unmatch', '-q', '--') if not path.exists() else ('add', '--')
+        stage = ('--literal-pathspecs', 'rm', '--cached', '--ignore-unmatch', '-q', '--') if not path.exists() else ('add', '--')
         if git(*stage, str(path)).returncode:
             print('[git] git add %s 失敗' % name)
             return STOP
