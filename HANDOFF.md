@@ -1,17 +1,17 @@
 # HANDOFF — 工作交接狀態
 
-- **交接時間**：2026-12-23 08:51（+08）
-- **交棒者**：Claude Code／Mac（修五項、跳版）
+- **交接時間**：2026-12-23 09:01（+08）
+- **交棒者**：Claude Code／Windows（`2026-12-22` 部署驗證通過，待 macOS 發布）
 
 ## 任務目標
 
-依[目標](docs/design/goal.md)、[設計原則](docs/design/principles.md)與[需求](docs/design/requirements.md)，照[路線圖](docs/roadmap.md)與[實施計畫](docs/design/implementation.md)推進。v4 已生效，期 0–5 全部退出。`2026-12-18.4` 已發布；`2026-12-22` 已跳版，等 Windows 部署驗證後發布。
+依[目標](docs/design/goal.md)、[設計原則](docs/design/principles.md)與[需求](docs/design/requirements.md)，照[路線圖](docs/roadmap.md)與[實施計畫](docs/design/implementation.md)推進。v4 已生效，期 0–5 全部退出。`2026-12-18.4` 已發布；`2026-12-22` 兩平台都驗證通過，等 macOS 發布。
 
 ## Git 狀態
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：`codex/bootstrap-download`。
-- **工作中**：Windows ／ Claude Code ／ ㊣　12.23.08｜Windows驗證｜工作中｜交棒0次（開工 2026-12-23 08:54 +08）
+- **工作中**：無（已交棒）
 - **骨架版本**：`2026-12-22`
 - Mac mini：Python 3.15.2、uv、.venv、Codex CLI 0.174.0、agy CLI 1.5.25；Claude Code CLI 2.1.353 只在 App 內（`CLAUDE_CODE_EXECPATH`），handoff-ab 的 `claude-config` 登入到 2027-01-08。MacBook Pro：Python 3.13.7、Codex CLI 0.177.4 上次未登入。Windows 11：python 3.13.15，`python3` 由轉接檔提供（見 repo 外成果），Codex CLI 0.174.0，agy CLI 1.6.0。
 
@@ -19,9 +19,7 @@
 
 - 2026-12-22 Mac Codex Desktop 0.179.0 空目錄單說「建制」未達成（1 次）。開場技能清單只列 handoff 名稱與路徑，未讀技能就詢問範圍。未改全域技能或設定。
 
-- 2026-12-22 跳版 `2026-12-22`（尚未發布，內容見 `CHANGELOG.md`），含自動下載與 `.4` 的五項修正。
-
-- 安全點 `fe1fe4b`。模式 0 自動下載 GitHub 最新正式版並核對版本與 SHA-256。
+- `2026-12-22` 可以發布，還沒發布（內容見 `CHANGELOG.md`）：含自動下載與 `.4` 的五項修正。模式 0 自動下載 GitHub 最新正式版並核對版本與 SHA-256。
 
 - `v2026-12-18.4` 於 2026-12-22 發布，見 `docs/releases.json`，7 個已部署專案都已同步並確認。
 - 2026-12-22 全面檢查未涵蓋：Windows 實際行為、`experiments/` 程式、封存區；`src/kit/kit.md` 與實施計畫只做關鍵字搜尋。
@@ -29,7 +27,7 @@
 
 ## 未完成／下一步
 
-- 在 Windows 跑部署驗證（接棒的 `takeover --claim` 會自動跑並寫紀錄，`handoff` 提交），通過後回 Mac 併 `main`、打標籤、同步 7 個專案。Mac 三工具全域 handoff 只差版本標記，發布時一起覆蓋。Windows 三工具全域 handoff 仍待更新，先備份再逐檔比對。勿用舊版覆蓋本機 Mac 的新流程。
+- **下一棒在 macOS 發布 `2026-12-22`**：併 `main` 並推送、打標籤並推送、同步 7 個專案。Mac 三工具全域 handoff 只差版本標記，發布時一起覆蓋。Windows 三工具已更新，發布前範本再改才要重蓋。勿用舊版覆蓋 Mac 的新流程。
 - F57 改判通過前，要先在 `experiments/handoff-ab/cells.json` 登記它靠哪些測試證明。
 - 條件式文件、`docs/decisions.md` 與部署名詞表補全（方向已同意，Mac 開新分支）：① 新增條件式文件 `docs/decisions.md`（有決策事項才建、只放當前生效決策），與 `docs/history.md`（純歷史、檔頭加分流提醒）分離；② 補齊 `src/kit/kit.md` 第 2 節缺的十欄規定與最小初始骨架（部署至 `docs/doc-guide.md`）；③ 在 `check_system.py.tmpl` 建對稱的 `CONDITIONAL_DOCS` 清單由驗證器防飄移，並明訂收錄門檻；④ 補全部署版 `docs/glossary.md` 漏掉的 26 個共用名詞（其中 `範本`、`操作食譜`、`文件規定`、`結構表`、`push 前 hook`、`正式例外` 6 項先改寫去掉本 repo 引用再加 `<!-- deploy -->`），並在本 repo 驗證器新增檢查，確保部署檔用到的共用名詞都標 `<!-- deploy -->`。
 - Antigravity 不走交接程式、跳開工標記（Q115 未達成）：要不要處理、怎麼處理還沒提案。
@@ -47,7 +45,7 @@
 - Windows 暫存都保留（12-18 現場與空目錄）：`%TEMP%` 下五個 `agy-*` 目錄與 `agy-out.txt`、`agy-err.txt`；`C:\tmp\` 下 `pb-agy-win-*`、`pb-cap-win-1218`、`pb-codex-d10-r4-win`、`pb-claude-d10-r4-win`、`pb-selftmp-1218`。App 側欄 `WinApp*1217` 10 個與 `WinApp*1218` 5 個專案是現場，對話都已改回 Request Review。
 - Windows `python3` 轉接：`~/bin/python3.exe` 是 `py.exe` 副本，`~/bin` 在使用者 PATH 最前面，已實測。撤銷：刪檔並從使用者 PATH 拿掉。
 - Windows Cua Driver 0.73.7：裝於 `%LOCALAPPDATA%\Programs\Cua\cua-driver\bin`（排程 running），已在 Antigravity App 實測 MCP 通過（`health_report`、UIA、截圖正常）。
-- 全域 handoff 六檔：本機 Mac 三工具 mode-0 已更新至工作分支，原檔備份在 `~/handoff-backups/20261222-download-s0_9ingv/`。其餘是 `.4` 補修後的內容（`mode-b.md` 有更新），備份在 `~/handoff-backups/20261222-field-fix/`。Windows 三工具是 `v2026-12-18.3`，逐檔比對通過，舊版備份在 `~/handoff-backups/20261219-679932a/`。MacBook Pro 舊版暫緩。
+- 全域 handoff 六檔：本機 Mac 三工具 mode-0 已更新至工作分支，原檔備份在 `~/handoff-backups/20261222-download-s0_9ingv/`。其餘是 `.4` 補修後的內容（`mode-b.md` 有更新），備份在 `~/handoff-backups/20261222-field-fix/`。Windows 三工具是 `2026-12-22`（2026-12-23 更新，逐檔比對通過），`.3` 備份在 `~/handoff-backups/20261223-4214992/`；Claude Code、Codex 目錄各留一個範本已沒有的 `reasons.md`，沒刪。MacBook Pro 舊版暫緩。
 - 7 個已部署專案：`v2026-12-18.4` 全部已確認、推送並交棒（2026-12-22）。鍵鼠專案這次檢查印 `NotConnected`（那項只印現況、永遠算通過），Mac 沒連上 Windows 的原因未查。`.3` 同步前的備份仍在各專案 `.git/pre-sync-20261218.3.tar`；`.4` 沒另存，用 Git 還原。
 - Mac 暫存目錄 `pb-q115-mac-1219`、`pb-q115b-mac-1219`：批次 A、B 的複本與串流紀錄，不必留。
 - 部署清單 .git/deployed-projects.json 不提交。隔離環境見 experiments/handoff-ab/README.md。
@@ -56,10 +54,10 @@
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
 - 已發布版部署內容 `5e89177a954a`（2026-12-22）通過 macOS 完整驗證 85／85、Windows 部署驗證 18／18。
-- `2026-12-22` 部署內容 `57b86e02dac4`：macOS 完整驗證 85／85 已登記，全套停用證明通過；Windows 還沒驗。已實跑下載並在空目錄安裝正式版，三工具全域 mode-0 比對通過。
-- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-23 08:51（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；範本測試沿用本機 2026-12-22 23:05 +0800 的完整驗證（輸入與環境相同）（2 秒）
+- `2026-12-22` 部署內容 `57b86e02dac4`：macOS 完整驗證 85／85 已登記，全套停用證明通過；Windows 部署驗證 18／18（2026-12-23）。已實跑下載並在空目錄安裝正式版，三工具全域 mode-0 比對通過。
+- 交棒提交的驗證（`handoff` 自動填，不手寫）：Windows 2026-12-23 09:01（+08），`--staged` 判定：通過——交接文件檢查，其他項目沒查（1 秒）
 - 未驗證：
-  - 五項修正與新流程的 Windows 部署驗證、三工具真實新對話完成建制及明示「讀 handoff skill，走模式 0 建制」。
+  - Windows 三工具新對話載入新版全域 skill；三工具真實新對話完成建制及明示「讀 handoff skill，走模式 0 建制」。
   - 驗證器提醒：`42c80e4`、`1fbd8cb` 自稱純文字校正，未逐筆核對有沒有改到規範。
   - 真實新 session 套用只讀交棒。
   - `2026-12-18.4` 新 hook 在真實工具裡擋下串接推送、放行只提到 push 的提交（只在驗證器的情境裡測過）。
