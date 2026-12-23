@@ -1,7 +1,7 @@
 # HANDOFF — 工作交接狀態
 
-- **交接時間**：2026-12-23 10:55（+08）
-- **交棒者**：Claude Code／Mac（`v2026-12-23` 已發布，7 個專案已同步）
+- **交接時間**：2026-12-23 11:06（+08）
+- **交棒者**：Claude Code／Windows（Windows 全域 skill 已改裝成 `2026-12-23`，其餘待辦在 Mac 做）
 
 ## 任務目標
 
@@ -11,14 +11,14 @@
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：無。
-- **工作中**：Windows ／ Claude Code ／ ㊣　12.23.11｜待指派｜工作中｜交棒0次（開工 2026-12-23 11:04 +08）
+- **工作中**：無（已交棒）
 - **骨架版本**：`2026-12-23`
 - Mac mini：Python 3.15.2、uv、.venv、Codex CLI 0.174.0、agy CLI 1.5.25；Claude Code CLI 2.1.353 只在 App 內（`CLAUDE_CODE_EXECPATH`），handoff-ab 的 `claude-config` 登入到 2027-01-08。MacBook Pro：Python 3.13.7、Codex CLI 0.177.4 上次未登入。Windows 11：python 3.13.15，`python3` 由轉接檔提供（見 repo 外成果），Codex CLI 0.174.0，agy CLI 1.6.0。
 
 ## 目前進度
 
 - [制度過時審查](docs/check/制度過時審查_2026-12-23.md)第 1–7 項已改進 repo，第 8 項延到下次改 Codex 接線（實施計畫「暫緩與另案」）。
-- `v2026-12-23` 已發布（Q144 的 push hook、Q145 的 handoff 文字精簡、全域 skill 改裝兩份；`CHANGELOG.md`、`docs/releases.json`），7 個已部署專案都已同步並確認。
+- `v2026-12-23` 已發布（Q144 的 push hook、Q145 的 handoff 文字精簡、全域 skill 改裝兩份；`CHANGELOG.md`、`docs/releases.json`），7 個已部署專案都已同步並確認，Mac 與 Windows 的全域 skill 都已改裝。
 - 2026-12-22 Mac Codex Desktop 0.179.0 空目錄單說「建制」未達成（1 次）：沒讀技能就詢問範圍。
 
 ## 未完成／下一步
@@ -48,8 +48,8 @@
 ## 專案驗證與期望快照
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
-- 已發布版 `v2026-12-23`（標籤指 `aa7c586`）部署內容 `abb33b3ac4e6`：macOS 完整驗證 85／85（2026-12-23），現在只剩 1 項提醒（約束文件歷史配對）；Windows 部署驗證 18／18（2026-12-23）；GitHub 標籤的 `bootstrap.py` SHA-256 相符。
-- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-23 10:55（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；範本測試沿用本機 2026-12-23 10:46 +0800 的完整驗證（輸入與環境相同）（1 秒）
+- 已發布版 `v2026-12-23`（標籤指 `aa7c586`）部署內容 `abb33b3ac4e6`：macOS 完整驗證 85／85（2026-12-23），現在只剩 1 項提醒（約束文件歷史配對）；Windows 部署驗證 18／18（2026-12-23）；GitHub 標籤的 `bootstrap.py` SHA-256 相符。Windows 單獨跑「全域 handoff skill 跟範本同版」：通過（2026-12-23）。
+- 交棒提交的驗證（`handoff` 自動填，不手寫）：Windows 2026-12-23 11:06（+08），`--staged` 判定：通過——交接文件檢查，其他項目沒查（1 秒）
 - 未驗證：
   - 2026-12-22 全面檢查沒看：`experiments/` 程式、封存區；`kit.md` 與實施計畫只搜關鍵字。
   - Q144 的新條件：Windows 與三個工具內實推（25／F10b 因此改判未驗證），實推要先取得使用者批准。
