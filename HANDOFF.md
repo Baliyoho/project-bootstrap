@@ -1,6 +1,6 @@
 # HANDOFF — 工作交接狀態
 
-- **交接時間**：2026-12-23 10:20（+08）
+- **交接時間**：2026-12-23 10:27（+08）
 - **交棒者**：Claude Code／Mac（`fix/push-claim` 已跳版 `2026-12-23`、macOS 驗過，等 Windows 部署驗證）
 
 ## 任務目標
@@ -11,7 +11,7 @@
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：`fix/push-claim`。
-- **工作中**：Mac ／ Claude Code ／ ㊣　12.23.10｜發布推送標記｜工作中｜交棒0次（開工 2026-12-23 10:21 +08）
+- **工作中**：無（已交棒）
 - **骨架版本**：`2026-12-23`
 - Mac mini：Python 3.15.2、uv、.venv、Codex CLI 0.174.0、agy CLI 1.5.25；Claude Code CLI 2.1.353 只在 App 內（`CLAUDE_CODE_EXECPATH`），handoff-ab 的 `claude-config` 登入到 2027-01-08。MacBook Pro：Python 3.13.7、Codex CLI 0.177.4 上次未登入。Windows 11：python 3.13.15，`python3` 由轉接檔提供（見 repo 外成果），Codex CLI 0.174.0，agy CLI 1.6.0。
 
@@ -52,7 +52,7 @@
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
 - 待發布版 `2026-12-23`（`94e1369`）部署內容 `abb33b3ac4e6`：macOS 完整驗證 85／85（2026-12-23），2 項提醒（約束文件歷史配對、全域 skill 跟範本不同，後者發布後改裝就會消失）；Windows 部署驗證還沒有紀錄。
 - 已發布版 `v2026-12-22` 部署內容 `57b86e02dac4`：macOS 85／85、Windows 部署驗證 18／18（2026-12-23）；GitHub 標籤的 `bootstrap.py` SHA-256 相符。
-- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-23 10:20（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；範本測試沿用本機 2026-12-23 10:08 +0800 的完整驗證（輸入與環境相同）（1 秒）
+- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-23 10:27（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；範本測試沿用本機 2026-12-23 10:26 +0800 的完整驗證（輸入與環境相同）（1 秒）
 - 未驗證：
   - 2026-12-22 全面檢查沒看：`experiments/` 程式、封存區；`kit.md` 與實施計畫只搜關鍵字。
   - Q144 的新條件：Windows 與三個工具內實推（25／F10b 因此改判未驗證），實推要先取得使用者批准。
