@@ -11,6 +11,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import unicodedata
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -39,7 +40,7 @@ HANDOFF = '''# HANDOFF
 '''
 FAKE_VERIFY = "import sys\nprint('判定：假的')\nsys.exit(0)\n"
 QUIET = ('幫我看一下這個函式', '現在交接棒的優化成果如何？', '接棒要怎麼做？', '先查交棒那 26 秒', '接棒流程改好了',
-         '接棒，只讀就好', '接棒，先不要推標記', '可以交棒了嗎', '不要交棒', '你剛剛交棒的時候漏了一項，補上去')
+         '接棒，只讀就好', '接棒，先不要推標記', 'readme 是不是少了基本指令？ 例如 接棒、交棒、自檢', '可以交棒了嗎', '不要交棒', '你剛剛交棒的時候漏了一項，補上去')
 
 
 class HandoffTurnTests(unittest.TestCase):
@@ -110,7 +111,8 @@ class HandoffTurnTests(unittest.TestCase):
         given = self.say('接棒')
         self.assertRegex(given['sessionTitle'], r'^㊣　\d\d\.\d\d\.\d\d｜待指派｜工作中｜交棒0次$')
         self.assertIn(' ／ Claude Code ／ ' + given['sessionTitle'] + '（開工 ', self.busy())
-        for part in ('- 舊待辦：很長的一行', '判定：假的', '不呼叫工具', 'session：' + given['sessionTitle']):
+        for part in ('- 舊待辦：很長的一行', '判定：假的', '不呼叫工具', 'session：' + given['sessionTitle'],
+                     '把 self 改成「%s」' % given['sessionTitle']):
             self.assertIn(part, given['additionalContext'])
         for part in ('[handoff-steps]', '[next]'):     # 這兩段由 hook 自己給，不重複放
             self.assertNotIn(part, given['additionalContext'])
@@ -172,6 +174,15 @@ class HandoffTurnTests(unittest.TestCase):
 
     def test_resumed_session_keeps_its_name_and_count(self):
         self.assertEqual(self.say('接棒', session_title='↗　12.01.09｜舊主題｜已交棒｜交棒2次')['sessionTitle'],
+                         '㊣　12.01.09｜舊主題｜工作中｜交棒2次')
+
+    def test_name_rewritten_by_the_desktop_app_is_still_recognised(self):
+        title = self.say('接棒')['sessionTitle']
+        shown = unicodedata.normalize('NFKC', title)      # 桌面 App 實際存下來的樣子（2026-12-23）
+        self.assertTrue(shown.startswith('正 '), shown)
+        given = self.say('交棒', session_title=shown)['additionalContext']
+        self.assertIn('↗　%s｜<主題，10 字內>｜已交棒｜交棒1次' % title[2:10], given)
+        self.assertEqual(handoff_turn.working_title('↗ 12.01.09|舊主題|已交棒|交棒2次', ''),
                          '㊣　12.01.09｜舊主題｜工作中｜交棒2次')
 
     def test_free_marker_means_read_only_handoff(self):

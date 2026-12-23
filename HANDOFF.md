@@ -55,7 +55,7 @@
 - 分支 `feat/decisions-doc`（部署內容 `32c20b9f6d5a`）：macOS 完整驗證 85／85（2026-12-23），提醒同上 1 項；受影響的停用證明 10 筆有效、接線 2 筆重跑有效，全套沒跑。
 - 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-23 15:36（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；範本測試沿用本機 2026-12-23 15:33 +0800 的完整驗證（輸入與環境相同）（1 秒）
 - 未驗證：
-  - `feat/decisions-doc`：hook 接棒交棒的真實省量、桌面 App 接棒時自動改名、Windows 與 Codex 的效果；Windows 部署驗證、全套停用證明、`tools/f46_parity.py` 修好後整套重跑（反例與最後一段分開跑過）、真實專案照骨架建 `docs/decisions.md`。
+  - `feat/decisions-doc`：hook 接棒交棒的真實省量（各只 1 輪）、改名修好後的效果、Windows 與 Codex；Windows 部署驗證、全套停用證明、`tools/f46_parity.py` 修好後整套重跑（反例與最後一段分開跑過）、真實專案照骨架建 `docs/decisions.md`。
   - 全面檢查與自檢都沒看：`experiments/` 程式、封存區；自檢沒讀完的見報告「未驗證範圍」。
   - Q144 的新條件：Windows 與三個工具內實推（25／F10b 因此改判未驗證），實推要先取得使用者批准。
   - 新的全域位置 `~/.agents/skills/handoff/`：macOS 與 Windows 的 Codex CLI 已用 `codex debug prompt-input` 核對會列出；Codex App、Antigravity 未驗證。

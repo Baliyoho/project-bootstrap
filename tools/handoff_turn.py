@@ -28,13 +28,15 @@ RENAME = 'mcp__ccd_session_mgmt__set_session_title'
 LIMIT = 9500
 TAKEOVER_SECONDS = 170      # 比 settings.json 給這支 hook 的 180 秒短，逾時才有機會說明
 SPLIT = r'[，,。.、；;：:！!\s]+'
-TITLE = re.compile(r'^[㊣↗]　(\d\d\.\d\d\.\d\d)｜([^｜]*)｜[^｜]*｜交棒(\d+)次$')
+# 桌面 App 會把 hook 設的名稱轉成半形（㊣→正、全形空格→空格、｜→|），用改名工具設的則照原樣；兩種都要認得。
+TITLE = re.compile(r'^[㊣正↗][　 ](\d\d\.\d\d\.\d\d)[｜|]([^｜|]*)[｜|][^｜|]*[｜|]交棒(\d+)次$')
 
 
 def classify(prompt):
     """→ ('takeover', 同一則交代的工作)、('handoff', 是不是只說交棒) 或 None。"""
     text = prompt.strip()
-    if not text or re.search(r'[？?]$|[嗎呢]$', text):
+    # 問號在中間也算提問（「少了基本指令？例如 接棒、交棒」）；誤放過只是交給模型自己做，誤認會叫模型去交棒。
+    if not text or re.search(r'[？?]|[嗎呢]$', text):
         return None
     found = re.match(r'(?:請|先|請先)?接棒吧?(?:%s(.*))?$' % SPLIT, text, re.S)
     if found:
@@ -114,14 +116,15 @@ def takeover(data, rest):
             '照 AGENTS.md 共用規則 4 判讀，處理好再自己跑專用規則 7 的指令。\n', output, 'HANDOFF.md'))
     known.setdefault('sessions', {})[session] = claim
     save(known)
-    head = ('[接棒] hook 已接棒完成：開工標記「%s」已推上，session 名已設好。不要再跑 takeover、讀 HANDOFF.md 或改名。\n' % claim)
+    head = ('[接棒] hook 已接棒完成：開工標記「%s」已推上，session 名已設好。不要再跑 takeover 或讀 HANDOFF.md。\n' % claim)
     if rest:
         head += ('使用者同一則訊息還交代了工作，直接開始做；接棒回報（驗證判定、跟快照不同的地方、session 名）併進做完時的回報。\n')
     else:
         head += ('這一輪只寫回報，不呼叫工具、不開任務清單、不用 wrap_up（AGENTS.md 例外 5）。' + rh.REPORT
                  + '最後一行寫 session：%s\n' % title)
-    head += ('之後第一次用工具時，同一則訊息順便用 ToolSearch 載入 %s，交棒時才不必多一趟。'
-             '使用者說交棒時 hook 會印步驟；沒印就照 tools/repo_handoff.py 的 HANDOFF_STEPS。\n' % RENAME)
+    head += ('之後第一次用工具時，同一則訊息順便用 ToolSearch 載入 %s；再下一次用工具時，順便用它把 self 改成「%s」'
+             '（主題還是「待指派」就換成這次的工作，10 字內），因為桌面 App 會把 hook 設的名稱轉成半形。都不要為此多回一次話。'
+             '使用者說交棒時 hook 會印步驟；沒印就照 tools/repo_handoff.py 的 HANDOFF_STEPS。\n' % (RENAME, title))
     return context('UserPromptSubmit', fit(head, output, 'HANDOFF.md'), sessionTitle=title)
 
 

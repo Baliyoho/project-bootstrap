@@ -68,6 +68,12 @@ class TurnsTest(unittest.TestCase):
             [row] = m.session_turns()
             self.assertEqual((row['responses'], row['seconds']), (1, 5))
 
+    def test_turn_ended_by_a_hook_lasts_until_the_hook(self):
+        stopped = {'type': 'attachment', 'timestamp': at(13), 'attachment': {'type': 'hook_stopped_continuation'}}
+        for extra, seconds in (([stopped], 13), ([], 5)):      # 被使用者中斷的工具結果不算
+            self.put('aaaaaaaa', [user(0, '交棒'), reply(5, 'r1'), user(12, RESULT), *extra])
+            self.assertEqual([r['seconds'] for r in m.session_turns()], [seconds])
+
     def test_forked_copy_is_counted_once_keeping_the_fuller_one(self):
         rows = [user(0, '接棒'), reply(5, 'r1'), reply(9, 'r2')]
         self.put('aaaaaaaa', rows)
