@@ -102,7 +102,8 @@ Python 版本下限：兩支維護工具、安裝程式與開發環境都是 3.1
 
 兩層（2026-12-10 Q79，AGENTS.md 專用規則 7）：快速驗證每次跑上表查本 repo 現況與範本文字的項目；完整驗證另跑
 `PLAN` 標 `tier='full'` 的範本情境、昂貴的反例與全套測試，只在輸入（扣掉 `FULL_INPUT_EXEMPT` 的檔）或環境版本跟本機
-上次完整驗證通過時不同、或加 `--full` 時跑。紀錄在 `.git/verify-bootstrap-full.json`，只在本機。
+任何一次完整驗證通過時都不同、或加 `--full` 時跑。最近幾次通過的紀錄在 `.git/verify-bootstrap-full.json`，只在本機；
+留幾次是為了在分支之間切換時不必重跑。
 
 部署驗證（2026-12-14 Q94）：只跑 `PLAN` 標 `deployed=True` 的步驟與 `run_tests.DEPLOYED_TESTS`，每次都真的跑、不沿用，也不寫
 完整驗證的本機紀錄；結果由 `tools/deploy_records.py` 記錄。不查本 repo 的文件、同步工具與檢查程式自己的反例，那些只在 macOS 驗。
@@ -283,6 +284,7 @@ def step_function(name):
 
 FULL_ONLY = frozenset(step.name for step in PLAN if step.tier == 'full')
 FULL_STAMP = 'verify-bootstrap-full.json'
+FULL_STAMPS_KEPT = 8
 
 
 def verify_jobs():
@@ -392,18 +394,31 @@ def why_full(stamp, inputs, env):
     if not isinstance(stamp, dict):
         return '這台機器沒有完整驗證通過的紀錄'
     if stamp.get('inputs') != inputs:
-        return '範本或工具的程式跟本機上次完整驗證通過時不同'
+        return '範本或工具的程式跟本機完整驗證通過過的都不同'
     if stamp.get('env') != env:
         changed = sorted(k for k in set(env) | set(stamp.get('env') or {}) if (stamp.get('env') or {}).get(k) != env.get(k))
         return '環境跟上次不同：' + '、'.join(changed)
     return None
 
 
-def read_stamp(path):
+def read_stamps(path):
+    """本機完整驗證通過的紀錄，舊的在前；讀不懂當成沒有。2026-12-23 以前只存一筆，也認。"""
     try:
-        return json.loads(path.read_text(encoding='utf-8'))
+        rows = json.loads(path.read_text(encoding='utf-8'))
     except (OSError, ValueError, AttributeError):
-        return None
+        return []
+    return [row for row in (rows if isinstance(rows, list) else [rows]) if isinstance(row, dict)]
+
+
+def pick_stamp(stamps, inputs, env):
+    """輸入與環境都相同的那一筆；沒有就給最近一筆，讓 why_full 說出差在哪。"""
+    same = [row for row in stamps if why_full(row, inputs, env) is None]
+    return (same or stamps or [None])[-1]
+
+
+def add_stamp(stamps, row):
+    kept = [old for old in stamps if (old.get('inputs'), old.get('env')) != (row['inputs'], row['env'])]
+    return (kept + [row])[-FULL_STAMPS_KEPT:]
 
 
 def run_checks(dest, tmp):
@@ -579,7 +594,7 @@ def main():
     RUN.full_completed = False
     inputs, env = full_inputs_digest(), environment_fingerprint()
     stamp_path = full_stamp_path()
-    stamp = read_stamp(stamp_path) if stamp_path else None
+    stamp = pick_stamp(read_stamps(stamp_path) if stamp_path else [], inputs, env)
     reason = '加了 --full' if args.full else why_full(stamp, inputs, env)
     RUN.full = args.deployed or (reason is not None and not args.quick)
     if args.deployed:
@@ -626,8 +641,9 @@ def main():
         return 1
     if RUN.full:
         if RUN.full_completed and stamp_path and inputs and inputs == full_inputs_digest():
-            stamp_path.write_text(json.dumps({'inputs': inputs, 'env': env, 'at': datetime.datetime.now().astimezone()
-                                              .strftime('%Y-%m-%d %H:%M %z')}, ensure_ascii=False), encoding='utf-8')
+            row = {'inputs': inputs, 'env': env, 'at': datetime.datetime.now().astimezone().strftime('%Y-%m-%d %H:%M %z')}
+            stamp_path.write_text(json.dumps(add_stamp(read_stamps(stamp_path), row), ensure_ascii=False),
+                                  encoding='utf-8')
         print('判定：通過——範本驗證 %d 項全部通過' % len(results))
         return 0
     print('判定：通過——快速驗證 %d 項全部通過；範本測試沿用本機 %s 的完整驗證（輸入與環境相同）'

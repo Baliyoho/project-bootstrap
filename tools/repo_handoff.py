@@ -11,10 +11,13 @@
 --claim 是開工時寫進「工作中」的完整身分，三段都要有。commit 與 handoff 拿它跟 origin 上的「工作中」去掉「（開工 …）」
   之後逐段比對，完全相同才往下做；空白、缺段、只是其中一部分都停（共用規則 1、13）。
 
-takeover：fetch 一次，印 git 狀態、origin 上的 HANDOFF.md 全文；本機跟 origin 一致、工作樹乾淨時接著跑驗證器
-  （--quiet），印結束碼與秒數。不加 --claim 時只讀，不 pull、不寫檔。結束碼：驗證器的結束碼；git 狀態不正常或
+takeover：fetch 一次，印 git 狀態、origin 上的 HANDOFF.md 全文與「懸置事項」列的 Q 在待決事項裡的內容；本機跟 origin
+  一致、工作樹乾淨時接著跑驗證器（--quiet），印結束碼與秒數。接棒需要的都在這一次輸出裡，不必先讀別的檔。
+  不加 --claim 時只讀，不換分支、不 pull、不寫檔。結束碼：驗證器的結束碼；git 狀態不正常或
   fetch 失敗是 3，這時沒跑驗證器。判讀與要不要停下來交給 AGENTS.md 共用規則 3、4。
-  --claim：驗證器跑完（不論結果，接棒驗證只記錄不修）且 origin 上的「工作中」是「無（已交棒）」時，把那一行改成
+  --claim：工作樹乾淨、本機沒有領先、origin 上的「工作中」是空的時候，先換到「工作分支」寫的分支並快轉到 origin
+  （只用 git switch 與 merge --ff-only），用快轉後的程式從頭跑一次；換不過去就停。其他情形不動，照上面停下。
+  驗證器跑完（不論結果，接棒驗證只記錄不修）且 origin 上的「工作中」是「無（已交棒）」時，把那一行改成
   「<給的字>（開工 <當下時間>）」，只提交 HANDOFF.md 並 push，不跑驗證器（專用規則 7）。origin 上是別人就停、不寫。
   寫成功後印一行 [next]：改 session 名跟接棒回報同一次送出，不要為了改名多回一次話。
 commit：fetch 確認本機不落後、origin 上的「工作中」是 --claim 給的身分；逐檔 git add 指定的檔（不用 -A），staged 清單裡有沒指定的檔就停；印 staged 清單；
@@ -28,7 +31,7 @@ handoff：交棒提交。fetch 確認本機不落後、origin 上的「工作中
   會跑 --staged 驗證）。其他欄位由呼叫者先改好。origin 上不是自己就停、不改檔；HANDOFF.md 太大、
   沒留下寫開工標記的空間也停、不改檔。
   驗證通過後把判定寫進 HANDOFF.md 的「交棒提交的驗證」那一行（沒有就加在「驗證指令」下一行），重新 stage，
-  再跑一次 --staged（輸入沒變，走快速驗證），過了才 commit：提交的內容一定是驗證過的那份。
+  再跑一次 --staged（輸入沒變，走快速驗證；過了只印一行），過了才 commit：提交的內容一定是驗證過的那份。
   重跑時 HEAD 已是本 session 的交棒 commit（把 --claim 的「工作中」改回已交棒的那個）：還沒推上且工作樹乾淨、
   origin 上仍是自己，就只重推同一個 commit，不另提交、不再驗證；origin 已是它，就回報已交棒完成。工作樹不乾淨就停。
 
@@ -52,6 +55,8 @@ import deploy_records  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 STOP = 3
+SETTLED = 'REPO_HANDOFF_SETTLED'     # 接棒換過分支或快轉過、正在重跑；一次接棒只換一次，不來回跳
+QUESTIONS = 'docs/design/open-questions.md'
 WINDOWS = os.name == 'nt'
 # Windows 上的 session 只能提交這些：交接文件、部署驗證的紀錄、產品實測（handoff-ab）的結果。
 WINDOWS_FILES = ('HANDOFF.md', deploy_records.RECORDS, 'experiments/handoff-ab/cells.json',
@@ -89,13 +94,19 @@ def state():
     if git('fetch', '--quiet', 'origin').returncode:
         print('[git] fetch origin 失敗：不知道本機是不是最新')
         return None
-    counts = git('rev-list', '--left-right', '--count', 'origin/%s...HEAD' % branch)
-    if counts.returncode:
+    counts = left_right(branch)
+    if counts is None:
         print('[git] origin 上沒有分支 %s' % branch)
         return None
-    behind, ahead = (int(n) for n in counts.stdout.split())
+    behind, ahead = counts
     dirty = [line for line in git('status', '--porcelain', '--untracked-files=all').stdout.splitlines() if line]
     return branch, behind, ahead, dirty
+
+
+def left_right(branch):
+    """→ (本機落後, 領先)，跟 origin 同名分支比；origin 上沒有這條分支回傳 None。"""
+    counts = git('rev-list', '--left-right', '--count', 'origin/%s...HEAD' % branch)
+    return None if counts.returncode else tuple(int(n) for n in counts.stdout.split())
 
 
 def busy_lines(text):
@@ -143,13 +154,14 @@ def why_verify(staged, force):
     return None
 
 
-def verify(*extra):
-    """→ (結束碼, 判定那一行去掉「判定：」, 秒數)。"""
+def verify(*extra, brief=False):
+    """→ (結束碼, 判定那一行去掉「判定：」, 秒數)。brief：過了就只印結束碼那一行。"""
     began = time.monotonic()
     done = subprocess.run([sys.executable, '-X', 'utf8', 'tools/verify_bootstrap.py', '--quiet', *extra],
                           cwd=ROOT, capture_output=True, text=True, encoding='utf-8', errors='replace')
     kept = [line for line in done.stdout.splitlines() if line.strip() and not line.startswith('重生骨架於')]
-    print('\n'.join(kept))
+    if not brief or done.returncode:
+        print('\n'.join(kept))
     if done.stderr.strip():
         print(done.stderr.strip())
     seconds = time.monotonic() - began
@@ -197,6 +209,57 @@ def windows_deploy_check():
     return code
 
 
+def work_branch(text):
+    """HANDOFF.md 的「工作分支」寫的分支名；寫「無」或讀不出來回傳 None。"""
+    rows = [line.partition('：')[2].strip() for line in text.splitlines() if '**工作分支**' in line]
+    if len(rows) != 1 or rows[0].startswith('無'):
+        return None
+    name = re.search(r'`([^`\s]+)`', rows[0])
+    return name.group(1).split('@')[0] if name else None
+
+
+def settle(branch, behind, ahead, dirty):
+    """接棒（--claim）前把本機帶到該做事的地方：換到「工作分支」、快轉到 origin。→ 動過沒有；換不過去回傳 None。
+
+    只在工作樹乾淨、沒有領先、origin 上的「工作中」是空的時候動，其他情形留給 takeover 照舊停下。"""
+    if dirty or ahead or not is_free(origin_busy(branch)):
+        return False
+    wanted = work_branch(git('show', 'origin/%s:HANDOFF.md' % branch).stdout)
+    moved = False
+    if wanted and wanted != branch:
+        if os.environ.get(SETTLED):
+            print('[branch] 停：已經換到 %s，它的 HANDOFF.md 又把「工作分支」寫成 %s；沒寫開工標記' % (branch, wanted))
+            return None
+        switched = git('switch', '--quiet', wanted)
+        if switched.returncode:
+            print('[branch] 停：HANDOFF.md 的「工作分支」是 %s，換不過去：%s；沒寫開工標記'
+                  % (wanted, switched.stderr.strip()))
+            return None
+        print('[branch] 已從 %s 換到「工作分支」%s' % (branch, wanted))
+        branch, moved = wanted, True
+        counts = left_right(branch)
+        if counts is None:
+            print('[branch] 停：origin 上沒有分支 %s；沒寫開工標記' % branch)
+            return None
+        behind, ahead = counts
+    if behind and not ahead and is_free(origin_busy(branch)):
+        news = out('log', '--oneline', '-10', 'HEAD..origin/' + branch)
+        out('merge', '--ff-only', '--quiet', 'origin/' + branch)
+        print('[git] 本機落後 %d 個 commit，已快轉：\n%s' % (behind, news))
+        moved = True
+    return moved
+
+
+def pending_questions(text):
+    """HANDOFF.md「懸置事項」列到的 Q，各印待決事項那一節，省得接棒後再開檔。"""
+    hanging = text.partition('\n## 懸置事項')[2]
+    source = git('show', 'HEAD:' + QUESTIONS).stdout
+    for number in dict.fromkeys(re.findall(r'Q\d+', hanging)):
+        found = re.search(r'^### %s\b.*?(?=^#{2,3} |\Z)' % number, source, re.M | re.S)
+        if found:
+            print('[pending] %s：\n%s' % (QUESTIONS, re.sub(r'\n{2,}', '\n', found.group(0)).rstrip()))
+
+
 def takeover(args):
     mine = identity(args.claim) if args.claim is not None else None
     if args.claim is not None and mine is None:
@@ -205,13 +268,23 @@ def takeover(args):
     if now is None:
         return STOP
     branch, behind, ahead, dirty = now
+    if mine is not None:
+        moved = settle(branch, behind, ahead, dirty)
+        if moved is None:
+            return STOP
+        if moved:       # 快轉後這支程式與驗證器都可能換了版本，用新的從頭跑
+            sys.stdout.flush()
+            return subprocess.run([sys.executable, '-X', 'utf8', __file__, *sys.argv[1:]],
+                                  env=dict(os.environ, **{SETTLED: '1'})).returncode
     print('[git] 分支 %s；本機落後 origin %d 個 commit、領先 %d 個；HEAD %s，origin %s' % (
         branch, behind, ahead, out('rev-parse', '--short', 'HEAD'), out('rev-parse', '--short', 'origin/' + branch)))
     print('[git] 未提交或未追蹤 %d 個檔%s' % (len(dirty), ('：' + '；'.join(dirty[:10])) if dirty else ''))
     print('[git] 最近 commit（origin）：')
     print(out('log', '--oneline', '-3', 'origin/' + branch))
     print('[handoff] 以下是 origin/%s 的 HANDOFF.md' % branch)
-    print(git('show', 'origin/%s:HANDOFF.md' % branch).stdout.rstrip())
+    text = git('show', 'origin/%s:HANDOFF.md' % branch).stdout
+    print(text.rstrip())
+    pending_questions(text)
     print(deploy_records.describe(ROOT))
     if behind or ahead or dirty:
         print('[verify] 沒跑：本機跟 origin 不一致或有未提交的檔，先依共用規則 4 判讀'
@@ -241,7 +314,7 @@ def takeover(args):
         return pushed
     if WINDOWS:
         code = windows_deploy_check()
-    print('[next] 開工標記已推上：改 session 名（共用規則 15）跟接棒回報同一次送出，不要為了改名多回一次話')
+    print(NEXT_TAKEOVER)
     return code
 
 
@@ -363,6 +436,10 @@ def handoff(args):
     return code
 
 
+NEXT_TAKEOVER = (
+    '[next] 開工標記已推上：改 session 名（共用規則 15）跟接棒回報同一次送出，不要為了改名多回一次話。\n'
+    '[next] 回報寫給沒看過 HANDOFF.md 的人，800 字以內：現況、驗證判定、跟快照不同的地方、等使用者決定的事；'
+    '這次才發現證據不足的逐項寫，快照本來就列的未驗證寫項數並連到 HANDOFF.md。沒有不一致就不必再查別的檔。')
 NEXT_HANDOFF = '[next] push 成功：照共用規則 15 把 session 名改成 ↗、交棒次數加 1，跟交棒回報同一次送出'
 
 
@@ -463,7 +540,7 @@ def publish(branch, files, message, force, record=None):
                 print('[git] git add HANDOFF.md 失敗')
                 return STOP
             print('[verify] HANDOFF.md 寫了驗證結果，再驗證一次提交的內容')
-            code = verify(*flags)[0]
+            code = verify(*flags, brief=True)[0]
             if code:
                 print('[commit] 驗證沒過，沒有 commit；staged 保留')
                 return code

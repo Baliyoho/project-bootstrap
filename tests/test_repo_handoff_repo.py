@@ -225,6 +225,84 @@ class RepoHandoffTests(unittest.TestCase):
         self.assertEqual(self.git(self.origin, 'rev-parse', 'main'), before)
         self.assertEqual(self.git(self.work, 'status', '--porcelain'), '')
 
+    def peer_push(self, branch, text, name='HANDOFF.md'):
+        """另一台機器在 branch 推一個 commit。"""
+        peer = self.tmp / 'peer'
+        if not peer.exists():
+            self.git(self.tmp, 'clone', '-q', str(self.origin), str(peer))
+            self.git(peer, 'config', 'user.name', 't')
+            self.git(peer, 'config', 'user.email', 't@example.invalid')
+        self.git(peer, 'switch', '-q', '-C', branch)
+        (peer / name).parent.mkdir(parents=True, exist_ok=True)
+        (peer / name).write_text(text, encoding='utf-8')
+        self.git(peer, 'add', name)
+        self.git(peer, 'commit', '-qm', 'peer ' + branch)
+        self.git(peer, 'push', '-q', 'origin', branch)
+
+    def test_takeover_claim_fast_forwards_first(self):
+        self.peer_push('main', '- 新的一行\n- **工作中**：無（已交棒）\n')
+        done = self.run_tool('takeover', '--claim', ME)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn('已快轉', done.stdout)
+        self.assertEqual(self.calls(), ['--quiet'])
+        remote = self.git(self.origin, 'show', 'main:HANDOFF.md')
+        self.assertIn('新的一行', remote)
+        self.assertIn(ME, remote)
+
+    def test_takeover_claim_switches_to_the_work_branch(self):
+        self.peer_push('feat/x', '- **工作分支**：`feat/x`（說明）\n- **工作中**：無（已交棒）\n')
+        self.peer_push('main', '- **工作分支**：`feat/x`\n- **工作中**：無（已交棒）\n')
+        before = self.git(self.origin, 'rev-parse', 'main')
+        done = self.run_tool('takeover', '--claim', ME)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        # 開場時本機的 main 還是舊的：以 origin 那份的「工作分支」為準
+        self.assertEqual(self.git(self.work, 'rev-parse', '--abbrev-ref', 'HEAD'), 'feat/x')
+        self.assertIn(ME, self.git(self.origin, 'show', 'feat/x:HANDOFF.md'))
+        self.assertEqual(self.git(self.origin, 'rev-parse', 'main'), before)
+
+    def test_takeover_claim_stops_on_missing_or_circular_work_branch(self):
+        self.peer_push('main', '- **工作分支**：`feat/gone`\n- **工作中**：無（已交棒）\n')
+        done = self.run_tool('takeover', '--claim', ME)
+        self.assertEqual(done.returncode, 3, done.stdout)
+        self.assertIn('換不過去', done.stdout)
+        self.peer_push('feat/gone', '- **工作分支**：`main`\n- **工作中**：無（已交棒）\n')
+        done = self.run_tool('takeover', '--claim', ME)
+        self.assertEqual(done.returncode, 3, done.stdout)
+        self.assertIn('又把「工作分支」寫成', done.stdout)
+        self.assertEqual(self.calls(), [])
+        for branch in ('main', 'feat/gone'):
+            self.assertNotIn(ME, self.git(self.origin, 'show', branch + ':HANDOFF.md'))
+
+    def test_takeover_moves_nothing_when_unsafe_or_read_only(self):
+        """別人占用、本機有未提交的檔、本機領先、沒加 --claim：不快轉、不換分支、不寫標記。"""
+        before = self.git(self.work, 'rev-parse', 'HEAD')
+        self.peer_push('main', '- **工作分支**：`feat/x`\n- **工作中**：無（已交棒）\n')
+        self.assertEqual(self.run_tool('takeover').returncode, 3)
+        (self.work / 'note.txt').write_text('x', encoding='utf-8')
+        self.assertEqual(self.run_tool('takeover', '--claim', ME).returncode, 3)
+        self.assertEqual(self.git(self.work, 'rev-parse', 'HEAD'), before)
+        self.git(self.work, 'add', 'note.txt')
+        self.git(self.work, 'commit', '-qm', 'local')
+        ahead = self.git(self.work, 'rev-parse', 'HEAD')
+        self.assertEqual(self.run_tool('takeover', '--claim', ME).returncode, 3)
+        self.assertEqual(self.git(self.work, 'rev-parse', 'HEAD'), ahead)
+        self.git(self.work, 'switch', '-q', '-C', 'main', before)
+        self.peer_push('main', '- **工作中**：Mac ／ Codex ／ 別人（開工）\n')
+        done = self.run_tool('takeover', '--claim', ME)
+        self.assertEqual(done.returncode, 3, done.stdout)
+        self.assertEqual(self.git(self.work, 'rev-parse', 'HEAD'), before)
+        self.assertEqual(self.git(self.work, 'rev-parse', '--abbrev-ref', 'HEAD'), 'main')
+        self.assertEqual(self.calls(), [])
+
+    def test_takeover_prints_pending_questions(self):
+        self.peer_push('main', '## 已登記\n\n### Q7 要不要做\n\n- **選項**：甲乙\n\n### Q8 別的\n\n- 不相干\n',
+                       'docs/design/open-questions.md')
+        self.peer_push('main', '- **工作中**：無（已交棒）\n\n## 懸置事項（AI 勿自行處理）\n\n- Q7：要不要做。\n')
+        done = self.run_tool('takeover', '--claim', ME)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn('甲乙', done.stdout)
+        self.assertNotIn('不相干', done.stdout)
+
     def claimed_with_stamp(self):
         (self.work / 'HANDOFF.md').write_text(
             '- **交接時間**：2000-01-01 00:00（+08）\n- **工作中**：Mac ／ Claude Code ／ s1（開工）\n', encoding='utf-8')
