@@ -517,8 +517,35 @@ def step_version_check(work):
 REPO_START_HOOK = '.claude/hooks/repo-git-check.sh'
 REPO_PRE_PUSH_HOOK = '.claude/hooks/repo-pre-push.sh'
 REPO_AG_WRAP = '.claude/hooks/repo-ag-wrap.sh'
+# 接棒與交棒的 hook（AGENTS.md 例外 5）只接在 Claude Code：事件 → (matcher, 給腳本的參數)。
+REPO_TURN_HOOK = '.claude/hooks/repo-handoff-turn.sh'
+REPO_TURN_WIRING = {
+    'UserPromptSubmit': (None, 'prompt'),
+    'PreToolUse': ('mcp__ccd_session_mgmt__set_session_title', 'title'),
+    'PostToolUse': ('mcp__ccd_session_mgmt__set_session_title', 'title'),
+}
 REPO_CODEX_RULES = '.codex/rules/handoff.rules'
 REPO_WIRING = ('.claude/settings.json', '.codex/hooks.json', '.agents/hooks.json')
+
+
+def split_turn_hooks(rel, hooks):
+    """把接棒交棒的 hook 從 Claude Code 的接線拿出來單獨核對；→ (問題清單, 剩下的接線)。
+
+    少接一個不會報錯，只會靜靜退回多回話的流程；matcher 或參數錯會讓「推上後才改名」的守門失效。"""
+    problems, rest = [], {}
+    for event, groups in hooks.items():
+        mine = [g for g in groups or [] if REPO_TURN_HOOK in json.dumps(g.get('hooks') or [])]
+        others = [g for g in groups or [] if g not in mine]
+        if others or event not in REPO_TURN_WIRING:
+            rest[event] = others
+        if mine and event not in REPO_TURN_WIRING:
+            problems.append('%s 的 %s 不該接 %s' % (rel, event, REPO_TURN_HOOK))
+    for event, (matcher, word) in REPO_TURN_WIRING.items():
+        mine = [g for g in hooks.get(event) or [] if REPO_TURN_HOOK in json.dumps(g.get('hooks') or [])]
+        if len(mine) != 1 or mine[0].get('matcher') != matcher or len(mine[0]['hooks']) != 1 \
+                or not (mine[0]['hooks'][0].get('command') or '').endswith('%s" %s' % (REPO_TURN_HOOK, word)):
+            problems.append('%s 的 %s 沒有剛好一組接 %s %s（matcher %s）' % (rel, event, REPO_TURN_HOOK, word, matcher or '不寫'))
+    return problems, rest
 
 
 def repo_wiring_problems(root):
@@ -526,7 +553,8 @@ def repo_wiring_problems(root):
 
     這三份指向本 repo 自己的 `repo-*.sh`，跟範本的接線只是長得像，沒有 `source:` 標記、
     落後偵測看不到，這一項是唯一的守門人。SessionStart 只能指向 `repo-git-check.sh`、
-    PreToolUse 只能指向 `repo-pre-push.sh`，其他事件一律拒絕；被 sync_project.py 改成指向
+    PreToolUse 只能指向 `repo-pre-push.sh`，其他事件一律拒絕，只有 Claude Code 另接接棒交棒的
+    `repo-handoff-turn.sh`（split_turn_hooks）；被 sync_project.py 改成指向
     不存在的 `git-freshness.sh`／`pre-push-handoff.sh`／`ag-wrap.sh` 時，開場檢查會靜默失效。
     """
     problems, present = [], []
@@ -578,6 +606,9 @@ def repo_wiring_problems(root):
                         problems.append('%s 的 PreToolUse 沒有都經 %s 指向 repo-pre-push.sh' % (rel, REPO_AG_WRAP))
             continue
         hooks = data.get('hooks', {})
+        if rel == '.claude/settings.json':
+            wrong, hooks = split_turn_hooks(rel, hooks)
+            problems += wrong
         for event, groups in hooks.items():
             commands = [h.get('command', '') + ' ' + h.get('commandWindows', '')
                         for g in (groups or []) for h in (g.get('hooks') or [])]
@@ -593,7 +624,7 @@ def repo_wiring_problems(root):
             matchers = [g.get('matcher') for g in hooks.get('PreToolUse') or []]
             if matchers and any(m != 'Bash|PowerShell' for m in matchers):
                 problems.append('%s 的 PreToolUse matcher 不是 Bash|PowerShell（跟範本 3.9 不同）' % rel)
-    for rel in (REPO_START_HOOK, REPO_PRE_PUSH_HOOK, REPO_AG_WRAP):
+    for rel in (REPO_START_HOOK, REPO_PRE_PUSH_HOOK, REPO_AG_WRAP, REPO_TURN_HOOK):
         if not (root / rel).exists():
             problems.append('%s 不存在——接線指著一個不在的腳本' % rel)
     return problems, present
@@ -625,7 +656,7 @@ def step_repo_pre_push(dest, tmp):
                 edit[rel](data)
             (base / rel).parent.mkdir(parents=True, exist_ok=True)
             (base / rel).write_text(json.dumps(data, ensure_ascii=False), encoding='utf-8')
-        for rel in (REPO_START_HOOK, REPO_PRE_PUSH_HOOK, REPO_AG_WRAP):
+        for rel in (REPO_START_HOOK, REPO_PRE_PUSH_HOOK, REPO_AG_WRAP, REPO_TURN_HOOK):
             if rel not in drop:
                 (base / rel).parent.mkdir(parents=True, exist_ok=True)
                 (base / rel).write_text('#!/bin/sh\n', encoding='utf-8')
@@ -645,6 +676,11 @@ def step_repo_pre_push(dest, tmp):
         'PreToolUse 指向別支': {'.claude/settings.json': lambda d: d['hooks'].update(PreToolUse=handler('bash other.sh'))},
         'matcher 只剩 Bash': {'.claude/settings.json': lambda d: d['hooks'].update(PreToolUse=handler(push_cmd, 'Bash'))},
         '接回動作提醒的 PostToolUse': {'.claude/settings.json': lambda d: d['hooks'].update(PostToolUse=handler(push_cmd))},
+        '沒接接棒的 UserPromptSubmit': {'.claude/settings.json': lambda d: d['hooks'].pop('UserPromptSubmit')},
+        '改名守門的 matcher 錯': {'.claude/settings.json': lambda d: d['hooks']['PreToolUse'][-1].update(matcher='Bash')},
+        '接棒的 hook 接到別的事件': {'.claude/settings.json': lambda d: d['hooks'].update(Stop=d['hooks']['UserPromptSubmit'])},
+        'Codex 也接接棒的 hook': {'.codex/hooks.json': lambda d: d['hooks'].update(
+            UserPromptSubmit=handler('bash "%s" prompt' % REPO_TURN_HOOK))},
         'SessionStart 指向 push 前 hook': {'.claude/settings.json': lambda d: d['hooks'].update(SessionStart=handler(push_cmd))},
     }
     for name, edit in breakers.items():
@@ -654,9 +690,11 @@ def step_repo_pre_push(dest, tmp):
         issues.append('負向測試沒擋住：push 前 hook 腳本不存在')
     if not wiring(drop=(REPO_AG_WRAP,)):
         issues.append('負向測試沒擋住：Antigravity 轉接腳本不存在')
+    if not wiring(drop=(REPO_TURN_HOOK,)):
+        issues.append('負向測試沒擋住：接棒交棒的 hook 腳本不存在')
     record('FAIL' if issues else 'OK', '本 repo push 前 hook', '；'.join(issues) if issues else
            'repo-pre-push.sh 跟範本 3.11 逐位元組相同，三份接線的 PreToolUse 都指向它；接線守門 %d 個負向測試都擋住'
-           '（行為由「AI push 提醒情境」對部署 hook 實跑）' % (len(breakers) + 2))
+           '（行為由「AI push 提醒情境」對部署 hook 實跑）' % (len(breakers) + 3))
 
 
 def codex_rules_copy_problem(path, deployed):

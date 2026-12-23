@@ -39,11 +39,11 @@
 
 ## 專案專用
 
-上面標記間是範本共用制度副本；下為專用規則、例外與按需讀取，驗證器擋不到的寫在各條底下。[為什麼](docs/rationale.md#shared)
+標記間是範本共用制度副本；驗證器擋不到的寫在各條底下。[為什麼](docs/rationale.md#shared)
 
 ### 專用規則
 
-1. 本 repo 約束文件為 v4：[目標](docs/design/goal.md)最高，他檔不得牴觸；[需求](docs/design/requirements.md)與[設計原則](docs/design/principles.md)全文約束；[實施計畫](docs/design/implementation.md)只約束路線、暫緩與取捨，不約束步驟；[路線圖](docs/roadmap.md)只約束「分期與退出條件」，進度不約束；[範本說明](src/kit/kit.md)第 2 節（共用協作文件結構）整節約束，效力低於目標、原則與需求，衝突時問使用者；[名詞表](docs/glossary.md)只約束用語，不定規則。理由與依據、待決事項、歷史紀錄不是約束文件。要偏離須先經使用者在聊天中決定、改檔並同 commit 記進[歷史紀錄](docs/history.md)，AI 只提案。新增或改變需求先問；與本檔衝突即停下回報。
+1. 本 repo 約束文件為 v4：[目標](docs/design/goal.md)最高，他檔不得牴觸；[需求](docs/design/requirements.md)與[設計原則](docs/design/principles.md)全文約束；[實施計畫](docs/design/implementation.md)只約束路線、暫緩與取捨，不約束步驟；[路線圖](docs/roadmap.md)只約束「分期與退出條件」，進度不約束；[範本說明](src/kit/kit.md)第 2 節整節約束，效力低於目標、原則與需求，衝突時問使用者；[名詞表](docs/glossary.md)只約束用語，不定規則。理由與依據、待決事項、歷史紀錄不是約束文件。要偏離須先經使用者在聊天中決定、改檔並同 commit 記進[歷史紀錄](docs/history.md)，AI 只提案。新增或改變需求先問；與本檔衝突即停下回報。
     - 擋不到：改了約束文件卻沒記歷史。[為什麼](docs/rationale.md#rule-7)
 2. 根目錄 `archive/` 是冷區：平常不讀，要回溯先經使用者同意。
     - 擋不到：AI 自己開檔讀封存區。[為什麼](docs/rationale.md#doc-roles)
@@ -62,12 +62,14 @@
 
 1. 開場與 push 前 hook：偏離部署結構的 `git-freshness.sh`、`pre-push-handoff.sh`、`ag-wrap.sh`。本 repo 用 `.claude/hooks/repo-git-check.sh`、`repo-pre-push.sh`（兩支範本逐字副本）與 `repo-ag-wrap.sh`；重查開場事實跑 `repo-git-check.sh`。
     - 擋不到：照部署專案的習慣去跑不存在的 `git-freshness.sh`。[為什麼](docs/rationale.md#start)
-2. handoff skill 與文件檢查：偏離共用規則 14 的 skill 位置，以及必備的 `.bootstrap/handoff/`、其指標與文件檢查程式。本 repo 改讀全域 `~/.claude/skills/handoff/`（Codex 為 `~/.agents/skills/handoff/`），本機沒有就讀 [src/kit/files/.bootstrap/handoff/](src/kit/files/.bootstrap/handoff/SKILL.md.tmpl)，勿搬檔或憑記憶重刻；正常交棒照接棒時 `takeover` 印的交棒步驟做，`handoff` 停下、或有沒做完的工作要收時，才讀 handoff skill；文件檢查由專用規則 7 驗證入口做，補裝由使用者決定。
+2. handoff skill 與文件檢查：偏離共用規則 14 的 skill 位置，與必備的 `.bootstrap/handoff/`、其指標與文件檢查程式。本 repo 改讀全域 `~/.claude/skills/handoff/`（Codex 為 `~/.agents/skills/handoff/`），本機沒有就讀 [範本](src/kit/files/.bootstrap/handoff/SKILL.md.tmpl)，勿搬檔或憑記憶重刻；文件檢查由專用規則 7 驗證入口做，補裝由使用者決定。
     - 擋不到：全域副本比範本舊（驗證器只印提醒）、憑記憶重刻程序。[為什麼](docs/rationale.md#what)
-3. README 的協作方式：偏離「`README.md` 協作方式為產生區段」。本 repo `README.md` 照範本段落排，但協作方式手寫本 repo 版、不放標記；範本該段改了不必重貼，本 repo 改了自行核對指令與連結。
+3. README 的協作方式：偏離「`README.md` 協作方式為產生區段」。段落照範本排，但協作方式手寫本 repo 版、不放標記；範本該段改了不必重貼，本 repo 改了自行核對指令與連結。
     - 擋不到：協作方式寫的指令或文件過期。[為什麼](docs/rationale.md#readme)
 4. 覆核：偏離共用規則 1 的「工作中」與專用規則 7 的 Windows 限制。說「覆核」時不寫「工作中」，只提交 `docs/check/` 的報告；push hook 擋就停下問使用者。
     - 擋不到：順手改報告以外的檔。[為什麼](docs/rationale.md#self-check)
+5. 接棒與交棒：偏離共用規則 1、15 的做法。Claude Code 上說「接棒」「交棒」即授權 `repo-handoff-turn.sh` 推標記、改名、結束該輪；照它的步驟一次回話做完，不開任務清單、不另收尾；它沒輸出就照 `takeover` 印的步驟。步驟叫你讀才讀 handoff skill。
+    - 擋不到：模型沒照步驟一次做完。[為什麼](docs/rationale.md#handoff-turn)
 
 ### 按需讀取
 
@@ -75,10 +77,10 @@
 |---|---|
 | 合併分支、併 main | [B1 合併權限](src/kit/files/.bootstrap/handoff/mode-b.md.tmpl#b1-收斂到安全點) |
 | 要改、質疑或想繞過某條規則 | [理由檔](docs/rationale.md) |
-| 改範本或安裝程式、改 hook 訊息、重生 `bootstrap.py` | 操作食譜 [kit-change](.claude/skills/kit-change/SKILL.md) |
-| 把範本同步到已部署的專案 | 操作食譜 [sync-projects](.claude/skills/sync-projects/SKILL.md) |
-| 改驗證器、檢查模組或測試；新增規則 | 操作食譜 [verifier-change](.claude/skills/verifier-change/SKILL.md) |
-| 換版、封存結案文件 | 操作食譜 [version-archive](.claude/skills/version-archive/SKILL.md) |
-| 寫本 repo 的交接快照拿不準 | 操作食譜 [repo-handoff-snapshot](.claude/skills/repo-handoff-snapshot/SKILL.md) |
-| 找檔案在哪、某份文件回答什麼問題 | [ARCHITECTURE.md](ARCHITECTURE.md) |
-| 在某個工具或平台上指令失敗、行為不同，或要記下新發現的環境差異 | handoff skill 的 [env.md](src/kit/files/.bootstrap/handoff/env.md.tmpl) |
+| 改範本或安裝程式、改 hook 訊息、重生 `bootstrap.py` | [kit-change](.claude/skills/kit-change/SKILL.md) |
+| 把範本同步到已部署的專案 | [sync-projects](.claude/skills/sync-projects/SKILL.md) |
+| 改驗證器、檢查模組或測試；新增規則 | [verifier-change](.claude/skills/verifier-change/SKILL.md) |
+| 換版、封存結案文件 | [version-archive](.claude/skills/version-archive/SKILL.md) |
+| 交接快照怎麼寫拿不準 | [repo-handoff-snapshot](.claude/skills/repo-handoff-snapshot/SKILL.md) |
+| 找檔案、某份文件回答什麼問題 | [ARCHITECTURE.md](ARCHITECTURE.md) |
+| 工具或平台上指令失敗、行為不同，或要記新的環境差異 | [env.md](src/kit/files/.bootstrap/handoff/env.md.tmpl) |

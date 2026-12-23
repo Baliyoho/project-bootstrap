@@ -1,6 +1,6 @@
 ---
 name: repo-handoff-snapshot
-description: 本 repo 的 handoff 停下、或 HANDOFF.md 怎麼寫拿不準時讀；正常交棒照接棒時 takeover 印的 [handoff-steps] 做，不必讀（那段已不在對話裡才讀）。接棒也不必讀，第一個指令就跑 python3 -X utf8 tools/repo_handoff.py takeover --claim "Mac ／ Claude Code ／ ㊣　<MM.DD.HH>｜待指派｜工作中｜交棒0次"（機器與工具照實改），它自己換分支、快轉、印 HANDOFF.md 全文與等決定的 Q，不要先 cat HANDOFF.md 或看 --help。涵蓋本 repo 交接快照的寫法、懸置事項與待決事項 Q 編號的寫法、test_contradictions_repo 與驗證器對 HANDOFF.md 的檢查、期望快照與未驗證項目。交接程序本身在 handoff skill。
+description: 本 repo 的 handoff 停下、或 HANDOFF.md 怎麼寫拿不準時讀；正常交棒照 hook 或 takeover 印的步驟做，不必讀（那段已不在對話裡才讀）。接棒也不必讀：對話裡有「[接棒] hook 已接棒完成」就已做完；沒有時第一個指令就跑 python3 -X utf8 tools/repo_handoff.py takeover --claim "Mac ／ Claude Code ／ ㊣　<MM.DD.HH>｜待指派｜工作中｜交棒0次"（機器與工具照實改），它自己換分支、快轉、印 HANDOFF.md 全文與等決定的 Q，不要先 cat HANDOFF.md 或看 --help。涵蓋本 repo 交接快照的寫法、懸置事項與待決事項 Q 編號的寫法、test_contradictions_repo 與驗證器對 HANDOFF.md 的檢查、期望快照與未驗證項目。交接程序本身在 handoff skill。
 ---
 
 # 寫本 repo 的交接快照
@@ -16,8 +16,10 @@ description: 本 repo 的 handoff 停下、或 HANDOFF.md 怎麼寫拿不準時�
 3. 期望快照寫這一棒實跑的結果，沒跑的列進「未驗證」。交棒提交那次 `--staged` 的判定由第 4 步的 `handoff` 寫進「交棒提交的驗證」那一行（驗證過了才寫、寫完再驗證一次才提交），不要手寫、也不要先猜（2026-12-10 猜成快速驗證，實際跑的是完整驗證），更不要為了寫快照先另跑一次；這一行以外的實跑結果照實寫。驗證器已在背景跑全套 unittest，交棒不必另跑 `uv run --offline pytest`；它只多那三支要外部套件的測試，有改到相關檔才跑。
 4. 提交與推送用 `python3 -X utf8 tools/repo_handoff.py handoff --claim "<開工標記裡的機器 ／ 工具 ／ session 名>" -m "<訊息>" HANDOFF.md [其他檔]`：一次做完 fetch、確認 origin 上的「工作中」是自己（共用規則 13）、把「工作中」改回「無（已交棒）」、交接時間填當下、逐檔 stage、`--staged` 驗證（handoff skill 的 B1、B3、B4、B7 在本 repo 就是這一次）、把判定寫進「交棒提交的驗證」並再驗證一次、commit、push、再 fetch 印出 origin 上的「工作中」。這三處不要自己改。它停下來時照它印的原因處理，不要改用 `git add -A`。
 
-**合成三次呼叫**（每多回一次話就重讀整段對話，交棒時一次約 20–50 萬 token；不為了更新任務清單、看 `--help` 或再確認一次而多回話）。步驟在 `takeover` 最後印的 `[handoff-steps]`，分支與 `--claim` 都填好了；要改步驟就改 `tools/repo_handoff.py` 的 `HANDOFF_STEPS`，這裡只補寫法：
-1. 核對標記、改 `HANDOFF.md`、跑 `handoff` 放同一支 Bash，用 `&&` 接：標記不是自己的就停在第一段，不會改到檔（共用規則 13）。commit 訊息用 `-m "…"` 直接寫在參數裡，多行用 `$'…\n\n…'` 或給多個 `-m`，每個一段；heredoc 只留給改檔腳本，同一條指令只能有一段 heredoc；2026-12-10 兩段 heredoc 排反過一次。改動多、用編輯工具改比較穩時，才跟它分兩次。
+**Claude Code 一次回話做完**：說「交棒」時 hook 會附上 `HANDOFF.md` 全文、剩餘位元組與步驟（[AGENTS.md](../../../AGENTS.md) 例外 5），照它做；要改步驟就改 `tools/handoff_turn.py` 的 `STEPS`。
+
+**其他工具合成三次呼叫**（每多回一次話就重讀整段對話，交棒時一次約 20–50 萬 token；不為了更新任務清單、看 `--help` 或再確認一次而多回話）。步驟在 `takeover` 最後印的 `[handoff-steps]`，分支與 `--claim` 都填好了；要改步驟就改 `tools/repo_handoff.py` 的 `HANDOFF_STEPS`，這裡只補寫法：
+1. 核對標記、改 `HANDOFF.md`、跑 `handoff` 放同一支 Bash，用 `&&` 接：標記不是自己的就停在第一段，不會改到檔（共用規則 13）。改法用 `--edit -` 從 heredoc 給，只寫那一行的開頭就好，有一條對不上就整批不套用。commit 訊息用 `-m "…"` 直接寫在參數裡，多行用 `$'…\n\n…'` 或給多個 `-m`，每個一段；heredoc 只留給 `--edit`，同一條指令只能有一段 heredoc；2026-12-10 兩段 heredoc 排反過一次。改動多、用編輯工具改比較穩時，才跟它分兩次。
 2. push 成功後改 session 名（共用規則 15）；工具要求的收尾呼叫（例如 `wrap_up`）跟改名同一次送出。
 3. 回報。
 

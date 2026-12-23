@@ -12,7 +12,8 @@ from verification.common import (
     ARCHIVE_DIR, git, GIT_ENV, kit_text, product_checker, pushd, read_lf, record, REPO_SKIP, ROOT, RUN, run,
     SHARED_END, SHARED_START, skill_text, write_lf,
 )
-from verification.hooks import REPO_AG_WRAP, REPO_PRE_PUSH_HOOK, REPO_START_HOOK, REPO_WIRING, repo_wiring_problems
+from verification.hooks import (REPO_AG_WRAP, REPO_PRE_PUSH_HOOK, REPO_START_HOOK, REPO_TURN_HOOK, REPO_WIRING,
+                                repo_wiring_problems)
 
 
 def crlf_count(path):
@@ -966,7 +967,7 @@ def step_self():
     # 反例：接線被改成指向部署專案的 git-freshness.sh 要被報出來（F29：接線正確時這項本來沒有東西可抓）。
     probe = pathlib.Path(tempfile.mkdtemp(prefix='self-wiring-probe-'))
     try:
-        for rel in REPO_WIRING + (REPO_START_HOOK, REPO_PRE_PUSH_HOOK, REPO_AG_WRAP):
+        for rel in REPO_WIRING + (REPO_START_HOOK, REPO_PRE_PUSH_HOOK, REPO_AG_WRAP, REPO_TURN_HOOK):
             if (ROOT / rel).is_file():
                 text = read_lf(ROOT / rel)
                 if rel == REPO_WIRING[0]:

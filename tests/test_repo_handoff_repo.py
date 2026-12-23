@@ -583,6 +583,43 @@ class RepoHandoffTests(unittest.TestCase):
         self.assertEqual(self.run_tool('takeover', '--claim', long_claim).returncode, 0)
         self.assertLessEqual(len(path.read_bytes()), repo_handoff.HANDOFF_MAX_BYTES)
 
+    def held_handoff(self, body='- 甲：舊\n- 乙：舊\n'):
+        (self.work / 'HANDOFF.md').write_text(
+            '- **交接時間**：x\n- **工作中**：%s（開工 x）\n- **驗證指令**：`x`\n%s' % (ME, body), encoding='utf-8')
+        self.git(self.work, 'commit', '-qam', 'claim')
+        self.git(self.work, 'push', '-q')
+
+    def test_handoff_edit_changes_the_named_lines(self):
+        self.held_handoff()
+        done = self.run_tool('handoff', '--claim', ME, '-m', 'x', '--edit', '-', 'HANDOFF.md',
+                             stdin='@@ 換 - 甲\n- 甲：新\n- 丙：新\n@@ 刪 - 乙\n@@ 改 丙：新\n丙：改\n')
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        text = self.git(self.origin, 'show', 'main:HANDOFF.md')
+        self.assertIn('- 甲：新\n- 丙：改', text)
+        self.assertNotIn('乙', text)
+        self.assertIn('- **工作中**：無（已交棒）', text)
+
+    def test_handoff_edit_applies_all_or_nothing(self):
+        self.held_handoff('- 甲：一\n- 甲：二\n- 乙：舊\n')
+        before = (self.work / 'HANDOFF.md').read_text(encoding='utf-8')
+        for script in ('@@ 刪 - 乙\n@@ 換 - 甲\n- 甲：新\n', '@@ 刪 - 沒有這行\n', '@@ 換 - 乙\n', '- 乙：新\n', ''):
+            with self.subTest(script=script):
+                done = self.run_tool('handoff', '--claim', ME, '-m', 'x', '--edit', '-', 'HANDOFF.md', stdin=script)
+                self.assertEqual(done.returncode, repo_handoff.STOP)
+                self.assertIn('沒有改任何東西', done.stdout)
+                self.assertEqual((self.work / 'HANDOFF.md').read_text(encoding='utf-8'), before)
+        self.assertIn(ME, self.git(self.origin, 'show', 'main:HANDOFF.md'))
+
+    def test_handoff_edit_over_the_limit_keeps_the_edit_for_the_rerun(self):
+        self.held_handoff()
+        big = '- 丙：' + '長' * 3400
+        done = self.run_tool('handoff', '--claim', ME, '-m', 'x', '--edit', '-', 'HANDOFF.md', stdin='@@ 加 - 甲\n%s\n' % big)
+        self.assertEqual(done.returncode, repo_handoff.STOP)
+        self.assertIn('--edit 已套用到本機', done.stdout)
+        done = self.run_tool('handoff', '--claim', ME, '-m', 'x', '--edit', '-', 'HANDOFF.md', stdin='@@ 刪 - 丙\n')
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertNotIn('丙', self.git(self.origin, 'show', 'main:HANDOFF.md'))
+
     def test_handoff_limit_matches_checker(self):
         checker = (ROOT / 'src/kit/files/tools/check_system.py.tmpl').read_text(encoding='utf-8')
         found = re.search(r'^HANDOFF_MAX_LINES, HANDOFF_MAX_BYTES = \d+, (\d+) \* 1024$', checker, re.M)

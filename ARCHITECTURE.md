@@ -130,6 +130,7 @@
 | `.claude/settings.json`、`.codex/hooks.json`、`.agents/hooks.json` | 本 repo 的 Claude Code、Codex 與 Antigravity 接線，來源關係見[副本拓撲](#副本拓撲) |
 | `.claude/hooks/repo-git-check.sh` | 開場時取得 Git 狀態與占用資訊 |
 | `.claude/hooks/repo-pre-push.sh` | 推送前核對交接狀態 |
+| `.claude/hooks/repo-handoff-turn.sh` | 使用者說「接棒」「交棒」時由 hook 做掉不需要判斷的步驟，邏輯在 [tools/handoff_turn.py](tools/handoff_turn.py)；只接 Claude Code，不是範本副本（`AGENTS.md` 例外 5） |
 | `.claude/hooks/repo-ag-wrap.sh` | Antigravity 事件與本 repo 兩支 `repo-*.sh` 的格式轉換（對應範本 3.27） |
 | [`.claude/hooks/codex-hook.cmd`](.claude/hooks/codex-hook.cmd) | Codex 在 Windows 呼叫 Git Bash 的啟動器，對照[啟動器範本](src/kit/files/.bootstrap/hooks/codex-hook.cmd.tmpl) |
 | `.codex/rules/handoff.rules` | Codex 的執行規則，信任本專案的 `.codex/` 後載入 |
@@ -216,7 +217,7 @@ Claude Code 與 Codex 兩份 hook 接線（JSON）
 
 - **範本到專案**：`src/kit/` 的範本與 `owners.json` →（`tools/build_kit.py`）→ `bootstrap.py` →（安裝或 `update`）→ 各部署專案；已部署專案另可由 `tools/sync_project.py` 推最新內容。
 - **需求到判定**：[需求](docs/design/requirements.md)的 F ID → `docs/status.json`（需求狀態表）→ `registry`、`schema_check` 與 `tools/run_tests.py` 讀它核對；`tools/verify_bootstrap.py` 每輪背景跑測試入口。
-- **交接**：開場 hook `repo-git-check.sh` fetch 後讀 origin 上 `HANDOFF.md` 的「工作中」；push 前 hook `repo-pre-push.sh` 讀同一行與這次推送的內容。
+- **交接**：開場 hook `repo-git-check.sh` fetch 後讀 origin 上 `HANDOFF.md` 的「工作中」；push 前 hook `repo-pre-push.sh` 讀同一行與這次推送的內容。Claude Code 上說「接棒」「交棒」時，`repo-handoff-turn.sh` 呼叫 `tools/handoff_turn.py`，再由 `tools/repo_handoff.py` 寫標記與推送。
 - **實驗**：`experiments/handoff-ab/` 的程式把原始資料寫到 repo 外的暫存工作區（`HANDOFF_AB_ROOT`），整理後的結果寫回同目錄的 `.md`。
 
 ## 不在 Git 的東西

@@ -1,0 +1,200 @@
+"""接棒與交棒各一次回話做完的 hook（Q150）：.claude/hooks/repo-handoff-turn.sh 與 tools/handoff_turn.py。
+
+最要緊的一條：跟接棒、交棒無關的訊息，hook 什麼都不輸出，平常的對話才不會因為它變長（省下的就是真的省）。
+在暫存資料夾建有 bare origin 的 repo，照 Claude Code 的格式把 JSON 餵給 hook 腳本實跑。
+"""
+import json
+import os
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tools'))
+try:
+    import handoff_turn
+finally:
+    sys.path.remove(str(ROOT / 'tools'))
+HANDOFF = '''# HANDOFF
+
+- **交接時間**：2026-01-01 00:00（+08）
+- **工作中**：無（已交棒）
+
+## 未完成／下一步
+
+- 舊待辦：很長的一行
+- 別的待辦
+
+## 專案驗證與期望快照
+
+- **驗證指令**：`x`
+
+## 懸置事項（AI 勿自行處理）
+
+- 無
+'''
+FAKE_VERIFY = "import sys\nprint('判定：假的')\nsys.exit(0)\n"
+QUIET = ('幫我看一下這個函式', '現在交接棒的優化成果如何？', '接棒要怎麼做？', '先查交棒那 26 秒', '接棒流程改好了',
+         '接棒，只讀就好', '接棒，先不要推標記', '可以交棒了嗎', '不要交棒', '你剛剛交棒的時候漏了一項，補上去')
+
+
+class HandoffTurnTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = pathlib.Path(tempfile.mkdtemp(prefix='handoff-turn-'))
+        self.origin, self.work = self.tmp / 'origin.git', self.tmp / 'work'
+        self.env = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM='1')
+        self.git('init', '-q', '--bare', '-b', 'main', str(self.origin), cwd=self.tmp)
+        self.git('init', '-q', '-b', 'main', str(self.work), cwd=self.tmp)
+        self.git('config', 'user.name', 't')
+        self.git('config', 'user.email', 't@example.invalid')
+        (self.work / 'tools').mkdir()
+        (self.work / '.claude/hooks').mkdir(parents=True)
+        for name in ('tools/repo_handoff.py', 'tools/deploy_records.py', 'tools/handoff_turn.py',
+                     '.claude/hooks/repo-handoff-turn.sh'):
+            shutil.copy(ROOT / name, self.work / name)
+        (self.work / '.gitignore').write_text('__pycache__/\n', encoding='utf-8')
+        (self.work / 'tools/verify_bootstrap.py').write_text(FAKE_VERIFY, encoding='utf-8')
+        (self.work / 'HANDOFF.md').write_text(HANDOFF, encoding='utf-8')
+        self.git('add', '.')
+        self.git('commit', '-qm', 'start')
+        self.git('remote', 'add', 'origin', str(self.origin))
+        self.git('push', '-q', '-u', 'origin', 'main')
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def git(self, *args, cwd=None):
+        done = subprocess.run(['git', *args], cwd=cwd or self.work, env=self.env, capture_output=True, text=True,
+                              encoding='utf-8')
+        self.assertEqual(done.returncode, 0, done.stderr)
+        return done.stdout.strip()
+
+    def hook(self, word, **data):
+        data = dict({'session_id': 's1', 'prompt_id': 'p1', 'permission_mode': 'default'}, **data)
+        done = subprocess.run(['bash', '.claude/hooks/repo-handoff-turn.sh', word], cwd=self.work, env=self.env,
+                              input=json.dumps(data, ensure_ascii=False), capture_output=True, text=True, encoding='utf-8')
+        self.assertEqual(done.returncode, 0, done.stderr)
+        return json.loads(done.stdout) if done.stdout else None
+
+    def say(self, prompt, **data):
+        answer = self.hook('prompt', hook_event_name='UserPromptSubmit', prompt=prompt, **data)
+        return answer and answer['hookSpecificOutput']
+
+    def rename(self, event, title, session_id='self', **data):
+        return self.hook('title', hook_event_name=event, tool_input={'session_id': session_id, 'title': title}, **data)
+
+    def busy(self):
+        text = self.git('show', 'main:HANDOFF.md', cwd=self.origin)
+        return next(line for line in text.splitlines() if '**工作中**' in line)
+
+    def finish(self, edit):
+        claim = re.sub(r'（開工[^）]*）$', '', self.busy().partition('：')[2])
+        return subprocess.run([sys.executable, '-X', 'utf8', 'tools/repo_handoff.py', 'handoff', '--claim', claim, '-m', '交棒',
+                               '--edit', '-', 'HANDOFF.md'], cwd=self.work, env=self.env, input=edit,
+                              capture_output=True, text=True, encoding='utf-8')
+
+    def test_unrelated_messages_add_nothing_to_the_conversation(self):
+        before = self.git('rev-parse', 'main', cwd=self.origin)
+        for prompt in QUIET:
+            with self.subTest(prompt=prompt):
+                self.assertIsNone(self.say(prompt))
+        self.assertIsNone(self.say('接棒', permission_mode='plan'))
+        self.assertIsNone(self.rename('PreToolUse', '㊣　12.23.15｜改名｜工作中｜交棒0次'))
+        self.assertEqual(self.git('rev-parse', 'main', cwd=self.origin), before)
+
+    def test_takeover_claims_names_the_session_and_gives_everything(self):
+        given = self.say('接棒')
+        self.assertRegex(given['sessionTitle'], r'^㊣　\d\d\.\d\d\.\d\d｜待指派｜工作中｜交棒0次$')
+        self.assertIn(' ／ Claude Code ／ ' + given['sessionTitle'] + '（開工 ', self.busy())
+        for part in ('- 舊待辦：很長的一行', '判定：假的', '不呼叫工具', 'session：' + given['sessionTitle']):
+            self.assertIn(part, given['additionalContext'])
+        for part in ('[handoff-steps]', '[next]'):     # 這兩段由 hook 自己給，不重複放
+            self.assertNotIn(part, given['additionalContext'])
+        self.assertIsNone(self.say('接棒'))              # 已經接過棒：不再推一次
+
+    def test_takeover_with_work_goes_straight_to_it(self):
+        given = self.say('接棒，修登入錯誤')
+        self.assertIn('｜修登入錯誤｜工作中｜', given['sessionTitle'])
+        self.assertIn('還交代了工作，直接開始做', given['additionalContext'])
+        self.assertNotIn('不呼叫工具', given['additionalContext'])
+
+    def test_takeover_leaves_someone_elses_claim_alone(self):
+        path = self.work / 'HANDOFF.md'
+        path.write_text(HANDOFF.replace('無（已交棒）', 'Mac ／ Codex ／ 別人'), encoding='utf-8')
+        self.git('commit', '-qam', 'claim')
+        self.git('push', '-q')
+        given = self.say('接棒')
+        self.assertNotIn('sessionTitle', given)
+        self.assertIn('沒寫成開工標記', given['additionalContext'])
+        self.assertTrue(self.busy().endswith('Mac ／ Codex ／ 別人'))
+
+    def test_handoff_prompt_reads_only_and_gives_steps(self):
+        title = self.say('接棒')['sessionTitle']
+        before = self.git('rev-parse', 'main', cwd=self.origin)
+        for prompt in ('交棒', '先交棒', '錯了，交棒', '先交棒，我不喜歡壓縮'):
+            given = self.say(prompt, session_title=title)['additionalContext']
+            for part in ('是本 session 推上的', '- 舊待辦：很長的一行', '--edit -', '｜已交棒｜交棒1次', '還能加 '):
+                self.assertIn(part, given)
+            self.assertIn('--claim "%s"' % re.sub(r'（開工[^）]*）$', '', self.busy().partition('：')[2]), given)
+        self.assertEqual(self.git('status', '--porcelain'), '')
+        self.assertEqual(self.git('rev-parse', 'main', cwd=self.origin), before)
+
+    def test_handoff_prompt_says_when_the_claim_is_not_ours(self):
+        self.say('接棒')
+        self.assertIn('hook 沒有本 session 的接棒紀錄', self.say('交棒', session_id='s2')['additionalContext'])
+
+    def test_rename_waits_for_the_push_and_then_ends_the_turn(self):
+        title = self.say('接棒')['sessionTitle']
+        self.say('交棒', prompt_id='p9', session_title=title)
+        done = '↗　12.23.15｜測試｜已交棒｜交棒1次'
+        denied = self.rename('PreToolUse', done, prompt_id='p9')['hookSpecificOutput']
+        self.assertEqual(denied['permissionDecision'], 'deny')
+        self.assertIsNone(self.rename('PostToolUse', done, prompt_id='p9'))      # 沒推上就不能結束這一輪
+        self.assertIsNone(self.rename('PreToolUse', done, session_id='local_x', prompt_id='p9'))   # 別的 session 不管
+        ran = self.finish('@@ 刪 - 舊待辦\n')
+        self.assertEqual(ran.returncode, 0, ran.stdout + ran.stderr)
+        self.assertTrue(self.busy().endswith('無（已交棒）'))
+        self.assertIsNone(self.rename('PreToolUse', done, prompt_id='p9'))
+        ended = self.rename('PostToolUse', done, prompt_id='p9')
+        self.assertIs(ended['continue'], False)
+        self.assertIn('交棒', ended['stopReason'])
+        self.assertIsNone(self.rename('PostToolUse', done, prompt_id='p9'))      # 只結束一次
+
+    def test_turn_goes_on_when_more_was_asked(self):
+        title = self.say('接棒')['sessionTitle']
+        self.say('先交棒，再跟我說剩什麼', prompt_id='p2', session_title=title)
+        self.assertEqual(self.finish('@@ 刪 - 舊待辦\n').returncode, 0)
+        self.assertIsNone(self.rename('PostToolUse', '↗　x', prompt_id='p2'))
+
+    def test_resumed_session_keeps_its_name_and_count(self):
+        self.assertEqual(self.say('接棒', session_title='↗　12.01.09｜舊主題｜已交棒｜交棒2次')['sessionTitle'],
+                         '㊣　12.01.09｜舊主題｜工作中｜交棒2次')
+
+    def test_free_marker_means_read_only_handoff(self):
+        given = self.say('交棒', session_title='㊣　12.01.09｜舊主題｜工作中｜交棒2次')['additionalContext']
+        self.assertIn('只讀交棒', given)
+        self.assertIn('↗　12.01.09｜舊主題｜已交棒｜交棒2次', given)
+
+    def test_output_stays_under_the_hook_limit(self):
+        body = '[pending] 檔：\n### Q1 題目\n' + '長' * 9000 + '\n[deploy] 部署\n'
+        kept = handoff_turn.fit('頭\n', body, 'HANDOFF.md')
+        self.assertIn('### Q1 題目', kept)
+        self.assertIn('[deploy] 部署', kept)
+        self.assertLessEqual(len(kept), handoff_turn.LIMIT)
+        cut = handoff_turn.fit('頭\n', '長' * 20000, 'HANDOFF.md')
+        self.assertLessEqual(len(cut), handoff_turn.LIMIT)
+        self.assertIn('讀 HANDOFF.md', cut)
+
+    def test_broken_program_hands_the_work_back(self):
+        (self.work / 'tools/repo_handoff.py').write_text(
+            (ROOT / 'tools/repo_handoff.py').read_text(encoding='utf-8').replace('def state():', 'def state():\n    raise ValueError("壞了")\n\n\ndef _old():'),
+            encoding='utf-8')
+        self.assertIn('hook 沒跑完（ValueError：壞了）', self.say('交棒')['additionalContext'])
+
+
+if __name__ == '__main__':
+    unittest.main()
