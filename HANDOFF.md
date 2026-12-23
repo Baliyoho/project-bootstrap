@@ -1,7 +1,7 @@
 # HANDOFF — 工作交接狀態
 
-- **交接時間**：2026-12-23 15:36（+08）
-- **交棒者**：Claude Code／Mac（接棒交棒改由 hook 做，等真實樣本）
+- **交接時間**：2026-12-23 15:48（+08）
+- **交棒者**：Claude Code／Mac（接棒交棒 hook 修好三處，續收樣本）
 
 ## 任務目標
 
@@ -11,7 +11,7 @@
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：`feat/decisions-doc`（決策文件、部署名詞表、自檢修正與交接棒精簡）。
-- **工作中**：Mac ／ Claude Code ／ ㊣　12.23.15｜待指派｜工作中｜交棒0次（開工 2026-12-23 15:37 +08）
+- **工作中**：無（已交棒）
 - **骨架版本**：`2026-12-23`
 - 本機能力：Mac mini：Python 3.15.2、uv、.venv、Codex CLI 0.174.0、agy CLI 1.5.25；Claude Code CLI 2.1.354 只在 App 內（`CLAUDE_CODE_EXECPATH`），handoff-ab 的 `claude-config` 登入到 2027-01-08。MacBook Pro：Python 3.13.7、Codex CLI 0.177.4 上次未登入。Windows 11：python 3.13.15，`python3` 由轉接檔提供（見 repo 外成果），Codex CLI 0.174.0，agy CLI 1.6.0。
 
@@ -28,7 +28,7 @@
 - F57 改判通過前，要先在 `experiments/handoff-ab/cells.json` 登記它靠哪些測試證明。
 - `feat/decisions-doc` 還沒併 `main`、沒跳版（時機見懸置事項）：發布前要跑全套停用證明、跳版、兩平台驗證，再同步 7 個專案（食譜 `kit-change`、`sync-projects`）。
 - Antigravity 不走交接程式（Q115 未達成，`experiments/handoff-ab/V4-RESULTS.md` 最後兩節）：跳開工標記改由 Q144 的 hook 在推送時擋；不讀 skill、不跑程式、檢查沒過仍推送還是限制。
-- 交接棒真實效果（Q150）：`6e36514` 之後的接棒、交棒各滿 3 輪後量，也看平常每次回話有沒有變長，做法與目標見 `experiments/handoff-efficiency/baseline.md` 最後一節；沒省到就撤掉，有效再決定要不要搬到部署範本。
+- 交接棒真實效果（Q150）：`6e36514` 之後各滿 3 輪再量（已記接棒 1、交棒 1）；交棒 63 秒偏慢，看是否因本檔快滿。做法與目標見 `experiments/handoff-efficiency/baseline.md` 最後兩節；沒省到就撤掉，有效再決定要不要搬到部署範本。
 
 ## 地雷與注意事項
 
@@ -53,7 +53,7 @@
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
 - 已發布版 `v2026-12-23`（標籤指 `aa7c586`）部署內容 `abb33b3ac4e6`：macOS 完整驗證 85／85（2026-12-23），剩 1 項提醒（約束文件歷史配對）；Windows 部署驗證 18／18（2026-12-23）；GitHub 標籤的 `bootstrap.py` SHA-256 相符。
 - 分支 `feat/decisions-doc`（部署內容 `32c20b9f6d5a`）：macOS 完整驗證 85／85（2026-12-23），提醒同上 1 項；受影響的停用證明 10 筆有效、接線 2 筆重跑有效，全套沒跑。
-- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-23 15:36（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；範本測試沿用本機 2026-12-23 15:33 +0800 的完整驗證（輸入與環境相同）（1 秒）
+- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-23 15:48（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；範本測試沿用本機 2026-12-23 15:44 +0800 的完整驗證（輸入與環境相同）（1 秒）
 - 未驗證：
   - `feat/decisions-doc`：hook 接棒交棒的真實省量（各只 1 輪）、改名修好後的效果、Windows 與 Codex；Windows 部署驗證、全套停用證明、`tools/f46_parity.py` 修好後整套重跑（反例與最後一段分開跑過）、真實專案照骨架建 `docs/decisions.md`。
   - 全面檢查與自檢都沒看：`experiments/` 程式、封存區；自檢沒讀完的見報告「未驗證範圍」。
