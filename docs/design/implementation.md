@@ -1,7 +1,7 @@
 # 實施計畫
 
 > 最後更新：2026-12-23
-> 效力見 `AGENTS.md` 專用規則 1，生效條件見[目標](goal.md)檔頭。本檔回答「[需求](requirements.md)的每一項靠哪些實作做到」（implementation plan）；排在哪一期、各期做到哪在路線圖 `docs/roadmap.md`。唯一的需求標準是[目標](goal.md)、[設計原則](principles.md)與[需求](requirements.md)三份；本檔只連結這三份，以 ID 指向需求條文，不重述條文。I7、I8、I11 照範本說明 `src/kit/kit.md` 第 2 節（共用協作文件結構）做，本檔只寫路徑、不連結。
+> 效力見 `AGENTS.md` 專用規則 1。本檔回答「[需求](requirements.md)的每一項靠哪些實作做到」（implementation plan）；排在哪一期、各期做到哪在路線圖 `docs/roadmap.md`。唯一的需求標準是[目標](goal.md)、[設計原則](principles.md)與[需求](requirements.md)三份；本檔只連結這三份，以 ID 指向需求條文，不重述條文。I7、I8、I11 照範本說明 `src/kit/kit.md` 第 2 節（共用協作文件結構）做，本檔只寫路徑、不連結。
 
 ## 怎麼讀
 

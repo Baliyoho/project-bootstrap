@@ -19,7 +19,7 @@
 
 - 制度過時審查（已封存）第 1–7 項已改進 repo，第 8 項延到下次改 Codex 接線（實施計畫「暫緩與另案」）。
 - `v2026-12-23` 已發布（Q144 的 push hook、Q145 的 handoff 文字精簡、全域 skill 改裝兩份；`CHANGELOG.md`、`docs/releases.json`），7 個已部署專案都已同步並確認，Mac 與 Windows 的全域 skill 都已改裝。
-- 分支 `feat/decisions-doc`：新增條件式文件 `docs/decisions.md` 的規定與骨架、補 `docs/check/` 規定、部署名詞表補 26 個名詞、制度檢查加條件式文件（`CHANGELOG.md`「未發布」、Q146）；[自檢](docs/check/checking-261223.md) C-01 到 C-16 已修。
+- 分支 `feat/decisions-doc`：新增條件式文件 `docs/decisions.md` 的規定與骨架、補 `docs/check/` 規定、部署名詞表補 26 個名詞、制度檢查加條件式文件（`CHANGELOG.md`「未發布」、Q146）；[自檢](docs/check/checking-261223.md) C-01 到 C-17 已修，C-18 不改，已結案。
 - 2026-12-22 Mac Codex Desktop 0.179.0 空目錄單說「建制」未達成（1 次）：沒讀技能就詢問範圍。
 
 ## 未完成／下一步
@@ -76,5 +76,4 @@
 
 ## 懸置事項（AI 勿自行處理）
 
-- Q148：約束文件要不要精簡 v4 過渡期的文字（自檢 C-17、C-18）。
 - Q147：`feat/decisions-doc` 等發布再併進 `main`，還是現在就併。
