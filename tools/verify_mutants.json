@@ -4,7 +4,10 @@
   "mutants": [
     {"check": "Antigravity 接線", "file": "tools/verification/deployed.py", "old": "def ag_wiring_valid(data):", "new": "def ag_wiring_valid(data):\n    return True"},
     {"check": "同步範圍與前置檢查", "file": "tools/sync_project.py", "old": "                    report_update(project)", "new": "                    pass"},
-    {"check": "範本裡的產生副本", "file": "tools/build_kit.py", "old": "    shared = source.split('## 專案名詞', 1)[0].partition('## 共用名詞\\n')[2]", "new": "    return files[GLOSSARY]"},
+    {"check": "範本裡的產生副本", "file": "tools/build_kit.py", "old": "    rows = [line.removesuffix(DEPLOY_TAG) for line in shared.splitlines() if line.endswith(DEPLOY_TAG)]", "new": "    return files[GLOSSARY]"},
+    {"check": "範本裡的產生副本", "file": "tools/build_kit.py", "old": "            for name in bold.split('／') if name in used]", "new": "            for name in bold.split('／') if False]"},
+    {"check": "結構核對", "file": "tools/verification/deployed.py", "old": "    if set(conditional) != want:", "new": "    if False:"},
+    {"check": "結構核對", "file": "tools/verification/deployed.py", "old": "        lost = [name for name in SPEC_COLUMNS if '- **%s**' % name not in body]", "new": "        lost = []"},
     {"check": "本 repo 協作文件", "file": "tools/verification/documents.py",
      "old": "    return [p for p in checker.check_structure(files) if p not in allowed]", "new": "    return []"},
     {"check": "本 repo 協作文件", "file": "src/kit/files/tools/check_system.py.tmpl",

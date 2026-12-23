@@ -50,6 +50,7 @@
 | `docs/rationale.md` | 有，格式是 v3 的，沒有「共用規則的理由」段 |
 | `docs/history.md` | 有；除了「決策紀錄」「前提變更」，還有 v4 文件組沿用的「修改紀錄」「退役的約束與需求」「放棄的路線」「整合時移出的內容」 |
 | 上面三列的差異 | 還沒遷移完，不是例外：照[實施計畫](docs/design/implementation.md)「v4 生效時要一起做的事」對齊 |
+| `docs/decisions.md`（條件式：有符合收錄門檻的決策） | 沒有：本 repo 有效的決策都寫在約束文件與 `AGENTS.md`，各有自己的家 |
 | `docs/glossary.md` | 有 |
 | `docs/doc-guide.md` | 有；共用區段由 `tools/build_kit.py` 產生，跟部署出去的相同 |
 | `docs/roadmap.md` | 有；上半「目標與分期」，下半「項目」是實施計畫的 I1–I14 |

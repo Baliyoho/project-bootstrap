@@ -422,13 +422,15 @@ VERSION_STAMP = re.compile(r'(?m)^(<!-- [^\s]+開始 source: src/kit v)[0-9][0-9
 def md_section(text, head):
     """從 head 那一行到下一個同級或更高的標題（不含）；找不到回空字串。"""
     level = len(head) - len(head.lstrip('#'))
-    out = None
+    out, fenced = None, False
     for line in text.split('\n'):
         if out is None:
             if line.strip() == head:
                 out = [line]
             continue
-        m = re.match(r'(#+) ', line)
+        if line.startswith('```'):
+            fenced = not fenced          # 圍欄裡的「## 」是範例，不是下一節
+        m = None if fenced else re.match(r'(#+) ', line)
         if m and len(m.group(1)) <= level:
             break
         out.append(line)

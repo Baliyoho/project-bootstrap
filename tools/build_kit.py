@@ -144,7 +144,7 @@ GUIDE_HEAD = ('> **本檔回答**：新內容該寫進哪份文件；每份文�
               '[常態入口預算](#常態入口預算) · [專案文件](#專案文件)\n\n'
               '**各檔寫法**　[規則](#agentsmd) · [交接](#handoffmd) · [使用說明](#readmemd) · '
               '[結構](#architecturemd) · [路線圖](#docsroadmapmd) · [理由](#docsrationalemd) · '
-              '[歷史](#docshistorymd) · [名詞](#docsglossarymd)')
+              '[歷史](#docshistorymd) · [決策](#docsdecisionsmd) · [名詞](#docsglossarymd)')
 SHORT_HEAD = ('每個專案都有的共用文件與機制。每份放什麼、不放什麼、怎麼寫、誰能寫，見 '
               '[`docs/doc-guide.md`](docs/doc-guide.md)。必備＝每個部署專案都有；條件式＝條件成立才建；'
               '選用＝專案自己決定。')
@@ -188,8 +188,13 @@ def structure_body(prose):
         start = next(i for i, line in enumerate(lines) if line.startswith(STRUCTURE_SECTION))
     except StopIteration:
         raise KitError('kit.md 找不到「%s」' % STRUCTURE_SECTION)
-    end = next((i for i in range(start + 1, len(lines))
-                if lines[i].startswith('## ') and not lines[i].startswith(STRUCTURE_SECTION)), len(lines))
+    end, fenced = len(lines), False
+    for i in range(start + 1, len(lines)):
+        if lines[i].startswith('```'):
+            fenced = not fenced          # 條件式文件的最小骨架裡也有「## 」，不是下一節
+        elif not fenced and lines[i].startswith('## '):
+            end = i
+            break
     return lines[start + 1:end]
 
 
@@ -309,13 +314,13 @@ def pointer_description(files, authority=AUTHORITY, pointer=POINTER):
 
 
 GLOSSARY = 'docs/glossary.md'
+DEPLOY_TAG = ' <!-- deploy -->'
 
 
 def stamp_glossary(files, source):
     """只取共用名詞中的部署條目，保留範本檔頭與專案填寫區。"""
     shared = source.split('## 專案名詞', 1)[0].partition('## 共用名詞\n')[2]
-    tag = ' <!-- deploy -->'
-    rows = [line.removesuffix(tag) for line in shared.splitlines() if line.endswith(tag)]
+    rows = [line.removesuffix(DEPLOY_TAG) for line in shared.splitlines() if line.endswith(DEPLOY_TAG)]
     if not rows or any(not row.startswith('- **') for row in rows):
         raise KitError('共用名詞缺少部署條目或格式錯誤')
     text = files[GLOSSARY]
@@ -324,6 +329,15 @@ def stamp_glossary(files, source):
     if not start or text.count(end) != 1 or text.index(end) < start.end():
         raise KitError('名詞表範本缺少成對的共用名詞標記')
     return text[:start.end()] + '\n'.join(rows) + '\n' + text[text.index(end):]
+
+
+def untagged_terms(files, source):
+    """共用名詞裡沒標部署、部署檔（名詞表以外）卻用到的名詞：部署專案查不到它的意思。"""
+    shared = source.split('## 專案名詞', 1)[0].partition('## 共用名詞\n')[2]
+    used = '\n'.join(text for rel, text in sorted(files.items()) if rel != GLOSSARY)
+    return [name for line in shared.splitlines() if line.startswith('- **') and not line.endswith(DEPLOY_TAG)
+            for bold in re.findall(r'\*\*(.+?)\*\*', line.split('：', 1)[0])
+            for name in bold.split('／') if name in used]
 
 
 def stamp_pointer(files, authority=AUTHORITY, pointer=POINTER):

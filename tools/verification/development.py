@@ -425,6 +425,12 @@ def step_generated_copies():
     changed = source.replace(' <!-- deploy -->', '新定義 <!-- deploy -->', 1)
     if build_kit.stamp_glossary(files, changed) == glossary:
         bad.append('負向測試未抓到部署名詞定義改動')
+    missing = build_kit.untagged_terms(files, source)
+    if missing:
+        bad.append('部署檔用到、docs/glossary.md 卻沒標 <!-- deploy --> 的共用名詞：%s' % '、'.join(missing))
+    untagged = re.sub(r'(?m)^(- \*\*孤兒文件\*\*.*) <!-- deploy -->$', r'\1', source)
+    if untagged == source or '孤兒文件' not in build_kit.untagged_terms(files, untagged):
+        bad.append('負向測試未重現：拿掉一個用到的名詞的部署標記，卻沒報出')
     copy = build_kit.structure_copy(prose)
     for token in ('owners.json', '見 3.'):
         if token in copy:
@@ -451,7 +457,7 @@ def step_generated_copies():
     record('FAIL' if bad else 'OK', '範本裡的產生副本', '；'.join(bad) if bad else
            '文件指南的共用文件規定是 kit.md 第 2 節的副本（%d 行，沒有需求編號、章節號與範本自己的檔名）、'
            'ARCHITECTURE 共用結構段是 %d 行的短表、Codex 指標檔的 description 取自權威版 frontmatter，'
-           '部署共用名詞取自完整名詞表；5 個負向測試' % (len(copy.split('\n')), len(short.split('\n'))))
+           '部署共用名詞取自完整名詞表，部署檔用到的都有標；6 個負向測試' % (len(copy.split('\n')), len(short.split('\n'))))
 
 
 def step_kit_source():
