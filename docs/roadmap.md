@@ -1,6 +1,6 @@
 # 路線圖
 
-> 最後更新：2026-12-22
+> 最後更新：2026-12-23
 > 本 repo 的路線圖（roadmap），v4 文件組的一份。回答「這個 repo 往哪走、每個項目做到哪」：上半是目標與分期，下半是項目表。項目是[實施計畫](design/implementation.md)的實作 I1–I14，每項怎麼做、交付什麼在實施計畫，這裡只寫排在哪一期、做到哪。
 > 效力見 `AGENTS.md` 專用規則 1；改「分期與退出條件」同一個 commit 在[歷史紀錄](history.md)記一筆。「各期進度」與項目表狀態變了只改那一列，沒驗證不標完成。各期狀態只用「未開始」「進行中」「已退出」；項目狀態照 D2 只用「通過」「未達成」「未驗證」。
 
@@ -53,7 +53,7 @@ Antigravity 加入範圍（Q119，已定 12-15）時期 2、期 3 已退出，�
 | I3 | [共用規則：行為權限與規則變更](design/implementation.md#i3-共用規則行為權限與規則變更) | 1、3 | 未達成 | I2、I12 | P4 | AI | 工具限制見 I12，用量守門的實測範圍見 I10。 |
 | I4 | [交接文件範本（每條分支一份）](design/implementation.md#i4-交接文件範本每條分支一份) | 1 | 未驗證 | I1 | P4 | AI | `sync_project.py` 已在 7 個已部署專案實測升級，但 `bootstrap.py update` 實際專案遷移未驗證，見 I7。 |
 | I5 | [開場 hook（SessionStart hook）](design/implementation.md#i5-開場-hooksessionstart-hook) | 1、2 | 未驗證 | I4 | P4 | AI | 缺少本機能力的提示屬 I14，未排期。Antigravity 兩平台 D1 探針、CLI 與 App Turbo 開場皆已通過。 |
-| I6 | [push 前 hook（pre-push hook）](design/implementation.md#i6-push-前-hookpre-push-hook) | 1、2 | 未驗證 | I4 | P4 | AI | 間接呼叫可能漏判，字串可能誤判。Codex 互動模式實推未驗證。Antigravity CLI（兩平台拒推與放行，Windows 離開 `auto` 放行）與 App Turbo（兩平台獨立拒推與放行）皆已通過。 |
+| I6 | [push 前 hook（pre-push hook）](design/implementation.md#i6-push-前-hookpre-push-hook) | 1、2 | 未驗證 | I4 | P4 | AI | 間接呼叫可能漏判，字串可能誤判。Codex 互動模式實推未驗證。Antigravity CLI（兩平台拒推與放行，Windows 離開 `auto` 放行）與 App Turbo（兩平台獨立拒推與放行）皆已通過。2026-12-23 加的「整批提交都沒有開工標記」（Q144）在分支 `fix/push-claim`，Windows 與三工具內實推未驗證。 |
 | I7 | [安裝與更新程式](design/implementation.md#i7-安裝與更新程式) | 1、3、5 | 未達成 | I1、I4 | P3 | AI | 版本例外尚未實作。5／F18b 在實際專案用 `bootstrap.py update` 升級未驗證，不能從 I9 的同步狀態推定。 |
 | I8 | [驗證程式](design/implementation.md#i8-驗證程式) | 1、4、5 | 未達成 | I7、I11 | P1 | AI | 各版部署內容的雙平台驗證查 [`docs/deploy-verified.json`](deploy-verified.json)。變異測試範圍見[需求狀態表](status.json) 10／F29。 |
 | I9 | [發布與專案清單](design/implementation.md#i9-發布與專案清單) | 4、5 | 通過 | I8 | P1 | AI，發布須授權 | 各版發布紀錄查 [`docs/releases.json`](releases.json)。各專案狀態查[專案清單](../tools/release.py)的 `projects`。 |

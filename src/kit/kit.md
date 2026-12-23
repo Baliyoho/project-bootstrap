@@ -324,7 +324,7 @@
 - **不能寫的時候**：origin 上的工作中是別人或確認不了；只讀的 session；使用者沒要求交棒就不把工作中改回已交棒；交棒前還沒 fetch 確認標記是本 session 推的，或 repo 內的成果還沒全部推上 origin、repo 外的成果還沒在本檔寫明位置、已確認的狀態與待辦。
 - **誰讀、何時讀**：每個接棒者開工時；開場 hook 與 push 前 hook 讀 origin 上的工作中那一行。
 - **膨脹控制**：照[常態入口預算](#常態入口預算)，不累積歷史；超出時把內容移到 `docs/roadmap.md` 或 `docs/history.md`。
-- **機械檢查**：制度檢查擋行數預算、欄位齊全、工作中欄位格式、交接文件結構、沒有祕密；push 前 hook 擋推預設分支、這次推送沒改本檔、origin 的工作中又是 `無（已交棒）`（F10b）。只靠遵守：內容是否當下狀態；有沒有混進歷史由 F53 的 handoff-ab 情境驗。
+- **機械檢查**：制度檢查擋行數預算、欄位齊全、工作中欄位格式、交接文件結構、沒有祕密；push 前 hook 擋推預設分支、origin 的工作中是 `無（已交棒）`、整批提交又都沒有開工標記（F10b）。只靠遵守：內容是否當下狀態；有沒有混進歷史由 F53 的 handoff-ab 情境驗。
 
 #### `README.md`
 
@@ -671,7 +671,7 @@
 
 > **AI push 提醒，不是 Git 原生 pre-push 或發布保證。** 只對殼層指令（payload 的 `command` 欄位）含字面 `git push` 的呼叫，依目前分支與本機 `origin` 追蹤 ref 判斷；不解析 shell、選項、實際 remote 或 refspec。`git -c … push`、GUI、間接執行的 script 可能漏判，指令裡只是提到 `git push`（例如 `echo`）也可能誤擋；編輯檔案等非殼層工具的內容提到它不算；feature 分支與判斷不了時放行。需要硬閘門時另評估 Git 原生 pre-push 與伺服器保護。
 > 不核對 session ID：缺資訊就擋，違反本段「判斷不了時放行」與 D1「標記是訊號不是鎖」。要加入，先依 D14 對照、由使用者決定，而且四種工具／平台組合用同一條規則。
-> 不假設「工作樹正在改，等一下會提交」而放行（F06）：staged／unstaged 修改都不會隨 push 上傳，只有已提交的 HANDOFF 差異才算；開工標記與交棒快照都能通過，**不代表內容已驗證或已交棒**。例外是同一條指令先 `git commit` 再 `git push`（模型最常這樣寫，hook 跑的當下 commit 還不存在）：這時不因「沒有要推的 commit」放行，改看這次要提交的——`HANDOFF.md` 已 staged、指令裡寫了 `HANDOFF.md`，或 `git commit -a`、`git add -A` 會帶進改過的 `HANDOFF.md` 才放行。只在提交訊息裡提到 `git push` 的單純 commit 不算串接。指令提到 `HANDOFF.md` 卻沒真的加入、串接整段包在 `bash -c "…"` 裡，這兩種會漏擋。
+> 不假設「工作樹正在改，等一下會提交」而放行（F06）：staged／unstaged 修改都不會隨 push 上傳，只有已提交的 HANDOFF 差異才算；開工標記與交棒快照都能通過，**不代表內容已驗證或已交棒**。改了 `HANDOFF.md` 也不一定放行：origin 是 `無（已交棒）`、整批提交裡沒有任何一版 `HANDOFF.md` 寫過開工標記，就是跳過開工，照擋，只推 `HANDOFF.md` 也一樣；origin 沒有「工作中」這一欄時判斷不了，改了就放行。它在推送時才擋，擋不到改檔當下的互相覆寫，也不核對標記是不是本 session 寫的。例外是同一條指令先 `git commit` 再 `git push`（模型最常這樣寫，hook 跑的當下 commit 還不存在）：這時不因「沒有要推的 commit」放行，改看這次要提交的——`HANDOFF.md` 已 staged、指令裡寫了 `HANDOFF.md`，或 `git commit -a`、`git add -A` 會帶進改過的 `HANDOFF.md`，才算改了它；有沒有開工標記也照這次要提交的內容看。只在提交訊息裡提到 `git push` 的單純 commit 不算串接。指令提到 `HANDOFF.md`、檔案當下還沒改（可能同一條指令才要寫開工標記）、串接整段包在 `bash -c "…"` 裡，這兩種會漏擋。
 > 退出碼 2 會擋下該次 Bash 呼叫並把訊息交給模型——這是唯一能讓 agent「當場改走交棒程序」的機制，警告訊息模型不一定看得到。
 
 ````bash

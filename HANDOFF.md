@@ -27,7 +27,8 @@
 
 - F57 改判通過前，要先在 `experiments/handoff-ab/cells.json` 登記它靠哪些測試證明。
 - 條件式文件、`docs/decisions.md` 與部署名詞表補全（方向已同意，Mac 開新分支）：① 新增條件式文件 `docs/decisions.md`（有決策事項才建、只放當前生效決策），與 `docs/history.md`（純歷史、檔頭加分流提醒）分離；② 補齊 `src/kit/kit.md` 第 2 節缺的十欄規定與最小初始骨架（部署至 `docs/doc-guide.md`）；③ 在 `check_system.py.tmpl` 建對稱的 `CONDITIONAL_DOCS` 清單由驗證器防飄移，並明訂收錄門檻；④ 補全部署版 `docs/glossary.md` 漏掉的 26 個共用名詞（其中 `範本`、`操作食譜`、`文件規定`、`結構表`、`push 前 hook`、`正式例外` 6 項先改寫去掉本 repo 引用再加 `<!-- deploy -->`），並在本 repo 驗證器新增檢查，確保部署檔用到的共用名詞都標 `<!-- deploy -->`。
-- Antigravity 不走交接程式、跳開工標記（Q115 未達成）：要不要處理、怎麼處理還沒提案。
+- 分支 `fix/push-claim`（Q144，push 前 hook 多擋「整批提交都沒有開工標記」）：還沒跳版。發布前要跳版、macOS 完整驗證入帳、Windows 部署驗證，通過才併 `main`；三個工具內實推未驗證，要跑先取得使用者批准。
+- Antigravity 不走交接程式（Q115 未達成）：跳開工標記改由上一項的 hook 在推送時擋，不讀 skill、不跑程式仍是限制。
 
 ## 地雷與注意事項
 
