@@ -971,7 +971,7 @@ macOS 與 Windows 的 CLI 和 App 探針都從 `.agents/` 執行。接線透過�
 
 ### 3.31 `.bootstrap/handoff.py`（交接程式）
 
-接棒、中途提交與交棒的固定步驟：takeover 印 git 狀態與 origin 的 `HANDOFF.md`，狀態正常才跑 `tools/verify_state.py` 與 `tools/check_system.py`（只記錄），加 `--claim` 再寫開工標記；commit 核對標記、逐檔 stage、`check_system.py --staged` 通過才提交推送；handoff 另把「工作中」改回 `無（已交棒）`、填交接時間、把 `verify_state.py` 的結果寫進 `HANDOFF.md`。只用標準函式庫，從腳本位置找專案根目錄；任何一步不對就停在那裡，不 reset、不 force、不 stash。要判斷的部分（交接文件寫什麼、異常怎麼選）留在 3.8 的 skill。
+接棒、中途提交與交棒的固定步驟：takeover 印 git 狀態與 origin 的 `HANDOFF.md`，狀態正常才跑 `tools/verify_state.py` 與 `tools/check_system.py`（只記錄），加 `--claim` 再寫開工標記；commit 核對標記、逐檔 stage、`check_system.py --staged` 通過才提交推送；handoff 另把「工作中」改回 `無（已交棒）`、填交接時間、把 `verify_state.py` 的結果寫進 `HANDOFF.md`。只用標準函式庫，從腳本位置找專案根目錄；任何一步不對就停在那裡，不 reset、不 force、不 stash。同一個資料夾一次只讓一支會寫檔的跑，另一支停下不改檔。要判斷的部分（交接文件寫什麼、異常怎麼選）留在 3.8 的 skill。
 
 ````python
 <!-- kit-file: .bootstrap/handoff.py -->
