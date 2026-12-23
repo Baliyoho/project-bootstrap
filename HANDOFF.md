@@ -23,7 +23,7 @@
 
 ## 未完成／下一步
 
-- 全域 skill 收尾：Mac 已裝好 `~/.claude/skills/handoff/` 與 `~/.agents/skills/handoff/`，問過使用者才移走 `~/.codex/skills/handoff/`、`~/.gemini/config/skills/handoff/`（留著會讀到舊版）；Windows 兩處都還沒裝，裝法相同。
+- Windows 改裝全域 skill：六檔裝到 `~/.claude/skills/handoff/` 與 `~/.agents/skills/handoff/`，再問過使用者才移走 `~/.codex/skills/handoff/`、`~/.gemini/config/skills/handoff/`（留著會讀到舊版）。Mac 已完成。
 - `experiments/handoff-ab` 有舊測試沒過（`fd9c761` 之前就這樣，不影響部署）：`test_version_cache.py` 3 個還在找已搬走的 `src/kit/files/.claude/hooks/`；`selfcheck.py` 4 項開場 hook 沒輸出，看來同因、未查。
 - F57 改判通過前，要先在 `experiments/handoff-ab/cells.json` 登記它靠哪些測試證明。
 - 條件式文件、`docs/decisions.md` 與部署名詞表補全（方向已同意，Mac 開新分支）：① 新增條件式文件 `docs/decisions.md`（有決策事項才建、只放當前生效決策），與 `docs/history.md`（純歷史、檔頭加分流提醒）分離；② 補齊 `src/kit/kit.md` 第 2 節缺的十欄規定與最小初始骨架；③ `check_system.py.tmpl` 建對稱的 `CONDITIONAL_DOCS` 清單、訂收錄門檻，驗證器防飄移；④ 補全部署版 `docs/glossary.md` 漏掉的 26 個共用名詞（其中 `範本`、`操作食譜`、`文件規定`、`結構表`、`push 前 hook`、`正式例外` 6 項先去掉本 repo 引用），驗證器加查部署檔用到的共用名詞都標 `<!-- deploy -->`。
@@ -41,7 +41,7 @@
 - Windows 暫存都保留（12-18 現場與空目錄）：`%TEMP%` 下五個 `agy-*` 目錄與 `agy-out.txt`、`agy-err.txt`；`C:\tmp\` 下 `pb-agy-win-*`、`pb-cap-win-1218`、`pb-codex-d10-r4-win`、`pb-claude-d10-r4-win`、`pb-selftmp-1218`。App 側欄 `WinApp*1217` 10 個、`WinApp*1218` 5 個是現場。
 - Windows `python3` 轉接：`~/bin/python3.exe` 是 `py.exe` 副本，`~/bin` 在使用者 PATH 最前面，已實測。撤銷：刪檔並從使用者 PATH 拿掉。
 - Windows Cua Driver 0.73.7：裝於 `%LOCALAPPDATA%\Programs\Cua\cua-driver\bin`（排程 running），Antigravity App 的 MCP 實測通過。
-- 全域 handoff 六檔：Mac 的 `~/.claude`、`~/.agents` 兩處是 `2026-12-23`（2026-12-23 逐檔比對通過），舊位置 `~/.codex`、`~/.gemini/config` 還是 `2026-12-22`；備份在 `~/handoff-backups/20261223-release-1223/`。Windows 三工具是 `2026-12-22`（2026-12-23 更新，逐檔比對通過），`.3` 備份在 `~/handoff-backups/20261223-4214992/`；Claude Code、Codex 目錄各留一個範本已沒有的 `reasons.md`，沒刪。MacBook Pro 舊版暫緩。
+- 全域 handoff 六檔：Mac 的 `~/.claude`、`~/.agents` 兩處是 `2026-12-23`（2026-12-23 逐檔比對通過），舊位置 `~/.codex`、`~/.gemini/config` 兩份已移走；備份在 `~/handoff-backups/20261223-release-1223/`。Windows 三工具是 `2026-12-22`（2026-12-23 更新，逐檔比對通過），`.3` 備份在 `~/handoff-backups/20261223-4214992/`；Claude Code、Codex 目錄各留一個範本已沒有的 `reasons.md`，沒刪。MacBook Pro 舊版暫緩。
 - 7 個已部署專案：`v2026-12-23` 全部已確認、推送並交棒（2026-12-23）。鍵鼠專案 2026-12-22 曾印 `NotConnected`，原因未查，2026-12-23 印 `Connected`。`.3` 同步前的備份在各專案 `.git/pre-sync-20261218.3.tar`。
 - Mac 暫存 `pb-q115-mac-1219`、`pb-q115b-mac-1219` 不必留。
 - 部署清單 .git/deployed-projects.json 不提交。隔離環境見 experiments/handoff-ab/README.md。
@@ -49,7 +49,7 @@
 ## 專案驗證與期望快照
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
-- 已發布版 `v2026-12-23`（標籤指 `aa7c586`）部署內容 `abb33b3ac4e6`：macOS 完整驗證 85／85（2026-12-23），提醒 1 項約束文件歷史配對、1 項全域 skill 舊位置還在；Windows 部署驗證 18／18（2026-12-23）；GitHub 標籤的 `bootstrap.py` SHA-256 相符。
+- 已發布版 `v2026-12-23`（標籤指 `aa7c586`）部署內容 `abb33b3ac4e6`：macOS 完整驗證 85／85（2026-12-23），現在只剩 1 項提醒（約束文件歷史配對）；Windows 部署驗證 18／18（2026-12-23）；GitHub 標籤的 `bootstrap.py` SHA-256 相符。
 - 交棒提交的驗證（`handoff` 自動填，不手寫）：Windows 2026-12-23 10:38（+08），`--staged` 判定：通過——交接文件檢查，其他項目沒查（1 秒）
 - 未驗證：
   - 2026-12-22 全面檢查沒看：`experiments/` 程式、封存區；`kit.md` 與實施計畫只搜關鍵字。
