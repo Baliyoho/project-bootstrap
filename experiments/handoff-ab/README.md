@@ -152,6 +152,10 @@ python3 -X utf8 score.py --all
 - 在 Windows 跑批次之前，先在那台跑 `selfcheck.py`、`v4_selfcheck.py`、`codex_selfcheck.py`：評分器有 Windows 專用的路徑處理，macOS 的自測證明不了；結果由 Windows 接棒的 session 直接提交（Q94）。
 - macOS（2026-12-17）：`claude` 不在 PATH，用 `CLAUDE_CODE_EXECPATH`；真家目錄的登入已過期，臨時受測改設 `CLAUDE_CONFIG_DIR` 為上面那個 `claude-config`。`codex exec` 沒關標準輸入會印 Reading additional input from stdin 一直等，加 `< /dev/null`。
 - Windows（2026-12-11／12，第十三、十四批）：系統暫存目錄在家目錄底下、家目錄有 `.claude`，`build.py` 會拒絕，`HANDOFF_AB_ROOT` 與自測的 `TMP`／`TEMP` 都設在家目錄以外；Codex 隔離 `CODEX_HOME` 的 `auth.json` 符號連結要開開發人員模式才建得了；`codex` 是 `codex.cmd`，參數裡的換行會把後面截掉，自己寫的探針用單行指示；`run.py` 沒放行 PowerShell 工具，`claude -p` 預設也沒有，要測 PowerShell 時設 `CLAUDE_CODE_USE_POWERSHELL_TOOL=1`。
+- Antigravity（2026-12-23 從 `HANDOFF.md` 的地雷搬來）：
+  - agy hook 從 `.agents/` 啟動，先從該處驗計數器，找不到檔案仍會呼叫模型。用新專案名與新起點。合成事件或串接提交、推送不能替代獨立拒推。
+  - 舊互動 CLI 會覆寫 keyring。跑前查 antigravity 程序，每格對照 CLI 日誌帳號和 agy usage。重登用 agy acp --login。
+  - App 用資料夾名認專案：起點的 `work` 先改成不重複名字。App 全域權限現為 Turbo，每格結束改回 Request Review。App 格沒有 `reply.txt` 判 INVALID，回覆要人工存成 `reply.txt`；子代理輪次也算進計數器。Windows 資料夾選擇窗 Computer use 不能打字，只能單擊左側樹狀目錄。App 預設模型已變 Neon Medium，逐格改回 Hydrogen High。
 
 ## repo 外的工作區
 
