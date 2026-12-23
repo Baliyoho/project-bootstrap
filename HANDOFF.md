@@ -27,7 +27,7 @@
 - F57 改判通過前，要先在 `experiments/handoff-ab/cells.json` 登記它靠哪些測試證明。
 - `feat/decisions-doc` 還沒併 `main`、沒跳版（時機見懸置事項）：發布前要跑全套停用證明、跳版、兩平台驗證，再同步 7 個專案（食譜 `kit-change`、`sync-projects`）。
 - Antigravity 不走交接程式（Q115 未達成，`experiments/handoff-ab/V4-RESULTS.md` 最後兩節）：跳開工標記改由 Q144 的 hook 在推送時擋；不讀 skill、不跑程式、檢查沒過仍推送還是限制。
-- 新交接（Q149、Q150，`AGENTS.md` 例外 5，只改本 repo）省量：各滿 3 輪再量（已記接棒 2、交棒 2），見 `experiments/handoff-efficiency/baseline.md` 最後三節；沒省到或出事就撤掉。可靠性（同目錄 `reliability.md`）：模型對照跑完，新版沒有比舊版差，Q150 已用 23／24 次、不能再開批次；範本 `.bootstrap/handoff.py` 同時接棒會推空檔，發布前修。
+- 新交接（Q149、Q150，`AGENTS.md` 例外 5，只改本 repo）省量：各滿 3 輪再量（已記接棒 2、交棒 2），見 `experiments/handoff-efficiency/baseline.md` 最後三節；沒省到或出事就撤掉。可靠性（同目錄 `reliability.md`）：模型對照跑完，新版沒有比舊版差（已用 23／24 次，不再開批次）；真實使用要連續 5 輪沒出事，現在 3／5，每次接棒看上一棒有沒有漏，記進該檔「第三層」；範本 `.bootstrap/handoff.py` 同時接棒會推空檔，發布前修。
 
 ## 地雷與注意事項
 
@@ -77,4 +77,3 @@
 ## 懸置事項（AI 勿自行處理）
 
 - Q147：`feat/decisions-doc` 等發布再併進 `main`，還是現在就併。
-- Q151：新的接棒交棒流程怎樣才算可靠。
