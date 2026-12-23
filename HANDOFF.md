@@ -1,6 +1,6 @@
 # HANDOFF — 工作交接狀態
 
-- **交接時間**：2026-12-23 09:01（+08）
+- **交接時間**：2026-12-23 09:14（+08）
 - **交棒者**：Claude Code／Mac（`v2026-12-22` 已發布，7 個專案已同步）
 
 ## 任務目標
@@ -11,7 +11,7 @@
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：無。
-- **工作中**：Mac ／ Claude Code ／ ㊣　12.23.09｜待指派｜工作中｜交棒0次（開工 2026-12-23 09:02 +08）
+- **工作中**：無（已交棒）
 - **骨架版本**：`2026-12-22`
 - Mac mini：Python 3.15.2、uv、.venv、Codex CLI 0.174.0、agy CLI 1.5.25；Claude Code CLI 2.1.353 只在 App 內（`CLAUDE_CODE_EXECPATH`），handoff-ab 的 `claude-config` 登入到 2027-01-08。MacBook Pro：Python 3.13.7、Codex CLI 0.177.4 上次未登入。Windows 11：python 3.13.15，`python3` 由轉接檔提供（見 repo 外成果），Codex CLI 0.174.0，agy CLI 1.6.0。
 
@@ -31,6 +31,7 @@
 
 ## 地雷與注意事項
 
+- 交接程式推送後立刻回讀，可能拿到 GitHub 的舊值而報「不一致」、結束碼 3（2026-12-23 七個專案同時推時遇過一次，原因未查）。先重新 `git fetch` 看 origin 的「工作中」，已是自己就算推上，不要重推。
 - 約束文件提交前見[驗證器食譜](.claude/skills/verifier-change/SKILL.md#新增或改規則)。回報需求同列項次與 ID。跑 handoff-ab 前讀 `experiments/handoff-ab/README.md`「v4 批次的操作注意」。
 - `AGENTS.md` 12081 位元組，距 12 KiB 剩 207。Q116 維持 Q101。其他 clone 還有舊分支與標籤，勿用 `git push --all` 或 `--tags`。
 - agy hook 從 `.agents/` 啟動，先從該處驗計數器，找不到檔案仍會呼叫模型。用新專案名與新起點。合成事件或串接提交、推送不能替代獨立拒推。
@@ -51,8 +52,9 @@
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
 - 已發布版 `v2026-12-22` 部署內容 `57b86e02dac4`：macOS 完整驗證 85／85（2026-12-23 對發布內容重跑也通過）、Windows 部署驗證 18／18（2026-12-23）。發布後從 GitHub 標籤下載的 `bootstrap.py` SHA-256 相符；空目錄安裝只用上一個正式版實跑過。
-- 交棒提交的驗證（`handoff` 自動填，不手寫）：Windows 2026-12-23 09:01（+08），`--staged` 判定：通過——交接文件檢查，其他項目沒查（1 秒）
+- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-23 09:14（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；範本測試沿用本機 2026-12-23 09:04 +0800 的完整驗證（輸入與環境相同）（1 秒）
 - 未驗證：
+  - `v2026-12-22` 發布後，用模式 0 自動下載並安裝到空目錄；7 個專案同步後在 Windows 上的執行。
   - Windows 三工具新對話載入新版全域 skill；三工具真實新對話完成建制及明示「讀 handoff skill，走模式 0 建制」。
   - 驗證器提醒：`42c80e4`、`1fbd8cb` 自稱純文字校正，未逐筆核對有沒有改到規範。
   - 真實新 session 套用只讀交棒。
