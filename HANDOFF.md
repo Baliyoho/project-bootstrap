@@ -28,7 +28,7 @@
 - F57 改判通過前，要先在 `experiments/handoff-ab/cells.json` 登記它靠哪些測試證明。
 - `feat/decisions-doc` 還沒併 `main`、沒跳版（時機見懸置事項）：發布前要跑全套停用證明、跳版、兩平台驗證，再同步 7 個專案（食譜 `kit-change`、`sync-projects`）。
 - Antigravity 不走交接程式（Q115 未達成，`experiments/handoff-ab/V4-RESULTS.md` 最後兩節）：跳開工標記改由 Q144 的 hook 在推送時擋；不讀 skill、不跑程式、檢查沒過仍推送還是限制。
-- 交接棒真實效果（Q150）：`6e36514` 之後各滿 3 輪再量（已記接棒 2、交棒 2）；交棒 63、21 秒，看是否因改寫量。做法與目標見 `experiments/handoff-efficiency/baseline.md` 最後三節；沒省到就撤掉，有效再決定要不要搬到部署範本。
+- 新交接（Q150）：省量各滿 3 輪再量（已記接棒 2、交棒 2），見 `experiments/handoff-efficiency/baseline.md` 最後三節；可靠性見同目錄 `reliability.md`：第一層過，第二層批次一（9 次模型呼叫）等使用者批准，部署範本同時接棒會推空檔未修。沒省到或出事就撤掉。
 
 ## 地雷與注意事項
 
@@ -55,7 +55,7 @@
 - 分支 `feat/decisions-doc`（部署內容 `32c20b9f6d5a`）：macOS 完整驗證 85／85（2026-12-23），提醒同上 1 項；受影響的停用證明 10 筆有效、接線 2 筆重跑有效，全套沒跑。
 - 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-23 15:48（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；範本測試沿用本機 2026-12-23 15:44 +0800 的完整驗證（輸入與環境相同）（1 秒）
 - 未驗證：
-  - `feat/decisions-doc`：hook 接棒交棒的真實省量（各只 2 輪）、改名修好後的效果、Windows 與 Codex；Windows 部署驗證、全套停用證明、`tools/f46_parity.py` 修好後整套重跑（反例與最後一段分開跑過）、真實專案照骨架建 `docs/decisions.md`。
+  - `feat/decisions-doc`：hook 接棒交棒的真實省量（各只 2 輪）、模型一次寫完會不會漏、Windows 與 Codex；Windows 部署驗證、全套停用證明、`tools/f46_parity.py` 修好後整套重跑（反例與最後一段分開跑過）、真實專案照骨架建 `docs/decisions.md`。
   - 全面檢查與自檢都沒看：`experiments/` 程式、封存區；自檢沒讀完的見報告「未驗證範圍」。
   - Q144 的新條件：Windows 與三個工具內實推（25／F10b 因此改判未驗證），實推要先取得使用者批准。
   - 新的全域位置 `~/.agents/skills/handoff/`：macOS 與 Windows 的 Codex CLI 已用 `codex debug prompt-input` 核對會列出；Codex App、Antigravity 未驗證。

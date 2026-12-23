@@ -319,6 +319,10 @@ def takeover(args):
     pushed = publish(branch, ['HANDOFF.md'], message, None)
     if pushed:
         return pushed
+    held = origin_busy(branch)
+    if not is_mine(held, mine):     # 同一個資料夾有別的 session 同時接棒，推上去的可能是它寫的那一行
+        print('[claim] 沒接到：origin 上的「工作中」是「%s」，不是本 session，依共用規則 4 停下來' % '；'.join(held))
+        return STOP
     if WINDOWS:
         code = windows_deploy_check(run=not args.hook)
     print(CLAIMED)
@@ -658,6 +662,26 @@ def push_and_confirm(branch):
     return 0 if head == remote and len(busy) == 1 else STOP
 
 
+def hold_folder():
+    """同一個資料夾一次只讓一支會改 repo 的程式跑；→ 要留著的鎖，別支正在跑就回傳 None。
+
+    兩個 session 同時接棒時，一支會讀到另一支寫到一半的 HANDOFF.md，把空檔推上去（2026-12-23 故障測試）。
+    用作業系統的檔案鎖：程式結束或被殺就自動放掉，不會留下要人清的鎖檔。"""
+    handle = open(ROOT / out('rev-parse', '--git-path', 'repo-handoff.lock'), 'w')
+    try:
+        try:
+            import fcntl
+        except ImportError:         # Windows
+            import msvcrt
+            msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        handle.close()
+        return None
+    return handle
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     sub = parser.add_subparsers(dest='cmd', required=True)
@@ -678,11 +702,21 @@ def main():
     h.add_argument('--edit', help='套用到 HANDOFF.md 的改法：檔名，或 - 表示 stdin')
     h.add_argument('files', nargs='*')
     args = parser.parse_args()
+    lock = None
+    # 只讀的接棒不用鎖；換過分支後重跑的那支，鎖還在叫它的那支手上。
+    if not (args.cmd == 'takeover' and args.claim is None) and not os.environ.get(SETTLED):
+        lock = hold_folder()
+        if lock is None:
+            print('[lock] 停：同一個資料夾有另一支接棒、提交或交棒程式正在跑；沒有改任何東西，等它結束再重跑')
+            return STOP
     try:
         return {'takeover': takeover, 'commit': commit, 'handoff': handoff}[args.cmd](args)
     except deploy_records.Stop as error:
         print('[deploy] 停：%s' % error)
         return STOP
+    finally:
+        if lock:
+            lock.close()
 
 
 if __name__ == '__main__':

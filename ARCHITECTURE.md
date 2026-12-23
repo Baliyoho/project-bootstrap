@@ -35,6 +35,7 @@
 | 有哪些檔、副本在哪 | 本檔「專案本體」的檔案地圖與副本拓撲 |
 | handoff-ab 情境對應哪條需求、狀態表何時能標通過 | [status-mapping.md](experiments/handoff-ab/status-mapping.md)；各格最近一次結果在 [cells.json](experiments/handoff-ab/cells.json) |
 | 接棒、交棒效率的基準、複測與怎麼量 | [baseline.md](experiments/handoff-efficiency/baseline.md) |
+| 新交接流程可不可靠、測了什麼、還沒測什麼 | [reliability.md](experiments/handoff-efficiency/reliability.md) |
 | 本 repo 跟部署結構差在哪 | 本檔「共用結構」 |
 | 回溯已封存的東西 | [封存索引](archive/docs/README.md)；**平常不讀，要回溯先經使用者同意** |
 
@@ -103,7 +104,7 @@
 | [docs/history.md](docs/history.md) | 本 repo 的歷史紀錄；不是約束文件 |
 | [docs/status.json](docs/status.json) | **需求狀態表**：逐 ID 的實作狀態與現行證據。`registry.validate`、`schema_check`、`tools/run_tests.py` 與 `test_registry_repo` 讀它 |
 | [experiments/handoff-ab/](experiments/handoff-ab/README.md) | 完整版與極簡版骨架的對照實測，v3 的依據 E1；v4 期 3 的驗收情境與評分（`V4-SCENARIOS.md`）；Antigravity 兩平台驗收紀錄（`AGY-RESULTS.md`）；情境對應哪條需求在 `status-mapping.md`；`F50.md` 是 session 命名在互動 session 裡的驗證。原始紀錄沒進 Git |
-| [experiments/handoff-efficiency/](experiments/handoff-efficiency/baseline.md) | 接棒、交棒的效率基準與複測，量測程式 `measure_handoff.py` 和它的測試 |
+| [experiments/handoff-efficiency/](experiments/handoff-efficiency/baseline.md) | 接棒、交棒的效率基準與複測、可靠性測試的設計與結果，量測程式 `measure_handoff.py` 和它的測試 |
 | [LICENSE](LICENSE) | MIT |
 
 #### 檢查與測試

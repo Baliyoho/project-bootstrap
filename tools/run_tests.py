@@ -90,7 +90,8 @@ def run_unit(unit):
 
 
 # 拆成單一測試或單一類別分批跑的模組：只影響快慢，不影響跑了哪些測試（2026-12-10 實測這三支最慢）。
-SPLIT_MODULES = ('test_bootstrap_repo', 'test_surfaces_repo', 'test_repo_handoff_repo', 'test_handoff_program_repo')
+SPLIT_MODULES = ('test_bootstrap_repo', 'test_surfaces_repo', 'test_repo_handoff_repo', 'test_handoff_program_repo',
+                 'test_handoff_faults_repo')
 
 
 def discover(scope='full'):
