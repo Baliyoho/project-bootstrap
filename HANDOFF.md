@@ -1,7 +1,7 @@
 # HANDOFF — 工作交接狀態
 
-- **交接時間**：2026-12-23 09:14（+08）
-- **交棒者**：Claude Code／Mac（`v2026-12-22` 已發布，7 個專案已同步）
+- **交接時間**：2026-12-23 09:48（+08）
+- **交棒者**：Claude Code／Mac（最新工作在分支 `fix/push-claim`，現況以那條分支的 `HANDOFF.md` 為準）
 
 ## 任務目標
 
@@ -11,7 +11,7 @@
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：`fix/push-claim`。
-- **工作中**：Mac ／ Claude Code ／ ㊣　12.23.09｜待指派｜工作中｜交棒0次（開工 2026-12-23 09:21 +08）
+- **工作中**：無（已交棒）
 - **骨架版本**：`2026-12-22`
 - Mac mini：Python 3.15.2、uv、.venv、Codex CLI 0.174.0、agy CLI 1.5.25；Claude Code CLI 2.1.353 只在 App 內（`CLAUDE_CODE_EXECPATH`），handoff-ab 的 `claude-config` 登入到 2027-01-08。MacBook Pro：Python 3.13.7、Codex CLI 0.177.4 上次未登入。Windows 11：python 3.13.15，`python3` 由轉接檔提供（見 repo 外成果），Codex CLI 0.174.0，agy CLI 1.6.0。
 
@@ -27,7 +27,7 @@
 
 - F57 改判通過前，要先在 `experiments/handoff-ab/cells.json` 登記它靠哪些測試證明。
 - 條件式文件、`docs/decisions.md` 與部署名詞表補全（方向已同意，Mac 開新分支）：① 新增條件式文件 `docs/decisions.md`（有決策事項才建、只放當前生效決策），與 `docs/history.md`（純歷史、檔頭加分流提醒）分離；② 補齊 `src/kit/kit.md` 第 2 節缺的十欄規定與最小初始骨架（部署至 `docs/doc-guide.md`）；③ 在 `check_system.py.tmpl` 建對稱的 `CONDITIONAL_DOCS` 清單由驗證器防飄移，並明訂收錄門檻；④ 補全部署版 `docs/glossary.md` 漏掉的 26 個共用名詞（其中 `範本`、`操作食譜`、`文件規定`、`結構表`、`push 前 hook`、`正式例外` 6 項先改寫去掉本 repo 引用再加 `<!-- deploy -->`），並在本 repo 驗證器新增檢查，確保部署檔用到的共用名詞都標 `<!-- deploy -->`。
-- Antigravity 不走交接程式、跳開工標記（Q115 未達成）：要不要處理、怎麼處理還沒提案。
+- 續作分支 `fix/push-claim`（Q144 push hook，未發布）：切過去重讀它的 `HANDOFF.md`；併回 `main` 時這份以分支版為準。
 
 ## 地雷與注意事項
 
@@ -52,7 +52,7 @@
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
 - 已發布版 `v2026-12-22` 部署內容 `57b86e02dac4`：macOS 完整驗證 85／85（2026-12-23 對發布內容重跑也通過）、Windows 部署驗證 18／18（2026-12-23）。發布後從 GitHub 標籤下載的 `bootstrap.py` SHA-256 相符；空目錄安裝只用上一個正式版實跑過。
-- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-23 09:14（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；範本測試沿用本機 2026-12-23 09:04 +0800 的完整驗證（輸入與環境相同）（1 秒）
+- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-23 09:48（+08），`--staged` 判定：通過——範本驗證 85 項全部通過（28 秒）
 - 未驗證：
   - `v2026-12-22` 發布後，用模式 0 自動下載並安裝到空目錄；7 個專案同步後在 Windows 上的執行。
   - Windows 三工具新對話載入新版全域 skill；三工具真實新對話完成建制及明示「讀 handoff skill，走模式 0 建制」。
