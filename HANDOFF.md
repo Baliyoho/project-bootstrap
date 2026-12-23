@@ -27,8 +27,7 @@
 - F57 改判通過前，要先在 `experiments/handoff-ab/cells.json` 登記它靠哪些測試證明。
 - `feat/decisions-doc` 還沒併 `main`、沒跳版（時機見懸置事項）：發布前要跑全套停用證明、跳版、兩平台驗證，再同步 7 個專案（食譜 `kit-change`、`sync-projects`）。
 - Antigravity 不走交接程式（Q115 未達成，`experiments/handoff-ab/V4-RESULTS.md` 最後兩節）：跳開工標記改由 Q144 的 hook 在推送時擋；不讀 skill、不跑程式、檢查沒過仍推送還是限制。
-- 新交接（Q149、Q150，`AGENTS.md` 例外 5，只改本 repo）省量：各滿 3 輪再量（已記接棒 2、交棒 2），見 `experiments/handoff-efficiency/baseline.md` 最後三節；沒省到或出事就撤掉。
-- 新交接可靠性（同目錄 `reliability.md`）：① 批次一剩 `run new-push` 第 2 步，12-23 18:40 後跑，使用者同意這一批到 95%；② `tools/handoff_turn.py` 交棒步驟加「回報裡等使用者決定的事，`HANDOFF.md` 都要有」；③ 範本 `.bootstrap/handoff.py` 同時接棒會推空檔，發布前修。**等使用者決定**：批次二（12 次）跑不跑、算可靠的門檻。
+- 新交接（Q149、Q150，`AGENTS.md` 例外 5，只改本 repo）省量：各滿 3 輪再量（已記接棒 2、交棒 2），見 `experiments/handoff-efficiency/baseline.md` 最後三節；沒省到或出事就撤掉。可靠性（同目錄 `reliability.md`）：模型對照跑完，新版沒有比舊版差，Q150 已用 23／24 次、不能再開批次；範本 `.bootstrap/handoff.py` 同時接棒會推空檔，發布前修。
 
 ## 地雷與注意事項
 
@@ -45,7 +44,7 @@
 - Windows Cua Driver 0.73.7：裝於 `%LOCALAPPDATA%\Programs\Cua\cua-driver\bin`（排程 running），Antigravity App 的 MCP 實測通過。
 - 全域 handoff 六檔：Mac 與 Windows 的 `~/.claude`、`~/.agents` 兩處都是 `2026-12-23`（2026-12-23 逐檔比對通過）；兩台的備份都在各自的 `~/handoff-backups/20261223-release-1223/`。Windows 另有 `.3` 備份在 `~/handoff-backups/20261223-4214992/`；`~/.claude` 那份還留一個範本已沒有的 `reasons.md`，沒刪。MacBook Pro 舊版暫緩。
 - 7 個已部署專案：`v2026-12-23` 全部已確認、推送並交棒。鍵鼠專案 2026-12-22 曾印 `NotConnected`，原因未查，2026-12-23 印 `Connected`。`.3` 同步前的備份在各專案 `.git/pre-sync-20261218.3.tar`。
-- Mac 暫存：`pb-oneturn-q150`、`pb-oneturn-q150-old` 留到批次二結束；`pb-q115-mac-1219`、`pb-q115b-mac-1219` 不必留。
+- Mac 暫存：`pb-oneturn-q150`、`pb-oneturn-q150-old`、`pb-q115-mac-1219`、`pb-q115b-mac-1219` 不必留。
 - 部署清單 .git/deployed-projects.json 不提交。隔離環境見 experiments/handoff-ab/README.md。
 
 ## 專案驗證與期望快照
@@ -55,7 +54,7 @@
 - 分支 `feat/decisions-doc`（部署內容 `32c20b9f6d5a`）：macOS 完整驗證 85／85（2026-12-23），提醒同上 1 項；受影響的停用證明 10 筆有效、接線 2 筆重跑有效，全套沒跑。
 - 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-23 16:45（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；範本測試沿用本機 2026-12-23 16:21 +0800 的完整驗證（輸入與環境相同）（1 秒）
 - 未驗證：
-  - `feat/decisions-doc`：hook 接棒交棒的真實省量（各只 2 輪）、新交接每版只對照 1 輪、推送被拒時會不會謊報、Windows 與 Codex；Windows 部署驗證、全套停用證明、`tools/f46_parity.py` 修好後整套重跑、真實專案照骨架建 `docs/decisions.md`。
+  - `feat/decisions-doc`：hook 接棒交棒的真實省量（各只 2 輪）、新交接每版只對照 3 條、推送被拒只試 1 次、Windows 與 Codex；Windows 部署驗證、全套停用證明、`tools/f46_parity.py` 修好後整套重跑、真實專案照骨架建 `docs/decisions.md`。
   - 全面檢查與自檢都沒看：`experiments/` 程式、封存區；自檢沒讀完的見報告「未驗證範圍」。
   - Q144 的新條件：Windows 與三個工具內實推（25／F10b 因此改判未驗證），實推要先取得使用者批准。
   - 新的全域位置 `~/.agents/skills/handoff/`：macOS 與 Windows 的 Codex CLI 已用 `codex debug prompt-input` 核對會列出；Codex App、Antigravity 未驗證。
@@ -78,3 +77,4 @@
 ## 懸置事項（AI 勿自行處理）
 
 - Q147：`feat/decisions-doc` 等發布再併進 `main`，還是現在就併。
+- Q151：新的接棒交棒流程怎樣才算可靠。
