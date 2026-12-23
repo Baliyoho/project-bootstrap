@@ -28,6 +28,7 @@
 - F57 改判通過前，要先在 `experiments/handoff-ab/cells.json` 登記它靠哪些測試證明。
 - 決策文件、部署名詞表（Q146）與自檢修正已在 `feat/decisions-doc` 做完、macOS 驗證通過，還沒併 `main`、沒跳版（併入時機見懸置事項）：發布前要跑全套停用證明、跳版、兩平台驗證，再同步 7 個專案（食譜 `kit-change`、`sync-projects`）。
 - Antigravity 不走交接程式（Q115 未達成，`experiments/handoff-ab/V4-RESULTS.md` 最後兩節）：跳開工標記改由 Q144 的 hook 在推送時擋；不讀 skill、不跑程式、檢查沒過仍推送還是限制。
+- 交接棒省 30%（Q149）：接棒、交棒各滿 3 輪後量，指令與目標見 `experiments/handoff-efficiency/baseline.md` 最後一節。
 
 ## 地雷與注意事項
 
@@ -35,7 +36,7 @@
 - 交接程式推送後立刻回讀，可能拿到 GitHub 的舊值而報「不一致」、結束碼 3（2026-12-23 七個專案同時推時遇過一次，原因未查）。先重新 `git fetch` 看 origin 的「工作中」，已是自己就算推上，不要重推。
 - 約束文件提交前見[驗證器食譜](.claude/skills/verifier-change/SKILL.md#新增或改規則)。回報需求同列項次與 ID。跑 handoff-ab 前讀 `experiments/handoff-ab/README.md`「v4 批次的操作注意」。
 - `main` 與 `feat/decisions-doc` 的 `HANDOFF.md` 內容不同，合併衝突時以工作分支為準。
-- `AGENTS.md` 12082 位元組，距 12 KiB 剩 206。其他 clone 還有舊分支與標籤，勿用 `git push --all` 或 `--tags`。
+- `AGENTS.md` 12249 位元組，距 12 KiB 剩 39。其他 clone 還有舊分支與標籤，勿用 `git push --all` 或 `--tags`。
 
 ## repo 外成果
 

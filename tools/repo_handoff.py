@@ -19,7 +19,8 @@ takeover：fetch 一次，印 git 狀態、origin 上的 HANDOFF.md 全文與「
   （只用 git switch 與 merge --ff-only），用快轉後的程式從頭跑一次；換不過去就停。其他情形不動，照上面停下。
   驗證器跑完（不論結果，接棒驗證只記錄不修）且 origin 上的「工作中」是「無（已交棒）」時，把那一行改成
   「<給的字>（開工 <當下時間>）」，只提交 HANDOFF.md 並 push，不跑驗證器（專用規則 7）。origin 上是別人就停、不寫。
-  寫成功後印一行 [next]：改 session 名跟接棒回報同一次送出，不要為了改名多回一次話。
+  寫成功後印 [next]：改 session 名跟接棒回報同一次送出，不要為了改名多回一次話；另印交棒步驟（AGENTS.md 例外 2），
+  之後交棒照它做，不必再讀程序檔。
 commit：fetch 確認本機不落後、origin 上的「工作中」是 --claim 給的身分；逐檔 git add 指定的檔（不用 -A），staged 清單裡有沒指定的檔就停；印 staged 清單；
   照專用規則 7 決定跑不跑驗證器：交棒提交（staged 的 HANDOFF.md 把「工作中」改回「無（已交棒）」）、staged 裡有
   約束文件、或加了 --verify 時跑 verify_bootstrap.py --staged --quiet，不是 0 就停（staged 保留）；其他提交不跑，
@@ -315,6 +316,8 @@ def takeover(args):
     if WINDOWS:
         code = windows_deploy_check()
     print(NEXT_TAKEOVER)
+    print(HANDOFF_STEPS.format(branch=branch, claim=name, python=deploy_records.interpreter(),
+                               limit=HANDOFF_MAX_BYTES - HANDOFF_RESERVE))
     return code
 
 
@@ -440,6 +443,12 @@ NEXT_TAKEOVER = (
     '[next] 開工標記已推上：改 session 名（共用規則 15）跟接棒回報同一次送出，不要為了改名多回一次話。\n'
     '[next] 回報寫給沒看過 HANDOFF.md 的人，800 字以內：現況、驗證判定、跟快照不同的地方、等使用者決定的事；'
     '這次才發現證據不足的逐項寫，快照本來就列的未驗證寫項數並連到 HANDOFF.md。沒有不一致就不必再查別的檔。')
+HANDOFF_STEPS = '''[handoff-steps] 使用者要求交棒時照這三步，不必再讀別的檔（AGENTS.md 例外 2）；程式停下、或有沒做完的工作要收，才讀 handoff skill 的 mode-b.md：
+1. 今天學到的先寫進該放的維護文件，等使用者決定的事先在待決事項開 Q。接著一支 Bash 做完：
+   git fetch -q origin && git show origin/{branch}:HANDOFF.md | grep -qF "{claim}" && <改 HANDOFF.md 的腳本> && {python} -X utf8 tools/repo_handoff.py handoff --claim "{claim}" -m "chore: 交棒，<一句話>" HANDOFF.md [其他檔]
+   HANDOFF.md 逐欄核對、改成當下狀態：做完的待辦與過時的刪掉，不寫經過與 commit hash；驗證只寫實際跑過的，沒跑的列「未驗證」；懸置只列 Q 編號與一句話；repo 外成果寫位置與待辦。「工作中」、交接時間、「交棒提交的驗證」由程式改。上限 80 行、{limit:,} 位元組。
+2. 印出 push 成功後，改 session 名：↗、已交棒、次數加 1。
+3. 回報 5 行內：結果、驗證、分支與 commit、接手最容易搞砸的一件事、session：<標題>。'''
 NEXT_HANDOFF = '[next] push 成功：照共用規則 15 把 session 名改成 ↗、交棒次數加 1，跟交棒回報同一次送出'
 
 

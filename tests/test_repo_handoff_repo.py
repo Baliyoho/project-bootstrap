@@ -215,6 +215,11 @@ class RepoHandoffTests(unittest.TestCase):
         # 本機那份也要 LF：2026-12-11 Windows 上文字模式寫出 CRLF，驗證器「行末全 LF」判 FAIL
         self.assertNotIn(b'\r', (self.work / 'HANDOFF.md').read_bytes())
         self.assertIn('[next]', done.stdout)
+        # 交棒步驟要能直接照抄：分支與 --claim 已經填好（AGENTS.md 例外 2）
+        steps = done.stdout.partition('[handoff-steps]')[2]
+        self.assertIn('origin/main:HANDOFF.md | grep -qF "%s"' % ME, steps)
+        self.assertIn('handoff --claim "%s"' % ME, steps)
+        self.assertIn(ME, remote)
 
     def test_takeover_claim_stops_when_someone_holds_it(self):
         self.claimed()
@@ -222,6 +227,7 @@ class RepoHandoffTests(unittest.TestCase):
         done = self.run_tool('takeover', '--claim', 'Mac ／ Claude Code ／ s2')
         self.assertEqual(done.returncode, 3, done.stdout)
         self.assertIn('[claim] 沒寫', done.stdout)
+        self.assertNotIn('[handoff-steps]', done.stdout)
         self.assertEqual(self.git(self.origin, 'rev-parse', 'main'), before)
         self.assertEqual(self.git(self.work, 'status', '--porcelain'), '')
 

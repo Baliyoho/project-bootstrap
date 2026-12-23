@@ -53,7 +53,7 @@
 5. `VERSION` 是發布的版本號：共用檔改動要發給各專案才跳；分支平常不跳，同步到已部署專案或發布前再跳。跳版後的部署內容須有 macOS 完整驗證與 Windows 部署驗證通過紀錄，才推 `main`、打標籤或同步。共用檔檔頭 `source:` 標記一律等於 `VERSION`，由 `tools/build_kit.py` 寫入，不手寫。
     - 擋不到：該發布卻沒跳版。[為什麼](docs/rationale.md#rule-2)
 6. 別處引用規則一律寫「共用規則 N」或「專用規則 N」，例外寫「例外 N」。[為什麼](docs/rationale.md#shared)
-7. 本 repo 僅在 macOS 修改與驗證；Windows 僅為部署驗證（`tools/verify_bootstrap.py --deployed`）或使用者批准的產品實測接棒，只提交結果與 `HANDOFF.md`。驗證入口是 `python3 -X utf8 tools/verify_bootstrap.py`（非 `verify_state.py`），自動決定快速或完整，`--full` 強制完整。接棒跑一次、只記不修：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（例見 repo-handoff-snapshot）。交棒與改約束文件的提交先跑 `--staged`，exit 0 才提交；其他中途提交不強制。`tools/repo_handoff.py` 的 `commit` 與 `handoff` 依此自動決定。
+7. 本 repo 僅在 macOS 修改與驗證；Windows 僅為部署驗證（`tools/verify_bootstrap.py --deployed`）或使用者批准的產品實測接棒，只提交結果與 `HANDOFF.md`。驗證入口是 `python3 -X utf8 tools/verify_bootstrap.py`（非 `verify_state.py`），自動決定快速或完整，`--full` 強制完整。接棒跑一次、只記不修：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`，接棒第一個指令就是它，不先讀別的檔。交棒與改約束文件的提交先跑 `--staged`，exit 0 才提交；其他中途提交不強制。`tools/repo_handoff.py` 的 `commit` 與 `handoff` 依此自動決定。
     - 擋不到：Windows 上直接用 git 提交別的檔；手動提交時忘了跑；完整驗證漏列會改變結果的檔。[為什麼](docs/rationale.md#rule-4)
 8. 跑 handoff-ab 或其他拿模型實測制度的批次之前，每批標明用途、情境、工具、平台與預計呼叫數，等使用者批准才跑；同一個決策的對照實測累計不超過 24 次呼叫，拆批不重設；只用訂閱額度；任一用量窗到 85% 就停，使用者逐批同意可放寬；不為制度維護常態並行多個 agent。
     - 擋不到：用途標錯、帳本沒推、Codex 首格用量。[為什麼](docs/rationale.md#cost)
@@ -62,7 +62,7 @@
 
 1. 開場與 push 前 hook：偏離部署結構的 `git-freshness.sh`、`pre-push-handoff.sh`、`ag-wrap.sh`。本 repo 用 `.claude/hooks/repo-git-check.sh`、`repo-pre-push.sh`（兩支範本逐字副本）與 `repo-ag-wrap.sh`；重查開場事實跑 `repo-git-check.sh`。
     - 擋不到：照部署專案的習慣去跑不存在的 `git-freshness.sh`。[為什麼](docs/rationale.md#start)
-2. handoff skill 與文件檢查：偏離共用規則 14 的 skill 位置，以及必備的 `.bootstrap/handoff/`、其指標與文件檢查程式。本 repo 改讀全域 `~/.claude/skills/handoff/`（Codex 為 `~/.agents/skills/handoff/`），本機沒有就讀 [src/kit/files/.bootstrap/handoff/](src/kit/files/.bootstrap/handoff/SKILL.md.tmpl)，勿搬檔或憑記憶重刻；文件檢查由專用規則 7 驗證入口做，補裝由使用者決定。
+2. handoff skill 與文件檢查：偏離共用規則 14 的 skill 位置，以及必備的 `.bootstrap/handoff/`、其指標與文件檢查程式。本 repo 改讀全域 `~/.claude/skills/handoff/`（Codex 為 `~/.agents/skills/handoff/`），本機沒有就讀 [src/kit/files/.bootstrap/handoff/](src/kit/files/.bootstrap/handoff/SKILL.md.tmpl)，勿搬檔或憑記憶重刻；正常交棒照接棒時 `takeover` 印的交棒步驟做，`handoff` 停下、或有沒做完的工作要收時，才讀 handoff skill；文件檢查由專用規則 7 驗證入口做，補裝由使用者決定。
     - 擋不到：全域副本比範本舊（驗證器只印提醒）、憑記憶重刻程序。[為什麼](docs/rationale.md#what)
 3. README 的協作方式：偏離「`README.md` 協作方式為產生區段」。本 repo `README.md` 照範本段落排，但協作方式手寫本 repo 版、不放標記；範本該段改了不必重貼，本 repo 改了自行核對指令與連結。
     - 擋不到：協作方式寫的指令或文件過期。[為什麼](docs/rationale.md#readme)
@@ -79,6 +79,6 @@
 | 把範本同步到已部署的專案 | 操作食譜 [sync-projects](.claude/skills/sync-projects/SKILL.md) |
 | 改驗證器、檢查模組或測試；新增規則 | 操作食譜 [verifier-change](.claude/skills/verifier-change/SKILL.md) |
 | 換版、封存結案文件 | 操作食譜 [version-archive](.claude/skills/version-archive/SKILL.md) |
-| 寫本 repo 的交接快照 | 操作食譜 [repo-handoff-snapshot](.claude/skills/repo-handoff-snapshot/SKILL.md) |
+| 寫本 repo 的交接快照拿不準 | 操作食譜 [repo-handoff-snapshot](.claude/skills/repo-handoff-snapshot/SKILL.md) |
 | 找檔案在哪、某份文件回答什麼問題 | [ARCHITECTURE.md](ARCHITECTURE.md) |
 | 在某個工具或平台上指令失敗、行為不同，或要記下新發現的環境差異 | handoff skill 的 [env.md](src/kit/files/.bootstrap/handoff/env.md.tmpl) |
