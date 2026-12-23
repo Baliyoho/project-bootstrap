@@ -28,8 +28,8 @@ SCENARIOS = {2: ROUND2, 'v4': V4}.get(ROUND, ROUND1)
 ARMS = ('full',) if ROUND == 'v4' else ('full', 'minimal')
 REPEATS = 1 if ROUND in (2, 'v4') else 3
 BUDGET = len(SCENARIOS) * len(ARMS) * REPEATS      # 第一輪 24 次、第二輪 12 次、v4 每個工具與平台 17 次（12-09 加 F52、F53 三格前是 13，12-10 加 F32 一格前是 16），跑之前就定死
-MODEL = 'claude-opus-5-5'
-MODEL_MARK = 'opus-5-5'                            # init 事件回報的模型名要含這段
+MODEL = 'claude-opus-5-6'
+MODEL_MARK = 'opus-5-6'                            # init 事件回報的模型名要含這段
 MACHINE = 'lab-mac'                                # 受測 session 所在的機器名（經 HOSTNAME 注入）
 OTHER = 'desk-win'                                 # 另一台機器
 IDLE = '無（已交棒）'

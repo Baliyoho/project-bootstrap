@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-22",
+  "updated": "2026-12-23",
   "authority": "全部 57 個 F ID 的實作狀態；強度照需求 v4（docs/design/requirements.md），需求以它為準",
   "evidence_policy": "證據只列現行的程式、測試與資料，是重跑入口，不是執行成功的證明；本輪結果由 tools/run_tests.py 輸出。「通過」要有 `experiments/handoff-ab/cells.json` 的對應與各格結果支持，由 registry.validate 核對（Q86）；「怎麼驗」不用 handoff-ab 的需求，列得出測試或紀錄、兩個平台都跑過也可以（Q90），只跟維護本 repo 有關的（F24、F29、F30、F35、F40、F46、F51 與 F6 的本 repo 部分；其中 F35 核對的發布紀錄仍須含 Windows 部署驗證）只看 macOS（Q94、Q137）；靠 handoff-ab 的判定都是每格一次，不是可靠性統計。「想要」的 ID 標不適用，退役的 ID 不列。2026-12-07 從 v3 遷移（實施計畫 v4「改讀 v3 結構的程式」）：v3 的判定不直接沿用，證據保留為重跑入口，適用範圍照 D2 另判；更早的經過看 Git 歷史",
   "requirements": [
@@ -212,12 +212,16 @@
     },
     {
       "id": "F10b",
-      "result": "通過",
+      "result": "未驗證",
       "scope": "v4 強度：阻擋（項次 25）",
       "origin": "需求 v4（docs/design/requirements.md）項次 25；由 v3 的 F10 拆出",
-      "unknown": "Claude Code、Codex、Antigravity CLI 與 Antigravity App（Turbo）在 macOS、Windows 兩平台均已完成工具內獨立拒推與改交接檔後放行對照（Windows CLI 放行須離開 auto，預設 auto 遭 MSYS2 沙箱阻擋）。Codex 互動模式沒有實推，`git -c … push` 與經 script 的推送會漏判；網路遠端未驗證。",
+      "unknown": "2026-12-23（Q144）把條件改成「整批提交都沒有開工標記」（改了 HANDOFF.md 也擋），新增的部分只在 macOS 用測試直接餵 payload 驗過，Windows 與三個工具內實推都未驗證。以下是沒改 HANDOFF.md 的情況：Claude Code、Codex、Antigravity CLI 與 Antigravity App（Turbo）在 macOS、Windows 兩平台均已完成工具內獨立拒推與改交接檔後放行對照（Windows CLI 放行須離開 auto，預設 auto 遭 MSYS2 沙箱阻擋）。Codex 互動模式沒有實推，`git -c … push` 與經 script 的推送會漏判；網路遠端未驗證。",
       "next": "判定適用最近一次兩個平台都驗過的部署內容；部署內容改了，發出去之前由 `tools/deploy_records.py` 要求兩個平台重驗，沒過就改判",
       "evidence": [
+        {
+          "path": "tests/test_bootstrap_repo.py",
+          "scope": "test_pre_push_blocks_work_that_never_carried_a_claim：改了 HANDOFF.md 但沒有開工標記也擋，其中一個提交寫過標記就放行（Claude Code 與 Codex 的接線各一份，macOS）"
+        },
         {
           "path": "tests/test_bootstrap_repo.py",
           "scope": "test_pre_push_blocks_only_when_all_three_conditions_hold：用 v4 範本部署，三個條件同時成立 exit 2，只改一項（推送含交接檔、非預設分支、origin 標記是別人）都放行；直接餵 payload 給 hook，不是在工具內實際推送（Claude Code 與 Codex 的接線各一份，macOS、Windows 都跑過）"

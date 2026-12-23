@@ -26,7 +26,7 @@ from common import stamp
 
 LIMIT = 24
 LEDGER = pathlib.Path(__file__).resolve().parent / 'compare-ledger.jsonl'
-TOOLS = ('claude', 'codex')
+TOOLS = ('claude', 'codex', 'antigravity-cli')      # 名稱要跟執行器傳給 gate() 的相同；App 的格子靠人工送出，記不了帳，不收
 PLATFORMS = ('macos', 'windows')
 HERE = {'darwin': 'macos', 'win32': 'windows'}.get(sys.platform, sys.platform)
 

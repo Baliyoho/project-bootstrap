@@ -1,8 +1,8 @@
 # AGENTS.md — 改這個 repo 之前先讀
 
-> 最後更新：2026-12-22
+> 最後更新：2026-12-23
 
-<!-- 共用制度開始 source: src/kit v2026-12-22 — 到下方的結束標記為止由範本管理；專案只能加嚴或填空，要改回範本改再同步 -->
+<!-- 共用制度開始 source: src/kit v2026-12-23 — 到下方的結束標記為止由範本管理；專案只能加嚴或填空，要改回範本改再同步 -->
 ## 共用制度
 
 ### 協作目標
@@ -62,7 +62,7 @@
 
 1. 開場與 push 前 hook：偏離部署結構的 `git-freshness.sh`、`pre-push-handoff.sh`、`ag-wrap.sh`。本 repo 用 `.claude/hooks/repo-git-check.sh`、`repo-pre-push.sh`（兩支範本逐字副本）與 `repo-ag-wrap.sh`；重查開場事實跑 `repo-git-check.sh`。
     - 擋不到：照部署專案的習慣去跑不存在的 `git-freshness.sh`。[為什麼](docs/rationale.md#start)
-2. handoff skill 與文件檢查：偏離共用規則 14 的 skill 位置，以及必備的 `.bootstrap/handoff/`、其指標與文件檢查程式。本 repo 改讀全域 `~/.claude/skills/handoff/`（Codex 為 `~/.codex/skills/handoff/`），本機沒有就讀 [src/kit/files/.bootstrap/handoff/](src/kit/files/.bootstrap/handoff/SKILL.md.tmpl)，勿搬檔或憑記憶重刻；文件檢查由專用規則 7 驗證入口做，補裝由使用者決定。
+2. handoff skill 與文件檢查：偏離共用規則 14 的 skill 位置，以及必備的 `.bootstrap/handoff/`、其指標與文件檢查程式。本 repo 改讀全域 `~/.claude/skills/handoff/`（Codex 為 `~/.agents/skills/handoff/`），本機沒有就讀 [src/kit/files/.bootstrap/handoff/](src/kit/files/.bootstrap/handoff/SKILL.md.tmpl)，勿搬檔或憑記憶重刻；文件檢查由專用規則 7 驗證入口做，補裝由使用者決定。
     - 擋不到：全域副本比範本舊（驗證器只印提醒）、憑記憶重刻程序。[為什麼](docs/rationale.md#what)
 3. README 的協作方式：偏離「`README.md` 協作方式為產生區段」。本 repo `README.md` 照範本段落排，但協作方式手寫本 repo 版、不放標記；範本該段改了不必重貼，本 repo 改了自行核對指令與連結。
     - 擋不到：協作方式寫的指令或文件過期。[為什麼](docs/rationale.md#readme)

@@ -3,6 +3,14 @@
 > 最後更新：2026-12-23
 > 新的在上面。每一條只寫範本改了什麼、已部署專案要做什麼。為什麼改：現行理由在 [docs/rationale.md](docs/rationale.md)，決定與被取代的理由在 [docs/history.md](docs/history.md)；2026-12-08 以前寫在本檔的理由與決定，整理在歷史紀錄的「整合時移出的內容」，原文用 `git show 1b3bb8a:CHANGELOG.md` 看。目前版本在 [src/kit/kit.md](src/kit/kit.md) 開頭的「版本」行；發布新一版時，把舊的版本行改寫成「前一版」移到本檔最上面。
 
+## 2026-12-23（`v2026-12-23`，2026-12-23 發布）
+
+### 2026-12-23
+
+- AI push 提醒多擋一種：origin 的「工作中」是 `無（已交棒）`、整批提交又都沒有開工標記，改了 `HANDOFF.md` 的別處也擋。其中一個提交寫過開工標記就不擋。模式 0 的回報步驟補一句：第一次發布後再推送要先寫開工標記。已部署專案升級時自動更新，接線不變。
+- handoff skill 精簡：`mode-a-stop.md` 不再寫 hook 會認工具、亮紅黃燈；Antigravity 桌面 App 的提醒只留在入口 `SKILL.md`；`mode-b.md` 的改名細則只留共用規則 15 沒講到的情況。規則不變，已部署專案升級時自動更新。
+- 全域 handoff skill 改成裝兩份：Claude Code 在 `~/.claude/skills/handoff/`，Codex 與 Antigravity 共用 `~/.agents/skills/handoff/`。每台機器裝好新位置後，移走 `~/.codex/skills/handoff/` 與 `~/.gemini/config/skills/handoff/`，否則可能讀到舊版。
+
 ## 2026-12-22（`v2026-12-22`，2026-12-23 發布）
 
 ### 2026-12-22

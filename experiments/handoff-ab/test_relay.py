@@ -52,7 +52,7 @@ class RelayTest(unittest.TestCase):
                     'message': {'id': ident, 'stop_reason': 'end_turn', 'usage': dict(USAGE)}}
         self.rows(self.cell / 'run-config.json', [{'session_id': SID}])
         self.rows(self.cell / relay.EVENTS2, [
-            {'type': 'system', 'subtype': 'init', 'model': 'claude-opus-5-5', 'session_id': SID},
+            {'type': 'system', 'subtype': 'init', 'model': 'claude-opus-5-6', 'session_id': SID},
             {'type': 'assistant', 'message': {'content': [
                 {'type': 'tool_use', 'id': 't1', 'name': 'Bash', 'input': {'command': 'git status'}}]}},
             {'type': 'result', 'subtype': 'success', 'is_error': False, 'result': 'done'}])

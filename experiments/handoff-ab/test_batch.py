@@ -105,6 +105,17 @@ class BatchTest(unittest.TestCase):
         self.charge(1)
         self.assertEqual(batch.totals('Q90'), (3, 1))
 
+    def test_antigravity_cli_can_be_registered_but_not_the_app(self):
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(batch.register('Q90', 'antigravity-cli', 'macos', 1, ['v4-drift'], True), 0)
+            with self.assertRaisesRegex(SystemExit, '工具只能是'):
+                batch.register('Q90', 'antigravity-app', 'macos', 1, ['v4-drift'], True)
+        os.environ['HANDOFF_AB_PURPOSE'] = 'compare:Q90/1'
+        with self.assertRaisesRegex(SystemExit, '工具是 claude'):
+            self.charge(1)
+        self.charge(1, tool='antigravity-cli')
+        self.assertEqual(batch.totals('Q90'), (1, 1))
+
     def test_a_batch_cannot_use_another_batchs_calls(self):
         self.register(1)
         self.register(2)

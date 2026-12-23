@@ -157,15 +157,13 @@ class BootstrapRepoTests(unittest.TestCase):
             self.assertIn('HANDOFF.md.bootstrap-new', (skill / 'mode-0.md').read_text(encoding='utf-8'))
 
     def test_antigravity_app_handoff_checks_current_mode(self):
-        """F56 (Q127): each deployed handoff path points to the sandbox-block handling without pre-asking."""
+        """F56 (Q127): the deployed handoff entry points to the sandbox-block handling without pre-asking."""
         target, done = self.install('turbo')
         self.assertEqual(done.returncode, 0, done.stdout)
         skill = target / '.bootstrap/handoff'
-        for name in ('SKILL', 'mode-a', 'mode-a-stop', 'mode-b'):
-            with self.subTest(name=name):
-                text = (skill / (name + '.md')).read_text(encoding='utf-8')
-                self.assertIn('(env.md#桌面-app-的權限模式與沙箱阻擋)', text)
-                self.assertIn('不預先詢問', text)
+        entry = (skill / 'SKILL.md').read_text(encoding='utf-8')
+        self.assertIn('(env.md#桌面-app-的權限模式與沙箱阻擋)', entry)
+        self.assertIn('不預先詢問', entry)
         env = (skill / 'env.md').read_text(encoding='utf-8')
         check = env.split('### 桌面 App 的權限模式與沙箱阻擋', 1)[1].split('### ', 1)[0]
         for phrase in ('不預先詢問', 'Operation not permitted', 'Local Permissions', 'Turbo', '請使用者',
@@ -1023,6 +1021,39 @@ class BootstrapRepoTests(unittest.TestCase):
         self.git(target, 'fetch', '-q', 'origin')
         occupied = pre_push()
         self.assertEqual(occupied.returncode, 0, occupied.stdout + occupied.stderr)
+
+    def test_pre_push_blocks_work_that_never_carried_a_claim(self):
+        """F10b（Q144）：origin 是已交棒、整批提交都沒有開工標記 → 改了 HANDOFF.md 也擋，只推 HANDOFF.md 也擋
+        （2026-12-19 的反例）；只改一項（其中一個提交寫過標記）就放行。兩種接線結果要相同。"""
+        target, _ = self.deployed_with_origin('unclaimed')
+
+        def code():
+            runs = [self.run_wiring(tool, 'PreToolUse', target,
+                                    {'tool_name': 'Bash', 'tool_input': {'command': 'git push origin main'}})
+                    for tool in TOOLS]
+            self.assertEqual(len({r.returncode for r in runs}), 1, [(r.returncode, r.stdout + r.stderr) for r in runs])
+            if runs[0].returncode == 2:
+                for r in runs:
+                    self.assertIn('都沒有開工標記', r.stdout + r.stderr)
+            return runs[0].returncode
+
+        handoff = target / 'HANDOFF.md'
+        with handoff.open('a', encoding='utf-8', newline='') as fh:
+            fh.write('\n- 進度改了一行\n')
+        self.git(target, 'commit', '-qam', 'docs: handoff only')
+        self.assertEqual(code(), 2, '只推 HANDOFF.md 也要先開工')
+
+        (target / 'README.md').write_text('沒開工就做的事\n', encoding='utf-8')
+        self.git(target, 'commit', '-qam', 'work without a claim')
+        self.assertEqual(code(), 2)
+
+        released = handoff.read_text(encoding='utf-8')
+        self.set_busy(target, '`desk` ／ `Antigravity CLI` ／ `s`，2026-12-23 10:00 (+08) 開工')
+        self.git(target, 'commit', '-qam', 'chore(handoff): desk 開工')
+        self.assertEqual(code(), 0, '補了開工標記就放行')
+        handoff.write_text(released, encoding='utf-8', newline='')
+        self.git(target, 'commit', '-qam', 'chore(handoff): 交棒')
+        self.assertEqual(code(), 0, '開過工、最後已交棒也放行')
 
     def test_roadmap_multi_tables_and_legacy_column_migration(self):
         """路線圖「## 項目」分多張子表（### 分組）時每張都要讀、ID 跨子表不可重複；

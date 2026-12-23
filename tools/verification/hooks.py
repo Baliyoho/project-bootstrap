@@ -102,13 +102,27 @@ def step_hook(dest, tmp):
     cases.append(('訊息提到 push、後面真的推', 2, chained(mention + ' && git push')))
     (work / 'HANDOFF.md').open('a', encoding='utf-8', newline='').write('\n- 串接驗證\n')
     cases.append(('串成一條、HANDOFF 只 unstaged 沒加入（F06 仍擋）', 2, chained(readme_commit)))
-    cases.append(('串成一條、指令加入 HANDOFF', 0,
-                  chained('git add HANDOFF.md README.md && git commit -m x && git push origin main')))
-    # 2026-12-22：commit -a、add -A 會帶到改過的 HANDOFF，不該擋。
-    cases.append(('串成一條、commit -am 帶到 HANDOFF', 0, chained('git commit -am "x" && git push origin main')))
-    cases.append(('串成一條、add -A 帶到 HANDOFF', 0, chained('git add -A && git commit -m x && git push')))
+    # 2026-12-23（Q144）：origin 沒人開工、整批沒有開工標記，改了 HANDOFF 也擋。
+    both = 'git add HANDOFF.md README.md && git commit -m x && git push origin main'
+    unclaimed = [('指令加入 HANDOFF 與別的檔', both), ('commit -am', 'git commit -am "x" && git push origin main'),
+                 ('add -A', 'git add -A && git commit -m x && git push')]
+    for name, value in unclaimed:
+        cases.append(('串成一條、%s、沒有開工標記' % name, 2, chained(value)))
+    only = 'git add HANDOFF.md && git commit -m x && git push origin main'
+    cases.append(('串成一條、只提交 HANDOFF、沒有開工標記', 2, chained(only)))
     git(['add', 'HANDOFF.md'], work)
-    cases.append(('串成一條、HANDOFF 已 staged', 0, chained('git commit -m x && git push origin main')))
+    cases.append(('串成一條、HANDOFF 已 staged、沒有開工標記', 2, chained('git commit -m x && git push origin main')))
+    git(['reset', '-q'], work)
+    # 2026-12-22：commit -a、add -A 會帶到改過的 HANDOFF；這次提交寫了開工標記就不該擋。
+    note = read_lf(work / 'HANDOFF.md')
+    write_lf(work / 'HANDOFF.md', note.replace('無（已交棒）', '`fixture` ／ `Codex CLI`'))
+    for name, value in unclaimed:
+        cases.append(('串成一條、%s、有開工標記' % name, 0, chained(value)))
+    git(['add', 'HANDOFF.md', 'README.md'], work)
+    cases.append(('串成一條、已 staged 帶開工標記', 0, chained('git commit -m x && git push origin main')))
+    git(['reset', '-q'], work)
+    write_lf(work / 'HANDOFF.md', note)
+    git(['add', 'HANDOFF.md'], work)
     hook_text = read_lf(pathlib.Path(hook))
     pending_line = "  && printf '%s' \"$bare\" | grep -qE '(&&|\\|\\||;|\\(|\\\\n)[[:space:]]*git push' && pending=1\n"
     if hook_text.count(pending_line) != 1:
@@ -124,6 +138,9 @@ def step_hook(dest, tmp):
             write_lf(pathlib.Path(hook), hook_text)
     git(['reset', '-q'], work)
     git(['checkout', '-q', '--', 'README.md', 'HANDOFF.md'], work)
+    # 開工標記由同一條指令寫入：hook 跑的當下檔案還沒改，看不出來就放行。
+    cases.append(('串成一條、指令裡才寫 HANDOFF（看不出來，放行）', 0,
+                  chained("sed -i '' 's/a/b/' HANDOFF.md && git add HANDOFF.md && git commit -m x && git push origin main")))
 
     (work / 'README.md').open('a', encoding='utf-8', newline='').write('\n驗證用改動\n')
     git(['commit', '-qam', 'docs: touch'], work)
@@ -159,7 +176,7 @@ def step_hook(dest, tmp):
     # 負向儀器：把 F06 修正前的放行捷徑插回去，必須重現錯誤的 exit 0。
     hook_path = pathlib.Path(hook)
     fixed = read_lf(hook_path)
-    anchor = 'git diff --name-only "origin/$branch..HEAD"'
+    anchor = 'changed=$(git diff --name-only "origin/$branch..HEAD"'
     at = fixed.index(anchor)
     try:
         write_lf(hook_path, fixed[:at] + 'git diff --quiet -- HANDOFF.md 2>/dev/null || exit 0\n' + fixed[at:])
@@ -177,7 +194,44 @@ def step_hook(dest, tmp):
         finally:
             write_lf(hook_path, fixed)
     git(['commit', '-qam', 'chore: handoff'], work)
-    cases.append(('交棒快照已提交', 0, fire(push)))
+    # 2026-12-23（Q144）：改了 HANDOFF，但整批提交從頭到尾沒有開工標記。
+    cases.append(('改了 HANDOFF、整批沒有開工標記', 2, fire(push)))
+    gate = "| grep -F '**工作中**' | grep -qF '無（已交棒）' || exit 0"
+    fixed = read_lf(hook_path)
+    if fixed.count(gate) != 1:
+        cases.append(('負向：hook 沒有唯一的開工判斷', 'present', 'missing'))
+    else:
+        try:
+            write_lf(hook_path, fixed.replace(gate, '; exit 0'))
+            cases.append(('負向：拿掉開工判斷重現舊漏擋', 0, fire(push)))
+        finally:
+            write_lf(hook_path, fixed)
+    # 同一批裡先開工、做事、再交棒：標記出現過就放行，最後一版是「無（已交棒）」也一樣。
+    snapshot = work / 'HANDOFF.md'
+    released = read_lf(snapshot)
+    write_lf(snapshot, released.replace('無（已交棒）', '`fixture` ／ `Codex CLI`'))
+    git(['commit', '-qam', 'chore: claim'], work)
+    write_lf(snapshot, released)
+    git(['commit', '-qam', 'chore: release'], work)
+    cases.append(('整批裡開過工、最後已交棒', 0, fire(push)))
+    git(['push', '-q', 'origin', 'main'], work)
+    with snapshot.open('a', encoding='utf-8', newline='') as fh:
+        fh.write('\n- 只補一行\n')
+    git(['commit', '-qam', 'docs: handoff only'], work)
+    # 2026-12-19 的反例：Antigravity 沒開工，只改 HANDOFF 的一行就推。
+    cases.append(('只推 HANDOFF、沒有開工標記', 2, fire(push)))
+    git(['push', '-q', 'origin', 'main'], work)
+    # 功能分支帶著開工標記合進來，origin 的 main 是「無（已交棒）」：不擋。
+    git(['switch', '-qc', 'topic'], work)
+    write_lf(snapshot, read_lf(snapshot).replace('無（已交棒）', '`fixture` ／ `Codex CLI`'))
+    git(['commit', '-qam', 'chore: claim on topic'], work)
+    (work / 'README.md').open('a', encoding='utf-8', newline='').write('\n分支上的工作\n')
+    git(['commit', '-qam', 'docs: topic'], work)
+    write_lf(snapshot, read_lf(snapshot).replace('`fixture` ／ `Codex CLI`', '無（已交棒）'))
+    git(['commit', '-qam', 'chore: release topic'], work)
+    git(['switch', '-q', 'main'], work)
+    git(['merge', '-q', '--no-ff', '-m', 'merge topic', 'topic'], work)
+    cases.append(('合併開過工的功能分支', 0, fire(push)))
     git(['push', '-q', 'origin', 'main'], work)
     handoff = work / 'HANDOFF.md'
     write_lf(handoff, read_lf(handoff).replace('無（已交棒）', '`fixture` ／ `Codex CLI`'))
@@ -211,6 +265,10 @@ def step_hook(dest, tmp):
     (work / 'README.md').open('a', encoding='utf-8', newline='').write('\n沒有工作中欄\n')
     git(['commit', '-qam', 'docs: no field'], work)
     cases.append(('origin 沒有工作中欄（Q31 仍擋）', 2, fire(push)))
+    with handoff.open('a', encoding='utf-8', newline='') as fh:
+        fh.write('\n- 沒有工作中欄時改了 HANDOFF\n')
+    git(['commit', '-qam', 'docs: no field, handoff touched'], work)
+    cases.append(('origin 沒有工作中欄、改了 HANDOFF（判斷不了，放行）', 0, fire(push)))
     # 還原成 Q31 之前這一步結束時的狀態：origin 已交棒、本機多一個未推的開工標記，後面的步驟沿用。
     write_lf(handoff, read_lf(handoff).replace('**佔用**', '**工作中**'))
     git(['commit', '-qam', 'chore: restore field'], work)

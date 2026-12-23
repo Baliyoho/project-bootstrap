@@ -173,8 +173,8 @@ READ_ONLY_HANDOFF = (
 def session_resume_problems(skill, agents):
     """續聊的程序契約；不模擬模型或外部 session 改名工具。
 
-    「每則新訊息先恢復工作中」由每個 session 都載入的 AGENTS.md 共用制度承載（v3 第 5 節），
-    skill 這邊守命名與交棒計數的程序句子。
+    格式、計數與「每則新訊息先恢復工作中」由每個 session 都載入的 AGENTS.md 共用規則 15 承載，
+    skill 這邊只守那一條沒講到的情況。
     """
     problems = []
     if READ_ONLY_TITLE not in shared_rules(agents):
@@ -186,16 +186,10 @@ def session_resume_problems(skill, agents):
     naming = skill
     required = (
         *READ_ONLY_HANDOFF,
-        '每則使用者新訊息都先檢查 session 狀態',
-        '包含只問問題、補充、更正與致謝',
-        '先用改名工具恢復 `㊣ 工作中`，再回答或執行任務',
-        '保留原本的 `MM.DD.HH`、主題與交棒次數',
         '只讀續聊不改 HANDOFF、不 commit、不 push，也不為了結束回答再交棒',
         '續聊要改檔前重新走 A1–A5，重查 origin 的工作中標記',
         '續聊回覆必須有 `session：` 一行',
-        '交棒次數的家是該 session 標題尾端的 `｜交棒<N>次`，新 session 從 0 起算',
-        '只有 B1–B8 完成且 B8 push 成功，才在 B9 把 N 加 1',
-        '開工標記、中途安全點、失敗的 push 與重複回報同一次成功交棒都不增加',
+        '改名失敗後重試、重複回報同一次交棒，都用同一個 N',
         '交棒≥1次',
         '沒有改名能力的工具，以同一 session 最近一次 `session：` 回報保存 N',
         '舊 session 要明確重新讀取新版 skill',
@@ -208,7 +202,7 @@ def session_resume_problems(skill, agents):
         if session_line.count('交棒<N>次') != 2:
             problems.append(heading.strip() + ' 回報缺累計交棒次數')
     b9 = skill.partition('### B9 ')[2].partition('## C.')[0]
-    if '依「同一 session 的交棒計數」將 N 加 1' not in b9:
+    if '**push 成功之後**才照共用規則 15 把 N 加 1' not in b9:
         problems.append('B9 沒套用交棒計數')
     return problems
 
@@ -220,20 +214,14 @@ def step_session_resume(dest):
     # 每個守門條件都故意拿掉一次；沒有改到字串也必須失敗，不能空測。
     rules = (
         *READ_ONLY_HANDOFF,
-        '每則使用者新訊息都先檢查 session 狀態',
-        '包含只問問題、補充、更正與致謝',
-        '先用改名工具恢復 `㊣ 工作中`，再回答或執行任務',
-        '保留原本的 `MM.DD.HH`、主題與交棒次數',
         '只讀續聊不改 HANDOFF、不 commit、不 push，也不為了結束回答再交棒',
         '續聊要改檔前重新走 A1–A5，重查 origin 的工作中標記',
         '續聊回覆必須有 `session：` 一行',
-        '交棒次數的家是該 session 標題尾端的 `｜交棒<N>次`，新 session 從 0 起算',
-        '只有 B1–B8 完成且 B8 push 成功，才在 B9 把 N 加 1',
-        '開工標記、中途安全點、失敗的 push 與重複回報同一次成功交棒都不增加',
+        '改名失敗後重試、重複回報同一次交棒，都用同一個 N',
         '交棒≥1次',
         '沒有改名能力的工具，以同一 session 最近一次 `session：` 回報保存 N',
         '舊 session 要明確重新讀取新版 skill',
-        '依「同一 session 的交棒計數」將 N 加 1',
+        '**push 成功之後**才照共用規則 15 把 N 加 1',
     )
     cases = [(rule, skill.replace(rule, ''), pointer) for rule in rules]
     cases.append(('AGENTS.md 只讀交棒', skill, pointer.replace(READ_ONLY_TITLE, '')))

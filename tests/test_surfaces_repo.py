@@ -209,11 +209,11 @@ PUSH_SURFACES = ALL + ('antigravity-ide',)
 class RepoPushTests(Fixture):
     """The push reminder (3.11) on the same states; only the IDE is unsupported."""
 
-    def unpushed(self, touch_handoff=False):
+    def unpushed(self, touch_handoff=False, busy='無（已交棒）'):
         self.commits = getattr(self, 'commits', 0) + 1
         (self.work / 'work.txt').write_text('%d\n' % self.commits, encoding='utf-8')
         if touch_handoff:
-            self.handoff('- **工作中**：無（已交棒）\n\n交棒\n')
+            self.handoff('- **工作中**：%s\n\n交棒\n' % busy)
         self.git('add', '-A')
         self.git('commit', '-q', '-m', 'work')
 
@@ -240,7 +240,14 @@ class RepoPushTests(Fixture):
             self.assertTrue(result['equal'], payload)
             self.assertEqual({r['exit'] for r in result['runs'].values()}, {0})
 
-    def test_handoff_in_the_commits_and_feature_branch_pass(self):
+    def test_handoff_without_a_claim_is_blocked_the_same_way(self):
+        # Q144 (2026-12-23): origin is free and no commit in the push ever carried a claim.
+        self.unpushed(touch_handoff=True)
+        result = self.push_compare(self.bash('git push'))
+        self.assertEqual(({r['exit'] for r in result['runs'].values()}, result['equal']), ({2}, True))
+
+    def test_claim_in_the_commits_and_feature_branch_pass(self):
+        self.unpushed(touch_handoff=True, busy='`desk` ／ `Codex CLI` ／ `s`')
         self.unpushed(touch_handoff=True)
         result = self.push_compare(self.bash('git push'))
         self.assertEqual(({r['exit'] for r in result['runs'].values()}, result['equal']), ({0}, True))
@@ -284,9 +291,9 @@ class RepoProcedureTests(Fixture):
             self.assertLessEqual(len(result['runs'][surface]['description']), 1024)
 
     def test_a_stale_global_copy_is_not_the_same_procedure(self):
-        # Without the project pointer Codex falls back to ~/.codex/skills/handoff/.
+        # Without the project pointer Codex falls back to ~/.agents/skills/handoff/.
         shutil.rmtree(self.work / '.agents' / 'skills')
-        stale = self.tmp / 'home' / '.codex' / 'skills' / 'handoff'
+        stale = self.tmp / 'home' / '.agents' / 'skills' / 'handoff'
         shutil.copytree(self.work / '.bootstrap' / 'handoff', stale)
         (stale / 'mode-a.md').write_text('# 舊版\n', encoding='utf-8')
         result = surfaces.compare_procedure(self.work, ('claude-code', 'codex-cli', 'codex-app'), self.tmp / 'home')

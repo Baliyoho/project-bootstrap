@@ -20,7 +20,7 @@ import score
 from common import (ARMS, BUDGET, PROMPTS, REPEATS, SCENARIOS, TIMEOUT,
                     ancestor_problems, lab_root, prepare_root, run_env)
 
-MODEL = 'gpt-6-sol'
+MODEL = 'gpt-6.3-astra'
 ARM = 'full'
 
 
