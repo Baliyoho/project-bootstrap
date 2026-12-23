@@ -44,8 +44,8 @@ SKILLS = {'antigravity-cli': ('project:.agents/' + SKILL, 'home:.gemini/antigrav
                               'home:.gemini/' + SKILL) + AG_SKILLS,
           'antigravity-app': ('project:.agents/' + SKILL,) + AG_SKILLS,
           'claude-code': ('home:.claude/' + SKILL, 'project:.claude/' + SKILL),
-          'codex-cli': ('project:.agents/' + SKILL, 'home:.codex/' + SKILL),
-          'codex-app': ('project:.agents/' + SKILL, 'home:.codex/' + SKILL)}
+          'codex-cli': ('project:.agents/' + SKILL, 'home:.agents/' + SKILL, 'home:.codex/' + SKILL),
+          'codex-app': ('project:.agents/' + SKILL, 'home:.agents/' + SKILL, 'home:.codex/' + SKILL)}
 WIRING = {**dict.fromkeys(AG, '.agents/hooks.json'), 'claude-code': '.claude/settings.json', 'codex-cli': '.codex/hooks.json',
           'codex-app': '.codex/hooks.json'}
 

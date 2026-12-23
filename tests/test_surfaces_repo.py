@@ -291,9 +291,9 @@ class RepoProcedureTests(Fixture):
             self.assertLessEqual(len(result['runs'][surface]['description']), 1024)
 
     def test_a_stale_global_copy_is_not_the_same_procedure(self):
-        # Without the project pointer Codex falls back to ~/.codex/skills/handoff/.
+        # Without the project pointer Codex falls back to ~/.agents/skills/handoff/.
         shutil.rmtree(self.work / '.agents' / 'skills')
-        stale = self.tmp / 'home' / '.codex' / 'skills' / 'handoff'
+        stale = self.tmp / 'home' / '.agents' / 'skills' / 'handoff'
         shutil.copytree(self.work / '.bootstrap' / 'handoff', stale)
         (stale / 'mode-a.md').write_text('# 舊版\n', encoding='utf-8')
         result = surfaces.compare_procedure(self.work, ('claude-code', 'codex-cli', 'codex-app'), self.tmp / 'home')

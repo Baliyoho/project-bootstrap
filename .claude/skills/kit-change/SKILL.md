@@ -15,7 +15,7 @@ description: 改本 repo 的範本或安裝程式時讀。涵蓋 src/kit/（kit.
 2. 跑 `python3 -X utf8 tools/build_kit.py`：重生 `bootstrap.py`、照 `VERSION` 改寫每個範本的 `source:` 標記、重生 ARCHITECTURE 範本的共用結構段、從 `docs/glossary.md` 標有 `<!-- deploy -->` 的條目重生部署共用名詞。來源與產物同一個 commit。
 3. 依[副本拓撲](../../../ARCHITECTURE.md#副本拓撲)重貼標為「手貼」的區段或檔案。改了 handoff skill 範本也要覆蓋本機的全域副本。
 4. 動到結構（根目錄增刪檔案、增刪一份範本、驗證項增減、副本拓撲改變）就更新 [ARCHITECTURE.md](../../../ARCHITECTURE.md) 和它檔頭的「最後更新」，同一個 commit；增刪範本時同步下方「新增一份範本」列的 `EXPECTED`。
-5. 在 [CHANGELOG.md](../../../CHANGELOG.md) 最上面記一條。要跳版時 `VERSION` 跟 `kit.md` 開頭的「版本」行一起改，舊的那一行改寫成「前一版」移到 CHANGELOG 最上面。跳版是為了發出去，提交後接著跑 `python3 -X utf8 tools/deploy_records.py verify`，再照 [sync-projects](../sync-projects/SKILL.md) 第 1 步請 Windows 驗。
+5. 在 [CHANGELOG.md](../../../CHANGELOG.md) 最上面記一條。只改文字的先累積在「未發布」，跟下一次動到程式或接線的改動一起發布，不單獨跳版；文字錯到會讓人做錯事時才單獨發。要跳版時 `VERSION` 跟 `kit.md` 開頭的「版本」行一起改，舊的那一行改寫成「前一版」移到 CHANGELOG 最上面。跳版是為了發出去，提交後接著跑 `python3 -X utf8 tools/deploy_records.py verify`，再照 [sync-projects](../sync-projects/SKILL.md) 第 1 步請 Windows 驗。
 
 [為什麼](../../../docs/rationale.md#rule-2)
 
@@ -56,7 +56,7 @@ description: 改本 repo 的範本或安裝程式時讀。涵蓋 src/kit/（kit.
 - Antigravity CLI 與 App 共用接線，IDE 不支援。舊 3.18–3.20 保留不用。改接線前讀四個跨平台約束。[為什麼](../../../docs/rationale.md#copy-3)
 - 接線寫絕對路徑，或假設 cwd 是 repo 根目錄：換機器、從子目錄開 session 就靜默失效。路徑一律相對，前面掛 `$(git rev-parse --show-cdup)`。[為什麼](../../../docs/rationale.md#copy-4)
 - 在 `.agents/` 放內容，或把指標的 `description` 寫短：內容會分岔，入口會關掉而沒有跡象。`.agents/` 只放指標與接線，指標的 `description` 寫滿觸發詞。[為什麼](../../../docs/rationale.md#copy-5)
-- 改了接線沒同步 Codex 啟動器：新依賴在專案裡不存在。用 `sync_project.py --codex-only` 同步；接線改過要重新審核並驗收實際執行。[為什麼](../../../docs/rationale.md#copy-6)
+- 改了接線沒同步 Codex 啟動器：新依賴在專案裡不存在。用 `sync_project.py --codex-only` 同步；接線改過要重新審核並驗收實際執行。動 Codex 接線時，一起做[實施計畫「暫緩與另案」](../../../docs/design/implementation.md#暫緩與另案)的 push hook 篩選。[為什麼](../../../docs/rationale.md#copy-6)
 - 本 repo 不能當成已部署專案交給同步器。該手貼哪些副本、哪些接線由本 repo 維護，見[副本拓撲](../../../ARCHITECTURE.md#副本拓撲)。[為什麼](../../../docs/rationale.md#copy-7)
 
 ### 改兩支 hook 的訊息、用腳本改檔

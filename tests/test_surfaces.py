@@ -299,6 +299,9 @@ class ProcedureTests(unittest.TestCase):
         out = self.compare(['claude-code', 'codex-cli'])
         self.assertEqual(out['runs']['codex-cli']['entry'], '家目錄 ~/.codex/skills/handoff/SKILL.md')
         self.assertEqual(out['differ'], ['files'])
+        self.put('.agents/skills/handoff/SKILL.md', skill(AUTH), root=self.home)
+        self.assertEqual(self.compare(['codex-cli'])['runs']['codex-cli']['entry'],
+                         '家目錄 ~/.agents/skills/handoff/SKILL.md')
         # A tool the matrix does not list is reported, not read.
         self.assertIn(UNLISTED, self.compare(['claude-code', UNLISTED])['unsupported'])
 

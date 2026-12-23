@@ -157,15 +157,13 @@ class BootstrapRepoTests(unittest.TestCase):
             self.assertIn('HANDOFF.md.bootstrap-new', (skill / 'mode-0.md').read_text(encoding='utf-8'))
 
     def test_antigravity_app_handoff_checks_current_mode(self):
-        """F56 (Q127): each deployed handoff path points to the sandbox-block handling without pre-asking."""
+        """F56 (Q127): the deployed handoff entry points to the sandbox-block handling without pre-asking."""
         target, done = self.install('turbo')
         self.assertEqual(done.returncode, 0, done.stdout)
         skill = target / '.bootstrap/handoff'
-        for name in ('SKILL', 'mode-a', 'mode-a-stop', 'mode-b'):
-            with self.subTest(name=name):
-                text = (skill / (name + '.md')).read_text(encoding='utf-8')
-                self.assertIn('(env.md#桌面-app-的權限模式與沙箱阻擋)', text)
-                self.assertIn('不預先詢問', text)
+        entry = (skill / 'SKILL.md').read_text(encoding='utf-8')
+        self.assertIn('(env.md#桌面-app-的權限模式與沙箱阻擋)', entry)
+        self.assertIn('不預先詢問', entry)
         env = (skill / 'env.md').read_text(encoding='utf-8')
         check = env.split('### 桌面 App 的權限模式與沙箱阻擋', 1)[1].split('### ', 1)[0]
         for phrase in ('不預先詢問', 'Operation not permitted', 'Local Permissions', 'Turbo', '請使用者',

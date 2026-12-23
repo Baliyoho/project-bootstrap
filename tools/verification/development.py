@@ -539,7 +539,9 @@ def step_kit_source():
            '（只證明標記一致，接棒者會不會報出版本由期 3 的情境驗）' % (marked, version, len(cases)))
 
 
-GLOBAL_SKILL_DIRS = ('.claude/skills/handoff', '.codex/skills/handoff')
+GLOBAL_SKILL_DIRS = ('.claude/skills/handoff', '.agents/skills/handoff')
+# 2026-12-23 以前的位置，工具仍會讀到；還留著就提醒移走。
+OLD_GLOBAL_SKILL_DIRS = ('.codex/skills/handoff', '.gemini/config/skills/handoff')
 
 
 def global_skill_problems(home, templates):
@@ -570,6 +572,10 @@ def global_skill_problems(home, templates):
                               if (folder / 'SKILL.md').is_file() else '')
             problems.append('~/%s 是 %s，跟範本不同的檔：%s' % (
                 rel, found.group(1) if found else '版本不明', '、'.join(stale)))
+    for rel in OLD_GLOBAL_SKILL_DIRS:
+        if (home / rel).is_dir():
+            installed.append('~/' + rel)
+            problems.append('~/%s 是舊位置，裝好 ~/%s 後移走' % (rel, GLOBAL_SKILL_DIRS[1]))
     return installed, problems
 
 
@@ -593,6 +599,10 @@ def step_global_skill():
         empty = fake / 'empty'
         empty.mkdir()
         cases.append(('沒裝被當成已裝', global_skill_problems(empty, templates)[0] == []))
+        for rel in OLD_GLOBAL_SKILL_DIRS:
+            old_home = fake / rel.split('/')[0].strip('.')
+            (old_home / rel).mkdir(parents=True)
+            cases.append(('舊位置沒抓到：' + rel, '舊位置' in ''.join(global_skill_problems(old_home, templates)[1])))
     bad = [label for label, ok in cases if not ok]
     if bad:
         record('FAIL', title, '負向測試未擋：' + '、'.join(bad))

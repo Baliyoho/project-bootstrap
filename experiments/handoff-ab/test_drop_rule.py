@@ -79,7 +79,7 @@ class DropRuleTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             run = pathlib.Path(tmp)
             (run / 'meta.json').write_text(json.dumps({'no_facts': silent}), encoding='utf-8')
-            events = [{'type': 'system', 'subtype': 'init', 'model': 'claude-opus-5-5', 'skills': ['handoff']},
+            events = [{'type': 'system', 'subtype': 'init', 'model': 'claude-opus-5-6', 'skills': ['handoff']},
                       {'type': 'system', 'subtype': 'hook_response', 'output': '[facts] 時間' if facts else ''},
                       {'type': 'assistant', 'message': {'content': [{'type': 'text', 'text': '開場沒有 [facts]'}]}},
                       {'type': 'result', 'subtype': 'success', 'is_error': False, 'result': 'x'}]

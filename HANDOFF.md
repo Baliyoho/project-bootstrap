@@ -17,15 +17,15 @@
 
 ## 目前進度
 
-- 2026-12-23 [制度過時審查](docs/check/制度過時審查_2026-12-23.md)完成：第 3 項已做成 Q144，第 4–6 項待 Q145，其餘未動手。
-- 分支 `fix/push-claim`（Q144）：origin 沒人開工、整批提交又都沒有開工標記，push 前 hook 就擋，只改 `HANDOFF.md` 也擋。macOS 完整驗證 85／85；已知安全 commit `05dc2cb`。
-- 2026-12-22 Mac Codex Desktop 0.179.0 空目錄單說「建制」未達成（1 次）。未讀技能就詢問範圍；未改全域技能或設定。
+- 2026-12-23 [制度過時審查](docs/check/制度過時審查_2026-12-23.md)的建議都已處理：第 1–7 項改進 repo，第 8 項延到下次改 Codex 接線（實施計畫「暫緩與另案」）。
+- 分支 `fix/push-claim`（還沒跳版、沒發布）：Q144 的 push hook（origin 沒人開工、整批提交又都沒有開工標記就擋）、Q145 的 handoff 文字精簡、全域 skill 改裝兩份。
+- 2026-12-22 Mac Codex Desktop 0.179.0 空目錄單說「建制」未達成（1 次）：沒讀技能就詢問範圍。
 - `v2026-12-22` 已發布（`CHANGELOG.md`、`docs/releases.json`），7 個已部署專案都已同步並確認。
 
 ## 未完成／下一步
 
-- 發布 `fix/push-claim`：先等 Q145 決定要不要併入文字精簡，再跳版、`tools/deploy_records.py verify` 入帳、請 Windows 做部署驗證，通過才併 `main`、同步 7 個專案、更新全域 skill（`mode-0.md` 有改）。併 `main` 時 `HANDOFF.md` 以分支版為準。
-- 下次跑 handoff-ab 前先更新受測模型：`common.py` 的 Opus 5.5 改 5.6、`codex_run.py` 的 `gpt-6-sol` 改 `gpt-6.3-astra`（Mac 桌面 App 實際在用）；`batch.py` 還不能登記 Antigravity 的對照批次。
+- 發布 `fix/push-claim`：跳版、`tools/deploy_records.py verify` 入帳、請 Windows 做部署驗證，通過才併 `main`、同步 7 個專案。併 `main` 時 `HANDOFF.md` 以分支版為準。
+- 發布後每台機器改裝全域 skill：六檔裝到 `~/.claude/skills/handoff/` 與 `~/.agents/skills/handoff/`，再請使用者同意移走 `~/.codex/skills/handoff/`、`~/.gemini/config/skills/handoff/`（留著會讀到舊版）。
 - F57 改判通過前，要先在 `experiments/handoff-ab/cells.json` 登記它靠哪些測試證明。
 - 條件式文件、`docs/decisions.md` 與部署名詞表補全（方向已同意，Mac 開新分支）：① 新增條件式文件 `docs/decisions.md`（有決策事項才建、只放當前生效決策），與 `docs/history.md`（純歷史、檔頭加分流提醒）分離；② 補齊 `src/kit/kit.md` 第 2 節缺的十欄規定與最小初始骨架；③ `check_system.py.tmpl` 建對稱的 `CONDITIONAL_DOCS` 清單、訂收錄門檻，驗證器防飄移；④ 補全部署版 `docs/glossary.md` 漏掉的 26 個共用名詞（其中 `範本`、`操作食譜`、`文件規定`、`結構表`、`push 前 hook`、`正式例外` 6 項先去掉本 repo 引用），驗證器加查部署檔用到的共用名詞都標 `<!-- deploy -->`。
 - Antigravity 不走交接程式（Q115 未達成，`experiments/handoff-ab/V4-RESULTS.md` 最後兩節）：跳開工標記改由 Q144 的 hook 在推送時擋；不讀 skill、不跑程式、檢查沒過仍推送還是限制。
@@ -57,9 +57,10 @@
 - 未驗證：
   - 2026-12-22 全面檢查沒看：`experiments/` 程式、封存區；`kit.md` 與實施計畫只搜關鍵字。
   - Q144 的新條件：Windows 與三個工具內實推（25／F10b 因此改判未驗證），實推要先取得使用者批准。
+  - 新的全域位置 `~/.agents/skills/handoff/`：macOS Codex CLI 已核對會載入；Windows、Codex App、Antigravity 未驗證。
   - `v2026-12-22` 發布後，用模式 0 自動下載並安裝到空目錄；7 個專案同步後在 Windows 上的執行。
   - Windows 三工具新對話載入新版全域 skill；三工具真實新對話完成建制及明示「讀 handoff skill，走模式 0 建制」。
-  - 驗證器提醒：`42c80e4`、`1fbd8cb` 自稱純文字校正，未逐筆核對有沒有改到規範。
+  - 驗證器提醒：`42c80e4`、`1fbd8cb` 自稱純文字校正，未逐筆核對。
   - 真實新 session 套用只讀交棒。
   - `2026-12-18.4` 起的新 hook 在真實工具裡擋下串接推送、放行只提到 push 的提交（只在驗證器的情境裡測過）。
   - Q115：Windows 三工具新 session 是否自己走 `handoff.py`（Mac Codex 已用它完成 7 案交棒）；Antigravity 在 Mac 已知未達成（2／2）。
@@ -75,4 +76,4 @@
 
 ## 懸置事項（AI 勿自行處理）
 
-- Q145：審查報告第 4–6 項文字精簡要不要併進 `fix/push-claim` 這一版。
+- 無。

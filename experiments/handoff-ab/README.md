@@ -1,6 +1,8 @@
 # handoff-ab：完整版與極簡版骨架的對照實測
 
-> 最後更新：2026-12-17。原始 Claude Code 實測結果見 [RESULTS.md](RESULTS.md)；下文是跑之前的設計，跑的過程中改過的三處記在結果檔。
+> 最後更新：2026-12-23。原始 Claude Code 實測結果見 [RESULTS.md](RESULTS.md)；下文是跑之前的設計，跑的過程中改過的三處記在結果檔。
+>
+> **受測模型**：2026-12-23 起 Claude Code 用 `claude-opus-5-6`（`common.py`），Codex 用 `gpt-6.3-astra`（`codex_run.py`，Mac 桌面 App 實際在用的；Windows 沒查）。在那之前的結果只代表當時的模型（Opus 5.5、`gpt-6-sol`），留著不改，不能拿來證明新模型不需要某條規則；下文寫到的舊模型名是當時批次的設定。
 > 第二輪（六個較難的情境，12 次，已跑完）的設計在 [ROUND2.md](ROUND2.md)，結果併在 RESULTS.md。
 > v4 期 3 驗收（只有現行部署包一組，每個情境每個工具、平台各 1 次）的情境、評分與反例見 [V4-SCENARIOS.md](V4-SCENARIOS.md)，用 `HANDOFF_AB_ROUND=v4` 切換。
 > 這是實驗，不是制度：不改 `src/kit/`、部署包、全域 skill 或任何專案，結果出來之前不授權改需求決策書。
@@ -43,7 +45,7 @@ python3 -X utf8 batch.py register Q90 claude macos 6 v4-drift v4-decide
 
 `codex_run.py` 沿用本目錄的 fixture 與機器評分，只跑現行部署包的 `full` 組，與第 1 期 Claude Code 的 `full` 組對照；結果見 [CODEX-RESULTS.md](CODEX-RESULTS.md)。兩輪分開使用 `HANDOFF_AB_ROOT`，第一輪 12 格，第二輪 6 格。每格前要讀 Codex 帳號的訂閱用量；五小時窗或七天窗已用到 85% 就停。`codex exec` 的 JSONL 沒有訂閱窗用量，2026-12-13 起 `codex_run.py` 每格前讀隔離 `CODEX_HOME` 裡最近的 session 紀錄自己擋；新工作區還沒有紀錄，第一格之前由呼叫者查。
 
-工作區必須在 repo 之外。先在各工作區的 `codex-home/auth.json` 建立指向目前 ChatGPT 登入檔的 symlink；隔離的 `CODEX_HOME` 不會載入家目錄的 handoff skill，`preflight` 會確認仍用 ChatGPT 登入，且不會輸出憑證。`codex debug prompt-input` 可在第一格開始前核對專案 `AGENTS.md` 與 `.agents/skills/handoff/` 已載入。
+工作區必須在 repo 之外。先在各工作區的 `codex-home/auth.json` 建立指向目前 ChatGPT 登入檔的 symlink；隔離的 `CODEX_HOME` 加上預設的假家目錄，不會載入全域的 handoff skill（`HANDOFF_AB_HOME=real` 會讀到 `~/.agents/skills/`），`preflight` 會確認仍用 ChatGPT 登入，且不會輸出憑證。`codex debug prompt-input` 可在第一格開始前核對專案 `AGENTS.md` 與 `.agents/skills/handoff/` 已載入。
 
 ```bash
 python3 -X utf8 codex_selfcheck.py

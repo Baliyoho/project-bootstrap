@@ -270,6 +270,7 @@ F43a 另靠 git 本身拒絕加入被排除的檔；I7 安裝時寫入含祕密�
 | Windows 開發人員模式與 Codex 桌面 App 的 F50 | F50、F15 | 暫緩。開發人員模式是 Windows 的一個系統設定，原生 Windows 建立 symlink 一般要開它；v3 的 Windows 實測有 symlink 權限造成的失敗（`experiments/handoff-ab/CODEX-RESULTS.md`），紀錄沒寫暫緩的原因，跟 symlink 有關是推測、未確認。暫緩期間 F15 的 Windows 部分在沒開開發人員模式的環境跑：情境跑完而關鍵檢查失敗（例如 symlink 權限），照 D2 記「未達成」；環境問題讓情境沒跑出有效結果，記「未驗證」。兩者都不算通過，期 3 仍要求 F15 通過；失敗出在本 repo 的程式或範本時，改到不依賴該權限。Codex 桌面 App 的 F50 不擋第 3 期，F50 用其他能改名的工具驗。 |
 | 交接程序改成部署出去的程式（Q115） | F22 | 已定做，排在這次 Windows 部署驗證與期 5 發布之後，不混進待驗的部署內容。部署一支通用的交接程式，handoff skill 只留要判斷的部分（交接文件寫什麼、異常怎麼選）；正常接棒的步驟只留一份，跟 `tools/skill_split_baseline.json` 一起改，不改安全條件。部署內容會變，三工具兩平台要重驗。 |
 | 共用 hook 與交接 skill 搬到工具中立的目錄（Q117） | D3、F53 | 已定做，跟 Q115 同一輪做，省一次三工具兩平台重驗。共用的 hook 腳本與交接程序搬到 `.bootstrap/`（Q138），自檢 skill 一起搬，各工具在自己的目錄只留入口與接線（Claude Code 的 `.claude/skills/` 也改成指標），權威內容仍只有一份；搬遷要核對 Antigravity 的 `.agents/` 入口與相對路徑，驗三個工具都能透過指標找到並載入程序，已部署專案要重審 Codex hook。`tools/check_system.py` 留在 `tools/`（Q138）。已部署專案升級時，舊位置的檔內容跟當初部署的版本相同才刪，改過的留著並列出（Q138）。 |
+| Codex 的 push hook 加工具篩選（`matcher`） | F10b、D3 | 等下次本來就要改 Codex 接線時一起做，不單獨改。現在每次用工具都會啟動這支 hook，非推送立刻結束，只是多花一點時間。單獨改不划算：每個已部署專案都要在每台機器重新審核信任；篩錯工具名，push 保護會無聲失效。做之前先在兩平台核對殼層工具實際回報的名稱，改完用真的推送驗證擋得住。 |
 | Antigravity IDE | D8 | Q119 不支援。2026-10-31 未觸發 hook，未追查原因。 |
 | 用 Antigravity PreToolUse 阻擋禁止指令 | F42a | Q119 不採用，僅接 push 提醒。有需要再議。 |
 

@@ -128,7 +128,7 @@
 
 ### 所有副本一起覆蓋
 
-漏覆蓋一份副本，那台機器就繼續照舊制度做事，而且沒有徵兆。選用的全域副本也算：2026-10-30 實測 Codex CLI `0.164.0` 仍讀 `~/.codex/skills/handoff/`，雖然官方文件已經不列這個路徑。
+漏覆蓋一份副本，那台機器就繼續照舊制度做事，而且沒有徵兆。選用的全域副本也算：2026-12-23 起只裝兩份，Codex 與 Antigravity 共用 `~/.agents/skills/handoff/`，少一份要記得覆蓋的副本；舊位置 `~/.codex/skills/handoff/`、`~/.gemini/config/skills/handoff/` 仍會被讀到（Codex CLI `0.174.0` 實測兩份都列），沒移走就可能讀到舊版。
 
 三份 hook 接線是 JSON，放不了 `source:` 標記，落後偵測看不見它們，唯一的守門人是 `sync_project.py` 的 `WIRING` 清單加上驗證器「同步清單涵蓋骨架」。2026-09-13 給 3.9 補的 `Bash|PowerShell` matcher 就是因為接線不在同步清單裡而一直沒發下去：三個專案停在舊的 `Bash`，而那台機器的主 shell 正是 PowerShell，push 前防呆在那些專案等於沒裝，一個半月沒有任何徵兆；2026-10-30 把接線補進拓撲與同步清單。
 

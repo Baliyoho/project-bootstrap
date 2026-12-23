@@ -2,7 +2,7 @@
 
 把「跨 session、跨模型、跨機器協作」需要的制度，打包成**一支安裝程式**：[bootstrap.py](bootstrap.py)。
 
-> 最後更新：2026-12-18
+> 最後更新：2026-12-23
 
 ## 為什麼做
 
@@ -57,7 +57,7 @@ for file in src/kit/files/.bootstrap/handoff/*.md.tmpl; do
 done
 ```
 
-Codex 放 `~/.codex/skills/handoff/`，Antigravity 放 `~/.gemini/config/skills/handoff/`，同樣複製全部程序檔；少複製一個，入口就會指向不存在的檔。沒裝全域副本也可以：自己跑 `bootstrap.py`，再開 session 照安裝輸出繼續首次建制。
+上面是 Claude Code 的位置。Codex 與 Antigravity 共用 `~/.agents/skills/handoff/`，同樣複製全部程序檔；以前裝在 `~/.codex/skills/handoff/` 或 `~/.gemini/config/skills/handoff/` 的，裝好新位置後移走，否則可能讀到舊版。少複製一個，入口就會指向不存在的檔。沒裝全域副本也可以：自己跑 `bootstrap.py`，再開 session 照安裝輸出繼續首次建制。
 
 ## 開發與驗證
 

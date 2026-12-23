@@ -25,7 +25,7 @@
 不部署 `docs/ai-notes/handover-protocol.md`；舊專案留著的那一份是不同步的實例，程序細節上以同步的 skill 為準，這樣不同步的舊實例才不會推翻已升級的制度（v3 查核報告 F10）。
 
 **還沒有這套制度的資料夾走 skill 的模式 0（建制）**：使用者講一句「幫我把交接機制建起來」，agent 就跑 `bootstrap.py`，再處理它寫進 `HANDOFF.md` 的第一批工作，而不是憑印象重刻——憑印象生出來的版本缺的永遠是最貴的那部分（每條規則後面的「為什麼」、hook 的邊界條件），看起來像那套制度，實際擋不住任何事。寫檔也交給程式：讓 agent 逐檔照抄二十幾個檔最貴，也最容易抄錯。
-這裡有個雞生蛋問題：skill 是部署**之後**才存在於專案裡的。所以模式 0 真正會被載入的地方是**全域副本**（`~/.claude/skills/handoff/`、`~/.codex/skills/handoff/`、`~/.gemini/config/skills/handoff/`）；專案內那份仍保留模式 0，是為了讓副本可以無腦整份覆蓋，不必維護兩種版本。
+這裡有個雞生蛋問題：skill 是部署**之後**才存在於專案裡的。所以模式 0 真正會被載入的地方是**全域副本**（Claude Code 讀 `~/.claude/skills/handoff/`，Codex 與 Antigravity 共用 `~/.agents/skills/handoff/`）；專案內那份仍保留模式 0，是為了讓副本可以無腦整份覆蓋，不必維護兩種版本。
 
 ## 跨工具與跨平台
 
@@ -623,7 +623,7 @@
 <!-- kit-file: .bootstrap/handoff/mode-a-stop.md -->
 ````
 
-**`.bootstrap/handoff/mode-b.md`**——交棒 B1–B9、中途同步 C、交棒計數。
+**`.bootstrap/handoff/mode-b.md`**——交棒 B1–B9、中途同步 C、session 命名的例外情況。
 
 ````markdown
 <!-- kit-file: .bootstrap/handoff/mode-b.md -->

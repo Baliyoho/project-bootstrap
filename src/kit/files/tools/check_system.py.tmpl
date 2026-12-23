@@ -350,7 +350,7 @@ def check_busy_field(files):
             continue
         # 2026-10-31 加：標記在「工作中」的時候必須帶工具欄
         # （`機器` ／ `工具` ／ `session 名`，最後一欄可選）。少了工具名，同一台機器換個
-        # 工具就會落進 hook 的「大概是你自己另一個視窗」🟡，而同機器通常就是同一個工作樹，
+        # 工具就分不出是不是自己另一個視窗，而同機器通常就是同一個工作樹，
         # 兩個 agent 即時互相覆寫——比跨機器那個洞更貴。新格式少一欄不會壞掉，只會靜默
         # 退化回舊行為，而退化後的畫面跟「沒這個機制」一模一樣，所以要擋在這裡。
         # 判別子是 session 名裡的全形豎線：`機器` ／ `工具` 的第二欄不會有它，
@@ -970,22 +970,22 @@ MANAGED = {
     "whole": "e0ce583acc2f4cea6aa40c09e2c8efe9f129594e751bea0ec9a99cc35715b432"
   },
   ".bootstrap/handoff/SKILL.md": {
-    "whole": "3b05593c3b7bc7e45224619901bcb7b6bc1f01c82025e089145b787c323d4c52"
+    "whole": "79790d2f0e42d48fa1dcacfddf0c72d6175b4caf96966e45c86bbb2d5e0e45ad"
   },
   ".bootstrap/handoff/env.md": {
-    "whole": "9a821bb8d19fe77e3f70fa90f42ef7599f3d7672e87fda42ed4911f0c2b5cf5d"
+    "whole": "5323ce2acc54a2a9233372a6f2f762d29ae2122315bc8fc961879fa418272615"
   },
   ".bootstrap/handoff/mode-0.md": {
-    "whole": "bb733235864ac712dc76714a438d90a3d53fe9e8edfbbbd26fe4b2b07b116d94"
+    "whole": "f6f06871eb946da8fd811e386105fbe8c984a8ac67d55f824422b5446ab04646"
   },
   ".bootstrap/handoff/mode-a-stop.md": {
-    "whole": "9a00789d12f69b89bb13b35c3b93e5ec16d9f2c9cd303a4f077094faabd2817e"
+    "whole": "9a8b47d1378312dba61c9c443f0ca69eea61fd78e677191c39b9a33e5705d76b"
   },
   ".bootstrap/handoff/mode-a.md": {
-    "whole": "8a9245b7f223a4eba6f1e30333411f599bd9c23044deb56580c5762405ad4aa4"
+    "whole": "ac2570c83a9ffa9d5df59cc06db267c2849042460ca3985268984e0500c32882"
   },
   ".bootstrap/handoff/mode-b.md": {
-    "whole": "2b10914e83cbfe42d9d74143acf2ae2d780fd0d6e5f6e09c85f4d45c25792977"
+    "whole": "f1525300427c1c76cf60ee2246b66991afd41eaffb187dd4e35b87c09204bb87"
   },
   ".bootstrap/hooks/ag-wrap.sh": {
     "whole": "56ba50801ab56d32c36d525de6dffee385dc4be2573faf7a66ed9c87dc853ac7"
@@ -1142,7 +1142,7 @@ MANAGED = {
   },
   "docs/rationale.md": {
     "regions": {
-      "共用規則的理由": "0aa1ff4c86149b27fe79ecbd3ce7941794395dcaecfe74963aa4065cd8405939",
+      "共用規則的理由": "c87d410a40f80015620129edeff7952ce69925ab3d656a9e20d01ed13879e1e5",
       "檔頭": "3049a9571e937b98f933ca6cfe8cdaaa69b956b419a17182e10965719409aaec"
     }
   },

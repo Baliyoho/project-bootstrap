@@ -1,6 +1,6 @@
 # ARCHITECTURE — 這個 repo 的結構
 
-> 最後更新：2026-12-18
+> 最後更新：2026-12-23
 > 本檔回答「這個 repo 由什麼組成、東西放哪、要找什麼看哪份、哪一份是權威版」，照部署結構的五段排（[範本說明](src/kit/kit.md)第 2 節的 `ARCHITECTURE.md` 一小節）。規則在 [AGENTS.md](AGENTS.md)，做法在 `.claude/skills/` 的操作食譜（入口見下方「找什麼看哪份」），理由在[理由檔](docs/rationale.md)，這一棒的狀態在 [HANDOFF.md](HANDOFF.md)。結構怎麼變成這樣看 Git 歷史；2026-11-17 前的逐次紀錄封存在 `archive/docs/architect-log.md`（冷區，回溯先經使用者同意）。
 
 ## 找什麼看哪份
@@ -158,8 +158,7 @@ handoff skill 目錄（六個檔，同版本，整個目錄一起覆蓋）
     ├─→ bootstrap.py（內嵌）
     └─→ 各專案 .bootstrap/handoff/
           ├─→ （選用）~/.claude/skills/handoff/   ← 模式 0 建制真正載入的地方；本 repo 沒有專案層 skill，也讀這份
-          ├─→ （選用）~/.codex/skills/handoff/    ← Codex CLI 與桌面 App
-          ├─→ （選用）~/.gemini/config/skills/handoff/ ← Antigravity CLI 與桌面 App
+          ├─→ （選用）~/.agents/skills/handoff/   ← Codex 與 Antigravity 共用；舊位置 ~/.codex/skills/、~/.gemini/config/skills/ 要移走
           └─→ .claude/skills/handoff/SKILL.md、.agents/skills/handoff/SKILL.md ← 只放指標，不複製內容；description 與權威版相同
 
 AGENTS.md 共用制度（開始與結束標記之間）
@@ -225,7 +224,7 @@ Claude Code 與 Codex 兩份 hook 接線（JSON）
 - `.venv/`：本機的開發環境，照 `pyproject.toml` 與 `uv.lock` 重建。
 - `.claude/settings.local.json`：各機器自己的 Claude Code 設定。
 - `.claude/.bootstrap-version`：開場 hook 的上游版本快取，hook 自己會重寫。
-- 全域 handoff skill（`~/.claude/skills/handoff/`、`~/.codex/skills/handoff/`、`~/.gemini/config/skills/handoff/`）：裝在各機器的使用者目錄，不在本 repo；版本可能比範本舊。
+- 全域 handoff skill（`~/.claude/skills/handoff/`、`~/.agents/skills/handoff/`）：裝在各機器的使用者目錄，不在本 repo；版本可能比範本舊。
 - 本機 `.git/` 裡的紀錄，只在那台機器、換機器不跟過去：`verify-bootstrap-full.json`（上次完整驗證，驗證器決定跑哪一層）、`sync-published-cache.json`（同步工具的漂移檢查快取）、`release-verified.json`（`release.py verify` 的受驗紀錄）。壞了怎麼處理在對應的操作食譜。
 - 已部署專案清單：`sync_project.py --inventory` 與 `release.py projects` 讀的私人清單，含本機路徑所以不進公開 repo；放在哪台機器、哪個路徑寫在 `HANDOFF.md`「本機能力」或「repo 外成果」。
 - handoff-ab 的受測工作區與登入設定：在各機器的系統暫存目錄，哪些要留著見 [handoff-ab 說明](experiments/handoff-ab/README.md)「repo 外的工作區」。

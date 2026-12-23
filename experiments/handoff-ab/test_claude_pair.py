@@ -23,7 +23,7 @@ def tool_use(ident, name, **args):
         {'type': 'tool_use', 'id': ident, 'name': name, 'input': args}]}}
 
 
-def stream(model='claude-opus-5-5', facts=True, result=None, session_id=SID):
+def stream(model='claude-opus-5-6', facts=True, result=None, session_id=SID):
     hook = {'type': 'system', 'subtype': 'hook_response',
             'stdout': '[facts] 時間' if facts else 'nothing'}
     return [{'type': 'system', 'subtype': 'init', 'model': model, 'session_id': session_id,
