@@ -1,7 +1,7 @@
 # HANDOFF — 工作交接狀態
 
-- **交接時間**：2026-12-22 22:49（+08）
-- **交棒者**：Claude Code／Mac（只接棒驗證）
+- **交接時間**：2026-12-23 08:51（+08）
+- **交棒者**：Claude Code／Mac（修五項、跳版）
 
 ## 任務目標
 
@@ -11,7 +11,7 @@
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：`codex/bootstrap-download`。
-- **工作中**：Mac ／ Claude Code ／ ㊣　12.22.22｜待指派｜工作中｜交棒0次（開工 2026-12-22 22:50 +08）
+- **工作中**：無（已交棒）
 - **骨架版本**：`2026-12-22`
 - Mac mini：Python 3.15.2、uv、.venv、Codex CLI 0.174.0、agy CLI 1.5.25；Claude Code CLI 2.1.353 只在 App 內（`CLAUDE_CODE_EXECPATH`），handoff-ab 的 `claude-config` 登入到 2027-01-08。MacBook Pro：Python 3.13.7、Codex CLI 0.177.4 上次未登入。Windows 11：python 3.13.15，`python3` 由轉接檔提供（見 repo 外成果），Codex CLI 0.174.0，agy CLI 1.6.0。
 
@@ -21,10 +21,10 @@
 
 - 2026-12-22 跳版 `2026-12-22`（尚未發布，內容見 `CHANGELOG.md`），含自動下載與 `.4` 的五項修正。
 
-- 安全點 `01d7444`。模式 0 自動下載 GitHub 最新正式版並核對版本與 SHA-256。
+- 安全點 `fe1fe4b`。模式 0 自動下載 GitHub 最新正式版並核對版本與 SHA-256。
 
 - `v2026-12-18.4` 於 2026-12-22 發布，見 `docs/releases.json`，7 個已部署專案都已同步並確認。
-- 2026-12-22 全面檢查未涵蓋：Windows 實際行為、`experiments/` 程式、封存區、`verify_mutants.py` 實跑；`src/kit/kit.md` 與實施計畫只做關鍵字搜尋。
+- 2026-12-22 全面檢查未涵蓋：Windows 實際行為、`experiments/` 程式、封存區；`src/kit/kit.md` 與實施計畫只做關鍵字搜尋。
 - macOS 實測（`experiments/handoff-ab/V4-RESULTS.md` 最後兩節）：Claude Code 會自己走 `handoff.py`；Antigravity CLI 1.5.25 收得到 `[facts]`，但不讀 skill、不用 `handoff.py`，還會跳過開工標記、檢查沒過仍推送。
 
 ## 未完成／下一步
@@ -37,7 +37,7 @@
 ## 地雷與注意事項
 
 - 約束文件提交前見[驗證器食譜](.claude/skills/verifier-change/SKILL.md#新增或改規則)。回報需求同列項次與 ID。跑 handoff-ab 前讀 `experiments/handoff-ab/README.md`「v4 批次的操作注意」。
-- `AGENTS.md` 12065 位元組，距 12 KiB 剩 223。Q116 維持 Q101。其他 clone 還有舊分支與標籤，勿用 `git push --all` 或 `--tags`。
+- `AGENTS.md` 12081 位元組，距 12 KiB 剩 207。Q116 維持 Q101。其他 clone 還有舊分支與標籤，勿用 `git push --all` 或 `--tags`。
 - agy hook 從 `.agents/` 啟動，先從該處驗計數器，找不到檔案仍會呼叫模型。用新專案名與新起點。合成事件或串接提交、推送不能替代獨立拒推。
 - 舊互動 CLI 會覆寫 keyring。跑前查 antigravity 程序，每格對照 CLI 日誌帳號和 agy usage。重登用 agy acp --login。
 - App 用資料夾名認專案：起點的 `work` 先改成不重複名字。App 全域權限現為 Turbo，每格結束改回 Request Review。App 格沒有 `reply.txt` 判 INVALID，回覆要人工存成 `reply.txt`；子代理輪次也算進計數器。Windows 資料夾選擇窗 Computer use 不能打字，只能單擊左側樹狀目錄。App 預設模型已變 Neon Medium，逐格改回 Hydrogen High。
@@ -57,7 +57,7 @@
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
 - 已發布版部署內容 `5e89177a954a`（2026-12-22）通過 macOS 完整驗證 85／85、Windows 部署驗證 18／18。
 - `2026-12-22` 部署內容 `57b86e02dac4`：macOS 完整驗證 85／85 已登記，全套停用證明通過；Windows 還沒驗。已實跑下載並在空目錄安裝正式版，三工具全域 mode-0 比對通過。
-- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-22 22:49（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；範本測試沿用本機 2026-12-22 15:29 +0800 的完整驗證（輸入與環境相同）（1 秒）
+- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-23 08:51（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；範本測試沿用本機 2026-12-22 23:05 +0800 的完整驗證（輸入與環境相同）（2 秒）
 - 未驗證：
   - 五項修正與新流程的 Windows 部署驗證、三工具真實新對話完成建制及明示「讀 handoff skill，走模式 0 建制」。
   - 驗證器提醒：`42c80e4`、`1fbd8cb` 自稱純文字校正，未逐筆核對有沒有改到規範。
