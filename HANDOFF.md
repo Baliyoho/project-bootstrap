@@ -1,7 +1,7 @@
 # HANDOFF — 工作交接狀態
 
-- **交接時間**：2026-12-24 21:28（+08）
-- **交棒者**：Claude Code／Mac（離線測試修好、F57 判通過，轉 Windows 更新全域 skill）
+- **交接時間**：2026-12-24 21:52（+08）
+- **交棒者**：Claude Code／Mac（新交接複測後留用、修好 `/clear` 後認不出標記，轉 Windows 更新全域 skill）
 
 ## 任務目標
 
@@ -11,7 +11,7 @@
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：無。
-- **工作中**：Mac ／ Claude Code ／ ㊣　12.24.21｜待指派｜工作中｜交棒0次（開工 2026-12-24 21:32 +08）
+- **工作中**：無（已交棒）
 - **骨架版本**：`2026-12-24`
 - 本機能力：Mac mini：Python 3.15.2、uv、.venv、Codex CLI 0.174.0、agy CLI 1.5.25；Claude Code CLI 2.1.354 只在 App 內（`CLAUDE_CODE_EXECPATH`），handoff-ab 的 `claude-config` 登入到 2027-01-08。MacBook Pro：Python 3.13.7、Codex CLI 0.177.4 上次未登入。Windows 11：python 3.13.15，`python3` 由轉接檔提供（見 repo 外成果），Codex CLI 0.174.0，agy CLI 1.6.0。
 
@@ -25,7 +25,7 @@
 
 - **Windows 更新全域 skill**：在 Windows 接棒，先備份，再把 `src/kit/files/.bootstrap/handoff/` 六個範本去掉 `.tmpl` 蓋到 `~/.claude/skills/handoff/` 與 `~/.agents/skills/handoff/`，逐檔比對；發布 `2026-12-24` 只剩這一步。
 - Antigravity 不走交接程式（Q115 未達成，`experiments/handoff-ab/V4-RESULTS.md` 最後兩節）：跳開工標記改由 Q144 的 hook 在推送時擋；不讀 skill、不跑程式、檢查沒過仍推送還是限制。
-- 新交接（Q149、Q150，`AGENTS.md` 例外 5，只改本 repo）省量：2026-12-24 正式複測，總讀取接棒 −75%、交棒 −78%，交棒秒數沒變快，留用（`experiments/handoff-efficiency/baseline.md` 最後一節）；出事就撤掉。可靠性（同目錄 `reliability.md`）：模型對照跑完，新版沒有比舊版差（已用 23／24 次，不再開批次）；真實使用要連續 5 輪沒出事，現在 3／5（2026-12-24 有一棒寫錯一句，AI 照該檔定義從 0 重算，使用者可改判），每次接棒看上一棒有沒有漏，記進該檔「第三層」。接棒後 `/clear` 再說接棒，桌面 App 已修成認得自己的標記（只在測試裡跑過，真實 `/clear` 未驗證）。
+- 新交接（Q149、Q150，`AGENTS.md` 例外 5，只改本 repo）省量：2026-12-24 正式複測，總讀取接棒 −75%、交棒 −78%，交棒秒數沒變快，留用（`experiments/handoff-efficiency/baseline.md` 最後一節）；出事就撤掉。可靠性（同目錄 `reliability.md`）：模型對照跑完，新版沒有比舊版差（已用 23／24 次，不再開批次）；真實使用要連續 5 輪沒出事，現在 3／5（2026-12-24 有一棒寫錯一句，AI 照該檔定義從 0 重算，使用者可改判），每次接棒看上一棒有沒有漏，記進該檔「第三層」。12.24.21 這一棒已記到上一棒，下一棒從本次交棒記起。
 
 ## 地雷與注意事項
 
@@ -50,9 +50,9 @@
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
 - 已發布版 `v2026-12-24`（標籤指 `a7e8ed8`）部署內容 `bd9928940587`：macOS 完整驗證 85／85（2026-12-24，合併後對 `main` 重跑也是 85／85），提醒 1 項（約束文件歷史配對）；全套停用證明 101 筆全部有效（2026-12-24，跳版前跑）；Windows 部署驗證 18／18（2026-12-24）。
-- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-24 21:28（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；範本測試沿用本機 2026-12-24 20:52 +0800 的完整驗證（輸入與環境相同）（1 秒）
+- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-24 21:52（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；範本測試沿用本機 2026-12-24 21:46 +0800 的完整驗證（輸入與環境相同）（1 秒）
 - 未驗證：
-  - 新交接與 `v2026-12-24`：新交接每版只對照 3 條、推送被拒只試 1 次、Windows 與 Codex；`tools/f46_parity.py` 修好後整套重跑、真實專案照骨架建 `docs/decisions.md`、交接程式的鎖在 Windows。
+  - 新交接與 `v2026-12-24`：新交接每版只對照 3 條、推送被拒只試 1 次、Windows 與 Codex；桌面 App 接棒後真實 `/clear` 再接棒（只在測試裡跑過；CLI 仍會停下）；`tools/f46_parity.py` 修好後整套重跑、真實專案照骨架建 `docs/decisions.md`、交接程式的鎖在 Windows。
   - 全面檢查與自檢都沒看：`experiments/` 程式、封存區；自檢沒讀完的見報告「未驗證範圍」。
   - Q144 的新條件：Windows 與三個工具內實推（25／F10b 因此改判未驗證），實推要先取得使用者批准。
   - 新的全域位置 `~/.agents/skills/handoff/`：macOS 與 Windows 的 Codex CLI 已用 `codex debug prompt-input` 核對會列出；Codex App、Antigravity 未驗證。
