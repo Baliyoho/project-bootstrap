@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# source: src/kit v2026-12-24 — 權威版在範本，改這裡之前先改範本再同步各專案。
+# source: src/kit v2026-12-24.1 — 權威版在範本，改這裡之前先改範本再同步各專案。
 # SessionStart hook：fetch 一次，只報事實，不下指示。
 # 用 SessionStart JSON 把最多 5 行 [facts] 放進 context；Codex 會把裸的 [facts] 誤認為壞 JSON。只讀：不 pull、不 push、不寫任何檔。
 # 怎麼判讀交給模型與 AGENTS.md 的共用制度；舊版的判讀表、全綠行與工具身分猜測在 2026-11-13 移除，
@@ -17,9 +17,9 @@ finish() {
   [ -n "$facts" ] || return
   json='import json, sys
 print(json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": sys.stdin.read()}}, ensure_ascii=False))'
-  # Windows 的 python3 可能只是一個 PATH 找得到、實際執行會失敗的別名。
+  # Windows 的 python3 可能只是一個 PATH 找得到、實際執行會失敗的別名。它沒讀輸入就結束時，printf 會抱怨 Broken pipe，不是錯誤，不印。
   for py in python3 python; do
-    if output=$(printf '%s' "$facts" | "$py" -X utf8 -c "$json" 2>/dev/null) && [ -n "$output" ]; then
+    if output=$(printf '%s' "$facts" 2>/dev/null | "$py" -X utf8 -c "$json" 2>/dev/null) && [ -n "$output" ]; then
       printf '%s\n' "$output"
       return
     fi
