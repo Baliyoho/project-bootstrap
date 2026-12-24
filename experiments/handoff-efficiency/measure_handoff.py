@@ -15,7 +15,7 @@ sessions：讀 Claude Code 存在家目錄的本 repo 對話紀錄，找要求�
   總讀取    每次回應的 input + cache 建立 + cache 讀取 的加總（每回話都重讀整段對話，所以會累加）
   新讀進    cache 建立的加總（第一次讀進的內容）
   輸出      output token 加總
-  秒        從使用者訊息到最後一次模型回應的時間
+  秒        從使用者訊息到最後一次模型回應的時間；由 hook 結束的那一輪（Q150 的交棒）算到 hook 結束，才含推送
 verifier：照 HANDOFF 的驗證指令計時跑驗證器。
 ab：讀 experiments/handoff-ab 的受測紀錄（run.py 的 stream.jsonl、codex_run.py 的 codex-events.jsonl）。
 """
@@ -72,6 +72,10 @@ def incoming(row):
     return ' '.join(p.strip() for p in pieces if not p.strip().startswith('<'))
 
 
+def hook_ended(row):
+    return (row.get('attachment') or {}).get('type') == 'hook_stopped_continuation' and bool(row.get('timestamp'))
+
+
 def session_turns(since=None, until=None):
     # 續聊或分叉的 session 會把前面的紀錄複製到新檔，同一輪會出現好幾次；分叉的那份可能只複製到一半，
     # 所以同一個開始時間只留回話數最多的那份。
@@ -103,7 +107,8 @@ def session_turns(since=None, until=None):
             if not usage:
                 continue
             parts = [u for _, u in usage.values()]
-            last = max(stamp(t) for t, _ in usage.values())
+            last = max([stamp(t) for t, _ in usage.values()]
+                       + [stamp(row['timestamp']) for row in rows[i:end] if hook_ended(row)])
             key = (label, r['timestamp'])
             if key in best and best[key]['responses'] >= len(parts):
                 continue

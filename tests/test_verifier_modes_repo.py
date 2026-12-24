@@ -73,6 +73,33 @@ class WhyFullTests(unittest.TestCase):
         self.assertIn('git', vb.why_full(stamp, 'abc', dict(env, git='git 3')))
         self.assertIsNotNone(vb.why_full(stamp, None, env))
 
+    def test_earlier_pass_still_counts_after_switching_back(self):
+        """兩條分支輪流驗：切回來時沿用那條分支自己的紀錄；沒驗過的輸入、換過的環境照樣要跑完整。"""
+        vb, _ = load()
+        env = {'os': 'x'}
+        rows = []
+        for inputs in ('main', 'branch'):
+            rows = vb.add_stamp(rows, {'inputs': inputs, 'env': env, 'at': inputs})
+        for inputs in ('main', 'branch'):
+            self.assertIsNone(vb.why_full(vb.pick_stamp(rows, inputs, env), inputs, env))
+        self.assertIsNotNone(vb.why_full(vb.pick_stamp(rows, 'new', env), 'new', env))
+        self.assertIsNotNone(vb.why_full(vb.pick_stamp(rows, 'main', {'os': 'y'}), 'main', {'os': 'y'}))
+        self.assertIsNone(vb.pick_stamp([], 'main', env))
+        self.assertEqual(len(vb.add_stamp(rows, {'inputs': 'main', 'env': env, 'at': 'again'})), 2)
+        for n in range(20):
+            rows = vb.add_stamp(rows, {'inputs': str(n), 'env': env, 'at': ''})
+        self.assertEqual(len(rows), vb.FULL_STAMPS_KEPT)
+
+    def test_old_single_record_and_broken_file(self):
+        vb, _ = load()
+        with tempfile.TemporaryDirectory() as raw:
+            path = pathlib.Path(raw) / 'stamp.json'
+            self.assertEqual(vb.read_stamps(path), [])
+            path.write_text('{"inputs": "a"}', encoding='utf-8')
+            self.assertEqual(vb.read_stamps(path), [{'inputs': 'a'}])
+            path.write_text('壞掉', encoding='utf-8')
+            self.assertEqual(vb.read_stamps(path), [])
+
 
 class PlanTests(unittest.TestCase):
     def test_plan_rows_are_well_formed(self):

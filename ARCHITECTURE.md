@@ -12,7 +12,7 @@
 | 這個 repo 是什麼、怎麼跑、怎麼確認成果 | [README.md](README.md) |
 | 碰到不確定的名詞 | [名詞表](docs/glossary.md) |
 | 目標、需求、驗收或設計原則 | [目標](docs/design/goal.md)、[需求](docs/design/requirements.md)、[設計原則](docs/design/principles.md)；各份約束到哪見 `AGENTS.md` 專用規則 1 |
-| 整理 repo 結構與文件的自檢報告（不查交接） | 目前無進行中的檢查。使用者說「自檢」時照操作食譜 [self-check](.claude/skills/self-check/SKILL.md) 做，版面照範本 [report.tmpl](.claude/skills/self-check/report.tmpl)，新報告放 `docs/check/`，寫法見[文件指南](docs/doc-guide.md#專案文件)。已封存報告（2026-12-17、2026-12-18）見[封存索引](archive/docs/README.md) |
+| 整理 repo 結構與文件的自檢報告（不查交接） | 目前無進行中的檢查；最近一份 [2026-12-23](docs/check/checking-261223.md) 已結案。使用者說「自檢」時照操作食譜 [self-check](.claude/skills/self-check/SKILL.md) 做，版面照範本 [report.tmpl](.claude/skills/self-check/report.tmpl)，新報告放 `docs/check/`，寫法見[文件指南](docs/doc-guide.md#專案文件)。已封存報告（2026-12-17、2026-12-18）見[封存索引](archive/docs/README.md) |
 | 待決事項 | [待決事項](docs/design/open-questions.md) |
 | 新內容該寫進哪份、每份文件怎麼寫 | [文件指南](docs/doc-guide.md)：共用部分由範本說明第 2 節產生，本 repo 自己的 `docs/` 文件在「專案文件」 |
 | 部署專案有哪些文件與機制、每份寫什麼怎麼寫 | [範本說明](src/kit/kit.md)第 2 節 |
@@ -35,6 +35,7 @@
 | 有哪些檔、副本在哪 | 本檔「專案本體」的檔案地圖與副本拓撲 |
 | handoff-ab 情境對應哪條需求、狀態表何時能標通過 | [status-mapping.md](experiments/handoff-ab/status-mapping.md)；各格最近一次結果在 [cells.json](experiments/handoff-ab/cells.json) |
 | 接棒、交棒效率的基準、複測與怎麼量 | [baseline.md](experiments/handoff-efficiency/baseline.md) |
+| 新交接流程可不可靠、測了什麼、還沒測什麼 | [reliability.md](experiments/handoff-efficiency/reliability.md) |
 | 本 repo 跟部署結構差在哪 | 本檔「共用結構」 |
 | 回溯已封存的東西 | [封存索引](archive/docs/README.md)；**平常不讀，要回溯先經使用者同意** |
 
@@ -45,11 +46,11 @@
 | 部署結構的路徑 | 本 repo |
 |---|---|
 | `AGENTS.md`、`CLAUDE.md`、`HANDOFF.md`、`README.md`、`ARCHITECTURE.md` | 有；`README.md` 照範本的段落排，「協作方式」手寫本 repo 版（例外 3） |
-| `AGENTS.md`「按需讀取」的共用列 | 少了 `README.md`、`docs/roadmap.md`、`docs/history.md`、`docs/glossary.md`、`docs/doc-guide.md` 五列，改由本檔「找什麼看哪份」轉接：本 repo `AGENTS.md` 離 12 KiB 上限只剩幾十位元組，放不下（Q116 維持 Q101）。使用者 2026-12-17 決定記在這裡，不另立例外 |
-| `CHANGELOG.md`（條件式：有對外發版） | 有，是範本的逐版紀錄；還夾著少量理由與決策編號 |
-| `docs/rationale.md` | 有，格式是 v3 的，沒有「共用規則的理由」段 |
-| `docs/history.md` | 有；除了「決策紀錄」「前提變更」，還有 v4 文件組沿用的「修改紀錄」「退役的約束與需求」「放棄的路線」「整合時移出的內容」 |
-| 上面三列的差異 | 還沒遷移完，不是例外：照[實施計畫](docs/design/implementation.md)「v4 生效時要一起做的事」對齊 |
+| `AGENTS.md`「按需讀取」的共用列 | 少了 `README.md`、`docs/roadmap.md`、`docs/history.md`、`docs/glossary.md`、`docs/doc-guide.md` 五列，改由本檔「找什麼看哪份」轉接：本 repo `AGENTS.md` 接近 12 KiB 上限，放不下（Q116 維持 Q101）。使用者 2026-12-17 決定記在這裡，不另立例外 |
+| `CHANGELOG.md`（條件式：有對外發版） | 有，是範本的逐版紀錄 |
+| `docs/rationale.md` | 有；「共用規則的理由」一段只指向範本那一份，不重抄 |
+| `docs/history.md` | 有；「決定紀錄」底下另有「退役的約束與需求」「放棄的路線」「整合時移出的內容」三個子節 |
+| `docs/decisions.md`（條件式：有符合收錄門檻的決策） | 沒有：本 repo 有效的決策都寫在約束文件與 `AGENTS.md`，各有自己的家 |
 | `docs/glossary.md` | 有 |
 | `docs/doc-guide.md` | 有；共用區段由 `tools/build_kit.py` 產生，跟部署出去的相同 |
 | `docs/roadmap.md` | 有；上半「目標與分期」，下半「項目」是實施計畫的 I1–I14 |
@@ -103,7 +104,7 @@
 | [docs/history.md](docs/history.md) | 本 repo 的歷史紀錄；不是約束文件 |
 | [docs/status.json](docs/status.json) | **需求狀態表**：逐 ID 的實作狀態與現行證據。`registry.validate`、`schema_check`、`tools/run_tests.py` 與 `test_registry_repo` 讀它 |
 | [experiments/handoff-ab/](experiments/handoff-ab/README.md) | 完整版與極簡版骨架的對照實測，v3 的依據 E1；v4 期 3 的驗收情境與評分（`V4-SCENARIOS.md`）；Antigravity 兩平台驗收紀錄（`AGY-RESULTS.md`）；情境對應哪條需求在 `status-mapping.md`；`F50.md` 是 session 命名在互動 session 裡的驗證。原始紀錄沒進 Git |
-| [experiments/handoff-efficiency/](experiments/handoff-efficiency/baseline.md) | 接棒、交棒的效率基準與複測，量測程式 `measure_handoff.py` 和它的測試 |
+| [experiments/handoff-efficiency/](experiments/handoff-efficiency/baseline.md) | 接棒、交棒的效率基準與複測、可靠性測試的設計與結果，量測程式 `measure_handoff.py` 和它的測試 |
 | [LICENSE](LICENSE) | MIT |
 
 #### 檢查與測試
@@ -130,6 +131,7 @@
 | `.claude/settings.json`、`.codex/hooks.json`、`.agents/hooks.json` | 本 repo 的 Claude Code、Codex 與 Antigravity 接線，來源關係見[副本拓撲](#副本拓撲) |
 | `.claude/hooks/repo-git-check.sh` | 開場時取得 Git 狀態與占用資訊 |
 | `.claude/hooks/repo-pre-push.sh` | 推送前核對交接狀態 |
+| `.claude/hooks/repo-handoff-turn.sh` | 使用者說「接棒」「交棒」時由 hook 做掉不需要判斷的步驟，邏輯在 [tools/handoff_turn.py](tools/handoff_turn.py)；只接 Claude Code，不是範本副本（`AGENTS.md` 例外 5） |
 | `.claude/hooks/repo-ag-wrap.sh` | Antigravity 事件與本 repo 兩支 `repo-*.sh` 的格式轉換（對應範本 3.27） |
 | [`.claude/hooks/codex-hook.cmd`](.claude/hooks/codex-hook.cmd) | Codex 在 Windows 呼叫 Git Bash 的啟動器，對照[啟動器範本](src/kit/files/.bootstrap/hooks/codex-hook.cmd.tmpl) |
 | `.codex/rules/handoff.rules` | Codex 的執行規則，信任本專案的 `.codex/` 後載入 |
@@ -216,7 +218,7 @@ Claude Code 與 Codex 兩份 hook 接線（JSON）
 
 - **範本到專案**：`src/kit/` 的範本與 `owners.json` →（`tools/build_kit.py`）→ `bootstrap.py` →（安裝或 `update`）→ 各部署專案；已部署專案另可由 `tools/sync_project.py` 推最新內容。
 - **需求到判定**：[需求](docs/design/requirements.md)的 F ID → `docs/status.json`（需求狀態表）→ `registry`、`schema_check` 與 `tools/run_tests.py` 讀它核對；`tools/verify_bootstrap.py` 每輪背景跑測試入口。
-- **交接**：開場 hook `repo-git-check.sh` fetch 後讀 origin 上 `HANDOFF.md` 的「工作中」；push 前 hook `repo-pre-push.sh` 讀同一行與這次推送的內容。
+- **交接**：開場 hook `repo-git-check.sh` fetch 後讀 origin 上 `HANDOFF.md` 的「工作中」；push 前 hook `repo-pre-push.sh` 讀同一行與這次推送的內容。Claude Code 上說「接棒」「交棒」時，`repo-handoff-turn.sh` 呼叫 `tools/handoff_turn.py`，再由 `tools/repo_handoff.py` 寫標記與推送。
 - **實驗**：`experiments/handoff-ab/` 的程式把原始資料寫到 repo 外的暫存工作區（`HANDOFF_AB_ROOT`），整理後的結果寫回同目錄的 `.md`。
 
 ## 不在 Git 的東西
@@ -225,6 +227,6 @@ Claude Code 與 Codex 兩份 hook 接線（JSON）
 - `.claude/settings.local.json`：各機器自己的 Claude Code 設定。
 - `.claude/.bootstrap-version`：開場 hook 的上游版本快取，hook 自己會重寫。
 - 全域 handoff skill（`~/.claude/skills/handoff/`、`~/.agents/skills/handoff/`）：裝在各機器的使用者目錄，不在本 repo；版本可能比範本舊。
-- 本機 `.git/` 裡的紀錄，只在那台機器、換機器不跟過去：`verify-bootstrap-full.json`（上次完整驗證，驗證器決定跑哪一層）、`sync-published-cache.json`（同步工具的漂移檢查快取）、`release-verified.json`（`release.py verify` 的受驗紀錄）。壞了怎麼處理在對應的操作食譜。
+- 本機 `.git/` 裡的紀錄，只在那台機器、換機器不跟過去：`verify-bootstrap-full.json`（最近幾次通過的完整驗證，驗證器決定跑哪一層）、`sync-published-cache.json`（同步工具的漂移檢查快取）、`release-verified.json`（`release.py verify` 的受驗紀錄）。壞了怎麼處理在對應的操作食譜。
 - 已部署專案清單：`sync_project.py --inventory` 與 `release.py projects` 讀的私人清單，含本機路徑所以不進公開 repo；放在哪台機器、哪個路徑寫在 `HANDOFF.md`「本機能力」或「repo 外成果」。
 - handoff-ab 的受測工作區與登入設定：在各機器的系統暫存目錄，哪些要留著見 [handoff-ab 說明](experiments/handoff-ab/README.md)「repo 外的工作區」。

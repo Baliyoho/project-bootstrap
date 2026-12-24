@@ -22,6 +22,40 @@
             "timeout": 15
           }
         ]
+      },
+      {
+        "matcher": "mcp__ccd_session_mgmt__set_session_title",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$(git rev-parse --show-cdup).claude/hooks/repo-handoff-turn.sh\" title",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$(git rev-parse --show-cdup).claude/hooks/repo-handoff-turn.sh\" prompt",
+            "timeout": 180,
+            "statusMessage": "看是不是接棒或交棒…"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "mcp__ccd_session_mgmt__set_session_title",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$(git rev-parse --show-cdup).claude/hooks/repo-handoff-turn.sh\" title",
+            "timeout": 15
+          }
+        ]
       }
     ]
   }

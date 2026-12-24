@@ -34,6 +34,7 @@ ANSWERS = {'PROJECT_NAME': '沙箱', 'ONELINER': 'x', 'GH_OWNER': 'o', 'GH_REPO'
            'VERIFY_TARGETS': '', 'FORBIDDEN_OPS': ''}
 KEY = 'AKIA' + 'ABCDEFGHIJKLMNOP'
 SKILL = '.claude/skills/handoff'
+AUTHORITY = '.bootstrap/handoff'          # 專案裡的權威版；.claude/skills/handoff 只剩指標（Q117）
 
 
 class Invalid(Exception):
@@ -85,6 +86,7 @@ def bad_recipe(repo):
 # (名稱, 怎麼改, 失敗訊息該有的字, 本 repo 要不要跑完整驗證)
 CASES = (
     ('死連結', edit('README.md', lambda t: t + '\n[x](docs/none.md)\n'), 'docs/none.md', False),
+    ('缺日期標頭', edit('docs/glossary.md', lambda t: t.replace('最後更新', '更新', 1)), 'docs/glossary.md', False),
     ('HANDOFF 超過 80 行', edit('HANDOFF.md', lambda t: t + '- x\n' * 80), '超過 80 行', False),
     ('HANDOFF 缺工作中欄', edit('HANDOFF.md', lambda t: re.sub(r'(?m)^- \*\*工作中\*\*.*\n', '', t)), '工作中', False),
     ('AGENTS 超過預算', edit('AGENTS.md', lambda t: t + '字' * 5000 + '\n'), '位元組，超過', False),
@@ -152,7 +154,7 @@ def reminders(home):
 def stale_global_skill():
     """→ 沒有提醒的那幾邊。先確認內容相同時兩邊都不提醒。"""
     home = LAB / 'home'
-    shutil.copytree(DEP / SKILL, home / SKILL)
+    shutil.copytree(DEP / AUTHORITY, home / SKILL)
     if any(reminders(home).values()):
         raise Invalid('全域副本跟範本相同時也提醒：%s' % reminders(home))
     with open(home / SKILL / 'env.md', 'a', encoding='utf-8', newline='') as fh:

@@ -417,6 +417,8 @@ def step_generated_copies():
     short = build_kit.short_table(prose)
     if '#### ' in short or '| 路徑 | 回答什麼 | 必備／條件式 |' not in short:
         bad.append('ARCHITECTURE 共用結構段不是短表')
+    if '見下' in short or '通則' in short:
+        bad.append('ARCHITECTURE 共用結構段有指不到東西的字（「見下」或通則編號）')
     if build_kit.stamp_pointer(files) != files[build_kit.POINTER]:
         bad.append('%s 的 description 跟權威版不一致：跑 tools/build_kit.py' % build_kit.POINTER)
     glossary = files[build_kit.GLOSSARY]
@@ -425,12 +427,23 @@ def step_generated_copies():
     changed = source.replace(' <!-- deploy -->', '新定義 <!-- deploy -->', 1)
     if build_kit.stamp_glossary(files, changed) == glossary:
         bad.append('負向測試未抓到部署名詞定義改動')
+    missing = build_kit.untagged_terms(files, source)
+    if missing:
+        bad.append('部署檔用到、docs/glossary.md 卻沒標 <!-- deploy --> 的共用名詞：%s' % '、'.join(missing))
+    untagged = re.sub(r'(?m)^(- \*\*孤兒文件\*\*.*) <!-- deploy -->$', r'\1', source)
+    if untagged == source or '孤兒文件' not in build_kit.untagged_terms(files, untagged):
+        bad.append('負向測試未重現：拿掉一個用到的名詞的部署標記，卻沒報出')
     copy = build_kit.structure_copy(prose)
     for token in ('owners.json', '見 3.'):
         if token in copy:
             bad.append('共用結構段還留著部署專案讀不到的「%s」' % token)
     if '### 文件' not in copy or '### 機制' not in copy:
         bad.append('共用結構段少了文件表或機制表')
+    # 負向：本 repo 文件指南的標記停在舊版，重生要改回 VERSION（2026-12-23 自檢 C-14）
+    guide = (ROOT / build_kit.GUIDE_FILE).read_text(encoding='utf-8')
+    old_mark = build_kit.stamp(guide, '2000-01-01')
+    if old_mark == guide or build_kit.stamp_repo_guide(prose, old_mark) != guide:
+        bad.append('負向測試未重現：本 repo 文件指南的版本標記停在舊版，重生卻沒改回來')
     # 負向：來源改了而副本沒跟上，兩項都要看得出來
     stale_prose = prose.replace('### 放哪裡、怎麼命名', '### 放哪裡、怎麼命名（改過）', 1)
     if build_kit.stamp_guide(files, stale_prose) == files[build_kit.GUIDE_FILE]:
@@ -451,7 +464,7 @@ def step_generated_copies():
     record('FAIL' if bad else 'OK', '範本裡的產生副本', '；'.join(bad) if bad else
            '文件指南的共用文件規定是 kit.md 第 2 節的副本（%d 行，沒有需求編號、章節號與範本自己的檔名）、'
            'ARCHITECTURE 共用結構段是 %d 行的短表、Codex 指標檔的 description 取自權威版 frontmatter，'
-           '部署共用名詞取自完整名詞表；5 個負向測試' % (len(copy.split('\n')), len(short.split('\n'))))
+           '部署共用名詞取自完整名詞表，部署檔用到的都有標；7 個負向測試' % (len(copy.split('\n')), len(short.split('\n'))))
 
 
 def step_kit_source():
@@ -545,7 +558,7 @@ OLD_GLOBAL_SKILL_DIRS = ('.codex/skills/handoff', '.gemini/config/skills/handoff
 
 
 def global_skill_problems(home, templates):
-    """家目錄的兩份全域 handoff skill 跟範本範本比對（2026-11-18 使用者指定）。
+    """家目錄的兩份全域 handoff skill 跟範本比對（2026-11-18 使用者指定）。
 
     回傳 (已安裝的目錄, 問題)。templates 是 {檔名: 內容}，取自 src/kit 的
     `.bootstrap/handoff/*.tmpl`（這六個範本沒有佔位符，部署出去就是原文）。

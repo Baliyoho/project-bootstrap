@@ -23,7 +23,7 @@ description: 改本 repo 的驗證器、檢查模組或測試時讀。涵蓋 too
 
 - 讀 `tools/` 或本 repo 真文件的測試不能放進 mutation 群組，所以拆成 `*_repo.py`。
 - 從 repo 根目錄跑模組要 `PYTHONPATH=src`；測試裡用 `-c` 起、要 import 本套件的子程序，`cwd` 要給 `src`。
-- `test_contradictions_repo`、`test_trail_repo` 讀本 repo 真文件。解析器按節名找節、不看節號（待決事項的 Q 標題、歷史紀錄的「決策紀錄」「放棄的路線」、需求表），改節名會讓它們讀不到東西，測試會失敗。測試不要寫死文件目前的內容（例如 `HANDOFF.md` 懸置事項是「無」）。
+- `test_contradictions_repo`、`test_trail_repo` 讀本 repo 真文件。解析器按節名找節、不看節號（待決事項的 Q 標題、歷史紀錄的「決定紀錄」「放棄的路線」、需求表），改節名會讓它們讀不到東西，測試會失敗。測試不要寫死文件目前的內容（例如 `HANDOFF.md` 懸置事項是「無」）。
 - Windows 上不要把空的 heredoc 餵給 `python -`，會卡成背景 REPL。
 - 只用合成的暫存 fixture；原檔、票據、金鑰與合成 Git object 不進本 repo。
 
@@ -48,7 +48,7 @@ description: 改本 repo 的驗證器、檢查模組或測試時讀。涵蓋 too
 
 - 新增步驟先判斷它查的是什麼：查本 repo 現況或範本文字、又便宜的，留在快速層；範本程式的情境模擬或要建臨時 repo 的，那一筆寫 `tier='full'`。只在完整層的步驟不能讀 `FULL_INPUT_EXEMPT` 列的文件，讀了就要拆出快速路徑（照 `step_handoff_refresh`、`step_repo_history_pairs` 用 `FULL` 判斷），或把那份文件從 `FULL_INPUT_EXEMPT`（`tools/verification/reads.py`）拿掉；讀了會被「完整層的輸入範圍」擋，但子行程（bash、git、另開的 python）讀的擋不到，要自己看。
 - 新增讀本 repo 真文件的測試，加進 `tools/run_tests.py` 的 `QUICK_TESTS`；漏加的，完整驗證會判那個測試錯誤。
-- 本機紀錄 `.git/verify-bootstrap-full.json`、`.git/sync-published-cache.json` 壞了就刪。
+- 本機紀錄 `.git/verify-bootstrap-full.json`（最近 8 次通過的輸入與環境，切回驗過的分支不必重跑）、`.git/sync-published-cache.json` 壞了就刪。
 - 變異測試（`verify_mutants.py`）一律用 `--full`。要確定某項在完整層跑過，自己加 `--full`。
 
 [為什麼](../../../docs/rationale.md#rule-4)

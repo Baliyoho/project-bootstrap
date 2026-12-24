@@ -10,12 +10,13 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 TEMPLATE = ROOT / 'src/kit/files/.bootstrap/handoff.py.tmpl'
 ME = 'Mac ／ Claude Code ／ s1'
-FAKE = '''import os, sys
+FAKE = '''import os, sys, time
 name = os.path.basename(__file__)
 log = os.environ['FAKE_LOG']
 open(log, 'a', encoding='utf-8').write(name + ' ' + ' '.join(sys.argv[1:]) + '\\n')
@@ -24,6 +25,11 @@ codes = os.environ.get(key, '0').split(',')
 n = int(os.environ.get(key + '_N', '0'))
 seen = sum(1 for line in open(log, encoding='utf-8') if line.startswith(name))
 print('判定：假的 %s' % name)
+hold = os.environ.get('FAKE_HOLD')      # 停在驗證這一步，等測試把這個檔刪掉：用來擺出「另一支正在跑」
+if hold and name == 'verify_state.py':
+    open(log + '.held', 'w').close()
+    while os.path.exists(hold):
+        time.sleep(0.05)
 sys.exit(int(codes[min(seen - 1, len(codes) - 1)]))
 '''
 HANDOFF = '''# HANDOFF
@@ -135,6 +141,58 @@ class HandoffProgramTests(unittest.TestCase):
         done = self.run_tool('takeover', '--claim', ME)
         self.assertEqual(done.returncode, 3, done.stdout)
         self.assertIn('Win', self.origin_busy()[0])
+
+    def start_held(self):
+        """另一個 session 的接棒停在驗證那一步 → (行程, 刪掉就放行的檔)。"""
+        hold = self.tmp / 'hold'
+        hold.touch()
+        first = subprocess.Popen([sys.executable, '-X', 'utf8', '.bootstrap/handoff.py', 'takeover', '--claim', ME],
+                                 cwd=self.work, env=dict(self.env, FAKE_HOLD=str(hold)), stdout=subprocess.PIPE,
+                                 stderr=subprocess.STDOUT, text=True, encoding='utf-8')
+        self.addCleanup(first.stdout.close)
+        self.addCleanup(first.wait)
+        self.addCleanup(hold.unlink, missing_ok=True)
+        until = time.monotonic() + 30
+        while not (self.tmp / 'calls.log.held').exists():
+            self.assertIsNone(first.poll(), '第一支沒停在驗證就結束了')
+            self.assertLess(time.monotonic(), until, '等不到第一支跑到驗證')
+            time.sleep(0.05)
+        return first, hold
+
+    def test_second_writer_in_the_same_folder_stops_until_the_first_ends(self):
+        """2026-12-23：同一個資料夾同時接棒，讀到對方寫到一半的 HANDOFF.md，把空檔推上 origin。"""
+        first, hold = self.start_held()
+        before = self.git(self.work, 'rev-parse', 'HEAD')
+        other = ME.replace('s1', 's2')
+        for args in (('takeover', '--claim', other), ('commit', '--claim', other, '-m', 'x', 'HANDOFF.md'),
+                     ('handoff', '--claim', other, '-m', 'x')):
+            done = self.run_tool(*args)
+            self.assertEqual(done.returncode, 3, done.stdout + done.stderr)
+            self.assertIn('[lock] 停', done.stdout)
+        self.assertEqual((self.git(self.work, 'rev-parse', 'HEAD'), self.git(self.work, 'status', '--porcelain')), (before, ''))
+        self.assertNotIn('[lock]', self.run_tool('takeover').stdout)     # 只讀的不改檔，不必等
+        hold.unlink()
+        said = first.communicate()[0]
+        self.assertIn('[next] 開工標記已推上', said)
+        self.assertIn('`s1`', self.origin_busy()[0])
+        late = self.run_tool('takeover', '--claim', other)
+        self.assertEqual(late.returncode, 3)
+        self.assertIn('[claim] 沒寫', late.stdout)
+
+    def test_killed_program_leaves_nothing_to_clean_up(self):
+        first, hold = self.start_held()
+        first.kill()
+        first.wait()
+        hold.unlink()
+        self.assertIn('[next] 開工標記已推上', self.run_tool('takeover', '--claim', ME).stdout)
+
+    def test_unusable_lock_file_does_not_disable_the_program(self):
+        """沙箱擋 .git、檔案系統不支援檔案鎖：說一聲、照沒有鎖的時候做，不能讓整支程式停擺。"""
+        (self.work / '.git/handoff-mutex').mkdir()
+        done = self.run_tool('takeover', '--claim', ME)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn('[lock] 沒鎖上', done.stdout)
+        self.assertIn('`s1`', self.origin_busy()[0])
 
     def test_claim_needs_machine_and_tool(self):
         for bad in ('Mac', 'Mac ／ ', 'Mac ／ ㊣　01.01.00｜x｜工作中｜交棒0次'):

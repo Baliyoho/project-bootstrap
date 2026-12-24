@@ -1217,15 +1217,15 @@ def step_deployed_history_pairs(dest):
 
 
 def load_check_constants(path):
-    """從 check_system 範本讀第 11 項的兩份清單（不執行它）。"""
+    """從 check_system 範本讀第 11 項的三份清單（不執行它）。"""
     import ast
     tree = ast.parse(read_lf(path))
     found = {}
     for node in tree.body:
         if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name) \
-                and node.targets[0].id in ('REQUIRED_PATHS', 'REQUIRED_HEADINGS'):
+                and node.targets[0].id in ('REQUIRED_PATHS', 'REQUIRED_HEADINGS', 'CONDITIONAL_DOCS'):
             found[node.targets[0].id] = ast.literal_eval(node.value)
-    return found.get('REQUIRED_PATHS'), found.get('REQUIRED_HEADINGS')
+    return found.get('REQUIRED_PATHS'), found.get('REQUIRED_HEADINGS'), found.get('CONDITIONAL_DOCS')
 
 
 def kit_required_paths(kit):
@@ -1239,21 +1239,77 @@ def kit_required_paths(kit):
     return paths
 
 
+def conditional_drift(kit, conditional):
+    """CONDITIONAL_DOCS 跟範本說明第 2 節不同的地方：「文件」表標條件式的路徑、最小骨架裡的段落標題、十欄規定。"""
+    section = re.search(r'(?ms)^## 2\. .*?(?=^## 3\. )', kit)
+    section = section.group(0) if section else ''
+    table = re.search(r'(?ms)^### 文件\n(.*?)(?=^#)', section)
+    want = set()
+    for line in (table.group(1) if table else '').split('\n'):
+        cells = [c.strip() for c in line.strip().strip('|').split('|')]
+        if len(cells) >= 3 and cells[2].startswith('條件式'):
+            want.update(re.findall(r'`([^`]+)`', cells[0]))
+    bad = []
+    if set(conditional) != want:
+        bad.append('CONDITIONAL_DOCS 跟結構表的條件式文件不同：多 %s、少 %s'
+                   % (sorted(set(conditional) - want), sorted(want - set(conditional))))
+    for rel in sorted(want):
+        spec = re.search(r'(?ms)^#### `%s`\n(.*?)(?=^#### |\Z)' % re.escape(rel), section)
+        body = spec.group(1) if spec else ''
+        lost = [name for name in SPEC_COLUMNS if '- **%s**' % name not in body]
+        if lost:
+            bad.append('範本說明的 %s 一節缺十欄裡的：%s' % (rel, '、'.join(lost)))
+        if '最小骨架' not in body:
+            bad.append('範本說明的 %s 一節沒有最小骨架' % rel)
+        for head in conditional.get(rel, ()):
+            if head not in body.split('\n'):
+                bad.append('%s 的最小骨架沒有段落標題「%s」' % (rel, head))
+    return bad
+
+
+SPEC_COLUMNS = ('回答什麼', '放什麼', '不放什麼', '寫法', '什麼時候寫', '誰能寫', '不能寫的時候', '誰讀、何時讀',
+                '膨脹控制', '機械檢查')
+
+
+def kit_skeletons(kit, rel):
+    """範本說明第 2 節裡 rel 那一小節附的最小骨架（圍欄內文，照出現順序）。"""
+    spec = re.search(r'(?ms)^#### `%s`\n(.*?)(?=^#### )' % re.escape(rel), kit)
+    return re.findall(r'(?ms)^```markdown\n(.*?)^```$', spec.group(1)) if spec else []
+
+
+def filled_decision(kit):
+    """把決策文件的最小骨架填成一則真的決策：（決策文件, 理由檔要加的一節）。"""
+    decisions, reasons = kit_skeletons(kit, 'docs/decisions.md')
+    def fill(text):
+        text = text.replace('decision-<英文短名>', 'decision-report-format').replace('YYYY-MM-DD', '2026-12-23')
+        return re.sub(r'<(?!a id=|/a>)[^<>\n]+>', '報表格式', text)
+    return fill(decisions), fill(reasons)
+
+
 def step_deployed_structure(dest):
     """F53：部署的 check_system 第 11 項（必備路徑、段落標題、孤兒文件、專案本體的路徑）。
 
-    先核對兩份清單跟權威一致：必備路徑＝結構表標「必備」且範本真的會裝的檔（資料夾展開成
+    先核對三份清單跟權威一致：條件式文件＝結構表「文件」標條件式的，各有十欄規定與最小骨架；必備路徑＝結構表標「必備」且範本真的會裝的檔（資料夾展開成
     owners.json 裡的檔）；段落標題都在對應的範本裡，範本的段落標題也都列在清單裡。再在部署的
     骨架上跑正反情境，最後停用這項，同一個反例的報告要消失（F29）。
     """
     title = '結構核對'
     problems = []
-    required, headings = load_check_constants(ROOT / 'src/kit/files/tools/check_system.py.tmpl')
+    required, headings, conditional = load_check_constants(ROOT / 'src/kit/files/tools/check_system.py.tmpl')
     owners = set(json.loads(read_lf(ROOT / 'src/kit/owners.json'))['files'])
-    if required is None or headings is None:
-        record('FAIL', title, 'check_system 範本找不到 REQUIRED_PATHS 或 REQUIRED_HEADINGS')
+    if required is None or headings is None or conditional is None:
+        record('FAIL', title, 'check_system 範本找不到 REQUIRED_PATHS、REQUIRED_HEADINGS 或 CONDITIONAL_DOCS')
         return False
-    table = kit_required_paths(kit_text())
+    kit = kit_text()
+    problems += conditional_drift(kit, conditional)
+    for name, text, listed in (
+            ('清單少一份', kit, {k: v for k, v in conditional.items() if k != 'docs/decisions.md'}),
+            ('結構表把它改成必備', re.sub(r'(?m)^(\| `docs/decisions\.md` \|[^|]*\| )條件式', r'\1必備', kit), conditional),
+            ('骨架改了標題', kit.replace('\n## 生效中的決策\n', '\n## 決策清單\n'), conditional),
+            ('規定少一欄', kit.replace('- **膨脹控制**：只留還沒結案的', '- 只留還沒結案的'), conditional)):
+        if not conditional_drift(text, listed):
+            problems.append('負向測試未重現：條件式文件%s，卻沒報出' % name)
+    table = kit_required_paths(kit)
     want = set()
     for path in table:
         if path.endswith('/'):
@@ -1275,7 +1331,8 @@ def step_deployed_structure(dest):
             if head.split('|')[0] not in lines:
                 problems.append('%s 範本沒有段落標題「%s」' % (rel, head.split('|')[0]))
         listed = {h for head in heads for h in head.split('|')}
-        level2 = {l.rstrip() for l in text.split('\n') if l.startswith('## ')}
+        body = re.sub(r'(?ms)^```.*?^```$', '', text)          # 圍欄裡的是最小骨架，不是這份文件的段落
+        level2 = {l.rstrip() for l in body.split('\n') if l.startswith('## ')}
         if rel == 'AGENTS.md':
             tail = text.split('## 專案專用', 1)[-1]
             level2 |= {l.rstrip() for l in tail.split('\n') if l.startswith('### ')}
@@ -1291,7 +1348,9 @@ def step_deployed_structure(dest):
     saved = {f: read_lf(f) for f in (arch, hist, readme, checker, guide_file)}
     glossary = dest / 'docs/glossary.md'
     glossary_text = read_lf(glossary)
-    extra = [dest / 'docs/new.md', dest / 'docs/notes/a.md', dest / 'archive/old.md']
+    extra = [dest / 'docs/new.md', dest / 'docs/notes/a.md', dest / 'archive/old.md', dest / 'docs/decisions.md']
+    reasons_file = dest / 'docs/rationale.md'
+    saved[reasons_file] = read_lf(reasons_file)
     cases = []
 
     def guide(*sections):
@@ -1359,6 +1418,24 @@ def step_deployed_structure(dest):
         case('專案本體列了不存在的路徑', 2, '專案本體」列了 missing-dir/')
         write_lf(arch, body.replace('`missing-dir/`', '`tools/`') + '\n| 新的事 | [docs/new.md](docs/new.md) |\n| 筆記 | `docs/notes/` |\n')
         case('專案本體列了存在的路徑', 0)
+        # 條件式文件：照最小骨架建檔就放行，不必另寫「專案文件」一節；缺段落標題才擋。
+        write_lf(arch, saved[arch])
+        write_lf(guide_file, saved[guide_file])
+        for f in extra[:3]:
+            f.unlink()
+        decisions, reason = filled_decision(kit)
+        write_lf(reasons_file, saved[reasons_file] + '\n' + reason)
+        write_lf(extra[3], decisions)
+        case('照最小骨架建的決策文件', 0)
+        write_lf(reasons_file, saved[reasons_file])
+        write_lf(extra[3], decisions.split('## 生效中的決策')[0])
+        case('決策文件缺段落標題', 2, 'docs/decisions.md 缺段落標題「## 生效中的決策」')
+        write_lf(checker, saved[checker].replace('{**REQUIRED_HEADINGS, **CONDITIONAL_DOCS}', 'REQUIRED_HEADINGS'))
+        case('停用條件式文件的標題核對後同一反例', 0)
+        write_lf(checker, saved[checker])
+        extra[3].unlink()
+        write_lf(extra[0], '# 新文件\n\n> 最後更新：2026-12-08\n')
+        write_lf(extra[1], '# 筆記\n\n> 最後更新：2026-12-08\n')
         # F29：停用這項，同一個孤兒文件的報告要消失。
         write_lf(arch, saved[arch])
         write_lf(guide_file, saved[guide_file])
@@ -1382,11 +1459,11 @@ def step_deployed_structure(dest):
         return False
     gap = '；結構表標必備、範本還沒裝的：%s（不列進必備路徑，不然新裝的專案一跑就不過）' % '、'.join(not_installed) \
         if not_installed else ''
-    record('OK', title, '部署的 check_system 第 11 項：必備路徑 %d 個等於結構表的必備（資料夾展開）、段落標題 %d 份與範本一致；'
+    record('OK', title, '部署的 check_system 第 11 項：必備路徑 %d 個等於結構表的必備（資料夾展開）、段落標題 %d 份與範本一致、條件式文件 %d 份與結構表和最小骨架一致；'
            '%d 個情境（缺檔、缺標題、孤兒文件、文件指南沒有它的一節或缺一欄、專案本體不存在的路徑擋下；擇一標題、'
            '列進索引與文件指南、資料夾列進索引、封存區、存在的路徑放行），停用後同一反例不再報出（整項與文件指南那一半各停一次）'
            '；另查暫存必備檔、產生區段與未部署引用%s'
-           % (len(required), len(headings), len(cases), gap))
+           % (len(required), len(headings), len(conditional), len(cases), gap))
     return True
 
 
@@ -1519,6 +1596,7 @@ def step_deployed_documents(dest, tmp):
     handoff = saved[files['HANDOFF.md']]
     mark = '## 懸置事項'
     orphan = saved[files['docs/rationale.md']] + '\n### 撤銷的舊規則\n\n已不適用。\n'
+    decision_file = dest / 'docs/decisions.md'
     try:
         case('部署原樣', 0, '[docs]    HANDOFF 引用的項目 ID 都在路線圖')
         write_lf(files['HANDOFF.md'], handoff.replace(mark, '- 下一步接 R1。\n\n' + mark, 1))
@@ -1546,6 +1624,24 @@ def step_deployed_documents(dest, tmp):
         write_lf(files['HANDOFF.md'], handoff)
         write_lf(files['docs/rationale.md'], orphan)
         case('理由檔有沒人連的段落', 2, '「撤銷的舊規則」沒有 AGENTS.md 的規則連進來')
+        # 決策文件：理由寫在理由檔，由決策連過去；拿掉決策，那一段就沒人連。
+        decisions, reason = filled_decision(kit_text())
+        write_lf(files['docs/rationale.md'], saved[files['docs/rationale.md']] + '\n' + reason)
+        case('理由檔有決策的理由、沒有決策連進來', 2, '也沒有 docs/decisions.md 的決策連進來')
+        write_lf(decision_file, decisions)
+        case('決策連到理由檔的段落', 0)
+        for body, reason in (
+                (decisions.replace('- **適用範圍**', '- 適用範圍'), '缺「適用範圍」一欄'),
+                (decisions + '\n### 第二則\n\n- **決定**：x\n- **適用範圍**：x\n- **為什麼**：就是這樣\n- **出處**：x\n',
+                 '「第二則」沒有連到 docs/rationale.md 的理由'),
+                (decisions + '\n### 第二則\n\n- **決定**：x\n- **適用範圍**：x\n- **為什麼**：[x](rationale.md#decision-none)\n- **出處**：x\n',
+                 '理由連結指不到 docs/rationale.md 裡的段落：#decision-none')):
+            write_lf(decision_file, body)
+            case(reason, 2, reason)
+            write_lf(checker, saved[checker].replace('bad += decision_problems(', 'bad += [] and decision_problems('))
+            case('停用決策文件核對：' + reason, 0)
+            write_lf(checker, saved[checker])
+        decision_file.unlink()
         write_lf(files['docs/rationale.md'], saved[files['docs/rationale.md']])
         write_lf(files['CLAUDE.md'], '@AGENTS.md\n\n記得先跑測試。\n')
         case('CLAUDE.md 多寫一行', 2, '要恰好是 `@AGENTS.md` 一行')
@@ -1568,12 +1664,13 @@ def step_deployed_documents(dest, tmp):
     finally:
         for f, text in saved.items():
             write_lf(f, text)
+        decision_file.unlink(missing_ok=True)
         git(['add', '-A'], dest)
         shutil.rmtree(tmp, ignore_errors=True)
     if problems:
         record('FAIL', title, '；'.join(problems[:4]))
         return False
-    record('OK', title, '部署的 check_system 第 13 項與 CLAUDE.md 一行：%d 個情境（HANDOFF 提到不存在的項目、理由檔有沒人連的段落、'
+    record('OK', title, '部署的 check_system 第 13 項與 CLAUDE.md 一行：%d 個情境（HANDOFF 提到不存在的項目、理由檔有沒人連的段落、決策缺欄或理由連結斷掉、'
            'CLAUDE.md 多寫一行、歷史紀錄舊筆被改了內容擋下；部署原樣、提到存在的項目、編號欄有裝飾的項目、舊筆只改狀態放行），'
            '停用後同一反例不再報出（只查 ID、連結與文字有沒有變，不查內容對不對）' % len(cases))
     return True

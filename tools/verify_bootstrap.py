@@ -29,15 +29,15 @@
 | 工作中標記 | 範本有欄位，且 git-freshness 讀 `origin` 那一份後照原文印出（v3 D12）：別台機器、主題含「無」原文完整、已交棒、欄位重複說有幾列、欄位不存在明講讀不到、工具環境變數不改變輸出；拿掉印出那一行的負向測試 | 下一棒看不到誰握著分支（F4 偵測） |
 | `VERSION` 檔 | 與範本版本行一致 | 落後偵測會說謊，落後的專案以為自己最新 |
 | 版本落後偵測 | 共用制度版本取自 `AGENTS.md` 開始標記；餵**比本機新**的版本要講落後、餵**比本機舊**的要說「比上游新」、同版與 `BOOTSTRAP_VERSION_CHECK=off` 要閉嘴 | 專案不再自己回報落後（F18 提示） |
-| 本 repo 自己的文件 | 用部署後 `check_system.py` 的同一份函式、換上本 repo 的設定查：`.md` 無死連結、`AGENTS.md`／`ARCHITECTURE.md`／`docs/ai-notes/` 有日期標頭、受管檔無已知部署佔位符；`src/kit/`、`bootstrap.py` 另有規則，`archive/docs/` 封存區不讀（v3 Q39）；`AGENTS.md` 的共用制度連到部署後的路徑，讀檔時塗白 | 改檔名或搬段落留下死連結，或把未填的部署欄位帶進公開來源。本 repo 不裝副本卻跑同一份程式，F46 的「保護不低於產物」在文件這一面是構造上成立 |
+| 本 repo 自己的文件 | 用部署後 `check_system.py` 的同一份函式、換上本 repo 的設定查：`.md` 無死連結、`AGENTS.md`／`ARCHITECTURE.md`／`docs/` 有日期標頭、受管檔無已知部署佔位符；`src/kit/`、`bootstrap.py` 另有規則，`archive/docs/` 封存區不讀（v3 Q39）；`AGENTS.md` 的共用制度連到部署後的路徑，讀檔時塗白 | 改檔名或搬段落留下死連結，或把未填的部署欄位帶進公開來源。本 repo 不裝副本卻跑同一份程式，F46 的「保護不低於產物」在文件這一面是構造上成立 |
 | 封存原件 | `archive/docs/` 的 v2 決策書 Git blob 不變（只看 index 記的 blob，不開檔）；程式、測試與設定檔不出現它的路徑（`ARCHIVE_READERS` 登記的除外，登記前要使用者同意）；文件檢查不讀封存區但不外溢。引用、改內容、搬走、略過外溢四種反例都要擋，已登記讀取者放行（v3 Q39） | 有程式又開始讀 v2，或封存原件被改、被搬走 |
 | 版本更替 | 現行版本取 AGENTS 連到的需求書的檔頭版本行或檔名（兩邊都有時要相同）；`archive/` 以外的檔名、資料夾名與程式識別字不得帶比它舊的版本號，程式不得引用 `archive/` 底下的版本封存資料夾。文件內文的對照與歷史說明、`v2.1.277` 這種工具版本號不算；本檔自己的反例在執行時拼出版本號，換版後不會擋到自己。版本來源 3 種、檔名／識別字／封存引用 4 種反例（v3 Q47） | 新版成為權威後，舊版本名稱的檔案或程式還留在現行區；也就是 v2 的程式留在 main 那種情形（v3 Q46） |
 | 版本更替殘留（舊名） | 版本號以外的舊名字（從 `sync_project.py` 的版本更替表與 `RETIRED_NAMES` 讀）不得出現在現行區的檔名、資料夾名、程式字串（註解行不算）與 `source:` 標籤；文件內文點名舊項目、封存區、草稿區、歷史紀錄與 `RESIDUE_HOLDERS` 列的檔放行；路線圖期 5 退出前只列提醒，之後 FAIL；5 種反例、7 種放行、期 5 狀態 3 種 | D16：新版生效時舊名要清掉；只掃版本號會漏掉改名而不帶版本號的檔與欄位（`check_docs.py`、「待續分支」、`PROJECT-BOOTSTRAP.md` 標籤） |
 | 範本不引用不部署的東西 | `src/kit/files` 每個範本不得出現需求、實施、決策或查核編號（`F04`、`D12`、`Q27`、`R07`）、「查核報告」「決策書」或範本說明的章節（「見 3.11」「範本第 5 節」）；shell 變數、版本號與狀態碼放行；5 種反例、2 種放行，停用比對後反例不再報出 | 部署專案讀不到這些編號指向的文件，讀到只會卡住（F53、通則 2；使用者 2026-12-08 決定連 hook 與程式註解一起清） |
-| 本 repo push 前 hook | `repo-pre-push.sh` 跟範本 3.11 逐位元組相同；三份接線的 PreToolUse 都指向它；接線守門 10 個負向測試（沒接、指向別支、matcher 錯、接回 PostToolUse、SessionStart 指錯、腳本不存在）（v3 F10） | 改了 3.11 卻沒重貼，或接線被改掉，本 repo 推 `main` 時沒寫開工標記也不會被擋 |
+| 本 repo push 前 hook | `repo-pre-push.sh` 跟範本 3.11 逐位元組相同；三份接線的 PreToolUse 都指向它；接線守門 15 個負向測試（沒接、指向別支、matcher 錯、接回 PostToolUse、SessionStart 指錯、接棒交棒的 hook 少接或接錯地方、腳本不存在）（v3 F10） | 改了 3.11 卻沒重貼，或接線被改掉，本 repo 推 `main` 時沒寫開工標記也不會被擋 |
 | 本 repo Codex 規則檔 | `.codex/rules/handoff.rules` 跟範本 3.25 逐位元組相同；2 個負向測試（少一條、檔不存在） | 改了 3.25 卻沒重貼，Codex 在本 repo 擋的跟部署專案不一樣；本 repo 不是同步目標，沒人會發現 |
 | Antigravity 接線 | 檢查開場與 push 的事件格式、轉接路徑與 matcher | 錯誤的設定會靜默放行 |
-| 本 repo 三份接線 | `.claude/settings.json`、`.codex/hooks.json` 與 `.agents/hooks.json` 都是合法 JSON、`SessionStart` 都指向 `repo-git-check.sh`、`PreToolUse` 都指向 `repo-pre-push.sh`，其他事件一律拒絕，而且沒被改成指向 `git-freshness.sh`／`pre-push-handoff.sh`／`ag-wrap.sh` | 開場檢查靜默不執行——看起來有防護、實際上沒有。這三個檔是 JSON、塞不進 `source:` 標記，落後偵測看不到它們，這一項是唯一的守門人 |
+| 本 repo 三份接線 | `.claude/settings.json`、`.codex/hooks.json` 與 `.agents/hooks.json` 都是合法 JSON、`SessionStart` 都指向 `repo-git-check.sh`、`PreToolUse` 都指向 `repo-pre-push.sh`，Claude Code 另接接棒交棒的 `repo-handoff-turn.sh`（三個事件、matcher 與參數都要對），其他事件一律拒絕，而且沒被改成指向 `git-freshness.sh`／`pre-push-handoff.sh`／`ag-wrap.sh` | 開場檢查靜默不執行——看起來有防護、實際上沒有。這三個檔是 JSON、塞不進 `source:` 標記，落後偵測看不到它們，這一項是唯一的守門人 |
 | sync 拒絕本 repo | `sync_project.py <本 repo 路徑>` 要印出拒絕，**而且預演輸出裡零 `UPDATE`** | 一次手打路徑就把兩份接線改成指向這裡不存在的腳本。只檢查「有印拒絕」的話，一個印了話卻照樣改檔的版本會通過，比沒有這項更糟 |
 | 改名寫進回報模板 | A5／B9 各有必填 `session：` 與無改名工具時的回報選項，附負向測試 | 改名漏做卻在 repo 內沒有任何跡象 |
 | 續聊狀態與計數 | `AGENTS.md` 共用制度有「`↗` 時收到新訊息先改回 `㊣`」（v3 第 5 節、Q54）；skill 參考檔寫那一條沒講到的情況：只讀續聊不寫 Git、改檔重跑 A、重試不重複計數、舊標題沒次數；附 14 個負向測試 | 已交棒後續聊沒恢復工作中，或計數被重算 |
@@ -70,9 +70,9 @@
 | 交接快照檢查 | 超過 80 行、章節重複或欄位重複都要 exit 2（刪檔與缺章節在交接快照同組情境）；`--docs-only` 要真的關得掉，跳過的第 7 項算未驗證（exit 1）；程式碼範例、帶 title 與角括號連結不得誤報，但真的死連結仍要抓到 | 第 6 項只在 HANDOFF 出現在輸入清單時才驗，整份刪掉反而回報乾淨；而連結誤報會教人「這支腳本的 FAIL 可以無視」（F08） |
 | 專用規則理由連結 | 部署的 `check_system.py` 第 9 項：每條專用規則都連到 `docs/rationale.md` 裡找得到的錨點（`<a id>` 或標題）；範本原樣、標題錨點、續行放行，拿掉連結、錨點打錯、理由檔缺錨點、新規則沒連結、連結在 code 裡、標題改名都 exit 2；停用這項後同一反例不再報出 | 理由放在另一份檔，連結一斷或沒寫，下一棒就看不到規則為什麼存在而繞過它（F6） |
 | 專用規則歷史配對 | 部署的 `check_system.py` 第 10 項：改了 `AGENTS.md` 專用規則或例外的 commit 要同時改 `docs/history.md`；8 個情境在暫存 repo 實際 commit（訊息寫「純文字校正」只列提醒、淺層 clone 算未驗證），停用這項後同一反例不再報出 | 規則改了卻沒留下誰、何時、為什麼決定，下一棒分不出是使用者的決定還是 AI 自己改的（F51、F53） |
-| 結構核對 | 部署的 `check_system.py` 第 11 項：必備路徑（等於範本說明結構表標「必備」且範本會裝的檔）、各文件段落標題（等於範本的標題，可寫擇一）、孤兒文件（沒出現在 `ARCHITECTURE.md` 的現行文件；兩層以上的資料夾寫在哪都算，一層的只認查找索引）、專案本體表不存在的路徑；暫存區必備檔、共用摘要與未部署引用，停用後同一反例不再報出 | 找不到的文件跟不存在一樣；寫了卻不存在的路徑會被下一棒照著去找（F53） |
+| 結構核對 | 部署的 `check_system.py` 第 11 項：必備路徑（等於範本說明結構表標「必備」且範本會裝的檔）、各文件段落標題（等於範本的標題，可寫擇一）、條件式文件存在時的段落標題（清單等於結構表標「條件式」的文件，各有十欄規定與最小骨架）、孤兒文件（沒出現在 `ARCHITECTURE.md` 的現行文件；兩層以上的資料夾寫在哪都算，一層的只認查找索引）、專案本體表不存在的路徑；暫存區必備檔、共用摘要與未部署引用，停用後同一反例不再報出 | 找不到的文件跟不存在一樣；寫了卻不存在的路徑會被下一棒照著去找（F53） |
 | 操作食譜格式 | 部署的 `check_system.py` 第 12 項：`.claude/skills/` 下 handoff 以外的食譜有 frontmatter 的 `name`、`description`，`name` 等於目錄名、入口不超過 6000 字元、四個段落（入口或同目錄子檔）齊全；`.agents/skills/` 的指標有權威版、`name` 與 `description` 相同、只放權威版連結與一句勿複製、直接改權威版的提醒；正反情境，停用後同一反例不再報出；本 repo 的食譜也照同一份函式查 | 食譜長了沒人讀完；指標跟權威版分岔，照指標做的那一棒就走舊步驟（範本說明第 2 節「專案操作食譜」） |
-| 協作文件之間 | 部署的 `check_system.py` 第 13 項（含項目表欄位與重複 ID）與第 8 項的 `CLAUDE.md` 一行：`HANDOFF.md` 提到的項目 ID 都在 `docs/roadmap.md` 項目表、`docs/rationale.md` 專案部分的段落都有 `AGENTS.md` 的規則連進來、`docs/history.md` 舊筆只改了狀態、`CLAUDE.md` 恰好 `@AGENTS.md` 一行；正反情境，停用後同一反例不再報出 | Q65 定的十欄規定裡寫得成機械檢查的部分：HANDOFF 指向不存在的項目、撤銷的規則留下理由、改寫歷史、在 `CLAUDE.md` 塞規則，都沒有別的徵兆 |
+| 協作文件之間 | 部署的 `check_system.py` 第 13 項（含項目表欄位與重複 ID）與第 8 項的 `CLAUDE.md` 一行：`HANDOFF.md` 提到的項目 ID 都在 `docs/roadmap.md` 項目表、`docs/rationale.md` 專案部分的段落都有 `AGENTS.md` 的規則或 `docs/decisions.md` 的決策連進來、`docs/decisions.md` 每則四欄齊全且理由連得到、`docs/history.md` 舊筆只改了狀態、`CLAUDE.md` 恰好 `@AGENTS.md` 一行；正反情境，停用後同一反例不再報出 | Q65 定的十欄規定裡寫得成機械檢查的部分：HANDOFF 指向不存在的項目、撤銷的規則留下理由、改寫歷史、在 `CLAUDE.md` 塞規則，都沒有別的徵兆 |
 | Python 版本下限 | 兩支維護工具與安裝程式的 `MIN_PY` 存在、在檔頭擋下舊版，跟 `pyproject.toml` 的 `requires-python` 同號；README 範本寫出同一個下限；4 個負向測試（2026-11-21 使用者選定全部對齊 3.12） | 下限各處說法不一，有人照比較低的那個去裝，跑到用了新 API 的那一行才炸（F14） |
 | 已修正的主張沒復活 | 範本有 skill 入口的工具不得被散文說成沒有 skill、交接 prompt 不得有自己的 A／B 編號且要寫出模式、`verify_state` 不得以憑證為前提、版本標記只有一種定義（一律等於 `VERSION`）、可攜層不得寫成「到哪都成立」；附九個負向測試 | 事實在範本被改對，範本、操作卡與入口文件裡的舊說法照樣部署出去。綁結構不綁禁句，「」裡的引用不算主張（規則的理由不能刪，要留為什麼）；守不了一整段敘述的準確度（F15） |
 | 協作狀態契約／Git 異常提示 | 六狀態與步驟契約、21 個負向測試，含 R07 先 stage 再驗證。Git 異常：部署 hook 實跑領先／分岔／fetch 失敗要照實報出、不得建議 rebase，`AGENTS.md` 共用制度要有停止條件；本 repo hook 照舊要求停止；2 個負向測試 | 程序順序矛盾或工具提示教人自行 rebase |
@@ -87,7 +87,7 @@
 | 同步範圍與前置檢查 | 真 worktree、含 worktrees 普通目錄、已完結 inventory；fresh fetch／upstream 對齊／明確 owner、dirty／占用／整份檔與 check_system 共用程式區客製漂移拒絕且零寫入；批次僅預演，單專案 A5 writer 才能寫入 | 路徑字串不是 worktree 證據，批次同步不能悄悄擴大範圍（F13） |
 | 部署生命週期 | 訪談自訂 ignore、本機檢查→首 commit→local bare push→clone，clone 後開場 hook 印出 `[facts]`；`mode-0.md` 0-5 的驗收、提交、發布順序與不整批 `git add`（v3 Q49）；6 個負向測試 | 圍欄外追加規則及發布後才驗收無法保護首 commit |
 | 安裝程式由來源生成 | `bootstrap.py` 與 `src/kit`、`installer.py`、`sync_project.py` 的生成結果逐位元組相同；5 個負向測試（手改、改範本／installer／合併函式沒重生、少一個共用函式）。安裝、衝突、更新、CRLF 與兩支 hook 由 `tests/test_bootstrap_repo.py` 在暫存資料夾實跑 | 手改了安裝程式，或改了來源沒重生（v3 Q49） |
-| 範本裡的產生副本 | `docs/doc-guide.md` 的共用文件規定等於 kit.md 第 2 節的副本、`ARCHITECTURE.md` 共用結構段是從文件表與機制表產生的短表（且沒有需求編號、範本說明章節號與範本自己的檔名）、Codex 指標檔的 description 取自權威版 frontmatter；3 個負向測試 | 手抄的副本抄完就各自演進：指標檔的版本標記曾停在 2026-11-13，結構表一旦有兩個家就會分岔（通則 1、4） |
+| 範本裡的產生副本 | `docs/doc-guide.md` 的共用文件規定等於 kit.md 第 2 節的副本、`ARCHITECTURE.md` 共用結構段是從文件表與機制表產生的短表（且沒有需求編號、範本說明章節號與範本自己的檔名）、Codex 指標檔的 description 取自權威版 frontmatter、部署檔用到的共用名詞在 `docs/glossary.md` 都標了部署；6 個負向測試 | 手抄的副本抄完就各自演進：指標檔的版本標記曾停在 2026-11-13，結構表一旦有兩個家就會分岔（通則 1、4） |
 | 範本由來源生成 | `src/kit` 組得出範本全文、每個範本剛好用一次、範本集合等於 `EXPECTED`，而且 `PROJECT-BOOTSTRAP.md` 沒被放回來；7 個負向測試（放回來、多／少範本、指錯、重複、缺結尾換行、範本含收尾圍籬） | 範本全文是範本的第二份副本；2026-11-18 起不提交（v3 Q50），放回來就又多一份會過期的家 |
 | 共用檔版本標記 | `src/kit/files` 每個範本的 `source:` 標記都等於 `VERSION`，制度擁有（core、adapter，JSON 接線除外）的檔與 `AGENTS.md` 都有標記；3 個負向測試（hook 標記落後、制度擁有的檔拿掉標記、專案擁有的檔帶舊標記）與 1 個放行對照（JSON 接線沒有標記） | 標記跟版本號不同時，接棒者報不出依循哪一版（F32），也看不出哪份副本落後；2026-12-07 起由 `tools/build_kit.py` 照 `VERSION` 寫入（專用規則 5） |
 | 開發骨架 | pyproject 依賴都在 `uv.lock`、外部套件都有 sha256 與授權、最低 Python 3.12、`package = false`；`tools/` 與 `src/project_bootstrap` 的程式除 `DEV_EXTRAS` 列的模組外不 import 鎖檔裡的套件，也不 import 那些模組；import 它們的測試缺套件時 SkipTest；10 個負向測試。不需要 uv，鎖檔是否最新要另跑 `uv lock --check` | 依賴沒鎖或沒審授權；A4 在沒裝 uv 的機器跑不起來 |
@@ -102,7 +102,8 @@ Python 版本下限：兩支維護工具、安裝程式與開發環境都是 3.1
 
 兩層（2026-12-10 Q79，AGENTS.md 專用規則 7）：快速驗證每次跑上表查本 repo 現況與範本文字的項目；完整驗證另跑
 `PLAN` 標 `tier='full'` 的範本情境、昂貴的反例與全套測試，只在輸入（扣掉 `FULL_INPUT_EXEMPT` 的檔）或環境版本跟本機
-上次完整驗證通過時不同、或加 `--full` 時跑。紀錄在 `.git/verify-bootstrap-full.json`，只在本機。
+任何一次完整驗證通過時都不同、或加 `--full` 時跑。最近幾次通過的紀錄在 `.git/verify-bootstrap-full.json`，只在本機；
+留幾次是為了在分支之間切換時不必重跑。
 
 部署驗證（2026-12-14 Q94）：只跑 `PLAN` 標 `deployed=True` 的步驟與 `run_tests.DEPLOYED_TESTS`，每次都真的跑、不沿用，也不寫
 完整驗證的本機紀錄；結果由 `tools/deploy_records.py` 記錄。不查本 repo 的文件、同步工具與檢查程式自己的反例，那些只在 macOS 驗。
@@ -283,6 +284,7 @@ def step_function(name):
 
 FULL_ONLY = frozenset(step.name for step in PLAN if step.tier == 'full')
 FULL_STAMP = 'verify-bootstrap-full.json'
+FULL_STAMPS_KEPT = 8
 
 
 def verify_jobs():
@@ -392,18 +394,31 @@ def why_full(stamp, inputs, env):
     if not isinstance(stamp, dict):
         return '這台機器沒有完整驗證通過的紀錄'
     if stamp.get('inputs') != inputs:
-        return '範本或工具的程式跟本機上次完整驗證通過時不同'
+        return '範本或工具的程式跟本機完整驗證通過過的都不同'
     if stamp.get('env') != env:
         changed = sorted(k for k in set(env) | set(stamp.get('env') or {}) if (stamp.get('env') or {}).get(k) != env.get(k))
         return '環境跟上次不同：' + '、'.join(changed)
     return None
 
 
-def read_stamp(path):
+def read_stamps(path):
+    """本機完整驗證通過的紀錄，舊的在前；讀不懂當成沒有。2026-12-23 以前只存一筆，也認。"""
     try:
-        return json.loads(path.read_text(encoding='utf-8'))
+        rows = json.loads(path.read_text(encoding='utf-8'))
     except (OSError, ValueError, AttributeError):
-        return None
+        return []
+    return [row for row in (rows if isinstance(rows, list) else [rows]) if isinstance(row, dict)]
+
+
+def pick_stamp(stamps, inputs, env):
+    """輸入與環境都相同的那一筆；沒有就給最近一筆，讓 why_full 說出差在哪。"""
+    same = [row for row in stamps if why_full(row, inputs, env) is None]
+    return (same or stamps or [None])[-1]
+
+
+def add_stamp(stamps, row):
+    kept = [old for old in stamps if (old.get('inputs'), old.get('env')) != (row['inputs'], row['env'])]
+    return (kept + [row])[-FULL_STAMPS_KEPT:]
 
 
 def run_checks(dest, tmp):
@@ -579,7 +594,7 @@ def main():
     RUN.full_completed = False
     inputs, env = full_inputs_digest(), environment_fingerprint()
     stamp_path = full_stamp_path()
-    stamp = read_stamp(stamp_path) if stamp_path else None
+    stamp = pick_stamp(read_stamps(stamp_path) if stamp_path else [], inputs, env)
     reason = '加了 --full' if args.full else why_full(stamp, inputs, env)
     RUN.full = args.deployed or (reason is not None and not args.quick)
     if args.deployed:
@@ -626,8 +641,9 @@ def main():
         return 1
     if RUN.full:
         if RUN.full_completed and stamp_path and inputs and inputs == full_inputs_digest():
-            stamp_path.write_text(json.dumps({'inputs': inputs, 'env': env, 'at': datetime.datetime.now().astimezone()
-                                              .strftime('%Y-%m-%d %H:%M %z')}, ensure_ascii=False), encoding='utf-8')
+            row = {'inputs': inputs, 'env': env, 'at': datetime.datetime.now().astimezone().strftime('%Y-%m-%d %H:%M %z')}
+            stamp_path.write_text(json.dumps(add_stamp(read_stamps(stamp_path), row), ensure_ascii=False),
+                                  encoding='utf-8')
         print('判定：通過——範本驗證 %d 項全部通過' % len(results))
         return 0
     print('判定：通過——快速驗證 %d 項全部通過；範本測試沿用本機 %s 的完整驗證（輸入與環境相同）'

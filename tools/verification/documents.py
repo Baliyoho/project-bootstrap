@@ -12,7 +12,8 @@ from verification.common import (
     ARCHIVE_DIR, git, GIT_ENV, kit_text, product_checker, pushd, read_lf, record, REPO_SKIP, ROOT, RUN, run,
     SHARED_END, SHARED_START, skill_text, write_lf,
 )
-from verification.hooks import REPO_AG_WRAP, REPO_PRE_PUSH_HOOK, REPO_START_HOOK, REPO_WIRING, repo_wiring_problems
+from verification.hooks import (REPO_AG_WRAP, REPO_PRE_PUSH_HOOK, REPO_START_HOOK, REPO_TURN_HOOK, REPO_WIRING,
+                                repo_wiring_problems)
 
 
 def crlf_count(path):
@@ -200,7 +201,7 @@ def blank_shared_copy(text):
 
 
 def shared_copy_problems(agents, template):
-    """本 repo AGENTS.md 的共用制度副本：要剛好一份，而且跟範本範本逐字相同。"""
+    """本 repo AGENTS.md 的共用制度副本：要剛好一份，而且跟範本逐字相同。"""
     def block(text):
         if text.count(SHARED_START) != 1 or text.count(SHARED_END) != 1:
             return None
@@ -209,7 +210,7 @@ def shared_copy_problems(agents, template):
         return text[a:b] if b > a else None
     want, have = block(template), block(agents)
     if want is None:
-        return ['範本範本找不到共用制度']
+        return ['範本找不到共用制度']
     if have is None:
         return ['本 repo AGENTS.md 沒有剛好一份共用制度（全域 handoff skill 指向它）']
     if have != want:
@@ -422,13 +423,15 @@ VERSION_STAMP = re.compile(r'(?m)^(<!-- [^\s]+開始 source: src/kit v)[0-9][0-9
 def md_section(text, head):
     """從 head 那一行到下一個同級或更高的標題（不含）；找不到回空字串。"""
     level = len(head) - len(head.lstrip('#'))
-    out = None
+    out, fenced = None, False
     for line in text.split('\n'):
         if out is None:
             if line.strip() == head:
                 out = [line]
             continue
-        m = re.match(r'(#+) ', line)
+        if line.startswith('```'):
+            fenced = not fenced          # 圍欄裡的「## 」是範例，不是下一節
+        m = None if fenced else re.match(r'(#+) ', line)
         if m and len(m.group(1)) <= level:
             break
         out.append(line)
@@ -937,8 +940,8 @@ def step_self():
     try:
         run(['git', 'init', '-q'], cwd=probe)
         (probe / 'docs').mkdir()
-        write_lf(probe / 'docs/roadmap.md', '# probe\n\n[x](no-such-file.md)\n')
-        run(['git', 'add', 'docs/roadmap.md'], cwd=probe)
+        write_lf(probe / 'docs/probe.md', '# probe\n\n[x](no-such-file.md)\n')
+        run(['git', 'add', 'docs/probe.md'], cwd=probe)
         _, probe_dead, probe_undated, _ = repo_document_problems(probe)
     finally:
         shutil.rmtree(probe, ignore_errors=True)
@@ -964,7 +967,7 @@ def step_self():
     # 反例：接線被改成指向部署專案的 git-freshness.sh 要被報出來（F29：接線正確時這項本來沒有東西可抓）。
     probe = pathlib.Path(tempfile.mkdtemp(prefix='self-wiring-probe-'))
     try:
-        for rel in REPO_WIRING + (REPO_START_HOOK, REPO_PRE_PUSH_HOOK, REPO_AG_WRAP):
+        for rel in REPO_WIRING + (REPO_START_HOOK, REPO_PRE_PUSH_HOOK, REPO_AG_WRAP, REPO_TURN_HOOK):
             if (ROOT / rel).is_file():
                 text = read_lf(ROOT / rel)
                 if rel == REPO_WIRING[0]:

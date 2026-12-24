@@ -127,9 +127,10 @@ def describe(root=ROOT):
         return '[deploy] 沒有 bootstrap.py'
     rows = committed(root)
     states = [(name, latest(rows, name, wanted)) for name in SCOPES]
-    return '[deploy] 部署內容 %s：%s' % (wanted[:12], '；'.join(
+    note = '' if all(row for _, row in states) else '（這是發布用的紀錄，準備發布才需要；平常的驗證不寫在這裡）'
+    return '[deploy] 部署內容 %s：%s%s' % (wanted[:12], '；'.join(
         '%s %s' % (name, '%s %s（%s）' % (row['scope'], row.get('result'), row.get('verified_at')) if row else
-                   SCOPES[name][0] + '沒有紀錄') for name, row in states))
+                   SCOPES[name][0] + '沒有紀錄') for name, row in states), note)
 
 
 def environment(root):
