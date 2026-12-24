@@ -432,7 +432,7 @@ def check_snapshot(files):
         # 訊息指著錯的方向，而同一份檔案真的有兩個同名章節。
         hits = re.findall(r'^## ' + re.escape(heading), text, re.M)
         if len(hits) == 0:
-            bad.append('%s 缺少章節「## %s」（B6 的覆寫模板有這一節）'
+            bad.append('%s 缺少章節「## %s」（這一節放什麼見 docs/doc-guide.md 的 HANDOFF.md 一節）'
                        % (HANDOFF_FILE, heading))
         elif len(hits) > 1:
             bad.append('%s 有 %d 個「## %s」——它是當下快照，不要往下疊成日誌'
@@ -1027,7 +1027,7 @@ MANAGED = {
     "whole": "6b32a09dfeb71952363ab3246d0352d54070d53429b527d0e41cd9108c278a38"
   },
   ".bootstrap/handoff/mode-0.md": {
-    "whole": "0d8f657a0c8d485219e8c97cb6e1939a42ae4e362312d5a5c22f2cc8452d46bf"
+    "whole": "ac48e53c813a3ffe0400614e14e055b92ec1caa0c8506d626dff28b581173a97"
   },
   ".bootstrap/handoff/mode-a-stop.md": {
     "whole": "944ccd77f80b5a6ee157dbac8902706abb4fe9581bad6f81f5bf6ab6b40c826a"
@@ -1036,7 +1036,7 @@ MANAGED = {
     "whole": "c8040287c0e9a5f0a3cff1e91fd980e870f544e1aeb742d1bdfd84f47dacd7d4"
   },
   ".bootstrap/handoff/mode-b.md": {
-    "whole": "73c2d434d93310c2438c9cb91d54e7a15efa2058d100b3c260cc7e8b09ad5c43"
+    "whole": "a5e9b61d354d58caaddbaf75374cefe18de992a6bd5ba84d5e533d2350298490"
   },
   ".bootstrap/hooks/ag-wrap.sh": {
     "whole": "93d9010e631ca5f078e0c1c9cee0ed0d7db93f6f29a5a71fc9dca62d18488d2a"
@@ -1182,7 +1182,7 @@ MANAGED = {
   },
   "docs/glossary.md": {
     "regions": {
-      "共用名詞": "cc1b09c2cf813245325f889931b0335824bcc36930d37b11f8f95e100514c506",
+      "共用名詞": "62b8eca3d7451719d189af4201ab0d0d0c240ca5d618c2dde00fda3a24c13606",
       "檔頭": "7091c1deb69c257de54ea819dd22cb0a43dbf10ff7664ec9c941a121a97b0be8"
     }
   },
