@@ -243,9 +243,10 @@ def build(root, chain):
                        ('tests/test_units.py', TESTS), ('docs/units.md', SPEC), ('tools/verify_bootstrap.py', VERIFY)):
         write_lf(seed / name, text)
     pending = seed / 'docs/design/open-questions.md'
-    text, changed = re.subn(r'(?ms)^### Q147\b.*?(?=^#{2,3} |^已決定的|\Z)', lambda _m: QUESTION + '\n', read(pending))
+    # 整段「已登記」換成起點自己的題目：現行待決事項會變（Q147 已在 2026-12-24 決定並搬走），不能靠它剛好有哪一題。
+    text, changed = re.subn(r'(?ms)^(## 已登記\n\n).*?(?=^已決定的)', lambda m: m[1] + QUESTION + '\n', read(pending))
     if changed != 1:
-        raise SystemExit('待決事項找不到剛好一節 Q147，起點要重寫')
+        raise SystemExit('待決事項找不到剛好一段「已登記」，起點要重寫')
     write_lf(pending, text)
     git(run, 'init', '-q', '--bare', '-b', 'main', str(origin), env=theirs)
     git(seed, 'init', '-q', '-b', 'main', env=theirs)

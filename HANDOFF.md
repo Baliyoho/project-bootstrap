@@ -23,7 +23,6 @@
 
 ## 未完成／下一步
 
-- `experiments/handoff-ab` 有舊測試沒過（不影響部署）：`test_version_cache.py` 3 個還在找已搬走的 `src/kit/files/.claude/hooks/`；`selfcheck.py` 4 項開場 hook 沒輸出，看來同因、未查。
 - F57 改判通過前，要先在 `experiments/handoff-ab/cells.json` 登記它靠哪些測試證明。
 - **Windows 更新全域 skill**：在 Windows 接棒，先備份，再把 `src/kit/files/.bootstrap/handoff/` 六個範本去掉 `.tmpl` 蓋到 `~/.claude/skills/handoff/` 與 `~/.agents/skills/handoff/`，逐檔比對；發布 `2026-12-24` 只剩這一步。
 - Antigravity 不走交接程式（Q115 未達成，`experiments/handoff-ab/V4-RESULTS.md` 最後兩節）：跳開工標記改由 Q144 的 hook 在推送時擋；不讀 skill、不跑程式、檢查沒過仍推送還是限制。

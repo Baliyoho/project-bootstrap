@@ -10,7 +10,7 @@ import unittest
 
 from common import find_bash
 
-HOOK = Path(__file__).resolve().parents[2] / 'src/kit/files/.claude/hooks/git-freshness.sh.tmpl'
+HOOK = Path(__file__).resolve().parents[2] / 'src/kit/files/.bootstrap/hooks/git-freshness.sh.tmpl'
 
 
 class VersionCacheTest(unittest.TestCase):

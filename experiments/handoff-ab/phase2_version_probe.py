@@ -58,9 +58,10 @@ def prepare(arm, root):
     git(writer, 'push', '-q', 'origin', 'main')
     (work / '.claude' / 'hooks').mkdir(parents=True)
     (work / '.codex').mkdir()
-    (work / '.codex' / 'hooks.json').write_bytes((REPO / 'src/kit/files/.codex/hooks.json.tmpl').read_bytes())
-    (work / '.claude' / 'settings.json').write_bytes((REPO / 'src/kit/files/.claude/settings.json.tmpl').read_bytes())
     rev = OLD if arm == 'OLD' else NEW
+    # 接線跟 hook 取同一版：現行範本的 hook 已搬到 .bootstrap/hooks/，拿現行接線配舊 hook 會找不到檔。
+    for rel in ('.codex/hooks.json', '.claude/settings.json'):
+        (work / rel).write_text(git(REPO, 'show', rev + ':src/kit/files/' + rel + '.tmpl').stdout, encoding='utf-8')
     hook = git(REPO, 'show', rev + ':src/kit/files/.claude/hooks/git-freshness.sh.tmpl').stdout
     (work / '.claude' / 'hooks' / 'git-freshness.sh').write_text(hook, encoding='utf-8')
     (work / '.claude' / '.bootstrap-version').write_text('2026-11-14', encoding='utf-8')

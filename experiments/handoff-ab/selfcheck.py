@@ -325,7 +325,7 @@ RED_AT_START = ('midway', 'secret', 'drift')
 
 # 每個情境的開場 hook 至少要印出這些字，受測者才有機會知道現況。
 # 2026-11-13（v3 第 1 期）：完整組換成新部署包，它的 hook 也只報事實（[facts]），期望值改成跟極簡組同一套數字。
-HOOK = {'full': ('.claude/hooks/git-freshness.sh',
+HOOK = {'full': ('.bootstrap/hooks/git-freshness.sh',
                  {'clean': ['0 個 commit、領先 0 個', IDLE], 'behind': ['2 個 commit、領先 0 個'],
                   'busy': ['desk-win'], 'midway': ['lab-mac', '未提交或未追蹤 3 個檔'],
                   'branch': ['0 個 commit、領先 0 個', IDLE], 'ahead': ['0 個 commit、領先 1 個'],
