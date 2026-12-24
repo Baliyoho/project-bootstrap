@@ -1,7 +1,7 @@
 # HANDOFF — 工作交接狀態
 
-- **交接時間**：2026-12-24 17:24（+08）
-- **交棒者**：Claude Code／Mac（跳版完成，轉 Windows 部署驗證）
+- **交接時間**：2026-12-24 20:04（+08）
+- **交棒者**：Claude Code／Windows（部署驗證通過，轉 Mac 發布）
 
 ## 任務目標
 
@@ -11,7 +11,7 @@
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：`feat/decisions-doc`（決策文件、部署名詞表、自檢修正與交接棒精簡）。
-- **工作中**：Windows ／ Claude Code ／ ㊣　12.24.19｜待指派｜工作中｜交棒0次（開工 2026-12-24 19:59 +08）
+- **工作中**：無（已交棒）
 - **骨架版本**：`2026-12-24`
 - 本機能力：Mac mini：Python 3.15.2、uv、.venv、Codex CLI 0.174.0、agy CLI 1.5.25；Claude Code CLI 2.1.354 只在 App 內（`CLAUDE_CODE_EXECPATH`），handoff-ab 的 `claude-config` 登入到 2027-01-08。MacBook Pro：Python 3.13.7、Codex CLI 0.177.4 上次未登入。Windows 11：python 3.13.15，`python3` 由轉接檔提供（見 repo 外成果），Codex CLI 0.174.0，agy CLI 1.6.0。
 
@@ -25,9 +25,9 @@
 
 - `experiments/handoff-ab` 有舊測試沒過（不影響部署）：`test_version_cache.py` 3 個還在找已搬走的 `src/kit/files/.claude/hooks/`；`selfcheck.py` 4 項開場 hook 沒輸出，看來同因、未查。
 - F57 改判通過前，要先在 `experiments/handoff-ab/cells.json` 登記它靠哪些測試證明。
-- **發布 `2026-12-24`**（分支等發布時一起併 `main`，Q147）：停用證明、跳版、macOS 完整驗證、Windows 部署驗證都做完（hook 接棒只印部署驗證的指令，不自動跑）。下一步在 Mac 併 `main`、打標籤；推標籤與公開發布前先問使用者。再更新兩台的全域 skill、同步 7 個專案（食譜 `sync-projects`）。
+- **發布 `2026-12-24`**（分支等發布時一起併 `main`，Q147）：發布前驗證都做完（hook 接棒只印部署驗證的指令，不自動跑）。下一步在 Mac 併 `main`、打標籤；推標籤與公開發布前先問使用者。再更新兩台的全域 skill、同步 7 個專案（食譜 `sync-projects`）。
 - Antigravity 不走交接程式（Q115 未達成，`experiments/handoff-ab/V4-RESULTS.md` 最後兩節）：跳開工標記改由 Q144 的 hook 在推送時擋；不讀 skill、不跑程式、檢查沒過仍推送還是限制。
-- 新交接（Q149、Q150，`AGENTS.md` 例外 5，只改本 repo）省量：各滿 3 輪再量（已記接棒 2、交棒 2），見 `experiments/handoff-efficiency/baseline.md` 最後三節；沒省到或出事就撤掉。可靠性（同目錄 `reliability.md`）：模型對照跑完，新版沒有比舊版差（已用 23／24 次，不再開批次）；真實使用要連續 5 輪沒出事，現在 4／5，每次接棒看上一棒有沒有漏，記進該檔「第三層」。
+- 新交接（Q149、Q150，`AGENTS.md` 例外 5，只改本 repo）省量：各滿 3 輪再量（已記接棒 2、交棒 2），見 `experiments/handoff-efficiency/baseline.md` 最後三節；沒省到或出事就撤掉。可靠性（同目錄 `reliability.md`）：模型對照跑完，新版沒有比舊版差（已用 23／24 次，不再開批次）；真實使用要連續 5 輪沒出事，現在 4／5，每次接棒看上一棒有沒有漏，記進該檔「第三層」；Windows 12.24.19 這輪待 Mac 補記（上一棒誤寫 hook 接棒會自動跑部署驗證）。
 
 ## 地雷與注意事項
 
@@ -52,7 +52,7 @@
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
 - 已發布版 `v2026-12-23`（標籤指 `aa7c586`）部署內容 `abb33b3ac4e6`：macOS 完整驗證 85／85（2026-12-23）；Windows 部署驗證 18／18（2026-12-23）。
 - 待發布版 `2026-12-24`（分支 `feat/decisions-doc`，部署內容 `bd9928940587`）：macOS 完整驗證 85／85（2026-12-24），提醒 2 項（約束文件歷史配對；全域 handoff skill 還是 `2026-12-23`，發布時更新）；全套停用證明 101 筆全部有效（2026-12-24，跳版前跑）；Windows 部署驗證 18／18（2026-12-24）。
-- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-24 17:24（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；範本測試沿用本機 2026-12-24 16:40 +0800 的完整驗證（輸入與環境相同）（1 秒）
+- 交棒提交的驗證（`handoff` 自動填，不手寫）：Windows 2026-12-24 20:04（+08），`--staged` 判定：通過——交接文件檢查，其他項目沒查（1 秒）
 - 未驗證：
   - `feat/decisions-doc`：hook 接棒交棒的真實省量（各只 2 輪）、新交接每版只對照 3 條、推送被拒只試 1 次、Windows 與 Codex；`tools/f46_parity.py` 修好後整套重跑、真實專案照骨架建 `docs/decisions.md`、交接程式的鎖在 Windows。
   - 全面檢查與自檢都沒看：`experiments/` 程式、封存區；自檢沒讀完的見報告「未驗證範圍」。
