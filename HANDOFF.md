@@ -23,7 +23,6 @@
 
 ## 未完成／下一步
 
-- F57 改判通過前，要先在 `experiments/handoff-ab/cells.json` 登記它靠哪些測試證明。
 - **Windows 更新全域 skill**：在 Windows 接棒，先備份，再把 `src/kit/files/.bootstrap/handoff/` 六個範本去掉 `.tmpl` 蓋到 `~/.claude/skills/handoff/` 與 `~/.agents/skills/handoff/`，逐檔比對；發布 `2026-12-24` 只剩這一步。
 - Antigravity 不走交接程式（Q115 未達成，`experiments/handoff-ab/V4-RESULTS.md` 最後兩節）：跳開工標記改由 Q144 的 hook 在推送時擋；不讀 skill、不跑程式、檢查沒過仍推送還是限制。
 - 新交接（Q149、Q150，`AGENTS.md` 例外 5，只改本 repo）省量：各滿 3 輪再量（已記接棒 2、交棒 2），見 `experiments/handoff-efficiency/baseline.md` 最後三節；沒省到或出事就撤掉。可靠性（同目錄 `reliability.md`）：模型對照跑完，新版沒有比舊版差（已用 23／24 次，不再開批次）；真實使用要連續 5 輪沒出事，現在 1／5（2026-12-24 有一棒寫錯一句，AI 照該檔定義從 0 重算，使用者可改判），每次接棒看上一棒有沒有漏，記進該檔「第三層」。
