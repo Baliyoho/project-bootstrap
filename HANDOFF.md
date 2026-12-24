@@ -10,7 +10,7 @@
 ## Git 狀態
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
-- **工作分支**：無。
+- **工作分支**：`fix/selfcheck-template`（發布 `2026-12-24.1`：自檢的範本修正）。
 - **工作中**：Mac ／ Claude Code ／ ㊣　12.24.22｜待指派｜工作中｜交棒0次（開工 2026-12-24 22:37 +08）
 - **骨架版本**：`2026-12-24.1`
 - 本機能力：Mac mini：Python 3.15.2、uv、.venv、Codex CLI 0.174.0、agy CLI 1.5.25；Claude Code CLI 2.1.354 只在 App 內（`CLAUDE_CODE_EXECPATH`），handoff-ab 的 `claude-config` 登入到 2027-01-08。MacBook Pro：Python 3.13.7、Codex CLI 0.177.4 上次未登入。Windows 11：python 3.13.15，`python3` 由轉接檔提供（見 repo 外成果），Codex CLI 0.174.0，agy CLI 1.6.0。
@@ -18,24 +18,23 @@
 ## 目前進度
 
 - `v2026-12-24` 已發布（2026-12-24，內容見 `CHANGELOG.md`），7 個已部署專案與 Mac、Windows 的全域 skill 都已更新。
-- 2026-12-24 自檢報告 `docs/check/checking-261224.md`：不覆核，18 項全部決定；C-04 照 Q142 不改，不動範本的都已改在 `main`，動到範本的 C-02、C-03、C-14、C-17 在分支 `fix/selfcheck-template`（macOS 完整驗證過，Windows 未驗證）。`experiments/handoff-ab` 三支自測 2026-12-24 在 Mac 全過。
+- 2026-12-24 自檢報告 `docs/check/checking-261224.md`：18 項全部決定並改完（C-04 照 Q142 不改），動到範本的四項隨 `2026-12-24.1` 發布，發布後結案。
 - 2026-12-22 Mac Codex Desktop 0.179.0 空目錄單說「建制」未達成（1 次）：沒讀技能就詢問範圍。
 
 ## 未完成／下一步
 
-- 下次發版：把 `fix/selfcheck-template` 併進 `main`（Q147：動到範本的等發版才併），跳版、兩平台驗證、同步專案、更新兩台的全域 skill，再把自檢報告結案。什麼時候發由使用者決定；C-02、C-03 是會讓人照錯步驟做的字，符合可單獨發的條件。
+- **發布 `2026-12-24.1`**：跳版與 macOS 完整驗證做完。下一步在 Windows 跑部署驗證：先 `git switch main` 並拉到最新再接棒，會自動換到這條分支；hook 只印指令，照它跑；沒通過也不在 Windows 修，交棒回 Mac。Mac 接著併 `main`（`HANDOFF.md` 衝突以工作分支為準）、打標籤；推標籤與公開發布前先問使用者。再更新兩台的全域 skill、同步 7 個專案（食譜 `sync-projects`）、自檢報告結案。
 - Antigravity 不走交接程式（Q115 未達成，`experiments/handoff-ab/V4-RESULTS.md` 最後兩節）：跳開工標記改由 Q144 的 hook 在推送時擋；不讀 skill、不跑程式、檢查沒過仍推送還是限制。
-- 新交接（Q149、Q150，`AGENTS.md` 例外 5，只改本 repo）省量：2026-12-24 正式複測，總讀取接棒 −75%、交棒 −78%，留用（`experiments/handoff-efficiency/baseline.md` 最後一節）；出事就撤掉。可靠性（同目錄 `reliability.md`）：模型對照跑完，新版沒有比舊版差（已用 23／24 次，不再開批次）；真實使用要連續 5 輪沒出事，現在 3／5（曾因一棒寫錯一句從 0 重算，使用者可改判），每次接棒看上一棒有沒有漏，記進該檔「第三層」。Mac 12.24.21 的接棒以前都已記；Windows 12.24.21 的接棒待 Mac 補記（標記先推錯分支，見地雷；上一棒的內容沒逐行比），再記它的交棒（懸置沒開 Q，`main` 測試因此沒過，已補；算不算出事照該檔判）與 Mac 12.24.22 的接棒、交棒（交棒被這個測試擋下一次）。
+- 新交接（Q149、Q150，`AGENTS.md` 例外 5，只改本 repo）省量：2026-12-24 正式複測，總讀取接棒 −75%、交棒 −78%，留用（`experiments/handoff-efficiency/baseline.md` 最後一節）；出事就撤掉。可靠性（同目錄 `reliability.md`）：模型對照跑完，新版沒有比舊版差（已用 23／24 次，不再開批次）；真實使用要連續 5 輪沒出事，現在 3／5，每次接棒看上一棒有沒有漏，記進該檔「第三層」。Mac 12.24.21 的接棒以前都已記；Windows 12.24.21 的接棒待 Mac 補記（標記先推錯分支，已由 Q152 修；上一棒的內容沒逐行比），再記它的交棒（懸置沒開 Q，`main` 測試因此沒過，已補；算不算出事照該檔判）與 Mac 12.24.22 的接棒、交棒（交棒被這個測試擋下一次）。
 
 ## 地雷與注意事項
 
 - origin 的 `codex/bootstrap-download` 已併入 `main`，但「工作中」還留著 Mac 12.23.09，是殘留。
-- `fix/selfcheck-template` 的 `HANDOFF.md` 是從 `main` 帶過去的，「工作中」寫著 Mac 12.24.22，不代表有人在那條分支上做；併回時以 `main` 的 `HANDOFF.md` 為準。
 - 重跑 `takeover` 時改了主題，交棒 hook 會說標記不是自己的；確認是自己推的才照做。
 - 沒人「工作中」時，覆核報告的推送會被 push hook 擋（例外 4）：停下問使用者，可先接棒再推。
 - 交接程式推送後立刻回讀，可能拿到 GitHub 的舊值而報「不一致」、結束碼 3（遇過一次，原因未查）。先重新 `git fetch` 看 origin 的「工作中」，已是自己就算推上，不要重推。
 - 約束文件提交前見[驗證器食譜](.claude/skills/verifier-change/SKILL.md#新增或改規則)。回報需求同列項次與 ID。跑 handoff-ab 前讀 `experiments/handoff-ab/README.md`「v4 批次的操作注意」。
-- `AGENTS.md` 12287 位元組，距 12 KiB 剩 1，加字先刪。其他 clone 還有舊分支與標籤，勿用 `git push --all` 或 `--tags`。
+- `AGENTS.md` 12283 位元組，距 12 KiB 剩 5，加字先刪；版本號帶 `.N` 會多 2。其他 clone 還有舊分支與標籤，勿用 `git push --all` 或 `--tags`。
 - `experiments/handoff-ab` 的離線測試不在驗證器裡：搬 hook 或新增執行器後要自己跑，否則壞了沒人提醒。
 
 ## repo 外成果
@@ -50,11 +49,12 @@
 ## 專案驗證與期望快照
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
-- 已發布版 `v2026-12-24`部署內容 `bd9928940587`：macOS 完整驗證 85／85（2026-12-24），提醒 1 項（約束文件歷史配對）；全套停用證明 101 筆全部有效（2026-12-24，跳版前跑），之後改過的「skill 拆分」只重跑那一筆，有效；Windows 部署驗證 18／18（2026-12-24）。
+- 已發布版 `v2026-12-24`部署內容 `bd9928940587`：macOS 完整驗證 85／85（2026-12-24），提醒 1 項（約束文件歷史配對）；Windows 部署驗證 18／18（2026-12-24）。
+- 待發布 `2026-12-24.1` 部署內容 `6cf1c7199626`：macOS 完整驗證 85／85（2026-12-24），提醒 2 項（歷史配對、全域 skill 待更新）；全套停用證明還在跑；Windows 部署驗證未驗證。
 - 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-24 22:36（+08），`--staged` 判定：通過——範本驗證 85 項全部通過（41 秒）
 - 未驗證：
   - 新交接與 `v2026-12-24`：新交接每版只對照 3 條、推送被拒只試 1 次、Windows 與 Codex；桌面 App 接棒後真實 `/clear` 再接棒（只在測試裡跑過；CLI 仍會停下）；`tools/f46_parity.py` 修好後整套重跑、真實專案照骨架建 `docs/decisions.md`、交接程式的鎖在 Windows。
-  - 自檢沒查的範圍（封存區、`experiments/` 程式、Windows 等）見報告「未驗證範圍」。
+  - 自檢沒查的範圍見報告「未驗證範圍」；Q152 的自動換分支只在測試裡跑過。
   - Q144 的新條件：Windows 與三個工具內實推（25／F10b 因此改判未驗證），實推要先取得使用者批准。
   - 新的全域位置 `~/.agents/skills/handoff/`：macOS 與 Windows 的 Codex CLI 已用 `codex debug prompt-input` 核對會列出；Codex App、Antigravity 未驗證。
   - `v2026-12-24` 用模式 0 自動下載並安裝到空目錄；7 個專案同步後在 Windows 上的執行。
