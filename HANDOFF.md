@@ -1,7 +1,7 @@
 # HANDOFF — 工作交接狀態
 
-- **交接時間**：2026-12-24 20:35（+08）
-- **交棒者**：Claude Code／Mac（`v2026-12-24` 已發布並同步，轉 Windows 更新全域 skill）
+- **交接時間**：2026-12-24 21:28（+08）
+- **交棒者**：Claude Code／Mac（離線測試修好、F57 判通過，轉 Windows 更新全域 skill）
 
 ## 任務目標
 
@@ -11,21 +11,21 @@
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：無。
-- **工作中**：Mac ／ Claude Code ／ ㊣　12.24.20｜待指派｜工作中｜交棒0次（開工 2026-12-24 20:36 +08）
+- **工作中**：無（已交棒）
 - **骨架版本**：`2026-12-24`
 - 本機能力：Mac mini：Python 3.15.2、uv、.venv、Codex CLI 0.174.0、agy CLI 1.5.25；Claude Code CLI 2.1.354 只在 App 內（`CLAUDE_CODE_EXECPATH`），handoff-ab 的 `claude-config` 登入到 2027-01-08。MacBook Pro：Python 3.13.7、Codex CLI 0.177.4 上次未登入。Windows 11：python 3.13.15，`python3` 由轉接檔提供（見 repo 外成果），Codex CLI 0.174.0，agy CLI 1.6.0。
 
 ## 目前進度
 
 - `v2026-12-24` 已發布（2026-12-24，內容見 `CHANGELOG.md`），7 個已部署專案與 Mac 的全域 skill 都已更新；Windows 的全域 skill 還是 `2026-12-23`。
-- 2026-12-23 自檢報告已結案，2026-12-24 封存到 `archive/docs/`。
+- 2026-12-23 自檢報告已封存到 `archive/docs/`；項次 52／F57 已判通過；`experiments/handoff-ab` 離線測試 2026-12-24 在 Mac 全過。
 - 2026-12-22 Mac Codex Desktop 0.179.0 空目錄單說「建制」未達成（1 次）：沒讀技能就詢問範圍。
 
 ## 未完成／下一步
 
 - **Windows 更新全域 skill**：在 Windows 接棒，先備份，再把 `src/kit/files/.bootstrap/handoff/` 六個範本去掉 `.tmpl` 蓋到 `~/.claude/skills/handoff/` 與 `~/.agents/skills/handoff/`，逐檔比對；發布 `2026-12-24` 只剩這一步。
 - Antigravity 不走交接程式（Q115 未達成，`experiments/handoff-ab/V4-RESULTS.md` 最後兩節）：跳開工標記改由 Q144 的 hook 在推送時擋；不讀 skill、不跑程式、檢查沒過仍推送還是限制。
-- 新交接（Q149、Q150，`AGENTS.md` 例外 5，只改本 repo）省量：各滿 3 輪再量（已記接棒 2、交棒 2），見 `experiments/handoff-efficiency/baseline.md` 最後三節；沒省到或出事就撤掉。可靠性（同目錄 `reliability.md`）：模型對照跑完，新版沒有比舊版差（已用 23／24 次，不再開批次）；真實使用要連續 5 輪沒出事，現在 1／5（2026-12-24 有一棒寫錯一句，AI 照該檔定義從 0 重算，使用者可改判），每次接棒看上一棒有沒有漏，記進該檔「第三層」。
+- 新交接（Q149、Q150，`AGENTS.md` 例外 5，只改本 repo）省量：各滿 3 輪再量（已記接棒 2、交棒 2），見 `experiments/handoff-efficiency/baseline.md` 最後三節；沒省到或出事就撤掉。可靠性（同目錄 `reliability.md`）：模型對照跑完，新版沒有比舊版差（已用 23／24 次，不再開批次）；真實使用要連續 5 輪沒出事，現在 1／5（2026-12-24 有一棒寫錯一句，AI 照該檔定義從 0 重算，使用者可改判），每次接棒看上一棒有沒有漏，記進該檔「第三層」。12.24.20 這一棒沒看出上一棒漏東西，但還沒記進這兩份檔，下一棒補。
 
 ## 地雷與注意事項
 
@@ -34,6 +34,7 @@
 - 交接程式推送後立刻回讀，可能拿到 GitHub 的舊值而報「不一致」、結束碼 3（遇過一次，原因未查）。先重新 `git fetch` 看 origin 的「工作中」，已是自己就算推上，不要重推。
 - 約束文件提交前見[驗證器食譜](.claude/skills/verifier-change/SKILL.md#新增或改規則)。回報需求同列項次與 ID。跑 handoff-ab 前讀 `experiments/handoff-ab/README.md`「v4 批次的操作注意」。
 - `AGENTS.md` 12287 位元組，距 12 KiB 剩 1，加字先刪。其他 clone 還有舊分支與標籤，勿用 `git push --all` 或 `--tags`。
+- `experiments/handoff-ab` 的離線測試不在驗證器裡：搬 hook 或新增執行器後要自己跑，否則壞了沒人提醒。
 
 ## repo 外成果
 
@@ -49,7 +50,7 @@
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
 - 已發布版 `v2026-12-24`（標籤指 `a7e8ed8`）部署內容 `bd9928940587`：macOS 完整驗證 85／85（2026-12-24，合併後對 `main` 重跑也是 85／85），提醒 1 項（約束文件歷史配對）；全套停用證明 101 筆全部有效（2026-12-24，跳版前跑）；Windows 部署驗證 18／18（2026-12-24）。
-- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-24 20:35（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；範本測試沿用本機 2026-12-24 20:15 +0800 的完整驗證（輸入與環境相同）（1 秒）
+- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-24 21:28（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；範本測試沿用本機 2026-12-24 20:52 +0800 的完整驗證（輸入與環境相同）（1 秒）
 - 未驗證：
   - 新交接與 `v2026-12-24`：hook 接棒交棒的真實省量（各只 2 輪）、新交接每版只對照 3 條、推送被拒只試 1 次、Windows 與 Codex；`tools/f46_parity.py` 修好後整套重跑、真實專案照骨架建 `docs/decisions.md`、交接程式的鎖在 Windows。
   - 全面檢查與自檢都沒看：`experiments/` 程式、封存區；自檢沒讀完的見報告「未驗證範圍」。
@@ -69,7 +70,7 @@
   - Codex：Windows 可執行的 `workspace-write`（elevated 要 UAC 安裝；unelevated 推本機 bare repo 被 `sh.exe` 擋）下擋不擋 `git push origin main --force`；互動模式實推；已部署專案同步後的推送前攔截。
   - 能力表：SessionEnd 互動關閉與閒置逾時；Claude Code、Codex 限制花費的實際攔截。`v4-drift` 在 agy 1.6.0 下的重複性。
   - D10-R4 每格一次、Windows 沒測無 `[facts]` 變體；共用規則 4 縮減後的條文沒再跑對照（已列為期 4 退出限制）。
-  - Codex 認得 self-check 指標檔；兩個專案改過的食譜沒實際用過；handoff-ab 單次結果的可靠性；MacBook Pro 與 Codex 真實接棒交棒的效率。
+  - Codex 認得 self-check 指標檔；兩個專案改過的食譜沒實際用過；handoff-ab 單次結果的可靠性、離線測試在 Windows；MacBook Pro 與 Codex 真實接棒交棒的效率。
 
 ## 懸置事項（AI 勿自行處理）
 
