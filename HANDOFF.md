@@ -31,7 +31,7 @@
 
 - origin 的 `codex/bootstrap-download` 已併入 `main`，但「工作中」還留著 Mac 12.23.09，是殘留。
 - `fix/selfcheck-template` 的 `HANDOFF.md` 是從 `main` 帶過去的，「工作中」寫著 Mac 12.24.22，不代表有人在那條分支上做；併回時以 `main` 的 `HANDOFF.md` 為準。
-- 停在已併入的分支上說接棒，hook 會把標記推在那條分支、不會換到 `main`（Windows 2026-12-24 在 `feat/decisions-doc` 發生 1 次，已釋出）：先 `git switch main` 並拉到最新再接棒。重跑 `takeover` 時改了主題，交棒 hook 會說標記不是自己的；確認是自己推的才照做。
+- 重跑 `takeover` 時改了主題，交棒 hook 會說標記不是自己的；確認是自己推的才照做。
 - 沒人「工作中」時，覆核報告的推送會被 push hook 擋（例外 4）：停下問使用者，可先接棒再推。
 - 交接程式推送後立刻回讀，可能拿到 GitHub 的舊值而報「不一致」、結束碼 3（遇過一次，原因未查）。先重新 `git fetch` 看 origin 的「工作中」，已是自己就算推上，不要重推。
 - 約束文件提交前見[驗證器食譜](.claude/skills/verifier-change/SKILL.md#新增或改規則)。回報需求同列項次與 ID。跑 handoff-ab 前讀 `experiments/handoff-ab/README.md`「v4 批次的操作注意」。
@@ -75,4 +75,4 @@
 
 ## 懸置事項（AI 勿自行處理）
 
-- Q152：接棒 hook 遇到已併入的分支要不要自動換到 `main`。
+- 無。

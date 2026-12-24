@@ -279,6 +279,74 @@ class RepoHandoffTests(unittest.TestCase):
         for branch in ('main', 'feat/gone'):
             self.assertNotIn(ME, self.git(self.origin, 'show', branch + ':HANDOFF.md'))
 
+    def on_merged_branch(self, main_text):
+        """本機停在 feat/done，它已併進 origin/main；main 的 HANDOFF.md 是 main_text。"""
+        self.git(self.work, 'switch', '-q', '-c', 'feat/done')
+        (self.work / 'HANDOFF.md').write_text('- **工作分支**：`feat/done`\n- **工作中**：無（已交棒）\n', encoding='utf-8')
+        self.git(self.work, 'commit', '-qam', 'done')
+        self.git(self.work, 'push', '-q', 'origin', 'feat/done')
+        self.git(self.work, 'push', '-q', 'origin', 'feat/done:main')
+        self.git(self.work, 'fetch', '-q', 'origin')
+        peer = self.tmp / 'peer'
+        self.git(self.tmp, 'clone', '-q', str(self.origin), str(peer))
+        self.git(peer, 'config', 'user.name', 't')
+        self.git(peer, 'config', 'user.email', 't@example.invalid')
+        (peer / 'HANDOFF.md').write_text(main_text, encoding='utf-8')
+        self.git(peer, 'commit', '-qam', 'after merge', '--allow-empty')
+        self.git(peer, 'push', '-q', 'origin', 'main')
+        return self.git(self.origin, 'rev-parse', 'feat/done')
+
+    def where(self):
+        return self.git(self.work, 'rev-parse', '--abbrev-ref', 'HEAD')
+
+    def test_takeover_claim_leaves_a_merged_branch_for_main(self):
+        """Q152：停在已併入 main 的分支上接棒，標記要寫在 main，不能寫在那條分支。"""
+        before = self.on_merged_branch('- **工作分支**：無。\n- **工作中**：無（已交棒）\n')
+        done = self.run_tool('takeover', '--claim', ME)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn('feat/done 已併入 main', done.stdout)
+        self.assertEqual(self.where(), 'main')
+        self.assertIn(ME, self.git(self.origin, 'show', 'main:HANDOFF.md'))
+        self.assertEqual(self.git(self.origin, 'rev-parse', 'feat/done'), before)
+
+    def test_takeover_claim_on_a_merged_branch_follows_mains_work_branch(self):
+        self.on_merged_branch('- **工作分支**：`feat/next`\n- **工作中**：無（已交棒）\n')
+        self.peer_push('feat/next', '- **工作分支**：`feat/next`（下一件）\n- **工作中**：無（已交棒）\n')
+        done = self.run_tool('takeover', '--claim', ME)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual(self.where(), 'feat/next')
+        self.assertIn(ME, self.git(self.origin, 'show', 'feat/next:HANDOFF.md'))
+        self.assertNotIn(ME, self.git(self.origin, 'show', 'main:HANDOFF.md'))
+
+    def test_takeover_claim_on_a_merged_branch_stops_when_main_is_busy(self):
+        self.on_merged_branch('- **工作分支**：無。\n- **工作中**：Mac ／ Codex ／ 別人（開工）\n')
+        done = self.run_tool('takeover', '--claim', ME)
+        self.assertEqual(done.returncode, 3, done.stdout)
+        self.assertIn('別人', done.stdout)
+        self.assertEqual(self.where(), 'feat/done')
+        for branch in ('main', 'feat/done'):
+            self.assertNotIn(ME, self.git(self.origin, 'show', branch + ':HANDOFF.md'))
+
+    def test_takeover_claim_stays_when_branch_is_unmerged_dirty_or_named_by_main(self):
+        # main 指定的就是這條分支（剛開、還沒有自己的 commit）：留在這裡
+        self.on_merged_branch('- **工作分支**：`feat/done`\n- **工作中**：無（已交棒）\n')
+        (self.work / 'note.txt').write_text('x', encoding='utf-8')
+        self.assertEqual(self.run_tool('takeover', '--claim', ME).returncode, 3)
+        self.assertEqual(self.where(), 'feat/done')
+        (self.work / 'note.txt').unlink()
+        done = self.run_tool('takeover', '--claim', ME)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual(self.where(), 'feat/done')
+        self.assertIn(ME, self.git(self.origin, 'show', 'feat/done:HANDOFF.md'))
+        # 有還沒併進 main 的 commit：也留在這裡
+        self.git(self.work, 'switch', '-q', '-c', 'feat/open')
+        (self.work / 'HANDOFF.md').write_text('- **工作分支**：無\n- **工作中**：無（已交棒）\n', encoding='utf-8')
+        self.git(self.work, 'commit', '-qam', 'open')
+        self.git(self.work, 'push', '-q', 'origin', 'feat/open')
+        done = self.run_tool('takeover', '--claim', ME)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual(self.where(), 'feat/open')
+
     def test_takeover_moves_nothing_when_unsafe_or_read_only(self):
         """別人占用、本機有未提交的檔、本機領先、沒加 --claim：不快轉、不換分支、不寫標記。"""
         before = self.git(self.work, 'rev-parse', 'HEAD')
