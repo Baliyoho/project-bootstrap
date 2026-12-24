@@ -25,9 +25,9 @@
 
 - `experiments/handoff-ab` 有舊測試沒過（不影響部署）：`test_version_cache.py` 3 個還在找已搬走的 `src/kit/files/.claude/hooks/`；`selfcheck.py` 4 項開場 hook 沒輸出，看來同因、未查。
 - F57 改判通過前，要先在 `experiments/handoff-ab/cells.json` 登記它靠哪些測試證明。
-- `feat/decisions-doc` 還沒併 `main`、沒跳版（時機見懸置事項）：發布前要在 Mac 跑全套停用證明、跳版，再兩平台驗證，再同步 7 個專案（食譜 `kit-change`、`sync-projects`）；使用者 2026-12-23 說額度夠，不必等重設。
+- `feat/decisions-doc` 還沒併 `main`（等發布時一起併，Q147）：發布前要在 Mac 跑全套停用證明、跳版，再兩平台驗證，再同步 7 個專案（食譜 `kit-change`、`sync-projects`）；使用者 2026-12-23 說額度夠，不必等重設。
 - Antigravity 不走交接程式（Q115 未達成，`experiments/handoff-ab/V4-RESULTS.md` 最後兩節）：跳開工標記改由 Q144 的 hook 在推送時擋；不讀 skill、不跑程式、檢查沒過仍推送還是限制。
-- 新交接（Q149、Q150，`AGENTS.md` 例外 5，只改本 repo）省量：各滿 3 輪再量（已記接棒 2、交棒 2），見 `experiments/handoff-efficiency/baseline.md` 最後三節；沒省到或出事就撤掉。可靠性（同目錄 `reliability.md`）：模型對照跑完，新版沒有比舊版差（已用 23／24 次，不再開批次）；真實使用要連續 5 輪沒出事，現在 3／5，每次接棒看上一棒有沒有漏，記進該檔「第三層」；Windows 12.23.20 這一棒（接棒被 `dist/` 擋過一次）還沒記。
+- 新交接（Q149、Q150，`AGENTS.md` 例外 5，只改本 repo）省量：各滿 3 輪再量（已記接棒 2、交棒 2），見 `experiments/handoff-efficiency/baseline.md` 最後三節；沒省到或出事就撤掉。可靠性（同目錄 `reliability.md`）：模型對照跑完，新版沒有比舊版差（已用 23／24 次，不再開批次）；真實使用要連續 5 輪沒出事，現在 4／5，每次接棒看上一棒有沒有漏，記進該檔「第三層」。
 
 ## 地雷與注意事項
 
@@ -76,4 +76,4 @@
 
 ## 懸置事項（AI 勿自行處理）
 
-- Q147：`feat/decisions-doc` 等發布再併進 `main`，還是現在就併。
+- 無
