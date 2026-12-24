@@ -25,7 +25,7 @@
 
 - **Windows 更新全域 skill**：在 Windows 接棒，先備份，再把 `src/kit/files/.bootstrap/handoff/` 六個範本去掉 `.tmpl` 蓋到 `~/.claude/skills/handoff/` 與 `~/.agents/skills/handoff/`，逐檔比對；發布 `2026-12-24` 只剩這一步。
 - Antigravity 不走交接程式（Q115 未達成，`experiments/handoff-ab/V4-RESULTS.md` 最後兩節）：跳開工標記改由 Q144 的 hook 在推送時擋；不讀 skill、不跑程式、檢查沒過仍推送還是限制。
-- 新交接（Q149、Q150，`AGENTS.md` 例外 5，只改本 repo）省量：已各滿 3 輪，**正式複測還沒做**，見 `experiments/handoff-efficiency/baseline.md` 最後四節；沒省到或出事就撤掉。可靠性（同目錄 `reliability.md`）：模型對照跑完，新版沒有比舊版差（已用 23／24 次，不再開批次）；真實使用要連續 5 輪沒出事，現在 3／5（2026-12-24 有一棒寫錯一句，AI 照該檔定義從 0 重算，使用者可改判），每次接棒看上一棒有沒有漏，記進該檔「第三層」。接棒後 `/clear` 再說接棒，hook 認不出自己的標記會停下，未修。
+- 新交接（Q149、Q150，`AGENTS.md` 例外 5，只改本 repo）省量：2026-12-24 正式複測，總讀取接棒 −75%、交棒 −78%，交棒秒數沒變快，留用（`experiments/handoff-efficiency/baseline.md` 最後一節）；出事就撤掉。可靠性（同目錄 `reliability.md`）：模型對照跑完，新版沒有比舊版差（已用 23／24 次，不再開批次）；真實使用要連續 5 輪沒出事，現在 3／5（2026-12-24 有一棒寫錯一句，AI 照該檔定義從 0 重算，使用者可改判），每次接棒看上一棒有沒有漏，記進該檔「第三層」。接棒後 `/clear` 再說接棒，hook 認不出自己的標記會停下，未修。
 
 ## 地雷與注意事項
 
@@ -52,7 +52,7 @@
 - 已發布版 `v2026-12-24`（標籤指 `a7e8ed8`）部署內容 `bd9928940587`：macOS 完整驗證 85／85（2026-12-24，合併後對 `main` 重跑也是 85／85），提醒 1 項（約束文件歷史配對）；全套停用證明 101 筆全部有效（2026-12-24，跳版前跑）；Windows 部署驗證 18／18（2026-12-24）。
 - 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-24 21:28（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；範本測試沿用本機 2026-12-24 20:52 +0800 的完整驗證（輸入與環境相同）（1 秒）
 - 未驗證：
-  - 新交接與 `v2026-12-24`：hook 接棒交棒的真實省量（正式複測未做）、新交接每版只對照 3 條、推送被拒只試 1 次、Windows 與 Codex；`tools/f46_parity.py` 修好後整套重跑、真實專案照骨架建 `docs/decisions.md`、交接程式的鎖在 Windows。
+  - 新交接與 `v2026-12-24`：新交接每版只對照 3 條、推送被拒只試 1 次、Windows 與 Codex；`tools/f46_parity.py` 修好後整套重跑、真實專案照骨架建 `docs/decisions.md`、交接程式的鎖在 Windows。
   - 全面檢查與自檢都沒看：`experiments/` 程式、封存區；自檢沒讀完的見報告「未驗證範圍」。
   - Q144 的新條件：Windows 與三個工具內實推（25／F10b 因此改判未驗證），實推要先取得使用者批准。
   - 新的全域位置 `~/.agents/skills/handoff/`：macOS 與 Windows 的 Codex CLI 已用 `codex debug prompt-input` 核對會列出；Codex App、Antigravity 未驗證。
