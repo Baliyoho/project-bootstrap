@@ -48,6 +48,7 @@ class HandoffTurnTests(unittest.TestCase):
         self.tmp = pathlib.Path(tempfile.mkdtemp(prefix='handoff-turn-'))
         self.origin, self.work = self.tmp / 'origin.git', self.tmp / 'work'
         self.env = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM='1')
+        self.env.pop(handoff_turn.HOST, None)      # 從桌面 App 的對話裡跑測試時會帶著，每個 s1、s2 就變成同一個 session
         self.git('init', '-q', '--bare', '-b', 'main', str(self.origin), cwd=self.tmp)
         self.git('init', '-q', '-b', 'main', str(self.work), cwd=self.tmp)
         self.git('config', 'user.name', 't')
@@ -74,9 +75,10 @@ class HandoffTurnTests(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stderr)
         return done.stdout.strip()
 
-    def hook(self, word, **data):
+    def hook(self, word, host=None, **data):
         data = dict({'session_id': 's1', 'prompt_id': 'p1', 'permission_mode': 'default'}, **data)
-        done = subprocess.run(['bash', '.claude/hooks/repo-handoff-turn.sh', word], cwd=self.work, env=self.env,
+        done = subprocess.run(['bash', '.claude/hooks/repo-handoff-turn.sh', word], cwd=self.work,
+                              env=dict(self.env, **({handoff_turn.HOST: host} if host else {})),
                               input=json.dumps(data, ensure_ascii=False), capture_output=True, text=True, encoding='utf-8')
         self.assertEqual(done.returncode, 0, done.stderr)
         return json.loads(done.stdout) if done.stdout else None
@@ -148,6 +150,55 @@ class HandoffTurnTests(unittest.TestCase):
     def test_handoff_prompt_says_when_the_claim_is_not_ours(self):
         self.say('接棒')
         self.assertIn('hook 沒有本 session 的接棒紀錄', self.say('交棒', session_id='s2')['additionalContext'])
+
+    def test_claim_is_still_ours_after_clear(self):
+        # 桌面 App 的 /clear 換掉對話 ID，App 的 session 編號不變（2026-12-24）。
+        title = self.say('接棒', host='local_a')['sessionTitle']
+        claimed, named = self.git('rev-parse', 'main', cwd=self.origin), title.replace('待指派', '修登入')
+        (self.work / '做到一半.txt').write_text('x', encoding='utf-8')
+        given = self.say('接棒', host='local_a', session_id='s2', session_title=named)
+        self.assertNotIn('sessionTitle', given)                                  # 名稱本來就對，不重設
+        for part in ('本來就是本 session', 'session：' + named, '- 舊待辦：很長的一行', '做到一半.txt'):
+            self.assertIn(part, given['additionalContext'])
+        self.assertNotIn('沒寫成開工標記', given['additionalContext'])
+        self.assertEqual(self.git('rev-parse', 'main', cwd=self.origin), claimed)      # 不重推
+        self.assertIsNone(self.say('接棒', host='local_a', session_id='s2'))      # 這段對話已經看過，不再給一次
+        (self.work / '做到一半.txt').unlink()
+        self.assertIn('是本 session 推上的', self.say('交棒', host='local_a', session_id='s3')['additionalContext'])
+
+    def test_after_clear_on_another_branch_says_where_the_claim_is(self):
+        self.git('switch', '-q', '-c', 'feat')
+        self.git('push', '-q', '-u', 'origin', 'feat')
+        self.say('接棒', host='local_a')
+        self.git('switch', '-q', 'main')
+        given = self.say('接棒', host='local_a', session_id='s2')['additionalContext']
+        self.assertIn('標記寫在分支 feat，現在卻在 main', given)
+        self.assertTrue(self.busy().endswith('無（已交棒）'))                       # 沒有在 main 再推一個標記
+
+    def test_another_app_session_does_not_get_the_claim(self):
+        self.say('接棒', host='local_a')
+        given = self.say('接棒', host='local_b', session_id='s2')
+        self.assertNotIn('sessionTitle', given)
+        self.assertIn('沒寫成開工標記', given['additionalContext'])
+        self.assertIn('hook 沒有本 session 的接棒紀錄',
+                      self.say('交棒', host='local_b', session_id='s2')['additionalContext'])
+
+    def test_claim_taken_by_someone_else_after_clear_is_not_ours(self):
+        self.say('接棒', host='local_a')
+        other = self.tmp / 'other'
+        self.git('clone', '-q', str(self.origin), str(other), cwd=self.tmp)
+        path = other / 'HANDOFF.md'
+        path.write_text(HANDOFF.replace('無（已交棒）', 'Mac ／ Codex ／ 別人'), encoding='utf-8')
+        self.git('-c', 'user.name=o', '-c', 'user.email=o@example.invalid', 'commit', '-qam', 'claim', cwd=other)
+        self.git('push', '-q', cwd=other)
+        given = self.say('接棒', host='local_a', session_id='s2')['additionalContext']      # 本機的 origin 還是舊的
+        self.assertNotIn('本來就是本 session', given)
+        self.assertIn('沒寫成開工標記', given)
+
+    def test_record_from_before_the_app_id_still_counts(self):
+        title = self.say('接棒')['sessionTitle']                                  # 舊紀錄用對話 ID 記
+        self.assertIn('是本 session 推上的',
+                      self.say('交棒', host='local_a', session_title=title)['additionalContext'])
 
     def test_rename_waits_for_the_push_and_then_ends_the_turn(self):
         title = self.say('接棒')['sessionTitle']

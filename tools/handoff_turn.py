@@ -15,6 +15,7 @@ title（set_session_title 的 PreToolUse、PostToolUse，只看本 session 改�
 """
 import datetime
 import json
+import os
 import pathlib
 import re
 import subprocess
@@ -24,6 +25,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import repo_handoff as rh  # noqa: E402
 
 TOOL = 'Claude Code'
+HOST = 'CLAUDE_CODE_HOST_SESSION_ID'      # 桌面 App 自己的 session 編號：/clear 會換掉對話 ID，這個不變；CLI 沒有
 RENAME = 'mcp__ccd_session_mgmt__set_session_title'
 # Claude Code 單一欄位超過 10,000 字就改成存檔加 2,000 字預覽，模型會少看到內容；留一點餘裕。
 LIMIT = 9500
@@ -108,12 +110,30 @@ def current():
     return rh.out('rev-parse', '--abbrev-ref', 'HEAD')
 
 
-def record(known, session):
+def names(data):
+    """本 session 在紀錄裡用的名字，先試前面的：App 的 session 編號、對話 ID（CLI，與加上編號之前的紀錄）。"""
+    return [name for name in (os.environ.get(HOST), data.get('session_id')) if name]
+
+
+def record(known, data):
     """本 session 接棒時的 (開工標記, 寫在哪條分支)；沒接過回傳 None。早一版只存標記，分支當成現在這條。"""
-    kept = known.get('sessions', {}).get(session)
+    kept = next(filter(None, map(known.get('sessions', {}).get, names(data))), None)
     if isinstance(kept, str):
         kept = {'claim': kept}
     return kept and (kept['claim'], kept.get('branch') or current())
+
+
+def remember(known, data, claim, branch):
+    """talk 是看過接棒內容的那段對話：/clear 之後標記還是自己的，但新對話什麼都不知道，要再給一次。"""
+    known.setdefault('sessions', {})[(names(data) or [''])[0]] = {
+        'claim': claim, 'branch': branch, 'talk': data.get('session_id', '')}
+    save(known)
+
+
+def cleared(known, data):
+    """標記是本 session 的，但這段對話沒看過接棒內容（中間 /clear 過）。"""
+    kept = known.get('sessions', {}).get(os.environ.get(HOST))
+    return isinstance(kept, dict) and kept.get('talk', data.get('session_id')) != data.get('session_id')
 
 
 def left_on(kept):
@@ -131,35 +151,71 @@ def left_on(kept):
     return branch if rh.is_mine(rh.origin_busy(branch), claim) else None
 
 
-def takeover(data, rest):
-    known, session = load(), data.get('session_id', '')
-    kept = record(known, session)
-    if kept and rh.is_mine(rh.origin_busy(kept[1]), rh.identity(kept[0])):    # 接過棒、還沒交：沒有東西要推
-        return None
-    title = working_title(data.get('session_title'), rest)
-    claim = '%s ／ %s ／ %s' % (machine(), TOOL, title)
-    done = subprocess.run([sys.executable, '-X', 'utf8', 'tools/repo_handoff.py', 'takeover', '--hook', '--claim', claim],
+def run_takeover(*more):
+    done = subprocess.run([sys.executable, '-X', 'utf8', 'tools/repo_handoff.py', 'takeover', '--hook', *more],
                           cwd=rh.ROOT, capture_output=True, text=True, encoding='utf-8', errors='replace',
                           timeout=TAKEOVER_SECONDS)
-    output = done.stdout + (('\n' + done.stderr.strip()) if done.stderr.strip() else '')
+    return done.stdout + (('\n' + done.stderr.strip()) if done.stderr.strip() else '')
+
+
+def after_clear(known, data, rest, kept):
+    """/clear 之後再說接棒：標記已經是自己的，不重推，只把現況再給一次。fetch 後不是自己的了就回傳 None，照一般接棒做。"""
+    output = run_takeover()
+    away = kept[1] != current()
+    ours = left_on(kept) if away else rh.is_mine(rh.origin_busy(kept[1]), rh.identity(kept[0]))
+    if '[handoff] 以下是' not in output or not ours:
+        return None
+    remember(known, data, *kept)
+    old = data.get('session_title') or ''
+    title = working_title(old, '') if TITLE.match(old) else rh.identity(kept[0])[-1]
+    head = ('[接棒] origin 上的開工標記「%s」本來就是本 session（/clear 之前）推上的：沒有重推，也不用再跑 takeover 或讀 HANDOFF.md。'
+            '沒提交或沒推的改動可能是 /clear 之前做到一半的，先看內容，不要丟掉。\n' % kept[0])
+    if away:
+        head += '標記寫在分支 %s，現在卻在 %s：下面是現在這條的內容，先確認要在哪條做，交棒要回 %s。\n' % (kept[1], current(), kept[1])
+    head += verdict(output) + report(rest, title)
+    if TITLE.match(old) and old != title:
+        head += rename_later(title)
+    return context('UserPromptSubmit', fit(head, output, SOURCES))
+
+
+def verdict(output):
+    failed = re.search(r'^\[verify\] exit=([1-9]\d*)', output, re.M)
+    return ('驗證沒過（exit=%s）：接棒只記錄不修，回報一開頭就寫，並列出沒過的項目。\n' % failed.group(1)) if failed else ''
+
+
+def report(rest, title):
+    if rest:
+        return '使用者同一則訊息還交代了工作，直接開始做；接棒回報（驗證判定、跟快照不同的地方、session 名）併進做完時的回報。\n'
+    return ('這一輪只寫回報，不呼叫工具、不開任務清單、不用 wrap_up（AGENTS.md 例外 5）。' + rh.REPORT
+            + '最後一行寫 session：%s\n' % title)
+
+
+def rename_later(title):
+    return ('之後第一次用工具時，同一則訊息順便用 ToolSearch 載入 %s；再下一次用工具時，順便用它把 self 改成「%s」'
+            '（主題還是「待指派」就換成這次的工作，10 字內），因為桌面 App 會把 hook 設的名稱轉成半形。都不要為此多回一次話。\n'
+            % (RENAME, title))
+
+
+def takeover(data, rest):
+    known = load()
+    kept = record(known, data)
+    if kept and rh.is_mine(rh.origin_busy(kept[1]), rh.identity(kept[0])):    # 接過棒、還沒交：沒有東西要推
+        if not cleared(known, data):
+            return None
+        answer = after_clear(known, data, rest, kept)
+        if answer:
+            return answer
+    title = working_title(data.get('session_title'), rest)
+    claim = '%s ／ %s ／ %s' % (machine(), TOOL, title)
+    output = run_takeover('--claim', claim)
     if rh.CLAIMED not in output:
         return context('UserPromptSubmit', fit(
             '[接棒] hook 已替你跑過 takeover，但沒寫成開工標記，也沒改 session 名；原因在下面的輸出。'
             '照 AGENTS.md 共用規則 4 判讀，處理好再自己跑專用規則 7 的指令。\n', output, SOURCES))
-    known.setdefault('sessions', {})[session] = {'claim': claim, 'branch': current()}
-    save(known)
+    remember(known, data, claim, current())
     head = ('[接棒] hook 已接棒完成：開工標記「%s」已推上，session 名已設好。不要再跑 takeover 或讀 HANDOFF.md。\n' % claim)
-    failed = re.search(r'^\[verify\] exit=([1-9]\d*)', output, re.M)
-    if failed:
-        head += '驗證沒過（exit=%s）：接棒只記錄不修，回報一開頭就寫，並列出沒過的項目。\n' % failed.group(1)
-    if rest:
-        head += ('使用者同一則訊息還交代了工作，直接開始做；接棒回報（驗證判定、跟快照不同的地方、session 名）併進做完時的回報。\n')
-    else:
-        head += ('這一輪只寫回報，不呼叫工具、不開任務清單、不用 wrap_up（AGENTS.md 例外 5）。' + rh.REPORT
-                 + '最後一行寫 session：%s\n' % title)
-    head += ('之後第一次用工具時，同一則訊息順便用 ToolSearch 載入 %s；再下一次用工具時，順便用它把 self 改成「%s」'
-             '（主題還是「待指派」就換成這次的工作，10 字內），因為桌面 App 會把 hook 設的名稱轉成半形。都不要為此多回一次話。'
-             '使用者說交棒時 hook 會印步驟；沒印就照 tools/repo_handoff.py 的 HANDOFF_STEPS。\n' % (RENAME, title))
+    head += (verdict(output) + report(rest, title) + rename_later(title)
+             + '使用者說交棒時 hook 會印步驟；沒印就照 tools/repo_handoff.py 的 HANDOFF_STEPS。\n')
     return context('UserPromptSubmit', fit(head, output, SOURCES), sessionTitle=title)
 
 
@@ -191,7 +247,7 @@ def handoff(data, alone):
     busy = rh.origin_busy(branch)
     free = rh.is_free(busy)
     known, session = load(), data.get('session_id', '')
-    kept = record(known, session)
+    kept = record(known, data)
     elsewhere = left_on(kept)
     if elsewhere:
         return context('UserPromptSubmit', (
@@ -242,7 +298,7 @@ def undelivered(data):
     changed = rh.git('status', '--porcelain', '--untracked-files=no').stdout.splitlines()
     if changed:         # 未追蹤的不擋：可能不是這份工作的（共用規則 7）
         return '還有沒提交的改動：%s' % '、'.join(line[3:] for line in changed[:5])
-    elsewhere = left_on(record(load(), data.get('session_id', '')))
+    elsewhere = left_on(record(load(), data))
     if elsewhere:
         return '本 session 的開工標記還掛在 origin 的分支 %s 上' % elsewhere
     return None
@@ -262,7 +318,8 @@ def rename(data):
         return None
     known = load()
     turn = known.pop('handoff', None)
-    known.get('sessions', {}).pop(data.get('session_id'), None)
+    for name in names(data):
+        known.get('sessions', {}).pop(name, None)
     save(known)
     if not turn or not turn.get('prompt') or turn != {'session': data.get('session_id'), 'prompt': data.get('prompt_id')}:
         return None
