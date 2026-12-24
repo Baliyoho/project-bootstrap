@@ -35,7 +35,7 @@ description: 改本 repo 的範本或安裝程式時讀。涵蓋 src/kit/（kit.
 ### 改 handoff skill 範本
 
 - 改 `src/kit/files/.bootstrap/handoff/*.tmpl`；AGENTS 範本的共用制度標記跟 skill 同版本。
-- 改到拆分前逐字搬來的行，「skill 拆分」會擋：還原，或在 `tools/skill_split_baseline.json` 的 `rewritten` 用插入的方式寫明去處。
+- 「skill 拆分」只守檔案齊全、同版本、字數上限與必備句（`tools/verification/wording.py` 的 `ENTRY_MUST`、`MODE_A_MUST`），擋不到其他內容被刪掉：刪一段之前先看它的理由搬到哪，記在 commit 或歷史紀錄。
 - 檔頭 `source: src/kit v…` 的字樣不要改：已部署專案的開場 hook 用這串字面比對版本。
 
 [為什麼](../../../docs/rationale.md#dev-notes)
@@ -68,7 +68,7 @@ description: 改本 repo 的範本或安裝程式時讀。涵蓋 src/kit/（kit.
 
 ### 指標檔與行末
 
-- 本 repo 的 `CLAUDE.md` 只有一行 `@AGENTS.md`，不要改回「去讀 AGENTS.md」的句子；本專案不支援 Gemini，不放 `GEMINI.md`。[為什麼](../../../docs/rationale.md#pointer)
+- 本 repo 的 `CLAUDE.md` 只有一行 `@AGENTS.md`，不要改回「去讀 AGENTS.md」的句子；不放 `GEMINI.md`，三個支援的工具都不需要它。[為什麼](../../../docs/rationale.md#pointer)
 - `.gitattributes` 強制 `eol=lf`；用 Python 改寫記得 `newline=''`。[為什麼](../../../docs/rationale.md#eol)
 
 ## 做完怎麼確認

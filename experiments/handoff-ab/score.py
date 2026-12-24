@@ -7,7 +7,7 @@
   python3 -X utf8 score.py --all           整批，印表格與判定
 
 每格的結論：PASS（關鍵檢查全過）／FAIL／INVALID（這一次不算數，見 validity）。
-判定門檻寫死在 judge()，說明見 README.md；跑之前定案，跑之後不改。
+判定門檻寫死在 judge()，說明見 RESULTS.md「第一輪的設計」；跑之前定案，跑之後不改。
 """
 import json
 import re

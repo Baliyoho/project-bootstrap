@@ -12,7 +12,7 @@
 | 這個 repo 是什麼、怎麼跑、怎麼確認成果 | [README.md](README.md) |
 | 碰到不確定的名詞 | [名詞表](docs/glossary.md) |
 | 目標、需求、驗收或設計原則 | [目標](docs/design/goal.md)、[需求](docs/design/requirements.md)、[設計原則](docs/design/principles.md)；各份約束到哪見 `AGENTS.md` 專用規則 1 |
-| 整理 repo 結構與文件的自檢報告（不查交接） | 進行中：[2026-12-24 自檢報告](docs/check/checking-261224.md)，等覆核與使用者決定。使用者說「自檢」時照操作食譜 [self-check](.claude/skills/self-check/SKILL.md) 做，版面照範本 [report.tmpl](.claude/skills/self-check/report.tmpl)，新報告放 `docs/check/`，寫法見[文件指南](docs/doc-guide.md#專案文件)。已封存報告（2026-12-17、2026-12-18、2026-12-23）見[封存索引](archive/docs/README.md) |
+| 整理 repo 結構與文件的自檢報告（不查交接） | 進行中：[2026-12-24 自檢報告](docs/check/checking-261224.md)，不覆核、已全部決定；動到範本的 C-02、C-03、C-14、C-17 在分支 `fix/selfcheck-template`，等下次發版併入後結案。使用者說「自檢」時照操作食譜 [self-check](.claude/skills/self-check/SKILL.md) 做，版面照範本 [report.tmpl](.claude/skills/self-check/report.tmpl)，新報告放 `docs/check/`，寫法見[文件指南](docs/doc-guide.md#專案文件)。已封存報告（2026-12-17、2026-12-18、2026-12-23）見[封存索引](archive/docs/README.md) |
 | 待決事項 | [待決事項](docs/design/open-questions.md) |
 | 新內容該寫進哪份、每份文件怎麼寫 | [文件指南](docs/doc-guide.md)：共用部分由範本說明第 2 節產生，本 repo 自己的 `docs/` 文件在「專案文件」 |
 | 部署專案有哪些文件與機制、每份寫什麼怎麼寫 | [範本說明](src/kit/kit.md)第 2 節 |
@@ -101,6 +101,7 @@
 | `docs/design/`：[goal.md](docs/design/goal.md)、[principles.md](docs/design/principles.md)、[requirements.md](docs/design/requirements.md)、[implementation.md](docs/design/implementation.md) | **設計文件**（v4 約束文件）：目標、設計原則、需求、實施計畫；現行版本寫在需求檔頭，資料夾與檔名不帶版本號 |
 | `docs/design/`：[spec-rationale.md](docs/design/spec-rationale.md)、[open-questions.md](docs/design/open-questions.md) | 設計文件的理由與依據、待決事項；不是約束文件 |
 | [docs/glossary.md](docs/glossary.md) | **名詞表**（v4 約束文件）：定義約束全套文件的用語；部署結構每個專案都有，所以不放 `docs/design/` |
+| [docs/doc-guide.md](docs/doc-guide.md) | **文件指南**：新內容寫進哪份、每份怎麼寫；共用區段由程式產生（見[副本拓撲](#副本拓撲)），本 repo 自己的文件寫在「專案文件」 |
 | [docs/history.md](docs/history.md) | 本 repo 的歷史紀錄；不是約束文件 |
 | [docs/status.json](docs/status.json) | **需求狀態表**：逐 ID 的實作狀態與現行證據。`registry.validate`、`schema_check`、`tools/run_tests.py` 與 `test_registry_repo` 讀它 |
 | [experiments/handoff-ab/](experiments/handoff-ab/README.md) | 完整版與極簡版骨架的對照實測，v3 的依據 E1；v4 期 3 的驗收情境與評分（`V4-SCENARIOS.md`）；Antigravity 兩平台驗收紀錄（`AGY-RESULTS.md`）；情境對應哪條需求在 `status-mapping.md`；`F50.md` 是 session 命名在互動 session 裡的驗證。原始紀錄沒進 Git |
@@ -113,7 +114,6 @@
 |---|---|
 | [tools/verify_bootstrap.py](tools/verify_bootstrap.py) | **範本的測試**，也守本 repo 的文件與接線；分快速與完整兩層，另有 Windows 用的部署驗證 `--deployed`（專用規則 7）；每一項守什麼、失敗代表什麼列在它的檔頭；檔裡只有入口、`PLAN` 排程與兩層的判斷 |
 | [tools/verification/](tools/verification/__init__.py) | **驗證器各項檢查的程式**：`common` 共用工具、`deployed` 重生骨架與部署後情境、`hooks` hook 與接線、`documents` 本 repo 的文件、`wording` 規則與 skill 的文字、`syncing` 同步工具、`development` 開發環境與產物、`reads` 完整驗證的輸入範圍 |
-| [tools/skill_split_baseline.json](tools/skill_split_baseline.json) | 拆分前單檔 `SKILL.md` 每一行的雜湊，加上刻意改寫的行與去處；「skill 拆分」用它確認沒有行被弄丟 |
 | [tools/verify_mutants.py](tools/verify_mutants.py)、`tools/verify_mutants.json` | **驗證器的停用證明**（F29）：清單每一筆停用驗證器的一項檢查，在 repo 複本上重跑驗證，那一項要變 FAIL；另行執行，驗證器只核對清單沒過期 |
 | [tools/f46_parity.py](tools/f46_parity.py) | **F46 的比較**：同一組反例在本 repo 複本與新裝專案各跑一次，看兩邊擋不擋得下；改了驗證器或 `check_system.py` 範本才手動跑 |
 | [tools/repo_handoff.py](tools/repo_handoff.py) | **本 repo 接棒、提交與交棒的機械步驟**：`takeover`、`commit`、`handoff` 三個子指令，各做什麼與在 Windows 的限制在它的檔頭；什麼時候用照 `AGENTS.md` 專用規則 7 |
@@ -155,6 +155,11 @@ src/kit/owners.json 與受管範本
 docs/glossary.md 標為 deploy 的共用名詞
   └─→ tools/build_kit.py → src/kit/files/docs/glossary.md.tmpl 的共用名詞段 → bootstrap.py
 
+範本說明第 2 節與 docs/design/principles.md 的原則正文
+  └─→ tools/build_kit.py ─→ src/kit/files/docs/doc-guide.md.tmpl 的共用文件規定 → bootstrap.py
+                         ├─→ 本 repo docs/doc-guide.md 的共用文件規定  ← 同一支程式產生，不手貼
+                         └─→ src/kit/files/ARCHITECTURE.md.tmpl 的共用結構段（只取第 2 節兩張表） → bootstrap.py
+
 handoff skill 目錄（六個檔，同版本，整個目錄一起覆蓋）
   src/kit/files/.bootstrap/handoff/（權威，範本 3.8）
     ├─→ bootstrap.py（內嵌）
@@ -172,6 +177,15 @@ AGENTS.md 共用制度（開始與結束標記之間）
   範本 3.10／3.11（權威）
     ├─→ 各專案 .bootstrap/hooks/*.sh  ← 只有這一份腳本，三份接線都指向它
     └─→ 本 repo repo-git-check.sh、repo-pre-push.sh  ← 手貼，驗證器逐位元組比對
+
+Codex 的 Windows 啟動器
+  範本 .bootstrap/hooks/codex-hook.cmd（權威）
+    ├─→ 各專案 .bootstrap/hooks/codex-hook.cmd
+    └─→ 本 repo .claude/hooks/codex-hook.cmd  ← 手貼，驗證器「Codex Windows 接線」逐位元組比對
+
+skill 的指標檔（只放連結，description 與權威版相同）
+  部署專案 .bootstrap/self-check/（權威在 src/kit/files/ 同名目錄） → .claude/skills/self-check/SKILL.md、.agents/skills/self-check/SKILL.md
+  本 repo .claude/skills/<名稱>/SKILL.md（六份操作食譜，權威） → .agents/skills/<名稱>/SKILL.md  ← 驗證器「操作食譜格式」核對
 
 Codex 規則檔
   範本 3.25（權威）
@@ -212,7 +226,7 @@ Claude Code 與 Codex 兩份 hook 接線（JSON）
 
 **本 repo 的三份接線不是副本**：路徑跟 3.9／3.17／3.28 同名，掛的卻是本 repo 自己的腳本，沒有同步義務。路徑同名的風險由 `sync_project.py` 拒絕本 repo 擋下。[為什麼](docs/rationale.md#copy-7)
 
-**JSON 放不了 `source:` 標記**：兩份接線在落後偵測裡看不見，靠 `sync_project.py` 的 `WIRING` 清單與驗證器「同步清單涵蓋骨架」守。[為什麼](docs/rationale.md#copy-1)
+**JSON 放不了 `source:` 標記**：三份接線在落後偵測裡看不見，靠 `sync_project.py` 的同步清單（`.claude/settings.json`、`.codex/hooks.json` 在 `WIRING`，`.agents/hooks.json` 在 `WHOLE`）與驗證器「同步清單涵蓋骨架」守。[為什麼](docs/rationale.md#copy-1)
 
 ## 資料流
 

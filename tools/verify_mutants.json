@@ -52,7 +52,7 @@
     {"check": "行末全 LF", "file": "tools/verification/documents.py", "old": "def crlf_count(path):", "new": "def crlf_count(path):\n    return 0"},
     {"check": "Python 版本下限", "file": "tools/verification/development.py", "old": "    return floor, problems", "new": "    return floor, []"},
     {"check": "AGENTS.md 共用制度", "file": "tools/verification/wording.py", "old": "def shared_rules_problems(agents, version):", "new": "def shared_rules_problems(agents, version):\n    return []"},
-    {"check": "skill 拆分", "file": "tools/verification/wording.py", "old": "def skill_split_problems(files, version, whole, baseline):", "new": "def skill_split_problems(files, version, whole, baseline):\n    return []"},
+    {"check": "skill 拆分", "file": "tools/verification/wording.py", "old": "def skill_split_problems(files, version, whole):", "new": "def skill_split_problems(files, version, whole):\n    return []"},
     {"check": "sync 拒絕本 repo", "file": "tools/sync_project.py", "old": "            if project == ROOT:", "new": "            if False:"},
     {"check": "真實部署形狀", "file": "src/kit/files/tools/check_system.py.tmpl", "old": "    return [pathlib.Path(p) for p in out.split('\\0') if p]", "new": "    return [pathlib.Path(p) for p in out.split('\\0') if p and p.isascii()]"},
     {"check": "真實部署形狀", "file": "src/kit/files/tools/check_system.py.tmpl", "old": "    return [p for p in files if p.exists()], [p for p in files if not p.exists()]", "new": "    return files, []"},

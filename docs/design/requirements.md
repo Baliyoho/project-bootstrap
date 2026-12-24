@@ -1,6 +1,6 @@
 # 需求
 
-> 最後更新：2026-12-23
+> 最後更新：2026-12-24
 > 版本：4。
 > 效力見 `AGENTS.md` 專用規則 1。本檔回答「[目標](goal.md)的三類標準各要做到什麼、做到多強、怎樣才算做到」；三類都適用的另列在「共通需求」。分期與每期的退出條件在[路線圖](../roadmap.md)。文件怎麼寫的原則在[設計原則](principles.md)；已記錄的理由在[理由與依據](spec-rationale.md)；已退役的 ID 在[歷史紀錄](../history.md)。跟設計原則牴觸時，停下來問使用者。
 
@@ -18,7 +18,7 @@
 ## 範圍
 
 - **規模與平台**（方案約束 D8，理由在[理由與依據](spec-rationale.md#方案約束的理由)）：
-  - 三個工具：Claude Code、Codex、Antigravity（CLI 與桌面 App；IDE 不支援）；用訂閱額度，有用量上限。
+  - 三個工具：Claude Code、Codex（CLI；桌面 App 暫緩，不列入驗收）、Antigravity（CLI 與桌面 App；IDE 不支援）；用訂閱額度，有用量上限。
   - Antigravity 桌面 App 只要求在 Turbo 權限模式下可用。Request Review 與 Auto 不列入驗收。此限制不適用於 CLI。
   - 支援平台：macOS、Windows。部署成果在兩個平台都要能用；換工具、換作業系統的要求見「共通需求」，分期見[路線圖](../roadmap.md)。
   - 維護平台：macOS。本 repo 的程式、範本、規則與其他文件只在 macOS 上修改，只跟維護本 repo 有關的項目只在 macOS 驗。Windows 只提交驗證或實測結果與 `HANDOFF.md`。這個分工只適用本 repo，不隨範本部署。

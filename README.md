@@ -2,7 +2,7 @@
 
 把「跨 session、跨模型、跨機器協作」需要的制度，打包成**一支安裝程式**：[bootstrap.py](bootstrap.py)。
 
-> 最後更新：2026-12-23
+> 最後更新：2026-12-24
 
 ## 為什麼做
 
@@ -16,7 +16,7 @@
 | 文件說 A、實際是 B，AI 照文件做就炸 | 以實況為準＋`verify_state.py`＋`check_system.py` |
 | 祕密／運行資料被推上 GitHub | 規則＋`.gitignore`＋提交前固定檢查 staged 清單 |
 
-制度寫成文件，agent 不一定會照做，所以交接靠幾層把漏做的機會壓低（不是保證發生）：開場 hook 自動 fetch、只印事實；`AGENTS.md` 的共用制度寫必守條件；`.bootstrap/handoff/` 是按需讀取的程序參考；push 前 hook 在沒寫交接時提醒並阻擋。另外附一個自檢 skill（`.bootstrap/self-check/`），使用者說「自檢」或「覆核」時才跑，找出結構與文件裡放錯、重複、過時或斷掉的地方，只報告不修。每一層做什麼、怎麼分工、限制在哪，見範本說明 [src/kit/kit.md](src/kit/kit.md) 的「交接自動化怎麼運作」；部署後的專案有哪些檔、各自回答什麼，見同一份的第 2 節。
+制度寫成文件，agent 不一定會照做，所以交接靠幾層把漏做的機會壓低（不是保證發生）：開場 hook 自動 fetch、只印事實；`AGENTS.md` 的共用制度寫必守條件；`.bootstrap/handoff/` 是按需讀取的程序參考；push 前 hook 在工具推送之前核對交接狀態，不合就提醒並阻擋（條件見[需求](docs/design/requirements.md) F10b）。另外附一個自檢 skill（`.bootstrap/self-check/`），使用者說「自檢」或「覆核」時才跑，找出結構與文件裡放錯、重複、過時或斷掉的地方，只報告不修。每一層做什麼、怎麼分工、限制在哪，見範本說明 [src/kit/kit.md](src/kit/kit.md) 的「交接自動化怎麼運作」；部署後的專案有哪些檔、各自回答什麼，見同一份的第 2 節。
 
 給誰用：用 AI 工具做、而且不只一個 session 或一台機器在做的專案。制度從兩個實際運行的專案萃取：一個是表單資料庫＋NAS＋custom widget 的案件審核工作流，另一個是文本識別系統，兩個都是多模型、多機器（Windows↔macOS）協作。
 

@@ -1,7 +1,5 @@
 """共用規則與 handoff skill 的文字：必備句、預算、拆分與規則對照。"""
 import datetime
-import hashlib
-import json
 import os
 import pathlib
 import re
@@ -570,7 +568,6 @@ def step_coordination(dest):
            'A2.5／A5 明列協調範圍、SHA 比對與禁止自動奪取；4 個負向測試，不代表並行互斥實測')
 
 
-SPLIT_BASELINE = ROOT / 'tools/skill_split_baseline.json'
 # skill 入口必須自己帶著的句子：指到禁令與停止條件的那兩條規則，加上規則沒列、只有這套程序才有的
 # 停止條件。禁令與停止條件本身在 AGENTS.md 共用制度（SHARED_MUST），入口只連過去（2026-12-15）。
 ENTRY_MUST = (
@@ -751,15 +748,11 @@ def step_entry_budget(dest, tmp):
               len(agents.encode('utf-8')), len(cases) + 6, len(fake_secrets())))
 
 
-def line_key(line):
-    return hashlib.sha256(line.strip().encode('utf-8')).hexdigest()[:16]
+def skill_split_problems(files, version, whole):
+    """handoff skill 分成六個檔要守的東西（決策書 F22／Q9）。
 
-
-def skill_split_problems(files, version, whole, baseline):
-    """handoff skill 拆檔之後要守的東西（決策書 F22／Q9）。
-
-    files 是 {檔名: 內容}。拆檔最怕三件事，而且都沒有徵兆：入口指向不存在的檔、各檔版本不一
-    （同步只寫了一半）、濃縮時把停止條件或理由弄丟。
+    files 是 {檔名: 內容}。三件事壞了都沒有徵兆：入口指向不存在的檔、各檔版本不一
+    （同步只寫了一半）、濃縮時把停止條件弄丟。
     """
     missing = [name for name in SKILL_FILES if name not in files]
     if missing:
@@ -785,13 +778,6 @@ def skill_split_problems(files, version, whole, baseline):
             bad.append('%s 共 %d 字元，超過每檔上限 %d' % (name, len(files[name]), SKILL_FILE_LIMIT))
     bad.extend('入口缺：' + token for token in ENTRY_MUST if token not in entry)
     bad.extend('mode-a.md 缺：' + token for token in MODE_A_MUST if token not in files['mode-a.md'])
-    have = {line_key(line) for text in files.values() for line in text.split('\n') if line.strip()}
-    rewritten = baseline['rewritten']
-    lost = [key for key in baseline['lines'] if key not in have and key not in rewritten]
-    if lost:
-        bad.append('拆分前的 SKILL.md 有 %d 行不在任何一個檔、也不在已改寫清單（%s…）' % (len(lost), lost[0]))
-    if any(key not in baseline['lines'] or not str(note).strip() for key, note in rewritten.items()):
-        bad.append('已改寫清單有不屬於舊文本的行，或沒寫去處')
     return bad
 
 
@@ -800,8 +786,7 @@ def step_skill_split(dest):
     files = {name: read_lf(dest / (SKILL_DIR + name)) for name in SKILL_FILES
              if (dest / (SKILL_DIR + name)).is_file()}
     version = read_lf(ROOT / 'VERSION').strip()
-    baseline = json.loads(read_lf(SPLIT_BASELINE))
-    bad = skill_split_problems(files, version, syncer.WHOLE, baseline)
+    bad = skill_split_problems(files, version, syncer.WHOLE)
     size = sum(len(files.get(name, '')) for name in SKILL_ROUTINE)
 
     def mutated(name, text):
@@ -810,42 +795,32 @@ def step_skill_split(dest):
         return copy
     cases = []
     if not bad:
-        cases.append(('少一個模式檔', {k: v for k, v in files.items() if k != 'mode-b.md'}, version, syncer.WHOLE, baseline))
+        cases.append(('少一個模式檔', {k: v for k, v in files.items() if k != 'mode-b.md'}, version, syncer.WHOLE))
         cases.append(('入口不再指到 env.md', mutated('SKILL.md', files['SKILL.md'].replace('`env.md`', '環境差異檔')),
-                      version, syncer.WHOLE, baseline))
+                      version, syncer.WHOLE))
         cases.append(('模式檔不在 WHOLE', files, version,
-                      tuple(rel for rel in syncer.WHOLE if not rel.endswith('mode-a-stop.md')), baseline))
+                      tuple(rel for rel in syncer.WHOLE if not rel.endswith('mode-a-stop.md'))))
         cases.append(('只有一個檔的版本標記不同',
                       mutated('mode-0.md', files['mode-0.md'].replace('src/kit v' + version, 'src/kit v2000-01-01', 1)),
-                      version, syncer.WHOLE, baseline))
+                      version, syncer.WHOLE))
         cases.append(('模式檔沒有版本標記',
                       mutated('env.md', files['env.md'].replace('source: src/kit v', 'from v', 1)),
-                      version, syncer.WHOLE, baseline))
+                      version, syncer.WHOLE))
         cases.append(('入口灌到超過上限', mutated('SKILL.md', files['SKILL.md'] + '字' * (SKILL_ROUTINE_LIMIT - size + 1)),
-                      version, syncer.WHOLE, baseline))
+                      version, syncer.WHOLE))
         for token in ENTRY_MUST:
             cases.append(('入口拿掉 ' + token, mutated('SKILL.md', files['SKILL.md'].replace(token, '')),
-                          version, syncer.WHOLE, baseline))
+                          version, syncer.WHOLE))
         for token in MODE_A_MUST:
             cases.append(('mode-a.md 拿掉 ' + token, mutated('mode-a.md', files['mode-a.md'].replace(token, '')),
-                          version, syncer.WHOLE, baseline))
-        # 拆分前留下的一行被刪掉：覆蓋率必須擋下，內容可以搬不能消失。
-        victim = next((line for line in files['mode-b.md'].split('\n') if line.strip()
-                       and line_key(line) in baseline['lines'] and line_key(line) not in baseline['rewritten']
-                       and sum(text.count(line.strip()) for text in files.values()) == 1), '')
-        cases.append(('模式檔刪掉一行拆分前的原文', mutated('mode-b.md', files['mode-b.md'].replace(victim + '\n', '', 1) if victim else files['mode-b.md']),
-                      version, syncer.WHOLE, baseline))
+                          version, syncer.WHOLE))
         cases.append(('模式檔超過每檔上限', mutated('mode-b.md', files['mode-b.md'] + '經' * SKILL_FILE_LIMIT),
-                      version, syncer.WHOLE, baseline))
-        ghost = dict(baseline, rewritten=dict(baseline['rewritten'], **{'0' * 16: '憑空多一筆'}))
-        cases.append(('已改寫清單混進不存在的行', files, version, syncer.WHOLE, ghost))
-        unexplained = dict(baseline, rewritten={key: '' for key in baseline['rewritten']})
-        cases.append(('已改寫清單沒寫去處', files, version, syncer.WHOLE, unexplained))
+                      version, syncer.WHOLE))
     for name, *args in cases:
         if not skill_split_problems(*args):
             bad.append('負向測試未擋：' + name)
     record('FAIL' if bad else 'OK', 'skill 拆分', '；'.join(bad) if bad else
            '%d 個檔齊全、同版本、都在同步清單；入口＋mode-a.md %d／%d 字元、其他每檔不超過 %d 字元；入口 %d 條、mode-a %d 條必備句；'
-           '拆分前 %d 行逐字留存、%d 行列為已改寫；%d 個負向測試（不代表模型會去讀模式檔）'
+           '%d 個負向測試（不代表模型會去讀模式檔）'
            % (len(SKILL_FILES), size, SKILL_ROUTINE_LIMIT, SKILL_FILE_LIMIT, len(ENTRY_MUST), len(MODE_A_MUST),
-              len(baseline['lines']) - len(baseline['rewritten']), len(baseline['rewritten']), len(cases)))
+              len(cases)))

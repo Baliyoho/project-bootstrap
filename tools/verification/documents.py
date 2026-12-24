@@ -1285,7 +1285,6 @@ RESIDUE_HOLDERS = {
     'tools/verify_bootstrap.py': '舊版偵測與反例',
     'tools/verification/': '舊版偵測與反例',
     'tests/': '反例',
-    'tools/skill_split_baseline.json': '拆分前原文的逐行紀錄',
 }
 RESIDUE_SKIP = ('archive/', 'docs/history.md', 'CHANGELOG.md', 'bootstrap.py')
 RESIDUE_CODE = ('.py', '.sh', '.cmd', '.json', '.toml', '.yml')
