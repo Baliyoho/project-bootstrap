@@ -1,4 +1,4 @@
-"""接棒與交棒各一次回話做完的 hook（Q150）：.claude/hooks/repo-handoff-turn.sh 與 tools/handoff_turn.py。
+"""接棒與交棒用最少回話做完的 hook（Q150）：.claude/hooks/repo-handoff-turn.sh 與 tools/handoff_turn.py。
 
 最要緊的一條：跟接棒、交棒無關的訊息，hook 什麼都不輸出，平常的對話才不會因為它變長（省下的就是真的省）。
 在暫存資料夾建有 bare origin 的 repo，照 Claude Code 的格式把 JSON 餵給 hook 腳本實跑。
@@ -113,10 +113,10 @@ class HandoffTurnTests(unittest.TestCase):
         given = self.say('接棒')
         self.assertRegex(given['sessionTitle'], r'^㊣　\d\d\.\d\d\.\d\d｜待指派｜工作中｜交棒0次$')
         self.assertIn(' ／ Claude Code ／ ' + given['sessionTitle'] + '（開工 ', self.busy())
-        for part in ('- 舊待辦：很長的一行', '判定：假的', '不呼叫工具', 'session：' + given['sessionTitle'],
-                     '把 self 改成「%s」' % given['sessionTitle']):
+        for part in ('- 舊待辦：很長的一行', '判定：假的', '不呼叫工具', 'session：' + given['sessionTitle']):
             self.assertIn(part, given['additionalContext'])
-        for part in ('[handoff-steps]', '[next]'):     # 這兩段由 hook 自己給，不重複放
+        # 前兩段由 hook 自己給，不重複放；CLI 沒有改名工具，不叫模型去找
+        for part in ('[handoff-steps]', '[next]', handoff_turn.RENAME):
             self.assertNotIn(part, given['additionalContext'])
         self.assertIsNone(self.say('接棒'))              # 已經接過棒：不再推一次
 
@@ -125,6 +125,39 @@ class HandoffTurnTests(unittest.TestCase):
         self.assertIn('｜修登入錯誤｜工作中｜', given['sessionTitle'])
         self.assertIn('還交代了工作，直接開始做', given['additionalContext'])
         self.assertNotIn('不呼叫工具', given['additionalContext'])
+
+    def test_app_takeover_sets_the_name_with_the_tool_and_ends_the_turn(self):
+        # hook 設的名稱在桌面 App 會變半形、也不會送到手機，要在接棒那一輪就用改名工具再設一次（2026-12-25）。
+        given = self.say('接棒', host='local_a')
+        title = given['sessionTitle']
+        for part in ('select:' + handoff_turn.RENAME, '把 self 改成「%s」' % title, '兩次回話做完', 'session：' + title):
+            self.assertIn(part, given['additionalContext'])
+        done = dict(host='local_a')
+        self.assertIsNone(self.rename('PreToolUse', title, **done))                       # 不擋改名
+        self.assertIsNone(self.rename('PostToolUse', title, session_id='local_x', **done))    # 改別的 session 不算
+        self.assertIsNone(self.rename('PostToolUse', title, host='local_a', prompt_id='p8'))      # 別的訊息不算
+        ended = self.rename('PostToolUse', title, **done)
+        self.assertIs(ended['continue'], False)
+        self.assertIn('接棒完成', ended['stopReason'])
+        self.assertIsNone(self.rename('PostToolUse', title, **done))                      # 只結束一次
+        self.assertTrue(self.busy().partition('（開工')[0].endswith(title))                  # 標記還在，沒有被當成交棒
+        self.assertIn('是本 session 推上的', self.say('交棒', host='local_a', session_title=title)['additionalContext'])
+
+    def test_later_rename_does_not_end_the_work(self):
+        title = self.say('接棒', host='local_a')['sessionTitle']      # 沒改名就停了，下一則訊息才換主題
+        self.assertIsNone(self.rename('PostToolUse', title.replace('待指派', '修登入'), host='local_a', prompt_id='p2'))
+
+    def test_app_takeover_with_work_renames_along_the_way(self):
+        given = self.say('接棒，修登入錯誤', host='local_a')
+        self.assertIn('不要為此多回一次話', given['additionalContext'])
+        self.assertNotIn('兩次回話做完', given['additionalContext'])
+        self.assertIsNone(self.rename('PostToolUse', given['sessionTitle'], host='local_a'))      # 工作還沒做，不能結束
+
+    def test_half_width_name_is_set_again_after_clear(self):
+        title = self.say('接棒', host='local_a')['sessionTitle']
+        shown = unicodedata.normalize('NFKC', title)
+        given = self.say('接棒', host='local_a', session_id='s2', session_title=shown)['additionalContext']
+        self.assertIn('把 self 改成「%s」' % title, given)
 
     def test_takeover_leaves_someone_elses_claim_alone(self):
         path = self.work / 'HANDOFF.md'

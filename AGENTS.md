@@ -1,6 +1,6 @@
 # AGENTS.md — 改這個 repo 之前先讀
 
-> 最後更新：2026-12-24
+> 最後更新：2026-12-25
 
 <!-- 共用制度開始 source: src/kit v2026-12-24.1 — 到下方的結束標記為止由範本管理；專案只能加嚴或填空，要改回範本改再同步 -->
 ## 共用制度
@@ -68,8 +68,8 @@
     - 擋不到：協作方式寫的指令或文件過期。[為什麼](docs/rationale.md#readme)
 4. 覆核：偏離共用規則 1 的「工作中」與專用規則 7 的 Windows 限制。說「覆核」時不寫「工作中」，只提交 `docs/check/` 的報告；push hook 擋就停下問使用者。
     - 擋不到：順手改報告以外的檔。[為什麼](docs/rationale.md#self-check)
-5. 接棒與交棒：偏離共用規則 1、15 的做法。Claude Code 上說「接棒」「交棒」即授權 `repo-handoff-turn.sh` 推標記、改名、結束該輪；照它的步驟一次回話做完，不開任務清單、不另收尾；它沒輸出就照 `takeover` 印的步驟。步驟叫你讀才讀 handoff skill。
-    - 擋不到：模型沒照步驟一次做完。[為什麼](docs/rationale.md#handoff-turn)
+5. 接棒與交棒：偏離共用規則 1、15 的做法。Claude Code 上說「接棒」「交棒」即授權 `repo-handoff-turn.sh` 推標記、改名、結束該輪；照它的步驟做完，不開任務清單、不另收尾；它沒輸出就照 `takeover` 印的步驟。步驟叫你讀才讀 handoff skill。
+    - 擋不到：模型沒照步驟做完。[為什麼](docs/rationale.md#handoff-turn)
 
 ### 按需讀取
 
