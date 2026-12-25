@@ -3,6 +3,7 @@
 最要緊的一條：跟接棒、交棒無關的訊息，hook 什麼都不輸出，平常的對話才不會因為它變長（省下的就是真的省）。
 在暫存資料夾建有 bare origin 的 repo，照 Claude Code 的格式把 JSON 餵給 hook 腳本實跑。
 """
+import datetime
 import json
 import os
 import pathlib
@@ -273,6 +274,56 @@ class HandoffTurnTests(unittest.TestCase):
         given = self.say('交棒', session_title='㊣　12.01.09｜舊主題｜工作中｜交棒2次')['additionalContext']
         self.assertIn('只讀交棒', given)
         self.assertIn('↗　12.01.09｜舊主題｜已交棒｜交棒2次', given)
+
+    def transcript(self, *entries):
+        """假的對話紀錄：(離現在幾分鐘, 種類, 內容)。"""
+        now, lines = datetime.datetime.now(datetime.timezone.utc), ['不是 JSON 的一行 "user"']
+        for minutes, kind, body in entries:
+            entry = {'type': 'user', 'message': {'content': body}}
+            if kind == 'compact':
+                entry = {'type': 'system', 'subtype': 'compact_boundary', 'compactMetadata': {'preTokens': body}}
+            elif kind != 'said':
+                entry[kind] = True
+            entry['timestamp'] = (now + datetime.timedelta(minutes=minutes)).isoformat().replace('+00:00', 'Z')
+            lines.append(json.dumps(entry, ensure_ascii=False))
+        path = self.tmp / 'talk.jsonl'
+        path.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+        return str(path)
+
+    def test_handoff_after_compaction_gives_the_original_record(self):
+        # 閒置後對話被換成摘要，回來說交棒：模型要拿原始紀錄核對，不能只照摘要寫（2026-12-25）。
+        title = self.say('接棒')['sessionTitle']
+        (self.work / 'a.txt').write_text('x', encoding='utf-8')
+        self.git('add', 'a.txt')
+        self.git('commit', '-qm', 'feat: 這一棒做的事')
+        talk = [(-60, 'said', '上一棒說的'), (1, 'said', '不要動 B 檔'), (2, 'said', [{'type': 'text', 'text': '先不要發布'}]),
+                (3, 'said', [{'type': 'tool_result', 'content': '工具印的'}]), (4, 'isMeta', '系統附的'),
+                (5, 'compact', 258361), (5, 'isCompactSummary', '摘要寫的'), (6, 'said', '壓縮後說的')]
+        given = self.say('交棒', session_title=title, transcript_path=self.transcript(*talk))['additionalContext']
+        for part in ('[壓縮]', '258361', 'feat: 這一棒做的事', '不要動 B 檔', '先不要發布', '- 舊待辦：很長的一行'):
+            self.assertIn(part, given)
+        self.assertLess(given.index('先不要發布'), given.index('不要動 B 檔'))      # 新的在前
+        for part in ('上一棒說的', '工具印的', '系統附的', '摘要寫的', '壓縮後說的', 'chore: 接棒'):
+            self.assertNotIn(part, given)
+
+    def test_handoff_without_compaction_adds_nothing(self):
+        title = self.say('接棒')['sessionTitle']
+        plain = self.say('交棒', session_title=title)['additionalContext']
+        for talk in (self.transcript((1, 'said', '不要動 B 檔')),                                  # 沒壓縮過
+                     self.transcript((-60, 'compact', 9), (1, 'said', '不要動 B 檔')),             # 上一棒的壓縮
+                     str(self.tmp / '沒有這個檔')):
+            self.assertEqual(self.say('交棒', session_title=title, transcript_path=talk)['additionalContext'], plain)
+
+    def test_long_record_is_cut_but_the_handoff_file_is_not(self):
+        title = self.say('接棒')['sessionTitle']
+        talk = [(1, 'said', '第 %d 件：%s' % (n, '長' * 300)) for n in range(80)] + [(2, 'compact', 9)]
+        path = self.transcript(*talk)
+        given = self.say('交棒', session_title=title, transcript_path=path)['additionalContext']
+        self.assertLessEqual(len(given), handoff_turn.LIMIT)
+        self.assertIn('第 79 件', given)
+        self.assertRegex(given, r'更早的 \d+ 則放不下，在 ' + re.escape(path))
+        self.assertIn('- 舊待辦：很長的一行', given)
+        self.assertIn('--edit -', given)
 
     def test_output_stays_under_the_hook_limit(self):
         body = '[pending] 檔：\n### Q1 題目\n' + '長' * 9000 + '\n[deploy] 部署\n'

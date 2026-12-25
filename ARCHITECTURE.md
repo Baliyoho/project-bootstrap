@@ -19,7 +19,7 @@
 | 某個需求 ID 做到哪 | [需求狀態表](docs/status.json) |
 | 需求狀態表和變異清單有哪些欄位 | [狀態表格式](src/project_bootstrap/status.schema.json)、[檢查模組變異清單格式](src/project_bootstrap/mutants.schema.json) |
 | 目前部署內容在哪些平台驗過 | [部署驗證紀錄](docs/deploy-verified.json)，用 [deploy_records.py](tools/deploy_records.py) 依部署內容雜湊核對 |
-| 分期、各期做到哪、每個實作項目的狀態 | [路線圖](docs/roadmap.md) |
+| 分期、各期做到哪、每個實作項目的狀態、長期未驗證的事 | [路線圖](docs/roadmap.md) |
 | 每項需求靠什麼實作、暫緩項目 | [實施計畫](docs/design/implementation.md) |
 | 什麼時候誰決定了什麼、v4 文件怎麼變成現在這樣、被取代的理由 | [歷史紀錄](docs/history.md)；熱歷史，碰到就讀，不用先問。v3 時期的決策書、計畫與兩份歷史已封存，見[封存索引](archive/docs/README.md) |
 | 改範本或安裝程式、改 hook 訊息、重生 `bootstrap.py` | 操作食譜 [kit-change](.claude/skills/kit-change/SKILL.md) |

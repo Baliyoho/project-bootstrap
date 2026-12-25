@@ -1,7 +1,7 @@
 # 路線圖
 
-> 最後更新：2026-12-24
-> 本 repo 的路線圖（roadmap），v4 文件組的一份。回答「這個 repo 往哪走、每個項目做到哪」：上半是目標與分期，下半是項目表。項目是[實施計畫](design/implementation.md)的實作 I1–I14，每項怎麼做、交付什麼在實施計畫，這裡只寫排在哪一期、做到哪。
+> 最後更新：2026-12-25
+> 本 repo 的路線圖（roadmap），v4 文件組的一份。回答「這個 repo 往哪走、每個項目做到哪」：上半是目標與分期，下半是項目表，最後是長期未驗證的事。項目是[實施計畫](design/implementation.md)的實作 I1–I14，每項怎麼做、交付什麼在實施計畫，這裡只寫排在哪一期、做到哪。
 > 效力見 `AGENTS.md` 專用規則 1；改「分期與退出條件」同一個 commit 在[歷史紀錄](history.md)記一筆。「各期進度」與項目表狀態變了只改那一列，沒驗證不標完成。各期狀態只用「未開始」「進行中」「已退出」；項目狀態照 D2 只用「通過」「未達成」「未驗證」。
 
 ## 目標與分期
@@ -62,3 +62,27 @@ Antigravity 加入範圍（Q119，已定 12-15）時期 2、期 3 已退出，�
 | I12 | [權限委託與能力表](design/implementation.md#i12-權限委託與能力表) | 2、3 | 未達成 | I7 | P4 | AI | 命令寫法與沙箱設定會影響阻擋範圍，尚缺的實測見能力表。Antigravity 四欄 32 格全有判定；F56（Q127 新版）在 macOS 與 Windows App 兩半皆已通過（Windows 上午一格多核准框由 Q135 接受，下午兩格直接停）；Claude Code／Codex 兩平台子代理權限與非互動 SessionEnd 皆已通過。 |
 | I13 | [證據表與規則帳](design/implementation.md#i13-證據表與規則帳) | 4、5 | 未達成 | I10 | P2 | AI，對照須批准 | 共用規則 4 對照已於 2026-12-18 裁定於 18／24 格結案，Windows 無 `[facts]` 變體與縮減後條文列為限制；部分外部來源的取得時間未知。 |
 | I14 | [想要的項目](design/implementation.md#i14-想要的項目) | 不排期 | 未達成 | — | 未排期 | 待使用者決定 | 尚未實作，不列入退出條件。 |
+
+## 長期未驗證
+
+還沒有證據、但接下來幾棒碰不到的事，從 `HANDOFF.md` 移來，免得每次接棒都要讀。碰到那件事、發布或自檢時才讀。驗過就刪掉那一項，結果寫進它的權威文件；逐條需求的判定仍以[需求狀態表](status.json)為準。
+
+- 新交接與 `v2026-12-24`：新交接每版只對照 3 條、推送被拒只試 1 次、Windows 與 Codex；桌面 App 接棒後真實 `/clear` 再接棒（只在測試裡跑過；CLI 仍會停下）；`tools/f46_parity.py` 修好後整套重跑、真實專案照骨架建 `docs/decisions.md`、交接程式的鎖在 Windows。
+- 自檢沒查的範圍見報告「未驗證範圍」；Q152 的自動換分支：Windows 上從 `main` 換到工作分支真實跑過一次（2026-12-25），其他情形只在測試裡跑過。
+- Q144 的新條件：Windows 與三個工具內實推（25／F10b 因此改判未驗證），實推要先取得使用者批准。
+- 新的全域位置 `~/.agents/skills/handoff/`：macOS 與 Windows 的 Codex CLI 已用 `codex debug prompt-input` 核對會列出；Codex App、Antigravity 未驗證。
+- `v2026-12-24` 用模式 0 自動下載並安裝到空目錄；7 個專案同步後在 Windows 上的執行。
+- Windows 三工具新對話載入新版全域 skill；三工具真實新對話完成建制及明示「讀 handoff skill，走模式 0 建制」。
+- 驗證器提醒：`42c80e4`、`1fbd8cb` 自稱純文字校正，未逐筆核對。
+- 真實新 session 套用只讀交棒。
+- `2026-12-18.4` 起的新 hook 在真實工具裡擋下串接推送、放行只提到 push 的提交（只在驗證器的情境裡測過）。
+- Q115：Windows 三工具新 session 是否自己走 `handoff.py`（Mac Codex 已用它完成 7 案交棒）；Antigravity 在 Mac 已知未達成（2／2）。
+- Q117：Antigravity App 與 Windows 的實際開場、Windows 實際升級與 hook 執行。
+- 部署專案由真實模型實跑自檢與覆核；`cua-driver` 鍵鼠寫入；Windows F56 遭拒後 git 沙箱外請求選 Yes；A6。
+- Antigravity：Q129／Q132 效果的大規模重複性、花費限制的實際攔截、計數上限後被拒嘗試的費用、PostToolUse、網路遠端、同一工作樹不中斷的完整交接、Mac 其他工作區信任、macOS 的 skill 全文自動載入、D6 未設定的專案檢查。
+- 沒在真實情況用過：用量守門真的擋下一次呼叫、`handoff` 推送失敗後重跑；開場 hook 撞 `.lock` 重試只在測試裡造過（Windows 真實 autofetch 未重現）。
+- 已部署專案：維運專案的次要主機連線、資料表專案的 `--nas`、`tools/run_checks.py` 與要 `.env` 的 5 個測試、4 個專案 `verify_state.py` 未設定檢查項、另一個專案的 Windows 三項。
+- Codex：Windows 可執行的 `workspace-write`（elevated 要 UAC 安裝；unelevated 推本機 bare repo 被 `sh.exe` 擋）下擋不擋 `git push origin main --force`；互動模式實推；已部署專案同步後的推送前攔截。
+- 能力表：SessionEnd 互動關閉與閒置逾時；Claude Code、Codex 限制花費的實際攔截。`v4-drift` 在 agy 1.6.0 下的重複性。
+- D10-R4 每格一次、Windows 沒測無 `[facts]` 變體；共用規則 4 縮減後的條文沒再跑對照（已列為期 4 退出限制）。
+- Codex 認得 self-check 指標檔；兩個專案改過的食譜沒實際用過；handoff-ab 單次結果的可靠性、離線測試在 Windows；MacBook Pro 與 Codex 真實接棒交棒的效率。
