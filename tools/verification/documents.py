@@ -690,7 +690,10 @@ REPO_STRUCTURE_OK = (
     '.bootstrap/self-check/', 'tools/verify_state.py', 'tools/check_system.py')
 REPO_HEADINGS_OK = ()
 # 舊筆文字被改、逐筆核對過可以放行的 commit：{完整 hash: 理由}；已推送的 commit 改不掉，只能核對後列在這裡。
-HISTORY_EDITS_REVIEWED = {}
+HISTORY_EDITS_REVIEWED = {
+    '6ff7438f3ca2a88daab0b70a81bcf579189a59fd': '誤把 2026-12-25 一筆的「未驗證」改成已確認，下一個 commit 改回原文（使用者 2026-12-26 同意放行）',
+    'be1c5bb4e5b442d429ecbaaee01b304ea9e0c486': '把上面那一筆改回原文，確認結果另補一筆（使用者 2026-12-26 同意放行）',
+}
 HISTORY_EDITS_LOOKBACK = 30
 
 
