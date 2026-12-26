@@ -17,20 +17,20 @@
 
 ## 目前進度
 
-- `v2026-12-24` 已發布，7 個已部署專案都已更新。
-- 2026-12-24 自檢報告 `docs/check/checking-261224.md`：18 項全部決定並改完（C-04 照 Q142 不改），動到範本的四項隨 `2026-12-24.1` 發布。
+- `v2026-12-24.1` 已發布（2026-12-26，內容見 `CHANGELOG.md`），7 個已部署專案與 Mac 的全域 skill 都已更新；Windows 的全域 skill 還是 `2026-12-24`。
+- 2026-12-24 自檢報告 `docs/check/checking-261224.md` 已結案；報告留在原處，封存等使用者說。
 - 2026-12-22 Mac Codex Desktop 0.179.0 空目錄單說「建制」未達成（1 次）：沒讀技能就詢問範圍。
 - 2026-12-25 對照外部同類專案，改了三件事（只改本 repo，範本沒動），做了什麼、收回什麼見 `docs/history.md` 同日那一筆。
 
 ## 未完成／下一步
 
-- **發布 `2026-12-24.1`**：驗證都通過，但使用者 2026-12-25 說先不要，在等使用者說要發布；沒說之前不併 `main`、不打標籤。同意後在 Mac：併 `main`（`HANDOFF.md` 衝突以工作分支為準）、打標籤並推上，再更新兩台的全域 skill、同步 7 個專案（食譜 `sync-projects`）、自檢報告結案。
+- **Windows 更新全域 skill**：在 Windows 接棒，先備份，再把 `src/kit/files/.bootstrap/handoff/` 六個範本去掉 `.tmpl` 蓋到 `~/.claude/skills/handoff/` 與 `~/.agents/skills/handoff/`，逐檔比對；發布 `2026-12-24.1` 只剩這一步。
 - Antigravity 不走交接程式（Q115 未達成，`experiments/handoff-ab/V4-RESULTS.md` 最後兩節）：跳開工標記改由 Q144 的 hook 在推送時擋；不讀 skill、不跑程式、檢查沒過仍推送還是限制。
-- 新交接（Q149、Q150，`AGENTS.md` 例外 5，只改本 repo）省量：2026-12-24 正式複測，總讀取接棒 −75%、交棒 −78%，留用（`experiments/handoff-efficiency/baseline.md` 最後一節）；出現「說交棒了其實沒有」或弄丟內容才退回舊做法（Q151）。可靠性（同目錄 `reliability.md`）：模型對照跑完，新版沒有比舊版差（已用 23／24 次，不再開批次）；真實使用要連續 5 輪沒出事，現在 2／5（12-24 補記時有兩輪判出事、重算，使用者可改判），每次接棒看上一棒有沒有漏，記進該檔「第三層」。已記到 Mac 12.25.00 的接棒；12.25.15 的也記了；Windows 與 Mac 的 12.25.08 接棒待補記（先逐行比 `HANDOFF.md`；前者初看沒漏），補完才能更新輪數。
+- 新交接（Q149、Q150，`AGENTS.md` 例外 5，只改本 repo）省量：2026-12-24 正式複測，總讀取接棒 −75%、交棒 −78%，留用（`experiments/handoff-efficiency/baseline.md` 最後一節）；出現「說交棒了其實沒有」或弄丟內容才退回舊做法（Q151）。可靠性（同目錄 `reliability.md`）：模型對照跑完，新版沒有比舊版差（已用 23／24 次，不再開批次）；真實使用要連續 5 輪沒出事，已到（連續 6 輪，其中兩輪有一邊在 Windows；AI 判的，使用者可改判），要不要搬到範本是 Q154。每次接棒仍看上一棒有沒有漏，記進該檔「第三層」；已記到 Mac 12.26.21 的接棒。
 
 ## 地雷與注意事項
 
-- origin 的 `codex/bootstrap-download` 已併入 `main`，但「工作中」還留著 Mac 12.23.09，是殘留。
+- origin 的 `codex/bootstrap-download` 與 `fix/selfcheck-template` 都已併入 `main`，但「工作中」還留著 Mac 12.23.09 與 12.26.21，是殘留。
 - 重跑 `takeover` 時改了主題，交棒 hook 會說標記不是自己的；確認是自己推的才照做。
 - 沒人「工作中」時，覆核報告的推送會被 push hook 擋（例外 4）：停下問使用者，可先接棒再推。
 - 交接程式推送後立刻回讀，可能拿到 GitHub 的舊值而報「不一致」、結束碼 3（遇過一次，原因未查）。先重新 `git fetch` 看 origin 的「工作中」，已是自己就算推上，不要重推。
@@ -43,21 +43,20 @@
 - Windows 暫存都保留（12-18 現場與空目錄）：`%TEMP%` 下五個 `agy-*` 目錄與 `agy-out.txt`、`agy-err.txt`；`C:\tmp\` 下 `pb-agy-win-*`、`pb-cap-win-1218`、`pb-codex-d10-r4-win`、`pb-claude-d10-r4-win`、`pb-selftmp-1218`；repo 內 `dist/` 13 個舊檔，`.gitignore` 已不排除，改由本機 `.git/info/exclude` 擋。App 側欄 `WinApp*1217` 10 個、`WinApp*1218` 5 個是現場。
 - Windows `python3` 轉接：`~/bin/python3.exe` 是 `py.exe` 副本，`~/bin` 在使用者 PATH 最前面。撤銷：刪檔並從使用者 PATH 拿掉。
 - Windows Cua Driver 0.73.7：裝於 `%LOCALAPPDATA%\Programs\Cua\cua-driver\bin`（排程 running），Antigravity App 的 MCP 實測通過。
-- 全域 handoff 六檔（`~/.claude`、`~/.agents` 兩處）：Mac 與 Windows 都是 `2026-12-24`（逐檔比對通過，舊版備份在各自的 `~/handoff-backups/20261224-release-1224/`）。兩台更早的備份也在 `~/handoff-backups/`；Windows `~/.claude` 那份還留一個範本已沒有的 `reasons.md`，沒刪。MacBook Pro 舊版暫緩。
-- 7 個已部署專案：鍵鼠專案 2026-12-22 曾印 `NotConnected`，原因未查，2026-12-23、12-24 都印 `Connected`。`.3` 同步前的備份在各專案 `.git/pre-sync-20261218.3.tar`。
+- 全域 handoff 六檔（`~/.claude`、`~/.agents` 兩處）：Mac 是 `2026-12-24.1`（逐檔比對通過，舊版備份在 `~/handoff-backups/20261226-release-1224.1/`）；Windows 是 `2026-12-24`，待更新。兩台更早的備份也在各自的 `~/handoff-backups/`；Windows `~/.claude` 那份還留一個範本已沒有的 `reasons.md`，沒刪。MacBook Pro 舊版暫緩。
+- 7 個已部署專案：鍵鼠專案 2026-12-22 曾印 `NotConnected`，原因未查，2026-12-23、12-24、12-26 都印 `Connected`。`.3` 同步前的備份在各專案 `.git/pre-sync-20261218.3.tar`。
 - 部署清單 .git/deployed-projects.json 不提交。隔離環境見 experiments/handoff-ab/README.md。
 - Mac 的 Claude 自動記憶：4 則專案決定已搬進 repo、原處改成指路；3 則看來過期沒刪（`agents-two-part-structure`、`pending-cleanup-skill-kit`、`v4-reference-files-no-fix`），在等使用者說要不要刪。
 
 ## 專案驗證與期望快照
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
-- 已發布版 `v2026-12-24`部署內容 `bd9928940587`：macOS 完整驗證 85／85（2026-12-24）；Windows 部署驗證 18／18（2026-12-24）。
-- 待發布 `2026-12-24.1` 部署內容 `6cf1c7199626`：macOS 完整驗證 85／85（2026-12-25），提醒 2 項（歷史配對、全域 skill 待更新）；全套停用證明 101 筆全部有效（2026-12-25；範本或檢查程式再改就要重跑，約 70 分鐘，先看背景有沒有另一份在跑）；Windows 部署驗證 18／18（2026-12-25）。
+- 已發布版 `v2026-12-24.1`（標籤指 `ff2940c`）部署內容 `6cf1c7199626`：macOS 完整驗證 85／85（2026-12-26 對 `main` 重跑），提醒 1 項（歷史配對）；全套停用證明 101 筆全部有效（2026-12-25；2026-12-26 改了「本 repo 協作文件」的放行清單，該項 3 筆重跑有效；範本或檢查程式再改就要重跑，約 70 分鐘，先看背景有沒有另一份在跑）；Windows 部署驗證 18／18（2026-12-25）。
 - 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-25 16:22（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；範本測試沿用本機 2026-12-25 16:06 +0800 的完整驗證（輸入與環境相同）（2 秒）
 - 未驗證（長期的在[路線圖](docs/roadmap.md#長期未驗證)，碰到那件事、發布或自檢時才讀）：
   - 對話壓縮後交棒，hook 附原始紀錄給模型核對（2026-12-25 加）：只在測試與拿舊紀錄重放時跑過，真實交棒還沒遇到。
-  - 2026-12-25 改了 `tools/handoff_turn.py` 與 `tools/repo_handoff.py` 之後，`experiments/handoff-ab` 的離線測試（含 `oneturn.py selfcheck`）沒重跑。
 
 ## 懸置事項（AI 勿自行處理）
 
-- Q153：要不要用新模型重測共用規則 2 能不能刪（最多 12 次模型呼叫）。使用者 2026-12-25 回「好」，AI 理解成同意在 `2026-12-24.1` 發布後跑，沒有明確確認；開跑前再問一次。
+- Q153：要不要用新模型重測共用規則 2 能不能刪（最多 12 次模型呼叫）。使用者 2026-12-25 回「好」，AI 理解成同意在 `2026-12-24.1` 發布後跑，沒有明確確認；已發布，開跑前再問一次。
+- Q154：要不要把 hook 執行的接棒交棒搬到部署範本。AI 建議先在一個已部署專案試用。
