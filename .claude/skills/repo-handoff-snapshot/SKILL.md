@@ -30,6 +30,7 @@ description: 本 repo 的 handoff 停下、或 HANDOFF.md 怎麼寫拿不準時�
 - Windows 上（專用規則 7）：`takeover --claim` 只在部署內容等著驗時跑部署驗證；`commit`、`handoff` 只收 `HANDOFF.md`、`docs/deploy-verified.json` 與 handoff-ab 的結果檔，其他檔拒絕；`handoff` 自動帶上驗證紀錄，驗證只查 `HANDOFF.md`。macOS 要請 Windows 驗時，先跑 `tools/deploy_records.py verify` 並提交，否則 Windows 接棒不會跑。
 - 接棒（專用規則 7）第一個指令就跑 `takeover`，例：`python3 -X utf8 tools/repo_handoff.py takeover --claim "Mac ／ Claude Code ／ ㊣　12.10.20｜待指派｜工作中｜交棒0次"`。它會換到「工作分支」、快轉到 origin、印出 `HANDOFF.md` 全文與等決定的 Q，所以不必先讀 `HANDOFF.md`、本檔、`mode-a.md` 或 `--help`，也不必把輸出轉到檔案再挑著看；它停下來（結束碼 3）才照印的原因去讀 `mode-a-stop.md`。機器欄 Windows 寫 `Windows`、Mac 寫 `Mac`，不寫電腦名；文件裡提到已部署專案也用通稱（公開 repo，專用規則 3）。要先載入改名工具的，載入跟它同一次送出（Codex 桌面版直接用 `set_thread_title`）。
 - `--claim` 要寫開工標記裡的完整三段，逐段相同才算自己（2026-12-14 以前用包含比對，`s1` 能替 `s10` 交棒）。session 後來改過名的，照 origin 上「工作中」那一行寫，不照新標題；中途提交的 `commit` 也要帶。
+- 發布時把工作分支併進 `main`、在 `main` 收尾，開工標記會同時留在兩條分支，交棒 hook 會擋（2026-12-27）。分支已完全併入 `main` 時：換回分支、`git merge --ff-only origin/main`，在那裡跑 `handoff`，成功後把 `main` 快轉到同一個 commit 並推上，兩邊的標記一次清掉。hook 這樣擋下時不會附對話壓縮的原始紀錄，壓縮過就自己核對使用者說過的話。
 - `handoff` 在 `HANDOFF.md` 超過 9,840 位元組時停：上限 10,240，留 400 給下一棒的開工標記與驗證判定（2026-12-14 交出時沒超過，下一棒寫完標記就超過）。平常寫到 7 KB 左右：做某件事才用得到的注意事項放操作食譜，歷次測試只留最新一次。
 - 驗證器只守必要欄位，不判斷待辦是否真的完成；`骨架版本` 要有且只有一列，等於 `VERSION`。
 - `test_contradictions_repo` 讀 `HANDOFF.md`：「下一步」與懸置裡不要把已有裁定的 Q 編號跟等待決定的字樣寫在一起；懸置列的 Q 要在待決事項登記過。
