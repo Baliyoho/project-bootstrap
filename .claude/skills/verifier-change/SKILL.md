@@ -14,6 +14,7 @@ description: 改本 repo 的驗證器、檢查模組或測試時讀。涵蓋 too
 1. 改了 `src/project_bootstrap/` 的檢查，同時更新 `mutants.json` 對應的變異組，並實跑 `cd src && python3 -X utf8 -m project_bootstrap.mutants --only tests.test_x`（給測試模組名）。
 2. 改了被 `tools/verify_mutants.json` 指到的程式行，照實改那一筆的 `old`；新增檢查要補一筆，或在 `PLAN` 那一筆寫 `proves`（步驟內自己停用重跑反例的項目名稱）。單筆用 `python3 -X utf8 tools/verify_mutants.py --only <項目名>` 實跑；全部 `--jobs 3` 約 17 分鐘，背景跑；只在 macOS 跑（專用規則 7）。只有 Windows 跑得到的檢查，把判讀結果的部分拆成函式，在每個平台都跑的步驟裡餵改壞的輸出來證明（例：`step_codex_windows_judges`），不要留到 Windows 才證明。修改驗證器、檢查模組、`sync_project.py` 或 `check_system.py` 範本時跑受影響的單項。累積改動告一段落或發布跳版前，跑全套 `python3 -X utf8 tools/verify_mutants.py --jobs 3`。
 3. 新增守門要附負向測試。
+4. 一批改動全部做完，才跑一輪完整測試、提交一次；中途最多跑受影響的那一支（2026-12-14 使用者決定：每次小改都全測太沒效率）。
 
 [為什麼](../../../docs/rationale.md#dev-notes)
 
@@ -76,6 +77,7 @@ description: 改本 repo 的驗證器、檢查模組或測試時讀。涵蓋 too
 ### 新增或改規則
 
 - 約束文件只改文字時，commit 訊息寫「純文字校正」，以便「約束文件歷史配對」辨認。規範變更照 [AGENTS.md](../../../AGENTS.md) 共用規則 11。
+- 規則還在改的期間，不逐次提議跑 handoff-ab，回報寫「handoff-ab 未重跑」；使用者說定案了再一次跑（2026-11-21 使用者決定：每批最多 24 次呼叫，改一次跑一次太浪費）。
 
 - 每個 session 都要守的寫進 `AGENTS.md`（要使用者決定）；只有做某件事時才用得到的做法寫進對應的操作食譜（`.claude/skills/<名稱>/`）。兩邊的「為什麼」都連到 `docs/rationale.md` 的錨點。
 - 理由改了就改寫理由檔那一節，舊理由記進 `docs/history.md`，寫明是理由檔哪個錨點。「為什麼」可以搬，不能刪；驗證器擋規則沒有理由連結、連結指不到段落、段落是空的，擋不到理由本身寫錯或過期。

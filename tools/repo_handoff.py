@@ -538,13 +538,13 @@ def handoff(args):
 CLAIMED = '[claim] 開工標記已推上'
 REPORT = (
     '回報寫給沒看過 HANDOFF.md 的人，800 字以內：現況、驗證判定、跟快照不同的地方、等使用者決定的事；'
-    '這次才發現證據不足的逐項寫，快照本來就列的未驗證寫項數並連到 HANDOFF.md。沒有不一致就不必再查別的檔。')
+    '這次才發現證據不足的逐項寫，快照本來就列的未驗證寫項數並連到 HANDOFF.md，docs/roadmap.md「長期未驗證」的不必提。沒有不一致就不必再查別的檔。')
 NEXT_TAKEOVER = '[next] 改 session 名（共用規則 15）跟接棒回報同一次送出，不要為了改名多回一次話。\n[next] ' + REPORT
 HANDOFF_STEPS = '''[handoff-steps] 使用者要求交棒時照這三步，不必再讀別的檔（AGENTS.md 例外 5）；程式停下、或有沒做完的工作要收，才讀 handoff skill 的 mode-b.md：
 1. 今天學到的先寫進該放的維護文件，等使用者決定的事先在待決事項開 Q。接著一支 Bash 做完：
    git fetch -q origin && git show origin/{branch}:HANDOFF.md | grep -qF "{claim}" && {python} -X utf8 tools/repo_handoff.py handoff --claim "{claim}" -m "chore: 交棒，<一句話>" --edit - HANDOFF.md [其他檔] <<'EDIT'
    （一條改法一個 @@：「@@ 換 <行的開頭>」下面接新的整行、「@@ 刪 <行的開頭>」、「@@ 加 <行的開頭>」下面接插在它後面的行、「@@ 改 <只出現一次的字串>」下面接換成的字串；開頭夠認出唯一一行就好；最後一行 EDIT）
-   HANDOFF.md 逐欄核對、改成當下狀態：做完的待辦與過時的刪掉，不寫經過與 commit hash；驗證只寫實際跑過的，沒跑的列「未驗證」；懸置只列 Q 編號與一句話；repo 外成果寫位置與待辦。「工作中」、交接時間、「交棒提交的驗證」由程式改。上限 80 行、{limit:,} 位元組。
+   HANDOFF.md 逐欄核對、改成當下狀態：做完的待辦與過時的刪掉，不寫經過與 commit hash；驗證只寫實際跑過的，沒跑的列「未驗證」，下一棒碰不到的移到 docs/roadmap.md「長期未驗證」（檔名也要加它）；懸置只列 Q 編號與一句話；repo 外成果寫位置與待辦。「工作中」、交接時間、「交棒提交的驗證」由程式改。上限 80 行、{limit:,} 位元組。
 2. 印出 push 成功後，改 session 名：↗、已交棒、次數加 1。
 3. 回報 5 行內：結果、驗證、分支與 commit、接手最容易搞砸的一件事、session：<標題>。'''
 NEXT_HANDOFF = '[next] push 成功：照共用規則 15 把 session 名改成 ↗、交棒次數加 1，跟交棒回報同一次送出'

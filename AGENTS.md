@@ -1,8 +1,8 @@
 # AGENTS.md — 改這個 repo 之前先讀
 
-> 最後更新：2026-12-23
+> 最後更新：2026-12-25
 
-<!-- 共用制度開始 source: src/kit v2026-12-24 — 到下方的結束標記為止由範本管理；專案只能加嚴或填空，要改回範本改再同步 -->
+<!-- 共用制度開始 source: src/kit v2026-12-24.1 — 到下方的結束標記為止由範本管理；專案只能加嚴或填空，要改回範本改再同步 -->
 ## 共用制度
 
 ### 協作目標
@@ -52,7 +52,7 @@
 4. 範本權威在 `src/kit/`。本檔共用制度標記間是 `src/kit/files/AGENTS.md.tmpl` 逐字副本，改範本後手動重貼，勿就地改。改 `src/kit/` 來源、`src/project_bootstrap/installer.py` 或 `tools/sync_project.py` 合併函式後，跑 `python3 -X utf8 tools/build_kit.py` 重生 `bootstrap.py`，來源與產物同 commit；勿手改 `bootstrap.py`，勿放回 `PROJECT-BOOTSTRAP.md`。[為什麼](docs/rationale.md#rule-1)
 5. `VERSION` 是發布的版本號：共用檔改動要發給各專案才跳；分支平常不跳，同步到已部署專案或發布前再跳。跳版後的部署內容須有 macOS 完整驗證與 Windows 部署驗證通過紀錄，才推 `main`、打標籤或同步。共用檔檔頭 `source:` 標記一律等於 `VERSION`，由 `tools/build_kit.py` 寫入，不手寫。
     - 擋不到：該發布卻沒跳版。[為什麼](docs/rationale.md#rule-2)
-6. 別處引用規則一律寫「共用規則 N」或「專用規則 N」，例外寫「例外 N」。[為什麼](docs/rationale.md#shared)
+6. 別處引用規則寫「共用規則 N」或「專用規則 N」，例外寫「例外 N」。[為什麼](docs/rationale.md#shared)
 7. 本 repo 僅在 macOS 修改與驗證；Windows 僅為部署驗證（`tools/verify_bootstrap.py --deployed`）或使用者批准的產品實測接棒，只提交結果與 `HANDOFF.md`。驗證入口是 `python3 -X utf8 tools/verify_bootstrap.py`（非 `verify_state.py`），自動決定快速或完整，`--full` 強制完整。接棒跑一次、只記不修：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`，接棒第一個指令就是它，不先讀別的檔。交棒與改約束文件的提交先跑 `--staged`，exit 0 才提交；其他中途提交不強制。`tools/repo_handoff.py` 的 `commit` 與 `handoff` 依此自動決定。
     - 擋不到：Windows 上直接用 git 提交別的檔；手動提交時忘了跑；完整驗證漏列會改變結果的檔。[為什麼](docs/rationale.md#rule-4)
 8. 跑 handoff-ab 或其他拿模型實測制度的批次之前，每批標明用途、情境、工具、平台與預計呼叫數，等使用者批准才跑；同一個決策的對照實測累計不超過 24 次呼叫，拆批不重設；只用訂閱額度；任一用量窗到 85% 就停，使用者逐批同意可放寬；不為制度維護常態並行多個 agent。
@@ -68,8 +68,8 @@
     - 擋不到：協作方式寫的指令或文件過期。[為什麼](docs/rationale.md#readme)
 4. 覆核：偏離共用規則 1 的「工作中」與專用規則 7 的 Windows 限制。說「覆核」時不寫「工作中」，只提交 `docs/check/` 的報告；push hook 擋就停下問使用者。
     - 擋不到：順手改報告以外的檔。[為什麼](docs/rationale.md#self-check)
-5. 接棒與交棒：偏離共用規則 1、15 的做法。Claude Code 上說「接棒」「交棒」即授權 `repo-handoff-turn.sh` 推標記、改名、結束該輪；照它的步驟一次回話做完，不開任務清單、不另收尾；它沒輸出就照 `takeover` 印的步驟。步驟叫你讀才讀 handoff skill。
-    - 擋不到：模型沒照步驟一次做完。[為什麼](docs/rationale.md#handoff-turn)
+5. 接棒與交棒：偏離共用規則 1、15 的做法。Claude Code 上說「接棒」「交棒」即授權 `repo-handoff-turn.sh` 推標記、改名、結束該輪；照它的步驟做完，不開任務清單、不另收尾；它沒輸出就照 `takeover` 印的步驟。步驟叫你讀才讀 handoff skill。
+    - 擋不到：模型沒照步驟做完。[為什麼](docs/rationale.md#handoff-turn)
 
 ### 按需讀取
 

@@ -4,7 +4,7 @@
 # 每則訊息都會觸發，所以先用字串篩掉無關的：不輸出任何東西、不起 Python，對話不會因此變長。
 payload=$(cat)
 case "$1:$payload" in
-  prompt:*接棒*|prompt:*交棒*|prompt:*u63a5*|prompt:*u4ea4*|title:*↗*|title:*u2197*) ;;
+  prompt:*接棒*|prompt:*交棒*|prompt:*u63a5*|prompt:*u4ea4*|title:*↗*|title:*u2197*|title:*㊣*|title:*u32a3*) ;;
   *) exit 0 ;;
 esac
 cd "$(dirname "$0")/../.." || exit 0
