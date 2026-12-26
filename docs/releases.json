@@ -369,5 +369,58 @@
     "command": "python -X utf8 tools/verify_bootstrap.py --deployed --quiet"
    }
   ]
+ },
+ {
+  "version": "2026-12-24.1",
+  "verified_commit": "ff2940c7c6db7dd087bd499a0238a1324b4ab2c7",
+  "tree": "d70dfb131e45a4cabdae3a7370045b2fe173194e",
+  "result": "通過",
+  "verdict": "判定：通過——範本驗證 85 項全部通過",
+  "verified_at": "2026-12-26T21:58:31+08:00",
+  "environment": {
+   "os": "Darwin 27.2.0 arm64",
+   "python": "3.15.2",
+   "git": "git version 2.54.0 (Apple Git-157)",
+   "bash": "GNU bash, version 3.2.57(1)-release (arm64-apple-darwin26)"
+  },
+  "command": "python3 -X utf8 tools/verify_bootstrap.py --full --quiet",
+  "bootstrap_sha256": "6cf1c7199626b26b9ecab5e536cddc293a96151f917cddc42b9b781be7ae8e8d",
+  "tag": "v2026-12-24.1",
+  "tagged_commit": "ff2940c7c6db7dd087bd499a0238a1324b4ab2c7",
+  "scope": "共用部分（範本與 bootstrap.py）在 environment 與 platforms 所列的環境；各專案的部署結果與專案差異另查",
+  "platforms": [
+   {
+    "platform": "macOS",
+    "scope": "完整驗證",
+    "bootstrap_sha256": "6cf1c7199626b26b9ecab5e536cddc293a96151f917cddc42b9b781be7ae8e8d",
+    "version": "2026-12-24.1",
+    "result": "通過",
+    "verdict": "判定：通過——範本驗證 85 項全部通過",
+    "verified_commit": "8b795a1483fd7d870635ad28aa36850d5639c380",
+    "verified_at": "2026-12-24T23:13:56+08:00",
+    "environment": {
+     "os": "Darwin 27.2.0 arm64",
+     "python": "3.15.2",
+     "git": "git version 2.54.0 (Apple Git-157)"
+    },
+    "command": "python3 -X utf8 tools/verify_bootstrap.py --full --quiet"
+   },
+   {
+    "platform": "Windows",
+    "scope": "部署驗證",
+    "bootstrap_sha256": "6cf1c7199626b26b9ecab5e536cddc293a96151f917cddc42b9b781be7ae8e8d",
+    "version": "2026-12-24.1",
+    "result": "通過",
+    "verdict": "判定：通過——部署驗證 18 項全部通過",
+    "verified_commit": "10554284f92cc7d9ae32be01f5894cc5efcb63ad",
+    "verified_at": "2026-12-25T08:04:22+08:00",
+    "environment": {
+     "os": "Windows 11 AMD64",
+     "python": "3.13.15",
+     "git": "git version 2.56.0.windows.3"
+    },
+    "command": "python -X utf8 tools/verify_bootstrap.py --deployed --quiet"
+   }
+  ]
  }
 ]
