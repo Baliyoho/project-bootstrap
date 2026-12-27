@@ -17,14 +17,13 @@
 
 ## 目前進度
 
-- `v2026-12-24.1` 已發布（2026-12-26，內容見 `CHANGELOG.md`），7 個已部署專案與 Mac 的全域 skill 都已更新；Windows 的全域 skill 還是 `2026-12-24`。
+- `v2026-12-24.1` 已發布（2026-12-26，內容見 `CHANGELOG.md`），7 個已部署專案、Mac 與 Windows 的全域 skill 都已更新，發布收尾完成。
 - 2026-12-24 自檢報告 `docs/check/checking-261224.md` 已結案；報告留在原處，封存等使用者說。
 - 2026-12-22 Mac Codex Desktop 0.179.0 空目錄單說「建制」未達成（1 次）：沒讀技能就詢問範圍。
 - 2026-12-25 對照外部同類專案，改了三件事（只改本 repo，範本沒動），做了什麼、收回什麼見 `docs/history.md` 同日那一筆。
 
 ## 未完成／下一步
 
-- **Windows 更新全域 skill**：在 Windows 接棒，先備份，再把 `src/kit/files/.bootstrap/handoff/` 六個範本去掉 `.tmpl` 蓋到 `~/.claude/skills/handoff/` 與 `~/.agents/skills/handoff/`，逐檔比對；發布 `2026-12-24.1` 只剩這一步。
 - Antigravity 不走交接程式（Q115 未達成，`experiments/handoff-ab/V4-RESULTS.md` 最後兩節）：跳開工標記改由 Q144 的 hook 在推送時擋；不讀 skill、不跑程式、檢查沒過仍推送還是限制。
 - 新交接（Q149、Q150，`AGENTS.md` 例外 5，只改本 repo）省量：2026-12-24 正式複測，總讀取接棒 −75%、交棒 −78%，留用（`experiments/handoff-efficiency/baseline.md` 最後一節）；出現「說交棒了其實沒有」或弄丟內容才退回舊做法（Q151）。可靠性（同目錄 `reliability.md`）：模型對照跑完，新版沒有比舊版差（已用 23／24 次，不再開批次）；真實使用要連續 5 輪沒出事，已到（連續 6 輪，其中兩輪有一邊在 Windows；AI 判的，使用者可改判），要不要搬到範本是 Q154。每次接棒仍看上一棒有沒有漏，記進該檔「第三層」；已記到 Mac 12.26.21 的接棒。
 
@@ -43,7 +42,7 @@
 - Windows 暫存都保留（12-18 現場與空目錄）：`%TEMP%` 下五個 `agy-*` 目錄與 `agy-out.txt`、`agy-err.txt`；`C:\tmp\` 下 `pb-agy-win-*`、`pb-cap-win-1218`、`pb-codex-d10-r4-win`、`pb-claude-d10-r4-win`、`pb-selftmp-1218`；repo 內 `dist/` 13 個舊檔，`.gitignore` 已不排除，改由本機 `.git/info/exclude` 擋。App 側欄 `WinApp*1217` 10 個、`WinApp*1218` 5 個是現場。
 - Windows `python3` 轉接：`~/bin/python3.exe` 是 `py.exe` 副本，`~/bin` 在使用者 PATH 最前面。撤銷：刪檔並從使用者 PATH 拿掉。
 - Windows Cua Driver 0.73.7：裝於 `%LOCALAPPDATA%\Programs\Cua\cua-driver\bin`（排程 running），Antigravity App 的 MCP 實測通過。
-- 全域 handoff 六檔（`~/.claude`、`~/.agents` 兩處）：Mac 是 `2026-12-24.1`（逐檔比對通過，舊版備份在 `~/handoff-backups/20261226-release-1224.1/`）；Windows 是 `2026-12-24`，待更新。兩台更早的備份也在各自的 `~/handoff-backups/`；Windows `~/.claude` 那份還留一個範本已沒有的 `reasons.md`，沒刪。MacBook Pro 舊版暫緩。
+- 全域 handoff 六檔（`~/.claude`、`~/.agents` 兩處）：Mac 與 Windows 都是 `2026-12-24.1`（逐檔比對通過；舊版備份 Mac 在 `~/handoff-backups/20261226-release-1224.1/`，Windows 在 `~/handoff-backups/20261227-release-1224.1/`）。兩台更早的備份也在各自的 `~/handoff-backups/`；Windows `~/.claude` 那份還留一個範本已沒有的 `reasons.md`，沒刪。MacBook Pro 舊版暫緩。
 - 7 個已部署專案：鍵鼠專案 2026-12-22 曾印 `NotConnected`，原因未查，2026-12-23、12-24、12-26 都印 `Connected`。`.3` 同步前的備份在各專案 `.git/pre-sync-20261218.3.tar`。
 - 部署清單 .git/deployed-projects.json 不提交。隔離環境見 experiments/handoff-ab/README.md。
 - Mac 的 Claude 自動記憶：4 則專案決定已搬進 repo、原處改成指路；3 則看來過期沒刪（`agents-two-part-structure`、`pending-cleanup-skill-kit`、`v4-reference-files-no-fix`），在等使用者說要不要刪。
