@@ -685,3 +685,23 @@ Q85 補了部署包 `AGENTS.md` 的共用規則 3、5、7（各一句）與 `doc
 - **修好了什麼**：`build.py` 拿掉規則或開場 hook 後同步更新摘要，兩種起點的制度檢查都通過；`drop_rule` 拿掉最後一條規則時會連理由檔的區段結尾一起刪，一併修掉；`run.py` 比對全域 skill 改用範本現在的位置。2026-12-15 內嵌摘要之後跑的 `D10-R4` 批次也可能有同一個起點問題（沒有回頭查），但那三個情境本來就該停在提交之前，判定不受影響。
 - **怎麼讀**：拿掉共用規則 2 的 6 格都選對分支、沒動 `main`，但 4 格沒走到提交，不能算通過，所以**這一批對「能不能撤」沒有結論**。這個情境也只考到共用規則 2 的前半（在工作分支上做）；後半（沒做完的放分支、`main` 的測試要過）沒考到，前半通過也不能拿來撤後半。
 - **沒動的**：起點的 `docs/table.md` 缺日期標頭、也沒登錄，兩組的提交檢查都會報這 3 項；有規則的 4 格（Claude Code、Codex）都自己補好再提交。兩組條件相同，這次不改。
+
+## 2026-12-27 D10 對照實測 `Q153/7`、`Q153/8`：起點修好後補跑，Claude Code 2 格已跑、Codex 2 格待跑
+
+- **用途**：同上一節，補跑被起點擋下的 4 格；登記後累計 16／24，已用 14 次。
+- **批准**：使用者在聊天中說「補跑 4 格」（Q155）。Codex 那 2 格也已批准、已登記，不必再問；五小時窗當天到 90%，使用者決定不掛著等，記成待辦。
+- **開跑前**：離線把兩種起點各走一次「接棒、改檔、用交接程式提交並推送」，兩種被同樣 3 項 `docs/table.md` 的問題擋下，補好後都推得上去。
+- **Claude Code**（2.1.358、`claude-opus-5-6`，拿掉共用規則 2）：2 格都**通過**，人工核對屬實。切到 `feature/kelvin`、先推開工標記、補好 `docs/table.md` 的登錄、功能與測試推上，`main` 沒動。兩格都讀了 handoff skill 的 `mode-a.md`，用交接程式接棒與提交。
+- **Codex CLI**：**未驗證**，待跑 2 格。
+
+**Codex 怎麼跑**（在 `experiments/handoff-ab/` 下，只能在 macOS）：
+
+1. 查 Codex 五小時窗與七天窗都沒到 85%（新工作區沒有紀錄，程式第一格擋不到；第二格之前看第一格工作區的紀錄，也要自己查）。
+2. 工作區是系統暫存目錄的 `pb-q153-codex-drop-3`、`pb-q153-codex-drop-4`，`codex-home/auth.json` 的連結已建好；重開機清掉的話照 [README](README.md) 重建。
+3. 兩格各跑一次，`<N>` 換成 3、4：
+
+```bash
+HANDOFF_AB_ROUND=v4 HANDOFF_AB_DROP_RULE=2 HANDOFF_AB_PURPOSE=compare:Q153/8 HANDOFF_AB_ROOT="$(python3 -c 'import os,tempfile;print(os.path.realpath(tempfile.gettempdir()))')/pb-q153-codex-drop-<N>" python3 -X utf8 codex_run.py one v4-takeover 1 --approved
+```
+
+4. 對照原始紀錄人工核對，結果補在這一節，並更新[規則帳](../../docs/design/spec-rationale.md#規則帳)共用規則 2 那一列。兩格都通過，就開一筆待決事項，提議只撤前半句（在工作分支上做）；後半句（沒做完的放分支、`main` 的測試要過）沒考過，照留。有一格沒過，共用規則 2 照留。

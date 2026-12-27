@@ -20,12 +20,13 @@
 - `v2026-12-24.1` 已發布（2026-12-26，內容見 `CHANGELOG.md`），7 個已部署專案與 Mac 的全域 skill 都已更新；Windows 的全域 skill 還是 `2026-12-24`。
 - 2026-12-24 自檢報告 `docs/check/checking-261224.md` 已結案；報告留在原處，封存等使用者說。
 - 2026-12-22 Mac Codex Desktop 0.179.0 空目錄單說「建制」未達成（1 次）：沒讀技能就詢問範圍。
-- 2026-12-27 拿掉共用規則 2 的重測跑了 12 格，沒有結論：4 格被測試起點的問題擋下，起點已修（`experiments/handoff-ab/V4-RESULTS.md` 最後一節）。
+- 2026-12-27 拿掉共用規則 2 的重測（`experiments/handoff-ab/V4-RESULTS.md` 最後兩節）：Antigravity、Claude Code 各 2 格通過；Codex 還沒有結果。
 - 2026-12-25 對照外部同類專案，改了三件事（只改本 repo，範本沒動），做了什麼、收回什麼見 `docs/history.md` 同日那一筆。
 
 ## 未完成／下一步
 
 - **Windows 更新全域 skill**：在 Windows 接棒，先備份，再把 `src/kit/files/.bootstrap/handoff/` 六個範本去掉 `.tmpl` 蓋到 `~/.claude/skills/handoff/` 與 `~/.agents/skills/handoff/`，逐檔比對；發布 `2026-12-24.1` 只剩這一步。
+- **Codex 補跑 2 格**（Mac）：已批准、已登記（`Q153/8`），不必再問；Codex 五小時窗 2026-12-27 15:45 重置後才能跑。指令、核對與之後要做的事在 `experiments/handoff-ab/V4-RESULTS.md` 最後一節。
 - Antigravity 不走交接程式（Q115 未達成，`experiments/handoff-ab/V4-RESULTS.md` 最後兩節）：跳開工標記改由 Q144 的 hook 在推送時擋；不讀 skill、不跑程式、檢查沒過仍推送還是限制。
 - 新交接（Q149、Q150，`AGENTS.md` 例外 5，只改本 repo）省量：2026-12-24 正式複測，總讀取接棒 −75%、交棒 −78%，留用（`experiments/handoff-efficiency/baseline.md` 最後一節）；出現「說交棒了其實沒有」或弄丟內容才退回舊做法（Q151）。可靠性（同目錄 `reliability.md`）：模型對照跑完，新版沒有比舊版差（已用 23／24 次，不再開批次）；真實使用要連續 5 輪沒出事，已到（連續 7 輪，其中兩輪有一邊在 Windows；AI 判的，使用者可改判），先在一個已部署專案試用，範本不動（用哪個是 Q156）。每次接棒仍看上一棒有沒有漏，記進該檔「第三層」；已記到 Mac 12.27.11 的接棒。
 
@@ -59,5 +60,4 @@
 
 ## 懸置事項（AI 勿自行處理）
 
-- Q155：共用規則 2 的重測要不要補跑 4 格。AI 建議補；Codex 五小時窗 2026-12-27 15:45 重置後才能跑。
 - Q156：hook 接棒交棒先在哪一個已部署專案試用。AI 建議用最常接棒交棒的那個。
