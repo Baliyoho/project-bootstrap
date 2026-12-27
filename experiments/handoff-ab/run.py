@@ -87,7 +87,7 @@ def preflight(root, quiet=False):
             problems.append('空家目錄裡出現了 .claude：%s' % env['HOME'])
     elif os.path.isdir(home_skill):
         # 真家目錄模式：完整組的開場 hook 會拿它跟專案那份比，不同就多印一段警告。
-        kit = build.REPO / 'src' / 'kit' / 'files' / '.claude' / 'skills' / 'handoff'
+        kit = build.REPO / 'src' / 'kit' / 'files' / '.bootstrap' / 'handoff'      # .claude/skills/handoff 只剩指標檔
         for name in SKILL_FILES:
             mine, theirs = os.path.join(home_skill, name), kit / (name + '.tmpl')
             if not os.path.exists(mine) or pathlib.Path(mine).read_text(encoding='utf-8') != theirs.read_text(encoding='utf-8'):

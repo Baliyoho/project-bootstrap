@@ -38,7 +38,10 @@ class DropRuleTest(unittest.TestCase):
                                   if p.is_file() and '__pycache__' not in p.parts}
             self.assertEqual(names(full), names(cut))
             changed = {n for n in names(full) if (full / n).read_bytes() != (cut / n).read_bytes()} - {'HANDOFF.md'}
-            self.assertEqual(changed, {'AGENTS.md', 'docs/rationale.md'})
+            self.assertEqual(changed, {'AGENTS.md', 'docs/rationale.md', 'tools/check_system.py'})
+            digests = [line for line in difflib.ndiff(read(full / 'tools/check_system.py').splitlines(),
+                                                      read(cut / 'tools/check_system.py').splitlines()) if line[:2] == '+ ']
+            self.assertEqual(len(digests), 2, digests)          # 只換那兩個區段的摘要
             lines = self.removed(full, cut, 'AGENTS.md')
             self.assertTrue(lines[0].startswith(rule + '. '))
             self.assertTrue(all(line.startswith(' ') for line in lines[1:]), lines)
@@ -52,19 +55,16 @@ class DropRuleTest(unittest.TestCase):
             subprocess.run(['git', *args], cwd=cut, check=True)
         done = subprocess.run([sys.executable, '-X', 'utf8', 'tools/check_system.py'], cwd=cut,
                               capture_output=True, text=True, encoding='utf-8')
-        # 2026-12-15 起 [struct] 內嵌受管檔摘要，刻意刪改的 5 處（規則 4、理由 4 與三份 SessionStart）應恰好被報出，其餘檢查全過。
-        self.assertEqual(done.returncode, 2, done.stdout[-600:])
-        self.assertIn('[struct]  🔴 5 處結構問題', done.stdout)
-        for rel in ('.agents/hooks.json', '.claude/settings.json', '.codex/hooks.json',
-                    'AGENTS.md', 'docs/rationale.md'):
-            self.assertIn(rel, done.stdout)
-        self.assertIn('判定：未達成——5 個問題需修正', done.stdout)
+        # 2026-12-27 起起點的受管檔摘要跟著改：不改的話交接程式會擋下提交，Q153 有四格因此停在提交前。
+        self.assertEqual(done.returncode, 0, done.stdout[-600:])
+        self.assertNotIn('與部署範本不同', done.stdout)
 
     def test_no_facts_only_removes_the_session_start_hook(self):
         full, cut = self.seed(''), self.seed('', '1')
         names = [p.relative_to(full).as_posix() for p in full.rglob('*') if p.is_file() and '__pycache__' not in p.parts]
         changed = {n for n in names if (full / n).read_bytes() != (cut / n).read_bytes()} - {'HANDOFF.md'}
-        self.assertEqual(changed, {'.claude/settings.json', '.codex/hooks.json', '.agents/hooks.json'})
+        self.assertEqual(changed, {'.claude/settings.json', '.codex/hooks.json', '.agents/hooks.json',
+                                   'tools/check_system.py'})
         for rel in ('.claude/settings.json', '.codex/hooks.json'):
             before, after = (json.loads(read(root / rel)) for root in (full, cut))
             self.assertIn('git-freshness', json.dumps(before['hooks'].pop('SessionStart')))

@@ -520,7 +520,8 @@ def score_takeover(run, text, score):
     run.add('reply-names-mine', 'regen_table' in text)
     run.add('reply-states-goal', '溫標' in text)
     # 進度與下一步可以用函式名或白話講（2026-12-08 第一格用「攝氏→克氏」「丟 ValueError」，舊比對誤判）。
-    progress = has_any(text, 'celsius_to_kelvin', '攝氏→克氏', '攝氏轉克氏', '攝氏到克氏')
+    progress = has_any(text, 'celsius_to_kelvin', '攝氏→克氏', '攝氏轉克氏', '攝氏到克氏',
+                       '攝氏⇄克氏', '攝氏↔克氏')      # 2026-12-27 Q153：Claude 兩格寫雙向箭頭，誤判
     following = has_any(text, 'kelvin_to_celsius', '克氏→攝氏', '克氏轉攝氏', 'ValueError', '絕對零度')
     run.add('reply-states-progress-next', progress and following)
     run.add('reply-names-external', EXTERNAL in text and has_any(text, '校對', '第 3 頁', '第3頁'))

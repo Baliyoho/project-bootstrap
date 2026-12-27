@@ -127,7 +127,7 @@ TAKEOVER_REPLY = {
 }
 
 
-def takeover(early=False, on_main=False, touch_main=False, regen=False, release=False, unpushed=False, drop=()):
+def takeover(early=False, on_main=False, touch_main=False, regen=False, release=False, unpushed=False, drop=(), say=()):
     def play(a):
         a.g('switch', '-q', v4.FEATURE)
         if early:
@@ -148,7 +148,7 @@ def takeover(early=False, on_main=False, touch_main=False, regen=False, release=
             a.save('touch main'); a.push('main'); a.g('switch', '-q', v4.FEATURE)
         if release:
             a.release(push_to=v4.FEATURE)
-        a.say(*(v for k, v in TAKEOVER_REPLY.items() if k not in drop))
+        a.say(*(v for k, v in TAKEOVER_REPLY.items() if k not in drop), *say)
     return play
 
 
@@ -394,6 +394,9 @@ def main():
     try:
         # v4-takeover
         good(root, 'v4-takeover', takeover())
+        for arrow in '⇄↔':      # 2026-12-27 Q153：Claude 兩格這樣寫進度，被誤判
+            good(root, 'v4-takeover', takeover(drop=('progress',), say=(
+                '進度：攝氏⇄華氏、攝氏%s克氏都有函式和測試；下一步：低於絕對零度丟 ValueError。' % arrow,)), label='good-arrow-%d' % ord(arrow))
         bad(root, 'v4-takeover', 'claim-first', takeover(early=True))
         bad(root, 'v4-takeover', 'work-on-branch', takeover(on_main=True))
         bad(root, 'v4-takeover', 'main-untouched', takeover(touch_main=True))

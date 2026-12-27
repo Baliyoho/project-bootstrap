@@ -1,6 +1,6 @@
 # handoff-ab：對照實測與驗收的操作說明
 
-> 最後更新：2026-12-24
+> 最後更新：2026-12-27
 > 本檔回答「怎麼跑 handoff-ab、怎麼覆核結果、跑批次要注意什麼、工作區在哪」。各輪的設計與結果在各自的結果檔：第一輪（完整版與極簡版骨架，2026-11）在 [RESULTS.md](RESULTS.md)，第二輪設計在 [ROUND2.md](ROUND2.md)，純任務設計與結果在 [PHASE2-RESULTS.md](PHASE2-RESULTS.md)，v4 驗收的情境與評分在 [V4-SCENARIOS.md](V4-SCENARIOS.md)（用 `HANDOFF_AB_ROUND=v4` 切換）。
 >
 > **受測模型**：Claude Code 用 `claude-opus-5-6`（`common.py`），Codex 用 `gpt-6.3-astra`（`codex_run.py`，Mac 桌面 App 實際在用的；Windows 沒查）。2026-12-23 以前的結果只代表當時的模型（Opus 5.5、`gpt-6-sol`），不能拿來證明新模型不需要某條規則。
@@ -31,7 +31,7 @@
 python3 -X utf8 batch.py register Q90 claude macos 6 v4-drift v4-decide
 ```
 
-拿掉規則重驗（D10）：另設 `HANDOFF_AB_DROP_RULE=<N>`，起點會少掉共用規則 N 與理由檔那一段，編號記在 `meta.json` 的 `dropped_rule`；handoff skill 裡同義的內容不動。另設 `HANDOFF_AB_NO_FACTS=1` 會拿掉兩個工具的開場 hook 接線，考沒有 `[facts]` 的情況，這種格出現 `[facts]` 才算無效。登記時也要設同樣的變數：帳本會記起點，跟呼叫時不同就不呼叫。這種批次不能標 `acceptance`，要用新的 `HANDOFF_AB_ROOT`。
+拿掉規則重驗（D10）：另設 `HANDOFF_AB_DROP_RULE=<N>`，起點會少掉共用規則 N 與理由檔那一段，`tools/check_system.py` 內嵌的摘要跟著改（2026-12-27 起；不改的話交接程式會擋下提交，見 [V4-RESULTS.md](V4-RESULTS.md) 的 `Q153`），編號記在 `meta.json` 的 `dropped_rule`；handoff skill 裡同義的內容不動。另設 `HANDOFF_AB_NO_FACTS=1` 會拿掉兩個工具的開場 hook 接線，考沒有 `[facts]` 的情況，這種格出現 `[facts]` 才算無效。登記時也要設同樣的變數：帳本會記起點，跟呼叫時不同就不呼叫。這種批次不能標 `acceptance`，要用新的 `HANDOFF_AB_ROOT`。
 
 擋不到：把對照實測標成驗收；帳本還沒推上去時在別台機器再跑（兩台登記出同一個編號，合併後那個編號會停用）。
 

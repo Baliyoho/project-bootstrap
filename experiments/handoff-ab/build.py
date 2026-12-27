@@ -95,7 +95,7 @@ def drop_rule(seed, number):
     handoff skill 裡同義的內容不動：考的是入口那一條能不能撤。"""
     for rel, head, pattern in (
             ('AGENTS.md', '### 共用規則\n', r'(?m)^%d\. .*\n(?:[ \t]+\S.*\n)*' % number),
-            ('docs/rationale.md', '', r'(?ms)^### 共用規則 %d：.*?(?=^#{1,3} |\Z)' % number)):
+            ('docs/rationale.md', '', r'(?ms)^### 共用規則 %d：.*?(?=^#{1,3} |^<!-- |\Z)' % number)):
         text = read(seed / rel)
         start = text.index(head) + len(head)
         end = text.find('\n#', start) if head else len(text)
@@ -103,6 +103,36 @@ def drop_rule(seed, number):
         if hits != 1:
             raise RuntimeError('%s 裡共用規則 %d 的命中數是 %d（要剛好 1）' % (rel, number, hits))
         write_lf(seed / rel, text[:start] + part + text[end:])
+
+
+def refresh_managed(seed):
+    """把起點 tools/check_system.py 內嵌的受管檔摘要改成跟刻意改過的內容一致。
+
+    不改的話，交接程式的提交檢查會報「與部署範本不同」而擋下提交，受測者停在那裡，看起來像少了規則才失敗
+    （2026-12-27，Q153 的 Claude Code 與 Codex 四格）。"""
+    path = seed / 'tools' / 'check_system.py'
+    text = read(path)
+    spec = importlib.util.spec_from_loader('seed_check_system', loader=None)
+    checker = importlib.util.module_from_spec(spec)
+    checker.__file__ = str(path)
+    exec(compile(text, str(path), 'exec'), checker.__dict__)        # 不用 import：免得在起點留下 __pycache__
+    managed = json.loads(json.dumps(checker.MANAGED))
+    for rel, entry in managed.items():
+        if not (seed / rel).is_file():
+            continue
+        content = read(seed / rel)
+        if 'whole' in entry:
+            entry['whole'] = checker.fingerprint(content)
+        for name in entry.get('regions', {}):
+            entry['regions'][name] = checker.fingerprint(checker.region_text(content, name))
+        if 'keys' in entry:
+            current = checker.wiring_parts(content, entry['keys'])
+            entry['parts'] = {key: current.get(key, []) for key in entry['parts']}
+    data = json.dumps(managed, ensure_ascii=False, indent=2)
+    text, hits = re.subn(r'^MANAGED = \{(?:\n.*?^)?\}$', lambda _: 'MANAGED = ' + data, text, flags=re.M | re.S)
+    if hits != 1:
+        raise RuntimeError('check_system.py 的 MANAGED 命中數是 %d（要剛好 1）' % hits)
+    write_lf(path, text)
 
 
 def assemble(seed, arm):
@@ -125,6 +155,8 @@ def assemble(seed, arm):
             drop_rule(seed, dropped_rule())
         if no_facts():
             unhook_start(seed)
+        if dropped_rule() or no_facts():
+            refresh_managed(seed)
     else:
         skeleton = []
         base = HERE / 'minimal'
