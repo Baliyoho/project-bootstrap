@@ -17,7 +17,7 @@
 
 ## 目前進度
 
-- `v2026-12-24.1` 已發布（2026-12-26，內容見 `CHANGELOG.md`），Mac 與 Windows 的全域 skill 都已更新。已部署專案共 10 個：9 個是最新版（其中 2 個 2026-12-28 補同步），記帳專案還是 `2026-12-18.4`。
+- `v2026-12-24.1` 已發布（2026-12-26，內容見 `CHANGELOG.md`），10 個已部署專案（其中 3 個 2026-12-28 補同步）、Mac 與 Windows 的全域 skill 都已更新，發布收尾全部做完。
 - 2026-12-24 自檢報告 `docs/check/checking-261224.md` 已結案；報告留在原處，封存等使用者說。
 - 2026-12-22 Mac Codex Desktop 0.179.0 空目錄單說「建制」未達成（1 次）：沒讀技能就詢問範圍。
 - 2026-12-27 拿掉共用規則 2 的重測（`experiments/handoff-ab/V4-RESULTS.md` 最後兩節）：三個工具各 2 格都通過，已用 16／24 次；前半句決定撤，條文還沒改。
@@ -30,7 +30,6 @@
   - 必做：沒有。全域 skill 2026-12-27 已更新到 `2026-12-24.1`、逐檔比對過，不要重做；`fix/selfcheck-template` 已併進 `main`。
   - 自動換分支：通過（2026-12-28 11:04，Windows 第一次真實跑）。本機停在已併入、落後的 `fix/selfcheck-template`，接棒印出 `[branch] 已從 fix/selfcheck-template 換到 main` 並快轉 56 個 commit，標記推在 `main`。「分支跟 `main` 同一個 commit」這次沒遇到，在 Windows 仍未驗證。
   - 使用者說要才做：[路線圖](docs/roadmap.md#長期未驗證)裡 Windows 還沒驗的，主要是各專案同步後在 Windows 上的執行、三個工具的新對話有沒有載入新版全域 skill、新的推送前 hook 真的擋一次（Q144，實推要先批准）。
-- **記帳專案待同步**（Mac）：2026-12-28 有 Codex CLI 在做、有未提交的檔，等它交棒後照 [sync-projects](.claude/skills/sync-projects/SKILL.md) 同步到 `2026-12-24.1` 並確認。
 - **下次改範本時一起做**：撤掉共用規則 2 的前半句，不單獨發版；要改哪些檔見 `docs/design/implementation.md`「暫緩與另案」。改版前條文照舊有效，不要先刪 `AGENTS.md` 那一句。
 - Antigravity 不走交接程式（Q115 未達成，`experiments/handoff-ab/V4-RESULTS.md` 2026-12-19 兩節）：跳開工標記改由 Q144 的 hook 在推送時擋；不讀 skill、不跑程式、檢查沒過仍推送還是限制。
 - 新交接（Q149、Q150，`AGENTS.md` 例外 5，只改本 repo）省量：2026-12-24 正式複測，總讀取接棒 −75%、交棒 −78%，留用（`experiments/handoff-efficiency/baseline.md` 最後一節）；出現「說交棒了其實沒有」或弄丟內容才退回舊做法（Q151）。可靠性（同目錄 `reliability.md`）：模型對照跑完，新版沒有比舊版差（已用 23／24 次，不再開批次）；真實使用要連續 5 輪沒出事，2026-12-27 到過 8 輪，2026-12-28 因 Windows 的成果停在分支、`main` 的待辦過期，重算為 0，之後連續 2 輪沒出事（AI 判的，使用者可改判），搬到已部署專案的試用暫緩，使用者說要試才開。每次接棒仍看上一棒有沒有漏，記進該檔「第三層」；已記到 Mac 12.28.11 的接棒。
