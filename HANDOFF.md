@@ -52,7 +52,7 @@
 - Windows `python3` 轉接：`~/bin/python3.exe` 是 `py.exe` 副本，`~/bin` 在使用者 PATH 最前面。撤銷：刪檔並從使用者 PATH 拿掉。
 - Windows Cua Driver 0.73.7：裝於 `%LOCALAPPDATA%\Programs\Cua\cua-driver\bin`（排程 running），Antigravity App 的 MCP 實測通過。
 - 全域 handoff 六檔（`~/.claude`、`~/.agents` 兩處）：Mac 是 `2026-12-24.1`（逐檔比對通過，舊版備份在 `~/handoff-backups/20261226-release-1224.1/`）；Windows 也是 `2026-12-24.1`（同樣比對通過，備份在 `~/handoff-backups/20261227-release-1224.1/`）。兩台更早的備份也在各自的 `~/handoff-backups/`；Windows `~/.claude` 那份還留一個範本已沒有的 `reasons.md`，沒刪。MacBook Pro 舊版暫緩。
-- 已部署專案 10 個：2026-12-19 之後新裝的 3 個原本沒登記進清單，所以 12-26 發布時漏同步，2026-12-28 已補登記；2026-12-28 同步的文獻專案留有 2 份沒追蹤的文件，待使用者在該專案決定。鍵鼠專案 2026-12-22 曾印 `NotConnected`，原因未查，2026-12-23、12-24、12-26 都印 `Connected`。`.3` 同步前的備份在原本 7 個專案的 `.git/pre-sync-20261218.3.tar`。
+- 已部署專案 10 個：2026-12-19 之後新裝的 3 個原本沒登記進清單，所以 12-26 發布時漏同步，2026-12-28 已補登記。鍵鼠專案 2026-12-22 曾印 `NotConnected`，原因未查，2026-12-23、12-24、12-26 都印 `Connected`。`.3` 同步前的備份在原本 7 個專案的 `.git/pre-sync-20261218.3.tar`。
 - 部署清單 .git/deployed-projects.json 不提交。隔離環境見 experiments/handoff-ab/README.md。
 - Mac 的 Claude 自動記憶：4 則專案決定已搬進 repo、原處改成指路；3 則過期的 2026-12-28 經使用者同意刪掉，沒有待辦。
 
