@@ -1,7 +1,7 @@
 # HANDOFF — 工作交接狀態
 
-- **交接時間**：2026-12-28 11:15（+08）
-- **交棒者**：Claude Code／Windows（實測接棒自動換回 `main`，沒動其他東西）
+- **交接時間**：2026-12-28 15:52（+08）
+- **交棒者**：Claude Code／Mac（補同步 3 個漏登記的專案、補記可靠性紀錄）
 
 ## 任務目標
 
@@ -11,7 +11,7 @@
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：無。
-- **工作中**：Mac ／ Claude Code ／ ㊣　12.28.11｜待指派｜工作中｜交棒0次（開工 2026-12-28 11:17 +08）
+- **工作中**：無（已交棒）
 - **骨架版本**：`2026-12-24.1`
 - 本機能力：Mac mini：Python 3.15.2、uv、.venv、Codex CLI 0.174.0、agy CLI 1.5.25；Claude Code CLI 2.1.358 只在 App 內（`CLAUDE_CODE_EXECPATH`），handoff-ab 的 `claude-config` 登入到 2027-01-08。MacBook Pro：Python 3.13.7、Codex CLI 0.177.4 上次未登入。Windows 11：python 3.13.15，`python3` 由轉接檔提供（見 repo 外成果），Codex CLI 0.174.0，agy CLI 1.6.0。
 
@@ -51,15 +51,14 @@
 - Windows `python3` 轉接：`~/bin/python3.exe` 是 `py.exe` 副本，`~/bin` 在使用者 PATH 最前面。撤銷：刪檔並從使用者 PATH 拿掉。
 - Windows Cua Driver 0.73.7：裝於 `%LOCALAPPDATA%\Programs\Cua\cua-driver\bin`（排程 running），Antigravity App 的 MCP 實測通過。
 - 全域 handoff 六檔（`~/.claude`、`~/.agents` 兩處）：Mac 是 `2026-12-24.1`（逐檔比對通過，舊版備份在 `~/handoff-backups/20261226-release-1224.1/`）；Windows 也是 `2026-12-24.1`（同樣比對通過，備份在 `~/handoff-backups/20261227-release-1224.1/`）。兩台更早的備份也在各自的 `~/handoff-backups/`；Windows `~/.claude` 那份還留一個範本已沒有的 `reasons.md`，沒刪。MacBook Pro 舊版暫緩。
-- 已部署專案 10 個：2026-12-19 之後新裝的 3 個原本沒登記進清單，所以 12-26 發布時漏同步，2026-12-28 已補登記。鍵鼠專案 2026-12-22 曾印 `NotConnected`，原因未查，2026-12-23、12-24、12-26 都印 `Connected`。`.3` 同步前的備份在原本 7 個專案的 `.git/pre-sync-20261218.3.tar`。
+- 已部署專案 10 個：2026-12-19 之後新裝的 3 個原本沒登記進清單，所以 12-26 發布時漏同步，2026-12-28 已補登記並同步（清單舊版備份 `.git/deployed-projects.json.bak-20261228`）。其中 3 個專案的新版只在各自的工作分支，`main` 要等它們合併。鍵鼠專案 2026-12-22 曾印 `NotConnected`，原因未查，2026-12-23、12-24、12-26 都印 `Connected`。`.3` 同步前的備份在原本 7 個專案的 `.git/pre-sync-20261218.3.tar`。
 - 部署清單 .git/deployed-projects.json 不提交。隔離環境見 experiments/handoff-ab/README.md。
-- Mac 的 Claude 自動記憶：4 則專案決定已搬進 repo、原處改成指路；3 則過期的 2026-12-28 經使用者同意刪掉，沒有待辦。
 
 ## 專案驗證與期望快照
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
 - 已發布版 `v2026-12-24.1`（標籤指 `ff2940c`）部署內容 `6cf1c7199626`：macOS 完整驗證 85／85（2026-12-28 改接棒程式後對 `main` 重跑，部署內容沒變，沒寫進 `docs/deploy-verified.json`），提醒 1 項（歷史配對）；全套停用證明 101 筆全部有效（2026-12-25；2026-12-26 改了「本 repo 協作文件」的放行清單，該項 3 筆重跑有效；範本或檢查程式再改就要重跑，約 70 分鐘，先看背景有沒有另一份在跑）；Windows 部署驗證 18／18（2026-12-25）。
-- 交棒提交的驗證（`handoff` 自動填，不手寫）：Windows 2026-12-28 11:15（+08），`--staged` 判定：通過——交接文件檢查，其他項目沒查（1 秒）
+- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-28 15:52（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；範本測試沿用本機 2026-12-28 15:41 +0800 的完整驗證（輸入與環境相同）（1 秒）
 - 未驗證（長期的在[路線圖](docs/roadmap.md#長期未驗證)，碰到那件事、發布或自檢時才讀）：
   - 對話壓縮後交棒，hook 附原始紀錄給模型核對（2026-12-25 加）：hook 自動附上這一步還沒在真實交棒跑過。2026-12-27 那次交棒壓縮過，但 hook 因標記掛在另一條分支先擋下、沒附；改由模型手動呼叫同一支函式取出，核對沒漏。
 
