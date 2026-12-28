@@ -17,7 +17,7 @@ takeover：fetch 一次，印 git 狀態、origin 上的 HANDOFF.md 全文與「
   fetch 失敗是 3，這時沒跑驗證器。判讀與要不要停下來交給 AGENTS.md 共用規則 3、4。
   --claim：工作樹乾淨、本機沒有領先、origin 上的「工作中」是空的時候，先換到「工作分支」寫的分支並快轉到 origin
   （只用 git switch 與 merge --ff-only），用快轉後的程式從頭跑一次；換不過去就停。停在已完全併入 main 的分支上時，
-  換到 main（main 寫了別的「工作分支」就換到那條）；main 有人在做就停、不換（Q152）。其他情形不動，照上面停下。
+  換到 main（main 寫了別的「工作分支」就換到那條；跟 main 同一個 commit 的也算）；main 有人在做就停、不換（Q152）。其他情形不動，照上面停下。
   驗證器跑完（不論結果，接棒驗證只記錄不修）且 origin 上的「工作中」是「無（已交棒）」時，把那一行改成
   「<給的字>（開工 <當下時間>）」，只提交 HANDOFF.md 並 push，不跑驗證器（專用規則 7）。origin 上是別人就停、不寫。
   寫成功後印 [next]：改 session 名跟接棒回報同一次送出，不要為了改名多回一次話；另印交棒步驟（AGENTS.md 例外 5），
@@ -60,6 +60,7 @@ import deploy_records  # noqa: E402
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 STOP = 3
 SETTLED = 'REPO_HANDOFF_SETTLED'     # 接棒換過分支或快轉過、正在重跑；一次接棒只換一次，不來回跳
+rerun = False      # main() 讀完就從環境拿掉：留著會傳進驗證器，測試套件裡的接棒跟著誤判（2026-12-28）
 QUESTIONS = 'docs/design/open-questions.md'
 MAIN = 'main'
 WINDOWS = os.name == 'nt'
@@ -230,9 +231,9 @@ def work_branch(text):
 def after_merge(branch):
     """branch 已完全併進 origin/main 時該去哪條分支（main 的「工作分支」，寫「無」就是 main）；
     還沒併、main 指定的就是 branch、或讀不到 main 的 HANDOFF.md 時回傳 None（Q152）。
-    跟 main 停在同一個 commit 的不算：可能是剛開、還沒有自己的 commit 的分支。"""
+    跟 main 停在同一個 commit 時兩邊的 HANDOFF.md 一樣，照樣看「工作分支」：剛開的分支要先寫上去才會留著（2026-12-28）。"""
     ours, main = 'origin/' + branch, 'origin/' + MAIN
-    if branch == MAIN or git('merge-base', '--is-ancestor', ours, main).returncode or out('rev-parse', ours) == out('rev-parse', main):
+    if branch == MAIN or git('merge-base', '--is-ancestor', ours, main).returncode:
         return None
     done = git('show', 'origin/%s:HANDOFF.md' % MAIN)
     target = MAIN if done.returncode else work_branch(done.stdout) or MAIN
@@ -257,7 +258,7 @@ def settle(branch, behind, ahead, dirty):
         if target:
             wanted, why = target, '%s 已併入 %s' % (branch, MAIN)
     if wanted and wanted != branch:
-        if os.environ.get(SETTLED):
+        if rerun:
             print('[branch] 停：已經換到 %s，它的 HANDOFF.md 又把「工作分支」寫成 %s；沒寫開工標記' % (branch, wanted))
             return None
         switched = git('switch', '--quiet', wanted)
@@ -725,9 +726,11 @@ def main():
     h.add_argument('--edit', help='套用到 HANDOFF.md 的改法：檔名，或 - 表示 stdin')
     h.add_argument('files', nargs='*')
     args = parser.parse_args()
+    global rerun
+    rerun = bool(os.environ.pop(SETTLED, None))
     lock = None
     # 只讀的接棒不用鎖；換過分支後重跑的那支，鎖還在叫它的那支手上。
-    if not (args.cmd == 'takeover' and args.claim is None) and not os.environ.get(SETTLED):
+    if not (args.cmd == 'takeover' and args.claim is None) and not rerun:
         lock = hold_folder()
         if lock is None:
             print('[lock] 停：同一個資料夾有另一支接棒、提交或交棒程式正在跑；沒有改任何東西，等它結束再重跑')

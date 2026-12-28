@@ -227,6 +227,7 @@ class MissedStepTests(unittest.TestCase):
     def test_claim_left_on_another_branch_blocks_the_handoff(self):
         case = self.case
         case.git('switch', '-q', '-c', 'feat')
+        case.git('commit', '-q', '--allow-empty', '-m', 'own')     # 跟 main 同一個 commit 會自動回 main
         case.git('push', '-q', '-u', 'origin', 'feat')
         title = case.say('接棒')['sessionTitle']
         case.git('switch', '-q', 'main')

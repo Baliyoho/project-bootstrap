@@ -35,7 +35,7 @@
 
 ## 地雷與注意事項
 
-- 本機停在跟 `main` 同一個 commit 的分支上時，接棒不會自動換到 `main`，之後的提交都留在那條分支、`main` 看不到（2026-12-27 Windows 發生過）。發布或併完分支後，另一台接棒前先 `git switch main`；看到 `HANDOFF.md` 說別台還沒做，先 `git branch -r --no-merged origin/main` 查有沒有沒併的成果。
+- 剛開的分支要先把名字寫進「工作分支」並推上，否則接棒會自動換回 `main`（2026-12-28 改，Windows 上還沒實測）。看到 `HANDOFF.md` 說別台還沒做，先 `git branch -r --no-merged origin/main` 查有沒有沒併的成果。
 - origin 的 `codex/bootstrap-download` 已併入 `main`，但「工作中」還留著 Mac 12.23.09，是殘留。
 - 重跑 `takeover` 時改了主題，交棒 hook 會說標記不是自己的；確認是自己推的才照做。
 - 沒人「工作中」時，覆核報告的推送會被 push hook 擋（例外 4）：停下問使用者，可先接棒再推。

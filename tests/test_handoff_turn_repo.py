@@ -202,6 +202,7 @@ class HandoffTurnTests(unittest.TestCase):
 
     def test_after_clear_on_another_branch_says_where_the_claim_is(self):
         self.git('switch', '-q', '-c', 'feat')
+        self.git('commit', '-q', '--allow-empty', '-m', 'own')     # 跟 main 同一個 commit 會自動回 main
         self.git('push', '-q', '-u', 'origin', 'feat')
         self.say('接棒', host='local_a')
         self.git('switch', '-q', 'main')

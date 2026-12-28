@@ -28,6 +28,8 @@ log = os.environ['FAKE_VERIFY_LOG']
 n = len(open(log).read().splitlines()) if os.path.exists(log) else 0
 open(log, 'a').write(' '.join(sys.argv[1:]) + '\\n')
 print('判定：假的')
+if 'REPO_HANDOFF_SETTLED' in os.environ:     # 換過分支的記號傳進驗證器，測試套件會誤報（2026-12-28）
+    sys.exit('REPO_HANDOFF_SETTLED 漏進驗證器')
 codes = os.environ.get('FAKE_VERIFY_EXIT', '0').split(',')
 sys.exit(int(codes[min(n, len(codes) - 1)]))
 '''
@@ -308,6 +310,25 @@ class RepoHandoffTests(unittest.TestCase):
         self.assertEqual(self.where(), 'main')
         self.assertIn(ME, self.git(self.origin, 'show', 'main:HANDOFF.md'))
         self.assertEqual(self.git(self.origin, 'rev-parse', 'feat/done'), before)
+
+    def test_takeover_claim_at_the_same_commit_as_main_follows_the_work_branch(self):
+        """分支跟 main 停在同一個 commit：HANDOFF.md 沒寫工作分支就回 main，寫了這條就留著（2026-12-28）。"""
+        for row, place in (('無。', 'main'), ('`feat/same`', 'feat/same')):
+            with self.subTest(row=row):
+                self.git(self.work, 'switch', '-q', 'main')
+                (self.work / 'HANDOFF.md').write_text('- **工作分支**：%s\n- **工作中**：無（已交棒）\n' % row,
+                                                      encoding='utf-8')
+                self.git(self.work, 'commit', '-qam', 'same')
+                self.git(self.work, 'push', '-q', 'origin', 'main')
+                self.git(self.work, 'switch', '-q', '-C', 'feat/same')
+                self.git(self.work, 'push', '-q', '--force', 'origin', 'feat/same')
+                other = 'feat/same' if place == 'main' else 'main'
+                before = self.git(self.origin, 'rev-parse', other)
+                done = self.run_tool('takeover', '--claim', ME)
+                self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+                self.assertEqual(self.where(), place)
+                self.assertIn(ME, self.git(self.origin, 'show', place + ':HANDOFF.md'))
+                self.assertEqual(self.git(self.origin, 'rev-parse', other), before)
 
     def test_takeover_claim_on_a_merged_branch_follows_mains_work_branch(self):
         self.on_merged_branch('- **工作分支**：`feat/next`\n- **工作中**：無（已交棒）\n')
