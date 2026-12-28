@@ -53,7 +53,7 @@
 - 全域 handoff 六檔（`~/.claude`、`~/.agents` 兩處）：Mac 是 `2026-12-24.1`（逐檔比對通過，舊版備份在 `~/handoff-backups/20261226-release-1224.1/`）；Windows 也是 `2026-12-24.1`（同樣比對通過，備份在 `~/handoff-backups/20261227-release-1224.1/`）。兩台更早的備份也在各自的 `~/handoff-backups/`；Windows `~/.claude` 那份還留一個範本已沒有的 `reasons.md`，沒刪。MacBook Pro 舊版暫緩。
 - 7 個已部署專案：鍵鼠專案 2026-12-22 曾印 `NotConnected`，原因未查，2026-12-23、12-24、12-26 都印 `Connected`。`.3` 同步前的備份在各專案 `.git/pre-sync-20261218.3.tar`。
 - 部署清單 .git/deployed-projects.json 不提交。隔離環境見 experiments/handoff-ab/README.md。
-- Mac 的 Claude 自動記憶：4 則專案決定已搬進 repo、原處改成指路；3 則看來過期沒刪（`agents-two-part-structure`、`pending-cleanup-skill-kit`、`v4-reference-files-no-fix`），在等使用者說要不要刪。
+- Mac 的 Claude 自動記憶：4 則專案決定已搬進 repo、原處改成指路；3 則過期的 2026-12-28 經使用者同意刪掉，沒有待辦。
 
 ## 專案驗證與期望快照
 
