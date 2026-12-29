@@ -54,7 +54,8 @@ def classify(prompt):
         rest = (found.group(1) or '').strip()
         return None if re.search(r'唯讀|只讀|只看|不要|不用|不寫|別|先不|怎麼|什麼', rest) else ('takeover', rest)
     parts = [part for part in re.split(SPLIT, text) if part]
-    if len(text) <= 60 and any(re.fullmatch(r'(?:先|請|那|就|好|可以|直接|現在|幫我)*交棒[吧了]?', part) for part in parts):
+    # 「交棒了」多半是說別的對話已經交完（2026-12-29），不算；「可以交棒了」是叫這裡交。
+    if len(text) <= 60 and any(re.fullmatch(r'(?:先|請|那|就|好|可以|直接|現在|幫我)*(?:交棒吧?|可以交棒了)', part) for part in parts):
         return 'handoff', len(parts) == 1
     return None
 

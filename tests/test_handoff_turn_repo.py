@@ -41,7 +41,7 @@ HANDOFF = '''# HANDOFF
 '''
 FAKE_VERIFY = "import sys\nprint('判定：假的')\nsys.exit(0)\n"
 QUIET = ('幫我看一下這個函式', '現在交接棒的優化成果如何？', '接棒要怎麼做？', '先查交棒那 26 秒', '接棒流程改好了',
-         '接棒，只讀就好', '接棒，先不要推標記', 'readme 是不是少了基本指令？ 例如 接棒、交棒、自檢', '可以交棒了嗎', '不要交棒', '你剛剛交棒的時候漏了一項，補上去')
+         '接棒，只讀就好', '接棒，先不要推標記', 'readme 是不是少了基本指令？ 例如 接棒、交棒、自檢', '可以交棒了嗎', '不要交棒', '交棒了', '好，交棒了', '那邊交棒了', '你剛剛交棒的時候漏了一項，補上去')
 
 
 class HandoffTurnTests(unittest.TestCase):
@@ -109,6 +109,11 @@ class HandoffTurnTests(unittest.TestCase):
         self.assertIsNone(self.say('接棒', permission_mode='plan'))
         self.assertIsNone(self.rename('PreToolUse', '㊣　12.23.15｜改名｜工作中｜交棒0次'))
         self.assertEqual(self.git('rev-parse', 'main', cwd=self.origin), before)
+
+    def test_ways_of_asking_for_a_handoff(self):
+        for prompt, alone in (('交棒', True), ('交棒吧', True), ('那就交棒吧', True), ('可以交棒了', True), ('好，交棒', False)):
+            with self.subTest(prompt=prompt):
+                self.assertEqual(handoff_turn.classify(prompt), ('handoff', alone))
 
     def test_takeover_claims_names_the_session_and_gives_everything(self):
         given = self.say('接棒')
