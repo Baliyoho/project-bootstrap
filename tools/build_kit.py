@@ -63,7 +63,7 @@ SHARED = (
     'read', 'write', 'by_update', 'INSERTS', 'report_update', 'document_lines', 'repair_headings',
     'repair_roadmap_columns',
     'SKILL_DIR', 'SKILL_ENTRY', 'LEGACY_SKILL_DIR', 'LEGACY_SKILL', 'LEGACY_HOOKS', 'HANDOFF_PROGRAM', 'SELF_CHECK', 'SKILL_PARTS', 'WHOLE', 'SURGICAL', 'SETTINGS_START', 'SETTINGS_END',
-    'WIRING', 'OWNED_SCRIPTS', 'CODEX_WIRING', 'CODEX_LAUNCHER', 'CODEX_RULES', 'AG_WIRING', 'AG_WRAPPER', 'PARTIAL', 'INSTANCE',
+    'WIRING', 'TURN_SCRIPT', 'TURN_FILES', 'BASE_SCRIPTS', 'OWNED_SCRIPTS', 'CODEX_WIRING', 'CODEX_LAUNCHER', 'CODEX_RULES', 'AG_WIRING', 'AG_WRAPPER', 'PARTIAL', 'INSTANCE',
     'BUSY_FIELD', 'HANDOFF_RENAMES', 'VERIFY_FIELD', 'DEFAULT_VERIFY', 'OUTSIDE_SECTION', 'MOVES', 'REGIONS', 'SHARED_REGION', 'SHARED_START', 'SHARED_END',
     'LEGACY_HANDOFF_HEADINGS', 'LEGACY_RULES_HEADING',
     'split_settings', 'merge_check_system', 'known_hook_commands', 'handler_scripts', 'scripts_in',

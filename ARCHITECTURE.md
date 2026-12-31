@@ -1,6 +1,6 @@
 # ARCHITECTURE — 這個 repo 的結構
 
-> 最後更新：2026-12-26
+> 最後更新：2026-12-31
 > 本檔回答「這個 repo 由什麼組成、東西放哪、要找什麼看哪份、哪一份是權威版」，照部署結構的五段排（[範本說明](src/kit/kit.md)第 2 節的 `ARCHITECTURE.md` 一小節）。規則在 [AGENTS.md](AGENTS.md)，做法在 `.claude/skills/` 的操作食譜（入口見下方「找什麼看哪份」），理由在[理由檔](docs/rationale.md)，這一棒的狀態在 [HANDOFF.md](HANDOFF.md)。結構怎麼變成這樣看 Git 歷史；2026-11-17 前的逐次紀錄封存在 `archive/docs/architect-log.md`（冷區，回溯先經使用者同意）。
 
 ## 找什麼看哪份
@@ -54,9 +54,10 @@
 | `docs/glossary.md` | 有 |
 | `docs/doc-guide.md` | 有；共用區段由 `tools/build_kit.py` 產生，跟部署出去的相同 |
 | `docs/roadmap.md` | 有；上半「目標與分期」，下半「項目」是實施計畫的 I1–I14 |
-| `.bootstrap/hooks/` 四支、`.claude/settings.json`、`.codex/hooks.json`、`.agents/hooks.json` | 接線有；hook 放在 `.claude/hooks/`，是本 repo 自己的 `repo-*.sh`（例外 1），`codex-hook.cmd` 也在那裡 |
+| `.bootstrap/hooks/` 五支、`.claude/settings.json`、`.codex/hooks.json`、`.agents/hooks.json` | 接線有；hook 放在 `.claude/hooks/`，是本 repo 自己的 `repo-*.sh`（例外 1），`codex-hook.cmd` 也在那裡 |
 | `.codex/rules/handoff.rules` | 有 |
 | `.bootstrap/handoff.py`（交接程式） | 沒有；本 repo 用同源的 `tools/repo_handoff.py`，多了 Windows 限制、發布紀錄與約束文件清單（專用規則 7） |
+| `.bootstrap/handoff_turn.py`（接棒與交棒 hook 的程式） | 沒有；本 repo 用同源的 `tools/handoff_turn.py`（例外 5） |
 | `.bootstrap/handoff/` 與兩個指標 `.claude/skills/handoff/SKILL.md`、`.agents/skills/handoff/SKILL.md` | 沒有，讀全域副本（例外 2） |
 | `.bootstrap/self-check/` 與兩個指標 | 沒有；`.claude/skills/self-check/` 是本 repo 專用的自檢食譜（多查 `docs/design/` 與暫存骨架），與部署版各自獨立 |
 | `.claude/skills/<名稱>/`、`.agents/skills/<名稱>/`（條件式：專案操作食譜） | 有六份（見檔案地圖「操作食譜」），各有 `.agents/skills/` 的指標 |
@@ -201,6 +202,9 @@ Codex 規則檔
   範本 3.31 .bootstrap/handoff.py（權威）
     ├─→ 各專案 .bootstrap/handoff.py
     └─→ 本 repo tools/repo_handoff.py  ← 不是副本：同一套步驟加本 repo 專屬的限制，兩邊改正常路徑時要一起看
+  範本 3.32 .bootstrap/hooks/handoff-turn.sh、.bootstrap/handoff_turn.py（權威）
+    ├─→ 各專案同名兩個檔
+    └─→ 本 repo .claude/hooks/repo-handoff-turn.sh、tools/handoff_turn.py  ← 不是副本：同一套做法，兩邊要一起看
 
 check_system.py
   範本 3.14（權威，「專案設定」區塊除外）

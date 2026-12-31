@@ -1,7 +1,16 @@
 # 範本變更紀錄
 
-> 最後更新：2026-12-26
+> 最後更新：2026-12-31
 > 新的在上面。每一條只寫範本改了什麼、已部署專案要做什麼。為什麼改：現行理由在 [docs/rationale.md](docs/rationale.md)，決定與被取代的理由在 [docs/history.md](docs/history.md)；2026-12-08 以前寫在本檔的理由與決定，整理在歷史紀錄的「整合時移出的內容」，原文用 `git show 1b3bb8a:CHANGELOG.md` 看。目前版本在 [src/kit/kit.md](src/kit/kit.md) 開頭的「版本」行；發布新一版時，把舊的版本行改寫成「前一版」移到本檔最上面。
+
+## 2026-12-31（`v2026-12-31`）
+
+- 接棒與交棒改成一次做完。Claude Code：說「接棒」，hook 先換分支、快轉、跑驗證、推開工標記，模型只寫回報；說「交棒」，hook 先查好狀態並附上步驟，還沒推上 origin 就不讓改成 `↗`。新增必備檔 `.bootstrap/hooks/handoff-turn.sh`、`.bootstrap/handoff_turn.py`，`.claude/settings.json` 多三組接線。跟接棒、交棒無關的訊息，hook 不輸出任何字。
+- Codex、Antigravity 沒有這支 hook：接棒第一個指令就跑 `.bootstrap/handoff.py takeover --claim …`，它會印交棒步驟，正常交棒不必再讀程序檔。
+- `.bootstrap/handoff.py`：`takeover --claim` 在不會弄丟東西時自己換到「工作分支」、離開已併進預設分支的分支、快轉到 origin。剛開的分支要先寫進 `HANDOFF.md` 的「工作分支」才會留著。`handoff --edit` 可以一起給 `HANDOFF.md` 的改法，有一條對不上就整批不套用；超過 80 行先擋下，不必等測試跑完。
+- 測試很久的專案可以讓 `tools/verify_state.py` 在接棒時沿用上次的完整結果（環境變數 `VERIFY_STATE_REUSE`，寫法見該檔檔頭）；預設不沿用。
+- 共用規則 14 改成上面的流程；共用規則 2 拿掉「在工作分支上做」那半句，由交接程式做。
+- 已部署專案：升級時自動更新，不用設定。自己接過 `handoff-turn.sh` 的專案要先拿掉那幾組接線，否則更新程式會停下來請人比對。
 
 ## 2026-12-24.1（`v2026-12-24.1`，2026-12-26 發布）
 

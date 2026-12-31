@@ -40,6 +40,7 @@ EXPECTED = {
     '.claude/settings.json',
     '.agents/hooks.json', '.bootstrap/hooks/ag-wrap.sh',
     '.bootstrap/hooks/git-freshness.sh', '.bootstrap/hooks/pre-push-handoff.sh', '.bootstrap/handoff.py',
+    '.bootstrap/hooks/handoff-turn.sh', '.bootstrap/handoff_turn.py',
     '.codex/hooks.json', '.codex/rules/handoff.rules', '.agents/skills/handoff/SKILL.md',
     '.agents/skills/self-check/SKILL.md',
     '.bootstrap/hooks/codex-hook.cmd',

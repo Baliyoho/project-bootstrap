@@ -791,6 +791,8 @@ class BootstrapRepoTests(unittest.TestCase):
         repo = Path(subprocess.run(['git', 'rev-parse', '--show-toplevel'], cwd=cwd, capture_output=True,
                                    text=True, encoding='utf-8', check=True).stdout.strip())
         groups = json.loads((repo / WIRINGS[tool]).read_text(encoding='utf-8'))['hooks'][event]
+        # 跟工具一樣照 matcher 挑：Claude Code 的 PreToolUse 另有一組只接改名工具。
+        groups = [g for g in groups if re.fullmatch(g.get('matcher') or '.*', payload.get('tool_name', ''))]
         self.assertEqual(len(groups), 1, '%s 的 %s 不只一組接線' % (WIRINGS[tool], event))
         self.assertEqual(len(groups[0]['hooks']), 1)
         hook = groups[0]['hooks'][0]

@@ -63,7 +63,7 @@ class Case(Base):
 
     def close(self, claim):
         """交棒：跑程式。claim 由呼叫者給，才能在 git 壞掉時也照跑。"""
-        return subprocess.run([sys.executable, '-X', 'utf8', 'tools/repo_handoff.py', 'handoff', '--claim', claim, '-m', '交棒',
+        return subprocess.run([sys.executable, '-X', 'utf8', self.PROGRAM, 'handoff', '--claim', claim, '-m', '交棒',
                                '--edit', '-', 'HANDOFF.md'], cwd=self.work, env=self.env, input='@@ 刪 - 舊待辦\n',
                               capture_output=True, text=True, encoding='utf-8')
 
@@ -72,10 +72,10 @@ for name in [name for name in dir(Case) if name.startswith('test')]:
     setattr(Case, name, None)
 
 
-def each(function, cases):
+def each(function, cases, kind=Case):
     """每個情況各用自己的暫存 repo，並行跑；回傳所有失敗。"""
     def one(args):
-        case = Case()
+        case = kind()
         case.setUp()
         try:
             return function(case, *args)
@@ -87,9 +87,9 @@ def each(function, cases):
         return [problem for problem in pool.map(one, cases) if problem]
 
 
-def calls(function):
+def calls(function, kind=Case):
     """不弄壞時各叫了哪些 git（用來列出要弄壞哪幾次）。"""
-    case = Case()
+    case = kind()
     case.setUp()
     try:
         return function(case)
@@ -99,8 +99,10 @@ def calls(function):
 
 @unittest.skipIf(os.name == 'nt', '假的 git 是 sh 腳本；本 repo 的測試只在 macOS 跑（專用規則 7）')
 class FaultTests(unittest.TestCase):
+    CASE = Case
+
     def cases(self, function):
-        lines = calls(function)
+        lines = calls(function, self.CASE)
         self.assertGreater(len(lines), 10)
         return ([(n, 'fail') for n in range(1, len(lines) + 1)]
                 + [(n, 'kill') for n, line in enumerate(lines, 1) if WRITES.search(line + ' ')])
@@ -119,13 +121,15 @@ class FaultTests(unittest.TestCase):
             held = case.marker()
             case.assertFalse(said and 'Claude Code' not in held, '說接棒完成，origin 卻是「%s」' % held)
             case.say('接棒')                  # 使用者再說一次：可以停下，但不能弄出第二行或別人的標記
-            case.assertRegex(case.marker(), r'^(無（已交棒）|\S+ ／ Claude Code ／ ㊣.*（開工 [^（）]*）)$')
-        self.assertEqual(each(broken, self.cases(clean)), [])
+            if case.marker() != '無（已交棒）':
+                case.assertRegex(case.who(), r'^\S+ ／ Claude Code ／ ㊣')
+                case.assertIn('開工', case.marker())
+        self.assertEqual(each(broken, self.cases(clean), self.CASE), [])
 
     def test_handoff_never_reports_done_before_it_is(self):
         def start(case):
             title = case.say('接棒')['sessionTitle']
-            claim = re.sub(r'（開工[^）]*）$', '', case.marker())
+            claim = case.who()
             case.say('交棒', session_title=title, prompt_id='p9')
             return claim
 
@@ -148,13 +152,15 @@ class FaultTests(unittest.TestCase):
             again = case.close(claim)
             case.assertTrue(again.returncode == 0 or '沒交棒' in again.stdout or '[git]' in again.stdout
                             or '[commit]' in again.stdout, again.stdout + again.stderr)
-            case.assertIn(case.marker(), ('無（已交棒）', case.marker() if claim in case.marker() else ''))
-        self.assertEqual(each(broken, self.cases(clean)), [])
+            case.assertTrue(case.marker() == '無（已交棒）' or case.who() == claim, case.marker())
+        self.assertEqual(each(broken, self.cases(clean), self.CASE), [])
 
 
 class RaceTests(unittest.TestCase):
+    CASE = Case
+
     def setUp(self):
-        self.case = Case()
+        self.case = self.CASE()
         self.case.setUp()
         self.addCleanup(self.case.tearDown)
 
@@ -170,7 +176,7 @@ class RaceTests(unittest.TestCase):
         return won
 
     def test_two_machines_take_over_at_once(self):
-        case, other = self.case, Case()
+        case, other = self.case, self.CASE()
         other.tmp, other.origin, other.env = case.tmp, case.origin, case.env
         other.work = case.tmp / 'other'
         case.git('clone', '-q', str(case.origin), str(other.work), cwd=case.tmp)
@@ -207,21 +213,24 @@ class FolderLockTests(unittest.TestCase):
 
 
 class MissedStepTests(unittest.TestCase):
+    CASE = Case
+    FAILED = '[verify] exit=1'
+
     def setUp(self):
-        self.case = Case()
+        self.case = self.CASE()
         self.case.setUp()
         self.addCleanup(self.case.tearDown)
 
     def test_failed_check_is_still_visible_when_its_output_is_long(self):
         case = self.case
-        (case.work / 'tools/verify_bootstrap.py').write_text(
+        (case.work / case.CHECKS[0]).write_text(
             "import sys\nfor n in range(150): print('[FAIL] 檢查 %d ' % n + '壞' * 60)\n"
             "print('判定：未達成——150 項失敗')\nsys.exit(1)\n", encoding='utf-8')
         case.git('commit', '-qam', 'v')
         case.git('push', '-q')
         given = case.say('接棒')['additionalContext']
         self.assertLessEqual(len(given), 9500)
-        for part in ('驗證沒過', '判定：未達成——150 項失敗', '[verify] exit=1', '- 舊待辦：很長的一行', '開工標記已推上'):
+        for part in ('驗證沒過', '判定：未達成——150 項失敗', self.FAILED, '- 舊待辦：很長的一行', '開工標記已推上'):
             self.assertIn(part, given)
 
     def test_claim_left_on_another_branch_blocks_the_handoff(self):
