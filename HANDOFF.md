@@ -1,7 +1,7 @@
 # HANDOFF — 工作交接狀態
 
-- **交接時間**：2026-12-31 15:01（+08）
-- **交棒者**：Claude Code／Windows（範本 `2026-12-31` 部署驗證通過，回 Mac 發布）
+- **交接時間**：2026-12-31 17:03（+08）
+- **交棒者**：Claude Code／Mac（`v2026-12-31` 已發布，10 個專案已同步，待 Windows 更新全域 skill）
 
 ## 任務目標
 
@@ -11,7 +11,7 @@
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：無（`feat/handoff-turn-kit` 已併進 `main`）。
-- **工作中**：Mac ／ Claude Code ／ ㊣　12.31.15｜待指派｜工作中｜交棒0次（開工 2026-12-31 15:02 +08）
+- **工作中**：無（已交棒）
 - **骨架版本**：`2026-12-31`
 - 本機能力：Mac mini：Python 3.15.2、uv、.venv、Codex CLI 0.174.0、agy CLI 1.5.25；Claude Code CLI 2.1.358 只在 App 內（`CLAUDE_CODE_EXECPATH`），handoff-ab 的 `claude-config` 登入到 2027-01-08。MacBook Pro：Python 3.13.7、Codex CLI 0.177.4 上次未登入。Windows 11：python 3.13.15，`python3` 由轉接檔提供（見 repo 外成果），Codex CLI 0.174.0，agy CLI 1.6.0。
 
@@ -36,6 +36,7 @@
 - 剛開的分支要先把名字寫進「工作分支」並推上，否則接棒會自動換回 `main`（2026-12-28 改；剛開、跟 `main` 同一個 commit 的這種，Windows 上還沒實測）。看到 `HANDOFF.md` 說別台還沒做，先 `git branch -r --no-merged origin/main` 查有沒有沒併的成果（`origin/feat/decisions-doc` 只剩釋出標記的提交，不用併）。
 - origin 的 `codex/bootstrap-download` 已併入 `main`，但「工作中」還留著 Mac 12.23.09，是殘留。
 - 重跑 `takeover` 時改了主題，交棒 hook 會說標記不是自己的；確認是自己推的才照做。
+- 工作分支併進 `main` 後，開工標記在兩條分支上都有，交棒要兩邊都收：在原分支快轉到 `main`、跑交棒程式，再把 `main` 快轉過去推上（2026-12-31 遇到，交棒 hook 會擋）。
 - 沒人「工作中」時，覆核報告的推送會被 push hook 擋（例外 4）：停下問使用者，可先接棒再推。
 - 交接程式推送後立刻回讀，可能拿到 GitHub 的舊值而報「不一致」、結束碼 3（遇過一次，原因未查）。先重新 `git fetch` 看 origin 的「工作中」，已是自己就算推上，不要重推。
 - 約束文件提交前見[驗證器食譜](.claude/skills/verifier-change/SKILL.md#新增或改規則)。回報需求同列項次與 ID。跑 handoff-ab 前讀 `experiments/handoff-ab/README.md`「v4 批次的操作注意」。
@@ -55,7 +56,7 @@
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
 - 前一版 `v2026-12-24.1`（標籤指 `ff2940c`）部署內容 `6cf1c7199626`，驗證紀錄在 `docs/releases.json`。
-- 交棒提交的驗證（`handoff` 自動填，不手寫）：Windows 2026-12-31 15:01（+08），`--staged` 判定：通過——交接文件檢查，其他項目沒查（1 秒）
+- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2026-12-31 17:03（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；範本測試沿用本機 2026-12-31 16:20 +0800 的完整驗證（輸入與環境相同）（1 秒）
 - 已發布版 `v2026-12-31`（標籤指 `5831909`）部署內容 `d9ee8a4f8039`：macOS 完整驗證 85／85（2026-12-31，打標籤時對併入後的 `main` 又跑一次），Windows 部署驗證 18／18（2026-12-31）。全套停用證明 101 筆全部有效（2026-12-31 14:38 開始、16:19 跑完，約 100 分鐘；範本或檢查程式再改就要重跑，先看背景有沒有另一份在跑）。
 - 未驗證（長期的在[路線圖](docs/roadmap.md#長期未驗證)，碰到那件事、發布或自檢時才讀）：
   - 部署專案上：Codex 交棒照 `takeover` 印的步驟做、中間真的改過程式的一輪、Windows 上的接棒交棒 hook。
