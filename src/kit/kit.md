@@ -8,7 +8,7 @@
 >
 > 它問完第 1 節的訪談，把第 3 節的每個檔寫進去（已存在的同名檔不覆寫，新內容寫成 `<路徑>.bootstrap-new`），逐檔比對雜湊，再把安裝後要由 agent 做的第一批工作寫進 `HANDOFF.md`。有同名檔時，第一批工作在 `HANDOFF.md.bootstrap-new`。依安裝輸出請 Claude Code、Codex 或 Antigravity 從模式 0 的 0-4 繼續首次建制。已部署的專案升級跑 `python3 bootstrap.py update --target <專案>`（先預演，加 `--write` 才寫入）。
 > 本檔（`src/kit/kit.md`）是範本的說明，範本全文在 `src/kit/files/`。不生成成 `PROJECT-BOOTSTRAP.md` 提交：驗證器與同步器需要全文時，由 `tools/build_kit.py` 在記憶體把兩者組起來；下面的「第 N 節」「3.x」指的就是組出來的全文。不複製進專案。
-> 版本：**2026-12-24.1**。每一版改了什麼在 project-bootstrap repo 的 `CHANGELOG.md`，現行理由在它的 `docs/rationale.md`，決定的經過在它的 `docs/history.md`（部署後用不到）；專案背景與萃取來源見 `README.md`「為什麼做」。
+> 版本：**2026-12-31**。每一版改了什麼在 project-bootstrap repo 的 `CHANGELOG.md`，現行理由在它的 `docs/rationale.md`，決定的經過在它的 `docs/history.md`（部署後用不到）；專案背景與萃取來源見 `README.md`「為什麼做」。
 
 ## 交接自動化怎麼運作（本骨架的核心）
 
@@ -20,6 +20,7 @@
 | **參考** | `.bootstrap/handoff/SKILL.md`（各工具從自己 skill 目錄的指標進來） | 按需讀取：異常判讀、交棒步驟、建制。必守的條件在 `AGENTS.md` 的共用制度一節 |
 | **AI push 提醒** | `.bootstrap/hooks/pre-push-handoff.sh`（PreToolUse hook） | 有限字面判讀，推送前核對交接狀態，不合就提醒並阻擋；條件與保障範圍見 3.11 |
 | **固定步驟** | `.bootstrap/handoff.py`（交接程式） | agent 接棒、中途提交、交棒時呼叫：核對標記、驗證、提交與推送一條指令做完；要判斷的留在 skill，見 3.31 |
+| **接棒與交棒一次做完** | `.bootstrap/hooks/handoff-turn.sh`（Claude Code 的 UserPromptSubmit 與改名工具 hook） | 使用者說「接棒」就先跑好交接程式，說「交棒」就先查好狀態並附上步驟；還沒推上就不讓改成 `↗`，見 3.32 |
 
 **分工**：`AGENTS.md` 的共用制度＝必守條件；skill＝**怎麼做**（指令、判讀表、模板）；理由在 `docs/rationale.md`；專案自己的 override 寫在 `AGENTS.md`「專案專用」一節的專用規則，自己從 1 編號，只可加嚴。
 不部署 `docs/ai-notes/handover-protocol.md`；舊專案留著的那一份是不同步的實例，程序細節上以同步的 skill 為準，這樣不同步的舊實例才不會推翻已升級的制度（v3 查核報告 F10）。
@@ -194,6 +195,7 @@
 |---|---|---|---|---|
 | `.bootstrap/hooks/git-freshness.sh` | 開場 hook（I5）：fetch 一次，印出時間、落後與領先、未提交檔數、origin 的「工作中」；只報事實，不下指示 | 必備 | core | 只由更新程式換 |
 | `.bootstrap/hooks/pre-push-handoff.sh` | push 前 hook（I6）：只接工具的指令前 hook，不加 git 原生 pre-push | 必備 | core | 只由更新程式換 |
+| `.bootstrap/hooks/handoff-turn.sh` | 接棒與交棒 hook（共用規則 14）：只接 Claude Code；使用者說「接棒」「交棒」時呼叫 `.bootstrap/handoff_turn.py`，其他訊息不輸出任何字 | 必備 | core | 只由更新程式換 |
 | `.bootstrap/hooks/codex-hook.cmd` | Codex 在 Windows 的啟動器 | 必備 | adapter | 只由更新程式換 |
 | `.claude/settings.json` | Claude Code 的 hook 接線與權限規則（I12） | 必備 | 按鍵分：`hooks` 與權限的禁止清單由更新程式管，其他鍵 project | 更新程式換它管的鍵；專案可加其他鍵 |
 | `.claude/settings.local.json` | 各機器本地設定 | 選用，不進 Git | — | 各機器自己 |
@@ -202,6 +204,7 @@
 | `.bootstrap/hooks/ag-wrap.sh` | Antigravity 事件與共用 hook 的格式轉換 | 必備 | adapter | 只由更新程式換 |
 | `.codex/rules/handoff.rules` | Codex 的執行規則：共用規則 6、7 寫得成指令開頭的禁止操作標 forbidden（I12）；只在專案的 `.codex/` 被信任時載入，只比指令開頭 | 必備 | adapter | 只由更新程式換；專案自己的規則寫同目錄另一個 `.rules` 檔 |
 | `.bootstrap/handoff.py` | 交接程式：接棒（驗證、寫開工標記）、中途提交、交棒（改回已交棒、填交接時間、驗證後提交與推送）的固定步驟一條指令做完；只做程式能確定的事，要判斷的留在下一列的 skill；不放寬共用規則的任何條件 | 必備 | core | 只由更新程式換 |
+| `.bootstrap/handoff_turn.py` | 上面那支接棒與交棒 hook 的程式：接棒跑完交接程式再交給模型寫回報，交棒先查好狀態並給步驟，還沒推上時擋下改名 | 必備 | core | 只由更新程式換 |
 | `.bootstrap/handoff/`（六個檔） | 交接程序的參考檔，按需讀取，不是制度成立的前提；不自帶寫入去處表，要提就連 `docs/doc-guide.md`（通則 4）；規則的理由與關鍵事故在 `docs/rationale.md` 的「共用規則的理由」段，skill 不另存理由與事故，做某一步要避開的錯誤寫成那一步旁的一句坑 | 必備部署，選讀 | core | 只由更新程式換 |
 | `.claude/skills/handoff/SKILL.md`、`.agents/skills/handoff/SKILL.md` | 給 Claude Code、Codex 與 Antigravity 的指標，指向上一列；description 由產生程式從權威版的 frontmatter 取得，驗證程式核對（通則 1） | 必備 | adapter | 只由更新程式換 |
 | `.bootstrap/self-check/`（`SKILL.md`、`report.tmpl`） | 結構與文件自檢、覆核與記決定的參考檔及固定報告範本，按需讀取；使用者要求「自檢」或「覆核」時才執行（不自動、不排程），只報告不修 | 必備部署，選讀 | core | 只由更新程式換 |
@@ -737,7 +740,9 @@
 
 > `permissions.deny` 是共用規則 6、7 交給 Claude Code 擋的部分，每一條是指令的字面樣式：選項換位置、`git -c … push`、經 script 或 `sh -c` 執行都擋不到，擋不到的照實記在能力表。樣式結尾不能寫 `:*`：Claude Code 把它當成前綴語法，`git push * :*` 擋不到 `git push origin :分支`，要寫成 `:**`（2026-12-13 實測）。每條 `Bash(...)` 都有一條同樣式的 `PowerShell(...)`：Windows 上 Claude Code 另有 PowerShell 工具，只寫 `Bash(...)` 時同樣的指令改用它就不擋（2026-12-11 實測）。更新只補範本有、專案沒有的條目，專案自己加的禁止與允許不動。
 
-> Codex 的接線見 3.17——它掛的是**同樣這兩個 `.sh`**，不要複製第二份腳本進 `.codex/`。兩份各自演化就會出現「Claude 端會擋、Codex 端不會擋」的不對稱。
+> `UserPromptSubmit` 與兩組改名工具的 hook 指向 3.32 的 `handoff-turn.sh`，只有 Claude Code 接：Codex 與 Antigravity 沒測過同樣的效果，照交接程式印的步驟做。
+
+> Codex 的接線見 3.17——它掛的是**開場與 push 前同樣那兩個 `.sh`**，不要複製第二份腳本進 `.codex/`。兩份各自演化就會出現「Claude 端會擋、Codex 端不會擋」的不對稱。
 
 > 🔴 **腳本路徑前面那個 `$(git rev-parse --show-cdup)` 不是裝飾，拿掉就只有「從 repo 根目錄開的 session」才有防護。** hook 的 `command` 以 **session 的 cwd** 執行（Claude Code 的 handler「runs in the current directory」；Codex 官方文件同樣明寫，並直接建議改從 Git root 解析 repo hook），而人會從子目錄開 session——`cd tools && claude`。那時候 `bash .bootstrap/hooks/git-freshness.sh` 是 **exit 127、No such file**，而 **SessionStart 失敗跟「檢查過了沒事」在畫面上一模一樣**：落後的本機、別台機器的「工作中」標記、骨架落後提醒三件事同時無聲消失。`--show-cdup` 回傳的是**到 repo 根目錄的相對路徑**（根目錄是空字串、子目錄是 `../`），所以修掉這個洞之後接線裡**仍然沒有任何絕對路徑**，本 repo 專用規則 3 的「不寫本機絕對路徑」原封不動；不在 git repo 裡時它是空字串，行為等於沒掛這段（多一行 git 的 fatal 到 stderr，刻意不消音——這套骨架的失效一向是太安靜而不是太吵）。`verify_bootstrap.py` 的「接線 cwd 定位」在 root、`tools/`、`docs/ai-notes` 三處實跑，連同 Windows 啟動鏈與兩個負向測試（沒掛 `--show-cdup` 的形式、混合斜線）一起釘住（F05）。
 
@@ -971,10 +976,22 @@ macOS 與 Windows 的 CLI 和 App 探針都從 `.agents/` 執行。接線透過�
 
 ### 3.31 `.bootstrap/handoff.py`（交接程式）
 
-接棒、中途提交與交棒的固定步驟：takeover 印 git 狀態與 origin 的 `HANDOFF.md`，狀態正常才跑 `tools/verify_state.py` 與 `tools/check_system.py`（只記錄），加 `--claim` 再寫開工標記；commit 核對標記、逐檔 stage、`check_system.py --staged` 通過才提交推送；handoff 另把「工作中」改回 `無（已交棒）`、填交接時間、把 `verify_state.py` 的結果寫進 `HANDOFF.md`。只用標準函式庫，從腳本位置找專案根目錄；任何一步不對就停在那裡，不 reset、不 force、不 stash。同一個資料夾一次只讓一支會寫檔的跑，另一支停下不改檔。要判斷的部分（交接文件寫什麼、異常怎麼選）留在 3.8 的 skill。
+接棒、中途提交與交棒的固定步驟：takeover 印 git 狀態與 origin 的 `HANDOFF.md`，狀態正常才跑 `tools/verify_state.py` 與 `tools/check_system.py`（只記錄）；加 `--claim` 時先換到「工作分支」、離開已併完的分支並快轉（只在不會弄丟東西時），再寫開工標記、印交棒步驟；commit 核對標記、逐檔 stage、`check_system.py --staged` 通過才提交推送；handoff 另把「工作中」改回 `無（已交棒）`、填交接時間、把 `verify_state.py` 的結果寫進 `HANDOFF.md`，`--edit` 可以一起給 `HANDOFF.md` 的改法。只用標準函式庫，從腳本位置找專案根目錄；任何一步不對就停在那裡，不 reset、不 force、不 stash。同一個資料夾一次只讓一支會寫檔的跑，另一支停下不改檔。要判斷的部分（交接文件寫什麼、異常怎麼選）留在 3.8 的 skill。
 
 ````python
 <!-- kit-file: .bootstrap/handoff.py -->
+````
+
+### 3.32 `.bootstrap/hooks/handoff-turn.sh`、`.bootstrap/handoff_turn.py`（接棒與交棒 hook）
+
+只接在 Claude Code。每則訊息都會觸發，所以腳本先用字串篩，無關的不輸出、不起 Python，平常的對話不會變長。說「接棒」時跑 3.31 的 takeover 並設 session 名；說「交棒」時只讀不寫，附上狀態、`HANDOFF.md` 全文、還能加多少與步驟，對話中途壓縮過就另附這一棒的 commit 與使用者說過的話。改成 `↗` 之前核對 origin 已改回 `無（已交棒）`、本機沒有沒推或沒提交的東西，不符就擋下。hook 出任何例外都不擋使用者，印一行原因，由模型照 3.8 的 skill 做。
+
+````bash
+<!-- kit-file: .bootstrap/hooks/handoff-turn.sh -->
+````
+
+````python
+<!-- kit-file: .bootstrap/handoff_turn.py -->
 ````
 
 ## 4. 之後怎麼維持（一頁操作卡）

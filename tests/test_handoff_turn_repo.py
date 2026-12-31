@@ -45,23 +45,30 @@ QUIET = ('幫我看一下這個函式', '現在交接棒的優化成果如何？
 
 
 class HandoffTurnTests(unittest.TestCase):
+    """範本那一份（tests/test_handoff_kit_turn_repo.py）繼承這裡，只換下面幾項：同一套做法，兩邊過同樣的測試。"""
+    turn = handoff_turn
+    HOOK, PROGRAM = '.claude/hooks/repo-handoff-turn.sh', 'tools/repo_handoff.py'
+    FILES = {name: ROOT / name for name in (PROGRAM, 'tools/deploy_records.py', 'tools/handoff_turn.py', HOOK)}
+    CHECKS = ('tools/verify_bootstrap.py',)
+    BASH = 'bash'
+
     def setUp(self):
         self.tmp = pathlib.Path(tempfile.mkdtemp(prefix='handoff-turn-'))
         self.origin, self.work = self.tmp / 'origin.git', self.tmp / 'work'
         self.env = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM='1')
-        self.env.pop(handoff_turn.HOST, None)      # 從桌面 App 的對話裡跑測試時會帶著，每個 s1、s2 就變成同一個 session
+        self.env.pop(self.turn.HOST, None)      # 從桌面 App 的對話裡跑測試時會帶著，每個 s1、s2 就變成同一個 session
         self.git('init', '-q', '--bare', '-b', 'main', str(self.origin), cwd=self.tmp)
         self.git('init', '-q', '-b', 'main', str(self.work), cwd=self.tmp)
         self.git('config', 'user.name', 't')
         self.git('config', 'user.email', 't@example.invalid')
         (self.work / 'tools').mkdir()
-        (self.work / '.claude/hooks').mkdir(parents=True)
-        for name in ('tools/repo_handoff.py', 'tools/deploy_records.py', 'tools/handoff_turn.py',
-                     '.claude/hooks/repo-handoff-turn.sh'):
-            shutil.copy(ROOT / name, self.work / name)
+        for name, source in self.FILES.items():
+            (self.work / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(source, self.work / name)
         (self.work / '.gitignore').write_text('__pycache__/\n', encoding='utf-8')
-        (self.work / 'tools/verify_bootstrap.py').write_text(FAKE_VERIFY, encoding='utf-8')
-        (self.work / 'HANDOFF.md').write_text(HANDOFF, encoding='utf-8')
+        for name in self.CHECKS:
+            (self.work / name).write_text(FAKE_VERIFY, encoding='utf-8')
+        (self.work / 'HANDOFF.md').write_text(HANDOFF, encoding='utf-8', newline='\n')
         self.git('add', '.')
         self.git('commit', '-qm', 'start')
         self.git('remote', 'add', 'origin', str(self.origin))
@@ -78,8 +85,8 @@ class HandoffTurnTests(unittest.TestCase):
 
     def hook(self, word, host=None, **data):
         data = dict({'session_id': 's1', 'prompt_id': 'p1', 'permission_mode': 'default'}, **data)
-        done = subprocess.run(['bash', '.claude/hooks/repo-handoff-turn.sh', word], cwd=self.work,
-                              env=dict(self.env, **({handoff_turn.HOST: host} if host else {})),
+        done = subprocess.run([self.BASH, self.HOOK, word], cwd=self.work,
+                              env=dict(self.env, **({self.turn.HOST: host} if host else {})),
                               input=json.dumps(data, ensure_ascii=False), capture_output=True, text=True, encoding='utf-8')
         self.assertEqual(done.returncode, 0, done.stderr)
         return json.loads(done.stdout) if done.stdout else None
@@ -95,9 +102,12 @@ class HandoffTurnTests(unittest.TestCase):
         text = self.git('show', 'main:HANDOFF.md', cwd=self.origin)
         return next(line for line in text.splitlines() if '**工作中**' in line)
 
+    def who(self):
+        """origin 上「工作中」的身分：機器 ／ 工具 ／ session 名，去掉開工時間。"""
+        return ' ／ '.join(self.turn.rh.identity(self.busy().partition('：')[2]) or ())
+
     def finish(self, edit):
-        claim = re.sub(r'（開工[^）]*）$', '', self.busy().partition('：')[2])
-        return subprocess.run([sys.executable, '-X', 'utf8', 'tools/repo_handoff.py', 'handoff', '--claim', claim, '-m', '交棒',
+        return subprocess.run([sys.executable, '-X', 'utf8', self.PROGRAM, 'handoff', '--claim', self.who(), '-m', '交棒',
                                '--edit', '-', 'HANDOFF.md'], cwd=self.work, env=self.env, input=edit,
                               capture_output=True, text=True, encoding='utf-8')
 
@@ -113,16 +123,17 @@ class HandoffTurnTests(unittest.TestCase):
     def test_ways_of_asking_for_a_handoff(self):
         for prompt, alone in (('交棒', True), ('交棒吧', True), ('那就交棒吧', True), ('可以交棒了', True), ('好，交棒', False)):
             with self.subTest(prompt=prompt):
-                self.assertEqual(handoff_turn.classify(prompt), ('handoff', alone))
+                self.assertEqual(self.turn.classify(prompt), ('handoff', alone))
 
     def test_takeover_claims_names_the_session_and_gives_everything(self):
         given = self.say('接棒')
         self.assertRegex(given['sessionTitle'], r'^㊣　\d\d\.\d\d\.\d\d｜待指派｜工作中｜交棒0次$')
-        self.assertIn(' ／ Claude Code ／ ' + given['sessionTitle'] + '（開工 ', self.busy())
+        self.assertTrue(self.who().endswith(' ／ Claude Code ／ ' + given['sessionTitle']), self.busy())
+        self.assertIn('開工', self.busy())
         for part in ('- 舊待辦：很長的一行', '判定：假的', '不呼叫工具', 'session：' + given['sessionTitle']):
             self.assertIn(part, given['additionalContext'])
         # 前兩段由 hook 自己給，不重複放；CLI 沒有改名工具，不叫模型去找
-        for part in ('[handoff-steps]', '[next]', handoff_turn.RENAME):
+        for part in ('[handoff-steps]', '[next]', self.turn.RENAME):
             self.assertNotIn(part, given['additionalContext'])
         self.assertIsNone(self.say('接棒'))              # 已經接過棒：不再推一次
 
@@ -136,7 +147,7 @@ class HandoffTurnTests(unittest.TestCase):
         # hook 設的名稱在桌面 App 會變半形、也不會送到手機，要在接棒那一輪就用改名工具再設一次（2026-12-25）。
         given = self.say('接棒', host='local_a')
         title = given['sessionTitle']
-        for part in ('select:' + handoff_turn.RENAME, '把 self 改成「%s」' % title, '兩次回話做完', 'session：' + title):
+        for part in ('select:' + self.turn.RENAME, '把 self 改成「%s」' % title, '兩次回話做完', 'session：' + title):
             self.assertIn(part, given['additionalContext'])
         done = dict(host='local_a')
         self.assertIsNone(self.rename('PreToolUse', title, **done))                       # 不擋改名
@@ -146,7 +157,7 @@ class HandoffTurnTests(unittest.TestCase):
         self.assertIs(ended['continue'], False)
         self.assertIn('接棒完成', ended['stopReason'])
         self.assertIsNone(self.rename('PostToolUse', title, **done))                      # 只結束一次
-        self.assertTrue(self.busy().partition('（開工')[0].endswith(title))                  # 標記還在，沒有被當成交棒
+        self.assertTrue(self.who().endswith(title))                  # 標記還在，沒有被當成交棒
         self.assertIn('是本 session 推上的', self.say('交棒', host='local_a', session_title=title)['additionalContext'])
 
     def test_later_rename_does_not_end_the_work(self):
@@ -182,7 +193,7 @@ class HandoffTurnTests(unittest.TestCase):
             given = self.say(prompt, session_title=title)['additionalContext']
             for part in ('是本 session 推上的', '- 舊待辦：很長的一行', '--edit -', '｜已交棒｜交棒1次', '還能加 '):
                 self.assertIn(part, given)
-            self.assertIn('--claim "%s"' % re.sub(r'（開工[^）]*）$', '', self.busy().partition('：')[2]), given)
+            self.assertIn('--claim "%s"' % self.who(), given)
         self.assertEqual(self.git('status', '--porcelain'), '')
         self.assertEqual(self.git('rev-parse', 'main', cwd=self.origin), before)
 
@@ -273,7 +284,7 @@ class HandoffTurnTests(unittest.TestCase):
         self.assertTrue(shown.startswith('正 '), shown)
         given = self.say('交棒', session_title=shown)['additionalContext']
         self.assertIn('↗　%s｜<主題，10 字內>｜已交棒｜交棒1次' % title[2:10], given)
-        self.assertEqual(handoff_turn.working_title('↗ 12.01.09|舊主題|已交棒|交棒2次', ''),
+        self.assertEqual(self.turn.working_title('↗ 12.01.09|舊主題|已交棒|交棒2次', ''),
                          '㊣　12.01.09｜舊主題｜工作中｜交棒2次')
 
     def test_free_marker_means_read_only_handoff(self):
@@ -325,7 +336,7 @@ class HandoffTurnTests(unittest.TestCase):
         talk = [(1, 'said', '第 %d 件：%s' % (n, '長' * 300)) for n in range(80)] + [(2, 'compact', 9)]
         path = self.transcript(*talk)
         given = self.say('交棒', session_title=title, transcript_path=path)['additionalContext']
-        self.assertLessEqual(len(given), handoff_turn.LIMIT)
+        self.assertLessEqual(len(given), self.turn.LIMIT)
         self.assertIn('第 79 件', given)
         self.assertRegex(given, r'更早的 \d+ 則放不下，在 ' + re.escape(path))
         self.assertIn('- 舊待辦：很長的一行', given)
@@ -333,17 +344,17 @@ class HandoffTurnTests(unittest.TestCase):
 
     def test_output_stays_under_the_hook_limit(self):
         body = '[pending] 檔：\n### Q1 題目\n' + '長' * 9000 + '\n[deploy] 部署\n'
-        kept = handoff_turn.fit('頭\n', body, 'HANDOFF.md')
+        kept = self.turn.fit('頭\n', body, 'HANDOFF.md')
         self.assertIn('### Q1 題目', kept)
         self.assertIn('[deploy] 部署', kept)
-        self.assertLessEqual(len(kept), handoff_turn.LIMIT)
-        cut = handoff_turn.fit('頭\n', '長' * 20000, 'HANDOFF.md')
-        self.assertLessEqual(len(cut), handoff_turn.LIMIT)
+        self.assertLessEqual(len(kept), self.turn.LIMIT)
+        cut = self.turn.fit('頭\n', '長' * 20000, 'HANDOFF.md')
+        self.assertLessEqual(len(cut), self.turn.LIMIT)
         self.assertIn('讀 HANDOFF.md', cut)
 
     def test_broken_program_hands_the_work_back(self):
-        (self.work / 'tools/repo_handoff.py').write_text(
-            (ROOT / 'tools/repo_handoff.py').read_text(encoding='utf-8').replace('def state():', 'def state():\n    raise ValueError("壞了")\n\n\ndef _old():'),
+        (self.work / self.PROGRAM).write_text(
+            self.FILES[self.PROGRAM].read_text(encoding='utf-8').replace('def state():', 'def state():\n    raise ValueError("壞了")\n\n\ndef _old():'),
             encoding='utf-8')
         self.assertIn('hook 沒跑完（ValueError：壞了）', self.say('交棒')['additionalContext'])
 

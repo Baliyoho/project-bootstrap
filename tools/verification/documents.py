@@ -686,6 +686,7 @@ def step_requirement_pairs():
 REPO_STRUCTURE_OK = (
     '.agents/hooks.json', '.bootstrap/hooks/ag-wrap.sh',
     '.bootstrap/hooks/git-freshness.sh', '.bootstrap/hooks/pre-push-handoff.sh', '.bootstrap/hooks/codex-hook.cmd',
+    '.bootstrap/hooks/handoff-turn.sh', '.bootstrap/handoff_turn.py',
     '.bootstrap/handoff.py', '.bootstrap/handoff/', '.claude/skills/handoff/', '.agents/skills/handoff/',
     '.bootstrap/self-check/', 'tools/verify_state.py', 'tools/check_system.py')
 REPO_HEADINGS_OK = ()

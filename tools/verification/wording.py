@@ -581,10 +581,11 @@ ENTRY_MUST = (
 SHARED_MUST = (
     '## 共用制度', '### 協作目標', '### 環境事實', '### 共用規則',
     '本機的檔案可能是舊的', '唯一的訊號是 origin 上 `HANDOFF.md` 的「工作中」那一行',
-    '`[facts]`', '開場 `[facts]` 有不正常的值，或使用者要求交棒時', '.bootstrap/handoff/',
+    '`[facts]`', '開場 `[facts]` 有不正常的值、程式停下，或有沒做完的工作要收，才讀', '.bootstrap/handoff/',
+    '接棒第一個指令就跑 `.bootstrap/handoff.py takeover`', '即授權 `.bootstrap/hooks/handoff-turn.sh` 推標記、改名、結束該輪',
     'session 命名：工具能改名才做',
     '要先推成你自己', '推不上去就不算', '只讀、只回答問題的 session 不寫',
-    '「工作分支」寫了分支名，就在那條分支上做', '`main` 上的測試要一直是過的',
+    '把分支名寫進 `HANDOFF.md` 的「工作分支」', '`main` 上的測試要一直是過的',
     '不改檔、不推送，停下來告訴使用者', '做錯無法復原的狀況',
     'fetch 失敗、來源不明的未提交變更',
     '不提交祕密或金鑰樣式的內容', '`.gitignore` 排除的東西', '不用 `git add -A` 或 `git add .`',

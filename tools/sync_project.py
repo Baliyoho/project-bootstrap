@@ -133,6 +133,9 @@ LEGACY_SKILL = LEGACY_SKILL_DIR + 'SKILL.md'
 LEGACY_HOOKS = '.claude/hooks/'
 # Q115（2026-12-18）：交接程式。有 handoff skill 的已部署專案升級時一併補上，skill 的正常路徑靠它。
 HANDOFF_PROGRAM = '.bootstrap/handoff.py'
+# 接棒與交棒 hook（2026-12-31 起）：跟交接程式一樣，有 handoff skill 的已部署專案升級時補上。
+TURN_SCRIPT = 'handoff-turn.sh'
+TURN_FILES = ('.bootstrap/hooks/' + TURN_SCRIPT, '.bootstrap/handoff_turn.py')
 SELF_CHECK = ('.bootstrap/self-check/SKILL.md', '.bootstrap/self-check/report.tmpl',
               '.claude/skills/self-check/SKILL.md', '.agents/skills/self-check/SKILL.md')
 SKILL_PARTS = tuple(rel for rel in by_update(UPDATES, 'whole')
@@ -151,7 +154,8 @@ SETTINGS_END = '# ── 專案設定結束'
 # 完全沒有徵兆。JSON 塞不進 `source:` 版本標記，落後偵測同樣看不到它們，所以這份清單
 # 是這兩個檔唯一的守門人。
 WIRING = by_update(UPDATES, 'wiring')
-OWNED_SCRIPTS = ('git-freshness.sh', 'pre-push-handoff.sh')
+BASE_SCRIPTS = ('git-freshness.sh', 'pre-push-handoff.sh')
+OWNED_SCRIPTS = BASE_SCRIPTS + (TURN_SCRIPT,)
 CODEX_WIRING = '.codex/hooks.json'
 CODEX_LAUNCHER = '.bootstrap/hooks/codex-hook.cmd'
 # Codex 的執行規則（Q68 (a)）：有 Codex 接線的專案就補上，跟 Windows 啟動器同一個條件。
@@ -262,6 +266,8 @@ def known_hook_commands(script):
 
     Q117 把腳本從 .claude/hooks/ 搬到 .bootstrap/hooks/：兩個位置的形狀都認，舊接線才會被換成新的，
     而不是當成專案自己的 hook 留著、再補一組新的（同一支腳本掛兩次）。"""
+    if script == TURN_SCRIPT:       # 只接 Claude Code、只有一種形狀，後面多一個參數說是哪個事件
+        return {'bash "$(git rev-parse --show-cdup).bootstrap/hooks/%s" %s' % (script, word) for word in ('prompt', 'title')}
     found = set()
     for unix, win in (('.claude/hooks/', '.claude\\hooks\\'), ('.bootstrap/hooks/', '.bootstrap\\hooks\\')):
         found |= {
@@ -979,10 +985,10 @@ def sync(project, gen, codex_only=False):
             adds_launcher = rel in (CODEX_LAUNCHER, CODEX_RULES) and (project / CODEX_WIRING).exists()
             adds_ag = rel in (AG_WIRING, AG_WRAPPER) and all(
                 (project / '.bootstrap/hooks' / name).is_file() or (project / LEGACY_HOOKS / name).is_file()
-                for name in OWNED_SCRIPTS)
+                for name in BASE_SCRIPTS)
             # F57（2026-12-18）：有 handoff skill 的已部署專案升級時一併補齊 self-check。
             adds_self_check = rel in SELF_CHECK and has_skill
-            adds_program = rel == HANDOFF_PROGRAM and has_skill
+            adds_program = rel in (HANDOFF_PROGRAM, *TURN_FILES) and has_skill
             if not (adds_part or adds_moved or adds_launcher or adds_ag or adds_self_check or adds_program):
                 plan.skip(rel, '這個專案沒有這個檔')
                 continue
