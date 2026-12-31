@@ -17,19 +17,19 @@
 
 ## 目前進度
 
-- `v2026-12-24.1` 已發布（2026-12-26，內容見 `CHANGELOG.md`），10 個已部署專案（其中 3 個 2026-12-28 補同步）、Mac 與 Windows 的全域 skill 都已更新，發布收尾全部做完。
+- `v2026-12-31` 已發布（2026-12-31，內容見 `CHANGELOG.md`；標籤已推送），Mac 全域 skill 已更新，10 個已部署專案同步了 9 個。還差 accounter 與 Windows 全域 skill。
 - 2026-12-24 自檢報告 `docs/check/checking-261224.md` 已結案；報告留在原處，封存等使用者說。
 - 2026-12-22 Mac Codex Desktop 0.179.0 空目錄單說「建制」未達成（1 次）：沒讀技能就詢問範圍。
 
 ## 未完成／下一步
 
 - **在 Windows 接棒先看這裡**（只能在 Windows 做的事都寫在這一條，回報時先講）：
-  - 必做：現在沒有；`2026-12-31` 發布後要更新這台的全域 skill。
+  - 必做：把這台的全域 handoff skill 更新到 `2026-12-31`（`~/.claude`、`~/.agents` 兩處；先備份到 `~/handoff-backups/`，再把 `src/kit/files/.bootstrap/handoff/` 六個範本去掉 `.tmpl` 覆蓋，逐檔比對）。
   - 自動換分支：通過（2026-12-28 停在已併入、落後的分支；2026-12-31 停在落後的 `main`）。「分支跟 `main` 同一個 commit」在 Windows 仍未驗證。
   - 使用者說要才做：[路線圖](docs/roadmap.md#長期未驗證)裡 Windows 還沒驗的，主要是各專案同步後在 Windows 上的執行、三個工具的新對話有沒有載入新版全域 skill、新的推送前 hook 真的擋一次（Q144，實推要先批准）。
-- **發布 `2026-12-31`：hook 接棒交棒搬進範本**（2026-12-31 使用者決定，經過見 `docs/history.md`）。範本、測試、兩平台部署驗證、停用證明都通過，已併 `main`。照順序還剩：打標籤並推送（使用者 2026-12-31 同意）→ 更新兩台的全域 skill → 同步 10 個專案。
+- **發布 `2026-12-31` 剩兩件**（2026-12-31 使用者決定，經過見 `docs/history.md`）：Windows 全域 skill（見上一條）；accounter 同步（見下面「同步記帳專案前」那條）——2026-12-31 15:48 起有另一個 session 在那邊工作，等它交棒再做，做完用 `tools/release.py projects … --confirm` 登記。
 - Antigravity 不走交接程式（Q115 未達成，`experiments/handoff-ab/V4-RESULTS.md` 2026-12-19 兩節）：跳開工標記改由 Q144 的 hook 在推送時擋；不讀 skill、不跑程式、檢查沒過仍推送還是限制。
-- 新交接（Q149、Q150，`AGENTS.md` 共用規則 14）省量：2026-12-24 正式複測，總讀取接棒 −75%、交棒 −78%，留用（`experiments/handoff-efficiency/baseline.md` 最後一節）；出現「說交棒了其實沒有」或弄丟內容才退回舊做法（Q151）。可靠性（同目錄 `reliability.md`）：模型對照跑完，新版沒有比舊版差（已用 23／24 次，不再開批次）；真實使用要連續 5 輪沒出事，2026-12-27 到過 8 輪，2026-12-28 因 Windows 的成果停在分支、`main` 的待辦過期，重算為 0，之後連續 3 輪沒出事（AI 判的，使用者可改判）。每次接棒仍看上一棒有沒有漏，記進該檔「第三層」；已記到 Mac 12.29.20 的接棒，Mac 12.31.14 與 Windows 12.31.14 兩次還沒逐行比、沒記。
+- 新交接（Q149、Q150，`AGENTS.md` 共用規則 14）省量：2026-12-24 正式複測，總讀取接棒 −75%、交棒 −78%，留用（`experiments/handoff-efficiency/baseline.md` 最後一節）；出現「說交棒了其實沒有」或弄丟內容才退回舊做法（Q151）。可靠性（同目錄 `reliability.md`）：模型對照跑完，新版沒有比舊版差（已用 23／24 次，不再開批次）；真實使用要連續 5 輪沒出事，2026-12-27 到過 8 輪，2026-12-28 因 Windows 的成果停在分支、`main` 的待辦過期，重算為 0，之後連續 3 輪沒出事（AI 判的，使用者可改判）。每次接棒仍看上一棒有沒有漏，記進該檔「第三層」；已記到 Mac 12.29.20 的接棒，Mac 12.31.14、Windows 12.31.14、Mac 12.31.15 三次還沒逐行比、沒記。
 - 同步記帳專案前先拿掉試用版，否則同步器會停：`tools/handoff-turn.sh`、`tools/handoff_turn.py`、`.claude/settings.json` 指向它的三組接線、`AGENTS.md` 例外 1 與它的理由、`ARCHITECTURE.md` 那一列；`tools/verify_state.py` 的沿用留著，新的交接程式會帶同一個記號。它的 `HANDOFF.md` 已經 80 行，不能再加行。
 
 ## 地雷與注意事項
@@ -48,16 +48,16 @@
 - Windows 暫存都保留（12-18 現場與空目錄）：`%TEMP%` 下五個 `agy-*` 目錄與 `agy-out.txt`、`agy-err.txt`；`C:\tmp\` 下 `pb-agy-win-*`、`pb-cap-win-1218`、`pb-codex-d10-r4-win`、`pb-claude-d10-r4-win`、`pb-selftmp-1218`；repo 內 `dist/` 13 個舊檔，`.gitignore` 已不排除，改由本機 `.git/info/exclude` 擋。App 側欄 `WinApp*1217` 10 個、`WinApp*1218` 5 個是現場。
 - Windows `python3` 轉接：`~/bin/python3.exe` 是 `py.exe` 副本，`~/bin` 在使用者 PATH 最前面。撤銷：刪檔並從使用者 PATH 拿掉。
 - Windows Cua Driver 0.73.7：裝於 `%LOCALAPPDATA%\Programs\Cua\cua-driver\bin`（排程 running），Antigravity App 的 MCP 實測通過。
-- 全域 handoff 六檔（`~/.claude`、`~/.agents` 兩處）：Mac 是 `2026-12-24.1`（逐檔比對通過，舊版備份在 `~/handoff-backups/20261226-release-1224.1/`）；Windows 也是 `2026-12-24.1`（同樣比對通過，備份在 `~/handoff-backups/20261227-release-1224.1/`）。兩台更早的備份也在各自的 `~/handoff-backups/`；Windows `~/.claude` 那份還留一個範本已沒有的 `reasons.md`，沒刪。MacBook Pro 舊版暫緩。
-- 已部署專案 10 個：2026-12-19 之後新裝的 3 個原本沒登記進清單，所以 12-26 發布時漏同步，2026-12-28 已補登記並同步（清單舊版備份 `.git/deployed-projects.json.bak-20261228`）。其中 3 個專案的新版只在各自的工作分支，`main` 要等它們合併。鍵鼠專案 2026-12-22 曾印 `NotConnected`，原因未查，2026-12-23、12-24、12-26 都印 `Connected`。`.3` 同步前的備份在原本 7 個專案的 `.git/pre-sync-20261218.3.tar`。
+- 全域 handoff 六檔（`~/.claude`、`~/.agents` 兩處）：Mac 是 `2026-12-31`（逐檔比對通過，舊版備份在 `~/handoff-backups/20261231-release-1231/`）；Windows 還是 `2026-12-24.1`（比對通過，備份在 `~/handoff-backups/20261227-release-1224.1/`）。兩台更早的備份也在各自的 `~/handoff-backups/`；Windows `~/.claude` 那份還留一個範本已沒有的 `reasons.md`，沒刪。MacBook Pro 舊版暫緩。
+- 已部署專案 10 個：2026-12-19 之後新裝的 3 個原本沒登記進清單，所以 12-26 發布時漏同步，2026-12-28 已補登記並同步（清單舊版備份 `.git/deployed-projects.json.bak-20261228`）。2026-12-31 同步了 9 個到 `2026-12-31`，accounter 還是 `2026-12-24.1`（清單備份 `.bak-20261231`）。其中 3 個專案（含 accounter）的新版只在各自的工作分支，`main` 要等它們合併。鍵鼠專案 2026-12-22 曾印 `NotConnected`，原因未查，2026-12-23、12-24、12-26、12-31 都印 `Connected`。`.3` 同步前的備份在原本 7 個專案的 `.git/pre-sync-20261218.3.tar`。
 - 部署清單 .git/deployed-projects.json 不提交。隔離環境見 experiments/handoff-ab/README.md。
 
 ## 專案驗證與期望快照
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
-- 已發布版 `v2026-12-24.1`（標籤指 `ff2940c`）部署內容 `6cf1c7199626`：macOS 完整驗證 85／85（2026-12-29 改 hook 後重跑，部署內容沒變，沒寫進 `docs/deploy-verified.json`），提醒 1 項（歷史配對）；全套停用證明 101 筆全部有效（2026-12-25；2026-12-26 改了「本 repo 協作文件」的放行清單，該項 3 筆重跑有效；範本或檢查程式再改就要重跑，約 70 分鐘，先看背景有沒有另一份在跑）；Windows 部署驗證 18／18（2026-12-25）。
+- 前一版 `v2026-12-24.1`（標籤指 `ff2940c`）部署內容 `6cf1c7199626`，驗證紀錄在 `docs/releases.json`。
 - 交棒提交的驗證（`handoff` 自動填，不手寫）：Windows 2026-12-31 15:01（+08），`--staged` 判定：通過——交接文件檢查，其他項目沒查（1 秒）
-- `2026-12-31` 部署內容 `d9ee8a4f8039`：macOS 完整驗證 85／85（2026-12-31），Windows 部署驗證 18／18（2026-12-31）。全套停用證明 101 筆全部有效（2026-12-31 14:38 開始、16:19 跑完，約 100 分鐘）。
+- 已發布版 `v2026-12-31`（標籤指 `5831909`）部署內容 `d9ee8a4f8039`：macOS 完整驗證 85／85（2026-12-31，打標籤時對併入後的 `main` 又跑一次），Windows 部署驗證 18／18（2026-12-31）。全套停用證明 101 筆全部有效（2026-12-31 14:38 開始、16:19 跑完，約 100 分鐘；範本或檢查程式再改就要重跑，先看背景有沒有另一份在跑）。
 - 未驗證（長期的在[路線圖](docs/roadmap.md#長期未驗證)，碰到那件事、發布或自檢時才讀）：
   - 部署專案上：Codex 交棒照 `takeover` 印的步驟做、中間真的改過程式的一輪、Windows 上的接棒交棒 hook。
   - 對話壓縮後交棒，hook 附原始紀錄給模型核對（2026-12-25 加）：hook 自動附上這一步還沒在真實交棒跑過。2026-12-27 那次交棒壓縮過，但 hook 因標記掛在另一條分支先擋下、沒附；改由模型手動呼叫同一支函式取出，核對沒漏。
