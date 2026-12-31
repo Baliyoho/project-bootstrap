@@ -422,5 +422,58 @@
     "command": "python -X utf8 tools/verify_bootstrap.py --deployed --quiet"
    }
   ]
+ },
+ {
+  "version": "2026-12-31",
+  "verified_commit": "583190969457773f58dc85cd8a745438cd086d4a",
+  "tree": "13dfb0c2be72a54a22c68f95cd3908b1ececaa87",
+  "result": "通過",
+  "verdict": "判定：通過——範本驗證 85 項全部通過",
+  "verified_at": "2026-12-31T16:20:29+08:00",
+  "environment": {
+   "os": "Darwin 27.2.0 arm64",
+   "python": "3.15.2",
+   "git": "git version 2.54.0 (Apple Git-157)",
+   "bash": "GNU bash, version 3.2.57(1)-release (arm64-apple-darwin26)"
+  },
+  "command": "python3 -X utf8 tools/verify_bootstrap.py --full --quiet",
+  "bootstrap_sha256": "d9ee8a4f80394442412b6b266674c3f51a5d680c692cd8a96f17afc7a1f096e4",
+  "tag": "v2026-12-31",
+  "tagged_commit": "583190969457773f58dc85cd8a745438cd086d4a",
+  "scope": "共用部分（範本與 bootstrap.py）在 environment 與 platforms 所列的環境；各專案的部署結果與專案差異另查",
+  "platforms": [
+   {
+    "platform": "macOS",
+    "scope": "完整驗證",
+    "bootstrap_sha256": "d9ee8a4f80394442412b6b266674c3f51a5d680c692cd8a96f17afc7a1f096e4",
+    "version": "2026-12-31",
+    "result": "通過",
+    "verdict": "判定：通過——範本驗證 85 項全部通過",
+    "verified_commit": "317e0f7e7e481a78436bbfce0bf052d25237063e",
+    "verified_at": "2026-12-31T14:38:07+08:00",
+    "environment": {
+     "os": "Darwin 27.2.0 arm64",
+     "python": "3.15.2",
+     "git": "git version 2.54.0 (Apple Git-157)"
+    },
+    "command": "python3 -X utf8 tools/verify_bootstrap.py --full --quiet"
+   },
+   {
+    "platform": "Windows",
+    "scope": "部署驗證",
+    "bootstrap_sha256": "d9ee8a4f80394442412b6b266674c3f51a5d680c692cd8a96f17afc7a1f096e4",
+    "version": "2026-12-31",
+    "result": "通過",
+    "verdict": "判定：通過——部署驗證 18 項全部通過",
+    "verified_commit": "5e5f01f2b8957fe56cf9f0a75fecbbcecd7946c5",
+    "verified_at": "2026-12-31T15:00:38+08:00",
+    "environment": {
+     "os": "Windows 11 AMD64",
+     "python": "3.13.15",
+     "git": "git version 2.56.0.windows.3"
+    },
+    "command": "python -X utf8 tools/verify_bootstrap.py --deployed --quiet"
+   }
+  ]
  }
 ]
