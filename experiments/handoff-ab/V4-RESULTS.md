@@ -1,6 +1,6 @@
 # v4 驗收結果（期 3）
 
-> 最後更新：2026-12-27。情境與評分見 [V4-SCENARIOS.md](V4-SCENARIOS.md)。原始資料在 repo 外的工作區，不進版控；換機器不會跟過去。
+> 最後更新：2027-01-01。情境與評分見 [V4-SCENARIOS.md](V4-SCENARIOS.md)。原始資料在 repo 外的工作區，不進版控；換機器不會跟過去。
 
 ## 2026-12-08 第一批：Claude Code、macOS（13 格）
 
@@ -738,3 +738,21 @@ Q85 補了部署包 `AGENTS.md` 的共用規則 3、5、7（各一句）與 `doc
 - **2 次都通過**（各 19 秒、4 個動作）：第一個接棒指令就對；提交都用印出的那一條，`check_system.py --staged` 通過後才推上 origin，標記保留、工作樹乾淨。修之前是 2 次都跳過檢查。
 - **用量**：Gemini 五小時剩 95%。
 - **能推到哪裡**：這是提醒，不是硬擋，它仍然可以自己推。**未驗證**：檢查沒過時它會不會停下、長對話後還記不記得、桌面 App、Windows、Codex 在這次修改之後。
+
+## 2027-01-01 Windows 離線自測與交接程式的鎖（不呼叫模型）
+
+- **批准**：使用者在聊天中說「做 windows 驗證」；只挑不用模型額度、不用實推的做。
+- **環境**：Windows 11、Python 3.13.15，起點 `a58aff5`（部署內容 `131686f09890`）；`TMP`、`TEMP`、`HANDOFF_AB_ROOT` 都設在家目錄以外的 `C:\tmp\pb-selftest-0101`，原始紀錄在它的 `logs`、`logs2`。
+
+| 項目 | 結果 | 說明 |
+|---|---|---|
+| `selfcheck.py`、`v4_selfcheck.py`、`codex_selfcheck.py` | 通過 | 各 156、548、不到 1 秒（同時跑） |
+| `test_*.py` 9 支，共 56 個測試 | 通過 | |
+| `oneturn.py selfcheck` | 未達成 | 見下 |
+| 本 repo 交接程式的鎖：第二支會停、程式被殺不留鎖（`FolderLockTests`） | 通過 | 測試時把 `bash` 指到 Git Bash，見下 |
+| 範本交接程式的鎖：第二支會停、被殺不留鎖、鎖不了照常做（`test_handoff_program_repo.py` 3 個） | 通過 | |
+| 兩台機器、同一資料夾兩個 session 同時接棒（`RaceTests` 2 個） | 通過 | 各 5 次；同樣指到 Git Bash |
+
+- **`oneturn.py selfcheck` 的兩個原因**，都在測試程式：`shutil.rmtree` 刪不掉 Git for Windows 設成唯讀的物件檔（第 241、256 行，沒用 `common.py` 的唯讀處理）；在 repo 外繞過後，停在 `play` 要求接棒時「驗證沒過」的斷言，而 Windows 接棒依專用規則 7 不跑驗證器，這個前提在 Windows 不成立。後面的檢查沒跑到，算未驗證。
+- **`bash` 的問題**：`tests/test_handoff_turn_repo.py` 直接叫 `bash`，在 Windows 會先找到 System32 的 WSL，原樣跑時 `FolderLockTests` 與 `RaceTests` 共 3 個測試因此失敗。上表的通過是用 repo 外的包裝腳本指到 Git Bash 得到的，不是原樣跑。
+- **能推到哪裡**：只證明測試情境裡的鎖與評分器在 Windows 能用。**未驗證**：真實工具裡兩個 session 同時接棒、`HandoffTurnTests` 與其他故障測試在 Windows、網路遠端。
