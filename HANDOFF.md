@@ -52,14 +52,13 @@
 - Windows Cua Driver 0.73.7：裝於 `%LOCALAPPDATA%\Programs\Cua\cua-driver\bin`（排程 running），Antigravity App 的 MCP 實測通過。
 - 全域 handoff 六檔（`~/.claude`、`~/.agents` 兩處）：Mac 是 `2027-01-01`（逐檔比對通過，舊版備份在 `~/handoff-backups/20270101-release-0101/`）；Windows 還是 `2026-12-31`。兩台更早的備份也在各自的 `~/handoff-backups/`；Windows `~/.claude` 那份還留一個範本已沒有的 `reasons.md`，沒刪。MacBook Pro 舊版暫緩。
 - 已部署專案 10 個：都在 `2027-01-01`（清單備份 `.git/deployed-projects.json.bak-20261228`、`.bak-20261231`、`.bak-20270101`）。其中 3 個的新版只在各自的工作分支，`main` 要等它們合併。鍵鼠專案 2026-12-22 曾印 `NotConnected`，原因未查，之後都印 `Connected`。`.3` 同步前的備份在原本 7 個專案的 `.git/pre-sync-20261218.3.tar`。
-- 記帳專案的測試每月 1–5 日會有 1 項失敗（同步前就這樣，是測試寫法的問題），已寫進它的 `HANDOFF.md`，還沒修；那邊的交棒驗證因此記「未達成」。
 - 部署清單 .git/deployed-projects.json 不提交。隔離環境見 experiments/handoff-ab/README.md。
 
 ## 專案驗證與期望快照
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
 - 交棒提交的驗證（`handoff` 自動填，不手寫）：Windows 2027-01-01 15:13（+08），`--staged` 判定：通過——交接文件檢查，其他項目沒查（1 秒）
-- 已發布版 `v2027-01-01`（標籤指 `7c843c0`）部署內容 `c67b086ca426`：macOS 完整驗證 85／85（2027-01-01，打標籤時對併入後的 `main` 又跑一次）、Windows 部署驗證 18／18（2027-01-01），紀錄在 `docs/releases.json`。停用證明 101 筆（範本或檢查程式再改就要重跑，約 1 分鐘）、`oneturn.py selfcheck` 都通過。400 字回報、交棒沿用測試、少退回的效果都還沒在部署專案的真實交接棒量過。
+- 已發布版 `v2027-01-01`（標籤指 `7c843c0`）部署內容 `c67b086ca426`：macOS 完整驗證 85／85（2027-01-01，打標籤時對併入後的 `main` 又跑一次）、Windows 部署驗證 18／18（2027-01-01），紀錄在 `docs/releases.json`。停用證明 101 筆（範本或檢查程式再改就要重跑，約 1 分鐘）、`oneturn.py selfcheck` 都通過。交棒沿用測試在記帳專案實跑過 1 次：交接程式 4.6 秒（2026-12-29 完整跑約 34 秒），直接下指令、沒經 hook。400 字回報、少退回的效果還沒在部署專案的真實交接棒量過。
 - 未驗證（長期的在[路線圖](docs/roadmap.md#長期未驗證)，碰到那件事、發布或自檢時才讀）：
   - 部署專案上：Codex 交棒照 `takeover` 印的步驟做、中間真的改過程式的一輪、Windows 上的接棒交棒 hook。
   - 對話壓縮後交棒，hook 自動附原始紀錄給模型核對，還沒在真實交棒跑過（2026-12-27 那次由模型手動取出，核對沒漏）。
