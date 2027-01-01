@@ -143,31 +143,26 @@ class HandoffTurnTests(unittest.TestCase):
         self.assertIn('還交代了工作，直接開始做', given['additionalContext'])
         self.assertNotIn('不呼叫工具', given['additionalContext'])
 
-    def test_app_takeover_sets_the_name_with_the_tool_and_ends_the_turn(self):
-        # hook 設的名稱在桌面 App 會變半形、也不會送到手機，要在接棒那一輪就用改名工具再設一次（2026-12-25）。
+    def test_app_takeover_only_reports_and_renames_when_work_starts(self):
+        # 回報後面接著改名，App 的紀錄多半只剩約 100 字的摘要（2027-01-01），所以那一輪不叫工具；
+        # hook 設的名稱在 App 會變半形、也不會送到手機，所以要交代之後順便再設一次。
         given = self.say('接棒', host='local_a')
-        title = given['sessionTitle']
-        for part in ('select:' + self.turn.RENAME, '把 self 改成「%s」' % title, '兩次回話做完', 'session：' + title):
-            self.assertIn(part, given['additionalContext'])
-        done = dict(host='local_a')
-        self.assertIsNone(self.rename('PreToolUse', title, **done))                       # 不擋改名
-        self.assertIsNone(self.rename('PostToolUse', title, session_id='local_x', **done))    # 改別的 session 不算
-        self.assertIsNone(self.rename('PostToolUse', title, host='local_a', prompt_id='p8'))      # 別的訊息不算
-        ended = self.rename('PostToolUse', title, **done)
-        self.assertIs(ended['continue'], False)
-        self.assertIn('接棒完成', ended['stopReason'])
-        self.assertIsNone(self.rename('PostToolUse', title, **done))                      # 只結束一次
+        title, text = given['sessionTitle'], given['additionalContext']
+        for part in ('這一輪只寫回報，不呼叫工具', 'session：' + title, '這一輪也不改名，等使用者交代工作', self.turn.RENAME,
+                     '把 self 改成「%s」' % title, '不要為此多回一次話'):
+            self.assertIn(part, text)
+        self.assertLess(text.index('session：' + title), text.index(self.turn.RENAME))
+        later = title.replace('待指派', '修登入')
+        for event in ('PreToolUse', 'PostToolUse'):       # 改成 ㊣ 不擋，也不結束那一輪：工作還沒做
+            for turn in ('p1', 'p2'):
+                self.assertIsNone(self.rename(event, later, host='local_a', prompt_id=turn))
         self.assertTrue(self.who().endswith(title))                  # 標記還在，沒有被當成交棒
-        self.assertIn('是本 session 推上的', self.say('交棒', host='local_a', session_title=title)['additionalContext'])
-
-    def test_later_rename_does_not_end_the_work(self):
-        title = self.say('接棒', host='local_a')['sessionTitle']      # 沒改名就停了，下一則訊息才換主題
-        self.assertIsNone(self.rename('PostToolUse', title.replace('待指派', '修登入'), host='local_a', prompt_id='p2'))
+        self.assertIn('是本 session 推上的', self.say('交棒', host='local_a', session_title=later)['additionalContext'])
 
     def test_app_takeover_with_work_renames_along_the_way(self):
         given = self.say('接棒，修登入錯誤', host='local_a')
         self.assertIn('不要為此多回一次話', given['additionalContext'])
-        self.assertNotIn('兩次回話做完', given['additionalContext'])
+        self.assertNotIn('這一輪也不改名', given['additionalContext'])
         self.assertIsNone(self.rename('PostToolUse', given['sessionTitle'], host='local_a'))      # 工作還沒做，不能結束
 
     def test_half_width_name_is_set_again_after_clear(self):
