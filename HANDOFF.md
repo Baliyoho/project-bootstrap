@@ -18,20 +18,20 @@
 
 ## 目前進度
 
-- `v2027-01-01` 已發布（2027-01-01，內容見 `CHANGELOG.md`；標籤已推送）：Mac 全域 skill 已更新，10 個已部署專案都已同步並登記確認。只差 Windows 全域 skill。
+- `v2027-01-01` 已發布（2027-01-01，內容見 `CHANGELOG.md`；標籤已推送）：Mac 與 Windows 的全域 skill 都已更新，10 個已部署專案都已同步並登記確認，發布收完。
 - 2026-12-24 自檢報告 `docs/check/checking-261224.md` 已結案；報告留在原處，要不要封存在等使用者說。
 - 2026-12-22 Mac Codex Desktop 0.179.0 空目錄單說「建制」未達成（1 次）：沒讀技能就詢問範圍。
 
 ## 未完成／下一步
 
-- 發布 `2027-01-01` 只剩 Windows 全域 skill（見下一條）。接著看 5 次快滿時由 hook 交的棒，還有被退回的再考慮「備刪清單」（`docs/history.md` 2027-01-01）；現在 0 次。同步記帳專案時被退回 1 次，沒經 hook、看不到每行大小，不算。
+- 看 5 次快滿時由 hook 交的棒，還有被退回的再考慮「備刪清單」（`docs/history.md` 2027-01-01）；現在 0 次。同步記帳專案時被退回 1 次，沒經 hook、看不到每行大小，不算。
 
 - **在 Windows 接棒先看這裡**（只能在 Windows 做的事都寫在這一條，回報時先講）：
-  - 必做：把這台的全域 handoff skill 更新到 `2027-01-01`（`~/.claude`、`~/.agents` 兩處；先備份到 `~/handoff-backups/`，再把 `src/kit/files/.bootstrap/handoff/` 六個範本去掉 `.tmpl` 覆蓋，逐檔比對）。
-  - 自動換分支：通過（2026-12-28、12-31 停在已併入、落後的分支；2026-12-31、2027-01-01 停在落後的 `main`）。「分支跟 `main` 同一個 commit」在 Windows 仍未驗證。
+  - 必做：無（全域 handoff skill 已在 2027-01-01 更新）。
+  - 自動換分支：通過（2026-12-28、12-31、2027-01-01 停在已併入、落後的分支；2026-12-31、2027-01-01 停在落後的 `main`）。「分支跟 `main` 同一個 commit」在 Windows 仍未驗證。
   - 使用者說要才做：[路線圖](docs/roadmap.md#長期未驗證)裡 Windows 還沒驗的，主要是各專案同步後在 Windows 上的執行、三個工具的新對話有沒有載入新版全域 skill、新的推送前 hook 真的擋一次（Q144，實推要先批准）。
 - Antigravity 不走交接程式（Q115 未達成，`experiments/handoff-ab/V4-RESULTS.md` 2026-12-19 兩節）：跳開工標記改由 Q144 的 hook 在推送時擋；不讀 skill、不跑程式、檢查沒過仍推送還是限制。
-- 新交接（Q149、Q150，`AGENTS.md` 共用規則 14）已留用；出現「說交棒了其實沒有」或弄丟內容才退回舊做法（Q151）。量測在 `experiments/handoff-efficiency/baseline.md`，可靠性在同目錄 `reliability.md`：模型對照已用 23／24 次，不再開批次；真實使用到 2027-01-01 連續 12 輪沒出事（AI 判的，使用者可改判）。每次接棒仍看上一棒有沒有漏，記進該檔「第三層」；已記到 Mac 01.01.15 的接棒。
+- 新交接（Q149、Q150，`AGENTS.md` 共用規則 14）已留用；出現「說交棒了其實沒有」或弄丟內容才退回舊做法（Q151）。量測在 `experiments/handoff-efficiency/baseline.md`，可靠性在同目錄 `reliability.md`：模型對照已用 23／24 次，不再開批次；真實使用到 2027-01-01 連續 12 輪沒出事（AI 判的，使用者可改判）。每次接棒仍看上一棒有沒有漏，記進該檔「第三層」；已記到 Mac 01.01.15 的接棒；Windows 01.01.16（`ead0e41`，上一棒 `471c31f`）待 Mac 補記：沒發現漏，必做照寫就做完，使用者沒補問。
 
 ## 地雷與注意事項
 
@@ -50,7 +50,7 @@
 - Windows 暫存都保留（12-18 現場與空目錄）：`%TEMP%` 下五個 `agy-*` 目錄與 `agy-out.txt`、`agy-err.txt`；`C:\tmp\` 下 `pb-agy-win-*`、`pb-cap-win-1218`、`pb-codex-d10-r4-win`、`pb-claude-d10-r4-win`、`pb-selftmp-1218`；repo 內 `dist/` 13 個舊檔，`.gitignore` 已不排除，改由本機 `.git/info/exclude` 擋。App 側欄 `WinApp*1217` 10 個、`WinApp*1218` 5 個是現場。
 - Windows `python3` 轉接：`~/bin/python3.exe` 是 `py.exe` 副本，`~/bin` 在使用者 PATH 最前面。撤銷：刪檔並從使用者 PATH 拿掉。
 - Windows Cua Driver 0.73.7：裝於 `%LOCALAPPDATA%\Programs\Cua\cua-driver\bin`（排程 running），Antigravity App 的 MCP 實測通過。
-- 全域 handoff 六檔（`~/.claude`、`~/.agents` 兩處）：Mac 是 `2027-01-01`（逐檔比對通過，舊版備份在 `~/handoff-backups/20270101-release-0101/`）；Windows 還是 `2026-12-31`。兩台更早的備份也在各自的 `~/handoff-backups/`；Windows `~/.claude` 那份還留一個範本已沒有的 `reasons.md`，沒刪。MacBook Pro 舊版暫緩。
+- 全域 handoff 六檔（`~/.claude`、`~/.agents` 兩處）：Mac 與 Windows 都是 `2027-01-01`（逐檔比對通過，舊版備份在各自的 `~/handoff-backups/20270101-release-0101/`）。兩台更早的備份也在各自的 `~/handoff-backups/`；Windows `~/.claude` 那份還留一個範本已沒有的 `reasons.md`，沒刪。MacBook Pro 舊版暫緩。
 - 已部署專案 10 個：都在 `2027-01-01`（清單備份 `.git/deployed-projects.json.bak-20261228`、`.bak-20261231`、`.bak-20270101`）。其中 3 個的新版只在各自的工作分支，`main` 要等它們合併。鍵鼠專案 2026-12-22 曾印 `NotConnected`，原因未查，之後都印 `Connected`。`.3` 同步前的備份在原本 7 個專案的 `.git/pre-sync-20261218.3.tar`。
 - 部署清單 .git/deployed-projects.json 不提交。隔離環境見 experiments/handoff-ab/README.md。
 
