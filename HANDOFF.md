@@ -10,7 +10,7 @@
 ## Git 狀態
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
-- **工作分支**：`feat/takeover-one-reply`（`2027-01-01.1`，Windows 部署驗證未達成，修好測試重驗過再併）。
+- **工作分支**：`feat/takeover-one-reply`（`2027-01-01.1`，測試已修，等 Windows 重驗過再併）。
 - **工作中**：Mac ／ Claude Code ／ ㊣　01.01.21｜待指派｜工作中｜交棒0次（開工 2027-01-01 21:29 +08）
 - **骨架版本**：`2027-01-01.1`
 - 驗證器的 `--step` 只給停用證明用：沒有 FAIL 也判未驗證，不能代替完整驗證。
@@ -24,14 +24,14 @@
 
 ## 未完成／下一步
 
-- **發布 `2027-01-01.1`**（使用者已說「發版」）：先在 Mac 修 `tests/test_handoff_kit_turn_repo.py:114`，`write_text` 補 `newline='\n'` → Windows 重跑部署驗證 → 回 Mac 跑 `tools/deploy_records.py` 確認兩筆都齊 → 併 `main`、`tools/release.py tag` → 推標籤 → 更新兩台全域 skill → 照 sync-projects 同步 10 個專案。桌面 App 接棒試用 2 次都成功；Windows 接棒 1 次，改名後 hook 沒結束該輪、多回一次話，原因未查，發布前先看；手機上的名稱在等使用者看。
+- **發布 `2027-01-01.1`**（使用者已說「發版」）：Windows 重跑部署驗證（測試已在 Mac 修好） → 回 Mac 跑 `tools/deploy_records.py` 確認兩筆都齊 → 併 `main`、`tools/release.py tag` → 推標籤 → 更新兩台全域 skill → 照 sync-projects 同步 10 個專案。桌面 App 接棒試用 2 次都成功；Windows 接棒多回一次話已查明：接棒時才從舊版快轉到新版，只發生那一次，不用修；部署專案各台第一次接到新版時應該也會，未實跑；手機上的名稱在等使用者看。
 - 看 5 次快滿時由 hook 交的棒，還有被退回的再考慮「備刪清單」（`docs/history.md` 2027-01-01）；現在 3 次，都沒被退回。
 
 - **在 Windows 接棒先看這裡**（只能在 Windows 做的事都寫在這一條，回報時先講）：
-  - 必做（Mac 修好上面那支測試、推上之後）：重跑 `2027-01-01.1` 的部署驗證。由 hook 接棒時只印指令，要自己跑 `python -X utf8 tools/deploy_records.py verify`；不論過不過都提交 `docs/deploy-verified.json` 並交棒，不在 Windows 修。
+  - 必做：重跑 `2027-01-01.1` 的部署驗證。由 hook 接棒時只印指令，要自己跑 `python -X utf8 tools/deploy_records.py verify`；不論過不過都提交 `docs/deploy-verified.json` 並交棒，不在 Windows 修。
   - 使用者說要才做：[路線圖](docs/roadmap.md#長期未驗證)裡 Windows 還沒驗的，主要是各專案同步後在 Windows 上的執行、三個工具的新對話有沒有載入新版全域 skill、新的推送前 hook 真的擋一次（Q144，實推要先批准）。
 - Antigravity CLI 在 Mac 已會走交接程式（`experiments/handoff-ab/V4-RESULTS.md` 2027-01-01）；中途提交先檢查靠 `takeover` 印的提醒，不是硬擋。App 與 Windows 未驗證。
-- 新交接（Q149、Q150，`AGENTS.md` 共用規則 14）已留用；出現「說交棒了其實沒有」或弄丟內容才退回舊做法（Q151）。量測在 `experiments/handoff-efficiency/baseline.md`，可靠性在同目錄 `reliability.md`：模型對照已用 23／24 次，不再開批次；真實使用到 2027-01-01 連續 17 輪沒出事（AI 判的，使用者可改判）。每次接棒仍看上一棒有沒有漏，記進該檔「第三層」；已記到 Mac 01.01.20 的接棒；Windows 01.01.21 接棒沒發現漏，待 Mac 補記。驗證器對 `42c80e4`、`1fbd8cb` 的提醒已核對並決定留用（`docs/history.md` 2027-01-01），再印不用理。
+- 新交接（Q149、Q150，`AGENTS.md` 共用規則 14）已留用；出現「說交棒了其實沒有」或弄丟內容才退回舊做法（Q151）。量測在 `experiments/handoff-efficiency/baseline.md`，可靠性在同目錄 `reliability.md`：模型對照已用 23／24 次，不再開批次；真實使用到 2027-01-01 連續 19 輪沒出事（AI 判的，使用者可改判）。每次接棒仍看上一棒有沒有漏，記進該檔「第三層」；已記到 Mac 01.01.21 的接棒。驗證器對 `42c80e4`、`1fbd8cb` 的提醒已核對並決定留用（`docs/history.md` 2027-01-01），再印不用理。
 
 ## 地雷與注意事項
 
@@ -58,7 +58,7 @@
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
 - 交棒提交的驗證（`handoff` 自動填，不手寫）：Windows 2027-01-01 21:29（+08），`--staged` 判定：通過——交接文件檢查，其他項目沒查（1 秒）
-- `2027-01-01.1` 部署內容 `131686f09890`：macOS 完整驗證 85／85、停用證明 101 筆、handoff-ab 離線測試與 `oneturn.py selfcheck` 都通過（2027-01-01；範本或檢查程式再改就要重跑）；Windows 部署驗證未達成（2027-01-01，106 項失敗 1 項）：`test_takeover_prints_a_commit_command_that_works_as_is` 在 Windows 寫出 CRLF，測試用 repo 沒設換行，被空白檢查擋下。部署專案有 `eol=lf`，推測不受影響，未實跑。
+- `2027-01-01.1` 部署內容 `131686f09890`：macOS 完整驗證 85／85、停用證明 101 筆、handoff-ab 離線測試與 `oneturn.py selfcheck` 都通過（2027-01-01；範本或檢查程式再改就要重跑）；Windows 部署驗證未達成（2027-01-01，106 項失敗 1 項）：`test_takeover_prints_a_commit_command_that_works_as_is` 在 Windows 寫出 CRLF，測試用 repo 沒設換行，被空白檢查擋下；測試已修，Windows 未重驗。部署專案有 `eol=lf`，推測不受影響，未實跑。
 - 未驗證（長期的在[路線圖](docs/roadmap.md#長期未驗證)，碰到那件事、發布或自檢時才讀）：
   - 部署專案上：真實交接棒的效率、中間真的改過程式的一輪、Windows 上的接棒交棒 hook；Codex、agy 照印的步驟交棒只在範本副本各成功 1 次。
   - 對話壓縮後交棒，hook 自動附原始紀錄給模型核對，還沒在真實交棒跑過（2026-12-27 那次由模型手動取出，核對沒漏）。

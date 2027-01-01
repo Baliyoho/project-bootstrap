@@ -111,7 +111,7 @@ class KitTurnTests(Shared):
         said = self.run_tool('takeover', '--claim', 'Mac ／ Antigravity CLI ／ s1').stdout
         printed = [line for line in said.splitlines() if '.bootstrap/handoff.py commit ' in line]
         self.assertEqual(len(printed), 1, said)
-        (self.work / 'note.txt').write_text('一行\n', encoding='utf-8')
+        (self.work / 'note.txt').write_text('一行\n', encoding='utf-8', newline='\n')
         words = shlex.split(printed[0].replace('<訊息>', 'docs: 加一行').replace('<檔…>', 'note.txt'))
         done = self.run_tool(*words[words.index('.bootstrap/handoff.py') + 1:])
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
