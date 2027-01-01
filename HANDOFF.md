@@ -1,7 +1,7 @@
 # HANDOFF — 工作交接狀態
 
-- **交接時間**：2027-01-01 16:07（+08）
-- **交棒者**：Claude Code／Mac（`v2027-01-01` 已發布、10 個專案已同步，等 Windows 更新全域 skill）
+- **交接時間**：2027-01-01 16:23（+08）
+- **交棒者**：Claude Code／Windows（全域 skill 已更新，`v2027-01-01` 發布收完；沒有做到一半的工作，Mac 接棒先補記可靠性紀錄）
 
 ## 任務目標
 
@@ -11,7 +11,7 @@
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：無。
-- **工作中**：Windows ／ Claude Code ／ ㊣　01.01.16｜待指派｜工作中｜交棒0次（開工 2027-01-01 16:10 +08）
+- **工作中**：無（已交棒）
 - **骨架版本**：`2027-01-01`
 - 驗證器的 `--step` 只給停用證明用：沒有 FAIL 也判未驗證，不能代替完整驗證。
 - 本機能力：Mac mini：Python 3.15.2、uv、.venv、Codex CLI 0.174.0、agy CLI 1.5.25；Claude Code CLI 2.1.358 只在 App 內（`CLAUDE_CODE_EXECPATH`），handoff-ab 的 `claude-config` 登入到 2027-01-08。MacBook Pro：Python 3.13.7、Codex CLI 0.177.4 上次未登入。Windows 11：python 3.13.15，`python3` 由轉接檔提供（見 repo 外成果），Codex CLI 0.174.0，agy CLI 1.6.0。
@@ -57,7 +57,7 @@
 ## 專案驗證與期望快照
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
-- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2027-01-01 16:07（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；範本測試沿用本機 2027-01-01 15:18 +0800 的完整驗證（輸入與環境相同）（1 秒）
+- 交棒提交的驗證（`handoff` 自動填，不手寫）：Windows 2027-01-01 16:23（+08），`--staged` 判定：通過——交接文件檢查，其他項目沒查（1 秒）
 - 已發布版 `v2027-01-01`（標籤指 `7c843c0`）部署內容 `c67b086ca426`：macOS 完整驗證 85／85（2027-01-01，打標籤時對併入後的 `main` 又跑一次）、Windows 部署驗證 18／18（2027-01-01），紀錄在 `docs/releases.json`。停用證明 101 筆（範本或檢查程式再改就要重跑，約 1 分鐘）、`oneturn.py selfcheck` 都通過。交棒沿用測試在記帳專案實跑過 1 次：交接程式 4.6 秒（2026-12-29 完整跑約 34 秒），直接下指令、沒經 hook。400 字回報、少退回的效果還沒在部署專案的真實交接棒量過。
 - 未驗證（長期的在[路線圖](docs/roadmap.md#長期未驗證)，碰到那件事、發布或自檢時才讀）：
   - 部署專案上：Codex 交棒照 `takeover` 印的步驟做、中間真的改過程式的一輪、Windows 上的接棒交棒 hook。
