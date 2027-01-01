@@ -10,7 +10,7 @@
 ## Git 狀態
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
-- **工作分支**：`feat/takeover-one-reply`（`2027-01-01.1`，等 Windows 驗過再併）。
+- **工作分支**：`feat/takeover-one-reply`（`2027-01-01.1`，Windows 部署驗證未達成，修好測試重驗過再併）。
 - **工作中**：Windows ／ Claude Code ／ ㊣　01.01.21｜待指派｜工作中｜交棒0次（開工 2027-01-01 21:23 +08）
 - **骨架版本**：`2027-01-01.1`
 - 驗證器的 `--step` 只給停用證明用：沒有 FAIL 也判未驗證，不能代替完整驗證。
@@ -24,11 +24,11 @@
 
 ## 未完成／下一步
 
-- **發布 `2027-01-01.1`**（使用者已說「發版」）：Windows 部署驗證 → 回 Mac 跑 `tools/deploy_records.py` 確認兩筆都齊 → 併 `main`、`tools/release.py tag` → 推標籤 → 更新兩台全域 skill → 照 sync-projects 同步 10 個專案。桌面 App 接棒試用 2 次都成功；手機上的名稱在等使用者看。
+- **發布 `2027-01-01.1`**（使用者已說「發版」）：先在 Mac 修 `tests/test_handoff_kit_turn_repo.py:114`，`write_text` 補 `newline='\n'` → Windows 重跑部署驗證 → 回 Mac 跑 `tools/deploy_records.py` 確認兩筆都齊 → 併 `main`、`tools/release.py tag` → 推標籤 → 更新兩台全域 skill → 照 sync-projects 同步 10 個專案。桌面 App 接棒試用 2 次都成功；手機上的名稱在等使用者看。
 - 看 5 次快滿時由 hook 交的棒，還有被退回的再考慮「備刪清單」（`docs/history.md` 2027-01-01）；現在 2 次，都沒被退回。同步記帳專案時被退回 1 次，沒經 hook、看不到每行大小，不算。
 
 - **在 Windows 接棒先看這裡**（只能在 Windows 做的事都寫在這一條，回報時先講）：
-  - 必做：`2027-01-01.1` 的部署驗證。由 hook 接棒時只印指令，要自己跑 `python -X utf8 tools/deploy_records.py verify`；不論過不過都提交 `docs/deploy-verified.json` 並交棒，不在 Windows 修。
+  - 必做（Mac 修好上面那支測試、推上之後）：重跑 `2027-01-01.1` 的部署驗證。由 hook 接棒時只印指令，要自己跑 `python -X utf8 tools/deploy_records.py verify`；不論過不過都提交 `docs/deploy-verified.json` 並交棒，不在 Windows 修。
   - 自動換分支：停在已併入或落後的分支、落後的 `main` 都通過（到 2027-01-01）；「分支跟 `main` 同一個 commit」未驗證。
   - 使用者說要才做：[路線圖](docs/roadmap.md#長期未驗證)裡 Windows 還沒驗的，主要是各專案同步後在 Windows 上的執行、三個工具的新對話有沒有載入新版全域 skill、新的推送前 hook 真的擋一次（Q144，實推要先批准）。
 - Antigravity CLI 在 Mac 已會走交接程式（`experiments/handoff-ab/V4-RESULTS.md` 2027-01-01）；中途提交先檢查靠 `takeover` 印的提醒，不是硬擋。App 與 Windows 未驗證。
@@ -59,7 +59,7 @@
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
 - 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2027-01-01 20:27（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；範本測試沿用本機 2027-01-01 20:23 +0800 的完整驗證（輸入與環境相同）（1 秒）
-- `2027-01-01.1` 部署內容 `131686f09890`：macOS 完整驗證 85／85、停用證明 101 筆、handoff-ab 離線測試與 `oneturn.py selfcheck` 都通過（2027-01-01；範本或檢查程式再改就要重跑）；Windows 部署驗證未驗證。
+- `2027-01-01.1` 部署內容 `131686f09890`：macOS 完整驗證 85／85、停用證明 101 筆、handoff-ab 離線測試與 `oneturn.py selfcheck` 都通過（2027-01-01；範本或檢查程式再改就要重跑）；Windows 部署驗證未達成（2027-01-01 21:26，106 項失敗 1 項：`test_takeover_prints_a_commit_command_that_works_as_is`）。原因：測試在 Windows 寫出 CRLF，測試用 repo 沒有換行設定，被 `git diff --cached --check` 擋下；部署專案有範本 `.gitattributes`（`eol=lf`），推測不受影響，未實跑。
 - 已發布版 `v2027-01-01`：macOS 85／85、Windows 18／18，紀錄在 `docs/releases.json`。部署專案的副本跑過 6 次模型實測，都交接成功（`baseline.md` 2027-01-01）。
 - 未驗證（長期的在[路線圖](docs/roadmap.md#長期未驗證)，碰到那件事、發布或自檢時才讀）：
   - 部署專案上：真實交接棒的效率、中間真的改過程式的一輪、Windows 上的接棒交棒 hook；Codex、agy 照印的步驟交棒只在範本副本各成功 1 次。
