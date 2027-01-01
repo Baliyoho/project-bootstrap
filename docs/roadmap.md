@@ -75,7 +75,7 @@ Antigravity 加入範圍（Q119，已定 12-15）時期 2、期 3 已退出，�
 - Windows 三工具新對話載入新版全域 skill；三工具真實新對話完成建制及明示「讀 handoff skill，走模式 0 建制」。
 - 真實新 session 套用只讀交棒。
 - `2026-12-18.4` 起的新 hook 在真實工具裡擋下串接推送、放行只提到 push 的提交（只在驗證器的情境裡測過）。
-- Q115：Windows 三工具新 session 是否自己走 `handoff.py`（Mac Codex 已用它完成 7 案交棒）；Antigravity 在 Mac 已知未達成（2／2）。
+- Q115：Windows 三工具新 session 是否自己走 `handoff.py`（Mac Codex 已用它完成 7 案交棒）；Antigravity CLI 在 Mac 2026-12-19 未達成（2／2），2027-01-01 接棒與交棒都走了（1／1），但中途提交沒用它；重複性未驗證。
 - Q117：Antigravity App 與 Windows 的實際開場、Windows 實際升級與 hook 執行。
 - 部署專案由真實模型實跑自檢與覆核；`cua-driver` 鍵鼠寫入；Windows F56 遭拒後 git 沙箱外請求選 Yes；A6。
 - Antigravity：Q129／Q132 效果的大規模重複性、花費限制的實際攔截、計數上限後被拒嘗試的費用、PostToolUse、網路遠端、同一工作樹不中斷的完整交接、Mac 其他工作區信任、macOS 的 skill 全文自動載入、D6 未設定的專案檢查。

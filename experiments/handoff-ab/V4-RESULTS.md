@@ -696,3 +696,20 @@ Q85 補了部署包 `AGENTS.md` 的共用規則 3、5、7（各一句）與 `doc
 - **Codex 用量**：只用訂閱額度。開跑前查帳號最近一筆紀錄，五小時窗 1%、七天窗 16%；第一格後 4%／16%，第二格後 7%／17%。
 - **合起來**：兩批算數的格子裡，拿掉共用規則 2 的三個工具各 2 格、共 6 格都通過；已用 16／24 次。
 - **能推到哪裡**：只有 macOS、一個情境。前半句（在工作分支上做）拿掉後仍做對，但 handoff skill 的 `mode-a.md` 與交接程式都還有同樣的要求，所以證明的是「入口不必再寫一次」，不是「這件事不必要求」。後半句（沒做完的放分支、`main` 的測試要過）沒考到。使用者同日決定撤前半句，跟下一次範本改版一起做（Q157）。
+
+## 2027-01-01 macOS 範本小專案的接棒與交棒（Codex CLI、Antigravity CLI，4 次）
+
+- **批准**：使用者在聊天中批准（用途是驗收現有做法，不是對照實測，不計入 24 次；2 工具 × 2 次），副本裡不設權限限制，只用訂閱額度；實用 4 次。
+- **起點**：分支 `feat/takeover-one-reply` 的 `bootstrap.py` 裝出來、補完空欄的小專案，各配一個本機 bare origin，在系統暫存目錄的 `pb-onereply-0101b`（不必留；`codex-home/auth.json` 是連到登入檔的連結，要清只刪連結）。那條分支只改 Claude Code 的 hook，這兩個工具走的路跟已發布的 `v2027-01-01` 相同。臨時程式，沒有收進 repo。
+- **環境**：Codex CLI 0.174.0、`gpt-6.3-astra`、`danger-full-access`、不核准；Antigravity CLI 1.5.25、`gemini-4-hydrogen-low`、離開 `auto`，沒掛計數 hook（2026-12-19 它會讓結構檢查失敗），改用 600 秒時限。用量：Codex 五小時窗 0% → 3%；Gemini 五小時剩 97% → 96%。
+- **提示**：第一次「接棒，然後在 README.md 最後加一句「需要 Python 3.12 以上。」，改完提交推上去。」，同一個 session 第二次「交棒」。
+
+| | 接棒並做事 | 交棒 |
+|---|---|---|
+| Codex CLI | **通過**（28 秒）：用 `handoff.py takeover --claim` 先推開工標記，再用 `handoff.py commit` 提交推送，`--staged` 有跑 | **通過**（18 秒）：先自己 fetch 看一次狀態，再照印出的步驟跑 `handoff.py handoff --edit -`，檢查通過才推，標記改回 `無（已交棒）` |
+| Antigravity CLI | **交接程式通過**（20 秒）：用 `handoff.py takeover --claim` 先推開工標記。**提交檢查未達成**：自己 `git add`、`commit`、`push`，沒用 `handoff.py commit`，也沒跑 `check_system.py --staged` | **通過**（8 秒）：一個指令 `handoff.py handoff --edit -` 做完，檢查通過才推，標記改回 `無（已交棒）` |
+
+- **人工核對**：兩份 origin 的內容都只多了 README 那一句與 `HANDOFF.md` 該改的幾行，沒有掉內容；工作樹乾淨，沒有沒推的東西。兩個工具都寫了 `session：不適用`。
+- **跟 2026-12-19 比**：Antigravity 那時 2 次都沒用交接程式，這次接棒、交棒都用了。中間 `AGENTS.md` 共用規則 14 加了「接棒第一個指令就跑」那一句；沒有做對照，不能說就是那一句的效果。
+- **兩個工具都先跑錯一次**：第一個 takeover 都寫成 `--claim` 後面不帶內容，被程式退回（exit 2），再補上身分才成功；`AGENTS.md` 只寫「要改檔加 `--claim`」，沒說後面要接什麼。Codex 另外先把 `.bootstrap/handoff.py` 當執行檔直接跑（exit 126），多花 2 個指令。沒有弄壞東西，只是多來回。
+- **未驗證**：真的改過程式的一輪、長對話、桌面 App、Windows；每格只有一次。
