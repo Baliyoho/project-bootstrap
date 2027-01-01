@@ -17,7 +17,7 @@ source: src/kit v2026-12-31 — 權威版在範本，改這裡之前先改範本
 takeover：fetch 一次，印 git 狀態與 origin 上的 HANDOFF.md 全文。本機跟 origin 一致、工作樹乾淨、站在
   「工作分支」上時，跑 tools/verify_state.py 與 tools/check_system.py（只記錄不修，共用規則 3），結束碼取兩者較差的。
   跑 verify_state.py 時帶環境變數 VERIFY_STATE_REUSE=1：測試很久的專案可以讓它在程式沒改時沿用上次的完整結果；
-  範本的 verify_state.py 不理會它，一律完整跑。交棒不帶。
+  範本的 verify_state.py 不理會它，一律完整跑。交棒也帶。
   不加 --claim 只讀，不寫檔。git 狀態不正常、fetch 失敗或分支不對是 3，這時不驗證也不寫標記，判讀見
   handoff skill 的 mode-a-stop.md。
   --claim：先把本機帶到該做事的地方。工作樹乾淨、沒有領先、origin 上的「工作中」是空的時候，換到「工作分支」寫的分支、
@@ -71,7 +71,7 @@ rerun = False                   # main() 讀完就從環境拿掉，免得傳進
 PLATFORMS = {'darwin': 'macOS', 'win32': 'Windows', 'linux': 'Linux'}
 NEXT_CLAIM = '[next] 開工標記已推上：改 session 名（共用規則 15）跟接棒回報同一次送出'
 CLAIMED = '[claim] 開工標記已推上'
-REPORT = ('回報寫給沒看過 HANDOFF.md 的人，800 字以內：現況、驗證判定（沿用的要寫明沿用哪一次）、跟快照不同的地方、下一步、等使用者決定的事；'
+REPORT = ('回報寫給沒看過 HANDOFF.md 的人，400 字以內，細節連到 HANDOFF.md：現況、驗證判定（沿用的要寫明沿用哪一次）、跟快照不同的地方、下一步、等使用者決定的事；'
           '這次才發現證據不足的逐項寫，快照本來就列的未驗證寫項數並連到 HANDOFF.md。沒有不一致就不必再查別的檔。')
 EDIT_FORM = '''@@ 換 <那一行的開頭，夠認出唯一一行就好>
 <新的整行，可以多行>
@@ -548,7 +548,7 @@ def handoff(args):
     code = gate()       # 先查交接檔：不到一秒；有問題就不必等專案的測試跑完才知道
     if code:
         return failed_handoff(code)
-    service, service_verdict = run_check(VERIFY_STATE)
+    service, service_verdict = run_check(VERIFY_STATE, reuse=True)
     value = VERIFIED + '%s %s（%s）：%s exit=%d（%s）；%s --staged 通過' % (
         PLATFORMS.get(sys.platform, sys.platform), when.strftime('%Y-%m-%d %H:%M'), offset,
         VERIFY_STATE, service, service_verdict.removeprefix('判定：'), CHECK_SYSTEM)

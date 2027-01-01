@@ -105,17 +105,17 @@ class KitTurnTests(Shared):
             self.assertIn(part, done.stdout)
         self.assertNotIn('[handoff-steps]', self.run_tool('takeover').stdout)      # 只讀的沒有東西要交
 
-    def test_only_takeover_lets_the_project_reuse_its_last_result(self):
-        """VERIFY_STATE_REUSE 只在接棒帶；交棒一律完整跑，外面帶進來的也拿掉。"""
+    def test_takeover_and_handoff_let_the_project_reuse_its_last_result(self):
+        """接棒與交棒跑 verify_state.py 都帶 VERIFY_STATE_REUSE，判定那一行（含沿用哪一次）寫進 HANDOFF.md。"""
         (self.work / 'tools/verify_state.py').write_text(
             "import os\nprint('判定：通過——沿用=%s' % os.environ.get('VERIFY_STATE_REUSE'))\n", encoding='utf-8')
         self.git('commit', '-qam', 'v')
         self.git('push', '-q')
         self.assertIn('沿用=1', self.say('接棒')['additionalContext'])
-        self.env['VERIFY_STATE_REUSE'] = '1'
         ran = self.finish('@@ 刪 - 舊待辦\n')
         self.assertEqual(ran.returncode, 0, ran.stdout + ran.stderr)
-        self.assertIn('沿用=None', ran.stdout)
+        self.assertIn('沿用=1', ran.stdout)
+        self.assertIn('沿用=1', self.git('show', 'main:HANDOFF.md', cwd=self.origin))
 
     def test_edit_applies_all_or_nothing_and_stops_on_too_many_lines(self):
         self.say('接棒')

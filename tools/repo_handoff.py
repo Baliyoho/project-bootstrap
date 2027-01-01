@@ -565,7 +565,7 @@ def handoff(args):
 
 CLAIMED = '[claim] 開工標記已推上'
 REPORT = (
-    '回報寫給沒看過 HANDOFF.md 的人，800 字以內：現況、驗證判定、跟快照不同的地方、等使用者決定的事；'
+    '回報寫給沒看過 HANDOFF.md 的人，400 字以內，細節連到 HANDOFF.md：現況、驗證判定、跟快照不同的地方、等使用者決定的事；'
     '這次才發現證據不足的逐項寫，快照本來就列的未驗證寫項數並連到 HANDOFF.md，docs/roadmap.md「長期未驗證」的不必提。沒有不一致就不必再查別的檔。')
 NEXT_TAKEOVER = '[next] 改 session 名（共用規則 15）跟接棒回報同一次送出，不要為了改名多回一次話。\n[next] ' + REPORT
 HANDOFF_STEPS = '''[handoff-steps] 使用者要求交棒時照這三步，不必再讀別的檔（AGENTS.md 例外 5）；程式停下、或有沒做完的工作要收，才讀 handoff skill 的 mode-b.md：
