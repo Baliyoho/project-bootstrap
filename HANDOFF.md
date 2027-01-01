@@ -10,7 +10,7 @@
 ## Git 狀態
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
-- **工作分支**：無（`feat/handoff-turn-kit` 已併進 `main`）。
+- **工作分支**：`feat/handoff-line-sizes`（交棒一次過，發版時併進 `main`）。
 - **工作中**：Mac ／ Claude Code ／ ㊣　01.01.11｜待指派｜工作中｜交棒0次（開工 2027-01-01 11:50 +08）
 - **骨架版本**：`2026-12-31`
 - 驗證器的 `--step` 只給停用證明用：沒有 FAIL 也判未驗證，不能代替完整驗證。
