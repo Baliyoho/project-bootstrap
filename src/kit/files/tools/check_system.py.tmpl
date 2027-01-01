@@ -581,6 +581,23 @@ def git_out(*args):
     return r.stdout if r.returncode == 0 else None
 
 
+def git_texts(names):
+    """一次讀出多個「commit:路徑」的內容，沒有的是 None；讀不成回傳 None。逐個叫 git show 會隨歷史越來越慢。"""
+    r = subprocess.run(['git', 'cat-file', '--batch'], input=''.join(n + '\n' for n in names).encode('utf-8'),
+                       capture_output=True)
+    texts, at = [], 0
+    while r.returncode == 0 and at < len(r.stdout):
+        end = r.stdout.index(b'\n', at)
+        head, at = r.stdout[at:end], end + 1
+        if head.endswith(b' missing'):
+            texts.append(None)
+            continue
+        size = int(head.split()[-1])
+        texts.append(r.stdout[at:at + size].decode('utf-8', 'replace').replace('\r\n', '\n').replace('\r', '\n'))
+        at += size + 1
+    return texts if r.returncode == 0 and len(texts) == len(names) else None
+
+
 def rules_region(text):
     """專用規則與例外：共用制度結束標記之後，到「按需讀取」之前。"""
     if text is None:
@@ -743,13 +760,15 @@ def check_history_edits():
         return [], None
     bad = []
     ok = set(globals().get('HISTORY_EDIT_OK', ()))
-    for c in (git_out('log', '--no-merges', '--format=%H', 'HEAD', '--', HISTORY_FILE) or '').split():
-        if c in ok:
-            continue
-        before = git_out('show', c + '^:' + HISTORY_FILE)
+    commits = [c for c in (git_out('log', '--no-merges', '--format=%H', 'HEAD', '--', HISTORY_FILE) or '').split()
+               if c not in ok]
+    texts = git_texts([c + mark + HISTORY_FILE for c in commits for mark in ('^:', ':')])
+    if texts is None:
+        return [], 'git cat-file 沒有讀出歷史紀錄的舊版本'
+    for c, before, after in zip(commits, texts[::2], texts[1::2]):
         if before is None:
             continue
-        after = set(history_entries(git_out('show', c + ':' + HISTORY_FILE)))
+        after = set(history_entries(after))
         lost = [e for e in history_entries(before) if e not in after]
         if lost:
             subject = (git_out('log', '-1', '--format=%s', c) or '').strip()
