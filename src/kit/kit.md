@@ -976,7 +976,7 @@ macOS 與 Windows 的 CLI 和 App 探針都從 `.agents/` 執行。接線透過�
 
 ### 3.31 `.bootstrap/handoff.py`（交接程式）
 
-接棒、中途提交與交棒的固定步驟：takeover 印 git 狀態與 origin 的 `HANDOFF.md`，狀態正常才跑 `tools/verify_state.py` 與 `tools/check_system.py`（只記錄）；加 `--claim` 時先換到「工作分支」、離開已併完的分支並快轉（只在不會弄丟東西時），再寫開工標記、印交棒步驟；commit 核對標記、逐檔 stage、`check_system.py --staged` 通過才提交推送；handoff 另把「工作中」改回 `無（已交棒）`、填交接時間、把 `verify_state.py` 的結果寫進 `HANDOFF.md`，`--edit` 可以一起給 `HANDOFF.md` 的改法。只用標準函式庫，從腳本位置找專案根目錄；任何一步不對就停在那裡，不 reset、不 force、不 stash。同一個資料夾一次只讓一支會寫檔的跑，另一支停下不改檔。要判斷的部分（交接文件寫什麼、異常怎麼選）留在 3.8 的 skill。
+接棒、中途提交與交棒的固定步驟：takeover 印 git 狀態與 origin 的 `HANDOFF.md`，狀態正常才跑 `tools/verify_state.py` 與 `tools/check_system.py`（只記錄）；加 `--claim` 時先換到「工作分支」、離開已併完的分支並快轉（只在不會弄丟東西時），再寫開工標記、印交棒步驟；commit 核對標記、逐檔 stage、`check_system.py --staged` 通過才提交推送；handoff 另把「工作中」改回 `無（已交棒）`、填交接時間，制度檢查過了才跑 `verify_state.py` 並把結果寫進 `HANDOFF.md`，`--edit` 可以一起給 `HANDOFF.md` 的改法。只用標準函式庫，從腳本位置找專案根目錄；任何一步不對就停在那裡，不 reset、不 force、不 stash。同一個資料夾一次只讓一支會寫檔的跑，另一支停下不改檔。要判斷的部分（交接文件寫什麼、異常怎麼選）留在 3.8 的 skill。
 
 ````python
 <!-- kit-file: .bootstrap/handoff.py -->
@@ -984,7 +984,7 @@ macOS 與 Windows 的 CLI 和 App 探針都從 `.agents/` 執行。接線透過�
 
 ### 3.32 `.bootstrap/hooks/handoff-turn.sh`、`.bootstrap/handoff_turn.py`（接棒與交棒 hook）
 
-只接在 Claude Code。每則訊息都會觸發，所以腳本先用字串篩，無關的不輸出、不起 Python，平常的對話不會變長。說「接棒」時跑 3.31 的 takeover 並設 session 名；說「交棒」時只讀不寫，附上狀態、`HANDOFF.md` 全文、還能加多少與步驟，對話中途壓縮過就另附這一棒的 commit 與使用者說過的話。改成 `↗` 之前核對 origin 已改回 `無（已交棒）`、本機沒有沒推或沒提交的東西，不符就擋下。hook 出任何例外都不擋使用者，印一行原因，由模型照 3.8 的 skill 做。
+只接在 Claude Code。每則訊息都會觸發，所以腳本先用字串篩，無關的不輸出、不起 Python，平常的對話不會變長。說「接棒」時跑 3.31 的 takeover 並設 session 名；說「交棒」時只讀不寫，附上狀態、`HANDOFF.md` 全文、還能加或至少要刪多少（快滿時另列較大的行各佔幾個位元組）與步驟，對話中途壓縮過就另附這一棒的 commit 與使用者說過的話。改成 `↗` 之前核對 origin 已改回 `無（已交棒）`、本機沒有沒推或沒提交的東西，不符就擋下。hook 出任何例外都不擋使用者，印一行原因，由模型照 3.8 的 skill 做。
 
 ````bash
 <!-- kit-file: .bootstrap/hooks/handoff-turn.sh -->

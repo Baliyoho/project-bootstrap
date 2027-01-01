@@ -317,6 +317,11 @@ def squeezed(data, claim, room):
     return text
 
 
+def room(now, target, unit):
+    """離目標還有多少；超過就說至少要刪多少。"""
+    return '還能加 %d %s' % (target - now, unit) if now <= target else '至少要刪 %d %s，新寫的另外抵掉' % (now - target, unit)
+
+
 def handoff(data, alone):
     now = rh.state()
     if now is None:
@@ -345,16 +350,14 @@ def handoff(data, alone):
     else:
         whose = 'hook 沒有本 session 的接棒紀錄，先確認是你在這段對話裡推上的；不是就停下來'
     text = (rh.ROOT / 'HANDOFF.md').read_text(encoding='utf-8')
-    limit = rh.HANDOFF_MAX_BYTES - rh.HANDOFF_RESERVE
     size = len((text.replace(held, rh.FREE, 1) if held else text).encode('utf-8'))
-    room = '還能加 %d' % (limit - size) if size <= limit else '已超過 %d，要先刪掉這麼多' % (size - limit)
     title = done_title(data.get('session_title'), 0 if free else 1)
     head = '\n'.join([
         '[交棒] hook 已 fetch：分支 %s；本機落後 origin %d 個 commit、領先 %d 個；未提交或未追蹤 %d 個檔%s' % (
             branch, behind, ahead, len(dirty), ('：' + '；'.join(dirty[:10])) if dirty else ''),
         'origin 上的「工作中」：%s（%s）' % (held or '讀不到剛好一行', whose),
-        'HANDOFF.md 交棒時 %d 位元組，上限 %d：%s（一個中文字 3 位元組；超過會停下，多跑一趟，所以刪的要比加的多）' % (
-            size, limit, room),
+        'HANDOFF.md 交棒時 %d 位元組；這次寫到 %d 以內：%s（一個中文字 3 位元組；超過 %d 會退回，多跑一趟）' % (
+            size, rh.HANDOFF_TARGET_BYTES, room(size, rh.HANDOFF_TARGET_BYTES, '位元組'), rh.HANDOFF_MAX_BYTES - rh.HANDOFF_RESERVE),
         (READ_ONLY if free else STEPS).format(title=title, claim=claim, rename=RENAME,
                                              python=rh.deploy_records.interpreter())])
     if alone:
@@ -363,6 +366,9 @@ def handoff(data, alone):
     body = '以下是本機 HANDOFF.md 現在的全文：\n' + text
     if parts:
         head += squeezed(data, claim, max(1500, LIMIT - len(head) - len(body)))
+    heavy = '' if free else rh.heavy_lines(text)
+    if len(head) + len(heavy) + len(body) <= LIMIT:     # 放不下就不列：全文與步驟比較要緊
+        head += heavy
     return context('UserPromptSubmit', fit(head, body, 'HANDOFF.md'))
 
 

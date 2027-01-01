@@ -197,6 +197,56 @@ class HandoffTurnTests(unittest.TestCase):
         self.assertEqual(self.git('status', '--porcelain'), '')
         self.assertEqual(self.git('rev-parse', 'main', cwd=self.origin), before)
 
+    def filled(self, size):
+        """把 HANDOFF.md 填到交棒時剛好 size 位元組：兩行大的開頭相同，要加長才分得出來。"""
+        text = HANDOFF.replace('- 別的待辦\n', '- 2026-12-28 同一天的第一件：%s\n- 2026-12-28 同一天的第二件：%s\n- 別的待辦\n' % (
+            '長' * 200, '長' * 100))
+        left = size - len(text.encode('utf-8')) - 3
+        text += '- ' + '填' * (left // 3) + 'x' * (left % 3) + '\n'
+        (self.work / 'HANDOFF.md').write_text(text, encoding='utf-8', newline='\n')
+        self.git('commit', '-qam', 'fill')
+        self.git('push', '-q')
+
+    def test_nearly_full_file_lists_the_size_of_each_big_line(self):
+        rh = self.turn.rh
+        self.filled(rh.HANDOFF_TARGET_BYTES + 300)
+        title = self.say('接棒')['sessionTitle']
+        given = self.say('交棒', session_title=title)['additionalContext']
+        self.assertIn('至少要刪 300 位元組', given)
+        text = (self.work / 'HANDOFF.md').read_text(encoding='utf-8')
+        listed = re.findall(r'^(\d+) (- .*)$', given, re.M)
+        self.assertEqual([int(size) for size, _ in listed], sorted((int(size) for size, _ in listed), reverse=True))
+        self.assertEqual(len(listed), 3)
+        self.assertNotIn('工作中', ''.join(head for _, head in listed))
+        for size, head in listed:       # 照清單刪，真的就少這麼多
+            after, problems = rh.apply_edits(text, '@@ 刪 %s\n' % head)
+            self.assertEqual(problems, [])
+            self.assertEqual(len(text.encode('utf-8')) - len(after.encode('utf-8')), int(size))
+
+    def test_file_with_room_lists_nothing(self):
+        self.filled(self.turn.rh.HANDOFF_TARGET_BYTES - self.turn.rh.HEAVY_MARGIN - 200)
+        title = self.say('接棒')['sessionTitle']
+        self.assertNotIn('較大的行', self.say('交棒', session_title=title)['additionalContext'])
+
+    def test_a_little_over_the_target_still_goes_through(self):
+        rh = self.turn.rh
+        most = rh.HANDOFF_MAX_BYTES - rh.HANDOFF_RESERVE
+        self.assertGreaterEqual(most - rh.HANDOFF_TARGET_BYTES, 800)
+        self.filled(rh.HANDOFF_TARGET_BYTES)
+        self.say('接棒')
+        ran = self.finish('@@ 換 - 舊待辦\n- 新待辦：%s\n' % ('長' * 220))
+        self.assertEqual(ran.returncode, 0, ran.stdout + ran.stderr)
+        self.assertTrue(self.busy().endswith('無（已交棒）'))
+
+    def test_sent_back_for_size_says_how_far_to_cut(self):
+        self.filled(self.turn.rh.HANDOFF_TARGET_BYTES)
+        self.say('接棒')
+        ran = self.finish('@@ 換 - 舊待辦\n- 新待辦：%s\n' % ('長' * 400))
+        self.assertEqual(ran.returncode, 3)
+        self.assertIn('一次刪到 %d 位元組' % self.turn.rh.HANDOFF_TARGET_BYTES, ran.stdout)
+        self.assertRegex(ran.stdout, r'(?m)^1215 - 新待辦')
+        self.assertEqual(self.finish('@@ 刪 - 新待辦\n').returncode, 0)
+
     def test_handoff_prompt_says_when_the_claim_is_not_ours(self):
         self.say('接棒')
         self.assertIn('hook 沒有本 session 的接棒紀錄', self.say('交棒', session_id='s2')['additionalContext'])

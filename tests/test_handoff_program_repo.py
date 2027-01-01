@@ -271,7 +271,7 @@ class HandoffProgramTests(unittest.TestCase):
         done = self.run_tool('handoff', '--claim', ME, '-m', 'handoff', FAKE_VERIFY_STATE='1')
         self.assertEqual(done.returncode, 0, done.stdout)
         self.assertEqual(self.origin_busy(), ['- **工作中**：無（已交棒）'])
-        self.assertEqual(self.calls(), ['verify_state.py ', 'check_system.py --staged --quiet',
+        self.assertEqual(self.calls(), ['check_system.py --staged --quiet', 'verify_state.py ',
                                         'check_system.py --staged --quiet'])
         text = self.git(self.work, 'show', 'origin/main:HANDOFF.md')
         self.assertNotIn('2026-01-01 00:00', text)
@@ -307,6 +307,7 @@ class HandoffProgramTests(unittest.TestCase):
         done = self.run_tool('handoff', '--claim', ME, '-m', 'handoff', FAKE_CHECK_SYSTEM='2')
         self.assertEqual(done.returncode, 2, done.stdout)
         self.assertNotIn('無（已交棒）', self.origin_busy()[0])
+        self.assertEqual(self.calls(), ['check_system.py --staged --quiet'])     # 交接檔有問題就不必等專案的測試
 
     def test_handoff_rerun_after_failed_push_pushes_the_same_commit(self):
         self.claim()
