@@ -73,7 +73,6 @@ Antigravity 加入範圍（Q119，已定 12-15）時期 2、期 3 已退出，�
 - 新的全域位置 `~/.agents/skills/handoff/`：macOS 與 Windows 的 Codex CLI 已用 `codex debug prompt-input` 核對會列出；Codex App、Antigravity 未驗證。
 - `v2026-12-24` 起（含 `v2026-12-24.1`）用模式 0 自動下載並安裝到空目錄；各專案同步後在 Windows 上的執行；2026-12-28 補同步的 3 個專案，新版 hook 在真實工具裡的開場與推送前攔截。
 - Windows 三工具新對話載入新版全域 skill；三工具真實新對話完成建制及明示「讀 handoff skill，走模式 0 建制」。
-- 驗證器提醒：`42c80e4`、`1fbd8cb` 自稱純文字校正，未逐筆核對。
 - 真實新 session 套用只讀交棒。
 - `2026-12-18.4` 起的新 hook 在真實工具裡擋下串接推送、放行只提到 push 的提交（只在驗證器的情境裡測過）。
 - Q115：Windows 三工具新 session 是否自己走 `handoff.py`（Mac Codex 已用它完成 7 案交棒）；Antigravity 在 Mac 已知未達成（2／2）。
