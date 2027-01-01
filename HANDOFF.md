@@ -29,8 +29,8 @@
 
 - **在 Windows 接棒先看這裡**（只能在 Windows 做的事都寫在這一條，回報時先講）：
   - 必做：目前沒有。部署內容（`bootstrap.py`）再改過，才要重跑 `python -X utf8 tools/deploy_records.py verify`；不論過不過都提交 `docs/deploy-verified.json` 並交棒，不在 Windows 修。
-  - 使用者說要才做：[路線圖](docs/roadmap.md#長期未驗證)裡 Windows 還沒驗的，主要是各專案同步後在 Windows 上的執行、三個工具的新對話有沒有載入新版全域 skill、新的推送前 hook 真的擋一次（Q144，實推要先批准）。
-- Windows 離線自測與鎖（`experiments/handoff-ab/V4-RESULTS.md` 最後一節）：只有 `oneturn.py selfcheck` 未達成，不擋發布。留給 Mac：它與 `tests/test_handoff_turn_repo.py` 直接叫 `bash` 要不要支援 Windows；路線圖「長期未驗證」拿掉「交接程式的鎖在 Windows」「離線測試在 Windows」。
+  - 使用者說要才做：原樣重跑 `oneturn.py selfcheck` 與 `tests.test_handoff_faults_repo`（不用模型）；[路線圖](docs/roadmap.md#長期未驗證)裡 Windows 還沒驗的，主要是各專案同步後在 Windows 上的執行、三個工具的新對話有沒有載入新版全域 skill、新的推送前 hook 真的擋一次（Q144，實推要先批准）。
+- Windows 離線自測（`experiments/handoff-ab/V4-RESULTS.md` 最後一節）：`oneturn.py selfcheck` 與測試直接叫 `bash` 的問題已在 Mac 修好，只改測試程式、不動部署內容，不擋發布；Windows 重跑未驗證。
 - Antigravity CLI 在 Mac 已會走交接程式（`experiments/handoff-ab/V4-RESULTS.md` 2027-01-01）；中途提交先檢查靠 `takeover` 印的提醒，不是硬擋。App 與 Windows 未驗證。
 - 新交接（Q149、Q150，`AGENTS.md` 共用規則 14）已留用；出現「說交棒了其實沒有」或弄丟內容才退回舊做法（Q151）。量測在 `experiments/handoff-efficiency/baseline.md`，可靠性在同目錄 `reliability.md`：模型對照已用 23／24 次，不再開批次；真實使用到 2027-01-01 連續 19 輪沒出事（AI 判的，使用者可改判）。每次接棒仍看上一棒有沒有漏，記進該檔「第三層」；已記到 Mac 01.01.21 的接棒，Windows 01.01.22 的接棒（兩棒同名）待 Mac 補記（都沒發現漏）。驗證器對 `42c80e4`、`1fbd8cb` 的提醒已核對並決定留用（`docs/history.md` 2027-01-01），再印不用理。
 

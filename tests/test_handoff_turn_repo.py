@@ -19,6 +19,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 try:
     import handoff_turn
+    from verification.common import find_bash
 finally:
     sys.path.remove(str(ROOT / 'tools'))
 HANDOFF = '''# HANDOFF
@@ -50,7 +51,7 @@ class HandoffTurnTests(unittest.TestCase):
     HOOK, PROGRAM = '.claude/hooks/repo-handoff-turn.sh', 'tools/repo_handoff.py'
     FILES = {name: ROOT / name for name in (PROGRAM, 'tools/deploy_records.py', 'tools/handoff_turn.py', HOOK)}
     CHECKS = ('tools/verify_bootstrap.py',)
-    BASH = 'bash'
+    BASH = find_bash() or 'bash'        # Windows 的 PATH 上第一個 bash 可能是 WSL
 
     def setUp(self):
         self.tmp = pathlib.Path(tempfile.mkdtemp(prefix='handoff-turn-'))

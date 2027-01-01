@@ -756,3 +756,11 @@ Q85 補了部署包 `AGENTS.md` 的共用規則 3、5、7（各一句）與 `doc
 - **`oneturn.py selfcheck` 的兩個原因**，都在測試程式：`shutil.rmtree` 刪不掉 Git for Windows 設成唯讀的物件檔（第 241、256 行，沒用 `common.py` 的唯讀處理）；在 repo 外繞過後，停在 `play` 要求接棒時「驗證沒過」的斷言，而 Windows 接棒依專用規則 7 不跑驗證器，這個前提在 Windows 不成立。後面的檢查沒跑到，算未驗證。
 - **`bash` 的問題**：`tests/test_handoff_turn_repo.py` 直接叫 `bash`，在 Windows 會先找到 System32 的 WSL，原樣跑時 `FolderLockTests` 與 `RaceTests` 共 3 個測試因此失敗。上表的通過是用 repo 外的包裝腳本指到 Git Bash 得到的，不是原樣跑。
 - **能推到哪裡**：只證明測試情境裡的鎖與評分器在 Windows 能用。**未驗證**：真實工具裡兩個 session 同時接棒、`HandoffTurnTests` 與其他故障測試在 Windows、網路遠端。
+
+### 同日在 Mac 修好（等 Windows 重跑）
+
+- **唯讀檔**：`oneturn.py` 改用 `common.py` 的 `remove_tree`，刪不掉就停，不把留下的檔提交進起點。
+- **Windows 的前提**：自測扮演的是 Mac 上改程式的人，所以只在自測的起點把 `tools/repo_handoff.py` 的 Windows 限制關掉（真的叫模型時不動受測程式）；機器名改從 origin 的「工作中」拿，不寫死 Mac。只改接棒那個斷言不夠：後面提交程式檔也會被 Windows 限制擋下。
+- **`bash`**：`oneturn.py` 與 `tests/test_handoff_turn_repo.py` 都改用各自 `common.py` 的 `find_bash`，不必再靠包裝腳本。
+- **在 Mac 驗到的**：`oneturn.py selfcheck` 全部通過；三支接棒交棒測試 89 個通過；在暫存區把起點改成 Windows 的機器名與限制來模擬，舊版停在上面記的同一個斷言，新版全部通過。
+- **未驗證**：真的 Windows 上重跑 `oneturn.py selfcheck` 與 `FolderLockTests`、`RaceTests`（唯讀檔與 WSL 的 `bash` 在 Mac 模擬不出來）。

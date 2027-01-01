@@ -22,7 +22,6 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 try:
     import sync_project
-    from verification.common import find_bash
 finally:
     sys.path.remove(str(ROOT / 'tools'))
 KIT = ROOT / 'src/kit/files'
@@ -50,7 +49,6 @@ def load():
 
 class KitTurnTests(Shared):
     turn, FILES = load(), FILES
-    BASH = find_bash() or 'bash'        # Windows 的 PATH 上第一個 bash 可能是 WSL
     HOOK, PROGRAM = '.bootstrap/hooks/handoff-turn.sh', '.bootstrap/handoff.py'
     CHECKS = ('tools/verify_state.py', 'tools/check_system.py')
 
