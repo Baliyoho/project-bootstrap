@@ -10,29 +10,29 @@
 ## Git 狀態
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
-- **工作分支**：`feat/takeover-one-reply`（三項改動，等發版再併）。
+- **工作分支**：`feat/takeover-one-reply`（`2027-01-01.1`，等 Windows 驗過再併）。
 - **工作中**：Mac ／ Claude Code ／ ㊣　01.01.20｜待指派｜工作中｜交棒0次（開工 2027-01-01 20:04 +08）
-- **骨架版本**：`2027-01-01`
+- **骨架版本**：`2027-01-01.1`
 - 驗證器的 `--step` 只給停用證明用：沒有 FAIL 也判未驗證，不能代替完整驗證。
 - 本機能力：Mac mini：Python 3.15.2、uv、.venv、Codex CLI 0.174.0、agy CLI 1.5.25；Claude Code CLI 2.1.358 只在 App 內（`CLAUDE_CODE_EXECPATH`），handoff-ab 的 `claude-config` 登入到 2027-01-08。MacBook Pro：Python 3.13.7、Codex CLI 0.177.4 上次未登入。Windows 11：python 3.13.15，`python3` 由轉接檔提供（見 repo 外成果），Codex CLI 0.174.0，agy CLI 1.6.0。
 
 ## 目前進度
 
 - `v2027-01-01` 已發布（2027-01-01，內容見 `CHANGELOG.md`；標籤已推送）：Mac 與 Windows 的全域 skill 都已更新，10 個已部署專案都已同步並登記確認，發布收完。
-- 分支 `feat/takeover-one-reply` 有三項改動（`CHANGELOG.md`「未發布」）：接棒只寫回報、改名延到開始做事時；共用規則 14 寫明接棒指令怎麼下；`takeover` 印出中途提交的指令。Mac 完整驗證 85 項、停用證明 101 筆通過；沒跳版，10 個部署專案仍是舊做法。
+- 分支 `feat/takeover-one-reply` 有三項改動（`CHANGELOG.md`「2027-01-01.1」）：接棒只寫回報、改名延到開始做事時；共用規則 14 寫明接棒指令怎麼下；`takeover` 印出中途提交的指令。Mac 完整驗證 85 項、停用證明 101 筆通過；使用者 2027-01-01 說「發版」，已跳版，10 個部署專案仍是 `2027-01-01`。
 - 2026-12-22 Mac Codex Desktop 0.179.0 空目錄單說「建制」未達成（1 次）：沒讀技能就詢問範圍。
 
 ## 未完成／下一步
 
-- 桌面 App 真實接棒已成功 1 次，使用者決定再接一次才考慮發版，就是下一棒：看是不是只回話 1 次、回報有全文、開始做事後名稱改成 `㊣　…｜那件工作`（手機請使用者看），記進 `experiments/handoff-efficiency/baseline.md` 的試用表。有問題在分支修；等使用者說「發版」才跳版、請 Windows 驗、併 `main`、同步。
+- **發布 `2027-01-01.1`**（使用者已說「發版」）：Windows 部署驗證 → 回 Mac 跑 `tools/deploy_records.py` 確認兩筆都齊 → 併 `main`、`tools/release.py tag` → 推標籤 → 更新兩台全域 skill → 照 sync-projects 同步 10 個專案。桌面 App 真實接棒試用 2 次都成功（`experiments/handoff-efficiency/baseline.md` 試用表），手機上的名稱還要請使用者看。
 - 看 5 次快滿時由 hook 交的棒，還有被退回的再考慮「備刪清單」（`docs/history.md` 2027-01-01）；現在 1 次，沒被退回。同步記帳專案時被退回 1 次，沒經 hook、看不到每行大小，不算。
 
 - **在 Windows 接棒先看這裡**（只能在 Windows 做的事都寫在這一條，回報時先講）：
-  - 必做：無（全域 handoff skill 已在 2027-01-01 更新）。
+  - 必做：`2027-01-01.1` 的部署驗證。由 hook 接棒時只印指令，要自己跑 `python -X utf8 tools/deploy_records.py verify`；不論過不過都提交 `docs/deploy-verified.json` 並交棒，不在 Windows 修。
   - 自動換分支：停在已併入或落後的分支、落後的 `main` 都通過（到 2027-01-01）；「分支跟 `main` 同一個 commit」未驗證。
   - 使用者說要才做：[路線圖](docs/roadmap.md#長期未驗證)裡 Windows 還沒驗的，主要是各專案同步後在 Windows 上的執行、三個工具的新對話有沒有載入新版全域 skill、新的推送前 hook 真的擋一次（Q144，實推要先批准）。
 - Antigravity CLI 在 Mac 已會走交接程式（`experiments/handoff-ab/V4-RESULTS.md` 2027-01-01）；中途提交先檢查靠 `takeover` 印的提醒，不是硬擋。App 與 Windows 未驗證。
-- 新交接（Q149、Q150，`AGENTS.md` 共用規則 14）已留用；出現「說交棒了其實沒有」或弄丟內容才退回舊做法（Q151）。量測在 `experiments/handoff-efficiency/baseline.md`，可靠性在同目錄 `reliability.md`：模型對照已用 23／24 次，不再開批次；真實使用到 2027-01-01 連續 16 輪沒出事（AI 判的，使用者可改判）。每次接棒仍看上一棒有沒有漏，記進該檔「第三層」；已記到 Mac 01.01.18 的接棒。驗證器對 `42c80e4`、`1fbd8cb` 的提醒已核對並決定留用（`docs/history.md` 2027-01-01），再印不用理。
+- 新交接（Q149、Q150，`AGENTS.md` 共用規則 14）已留用；出現「說交棒了其實沒有」或弄丟內容才退回舊做法（Q151）。量測在 `experiments/handoff-efficiency/baseline.md`，可靠性在同目錄 `reliability.md`：模型對照已用 23／24 次，不再開批次；真實使用到 2027-01-01 連續 17 輪沒出事（AI 判的，使用者可改判）。每次接棒仍看上一棒有沒有漏，記進該檔「第三層」；已記到 Mac 01.01.20 的接棒。驗證器對 `42c80e4`、`1fbd8cb` 的提醒已核對並決定留用（`docs/history.md` 2027-01-01），再印不用理。
 
 ## 地雷與注意事項
 
@@ -43,7 +43,7 @@
 - 沒人「工作中」時，覆核報告的推送會被 push hook 擋（例外 4）：停下問使用者，可先接棒再推。
 - 交接程式推送後立刻回讀，可能拿到 GitHub 的舊值而報「不一致」、結束碼 3（遇過一次，原因未查）。先重新 `git fetch` 看 origin 的「工作中」，已是自己就算推上，不要重推。
 - 約束文件提交前見[驗證器食譜](.claude/skills/verifier-change/SKILL.md#新增或改規則)。回報需求同列項次與 ID。跑 handoff-ab 前讀 `experiments/handoff-ab/README.md`「v4 批次的操作注意」。
-- `AGENTS.md` 12282 位元組，距 12 KiB 剩 6，加字先刪；版本號帶 `.N` 會多 2。其他 clone 還有舊分支與標籤，勿用 `git push --all` 或 `--tags`。
+- `AGENTS.md` 12284 位元組，距 12 KiB 剩 4，加字先刪；版本號帶 `.N` 已含在內。其他 clone 還有舊分支與標籤，勿用 `git push --all` 或 `--tags`。
 - `experiments/handoff-ab` 的離線測試不在驗證器裡：搬 hook 或新增執行器後要自己跑，否則壞了沒人提醒。
 
 ## repo 外成果
