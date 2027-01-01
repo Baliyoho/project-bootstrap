@@ -92,6 +92,7 @@ RUN = types.SimpleNamespace(
     full_completed=False,   # 完整驗證的排程真的跑完才設，main 才寫本機紀錄
     staged=False,
     deployed=False,         # True＝部署驗證：只跑 PLAN 標 deployed 的步驟（Q94）
+    step=None,              # 只跑這一步（停用證明用，見 verify_bootstrap.py 的 --step）；不算驗證通過，也不寫紀錄
 )
 
 

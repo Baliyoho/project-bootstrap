@@ -10,6 +10,7 @@
   python -X utf8 tools/verify_bootstrap.py --keep   # 保留產生的骨架供人工檢查
   python -X utf8 tools/verify_bootstrap.py --full   # 一定跑完整驗證（變異測試用）
   python -X utf8 tools/verify_bootstrap.py --deployed  # 部署驗證：只驗部署內容在這個平台能不能用（Windows 用，Q94）
+  python -X utf8 tools/verify_bootstrap.py --step step_eol  # 只跑一步（verify_mutants.py 用）；沒有 FAIL 也判未驗證
   python -X utf8 tools/verify_bootstrap.py --handoff   # 只查本 repo 的 HANDOFF.md（repo_handoff.py 在 Windows 交棒用）
 
 檢查模組的分工見 ARCHITECTURE.md「檢查與測試」。
@@ -94,7 +95,7 @@
 | 全域 handoff skill 跟範本同版 | 家目錄 `~/.claude/skills/handoff/`、`~/.agents/skills/handoff/` 的六個檔跟 `src/kit` 範本逐字相同（不只比 `source:` 版本號），舊位置 `~/.codex/skills/`、`~/.gemini/config/skills/` 沒有留著；不同只印「提醒」、不影響結束碼，都沒裝印 skip；6 個負向測試 | 改了範本卻忘了重裝全域副本，沒有專案層 skill 的 session 讀到舊程序（2026-11-18 使用者指定） |
 | 完整層的輸入範圍 | `PLAN` 標 `tier='full'` 的步驟，跑的時候沒有讀 `FULL_INPUT_EXEMPT` 的文件；只看得到本行程的 Python 讀檔。不在 `QUICK_TESTS` 的測試讀了，那一個測試算錯誤（`run_tests.py`） | 那份文件改了不會重跑它，之後沿用的是過期的結果 |
 | 部署後實跑 | 只在部署驗證出現：`run_tests.DEPLOYED_TESTS` 在暫存資料夾實跑安裝、更新與兩支 hook；完整驗證時這些測試算在「測試套件與需求狀態表」 | 部署內容在這個平台裝不起來、升不上去或 hook 不動作 |
-| F29 停用證明 | 每一項檢查要有停用證明：步驟內自己停用再重跑反例（`PLAN` 那一筆的 `proves`，紀錄要寫到「停用」），或 `tools/verify_mutants.json` 有一筆停用它的 mutant（`tools/verify_mutants.py` 實跑，慢，不在這裡跑）；這裡只核對 mutant 的原文在檔裡恰好一次、指到的項目存在，列出還沒有證明的項目（提醒） | F29：反例被抓到不證明是那項檢查抓的；停用之後抓不到，才證明報告來自它 |
+| F29 停用證明 | 每一項檢查要有停用證明：步驟內自己停用再重跑反例（`PLAN` 那一筆的 `proves`，紀錄要寫到「停用」），或 `tools/verify_mutants.json` 有一筆停用它的 mutant（`tools/verify_mutants.py` 實跑，慢，不在這裡跑）；這裡只核對 mutant 的原文在檔裡恰好一次、指到的項目存在、`step` 真的是產生那一項的步驟，列出還沒有證明的項目（提醒） | F29：反例被抓到不證明是那項檢查抓的；停用之後抓不到，才證明報告來自它 |
 | 行末與雜項 | 全 LF、JSON 合法、腳本可執行 | Windows 寫出 CRLF、設定檔打錯字 |
 
 Python 版本下限：兩支維護工具、安裝程式與開發環境都是 3.12（MIN_PY），在檔頭就檢查、清楚報錯。
@@ -186,7 +187,8 @@ class Step(typing.NamedTuple):
     name: str               # 步驟的函式名
     args: tuple             # 記號：'dest' 自己那份 check_system 之後的骨架、'pre' 填寫後還沒跑 check_system 的骨架、'tmp' 自己的
                             # 暫存資料夾、'work' 同組 step_hook 的回傳、'seen' 主行程填寫的結果、'collect' 測試套件的結果
-                            # （測試跟檢查共用行程池）、'misread' 只在完整層的步驟讀了哪些範圍外的文件
+                            # （測試跟檢查共用行程池）、'misread' 只在完整層的步驟讀了哪些範圍外的文件、
+                            # 'produced' 這次每個項目是哪一步產生的
     when: str = None        # 'gate'＝骨架與 check_system 都過才跑、'seen'＝骨架過才跑、None＝一定跑
     group: str = None       # None＝自成一組、'main'＝在主行程回放到那裡時才跑、其他＝同名的在同一個行程依序跑
     tier: str = 'quick'     # 'quick'＝每次都跑、'full'＝只在完整驗證跑。範本程式的情境模擬放 'full'（2026-12-10 Q79），
@@ -269,8 +271,10 @@ PLAN = (
     Step('step_generated_copies', ()),
     Step('step_global_skill', ()),
     Step('step_tier_reads', ('misread',), group='main', tier='full'),
-    Step('step_disable_proofs', (), group='main'),
+    Step('step_disable_proofs', ('produced',), group='main'),
 )
+# 排在 PLAN 之前、在主行程跑的三步；--step 指到它們時，PLAN 的步驟都不跑。
+PRELUDE = ('step_regenerate', 'step_fill', 'step_check_system')
 # 步驟函式分放在這些模組；PLAN 寫函式名，step_function 去找。
 CHECK_MODULES = (hooks, documents, deployed, wording, syncing, development,)
 
@@ -285,6 +289,20 @@ def step_function(name):
 FULL_ONLY = frozenset(step.name for step in PLAN if step.tier == 'full')
 FULL_STAMP = 'verify-bootstrap-full.json'
 FULL_STAMPS_KEPT = 8
+
+
+def single_steps():
+    """--step 可以指的步驟。step_disable_proofs 要看其他步驟的結果，單獨跑沒有意義。"""
+    return PRELUDE + tuple(step.name for step in PLAN if step.name != 'step_disable_proofs')
+
+
+def rows_for(rows, name):
+    """只跑 name 這一步要留下的排程列 [(序號, 組名, 步驟名, 參數)]：它自己，加上同一組排在它前面的（要用它們留下的狀態）。"""
+    target = [row for row in rows if row[2] == name]
+    if not target:
+        return []
+    index, group = target[0][0], target[0][1]
+    return [row for row in rows if row[2] == name or (group not in (None, 'main') and row[1] == group and row[0] < index)]
 
 
 def verify_jobs():
@@ -427,25 +445,41 @@ def run_checks(dest, tmp):
 
 
 def _run_checks(dest, tmp, jobs):
-    seen = step_regenerate(dest) and step_fill(dest)
+    produced = {}
+
+    def note(name, start):
+        for _status, title, _detail in results[start:]:
+            produced.setdefault(title, set()).add(name)
+
+    def prelude(name):
+        start = len(results)
+        value = step_function(name)(dest)
+        note(name, start)
+        return value
+    seen = prelude('step_regenerate') and prelude('step_fill')
     pre = tmp / 'pre-check-system'
     if dest.exists():
         shutil.copytree(dest, pre, symlinks=True)
     else:
         pre.mkdir()
-    gate = bool(seen) and step_check_system(dest)
+    gate = bool(seen) and prelude('step_check_system')
     allowed = {None: True, 'seen': bool(seen), 'gate': gate}
     steps = [(index, step.group, step.name, step.args) for index, step in enumerate(PLAN)
              if allowed[step.when] and (step.deployed if RUN.deployed else RUN.full or step.tier == 'quick')]
+    if RUN.step:
+        steps = rows_for(steps, RUN.step)
     groups = {}
     for index, group, name, args in steps:
         if group != 'main':
             groups.setdefault(group or name, []).append((index, name, args))
     pooled = sorted(groups, key=lambda key: min(PLAN[index].slow or len(PLAN) for index, _name, _args in groups[key]))
     import run_tests  # tools/ 在 sys.path 上（本檔就在 tools/）
-    scope = 'deployed' if RUN.deployed else 'full' if RUN.full else 'quick'
+    # 單跑 step_tests 是要證明它判讀測試報告的那段有用，反例在步驟裡，不必重跑整套測試。
+    scope = 'deployed' if RUN.deployed else 'full' if RUN.full and not RUN.step else 'quick'
     paths, needs_uv = run_tests.discover(scope)
-    test_batches = run_tests.batches(paths) if RUN.full else [['tests.' + p.stem for p in paths]]
+    test_batches = run_tests.batches(paths) if scope != 'quick' else [['tests.' + p.stem for p in paths]]
+    if RUN.step and RUN.step != 'step_tests':
+        test_batches = []
     pool = concurrent.futures.ProcessPoolExecutor(
         max_workers=jobs, mp_context=multiprocessing.get_context('spawn'))
     try:
@@ -468,8 +502,10 @@ def _run_checks(dest, tmp, jobs):
         replayed, misread = {}, []
         for index, group, name, args in steps:
             if group == 'main':
-                given = {'collect': collect, 'misread': lambda: misread}
+                given = {'collect': collect, 'misread': lambda: misread, 'produced': lambda: produced}
+                start = len(results)
                 step_function(name)(*(given[arg]() for arg in args))
+                note(name, start)
                 continue
             if index not in replayed:
                 for got in futures[group or name].result():
@@ -477,8 +513,10 @@ def _run_checks(dest, tmp, jobs):
             _index, found, text, read = replayed.pop(index)
             misread += ['%s 讀了 %s' % (name, rel) for rel in read]
             sys.stdout.write(text)
+            start = len(results)
             results.extend(found)
-        RUN.full_completed = RUN.full
+            note(name, start)
+        RUN.full_completed = RUN.full and not RUN.step
     finally:
         pool.shutdown(wait=True, cancel_futures=True)
 
@@ -504,7 +542,7 @@ def step_tier_reads(misread):
            '反例偵測得到。只看得到 Python 在本行程的讀檔，子行程讀的看不到' % (len(FULL_ONLY) - 1))
 
 
-def step_disable_proofs():
+def step_disable_proofs(produced):
     sys.path.insert(0, str(ROOT / 'tools'))
     try:
         import verify_mutants
@@ -533,6 +571,12 @@ def step_disable_proofs():
                         {'check': 'y', 'file': 'tools/verify_mutants.json', 'old': '"check"', 'new': ''}]}
     if [c for c, _, _ in verify_mutants.stale(fake)] != ['x', 'y']:
         problems.append('過期偵測的反例沒被抓到')
+    # 每一筆只跑 step 寫的那一步（2027-01-01）：寫錯就證明不了那一項，所以拿這次真的產生它的步驟核對。
+    problems += ['「%s」是 %s 產生的，verify_mutants.json 的 step 卻寫 %s' % row
+                 for row in verify_mutants.misplaced(spec, produced)]
+    fake = {'mutants': [{'check': 'x', 'step': 'step_b'}, {'check': 'x'}, {'check': 'x', 'step': 'step_a'}]}
+    if len(verify_mutants.misplaced(fake, {'x': {'step_a'}})) != 2:
+        problems.append('步驟對照的反例沒被抓到')
     for title in F29_IN_STEP:
         if title not in details:
             problems.append('PLAN 的 proves 列了不存在的項目「%s」' % title)
@@ -566,11 +610,14 @@ def main():
     mode.add_argument('--full', action='store_true', help='一定跑完整驗證（變異測試用）')
     mode.add_argument('--deployed', action='store_true', help='部署驗證：只驗部署內容在這個平台能不能用')
     mode.add_argument('--handoff', action='store_true', help='只查本 repo 的 HANDOFF.md')
+    mode.add_argument('--step', choices=single_steps(), metavar='步驟函式名',
+                      help='只跑這一步（停用證明用）；沒有 FAIL 也判未驗證，不寫完整驗證的紀錄')
     mode.add_argument('--quick', action='store_true', help='只跑快速驗證；完整驗證需要卻沒跑時判定未驗證')
     args = ap.parse_args()
     RUN.quiet = args.quiet
     RUN.staged = args.staged
     RUN.deployed = args.deployed
+    RUN.step = args.step
     results.clear()
 
     if not (ROOT / 'src/kit/kit.md').exists():
@@ -595,9 +642,11 @@ def main():
     inputs, env = full_inputs_digest(), environment_fingerprint()
     stamp_path = full_stamp_path()
     stamp = pick_stamp(read_stamps(stamp_path) if stamp_path else [], inputs, env)
-    reason = '加了 --full' if args.full else why_full(stamp, inputs, env)
+    reason = '加了 --full' if args.full or args.step else why_full(stamp, inputs, env)
     RUN.full = args.deployed or (reason is not None and not args.quick)
-    if args.deployed:
+    if args.step:
+        print('[mode] 只跑 %s 這一步，不算驗證' % args.step)
+    elif args.deployed:
         print('[mode] 部署驗證：只驗部署內容，不查本 repo 的文件與維護工具')
     elif RUN.full:
         print('[mode] 完整驗證：%s' % reason)
@@ -632,6 +681,9 @@ def main():
         return 2
     if skipped:
         print(f'判定：未驗證——{len(skipped)} 項跳過（{"、".join(skipped)}）')
+        return 1
+    if args.step:                     # 在寫完整驗證紀錄之前就離開：單步沒有 FAIL 不能被當成驗過
+        print('判定：未驗證——只跑了 %s 這一步' % args.step)
         return 1
     if args.deployed:
         print('判定：通過——部署驗證 %d 項全部通過' % len(results))

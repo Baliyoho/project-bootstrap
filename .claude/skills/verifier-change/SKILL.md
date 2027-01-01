@@ -12,7 +12,7 @@ description: 改本 repo 的驗證器、檢查模組或測試時讀。涵蓋 too
 ## 步驟
 
 1. 改了 `src/project_bootstrap/` 的檢查，同時更新 `mutants.json` 對應的變異組，並實跑 `cd src && python3 -X utf8 -m project_bootstrap.mutants --only tests.test_x`（給測試模組名）。
-2. 改了被 `tools/verify_mutants.json` 指到的程式行，照實改那一筆的 `old`；新增檢查要補一筆，或在 `PLAN` 那一筆寫 `proves`（步驟內自己停用重跑反例的項目名稱）。單筆用 `python3 -X utf8 tools/verify_mutants.py --only <項目名>` 實跑；全部 `--jobs 3` 約 17 分鐘，背景跑；只在 macOS 跑（專用規則 7）。只有 Windows 跑得到的檢查，把判讀結果的部分拆成函式，在每個平台都跑的步驟裡餵改壞的輸出來證明（例：`step_codex_windows_judges`），不要留到 Windows 才證明。修改驗證器、檢查模組、`sync_project.py` 或 `check_system.py` 範本時跑受影響的單項。累積改動告一段落或發布跳版前，跑全套 `python3 -X utf8 tools/verify_mutants.py --jobs 3`。
+2. 改了被 `tools/verify_mutants.json` 指到的程式行，照實改那一筆的 `old`；新增檢查要補一筆（`step` 寫產生那一項的步驟函式，寫錯完整驗證會擋），或在 `PLAN` 那一筆寫 `proves`（步驟內自己停用重跑反例的項目名稱）。單筆用 `python3 -X utf8 tools/verify_mutants.py --only <項目名>` 實跑；全部約 1 分鐘；只在 macOS 跑（專用規則 7）。只有 Windows 跑得到的檢查，把判讀結果的部分拆成函式，在每個平台都跑的步驟裡餵改壞的輸出來證明（例：`step_codex_windows_judges`），不要留到 Windows 才證明。修改驗證器、檢查模組、`sync_project.py` 或 `check_system.py` 範本時跑受影響的單項。累積改動告一段落或發布跳版前，跑全套 `python3 -X utf8 tools/verify_mutants.py`。印 `baseline` 的那幾筆，是沒停用時單獨跑那一步就沒過，先修好再跑。
 3. 新增守門要附負向測試。
 4. 一批改動全部做完，才跑一輪完整測試、提交一次；中途最多跑受影響的那一支（2026-12-14 使用者決定：每次小改都全測太沒效率）。
 
@@ -50,7 +50,7 @@ description: 改本 repo 的驗證器、檢查模組或測試時讀。涵蓋 too
 - 新增步驟先判斷它查的是什麼：查本 repo 現況或範本文字、又便宜的，留在快速層；範本程式的情境模擬或要建臨時 repo 的，那一筆寫 `tier='full'`。只在完整層的步驟不能讀 `FULL_INPUT_EXEMPT` 列的文件，讀了就要拆出快速路徑（照 `step_handoff_refresh`、`step_repo_history_pairs` 用 `FULL` 判斷），或把那份文件從 `FULL_INPUT_EXEMPT`（`tools/verification/reads.py`）拿掉；讀了會被「完整層的輸入範圍」擋，但子行程（bash、git、另開的 python）讀的擋不到，要自己看。
 - 新增讀本 repo 真文件的測試，加進 `tools/run_tests.py` 的 `QUICK_TESTS`；漏加的，完整驗證會判那個測試錯誤。
 - 本機紀錄 `.git/verify-bootstrap-full.json`（最近 8 次通過的輸入與環境，切回驗過的分支不必重跑）、`.git/sync-published-cache.json` 壞了就刪。
-- 變異測試（`verify_mutants.py`）一律用 `--full`。要確定某項在完整層跑過，自己加 `--full`。
+- 變異測試（`verify_mutants.py`）用 `--step` 只跑那一步（兩層的都跑得到）。`--step` 沒有 FAIL 也判「未驗證」、不寫完整驗證的紀錄，不能拿來代替驗證。要確定某項在完整層跑過，自己加 `--full`。
 
 [為什麼](../../../docs/rationale.md#rule-4)
 

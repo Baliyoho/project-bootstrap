@@ -1,6 +1,6 @@
 # ARCHITECTURE — 這個 repo 的結構
 
-> 最後更新：2026-12-31
+> 最後更新：2027-01-01
 > 本檔回答「這個 repo 由什麼組成、東西放哪、要找什麼看哪份、哪一份是權威版」，照部署結構的五段排（[範本說明](src/kit/kit.md)第 2 節的 `ARCHITECTURE.md` 一小節）。規則在 [AGENTS.md](AGENTS.md)，做法在 `.claude/skills/` 的操作食譜（入口見下方「找什麼看哪份」），理由在[理由檔](docs/rationale.md)，這一棒的狀態在 [HANDOFF.md](HANDOFF.md)。結構怎麼變成這樣看 Git 歷史；2026-11-17 前的逐次紀錄封存在 `archive/docs/architect-log.md`（冷區，回溯先經使用者同意）。
 
 ## 找什麼看哪份
@@ -115,7 +115,7 @@
 |---|---|
 | [tools/verify_bootstrap.py](tools/verify_bootstrap.py) | **範本的測試**，也守本 repo 的文件與接線；分快速與完整兩層，另有 Windows 用的部署驗證 `--deployed`（專用規則 7）；每一項守什麼、失敗代表什麼列在它的檔頭；檔裡只有入口、`PLAN` 排程與兩層的判斷 |
 | [tools/verification/](tools/verification/__init__.py) | **驗證器各項檢查的程式**：`common` 共用工具、`deployed` 重生骨架與部署後情境、`hooks` hook 與接線、`documents` 本 repo 的文件、`wording` 規則與 skill 的文字、`syncing` 同步工具、`development` 開發環境與產物、`reads` 完整驗證的輸入範圍 |
-| [tools/verify_mutants.py](tools/verify_mutants.py)、`tools/verify_mutants.json` | **驗證器的停用證明**（F29）：清單每一筆停用驗證器的一項檢查，在 repo 複本上重跑驗證，那一項要變 FAIL；另行執行，驗證器只核對清單沒過期 |
+| [tools/verify_mutants.py](tools/verify_mutants.py)、`tools/verify_mutants.json` | **驗證器的停用證明**（F29）：清單每一筆停用驗證器的一項檢查，在 repo 複本上重跑產生那一項的步驟，那一項要變 FAIL；另行執行，驗證器只核對清單沒過期、步驟沒寫錯 |
 | [tools/f46_parity.py](tools/f46_parity.py) | **F46 的比較**：同一組反例在本 repo 複本與新裝專案各跑一次，看兩邊擋不擋得下；改了驗證器或 `check_system.py` 範本才手動跑 |
 | [tools/repo_handoff.py](tools/repo_handoff.py) | **本 repo 接棒、提交與交棒的機械步驟**：`takeover`、`commit`、`handoff` 三個子指令，各做什麼與在 Windows 的限制在它的檔頭；什麼時候用照 `AGENTS.md` 專用規則 7 |
 | [tools/deploy_records.py](tools/deploy_records.py)、`docs/deploy-verified.json` | **部署內容的驗證紀錄**（F35）：在 macOS 跑完整驗證、在 Windows 跑部署驗證，結果連同 `bootstrap.py` 的雜湊寫進紀錄檔；打標籤、同步寫入與推上 `main` 前由它核對兩筆都通過 |

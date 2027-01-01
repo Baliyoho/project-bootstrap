@@ -112,7 +112,7 @@ class PlanTests(unittest.TestCase):
                 self.assertTrue(callable(vb.step_function(step.name)))
                 self.assertIn(step.tier, ('quick', 'full'))
                 self.assertIn(step.when, (None, 'seen', 'gate'))
-                self.assertLessEqual(set(step.args), {'dest', 'pre', 'tmp', 'work', 'seen', 'collect', 'misread'})
+                self.assertLessEqual(set(step.args), {'dest', 'pre', 'tmp', 'work', 'seen', 'collect', 'misread', 'produced'})
                 self.assertIsInstance(step.proves, tuple)
         # 部署驗證（Q94）：只有標 deployed 的步驟；少了這幾步，Windows 的通過就沒驗到 hook、安裝與啟動器。
         deployed = {step.name for step in vb.PLAN if step.deployed}
@@ -124,6 +124,52 @@ class PlanTests(unittest.TestCase):
             self.assertTrue((ROOT / 'tests' / (stem + '.py')).exists(), stem)
         # 讀 results 的步驟要留在主行程，不能只在完整層。
         self.assertNotIn('step_disable_proofs', vb.FULL_ONLY)
+
+
+class SingleStepTests(unittest.TestCase):
+    """停用證明每一筆只跑一步（2027-01-01）：跑得對，而且單步的結果不能被當成驗證通過。"""
+
+    def test_single_step_is_never_a_pass_and_leaves_no_record(self):
+        vb, _ = load()
+        path = vb.full_stamp_path()
+        before = path.read_bytes() if path and path.exists() else None
+        done = subprocess.run([sys.executable, '-X', 'utf8', 'tools/verify_bootstrap.py', '--step', 'step_eol'], cwd=ROOT,
+                              env=dict(os.environ, VERIFY_JOBS='1'), capture_output=True, text=True, encoding='utf-8')
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertIn('判定：未驗證——只跑了 step_eol', done.stdout)
+        self.assertNotIn('判定：通過', done.stdout)
+        self.assertNotIn('測試套件與需求狀態表', done.stdout)
+        self.assertEqual(path.read_bytes() if path and path.exists() else None, before)
+
+    def test_rows_keep_earlier_steps_of_the_same_group_only(self):
+        vb, _ = load()
+        rows = [(n, step.group, step.name, step.args) for n, step in enumerate(vb.PLAN)]
+        def names(step):
+            return [row[2] for row in vb.rows_for(rows, step)]
+        self.assertEqual(names('step_hook'), ['step_hook'])
+        self.assertEqual(names('step_busy'), ['step_hook', 'step_busy'])
+        self.assertEqual(names('step_git_freshness'), ['step_hook', 'step_busy', 'step_version_check', 'step_git_freshness'])
+        self.assertEqual(names('step_tests'), ['step_tests'])       # main 只表示在主行程跑，不是共用狀態的一組
+        self.assertEqual(names('step_fill'), [])                    # 排在 PLAN 之前的三步一定會跑
+        self.assertNotIn('step_disable_proofs', vb.single_steps())
+
+    def test_outcomes(self):
+        load()
+        import verify_mutants as vm
+        failed, passed = '[ FAIL ] 甲  — 壞了\n', '[  ok  ] 甲  — 好\n[ FAIL ] 乙  — 壞了\n'
+        self.assertEqual(vm.judge('甲', failed), 'killed')
+        self.assertEqual(vm.judge('甲', passed), 'survived')        # 別項失敗不算證明
+        self.assertEqual(vm.judge('甲', 'Traceback (most recent call last):\n'), 'crashed')
+        self.assertTrue(vm.sound('甲', passed))
+        for output in (failed, '', '[ skip ] 甲\n', '[  ok  ] 甲的另一項\n'):    # 沒通過、沒跑到、跳過、只是名稱相近
+            self.assertFalse(vm.sound('甲', output), output)
+
+    def test_misplaced_step_is_reported(self):
+        load()
+        import verify_mutants as vm
+        spec = {'mutants': [{'check': '甲', 'step': 'step_a'}, {'check': '甲', 'step': 'step_b'}, {'check': '甲'},
+                            {'check': '這次沒跑到', 'step': 'step_x'}]}
+        self.assertEqual(vm.misplaced(spec, {'甲': {'step_a'}}), [('甲', 'step_a', 'step_b'), ('甲', 'step_a', '（沒寫）')])
 
 
 class ExemptReadTests(unittest.TestCase):
