@@ -1098,6 +1098,51 @@ class BootstrapRepoTests(unittest.TestCase):
         self.assertEqual(bad.returncode, 2, bad.stdout + bad.stderr)
         self.assertIn('ID 重複：R1', bad.stdout)
 
+    def test_history_check_reads_all_versions_in_one_git_call(self):
+        """歷史變長，叫 git 的次數不變；改舊筆、整份刪掉都抓得到，只換行末或只改狀態不算。"""
+        target, _ = self.deployed_with_origin('hist_batch')
+        hist = target / 'docs/history.md'
+        probe = ("import importlib.util, json, subprocess\n"
+                 "spec = importlib.util.spec_from_file_location('cs', 'tools/check_system.py')\n"
+                 "cs = importlib.util.module_from_spec(spec); spec.loader.exec_module(cs)\n"
+                 "calls, real = [], subprocess.run\n"
+                 "subprocess.run = lambda *a, **k: calls.append(a) or real(*a, **k)\n"
+                 "bad, why = cs.check_history_edits()\n"
+                 "print(json.dumps([len(calls), bad, why]))\n")
+
+        def save(text, subject):
+            hist.write_bytes(text.encode('utf-8'))
+            self.git(target, 'add', 'docs/history.md')
+            self.git(target, 'commit', '-qm', subject)
+
+        def check():
+            done = subprocess.run([sys.executable, '-X', 'utf8', '-c', probe], cwd=target, capture_output=True,
+                                  text=True, encoding='utf-8')
+            self.assertEqual(done.returncode, 0, done.stderr)
+            return json.loads(done.stdout)
+
+        self.git(target, 'config', 'core.autocrlf', 'false')
+        (target / '.gitattributes').write_text('* -text\n', encoding='utf-8')
+        text = hist.read_text(encoding='utf-8') + '\n- **甲**：初版。狀態：生效。\n'
+        save(text, 'add')
+        first = check()
+        self.assertEqual(first[1:], [[], None])
+        for n in range(6):
+            text += '- **第 %d 筆**：內容。狀態：生效。\n' % n
+            save(text, 'more %d' % n)
+        text = text.replace('初版。狀態：生效。', '初版。狀態：已取代 → 乙。')
+        save(text, 'status only')
+        save(text.replace('\n', '\r\n'), 'crlf')
+        self.assertEqual(check(), first)
+        save(text.replace('初版', '改寫'), 'rewrite')
+        self.git(target, 'rm', '-q', 'docs/history.md')
+        self.git(target, 'commit', '-qm', 'gone')
+        hist.parent.mkdir(exist_ok=True)
+        save(text, 'back')
+        _calls, bad, why = check()
+        self.assertIsNone(why)
+        self.assertEqual([line.split()[1] for line in bad], ['gone', 'rewrite'])
+
     def test_history_edit_ok_exempts_only_listed_commit(self):
         """HISTORY_EDIT_OK 只豁免列入的完整 commit hash，其他改了歷史舊筆的 commit 仍擋下。"""
         target, _ = self.deployed_with_origin('hist_ok')

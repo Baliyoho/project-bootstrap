@@ -73,6 +73,11 @@ VERIFIED = '- 交棒提交的驗證（`handoff` 自動填，不手寫）：'
 # 給下一棒寫開工標記、給本程式寫驗證判定的空間：2026-12-14 交出時沒超過，下一棒寫完標記就超過 18 位元組。
 HANDOFF_MAX_BYTES = 10 * 1024
 HANDOFF_RESERVE = 400
+# 叫模型寫到這裡為止，超過上面的上限才退回；中間留給它估不準的新內容（2026-12 的 26 次退回，第一次最多超出 639）。
+HANDOFF_TARGET_BYTES = 9000
+HEAVY_MARGIN = 1000             # 離目標多近才列出較大的行
+HEAVY_LINE = 150                # 多大的行才列
+HEAVY_HEAD = 12                 # 列出的開頭至少幾個字；對到別行就加長
 PLATFORMS = {'darwin': 'macOS', 'win32': 'Windows', 'linux': 'Linux'}
 # 改到就要驗證的約束文件（AGENTS.md 專用規則 1）；要跟 verify_bootstrap.py 的 CONSTRAINT_REGIONS 同一組，測試會比。
 CONSTRAINT_FILES = (
@@ -354,7 +359,7 @@ def takeover(args):
         return code
     print(NEXT_TAKEOVER)
     print(HANDOFF_STEPS.format(branch=branch, claim=name, python=deploy_records.interpreter(),
-                               limit=HANDOFF_MAX_BYTES - HANDOFF_RESERVE))
+                               limit=HANDOFF_TARGET_BYTES, most=HANDOFF_MAX_BYTES - HANDOFF_RESERVE))
     return code
 
 
@@ -443,6 +448,27 @@ def apply_edits(text, script):
     return text, problems
 
 
+def heavy_lines(text):
+    """快滿時給模型看的清單：哪幾行大、各佔多少，由大到小；還不到目標附近或沒有大的行就回傳空字串。
+
+    模型寫改法時算不準位元組，刪不夠就退回，多跑一趟要重讀整段對話（2026-12 部署專案 34 次交棒有 26 次）。
+    每行附的開頭只對到那一行，可以直接當 @@ 的對象。標題與程式自己會改的行不列。"""
+    rows, found = text.split('\n'), []
+    if len(text.encode('utf-8')) <= HANDOFF_TARGET_BYTES - HEAVY_MARGIN:
+        return ''
+    for row in rows:
+        size = len(row.encode('utf-8')) + 1
+        if size < HEAVY_LINE or row.startswith(('#', VERIFIED, '- **交接時間**')) or '**工作中**' in row:
+            continue
+        for length in range(HEAVY_HEAD, len(row) + 1):
+            head = row[:length].rstrip()
+            if sum(other.startswith(head) for other in rows) == 1:
+                found.append((size, head))
+                break
+    return ('較大的行（位元組與那一行的開頭，可以直接當 @@ 的對象；刪掉整行就少這麼多）：\n%s\n' % '\n'.join(
+        '%d %s' % one for one in sorted(found, key=lambda one: -one[0]))) if found else ''
+
+
 def handoff(args):
     if args.edit == '-' and args.F == ['-']:
         raise SystemExit('--edit - 跟 -F - 不能一起用：stdin 只有一份；沒有改任何東西')
@@ -492,6 +518,7 @@ def handoff(args):
             path.write_text(text, encoding='utf-8', newline='\n')
             print('[handoff] 沒交棒：--edit 已套用到本機 HANDOFF.md，但有 %d 位元組，超過 %d；重跑同一行，--edit 只給要再刪減的'
                   % (size, size - HANDOFF_MAX_BYTES + HANDOFF_RESERVE))
+            print('[handoff] 一次刪到 %d 位元組以內，不要只刪到剛好。%s' % (HANDOFF_TARGET_BYTES, heavy_lines(text)))
             return STOP
         print('[handoff] 沒交棒：HANDOFF.md 有 %d 位元組，交棒時最多 %d（上限 %d，留 %d 給下一棒的開工標記與驗證判定）；'
               '先精簡再重跑，沒有改任何東西'
@@ -538,14 +565,14 @@ def handoff(args):
 
 CLAIMED = '[claim] 開工標記已推上'
 REPORT = (
-    '回報寫給沒看過 HANDOFF.md 的人，800 字以內：現況、驗證判定、跟快照不同的地方、等使用者決定的事；'
+    '回報寫給沒看過 HANDOFF.md 的人，400 字以內，細節連到 HANDOFF.md：現況、驗證判定、跟快照不同的地方、等使用者決定的事；'
     '這次才發現證據不足的逐項寫，快照本來就列的未驗證寫項數並連到 HANDOFF.md，docs/roadmap.md「長期未驗證」的不必提。沒有不一致就不必再查別的檔。')
 NEXT_TAKEOVER = '[next] 改 session 名（共用規則 15）跟接棒回報同一次送出，不要為了改名多回一次話。\n[next] ' + REPORT
 HANDOFF_STEPS = '''[handoff-steps] 使用者要求交棒時照這三步，不必再讀別的檔（AGENTS.md 例外 5）；程式停下、或有沒做完的工作要收，才讀 handoff skill 的 mode-b.md：
 1. 今天學到的先寫進該放的維護文件，等使用者決定的事先在待決事項開 Q。接著一支 Bash 做完：
    git fetch -q origin && git show origin/{branch}:HANDOFF.md | grep -qF "{claim}" && {python} -X utf8 tools/repo_handoff.py handoff --claim "{claim}" -m "chore: 交棒，<一句話>" --edit - HANDOFF.md [其他檔] <<'EDIT'
    （一條改法一個 @@：「@@ 換 <行的開頭>」下面接新的整行、「@@ 刪 <行的開頭>」、「@@ 加 <行的開頭>」下面接插在它後面的行、「@@ 改 <只出現一次的字串>」下面接換成的字串；開頭夠認出唯一一行就好；最後一行 EDIT）
-   HANDOFF.md 逐欄核對、改成當下狀態：做完的待辦與過時的刪掉，不寫經過與 commit hash；驗證只寫實際跑過的，沒跑的列「未驗證」，下一棒碰不到的移到 docs/roadmap.md「長期未驗證」（檔名也要加它）；懸置只列 Q 編號與一句話；repo 外成果寫位置與待辦。「工作中」、交接時間、「交棒提交的驗證」由程式改。上限 80 行、{limit:,} 位元組。
+   HANDOFF.md 逐欄核對、改成當下狀態：做完的待辦與過時的刪掉，不寫經過與 commit hash；驗證只寫實際跑過的，沒跑的列「未驗證」，下一棒碰不到的移到 docs/roadmap.md「長期未驗證」（檔名也要加它）；懸置只列 Q 編號與一句話；repo 外成果寫位置與待辦。「工作中」、交接時間、「交棒提交的驗證」由程式改。上限 80 行；寫到 {limit:,} 位元組以內，超過 {most:,} 會退回。
 2. 印出 push 成功後，改 session 名：↗、已交棒、次數加 1。
 3. 回報 5 行內：結果、驗證、分支與 commit、接手最容易搞砸的一件事、session：<標題>。'''
 NEXT_HANDOFF = '[next] push 成功：照共用規則 15 把 session 名改成 ↗、交棒次數加 1，跟交棒回報同一次送出'
