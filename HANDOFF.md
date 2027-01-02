@@ -10,7 +10,7 @@
 ## Git 狀態
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
-- **工作分支**：`fix/handoff-author`（交棒時多查「交棒者」，兩個平台驗過就併回 `main`）。
+- **工作分支**：無。
 - **工作中**：Mac ／ Claude Code ／ ㊣　01.02.17｜待指派｜工作中｜交棒0次（開工 2027-01-02 17:25 +08）
 - **骨架版本**：`2027-01-02`
 - 本機能力：Mac mini：Python 3.15.2、uv、.venv、Codex CLI 0.174.0、agy CLI 1.5.25；Claude Code CLI 2.1.358 只在 App 內（`CLAUDE_CODE_EXECPATH`），handoff-ab 的 `claude-config` 登入到 2027-01-08。MacBook Pro：Python 3.13.7、Codex CLI 0.177.4 上次未登入。Windows 11：python 3.13.15，`python3` 由轉接檔提供（見 repo 外成果），Codex CLI 0.174.0，agy CLI 1.6.7。
@@ -23,7 +23,7 @@
 
 ## 未完成／下一步
 
-- **還沒發布的範本改動**：交棒時多查「交棒者」（`CHANGELOG.md`「未發布」）。使用者同意跟下一批一起發布，發布前跳版、兩個平台重驗。
+- **還沒發布的範本改動**：交棒時多查「交棒者」（`CHANGELOG.md`「未發布」）。已併進 `main`，部署內容 `7ed1698ed623` 兩個平台都驗過。使用者同意跟下一批一起發布；跳版後兩個平台要重驗。
 - **發布收尾**：請使用者在每個專案、每台機器審核 Codex 新增的接棒 hook（CLI 打 `/hooks`，或桌面 App 的 Hooks 設定），沒審核前只有這支不跑，接棒由模型自己跑程式。各專案的 `HANDOFF.md` 也寫了。
 
 - **要在 Windows 做的事**（都寫在這一條；從 Mac 遠端派，不請使用者去接棒，做法見[食譜](.claude/skills/verifier-change/SKILL.md#在-windows-上測)）：
@@ -44,7 +44,7 @@
 
 ## repo 外成果
 
-- Windows 暫存都保留（12-18 現場與空目錄）：`%TEMP%` 下五個 `agy-*` 目錄與 `agy-out.txt`、`agy-err.txt`；`C:\tmp\` 下 `pb-agy-win-*`、`pb-cap-win-1218`、`pb-codex-d10-r4-win`、`pb-claude-d10-r4-win`、`pb-selftmp-1218`、`pb-selftest-01*` 五個、`pb-cliself-0102`、`pb-onereply-win-0102`、`pb-utf8-win-0102`、`pb-hook-win-0102`、`pb-model-0102`（01-02 實測）；`%TEMP%\pb-remote-0102-165349`（遠端派的第一次）、`%TEMP%\pb-probe-0102`（部署專案實跑，腳本與輸出都在裡面）；原本的 repo 資料夾還停在 `fix/handoff-utf8`、落後 origin，遠端測試用暫存 clone 不受影響；repo 內 `dist/` 13 個舊檔，`.gitignore` 已不排除，改由本機 `.git/info/exclude` 擋。App 側欄 `WinApp*1217` 10 個、`WinApp*1218` 5 個是現場。
+- Windows 暫存都保留（12-18 現場與空目錄）：`%TEMP%` 下五個 `agy-*` 目錄與 `agy-out.txt`、`agy-err.txt`；`C:\tmp\` 下 `pb-agy-win-*`、`pb-cap-win-1218`、`pb-codex-d10-r4-win`、`pb-claude-d10-r4-win`、`pb-selftmp-1218`、`pb-selftest-01*` 五個、`pb-cliself-0102`、`pb-onereply-win-0102`、`pb-utf8-win-0102`、`pb-hook-win-0102`、`pb-model-0102`（01-02 實測）；`%TEMP%\pb-remote-0102-165349`（遠端派的第一次）、`%TEMP%\pb-probe-0102`（部署專案實跑，腳本與輸出都在裡面）、`%TEMP%\pb-author-0102`（「交棒者」檢查）；原本的 repo 資料夾還停在 `fix/handoff-utf8`、落後 origin，遠端測試用暫存 clone 不受影響；repo 內 `dist/` 13 個舊檔，`.gitignore` 已不排除，改由本機 `.git/info/exclude` 擋。App 側欄 `WinApp*1217` 10 個、`WinApp*1218` 5 個是現場。
 - Windows `python3` 轉接：`~/bin/python3.exe` 是 `py.exe` 副本，`~/bin` 在使用者 PATH 最前面。撤銷：刪檔並從使用者 PATH 拿掉。
 - Windows Cua Driver 0.73.7：裝於 `%LOCALAPPDATA%\Programs\Cua\cua-driver\bin`（排程 running），Antigravity App 的 MCP 實測通過。
 - 全域 handoff 六檔（`~/.claude`、`~/.agents` 兩處）：Mac、Windows 都是 `2027-01-02`（逐檔比對通過；Windows 的 Claude Code、Codex CLI、agy CLI 新對話都載入新版，2027-01-02 各通過 1 次；桌面 App 未驗證），舊版備份都在各自的 `~/handoff-backups/`；Windows `~/.claude` 那份還留一個範本已沒有的 `reasons.md`，沒刪。MacBook Pro 舊版暫緩。
