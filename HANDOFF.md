@@ -18,7 +18,7 @@
 ## 目前進度
 
 - `v2027-01-02` 已發布（2027-01-02，標籤指 `f44b1df` 並已推送，內容見 `CHANGELOG.md`，驗證紀錄在 `docs/releases.json`）：Mac 與 Windows 全域 skill 都已更新，10 個部署專案都已同步並登記確認。還差使用者審核 Codex 新 hook。
-- Windows 測試改從 Mac 遠端派（2027-01-02）：第一次實跑，在 `f609e87` 的暫存 clone 部署驗證 18 項通過，全域 skill 也這樣更新。下次派測試重用 PC 上的 session「01.02.16｜遠端測試機」，不必新開。
+- Windows 測試改從 Mac 遠端派（2027-01-02）：第一次實跑，在 `f609e87` 的暫存 clone 部署驗證 18 項通過，全域 skill 也這樣更新。下次派測試重用 PC 上的 session「01.02.16｜遠端測試機」，不必新開。同日用腳本在 Windows 跑 10 個部署專案的 hook、接棒、交棒、升級與空目錄安裝，都通過（`experiments/handoff-ab/V4-RESULTS.md` 最後一節）。
 - 2026-12-22 Mac Codex Desktop 0.179.0 空目錄單說「建制」未達成（1 次）：沒讀技能就詢問範圍。
 
 ## 未完成／下一步
@@ -27,12 +27,12 @@
 
 - **要在 Windows 做的事**（都寫在這一條；從 Mac 遠端派，不請使用者去接棒，做法見[食譜](.claude/skills/verifier-change/SKILL.md#在-windows-上測)）：
   - 使用者同意用額度才做：agy 再交棒一次，看停下後會不會補上更新（先前批准的 9 則已用完），結果寫 `experiments/handoff-ab/V4-RESULTS.md`。
-  - 使用者說要才做：[路線圖](docs/roadmap.md#長期未驗證)裡 Windows 還沒驗的，主要是各專案同步後在 Windows 上的執行、Codex、agy 的新對話有沒有載入新版全域 skill、新的推送前 hook 真的擋一次（Q144，實推要先批准）。
-- 新交接（Q149、Q150）已留用；出現「說交棒了其實沒有」或弄丟內容才退回舊做法（Q151）。模型對照已用 23／24 次，不再開批次。每次接棒看上一棒有沒有漏，記進 `experiments/handoff-efficiency/reliability.md`「第三層」；已記到 Mac 01.02.16（`3321a72`），下一次接棒（接 `b7f407b`，沒看到漏）還沒記。驗證器對 `42c80e4`、`1fbd8cb` 的提醒已決定留用，再印不用理。
+  - 使用者說要才做：[路線圖](docs/roadmap.md#長期未驗證)裡 Windows 還沒驗的，主要是 Codex、agy 的新對話有沒有載入新版全域 skill（要用額度）、新的推送前 hook 真的擋一次（Q144，實推要先批准）。
+- 新交接（Q149、Q150）已留用；出現「說交棒了其實沒有」或弄丟內容才退回舊做法（Q151）。模型對照已用 23／24 次，不再開批次。每次接棒看上一棒有沒有漏，記進 `experiments/handoff-efficiency/reliability.md`「第三層」；已記到 Mac 01.02.17（`a7e7941`）。驗證器對 `42c80e4`、`1fbd8cb` 的提醒已決定留用，再印不用理。
 
 ## 地雷與注意事項
 
-- 剛開的分支要先把名字寫進「工作分支」並推上，否則接棒會自動換回 `main`（Windows 上還沒實測）。看到 `HANDOFF.md` 說別台還沒做，先 `git branch -r --no-merged origin/main` 查有沒有沒併的成果（`origin/feat/decisions-doc` 不用併）。
+- 剛開的分支要先把名字寫進「工作分支」並推上，否則接棒會自動換回 `main`。看到 `HANDOFF.md` 說別台還沒做，先 `git branch -r --no-merged origin/main` 查有沒有沒併的成果（`origin/feat/decisions-doc` 不用併）。
 - origin 的 `codex/bootstrap-download` 已併入 `main`，但「工作中」還留著 Mac 12.23.09，是殘留。
 - 重跑 `takeover` 時改了主題，交棒 hook 會說標記不是自己的；確認是自己推的才照做。
 - 在 `main` 接棒後才開分支，或工作分支併進 `main` 後，開工標記兩條分支都有，交棒要兩邊都收（交棒 hook 會擋）。分支還沒併：在 `main` 交棒，再把 `main` 併進分支推上；已併：在原分支快轉到 `main` 交棒，再把 `main` 快轉過去。
@@ -44,11 +44,12 @@
 
 ## repo 外成果
 
-- Windows 暫存都保留（12-18 現場與空目錄）：`%TEMP%` 下五個 `agy-*` 目錄與 `agy-out.txt`、`agy-err.txt`；`C:\tmp\` 下 `pb-agy-win-*`、`pb-cap-win-1218`、`pb-codex-d10-r4-win`、`pb-claude-d10-r4-win`、`pb-selftmp-1218`、`pb-selftest-01*` 五個、`pb-cliself-0102`、`pb-onereply-win-0102`、`pb-utf8-win-0102`、`pb-hook-win-0102`（01-02 實測）；`%TEMP%\pb-remote-0102-165349`（遠端派的第一次）；原本的 repo 資料夾還停在 `fix/handoff-utf8`、落後 origin，遠端測試用暫存 clone 不受影響；repo 內 `dist/` 13 個舊檔，`.gitignore` 已不排除，改由本機 `.git/info/exclude` 擋。App 側欄 `WinApp*1217` 10 個、`WinApp*1218` 5 個是現場。
+- Windows 暫存都保留（12-18 現場與空目錄）：`%TEMP%` 下五個 `agy-*` 目錄與 `agy-out.txt`、`agy-err.txt`；`C:\tmp\` 下 `pb-agy-win-*`、`pb-cap-win-1218`、`pb-codex-d10-r4-win`、`pb-claude-d10-r4-win`、`pb-selftmp-1218`、`pb-selftest-01*` 五個、`pb-cliself-0102`、`pb-onereply-win-0102`、`pb-utf8-win-0102`、`pb-hook-win-0102`（01-02 實測）；`%TEMP%\pb-remote-0102-165349`（遠端派的第一次）、`%TEMP%\pb-probe-0102`（部署專案實跑，腳本與輸出都在裡面）；原本的 repo 資料夾還停在 `fix/handoff-utf8`、落後 origin，遠端測試用暫存 clone 不受影響；repo 內 `dist/` 13 個舊檔，`.gitignore` 已不排除，改由本機 `.git/info/exclude` 擋。App 側欄 `WinApp*1217` 10 個、`WinApp*1218` 5 個是現場。
 - Windows `python3` 轉接：`~/bin/python3.exe` 是 `py.exe` 副本，`~/bin` 在使用者 PATH 最前面。撤銷：刪檔並從使用者 PATH 拿掉。
 - Windows Cua Driver 0.73.7：裝於 `%LOCALAPPDATA%\Programs\Cua\cua-driver\bin`（排程 running），Antigravity App 的 MCP 實測通過。
 - 全域 handoff 六檔（`~/.claude`、`~/.agents` 兩處）：Mac、Windows 都是 `2027-01-02`（逐檔比對通過；Windows 新開的 Claude Code 載入新版，2027-01-02 通過 1 次；Codex、agy 未驗證），舊版備份都在各自的 `~/handoff-backups/`；Windows `~/.claude` 那份還留一個範本已沒有的 `reasons.md`，沒刪。MacBook Pro 舊版暫緩。
-- 已部署專案 10 個：都在 `2027-01-02`（清單備份 `.git/deployed-projects.json.bak-*` 五份）。其中 3 個的新版只在各自的工作分支，`main` 要等它們合併。`.3` 同步前的備份在原本 7 個專案的 `.git/pre-sync-20261218.3.tar`。
+- 已部署專案 10 個：都在 `2027-01-02`（清單備份 `.git/deployed-projects.json.bak-*` 五份）。其中 3 個的新版只在各自的工作分支，`main` 要等它們合併；記帳專案 `main` 的「工作分支」還指向舊分支，從 `main` 接棒要換兩次分支，使用者說要才去改。`.3` 同步前的備份在原本 7 個專案的 `.git/pre-sync-20261218.3.tar`。
+- 雲端有 5 個叫「接棒」的舊 session 沒確認有沒有收完，建議使用者在 App 裡封存。
 - 部署清單 .git/deployed-projects.json 不提交，Windows 這台沒有。隔離環境見 experiments/handoff-ab/README.md。
 
 ## 專案驗證與期望快照
@@ -58,7 +59,7 @@
 - 已發布版 `v2027-01-02` 部署內容 `237fe88dc2b4`：macOS 完整驗證 85 項、停用證明 101 筆通過，Windows 部署驗證 18 項通過（`docs/deploy-verified.json`、`docs/releases.json`）；範本或檢查程式再改就要重跑。Codex、agy 由 hook 接棒在 Mac、Windows 各 1 次通過（較早的內容 `82db1149fc3a`）。
 - 未驗證（長期的在[路線圖](docs/roadmap.md#長期未驗證)，碰到那件事、發布或自檢時才讀）：
   - Codex、agy 由 hook 接棒：兩個桌面 App、由 hook 推到 GitHub、使用者自己審核信任後的 Codex、實際省多少時間。接棒後交棒在 Windows 各 1 次：Codex 通過，agy 沒更新內容；修好後未用真實模型重跑。
-  - 部署專案上：記帳與資料表專案交棒還會不會因太大被退回、真實交接棒的效率、中間真的改過程式的一輪、Windows 上的接棒交棒 hook；Codex、agy 照印的步驟交棒只在範本副本成功過，Mac、Windows 各 1 次。
+  - 部署專案上：記帳與資料表專案交棒還會不會因太大被退回、真實交接棒的效率、中間真的改過程式的一輪、Windows 上由真實模型走接棒交棒 hook；Codex、agy 照印的步驟交棒只在範本副本成功過，Mac、Windows 各 1 次。
   - 對話壓縮後交棒，hook 自動附原始紀錄給模型核對，還沒在真實交棒跑過（2026-12-27 那次由模型手動取出，核對沒漏）。
   - `2027-01-01.1` 的三項改動：手機上的名稱（等使用者看）；部署專案在 Windows 上（本 repo 在 Windows 由 hook 接棒、只寫回報、延後改名，到 2027-01-02 真實走過 7 次）；檢查沒過時 agy 會不會停下。
 
