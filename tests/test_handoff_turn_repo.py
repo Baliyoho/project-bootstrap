@@ -343,12 +343,12 @@ class HandoffTurnTests(unittest.TestCase):
                 self.assertIsNone(self.say('交棒', tool=word, session_id=word))
                 self.assertIsNone(self.say('今天天氣', tool=word, session_id=word))
                 self.assertEqual(self.git('rev-parse', 'main', cwd=self.origin), before)
-                done = self.finish('@@ 換 - 別的待辦\n- 別的待辦\n')
+                done = self.finish('@@ 加 - 別的待辦\n- 第一次做完\n')
                 self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
                 # 同一段對話再接棒：時間與主題沿用，次數加 1
                 self.say('接棒', tool=word, session_id=word)
                 self.assertEqual(self.who(), claim.replace('交棒0次', '交棒1次'))
-                self.assertEqual(self.finish('@@ 換 - 別的待辦\n- 別的待辦\n').returncode, 0)
+                self.assertEqual(self.finish('@@ 加 - 別的待辦\n- 第二次做完\n').returncode, 0)
 
     def test_other_tools_leave_someone_elses_claim_alone(self):
         self.say('接棒')

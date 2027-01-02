@@ -284,7 +284,7 @@ class HandoffProgramTests(unittest.TestCase):
 
     def test_handoff_frees_marker_records_result_and_checks_twice(self):
         self.claim()
-        done = self.run_tool('handoff', '--claim', ME, '-m', 'handoff', FAKE_VERIFY_STATE='1')
+        done = self.run_tool('handoff', '--claim', ME, '-m', 'handoff', '--unchanged', FAKE_VERIFY_STATE='1')
         self.assertEqual(done.returncode, 0, done.stdout)
         self.assertEqual(self.origin_busy(), ['- **工作中**：無（已交棒）'])
         self.assertEqual(self.calls(), ['check_system.py --staged --quiet', 'verify_state.py ',
@@ -305,7 +305,7 @@ class HandoffProgramTests(unittest.TestCase):
         (self.work / 'note.txt').write_text('hello\n', encoding='utf-8', newline='\n')
         (self.work / 'old.txt').unlink()
         (self.work / 'tools/verify_state.py').write_text('print("verify_state=NOT_CONFIGURED")\n', encoding='utf-8')
-        done = self.run_tool('handoff', '--claim', ME, '-m', 'handoff with files', 'note.txt', 'old.txt')
+        done = self.run_tool('handoff', '--claim', ME, '-m', 'handoff with files', '--unchanged', 'note.txt', 'old.txt')
         self.assertEqual(done.returncode, 0, done.stdout)
         self.assertEqual(self.origin_busy(), ['- **工作中**：無（已交棒）'])
         self.assertEqual(self.git(self.work, 'show', 'origin/main:note.txt'), 'hello')
@@ -317,10 +317,10 @@ class HandoffProgramTests(unittest.TestCase):
         self.assertNotIn('（（', recorded[0])
 
     def test_handoff_stops_when_check_fails_and_when_not_mine(self):
-        done = self.run_tool('handoff', '--claim', ME, '-m', 'handoff')
+        done = self.run_tool('handoff', '--claim', ME, '-m', 'handoff', '--unchanged')
         self.assertEqual(done.returncode, 3, done.stdout)
         self.claim()
-        done = self.run_tool('handoff', '--claim', ME, '-m', 'handoff', FAKE_CHECK_SYSTEM='2')
+        done = self.run_tool('handoff', '--claim', ME, '-m', 'handoff', '--unchanged', FAKE_CHECK_SYSTEM='2')
         self.assertEqual(done.returncode, 2, done.stdout)
         self.assertNotIn('無（已交棒）', self.origin_busy()[0])
         self.assertEqual(self.calls(), ['check_system.py --staged --quiet'])     # 交接檔有問題就不必等專案的測試
@@ -330,16 +330,16 @@ class HandoffProgramTests(unittest.TestCase):
         hook = self.origin / 'hooks/pre-receive'
         hook.write_text('#!/bin/sh\nexit 1\n', encoding='utf-8')
         hook.chmod(0o755)
-        done = self.run_tool('handoff', '--claim', ME, '-m', 'handoff')
+        done = self.run_tool('handoff', '--claim', ME, '-m', 'handoff', '--unchanged')
         self.assertEqual(done.returncode, 3, done.stdout)
         head = self.git(self.work, 'rev-parse', 'HEAD')
         hook.unlink()
         self.log.unlink(missing_ok=True)
-        done = self.run_tool('handoff', '--claim', ME, '-m', 'handoff')
+        done = self.run_tool('handoff', '--claim', ME, '-m', 'handoff', '--unchanged')
         self.assertEqual(done.returncode, 0, done.stdout)
         self.assertEqual(self.git(self.work, 'rev-parse', 'origin/main'), head)
         self.assertEqual(self.calls(), [])
-        done = self.run_tool('handoff', '--claim', ME, '-m', 'handoff')
+        done = self.run_tool('handoff', '--claim', ME, '-m', 'handoff', '--unchanged')
         self.assertEqual(done.returncode, 0, done.stdout)
         self.assertIn('已交棒完成', done.stdout)
 
@@ -348,9 +348,40 @@ class HandoffProgramTests(unittest.TestCase):
         path = self.work / 'HANDOFF.md'
         path.write_text(path.read_text(encoding='utf-8') + 'x' * 9900 + '\n', encoding='utf-8', newline='\n')
         before = path.read_text(encoding='utf-8')
-        done = self.run_tool('handoff', '--claim', ME, '-m', 'handoff')
+        done = self.run_tool('handoff', '--claim', ME, '-m', 'handoff', '--unchanged')
         self.assertEqual(done.returncode, 3, done.stdout)
         self.assertEqual(path.read_text(encoding='utf-8'), before)
+
+    def test_handoff_stops_when_nobody_updated_the_snapshot(self):
+        """Antigravity CLI 漏了 --edit，標記照樣解除，過時的內容留給下一棒（2027-01-02）。"""
+        path = self.work / 'HANDOFF.md'
+        self.claim()
+        before, busy = path.read_bytes(), self.origin_busy()
+        (self.work / 'note.txt').write_text('x\n', encoding='utf-8', newline='\n')
+        for extra in ((), ('note.txt',)):       # 交了別的檔也不算改過 HANDOFF.md
+            done = self.run_tool('handoff', '--claim', ME, '-m', 'handoff', *extra)
+            self.assertEqual(done.returncode, 3, done.stdout)
+            self.assertIn('--unchanged', done.stdout)
+        self.assertEqual((path.read_bytes(), self.origin_busy(), self.calls()), (before, busy, []))
+        done = self.run_tool('handoff', '--claim', ME, '-m', 'handoff', '--unchanged')
+        self.assertEqual(done.returncode, 0, done.stdout)
+        self.assertEqual(self.origin_busy(), ['- **工作中**：無（已交棒）'])
+
+    def test_handoff_accepts_updates_made_by_hand_or_committed_earlier(self):
+        path = self.work / 'HANDOFF.md'
+        for early in (False, True):
+            with self.subTest(early=early):
+                self.claim()
+                path.write_text(path.read_text(encoding='utf-8') + '- 進度 %s\n' % early, encoding='utf-8', newline='\n')
+                if early:
+                    done = self.run_tool('commit', '--claim', ME, '-m', 'progress', 'HANDOFF.md')
+                    self.assertEqual(done.returncode, 0, done.stdout)
+                done = self.run_tool('handoff', '--claim', ME, '-m', 'handoff')
+                self.assertEqual(done.returncode, 0, done.stdout)
+        # 上一棒用同一個身分更新過，不算這一棒更新過
+        self.claim()
+        done = self.run_tool('handoff', '--claim', ME, '-m', 'handoff')
+        self.assertEqual(done.returncode, 3, done.stdout)
 
     def test_limit_matches_checker(self):
         checker = (ROOT / 'src/kit/files/tools/check_system.py.tmpl').read_text(encoding='utf-8')
