@@ -48,7 +48,7 @@
 - Windows `python3` 轉接：`~/bin/python3.exe` 是 `py.exe` 副本，`~/bin` 在使用者 PATH 最前面。撤銷：刪檔並從使用者 PATH 拿掉。
 - Windows Cua Driver 0.73.7：裝於 `%LOCALAPPDATA%\Programs\Cua\cua-driver\bin`（排程 running），Antigravity App 的 MCP 實測通過。
 - 全域 handoff 六檔（`~/.claude`、`~/.agents` 兩處）：Mac、Windows 都是 `2027-01-02`（逐檔比對通過；Windows 的 Claude Code、Codex CLI、agy CLI 新對話都載入新版，2027-01-02 各通過 1 次；桌面 App 未驗證），舊版備份都在各自的 `~/handoff-backups/`；Windows `~/.claude` 那份還留一個範本已沒有的 `reasons.md`，沒刪。MacBook Pro 舊版暫緩。
-- 已部署專案 10 個：都在 `2027-01-02`（清單備份 `.git/deployed-projects.json.bak-*` 五份）。其中 3 個的新版只在各自的工作分支，`main` 要等它們合併；記帳專案 `main` 的「工作分支」還指向舊分支，從 `main` 接棒要換兩次分支，使用者說要才去改。`.3` 同步前的備份在原本 7 個專案的 `.git/pre-sync-20261218.3.tar`。
+- 已部署專案 11 個：都在 `2027-01-02`（清單備份 `.git/deployed-projects.json.bak-*` 六份）；第 11 個是 2027-01-02 從 Windows 補進來的，它的 Codex hook 兩台都還沒審。另有 4 個只在 Windows、用舊版，使用者決定先不納入（`docs/history.md` 同日）。其中 3 個的新版只在各自的工作分支，`main` 要等它們合併；記帳專案 `main` 的「工作分支」還指向舊分支，從 `main` 接棒要換兩次分支，使用者說要才去改。`.3` 同步前的備份在原本 7 個專案的 `.git/pre-sync-20261218.3.tar`。
 - 雲端有 5 個叫「接棒」的舊 session 沒確認有沒有收完，建議使用者在 App 裡封存。
 - 部署清單 .git/deployed-projects.json 不提交，Windows 這台沒有。隔離環境見 experiments/handoff-ab/README.md。
 
