@@ -4,7 +4,7 @@
   python3 -X utf8 tools/repo_handoff.py takeover [--claim "機器 ／ 工具 ／ session 名" [-m 訊息]]
   python3 -X utf8 tools/repo_handoff.py commit --claim "機器 ／ 工具 ／ session 名" [--verify] -m "訊息" 檔案 [檔案 ...]
   python3 -X utf8 tools/repo_handoff.py commit --claim "機器 ／ 工具 ／ session 名" [--verify] -F - 檔案 [檔案 ...] < 訊息
-  python3 -X utf8 tools/repo_handoff.py handoff --claim "機器 ／ 工具 ／ session 名" -m "訊息" [--edit -] HANDOFF.md [檔案 ...]
+  python3 -X utf8 tools/repo_handoff.py handoff --claim "機器 ／ 工具 ／ session 名" -m "訊息" [--edit -] [--unchanged] HANDOFF.md [檔案 ...]
 
 -m 可以給多次，照 git 的做法每個一段、中間空一行；-m 跟 -F 只能用一種，-F 只能給一次。
 
@@ -32,7 +32,8 @@ commit：fetch 確認本機不落後、origin 上的「工作中」是 --claim �
 handoff：交棒提交。fetch 確認本機不落後、origin 上的「工作中」是 --claim 給的身分（本 session 推上的）；
   把本機 HANDOFF.md 的「工作中」改回「無（已交棒）」、交接時間改成當下，然後照 commit 做（一定是交棒提交，
   會跑 --staged 驗證）。其他欄位由呼叫者先改好，或用 --edit 給改法（檔名或 - 表示 stdin，寫法見 apply_edits），
-  改法有一條對不上就整批不套用。origin 上不是自己就停、不改檔；HANDOFF.md 太大、
+  改法有一條對不上就整批不套用。HANDOFF.md 除了本程式改的行跟接棒時一模一樣就停、不改檔，逐欄核對過、
+  真的沒有要改的才加 --unchanged。origin 上不是自己就停、不改檔；HANDOFF.md 太大、
   沒留下寫開工標記的空間也停、不改檔。
   驗證通過後把判定寫進 HANDOFF.md 的「交棒提交的驗證」那一行（沒有就加在「驗證指令」下一行），重新 stage，
   再跑一次 --staged（輸入沒變，走快速驗證；過了只印一行），過了才 commit：提交的內容一定是驗證過的那份。
@@ -468,6 +469,25 @@ def heavy_lines(text):
         '%d %s' % one for one in sorted(found, key=lambda one: -one[0]))) if found else ''
 
 
+def by_hand(text):
+    """HANDOFF.md 要由人或模型核對的行：去掉本程式自己會改的三行與結尾空行。"""
+    return [line.rstrip() for line in text.rstrip().splitlines()
+            if '**工作中**' not in line and not line.startswith(('- **交接時間**：', VERIFIED))]
+
+
+def untouched(text, mine):
+    """這一棒有沒有動過 HANDOFF.md：text 跟開工標記那個 commit 的版本比，中途提交過的更新也算動過。
+
+    跟範本 .bootstrap/handoff.py 的同名函式同一套做法（2027-01-02，標記解除了、過時的內容卻留給下一棒）。"""
+    start = None
+    for commit in git('log', '--first-parent', '--format=%H', '--', 'HANDOFF.md').stdout.split():
+        old = git('show', '%s:HANDOFF.md' % commit).stdout
+        if not is_mine(busy_lines(old), mine):
+            break
+        start = old
+    return start is not None and by_hand(start) == by_hand(text)
+
+
 def handoff(args):
     if args.edit == '-' and args.F == ['-']:
         raise SystemExit('--edit - 跟 -F - 不能一起用：stdin 只有一份；沒有改任何東西')
@@ -508,6 +528,11 @@ def handoff(args):
     stamps = [i for i, line in enumerate(lines) if line.startswith('- **交接時間**：')]
     if len(local) != 1 or len(stamps) != 1:
         print('[handoff] 沒交棒：本機 HANDOFF.md 的「工作中」或「交接時間」不是剛好一行；沒有改任何東西')
+        return STOP
+    if not args.unchanged and untouched(text, mine):
+        print('[handoff] 沒交棒：HANDOFF.md 除了程式自己改的行，跟接棒時一模一樣；沒有改任何東西。沒做事也要逐欄核對'
+              '（交棒者、目前進度、未完成／下一步、驗證、懸置事項），把過時的用 --edit 一起給，重跑同一行。'
+              '每一欄都核對過、真的沒有要改的，才加 --unchanged 重跑')
         return STOP
     line = lines[local[0]]
     freed = '\n'.join(lines).replace(line, line[:line.index('：') + 1] + FREE, 1)
@@ -756,6 +781,7 @@ def main():
     h.add_argument('-m', action='append', help='commit 訊息，可給多次，每個一段')
     h.add_argument('-F', action='append')
     h.add_argument('--edit', help='套用到 HANDOFF.md 的改法：檔名，或 - 表示 stdin')
+    h.add_argument('--unchanged', action='store_true', help='逐欄核對過，HANDOFF.md 真的沒有要改的')
     h.add_argument('files', nargs='*')
     args = parser.parse_args()
     global rerun

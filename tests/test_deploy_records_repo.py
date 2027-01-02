@@ -216,7 +216,7 @@ class HandoffTests(Sandbox):
         done = self.tool('takeover', '--claim', ME)
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertEqual(self.calls(), ['--deployed --quiet'], '只跑部署驗證')
-        done = self.tool('handoff', '--claim', ME, '-m', 'docs: 交棒')
+        done = self.tool('handoff', '--unchanged', '--claim', ME, '-m', 'docs: 交棒')
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertEqual(set(self.calls()[1:]), {'--quiet --handoff --staged'})
         self.assertEqual(set(self.git('show', '--name-only', '--format=', 'HEAD').split()),
@@ -231,7 +231,7 @@ class HandoffTests(Sandbox):
     def test_windows_failure_is_recorded_and_handed_back(self):
         self.ready()
         self.assertEqual(self.tool('takeover', '--claim', ME, FAKE_EXIT='2').returncode, 2)
-        self.assertEqual(self.tool('handoff', '--claim', ME, '-m', 'x').returncode, 0)
+        self.assertEqual(self.tool('handoff', '--unchanged', '--claim', ME, '-m', 'x').returncode, 0)
         self.assertIn('未達成', ''.join(deploy_records.missing(self.repo)))
 
     def test_windows_does_not_verify_content_that_macos_has_not_passed(self):
@@ -256,7 +256,7 @@ class HandoffTests(Sandbox):
         # 先用 git 提交了別的檔，也不能跟著推上去。
         self.git('add', 'tools/new.py')
         self.git('commit', '-q', '-m', 'sneak')
-        self.assertIn('tools/new.py', self.tool('handoff', '--claim', ME, '-m', 'x').stdout)
+        self.assertIn('tools/new.py', self.tool('handoff', '--unchanged', '--claim', ME, '-m', 'x').stdout)
 
     def test_pushing_changed_content_to_main_needs_both_records(self):
         self.git('switch', '-q', '-c', 'main')
