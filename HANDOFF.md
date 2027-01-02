@@ -1,7 +1,7 @@
 # HANDOFF — 工作交接狀態
 
-- **交接時間**：2027-01-02 15:11（+08）
-- **交棒者**：Claude Code／Mac（`2027-01-02` 版在 Mac 驗證與實測都通過，等 Windows 部署驗證）
+- **交接時間**：2027-01-02 15:53（+08）
+- **交棒者**：Claude Code／Windows（`2027-01-02` 版在 Windows 修了交棒守門並驗過，等 Mac 重跑完整驗證）
 
 ## 任務目標
 
@@ -10,8 +10,8 @@
 ## Git 狀態
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
-- **工作分支**：`fix/handoff-utf8`（`2027-01-02`：交接程式固定用 UTF-8，加上 Codex、agy 由 hook 接棒；等 Windows 驗過再併 `main`）
-- **工作中**：Windows ／ Claude Code ／ ㊣　01.02.15｜待指派｜工作中｜交棒0次（開工 2027-01-02 15:12 +08）
+- **工作分支**：`fix/handoff-utf8`（`2027-01-02`：固定用 UTF-8、Codex 與 agy 由 hook 接棒、沒更新 `HANDOFF.md` 不讓交棒；等 Mac 驗過再併 `main`）
+- **工作中**：無（已交棒）
 - **骨架版本**：`2027-01-02`
 - 本機能力：Mac mini：Python 3.15.2、uv、.venv、Codex CLI 0.174.0、agy CLI 1.5.25；Claude Code CLI 2.1.358 只在 App 內（`CLAUDE_CODE_EXECPATH`），handoff-ab 的 `claude-config` 登入到 2027-01-08。MacBook Pro：Python 3.13.7、Codex CLI 0.177.4 上次未登入。Windows 11：python 3.13.15，`python3` 由轉接檔提供（見 repo 外成果），Codex CLI 0.174.0，agy CLI 1.6.7。
 
@@ -22,16 +22,17 @@
 
 ## 未完成／下一步
 
-- **發布 `2027-01-02`**（使用者已說「開始發布」）：Windows 部署驗證與實測 → 回 Mac 確認兩筆都齊 → 併 `main`、`tools/release.py tag` → 推標籤 → 更新兩台全域 skill → 照 sync-projects 同步 10 個專案，並請使用者在每個專案、每台機器審核 Codex 新增的 hook（沒審核前由模型自己接棒）。Windows 沒過又修不好，就退回 `c67ec84` 的內容發布（只有亂碼修正，那份的 Mac 紀錄還有效）。
+- **發布 `2027-01-02`**（使用者已說「開始發布」）：先在 Mac 跑 `tools/deploy_records.py verify` 與全套停用證明並提交（部署內容變了，舊的 Mac 紀錄不算）→ 併 `main`、`tools/release.py tag` → 推標籤 → 更新兩台全域 skill → 照 sync-projects 同步 10 個專案，並請使用者在每個專案、每台機器審核 Codex 新增的 hook。Mac 沒過又修不好，就退回 `c67ec84` 的內容發布（只有亂碼修正）。
 
 - **在 Windows 接棒先看這裡**（只能在 Windows 做的事都寫在這一條，回報時先講）：
-  - 必做：`2027-01-02` 的部署驗證。由 hook 接棒時只印指令，要自己跑 `python -X utf8 tools/deploy_records.py verify`；不論過不過都提交 `docs/deploy-verified.json` 並交棒，不在 Windows 修。過了再做已批准的實測：Codex、agy 各送一則「接棒」（做法在 `experiments/handoff-ab/V4-RESULTS.md` 最後一節，額度剩 4 則、含備用 2 則），結果寫那裡。
-  - 使用者同意用額度才做：修正後由 Codex、agy 在 Windows 實際交棒，結果寫 `experiments/handoff-ab/V4-RESULTS.md`。
+  - 必做：目前沒有。Mac 若又改了部署內容，要重跑 `python -X utf8 tools/deploy_records.py verify` 並提交紀錄。
+  - 使用者同意用額度才做：agy 再交棒一次，看停下後會不會補上更新（先前批准的 9 則已用完），結果寫 `experiments/handoff-ab/V4-RESULTS.md`。
   - 使用者說要才做：[路線圖](docs/roadmap.md#長期未驗證)裡 Windows 還沒驗的，主要是各專案同步後在 Windows 上的執行、三個工具的新對話有沒有載入新版全域 skill、新的推送前 hook 真的擋一次（Q144，實推要先批准）。
 - **在 Mac 接著做**：
+  - `tools/repo_handoff.py` 也有「沒更新 `HANDOFF.md` 照樣交棒」的漏洞，照範本 `handoff.py` 的 `untouched` 補上。
   - 路線圖「長期未驗證」的 Q115、Q117 照 `V4-RESULTS.md` 2027-01-02 各節更新。
   - 交棒 hook 認不得「可以，寫進去，然後交棒」，沒印步驟（2027-01-02）；要不要放寬，改 hook 時一起看。
-- 新交接（Q149、Q150）已留用；出現「說交棒了其實沒有」或弄丟內容才退回舊做法（Q151）。模型對照已用 23／24 次，不再開批次。每次接棒看上一棒有沒有漏，記進 `experiments/handoff-efficiency/reliability.md`「第三層」；已記到 Mac 01.02.13，待 Mac 補記兩次：Windows 01.02.13 沒發現漏；Mac 01.02.14 發現上一棒懸置沒編號，接棒驗證因此沒過。驗證器對 `42c80e4`、`1fbd8cb` 的提醒已決定留用，再印不用理。
+- 新交接（Q149、Q150）已留用；出現「說交棒了其實沒有」或弄丟內容才退回舊做法（Q151）。模型對照已用 23／24 次，不再開批次。每次接棒看上一棒有沒有漏，記進 `experiments/handoff-efficiency/reliability.md`「第三層」；已記到 Mac 01.02.13，待 Mac 補記三次：Windows 01.02.13、01.02.15 沒發現漏；Mac 01.02.14 發現上一棒懸置沒編號，接棒驗證因此沒過。驗證器對 `42c80e4`、`1fbd8cb` 的提醒已決定留用，再印不用理。
 
 ## 地雷與注意事項
 
@@ -47,7 +48,7 @@
 
 ## repo 外成果
 
-- Windows 暫存都保留（12-18 現場與空目錄）：`%TEMP%` 下五個 `agy-*` 目錄與 `agy-out.txt`、`agy-err.txt`；`C:\tmp\` 下 `pb-agy-win-*`、`pb-cap-win-1218`、`pb-codex-d10-r4-win`、`pb-claude-d10-r4-win`、`pb-selftmp-1218`、`pb-selftest-01*` 五個、`pb-cliself-0102`、`pb-onereply-win-0102`、`pb-utf8-win-0102`（01-02 實測）；repo 內 `dist/` 13 個舊檔，`.gitignore` 已不排除，改由本機 `.git/info/exclude` 擋。App 側欄 `WinApp*1217` 10 個、`WinApp*1218` 5 個是現場。
+- Windows 暫存都保留（12-18 現場與空目錄）：`%TEMP%` 下五個 `agy-*` 目錄與 `agy-out.txt`、`agy-err.txt`；`C:\tmp\` 下 `pb-agy-win-*`、`pb-cap-win-1218`、`pb-codex-d10-r4-win`、`pb-claude-d10-r4-win`、`pb-selftmp-1218`、`pb-selftest-01*` 五個、`pb-cliself-0102`、`pb-onereply-win-0102`、`pb-utf8-win-0102`、`pb-hook-win-0102`（01-02 實測）；repo 內 `dist/` 13 個舊檔，`.gitignore` 已不排除，改由本機 `.git/info/exclude` 擋。App 側欄 `WinApp*1217` 10 個、`WinApp*1218` 5 個是現場。
 - Windows `python3` 轉接：`~/bin/python3.exe` 是 `py.exe` 副本，`~/bin` 在使用者 PATH 最前面。撤銷：刪檔並從使用者 PATH 拿掉。
 - Windows Cua Driver 0.73.7：裝於 `%LOCALAPPDATA%\Programs\Cua\cua-driver\bin`（排程 running），Antigravity App 的 MCP 實測通過。
 - 全域 handoff 六檔（`~/.claude`、`~/.agents` 兩處）：Mac 與 Windows 都是 `2027-01-01.1`（逐檔比對通過），舊版備份都在各自的 `~/handoff-backups/`；Windows `~/.claude` 那份還留一個範本已沒有的 `reasons.md`，沒刪。MacBook Pro 舊版暫緩。
@@ -57,14 +58,14 @@
 ## 專案驗證與期望快照
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
-- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2027-01-02 15:11（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；範本測試沿用本機 2027-01-02 15:06 +0800 的完整驗證（輸入與環境相同）（1 秒）
+- 交棒提交的驗證（`handoff` 自動填，不手寫）：Windows 2027-01-02 15:53（+08），`--staged` 判定：通過——交接文件檢查，其他項目沒查（1 秒）
 - 已發布版 `v2027-01-01.1` 部署內容 `131686f09890`：兩個平台的驗證與停用證明都通過（`docs/deploy-verified.json`、`docs/releases.json`）；範本或檢查程式再改就要重跑。
-- 分支 `fix/handoff-utf8` 跳版 `2027-01-02`，部署內容 `82db1149fc3a`（2027-01-02）：macOS 完整驗證 85／85、全套停用證明 101 筆、Codex 與 agy 在 Mac 由 hook 接棒各 1 次都通過；Windows 部署驗證與實測未驗證。
+- 分支 `fix/handoff-utf8`（`2027-01-02`），部署內容 `789293207e04`：Windows 部署驗證 18 項通過；macOS 完整驗證與停用證明未驗證。改守門前的 `82db1149fc3a` 兩個平台都通過，Codex、agy 由 hook 接棒在 Mac、Windows 各 1 次通過。
 - 未驗證（長期的在[路線圖](docs/roadmap.md#長期未驗證)，碰到那件事、發布或自檢時才讀）：
-  - Codex、agy 由 hook 接棒：兩個桌面 App、由 hook 推到 GitHub、使用者自己審核信任後的 Codex、照接棒時給的步驟交棒、實際省多少時間。
+  - Codex、agy 由 hook 接棒：兩個桌面 App、由 hook 推到 GitHub、使用者自己審核信任後的 Codex、實際省多少時間。接棒後交棒在 Windows 各 1 次：Codex 通過，agy 沒更新內容；修好後未用真實模型重跑。
   - 部署專案上：記帳與資料表專案交棒還會不會因太大被退回、真實交接棒的效率、中間真的改過程式的一輪、Windows 上的接棒交棒 hook；Codex、agy 照印的步驟交棒只在範本副本成功過，Mac、Windows 各 1 次。
   - 對話壓縮後交棒，hook 自動附原始紀錄給模型核對，還沒在真實交棒跑過（2026-12-27 那次由模型手動取出，核對沒漏）。
-  - `2027-01-01.1` 的三項改動：手機上的名稱（等使用者看）；部署專案在 Windows 上（本 repo 在 Windows 由 hook 接棒、只寫回報、延後改名，到 2027-01-02 真實走過 5 次）；檢查沒過時 agy 會不會停下。
+  - `2027-01-01.1` 的三項改動：手機上的名稱（等使用者看）；部署專案在 Windows 上（本 repo 在 Windows 由 hook 接棒、只寫回報、延後改名，到 2027-01-02 真實走過 6 次）；檢查沒過時 agy 會不會停下。
 
 ## 懸置事項（AI 勿自行處理）
 
