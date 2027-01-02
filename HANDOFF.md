@@ -27,7 +27,7 @@
 - **Codex hook 審核**：Mac mini（11 個部署專案與本 repo）與 Windows（那裡有的 8 個部署專案與本 repo）都已由使用者授權 AI 代審，重查都是 trusted；做法見[同步食譜](.claude/skills/sync-projects/SKILL.md#坑)。MacBook Pro 還沒審，使用者說不急（從 Mac mini 連不到，要在那台開 session 做）；沒審的不會跑，接棒由模型自己跑程式。
 
 - **要在 Windows 做的事**（都寫在這一條；從 Mac 遠端派，不請使用者去接棒，做法見[食譜](.claude/skills/verifier-change/SKILL.md#在-windows-上測)）：
-  - 使用者說要才做：[路線圖](docs/roadmap.md#長期未驗證)裡 Windows 還沒驗的。新的推送前 hook（Q144）2027-01-02 在 Windows 的 Claude Code、Codex CLI、agy CLI 各擋下 1 次；macOS 三個工具還沒實推。
+  - 使用者說要才做：[路線圖](docs/roadmap.md#長期未驗證)裡 Windows 還沒驗的。新的推送前 hook（Q144）2027-01-02 在兩台的 Claude Code、Codex CLI、agy CLI 各擋下 1 次；有開工標記時的放行沒在工具內實推，F10b 仍是未驗證。
 - 新交接（Q149、Q150）已留用；出現「說交棒了其實沒有」或弄丟內容才退回舊做法（Q151）。模型對照已用 23／24 次，不再開批次。每次接棒看上一棒有沒有漏，記進 `experiments/handoff-efficiency/reliability.md`「第三層」；已記到 Mac 01.02.20（`7a2ca0e`）。驗證器對 `42c80e4`、`1fbd8cb` 的提醒已決定留用，再印不用理。
 
 ## 地雷與注意事項

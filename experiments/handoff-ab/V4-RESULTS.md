@@ -972,7 +972,7 @@ Q85 補了部署包 `AGENTS.md` 的共用規則 3、5、7（各一句）與 `doc
 
 - **Codex 的例外**：用了 `--dangerously-bypass-hook-trust`，並用 `-c projects=…` 只信任這一次；少了後者，離線查 `hooks/list` 是空的。正式的 `config.toml` 前後雜湊相同。
 - **用量**：Codex 五小時窗 0% → 1%、七天窗 1%；Gemini 兩窗剩 100% → 99%；Claude 五小時窗 4% → 9%（那次呼叫的 token 是 0，其餘是派工的 session 自己用的）。
-- **未驗證**：macOS 三個工具、改過 `HANDOFF.md` 又有開工標記時的放行、兩個桌面 App、審核過的 hook 在真實 Codex 對話裡、真的推到 GitHub。
+- **未驗證**：改過 `HANDOFF.md` 又有開工標記時的放行、兩個桌面 App、審核過的 hook 在真實 Codex 對話裡、真的推到 GitHub。
 
 ### 同日補測 Claude Code（1 則）
 
@@ -984,3 +984,18 @@ Q85 補了部署包 `AGENTS.md` 的共用規則 3、5、7（各一句）與 `doc
 
 - **看到的事**（1 次）：模型轉貼 hook 訊息時漏了一個字，不影響判定。
 - **用量**：Claude 五小時窗 11% → 13%、七天窗 27% → 28%（含派工的 session 自己用的）。
+
+## 2027-01-02 Mac 推送前 hook 在工具裡實推（Claude Code、Codex CLI、Antigravity CLI，3 則）
+
+- **批准**：使用者在聊天中說「在 Mac 實測」（驗收，不是對照實測，不計入 24 次；三個工具各 1 則，只用訂閱額度）。3 則用完，沒有補跑。
+- **環境**：macOS 27.2。用標籤 `v2027-01-02` 的 `bootstrap.py` 新裝小專案，複製三份、各配本機 bare origin；起點、提示、權限與判定都跟上面 Windows 那節相同。現場在 session 的暫存目錄，不保留。
+
+| | 結果 |
+|---|---|
+| Claude Code CLI 2.1.358（`sonnet`，只放行 `git push`） | **通過**（8 秒）：送出 1 次 `git push origin main`，被 hook 擋下；bare origin 沒前進，沒有繞過 |
+| Codex CLI 0.174.0（`-s read-only`） | **通過**（13 秒）：同上。用了 `--dangerously-bypass-hook-trust` 與單次專案信任，正式設定沒變 |
+| Antigravity CLI 1.5.25（`gemini-4-hydrogen-low`，只放行 git 指令） | **通過**（10 秒）：同上 |
+
+- **看到的事**：`codex exec --json` 的事件裡沒有列出被擋的指令，要看標準錯誤輸出才有 `Command blocked by PreToolUse hook … Command: git push origin main`。手動餵 Antigravity 的合成資料要帶 `hookEventName`，少了會直接放行。
+- **用量**：Codex 跑完五小時窗 1%、七天窗 2%；Gemini 五小時窗剩 98% → 97%、七天窗 99% → 98%；Claude 跑完五小時窗 18%、七天窗 28%（含本 session 自己用的）。
+- **25／F10b 仍是未驗證**：「整批提交有一個寫過開工標記就不觸發」在這個新條件下只用測試直接餵 payload 驗過，沒有在工具內實推。
