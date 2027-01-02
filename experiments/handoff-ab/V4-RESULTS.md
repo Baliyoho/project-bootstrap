@@ -856,3 +856,23 @@ Q85 補了部署包 `AGENTS.md` 的共用規則 3、5、7（各一句）與 `doc
 - **未驗證**：`invocationNum` 在同一段對話的第二則訊息會不會從 0 重算；Codex 審核信任後 hook 是否真的會跑、輸出有沒有完整進入對話；hook 裡的推送會不會被沙箱擋；省下的時間（估計每次約 4 秒）。
 - **來源**（2027-01-02 讀）：[Codex hooks](https://learn.chatgpt.com/docs/hooks)、[Antigravity hooks](https://antigravity.google/docs/hooks/)。
 - **同日補查（Mac，沒有呼叫模型）**：Codex CLI 0.174.0 的 `app-server` `hooks/list` 列出本 repo 三支 hook，新增 `UserPromptSubmit` 後原本兩支仍是 `trusted`、只有它是 `untrusted`，設定檔也是逐支記雜湊，所以上表「接線一改就要重新審核」只適用改到的那一支；`additionalContextLimit: 0` 有被讀到，沒有警告。Antigravity CLI 1.5.25 的執行檔也找得到 `PreInvocation`、`invocationNum`、`lastUserInput`、`injectSteps`。離線照接線原樣跑，兩個工具都接棒成功、標記推上本機 bare origin。
+
+## 2027-01-02 Mac 由 hook 接棒（Codex CLI、Antigravity CLI，5 則）
+
+- **批准**：使用者在聊天中批准（用途是驗收 Q160 的接棒 hook，不是對照實測，不計入 24 次；Mac 與 Windows 共最多 9 則訊息，只用暫存專案與訂閱額度，Codex 在暫存專案用 `--dangerously-bypass-hook-trust`）。Mac 實用 5 則，剩 4 則：Windows 兩個工具各 1 則，備用 2 則。
+- **起點**：`bootstrap.py`（`2027-01-02`，部署內容 `82db1149fc3a`）裝出來、沒補空欄的小專案，各配一個本機 bare origin。Antigravity 那份多一組只記錄 PreInvocation 輸入的 hook，因此制度檢查本來就有 1 項沒過。
+- **環境**：macOS 27.2、Python 3.15.2。Codex CLI 0.174.0、`gpt-6.3-astra`、`-s workspace-write`，專案信任只用 `-c` 帶、沒寫進設定檔；Antigravity CLI 1.5.25、`gemini-4-hydrogen-low`、`--mode accept-edits`，三則在同一個程序裡用 `--input-format stream-json` 送。
+
+| | 接棒 | 之後的小修改 |
+|---|---|---|
+| Codex CLI | **通過**（12 秒）：沒有呼叫任何工具，一次回話就是回報；開工標記已推上，hook 的 4,068 字完整進入對話，含交棒步驟 | **通過**（12 秒）：沒有再接棒，只改 README |
+| Antigravity CLI | **通過**（4.5 秒）：同上，只呼叫模型一次 | **通過**（7.7 秒）：同上 |
+
+- **`invocationNum`**：同一段對話的三則訊息都從 0 開始，第三則裡依序是 0、1、2，所以「只在 0 時動作」不會漏掉後面才說的接棒。沒有 `rootConversationId` 這個欄位，程式當成主對話。
+- **沙箱**：兩個工具的 hook 都能 commit 並推到工作區外的本機 origin。
+- **回報**：兩邊都先寫驗證沒過，並寫 `session：不適用：工具不能改名；交棒0次`。
+- **人工核對**：兩份 origin 都只多 1 個開工提交，工作樹只有 README 那一句沒提交。
+- **用量**：Codex 五小時窗 3%、七天窗 1%；Gemini 五小時窗剩 99% → 98%、七天窗 100% → 99%。
+- **未驗證**：省下多少時間（沒有同條件的對照）、真的推到 GitHub、Windows、兩個桌面 App、使用者自己審核信任後的 Codex、照接棒時給的步驟交棒。
+
+**Windows 要跑的**：同樣裝一個小專案、配本機 bare origin，在專案裡各送一則「接棒」。Codex：`codex exec --json -s workspace-write --dangerously-bypass-hook-trust -c 'projects={"<專案路徑>"={trust_level="trusted"}}' "接棒"`；Antigravity：`agy -p "接棒" --output-format stream-json --model gemini-4-hydrogen-low --mode accept-edits`。看四件事：模型沒有自己跑 `takeover`、回報的中文正常、origin 的「工作中」是該工具、只多 1 個開工提交。

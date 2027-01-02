@@ -51,7 +51,7 @@
 |---|---|---|
 | `.bootstrap/hooks/git-freshness.sh` | 開場 hook：fetch 一次，印出時間、落後與領先、未提交檔數、origin 的「工作中」；只報事實，不下指示 | 必備 |
 | `.bootstrap/hooks/pre-push-handoff.sh` | push 前 hook：只接工具的指令前 hook，不加 git 原生 pre-push | 必備 |
-| `.bootstrap/hooks/handoff-turn.sh` | 接棒與交棒 hook（共用規則 14）：只接 Claude Code；使用者說「接棒」「交棒」時呼叫 `.bootstrap/handoff_turn.py`，其他訊息不輸出任何字 | 必備 |
+| `.bootstrap/hooks/handoff-turn.sh` | 接棒與交棒 hook（共用規則 14）：Claude Code 全接，Codex 與 Antigravity 只接「接棒」；使用者說那兩個字時呼叫 `.bootstrap/handoff_turn.py`，其他訊息不輸出任何字 | 必備 |
 | `.bootstrap/hooks/codex-hook.cmd` | Codex 在 Windows 的啟動器 | 必備 |
 | `.claude/settings.json` | Claude Code 的 hook 接線與權限規則 | 必備 |
 | `.claude/settings.local.json` | 各機器本地設定 | 選用，不進 Git |

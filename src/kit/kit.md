@@ -20,7 +20,7 @@
 | **參考** | `.bootstrap/handoff/SKILL.md`（各工具從自己 skill 目錄的指標進來） | 按需讀取：異常判讀、交棒步驟、建制。必守的條件在 `AGENTS.md` 的共用制度一節 |
 | **AI push 提醒** | `.bootstrap/hooks/pre-push-handoff.sh`（PreToolUse hook） | 有限字面判讀，推送前核對交接狀態，不合就提醒並阻擋；條件與保障範圍見 3.11 |
 | **固定步驟** | `.bootstrap/handoff.py`（交接程式） | agent 接棒、中途提交、交棒時呼叫：核對標記、驗證、提交與推送一條指令做完；要判斷的留在 skill，見 3.31 |
-| **接棒與交棒一次做完** | `.bootstrap/hooks/handoff-turn.sh`（Claude Code 的 UserPromptSubmit 與改名工具 hook） | 使用者說「接棒」就先跑好交接程式，說「交棒」就先查好狀態並附上步驟；還沒推上就不讓改成 `↗`，見 3.32 |
+| **接棒與交棒一次做完** | `.bootstrap/hooks/handoff-turn.sh`（Claude Code 的 UserPromptSubmit 與改名工具 hook；Codex 的 UserPromptSubmit、Antigravity 的 PreInvocation 只接「接棒」） | 使用者說「接棒」就先跑好交接程式；Claude Code 說「交棒」就先查好狀態並附上步驟，還沒推上就不讓改成 `↗`，見 3.32 |
 
 **分工**：`AGENTS.md` 的共用制度＝必守條件；skill＝**怎麼做**（指令、判讀表、模板）；理由在 `docs/rationale.md`；專案自己的 override 寫在 `AGENTS.md`「專案專用」一節的專用規則，自己從 1 編號，只可加嚴。
 不部署 `docs/ai-notes/handover-protocol.md`；舊專案留著的那一份是不同步的實例，程序細節上以同步的 skill 為準，這樣不同步的舊實例才不會推翻已升級的制度（v3 查核報告 F10）。
@@ -195,7 +195,7 @@
 |---|---|---|---|---|
 | `.bootstrap/hooks/git-freshness.sh` | 開場 hook（I5）：fetch 一次，印出時間、落後與領先、未提交檔數、origin 的「工作中」；只報事實，不下指示 | 必備 | core | 只由更新程式換 |
 | `.bootstrap/hooks/pre-push-handoff.sh` | push 前 hook（I6）：只接工具的指令前 hook，不加 git 原生 pre-push | 必備 | core | 只由更新程式換 |
-| `.bootstrap/hooks/handoff-turn.sh` | 接棒與交棒 hook（共用規則 14）：只接 Claude Code；使用者說「接棒」「交棒」時呼叫 `.bootstrap/handoff_turn.py`，其他訊息不輸出任何字 | 必備 | core | 只由更新程式換 |
+| `.bootstrap/hooks/handoff-turn.sh` | 接棒與交棒 hook（共用規則 14）：Claude Code 全接，Codex 與 Antigravity 只接「接棒」；使用者說那兩個字時呼叫 `.bootstrap/handoff_turn.py`，其他訊息不輸出任何字 | 必備 | core | 只由更新程式換 |
 | `.bootstrap/hooks/codex-hook.cmd` | Codex 在 Windows 的啟動器 | 必備 | adapter | 只由更新程式換 |
 | `.claude/settings.json` | Claude Code 的 hook 接線與權限規則（I12） | 必備 | 按鍵分：`hooks` 與權限的禁止清單由更新程式管，其他鍵 project | 更新程式換它管的鍵；專案可加其他鍵 |
 | `.claude/settings.local.json` | 各機器本地設定 | 選用，不進 Git | — | 各機器自己 |
@@ -818,7 +818,7 @@
 > 🔴 **要兩道信任，而且失敗是靜默的。** ①專案的 `.codex/` 整層要先被信任（記在 `~/.codex/config.toml` 的 `[projects.'<路徑>'] trust_level`）；②每一支非 managed 的 hook 還要按**當前雜湊**逐一審核（CLI 打 `/hooks`），所以改過接線定義要重新審核。2026-10-30 實測：在未信任的資料夾跑 `codex exec`，hook 完全沒跑，而且 **stderr 一個字都沒有**。所以部署完**一定要照 `mode-0.md` 的 0-6 真的開一個 session**，不能看到檔案在就算裝好了。⚠️ **而且要在互動模式、而且要送出一句話**：2026-11-01 實測互動 TUI 開場不跑 `SessionStart`（跟著第一個 turn 才跑），所以盯著開場看是假陰性。互動模式的補償是 hook 失敗會印 `• Hook failed`，而 `codex exec` 連失敗都不吭聲。
 > 下面三點是 2026-10-31（`0.164.0`／Windows）的實測。
 > ① **`statusMessage` 不是 Claude 專屬的 key**：官方把它列在 hook 定義的正式鍵裡（`type`／`command`／`commandWindows`／`timeout`／`statusMessage`／`additionalContextLimit`／`async`／`server`／`tool`／`input`），語意就是「Optional UI message」。所以它不會被當成雜訊，也不會讓設定失效。實測 `codex exec` 的 stdout／stderr **都不會出現它**（非互動沒有 UI 可顯示）；**互動 TUI 會顯示**——2026-11-01 在 `0.166.0` 量到它接在狀態行後面（`Working (1s • esc to interrupt) · <字串>`），所以互動模式下它是使用者唯一看得到的那行字。
-> ② **`PreToolUse` 沒有 matcher＝每一次都觸發，而且不分工具名**：官方寫「省略、`""`、`"*"` 都等於比對該事件的每一次發生」，實測同一個 session 裡 `Bash`×2 ＋ `apply_patch`×1 全部觸發。所以 `pre-push-handoff.sh` 會跟著**每一個**工具呼叫跑一次——它自己對非 push 的呼叫是 `exit 0` 立刻收手（只看 `command` 欄位，編輯工具的內容提到 `git push` 也放行），功能上沒問題，但**要知道這是「每次都跑」而不是「只在 push 時跑」**。要縮成只比對殼層工具就加 `"matcher": "Bash"`，但那是拿一次實測的工具名去賭所有情境（MCP 工具名長得完全不同），所以不單獨改，等下次本來就要改 Codex 接線時一起做，條件見 project-bootstrap repo 的 `docs/design/implementation.md`「暫緩與另案」。
+> ② **`PreToolUse` 沒有 matcher＝每一次都觸發，而且不分工具名**：官方寫「省略、`""`、`"*"` 都等於比對該事件的每一次發生」，實測同一個 session 裡 `Bash`×2 ＋ `apply_patch`×1 全部觸發。所以 `pre-push-handoff.sh` 會跟著**每一個**工具呼叫跑一次——它自己對非 push 的呼叫是 `exit 0` 立刻收手（只看 `command` 欄位，編輯工具的內容提到 `git push` 也放行），功能上沒問題，但**要知道這是「每次都跑」而不是「只在 push 時跑」**。要縮成只比對殼層工具就加 `"matcher": "Bash"`，但那是拿一次實測的工具名去賭所有情境（MCP 工具名長得完全不同），所以暫緩，原因與條件見 project-bootstrap repo 的 `docs/design/implementation.md`「暫緩與另案」。
 > ③ 最重要的一件：**信任綁 `hooks.json` 的絕對路徑，不是內容**，所以**每個專案都要各審一次**；而且只有互動模式會主動問你，`codex exec` 永遠靜默跳過。細節見「跨工具與跨平台」的 Codex 那節。
 > Codex `PreToolUse` 的 payload 把指令放在 `tool_input.command`（Windows 上殼層是 pwsh，`tool_name` 仍是 `Bash`），所以 `pre-push-handoff.sh` 從 stdin 取 `command` 欄位的作法在 Codex 上成立。
 > `exit 2` 會擋下工具呼叫（官方：exit 2 加 stderr 理由即 block），所以 `pre-push-handoff.sh` 的擋法在 Codex 上**語意正確**，不必為它另寫 JSON 版的回應。
