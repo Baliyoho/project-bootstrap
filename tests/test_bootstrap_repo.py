@@ -300,6 +300,22 @@ class BootstrapRepoTests(unittest.TestCase):
         self.assertNotEqual(self.bootstrap(*args).returncode, 0)
         self.assertEqual(sidecar.read_bytes(), b'pending')
 
+    def test_every_released_antigravity_wiring_is_replaceable(self):
+        """沒登記的發布版會被當成專案自己改過，只另存 .bootstrap-new，新的 hook 裝不上（2027-01-02 同步前查出）。"""
+        import hashlib
+        import sync_project
+        rel = '.agents/hooks.json'
+        now = (ROOT / 'src/kit/files' / (rel + '.tmpl')).read_text(encoding='utf-8')
+        checked = 0
+        for tag in self.git(ROOT, 'tag', '-l', 'v*').stdout.split():
+            old = self.git(ROOT, 'show', '%s:src/kit/files/%s.tmpl' % (tag, rel), check=False)
+            if old.returncode or old.stdout == now:
+                continue
+            checked += 1
+            self.assertIn(hashlib.sha256(old.stdout.encode('utf-8')).hexdigest(), sync_project.REPLACEABLE[rel], tag)
+        if not checked:
+            self.skipTest('沒有發布標籤（淺層 clone？）')
+
     def test_update_restores_core_and_keeps_project_content(self):
         target, done = self.install('update')
         self.assertEqual(done.returncode, 0, done.stdout)

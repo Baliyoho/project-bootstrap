@@ -27,6 +27,7 @@ description: 改本 repo 的範本或安裝程式時讀。涵蓋 src/kit/（kit.
 - 新增一份範本＝在 `kit.md` 新增一節（區塊裡放 `<!-- kit-file: 路徑 -->`）＋新增 `src/kit/files/<路徑>.tmpl`＋把檔名加進 `tools/verification/common.py` 的 `EXPECTED`，再重生。只做前者驗證報「多出」，只做後者報「缺少」。
 - 在 `src/kit/owners.json` 登記歸屬；歸 `region`／`key`／`lines`／`wiring` 四種的，先在 `sync_project.py` 寫處理程式並更新 `HANDLED`，否則同步器拒絕啟動。新增產生的區段時 `owners.json` 宣告 `regions`，`REGIONS`／`HANDLED` 跟著動。
 - 改跨工具表改 `src/kit/capabilities.json`，不改 `kit.md`。
+- 改 `.agents/hooks.json` 範本：把上一個發布版的雜湊加進 `src/kit/retired.json` 的 `replace`，否則升級時會當成專案自己改過、不換（`test_every_released_antigravity_wiring_is_replaceable` 會擋）。
 - 搬一份已發布範本的部署路徑：在 `src/kit/retired.json` 加一筆舊位置與它歷來發布版本的雜湊（從 `bootstrap.py` 的 Git 歷史算），升級才會刪掉沒改過的舊檔；接線的命令形狀改了，`sync_project.py` 的 `known_hook_commands` 要新舊都認。
 - 新增要搬進 `bootstrap.py` 的同步函式，名字加進 `build_kit.SHARED`；少了重生時報 `sync_project.py has no …`。
 

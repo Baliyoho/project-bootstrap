@@ -125,7 +125,8 @@ class HandoffTurnTests(unittest.TestCase):
         self.assertEqual(self.git('rev-parse', 'main', cwd=self.origin), before)
 
     def test_ways_of_asking_for_a_handoff(self):
-        for prompt, alone in (('交棒', True), ('交棒吧', True), ('那就交棒吧', True), ('可以交棒了', True), ('好，交棒', False)):
+        for prompt, alone in (('交棒', True), ('交棒吧', True), ('那就交棒吧', True), ('可以交棒了', True), ('好，交棒', False),
+                              ('可以，寫進去，然後交棒', False)):
             with self.subTest(prompt=prompt):
                 self.assertEqual(self.turn.classify(prompt), ('handoff', alone))
 
