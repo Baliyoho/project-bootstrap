@@ -838,3 +838,20 @@ Q85 補了部署包 `AGENTS.md` 的共用規則 3、5、7（各一句）與 `doc
 - **用量**：Codex 五小時窗 1% → 2%、七天窗 1%；Claude 五小時窗 20% → 21%、七天窗 18%；Gemini 兩窗剩 99%。
 - **能推到哪裡**：每個工具只有一次。Codex 少讀一次檔可以直接從紀錄看到；秒數差可能只是單次起伏。
 - **未驗證**：修正後的交棒（含 `--edit -` 從標準輸入讀中文）由真實模型在 Windows 跑、桌面 App、Codex 信任專案後的 hook、長對話、檢查沒過時會不會停下。
+
+### 同日查文件：Codex、Antigravity 也能在模型開始前由 hook 接棒（沒有實測）
+
+使用者問 Codex、Antigravity 為什麼比 Claude Code 慢。從上一節的紀錄拆：三個工具都來回 5 次模型，主要差在每次回應的時間；另外 Claude Code 由 hook 接棒約 2.7 秒，另兩個由模型自己跑，那一步各約 7 秒。範本說明只寫這兩個工具「沒測過同樣的效果」，官方文件則寫明做得到：
+
+| | Codex CLI | Antigravity |
+|---|---|---|
+| 事件 | `UserPromptSubmit`，stdin 有 `prompt` | `PreInvocation`，stdin 有 `lastUserInput`；沒有原生的 `UserPromptSubmit` |
+| 把結果交給模型 | 純文字 stdout 或 `hookSpecificOutput.additionalContext` | `injectSteps` 的 `systemMessage`，會留在對話裡 |
+| 要設的 | 預設約 2,500 token 就存檔改給預覽，調高 `additionalContextLimit`；`codex-hook.cmd` 會先印一行純文字，不能直接拿來輸出 JSON | `timeout` 預設 30 秒要調長；每次呼叫模型前都會跑，只在 `invocationNum` 為 0 時動作 |
+| 代價 | 接線一改，每個專案在每台機器要重新審核信任，沒審過就不跑 | CLI 那一節沒提到信任要求；App 在 Restricted Mode 不載入 |
+| 改 session 名 | 文件沒寫 | 文件沒寫 |
+
+- **這台的版本**：Codex CLI 0.174.0、Antigravity CLI 1.6.7 的執行檔裡找得到這些欄位名；只證明字串存在。Codex 最新是 0.180.0。
+- **做的時候**：接棒程式可以共用，`handoff_turn.py` 寫死的 `TOOL = 'Claude Code'` 與輸出格式要改；[實施計畫](../../docs/design/implementation.md)暫緩的「Codex 的 push hook 加 `matcher`」本來就等下次改接線，一起做只需重新審核一次。
+- **未驗證**：`invocationNum` 在同一段對話的第二則訊息會不會從 0 重算；Codex 審核信任後 hook 是否真的會跑、輸出有沒有完整進入對話；hook 裡的推送會不會被沙箱擋；省下的時間（估計每次約 4 秒）。
+- **來源**（2027-01-02 讀）：[Codex hooks](https://learn.chatgpt.com/docs/hooks)、[Antigravity hooks](https://antigravity.google/docs/hooks/)。
