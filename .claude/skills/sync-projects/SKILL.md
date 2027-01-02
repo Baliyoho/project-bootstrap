@@ -33,6 +33,7 @@ description: 把本 repo 改好的範本同步到已部署的專案時讀。涵�
 - 預演與寫入都檢查 dirty、工作中標記、整份覆蓋檔與 `check_system.py` 共用程式區的客製漂移。看過的 dirty 只能在單一專案加 `--allow-dirty`；不認得的共用內容要人工比對後逐檔加 `--accept-drift <路徑>`；占用不能略過。工具不 stash、不 commit；這些檢查也不是並行鎖（2026-11-02／F13）。
 - 離線、沒有 upstream、領先／落後／分岔、別人的標記或本機標記漂移都會拒絕，`--allow-dirty` 不豁免。owner 是呼叫者明確核對的協調證據，不是身分認證或原子鎖，仍要確認同一個工作樹只有一個 writer。空閒標記不能寫入（2026-11-03／R03）。
 - Codex 的 Windows 接線與 Git Bash 啟動器可用 `python -X utf8 tools/sync_project.py <專案路徑> --codex-only` 預演；實際寫入照上面的步驟先接棒並加 `--owner`，不改專案的 SKILL 或其他設定。接線變更後要重新審核並驗收實際執行，條件與理由見範本 3.17。
+- Codex hook 代審（2027-01-02 兩台做過）：審核是使用者的安全決定，先列出專案與 hook 清單，使用者明確授權才做；改 Windows 的設定，遠端 session 要使用者在它裡面親自回覆。先確認專案已在新版、hook 檔跟發布標籤逐檔相同（舊版審了，更新後要重審），再用 `codex app-server` 的 `hooks/list` 取 `currentHash`，用 `config/batchWrite` 以 `upsert` 寫進 `hooks.state`。專案沒被 Codex 信任時 `hooks/list` 是空的，要先寫 `projects` 的 `trust_level`，這也要授權。先在 `CODEX_HOME` 的複本預演、備份 `config.toml`，寫完重查並比對只多出那幾筆。
 - 漂移檢查要比對歷史上發布過的每一版，結果存在本 repo `.git/sync-published-cache.json`，歷史或 `sync_project.py` 一變就自動重算，懷疑它壞了就刪掉。
 
 [為什麼](../../../docs/rationale.md#copy-6)

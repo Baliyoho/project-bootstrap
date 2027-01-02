@@ -68,7 +68,7 @@ description: 改本 repo 的驗證器、檢查模組或測試，或要在 Window
 - **怎麼連**：Windows 的 Claude 桌面 App 開著 Remote Control 時，claude-code-remote 的 `list_environments` 會列出那台的 `project-bootstrap`（`kind` 是 `bridge`），用 `create_session` 指定它開 session；之後的測試用 `send_message` 派給同一個，不每次新開（光開場就讀約 12 萬 token）。不需要 SSH。
 - **派工要寫明**：測哪個分支與 commit（先推上 origin）；在 `%TEMP%` 的新目錄 clone 來測，不碰原本的資料夾；不提交、不推送、不動「工作中」；能不能用模型額度；做完用訊息傳回判定原文與結束碼。「不要用額度」不要寫成「不要呼叫 codex」：部署驗證有一項用 `codex execpolicy` 在本機判讀規則，拿掉就不會通過。
 - **部署驗證紀錄**：在那份 clone 跑 `python -X utf8 tools/deploy_records.py verify`，把 `docs/deploy-verified.json` 新增的那一筆原文傳回，在 Mac 照原文加入並提交。
-- **仍要問使用者**：拿模型實測（專用規則 8）、改那台的系統設定。桌面 App 裡的審核與信任要使用者自己按。在暫存目錄以外寫檔（例如更新全域 skill），那個 session 可能不認轉述的同意、要使用者在它裡面親自回覆：把連結給使用者，從 Mac 就能回，不必到 Windows；不換別的途徑代做。
+- **仍要問使用者**：拿模型實測（專用規則 8）、改那台的系統設定。審核與信任（見 sync-projects）。在暫存目錄以外寫檔（例如更新全域 skill），那個 session 可能不認轉述的同意、要使用者在它裡面親自回覆：把連結給使用者，從 Mac 就能回，不必到 Windows；不換別的途徑代做。
 - **連不上**（清單沒有、session 一直是 `PENDING`）：請使用者確認那台開機、沒睡眠、桌面 App 開著；不重複開 session，也不改成請使用者去接棒。結果沒回來前標「未驗證」。
 
 [為什麼](../../../docs/rationale.md#rule-4)
