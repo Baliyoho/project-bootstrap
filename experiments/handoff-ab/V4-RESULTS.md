@@ -876,3 +876,20 @@ Q85 補了部署包 `AGENTS.md` 的共用規則 3、5、7（各一句）與 `doc
 - **未驗證**：省下多少時間（沒有同條件的對照）、真的推到 GitHub、Windows、兩個桌面 App、使用者自己審核信任後的 Codex、照接棒時給的步驟交棒。
 
 **Windows 要跑的**：同樣裝一個小專案、配本機 bare origin，在專案裡各送一則「接棒」。Codex：`codex exec --json -s workspace-write --dangerously-bypass-hook-trust -c 'projects={"<專案路徑>"={trust_level="trusted"}}' "接棒"`；Antigravity：`agy -p "接棒" --output-format stream-json --model gemini-4-hydrogen-low --mode accept-edits`。看四件事：模型沒有自己跑 `takeover`、回報的中文正常、origin 的「工作中」是該工具、只多 1 個開工提交。
+
+## 2027-01-02 Windows 由 hook 接棒（Codex CLI、Antigravity CLI，2 則）
+
+- **批准**：上一節那份批准剩下 4 則裡的 2 則（使用者在聊天中同意開始）；Codex 在暫存專案用 `--dangerously-bypass-hook-trust`。累計實用 7 則，剩備用 2 則。
+- **起點**：`bootstrap.py`（`2027-01-02`，部署內容 `82db1149fc3a`）裝出來、沒補空欄的小專案，各配一個本機 bare origin，在 `C:\tmp\pb-hook-win-0102`（紀錄在 `logs`）。
+- **環境**：Windows 11、Python 3.13.15。Codex CLI 0.174.0、`gpt-6.3-astra`、`-s workspace-write`，專案信任只用 `-c` 帶；Antigravity CLI 1.6.7、`gemini-4-hydrogen-low`、`--mode accept-edits`（開場紀錄的 `permission_mode` 印 `request-review`）。
+- **先離線比過（不呼叫模型）**：兩份接線的 Windows 指令照原樣跑（Codex 的 `commandWindows` 經 `pwsh`、Antigravity 的 `PreInvocation`），都接棒成功並推上本機 origin，輸出是合法 UTF-8。
+
+| | 接棒 |
+|---|---|
+| Codex CLI | **通過**（20 秒）：沒有呼叫任何工具，一次回話就是回報；hook 給的 4,319 字完整進入對話，含交棒步驟 |
+| Antigravity CLI | **通過**（12 秒）：同上，只呼叫模型一次 |
+
+- **人工核對**：四件事兩邊都成立（模型沒有自己跑 `takeover`、回報中文正常、origin 的「工作中」是該工具、只多 1 個開工提交），工作樹乾淨。
+- **回報**：兩邊都先寫驗證沒過（空欄專案，預期），並寫 `session：不適用`。小專案的 `HANDOFF.md` 還寫「沒有 commit」而實際已有建制提交：Codex 有指出，Antigravity 寫「與快照無不一致之處」（漏看，1 次）。
+- **用量**：Codex 五小時窗 2% → 3%、七天窗 1%；Gemini 五小時窗與七天窗都是 99% → 98%。
+- **未驗證**：照接棒時給的步驟交棒、兩個桌面 App、使用者自己審核信任後的 Codex、真的推到 GitHub、省下多少時間（沒有同條件的對照）。
