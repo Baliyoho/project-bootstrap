@@ -18,12 +18,12 @@
 
 ## 目前進度
 
-- `v2027-01-01.1` 已發布（2027-01-02，標籤指 `9472ac9` 並已推送，內容見 `CHANGELOG.md`，驗證紀錄在 `docs/releases.json`）：Mac 全域 skill 已更新，9 個部署專案已同步並登記確認。還差 `grist-workflow` 與 Windows 全域 skill。
+- `v2027-01-01.1` 已發布（2027-01-02，標籤指 `9472ac9` 並已推送，內容見 `CHANGELOG.md`，驗證紀錄在 `docs/releases.json`）：Mac 全域 skill 已更新，10 個部署專案都已同步並登記確認。只差 Windows 全域 skill。
 - 2026-12-22 Mac Codex Desktop 0.179.0 空目錄單說「建制」未達成（1 次）：沒讀技能就詢問範圍。
 
 ## 未完成／下一步
 
-- **發布收尾**：`grist-workflow` 同步到 `2027-01-01.1`（2027-01-01 22:58 起有另一個 session 在做，標記文字跟本 repo 那一棒相同，不是同一個人；等它交棒再照 sync-projects 做，再跑 `tools/release.py projects … --confirm`）；Windows 全域 skill 見下一條。部署專案各台第一次接到新版時可能多回一次話，不用修，未實跑；手機上的名稱在等使用者看。
+- **發布收尾**：只剩 Windows 全域 skill，見下一條。部署專案各台第一次接到新版時可能多回一次話，不用修，未實跑；手機上的名稱在等使用者看。
 - 「備刪清單」（`docs/history.md` 2027-01-01）：快滿時由 hook 交的棒已滿 5 次，都沒被退回，照約定不必做；Mac 確認後刪這條。
 
 - **在 Windows 接棒先看這裡**（只能在 Windows 做的事都寫在這一條，回報時先講）：
@@ -51,7 +51,7 @@
 - Windows `python3` 轉接：`~/bin/python3.exe` 是 `py.exe` 副本，`~/bin` 在使用者 PATH 最前面。撤銷：刪檔並從使用者 PATH 拿掉。
 - Windows Cua Driver 0.73.7：裝於 `%LOCALAPPDATA%\Programs\Cua\cua-driver\bin`（排程 running），Antigravity App 的 MCP 實測通過。
 - 全域 handoff 六檔（`~/.claude`、`~/.agents` 兩處）：Mac 是 `2027-01-01.1`（逐檔比對通過），Windows 還是 `2027-01-01`，舊版備份都在各自的 `~/handoff-backups/`；Windows `~/.claude` 那份還留一個範本已沒有的 `reasons.md`，沒刪。MacBook Pro 舊版暫緩。
-- 已部署專案 10 個：9 個在 `2027-01-01.1`，`grist-workflow` 還在 `2027-01-01`（清單備份 `.git/deployed-projects.json.bak-20261228`、`.bak-20261231`、`.bak-20270101`、`.bak-20270102`）。其中 3 個的新版只在各自的工作分支，`main` 要等它們合併。`.3` 同步前的備份在原本 7 個專案的 `.git/pre-sync-20261218.3.tar`。
+- 已部署專案 10 個：都在 `2027-01-01.1`（清單備份 `.git/deployed-projects.json.bak-20261228`、`.bak-20261231`、`.bak-20270101`、`.bak-20270102`）。其中 3 個的新版只在各自的工作分支，`main` 要等它們合併。`.3` 同步前的備份在原本 7 個專案的 `.git/pre-sync-20261218.3.tar`。
 - 部署清單 .git/deployed-projects.json 不提交，Windows 這台沒有。隔離環境見 experiments/handoff-ab/README.md。
 
 ## 專案驗證與期望快照
