@@ -17,14 +17,14 @@
 
 ## 目前進度
 
-- `v2027-01-02` 已發布（2027-01-02，標籤指 `f44b1df` 並已推送，內容見 `CHANGELOG.md`，驗證紀錄在 `docs/releases.json`）：Mac 與 Windows 全域 skill 都已更新，10 個部署專案都已同步並登記確認。Codex 新 hook 的審核：Mac mini 已完成，另兩台還沒（見「未完成」）。
+- `v2027-01-02` 已發布（2027-01-02，標籤指 `f44b1df` 並已推送，內容見 `CHANGELOG.md`，驗證紀錄在 `docs/releases.json`）：Mac 與 Windows 全域 skill 都已更新，10 個部署專案都已同步並登記確認。Codex 新 hook：Mac mini 與 Windows 已審核（見「未完成」）。
 - Windows 測試從 Mac 遠端派，重用 PC 上的 session「01.02.16｜遠端測試機」（在 PC 側欄叫「PC 遠端測試（Mac 派工）」），不必新開。2027-01-02 在 Windows 跑 10 個部署專案的 hook、接棒、交棒、升級與空目錄安裝都通過，Codex CLI、agy CLI 新對話也載入新版 skill（`experiments/handoff-ab/V4-RESULTS.md` 最後兩節）。
 - 2026-12-22 Mac Codex Desktop 0.179.0 空目錄單說「建制」未達成（1 次）：沒讀技能就詢問範圍。
 
 ## 未完成／下一步
 
 - **還沒發布的範本改動**：交棒時「交棒者」沒寫這一棒的工具就停（`CHANGELOG.md`「未發布」），已在 `main`，部署內容 `7ed1698ed623` 兩個平台都驗過，Mac 的停用證明 101 筆也通過（2027-01-02）。使用者同意跟下一批一起發布：先跳版、兩個平台重驗，再同步。發布前 agy 在部署專案交棒仍可能留下過時內容。
-- **發布收尾（Codex hook 審核）**：Mac mini 已審完（2027-01-02，使用者看過清單後授權 AI 代審）：先確認 hook 檔跟 `v2027-01-02` 逐檔相同，再用 `codex app-server` 的 `config/batchWrite` 寫入 16 筆，`hooks/list` 重查，10 個部署專案與本 repo 的三支都是 trusted；原設定備份在 `~/.codex/config.toml.before-hook-trust-20270102`。**未驗證**：審核後在真實 Codex 對話裡有沒有跑。Windows 同日遠端唯讀查過、**一支都沒審**：那裡找到 7 個部署專案，本機都不是 `v2027-01-02`（沒有接棒 hook），多數連 `hooks/list` 都列不出 hook（原因未查，可能是專案還沒被 Codex 信任）。現在審，更新後接線變了要重審，所以先停：要先更新那個專案，再審；改那台的信任設定，遠端 session 要使用者在它裡面親自確認。MacBook Pro 沒查。沒審的 hook 不會跑，接棒由模型自己跑程式。
+- **發布收尾（Codex hook 審核）**：兩台都審完（2027-01-02，使用者看過清單後授權 AI 代審，Windows 那次另在遠端 session 親自確認）。做法：先確認 hook 檔跟 `v2027-01-02` 相同，再用 `codex app-server` 的 `config/batchWrite` 寫入，`hooks/list` 重查都是 trusted。Mac mini：10 個部署專案與本 repo，寫入 16 筆。Windows：那裡有的 7 個部署專案先快轉到新版（3 個換了分支），再信任專案 6 個、審 21 支；本 repo 在 Windows 的資料夾沒審。原設定備份在兩台各自的 `~/.codex/config.toml.before-hook-trust-20270102*`。**未驗證**：審核後在真實 Codex 對話裡有沒有跑、開著的桌面 App 要不要重開。MacBook Pro 沒查。接線再改就要重審；沒審的 hook 不會跑，接棒由模型自己跑程式。
 
 - **要在 Windows 做的事**（都寫在這一條；從 Mac 遠端派，不請使用者去接棒，做法見[食譜](.claude/skills/verifier-change/SKILL.md#在-windows-上測)）：
   - 使用者說要才做：[路線圖](docs/roadmap.md#長期未驗證)裡 Windows 還沒驗的，主要是新的推送前 hook 真的擋一次（Q144，實推要先批准）。
