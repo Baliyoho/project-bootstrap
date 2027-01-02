@@ -783,3 +783,17 @@ Q85 補了部署包 `AGENTS.md` 的共用規則 3、5、7（各一句）與 `doc
 - **單元測試沒過的兩個是同一個原因**：`test_failed_check_is_still_visible_when_its_output_is_long` 與 `test_takeover_claims_names_the_session_and_gives_everything` 都要求接棒輸出裡有驗證器的判定，而本 repo 在 Windows 接棒不跑驗證器，這個前提不成立。範本版的同名測試在 Windows 都通過。
 - **未驗證**：上面兩處怎麼改、改了會不會過；`FaultTests` 在 Windows；真實工具裡兩個 session 同時接棒、網路遠端。
 - **同日在 Mac 修好**（只改測試程式，部署內容不變）：叫假的改名工具的兩處都帶 `-X utf8`，紀錄檔固定寫 `\n`；那兩個單元測試在 Windows 改成要求印「不跑本 repo 的驗證」，Mac 與範本版的要求不變。Mac 上 `oneturn.py selfcheck` 全部通過、三支測試 89 個通過；另在暫存複本把交接程式設成當作在 Windows，舊的期望 2 個沒過、新的都過。真的在 Windows 跑仍未驗證。
+
+### 同日在 Windows 再重跑：修好的 3 項都過了（不呼叫模型）
+
+- **批准**：使用者在聊天中說「測」；只跑不用模型額度、不用實推的。
+- **環境**：Windows 11、Python 3.13.15，起點 `2b25445`（部署內容 `131686f09890`）；`TMP`、`TEMP`、`HANDOFF_AB_ROOT` 設在家目錄以外。原始紀錄在 `C:\tmp\pb-selftest-0102b\logs`。測試程式沒改，`bash` 沒用包裝腳本，沒設 `PYTHONUTF8`；四支同時跑，每支整支一次跑完。
+
+| 項目 | 結果 | 說明 |
+|---|---|---|
+| `oneturn.py selfcheck` | 通過 | 40 項全過，含上次沒過的「假的改名工具」（57 秒） |
+| `test_handoff_faults_repo` 11 個 | 通過 9 個、未驗證 2 個 | 上次沒過的 1 個過了；`FaultTests` 2 個照設計在 Windows 跳過（104 秒） |
+| `test_handoff_turn_repo` 29 個 | 通過 | 上次沒過的 1 個過了（160 秒） |
+| `test_handoff_kit_turn_repo` 47 個 | 通過 | 範本的接棒交棒 hook，含 1 個空的佔位測試（252 秒） |
+
+- **未驗證**：`FaultTests` 在 Windows；真實對照用的設定（`oneturn.py` 給模型跑的那一處 `-X utf8`）沒有實跑；真實工具裡兩個 session 同時接棒、網路遠端。
