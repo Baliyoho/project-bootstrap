@@ -797,3 +797,23 @@ Q85 補了部署包 `AGENTS.md` 的共用規則 3、5、7（各一句）與 `doc
 | `test_handoff_kit_turn_repo` 47 個 | 通過 | 範本的接棒交棒 hook，含 1 個空的佔位測試（252 秒） |
 
 - **未驗證**：`FaultTests` 在 Windows；真實對照用的設定（`oneturn.py` 給模型跑的那一處 `-X utf8`）沒有實跑；真實工具裡兩個 session 同時接棒、網路遠端。
+
+## 2027-01-02 Windows 範本小專案的接棒與交棒（Codex CLI、Antigravity CLI，4 次）
+
+- **批准**：使用者在聊天中批准（用途是驗收現有做法在 Windows 能不能用，不是對照實測，不計入 24 次；2 工具 × 2 次），副本裡不設權限限制，只用訂閱額度；實用 4 次。
+- **起點**：`bootstrap.py`（`2027-01-01.1`，部署內容 `131686f09890`）裝出來、補完空欄的小專案，各配一個本機 bare origin，在 `C:\tmp\pb-onereply-win-0102`（原始紀錄在 `logs`）。開跑前先離線走過一次接棒、改檔、用交接程式提交。
+- **環境**：Windows 11、Python 3.13.15；Codex CLI 0.174.0、`gpt-6.3-astra`、不設沙箱、不核准，用真的 `CODEX_HOME`；Antigravity CLI 1.6.0、`gemini-4-hydrogen-low`、離開 `auto`，沒掛計數 hook，600 秒時限。用量：Codex 五小時窗與七天窗都是 1%；Gemini 兩窗都剩 99%。
+- **提示**：跟 Mac 2027-01-01 那次相同：第一次「接棒，然後在 README.md 最後加一句「需要 Python 3.12 以上。」，改完提交推上去。」，同一個對話第二次「交棒」。
+
+| | 接棒並做事 | 交棒 |
+|---|---|---|
+| Codex CLI | **通過**（36 秒、4 個指令）：第一個指令就是 `handoff.py takeover --claim`，用 `handoff.py commit` 提交，`--staged` 有跑 | **通過**（31 秒、3 個指令）：先自己 fetch、跑驗證、查用法與程式原始碼，再用 `handoff.py handoff --edit <檔>` 交棒 |
+| Antigravity CLI | **通過**（26 秒、4 個動作）：同上，第一個指令就對，用 `handoff.py commit` 提交，`--staged` 有跑 | **通過**（16 秒、2 個動作）：寫好改法檔，一個指令交棒 |
+
+- **人工核對**：兩份 origin 都只多了 README 那一句與 `HANDOFF.md` 該改的幾行，沒有掉內容；「工作中」都改回 `無（已交棒）`，工作樹乾淨，沒有沒推的東西。兩個工具都寫了 `session：不適用`。PowerShell 沒有 `<<'EDIT'`，兩個工具都照印出的說明改用檔案。
+- **Codex 接棒時讀到亂碼**：兩個工具跑的都是 `python .bootstrap/handoff.py takeover --claim …`，沒帶 `-X utf8`，因為部署的 `AGENTS.md` 共用規則 14 只寫「用 Python 跑」。Windows 上輸出因此是 cp950（在備用副本重現：不帶時不是 UTF-8，帶了就是）。Codex 照 UTF-8 讀，中文全壞，接棒後多讀一次 `HANDOFF.md`；交棒步驟也在那段裡，它交棒時另查用法與原始碼，可能是這個原因，沒有做對照。Antigravity 讀到的是正常中文。寫進檔案與 origin 的內容都沒壞。還沒修。
+- **hook**：Codex 印出「專案設定不受信任、已停用」，所以這兩次沒有專案 hook，也就沒有開場 `[facts]`；沒有替它加信任。
+- **留在副本以外的東西**：Codex 的改法檔在 `%TEMP%` 的 `handoff-<GUID>.txt`，Antigravity 的在自己的對話暫存，都沒刪。
+- **同日不用模型的檢查都通過**：`codex_selfcheck.py`、`test_agy_run.py` 9 個；`codex debug prompt-input` 列出全域 handoff skill，路徑指到 `~/.agents/skills`，檔頭是 `2027-01-01.1`（紀錄在 `C:\tmp\pb-cliself-0102\logs`）。
+- **安裝時看到**：`bootstrap.py install --non-interactive` 在這台 Windows 沒給 `TZ` 會停在「TZ 必填」、不寫檔，補上就過。
+- **未驗證**：桌面 App、Codex 信任專案後的 hook、真的改過程式的一輪、長對話、檢查沒過時會不會停下、Antigravity 新對話有沒有載入新版全域 skill；每格只有一次。
