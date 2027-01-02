@@ -1,6 +1,6 @@
 ---
 name: verifier-change
-description: 改本 repo 的驗證器、檢查模組或測試時讀。涵蓋 tools/verify_bootstrap.py、tools/verification/、tools/verify_mutants.py 與 verify_mutants.json（F29 停用證明）、src/project_bootstrap/ 的檢查模組與 mutants.json、src/kit/files/tools/check_system.py.tmpl、tests/ 與 *_repo.py、python -m project_bootstrap.mutants --only、PYTHONPATH=src、pyproject.toml 與 uv.lock、新增規則與理由連結。
+description: 改本 repo 的驗證器、檢查模組或測試，或要在 Windows 上測東西時讀。涵蓋從 Mac 遠端派測試到 Windows、tools/verify_bootstrap.py、tools/verification/、tools/verify_mutants.py 與 verify_mutants.json（F29 停用證明）、src/project_bootstrap/ 的檢查模組與 mutants.json、src/kit/files/tools/check_system.py.tmpl、tests/ 與 *_repo.py、python -m project_bootstrap.mutants --only、PYTHONPATH=src、pyproject.toml 與 uv.lock、新增規則與理由連結。
 ---
 
 # 改驗證器與測試
@@ -58,6 +58,18 @@ description: 改本 repo 的驗證器、檢查模組或測試時讀。涵蓋 too
 
 - `--deployed` 只跑 `PLAN` 標 `deployed=True` 的步驟與 `run_tests.DEPLOYED_TESTS`，是 Windows 唯一跑的驗證。新增步驟或測試時判斷：驗的是部署出去的東西在這個平台實際執行的結果（hook、安裝更新、啟動器、檢查程式），就加進去；查文字、查本 repo 或檢查程式自己的反例，不加。
 - 改了這一組，已有的 Windows 紀錄不會失效（只認部署內容的雜湊）；新加的步驟要 Windows 也驗過才算數時，在 Windows 跑 `python -X utf8 tools/deploy_records.py verify --force`。
+
+[為什麼](../../../docs/rationale.md#rule-4)
+
+### 在 Windows 上測
+
+從 Mac 的 session 遠端派，不請使用者到 Windows 接棒（2027-01-02 使用者決定）。目標是 Mac 改、Windows 測、結果回到 Mac，沒過就在 Mac 修好再派，直到通過。
+
+- **怎麼連**：Windows 的 Claude 桌面 App 開著 Remote Control 時，claude-code-remote 的 `list_environments` 會列出那台的 `project-bootstrap`（`kind` 是 `bridge`），用 `create_session` 指定它開 session；之後的測試用 `send_message` 派給同一個，不每次新開（光開場就讀約 12 萬 token）。不需要 SSH。
+- **派工要寫明**：測哪個分支與 commit（先推上 origin）；在 `%TEMP%` 的新目錄 clone 來測，不碰原本的資料夾；不提交、不推送、不動「工作中」；能不能用模型額度；做完用訊息傳回判定原文與結束碼。「不要用額度」不要寫成「不要呼叫 codex」：部署驗證有一項用 `codex execpolicy` 在本機判讀規則，拿掉就不會通過。
+- **部署驗證紀錄**：在那份 clone 跑 `python -X utf8 tools/deploy_records.py verify`，把 `docs/deploy-verified.json` 新增的那一筆原文傳回，在 Mac 照原文加入並提交。
+- **仍要問使用者**：拿模型實測（專用規則 8）、改那台的系統設定。桌面 App 裡的審核與信任要使用者自己按。在暫存目錄以外寫檔（例如更新全域 skill），那個 session 可能不認轉述的同意、要使用者在它裡面親自回覆：把連結給使用者，從 Mac 就能回，不必到 Windows；不換別的途徑代做。
+- **連不上**（清單沒有、session 一直是 `PENDING`）：請使用者確認那台開機、沒睡眠、桌面 App 開著；不重複開 session，也不改成請使用者去接棒。結果沒回來前標「未驗證」。
 
 [為什麼](../../../docs/rationale.md#rule-4)
 

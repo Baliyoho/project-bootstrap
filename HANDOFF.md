@@ -24,8 +24,8 @@
 
 - **發布收尾**：Windows 全域 skill（見下一條）；請使用者在每個專案、每台機器審核 Codex 新增的接棒 hook（CLI 打 `/hooks`，或桌面 App 的 Hooks 設定），沒審核前只有這支不跑，接棒由模型自己跑程式。各專案的 `HANDOFF.md` 也寫了。
 
-- **在 Windows 接棒先看這裡**（只能在 Windows 做的事都寫在這一條，回報時先講）：
-  - 必做：把全域 handoff 六檔（`~/.claude`、`~/.agents` 兩處）更新到 `2027-01-02`：先備份到 `~/handoff-backups/`，再把 `src/kit/files/.bootstrap/handoff/` 的六個範本去掉 `.tmpl` 覆蓋，逐檔比對。
+- **要在 Windows 做的事**（都寫在這一條；從 Mac 遠端派，不請使用者去接棒，做法見[食譜](.claude/skills/verifier-change/SKILL.md#在-windows-上測)）：
+  - 必做（2027-01-02 使用者已同意；已派給那台的 session「PC 遠端測試（Mac 派工）」，它在等使用者在它裡面親自確認，還沒動手）：把全域 handoff 六檔（`~/.claude`、`~/.agents` 兩處）更新到 `2027-01-02`：先備份到 `~/handoff-backups/`，再把 `src/kit/files/.bootstrap/handoff/` 的六個範本去掉 `.tmpl` 覆蓋，逐檔比對。
   - 使用者同意用額度才做：agy 再交棒一次，看停下後會不會補上更新（先前批准的 9 則已用完），結果寫 `experiments/handoff-ab/V4-RESULTS.md`。
   - 使用者說要才做：[路線圖](docs/roadmap.md#長期未驗證)裡 Windows 還沒驗的，主要是各專案同步後在 Windows 上的執行、三個工具的新對話有沒有載入新版全域 skill、新的推送前 hook 真的擋一次（Q144，實推要先批准）。
 - 新交接（Q149、Q150）已留用；出現「說交棒了其實沒有」或弄丟內容才退回舊做法（Q151）。模型對照已用 23／24 次，不再開批次。每次接棒看上一棒有沒有漏，記進 `experiments/handoff-efficiency/reliability.md`「第三層」；已記到 Mac 01.02.16（`3321a72`）。驗證器對 `42c80e4`、`1fbd8cb` 的提醒已決定留用，再印不用理。

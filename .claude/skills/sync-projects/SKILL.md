@@ -12,9 +12,9 @@ description: 把本 repo 改好的範本同步到已部署的專案時讀。涵�
 ## 步驟
 
 1. 確認部署內容兩個平台都驗過（`AGENTS.md` 專用規則 5）：`python3 -X utf8 tools/deploy_records.py` 結束碼 0 才往下。缺紀錄時照這個順序補：
-   - macOS：要發的內容先跳版、重生並提交（[kit-change](../kit-change/SKILL.md)），再跑 `python3 -X utf8 tools/deploy_records.py verify`，把 `docs/deploy-verified.json` 提交；請 Windows 驗之前先跑第 2 步的預演，看到不該有的 `REVIEW` 先修（2027-01-02 驗完才預演，多驗了一輪）；`HANDOFF.md` 下一步寫「在 Windows 跑部署驗證」，請使用者決定交棒。
-   - Windows：接棒的 `python -X utf8 tools/repo_handoff.py takeover --claim "…"` 會自動跑部署驗證並寫進同一份紀錄（由 hook 接棒時只印指令，要自己跑）；照實更新 `HANDOFF.md` 後用 `handoff` 交棒，沒通過也交棒，不就地修。
-   - macOS：接棒後重跑第一行確認。沒通過的在 macOS 修好，部署內容變了就兩個平台都重驗。
+   - macOS：要發的內容先跳版、重生並提交（[kit-change](../kit-change/SKILL.md)），再跑 `python3 -X utf8 tools/deploy_records.py verify`，把 `docs/deploy-verified.json` 提交；請 Windows 驗之前先跑第 2 步的預演，看到不該有的 `REVIEW` 先修（2027-01-02 驗完才預演，多驗了一輪）；推上分支後，從 Mac 遠端派 Windows 部署驗證（[做法](../verifier-change/SKILL.md#在-windows-上測)），不請使用者去接棒。
+   - 使用者自己在 Windows 接棒時：接棒的 `python -X utf8 tools/repo_handoff.py takeover --claim "…"` 會自動跑部署驗證並寫進同一份紀錄（由 hook 接棒時只印指令，要自己跑）；照實更新 `HANDOFF.md` 後用 `handoff` 交棒，沒通過也交棒，不就地修。
+   - macOS：提交 Windows 那一筆後重跑第一行確認。沒通過的在 macOS 修好，部署內容變了就兩個平台都重驗。
 2. 預演：`python3 -X utf8 tools/sync_project.py --all`（預設只掃 Desktop 下一層；`--root <目錄>` 改掃描根目錄、`--exclude <目錄名>` 排除已完結專案），或用私人清單 `--inventory <清單.json>`。工具列出每個候選的納入／排除原因。
 3. 要寫入的專案，先照它的 `AGENTS.md` 共用規則接棒：在目標專案推送本 session 的「工作中」標記。
 4. 寫入：只能指定單一專案，加 `--write --owner '<工作中欄位完整值>'`。同步器先核對第 1 步的紀錄，缺一筆就不寫；同步器會 fetch origin、確認 HEAD 與 `origin/<目前分支>` 完全一致，並核對本機與遠端的標記都精確等於 owner；套用前再查一次。

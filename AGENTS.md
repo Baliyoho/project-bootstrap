@@ -82,7 +82,7 @@
 | 要改、質疑或想繞過某條規則 | [理由檔](docs/rationale.md) |
 | 改範本或安裝程式、改 hook 訊息、重生 `bootstrap.py` | [kit-change](.claude/skills/kit-change/SKILL.md) |
 | 把範本同步到已部署的專案 | [sync-projects](.claude/skills/sync-projects/SKILL.md) |
-| 改驗證器、檢查模組或測試；新增規則 | [verifier-change](.claude/skills/verifier-change/SKILL.md) |
+| 改驗證器或測試、新增規則、測 Windows | [verifier-change](.claude/skills/verifier-change/SKILL.md) |
 | 換版、封存結案文件 | [version-archive](.claude/skills/version-archive/SKILL.md) |
 | 交接快照怎麼寫拿不準 | [repo-handoff-snapshot](.claude/skills/repo-handoff-snapshot/SKILL.md) |
 | 找檔案、某份文件回答什麼問題 | [ARCHITECTURE.md](ARCHITECTURE.md) |
