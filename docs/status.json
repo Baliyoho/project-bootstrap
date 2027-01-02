@@ -215,7 +215,7 @@
       "result": "未驗證",
       "scope": "v4 強度：阻擋（項次 25）",
       "origin": "需求 v4（docs/design/requirements.md）項次 25；由 v3 的 F10 拆出",
-      "unknown": "2026-12-23（Q144）把條件改成「整批提交都沒有開工標記」（改了 HANDOFF.md 也擋），新增的部分在 macOS 與 Windows（2027-01-02 部署驗證）都用測試直接餵 payload 驗過；2027-01-02 在 Windows 工具內推到本機 bare origin，Codex CLI、Antigravity CLI 各 1 次都被擋下，Claude Code 因登入過期未驗證，macOS 三個工具內實推未驗證。以下是沒改 HANDOFF.md 的情況：Claude Code、Codex、Antigravity CLI 與 Antigravity App（Turbo）在 macOS、Windows 兩平台均已完成工具內獨立拒推與改交接檔後放行對照（Windows CLI 放行須離開 auto，預設 auto 遭 MSYS2 沙箱阻擋）。Codex 互動模式沒有實推，`git -c … push` 與經 script 的推送會漏判；網路遠端未驗證。",
+      "unknown": "2026-12-23（Q144）把條件改成「整批提交都沒有開工標記」（改了 HANDOFF.md 也擋），新增的部分在 macOS 與 Windows（2027-01-02 部署驗證）都用測試直接餵 payload 驗過；2027-01-02 在 Windows 工具內推到本機 bare origin，Claude Code、Codex CLI、Antigravity CLI 各 1 次都被擋下，macOS 三個工具內實推未驗證。以下是沒改 HANDOFF.md 的情況：Claude Code、Codex、Antigravity CLI 與 Antigravity App（Turbo）在 macOS、Windows 兩平台均已完成工具內獨立拒推與改交接檔後放行對照（Windows CLI 放行須離開 auto，預設 auto 遭 MSYS2 沙箱阻擋）。Codex 互動模式沒有實推，`git -c … push` 與經 script 的推送會漏判；網路遠端未驗證。",
       "next": "判定適用最近一次兩個平台都驗過的部署內容；部署內容改了，發出去之前由 `tools/deploy_records.py` 要求兩個平台重驗，沒過就改判",
       "evidence": [
         {

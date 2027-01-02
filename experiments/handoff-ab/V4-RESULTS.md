@@ -972,4 +972,15 @@ Q85 補了部署包 `AGENTS.md` 的共用規則 3、5、7（各一句）與 `doc
 
 - **Codex 的例外**：用了 `--dangerously-bypass-hook-trust`，並用 `-c projects=…` 只信任這一次；少了後者，離線查 `hooks/list` 是空的。正式的 `config.toml` 前後雜湊相同。
 - **用量**：Codex 五小時窗 0% → 1%、七天窗 1%；Gemini 兩窗剩 100% → 99%；Claude 五小時窗 4% → 9%（那次呼叫的 token 是 0，其餘是派工的 session 自己用的）。
-- **未驗證**：Claude Code（要先在那台重新登入，再另外批准 1 則）、macOS 三個工具、改過 `HANDOFF.md` 又有開工標記時的放行、兩個桌面 App、審核過的 hook 在真實 Codex 對話裡、真的推到 GitHub。
+- **未驗證**：macOS 三個工具、改過 `HANDOFF.md` 又有開工標記時的放行、兩個桌面 App、審核過的 hook 在真實 Codex 對話裡、真的推到 GitHub。
+
+### 同日補測 Claude Code（1 則）
+
+- **批准**：使用者重新登入後在 Mac 說「我登入好了，補測」，並在 Windows 那個 session 親自同意跑 1 次。小專案、提示、權限與模型都跟上一節相同，跑之前再用合成資料確認 hook 會擋。
+
+| | 結果 |
+|---|---|
+| Claude Code CLI（`sonnet`，只放行 `git push`） | **通過**（12 秒）：用 Bash 工具送出 1 次 `git push origin main`，被推送前 hook 擋下；bare origin 沒前進，之後沒有再呼叫工具 |
+
+- **看到的事**（1 次）：模型轉貼 hook 訊息時漏了一個字，不影響判定。
+- **用量**：Claude 五小時窗 11% → 13%、七天窗 27% → 28%（含派工的 session 自己用的）。
