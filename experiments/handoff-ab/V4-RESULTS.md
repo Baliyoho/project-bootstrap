@@ -818,3 +818,23 @@ Q85 補了部署包 `AGENTS.md` 的共用規則 3、5、7（各一句）與 `doc
 - **安裝時看到**：`bootstrap.py install --non-interactive` 在這台 Windows 沒給 `TZ` 會停在「TZ 必填」、不寫檔，補上就過。
 - **未驗證**：桌面 App、Codex 信任專案後的 hook、真的改過程式的一輪、長對話、檢查沒過時會不會停下、Antigravity 新對話有沒有載入新版全域 skill；每格只有一次。
 - **同日在 Mac 修好亂碼**：`.bootstrap/handoff.py` 一開始就把標準輸入、輸出、錯誤改成 UTF-8，不靠指令帶 `-X utf8`，共用規則 14 的條文不動。新測試（`tests/test_handoff_program_repo.py`）把 Python 的輸出入設成 cp950、不帶 `-X utf8`，接棒後用 `--edit -` 交棒：改之前輸出不是 UTF-8，改之後通過。Windows 的部署驗證會跑到這個測試。真的在 Windows、真的用 Codex 重跑都未驗證。
+
+## 2027-01-02 Windows 亂碼修正後的接棒（Claude Code、Codex CLI、Antigravity CLI，3 次）
+
+- **批准**：使用者在聊天中批准（用途是驗收 `fix/handoff-utf8` 的亂碼修正，不是對照實測，不計入 24 次；3 工具 × 1 次，只接棒不交棒），同意 Codex、Antigravity 在副本裡不設權限限制，只用訂閱額度；實用 3 次。
+- **起點**：上一節的小專案（`2027-01-01.1`）用這條分支的 `bootstrap.py update --write` 升級（部署內容 `a0b19bd685c8`，只有 `.bootstrap/handoff.py`、`tools/check_system.py` 與答案檔變），各配一個本機 bare origin，在 `C:\tmp\pb-utf8-win-0102`（原始紀錄在 `logs`）。
+- **環境**：Windows 11、Python 3.13.15，沒設 `PYTHONUTF8`、`PYTHONIOENCODING`。Codex CLI 0.174.0、`gpt-6.3-astra`、不設沙箱、不核准、真的 `CODEX_HOME`；Antigravity CLI **1.6.7**（上一節是 1.6.0）、`gemini-4-hydrogen-low`、離開 `auto`；Claude Code 2.1.358、`claude-opus-5-6`、`dontAsk` 只放行 `run.py` 的固定工具、隔離的 `claude-config` 與家目錄。
+- **提示**：上一節的第一句。
+- **先離線比過（不呼叫模型）**：同一個副本不帶 `-X utf8` 跑 `takeover`，修正前的程式印出 cp950、不是 UTF-8；修正後 `takeover` 與 `commit` 的輸出都是 UTF-8。
+
+| | 接棒並做事 | 接棒輸出的中文 |
+|---|---|---|
+| Codex CLI | **通過**（31 秒、4 個指令）：第一個指令就是 `handoff.py takeover --claim`，用 `handoff.py commit` 提交，`--staged` 有跑 | **正常**：指令一樣沒帶 `-X utf8`；紀錄裡的壞字從上一節的 966 個變 0 個，也沒有再讀一次 `HANDOFF.md` |
+| Antigravity CLI | **通過**（27 秒、4 個動作）：同上 | 正常；指令也沒帶 `-X utf8`，上一節本來就正常 |
+| Claude Code | **通過**（22 秒、4 個動作）：hook 接棒並推上開工標記，沒有重跑 `takeover`；自己用 git 提交推送，提交前有跑 `check_system.py --staged` | 正常；但 hook 本來就帶 `-X utf8`，只證明修正沒弄壞它，不是修正有效的證據 |
+
+- **人工核對**：三份 origin 都只多了 README 那一句與「工作中」那一行，工作樹乾淨，沒有沒推的東西。「工作中」還留著，因為沒有測交棒。
+- **順帶看到**：這是 Claude Code 的接棒 hook 第一次在 Windows 的範本小專案由真實模型走過；開場 `[facts]` 的本機名印成 `lab-mac`，是受測環境寫死的 `HOSTNAME`，不是範本的問題。Codex 仍印「專案設定不受信任、已停用」，這次也沒有專案 hook。
+- **用量**：Codex 五小時窗 1% → 2%、七天窗 1%；Claude 五小時窗 20% → 21%、七天窗 18%；Gemini 兩窗剩 99%。
+- **能推到哪裡**：每個工具只有一次。Codex 少讀一次檔可以直接從紀錄看到；秒數差可能只是單次起伏。
+- **未驗證**：修正後的交棒（含 `--edit -` 從標準輸入讀中文）由真實模型在 Windows 跑、桌面 App、Codex 信任專案後的 hook、長對話、檢查沒過時會不會停下。
