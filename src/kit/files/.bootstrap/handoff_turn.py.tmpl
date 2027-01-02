@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """接棒與交棒用最少的模型回話做完（共用規則 14）。由 .bootstrap/hooks/handoff-turn.sh 呼叫，只接在 Claude Code。
 
-source: src/kit v2027-01-01.1 — 權威版在範本，改這裡之前先改範本再同步各專案。
+source: src/kit v2027-01-02 — 權威版在範本，改這裡之前先改範本再同步各專案。
 
 stdin 是 Claude Code 的 hook JSON，stdout 是 hook 的回答；跟接棒、交棒無關時什麼都不印。
 每多回一次話就重讀整段對話，所以把不需要判斷的步驟搬到模型回話之前與之後；實際動作都交給 .bootstrap/handoff.py。

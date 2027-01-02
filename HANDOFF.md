@@ -10,9 +10,9 @@
 ## Git 狀態
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
-- **工作分支**：`fix/handoff-utf8`（交接程式固定用 UTF-8 讀寫；沒跳版，兩個平台都驗過，還沒併 `main`，等 Q159）
+- **工作分支**：`fix/handoff-utf8`（交接程式固定用 UTF-8 讀寫；已跳版 `2027-01-02`，等 Windows 驗過再併 `main`）
 - **工作中**：Mac ／ Claude Code ／ ㊣　01.02.14｜待指派｜工作中｜交棒0次（開工 2027-01-02 14:32 +08）
-- **骨架版本**：`2027-01-01.1`
+- **骨架版本**：`2027-01-02`
 - 驗證器的 `--step` 只給停用證明用：沒有 FAIL 也判未驗證，不能代替完整驗證。
 - 本機能力：Mac mini：Python 3.15.2、uv、.venv、Codex CLI 0.174.0、agy CLI 1.5.25；Claude Code CLI 2.1.358 只在 App 內（`CLAUDE_CODE_EXECPATH`），handoff-ab 的 `claude-config` 登入到 2027-01-08。MacBook Pro：Python 3.13.7、Codex CLI 0.177.4 上次未登入。Windows 11：python 3.13.15，`python3` 由轉接檔提供（見 repo 外成果），Codex CLI 0.174.0，agy CLI 1.6.7。
 
@@ -23,14 +23,14 @@
 
 ## 未完成／下一步
 
-- **發布收尾**：部署專案各台第一次接到新版時可能多回一次話，不用修，未實跑；手機上的名稱在等使用者看。
+- **發布 `2027-01-02`**（使用者 2027-01-02 已說「開始發布」）：Windows 部署驗證 → 回 Mac 跑 `tools/deploy_records.py` 確認兩筆都齊 → 併 `main`、`tools/release.py tag` → 推標籤 → 更新兩台全域 skill → 照 sync-projects 同步 10 個專案。
+- **上一版收尾**：部署專案各台第一次接到新版時可能多回一次話，不用修，未實跑；手機上的名稱在等使用者看。
 
 - **在 Windows 接棒先看這裡**（只能在 Windows 做的事都寫在這一條，回報時先講）：
-  - 必做：目前沒有。Mac 跳版後要再跑一次 `python -X utf8 tools/deploy_records.py verify`（hook 沒自動跑才手動），不論過不過都提交 `docs/deploy-verified.json` 並交棒，不在 Windows 修。
+  - 必做：`2027-01-02` 的部署驗證。由 hook 接棒時只印指令，要自己跑 `python -X utf8 tools/deploy_records.py verify`；不論過不過都提交 `docs/deploy-verified.json` 並交棒，不在 Windows 修。
   - 使用者同意用額度才做：修正後由 Codex、agy 在 Windows 實際交棒（接棒已通過，見 `experiments/handoff-ab/V4-RESULTS.md` 最後兩節），結果也寫那裡。
   - 使用者說要才做：[路線圖](docs/roadmap.md#長期未驗證)裡 Windows 還沒驗的，主要是各專案同步後在 Windows 上的執行、三個工具的新對話有沒有載入新版全域 skill、新的推送前 hook 真的擋一次（Q144，實推要先批准）。
 - **在 Mac 接著做**：
-  - 先問 Q159。要發布：跳版、重生 `bootstrap.py`、跑全套停用證明、兩個平台重驗、併 `main`、同步 10 個專案，並更新兩台的全域 skill。
   - 路線圖「長期未驗證」的 Q115、Q117 照 `V4-RESULTS.md` 最後兩節更新。
   - 交棒 hook 認不得「可以，寫進去，然後交棒」，沒印步驟（2027-01-02）；要不要放寬，改 hook 時一起看。
 - Antigravity CLI 在 Mac、Windows 都會走交接程式（`experiments/handoff-ab/V4-RESULTS.md` 2027-01-01、01-02）；中途提交先檢查靠 `takeover` 印的提醒，不是硬擋。App 未驗證。
@@ -45,7 +45,7 @@
 - 沒人「工作中」時，覆核報告的推送會被 push hook 擋（例外 4）：停下問使用者，可先接棒再推。
 - 交接程式推送後報「不一致」、結束碼 3，可能是讀到 GitHub 的舊值（遇過一次）：先重新 `git fetch` 看 origin 的「工作中」，已是自己就算推上，不要重推。
 - 約束文件提交前見[驗證器食譜](.claude/skills/verifier-change/SKILL.md#新增或改規則)。回報需求同列項次與 ID。跑 handoff-ab 前讀 `experiments/handoff-ab/README.md`「v4 批次的操作注意」。
-- `AGENTS.md` 12284 位元組，距 12 KiB 剩 4，加字先刪；版本號帶 `.N` 已含在內。其他 clone 還有舊分支與標籤，勿用 `git push --all` 或 `--tags`。
+- `AGENTS.md` 12282 位元組，距 12 KiB 剩 6，加字先刪；版本號帶 `.N` 會多 2。其他 clone 還有舊分支與標籤，勿用 `git push --all` 或 `--tags`。
 - `experiments/handoff-ab` 的離線測試不在驗證器裡：搬 hook 或新增執行器後要自己跑，否則壞了沒人提醒。
 
 ## repo 外成果
@@ -70,5 +70,4 @@
 
 ## 懸置事項（AI 勿自行處理）
 
-- Q159：交接程式固定輸出 UTF-8 的修正，什麼時候跳版發布。Windows 已驗過，AI 建議現在就發。
 - Q160：Codex、agy 也用 hook 在模型開始前接棒，先做哪個、批不批准實測。排在 Mac 下一批，不併進這次修正。

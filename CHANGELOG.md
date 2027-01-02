@@ -3,7 +3,7 @@
 > 最後更新：2027-01-02
 > 新的在上面。每一條只寫範本改了什麼、已部署專案要做什麼。為什麼改：現行理由在 [docs/rationale.md](docs/rationale.md)，決定與被取代的理由在 [docs/history.md](docs/history.md)；2026-12-08 以前寫在本檔的理由與決定，整理在歷史紀錄的「整合時移出的內容」，原文用 `git show 1b3bb8a:CHANGELOG.md` 看。目前版本在 [src/kit/kit.md](src/kit/kit.md) 開頭的「版本」行；發布新一版時，把舊的版本行改寫成「前一版」移到本檔最上面。
 
-## 未發布
+## 2027-01-02（待 Windows 驗證後發布）
 
 - `.bootstrap/handoff.py` 自己固定用 UTF-8 讀寫，不必靠指令帶 `-X utf8`：以前在 Windows 少帶時，印出的中文照系統編碼，Codex 讀到的是亂碼，接棒後要多讀一次 `HANDOFF.md`。寫進檔案與 origin 的內容本來就沒壞。
 - 已部署專案：升級時自動更新，不用設定。
