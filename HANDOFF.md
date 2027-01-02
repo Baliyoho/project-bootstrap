@@ -1,7 +1,7 @@
 # HANDOFF — 工作交接狀態
 
-- **交接時間**：2027-01-02 12:52（+08）
-- **交棒者**：Claude Code／Windows（離線測試與 Codex、agy CLI 已在 Windows 測過；待 Mac 修 Codex 亂碼）
+- **交接時間**：2027-01-02 13:26（+08）
+- **交棒者**：Claude Code／Mac（Codex 亂碼已在分支 `fix/handoff-utf8` 修好；待 Windows 部署驗證）
 
 ## 任務目標
 
@@ -10,8 +10,8 @@
 ## Git 狀態
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
-- **工作分支**：`fix/handoff-utf8`
-- **工作中**：Mac ／ Claude Code ／ ㊣　01.02.13｜待指派｜工作中｜交棒0次（開工 2027-01-02 13:03 +08）
+- **工作分支**：`fix/handoff-utf8`（交接程式固定用 UTF-8 讀寫；沒跳版，Windows 驗過才能併 `main`）
+- **工作中**：無（已交棒）
 - **骨架版本**：`2027-01-01.1`
 - 驗證器的 `--step` 只給停用證明用：沒有 FAIL 也判未驗證，不能代替完整驗證。
 - 本機能力：Mac mini：Python 3.15.2、uv、.venv、Codex CLI 0.174.0、agy CLI 1.5.25；Claude Code CLI 2.1.358 只在 App 內（`CLAUDE_CODE_EXECPATH`），handoff-ab 的 `claude-config` 登入到 2027-01-08。MacBook Pro：Python 3.13.7、Codex CLI 0.177.4 上次未登入。Windows 11：python 3.13.15，`python3` 由轉接檔提供（見 repo 外成果），Codex CLI 0.174.0，agy CLI 1.6.0。
@@ -26,12 +26,12 @@
 - **發布收尾**：部署專案各台第一次接到新版時可能多回一次話，不用修，未實跑；手機上的名稱在等使用者看。
 
 - **在 Windows 接棒先看這裡**（只能在 Windows 做的事都寫在這一條，回報時先講）：
-  - 必做：目前沒有。部署內容（`bootstrap.py`）再改過，才要重跑 `python -X utf8 tools/deploy_records.py verify`，不論過不過都提交 `docs/deploy-verified.json` 並交棒，不在 Windows 修。
+  - 必做：接棒會換到 `fix/handoff-utf8`。在這條分支跑部署驗證 `python -X utf8 tools/deploy_records.py verify`（hook 沒自動跑就照這行跑），不論過不過都提交 `docs/deploy-verified.json` 並交棒，不在 Windows 修。
+  - 使用者同意用 Codex 額度才做：拿這條分支的 `bootstrap.py` 裝一個範本小專案，用 Codex CLI 說「接棒」，看不帶 `-X utf8` 時中文是否正常；做法與上次結果見 `experiments/handoff-ab/V4-RESULTS.md` 最後一節，結果也寫那裡。
   - 使用者說要才做：[路線圖](docs/roadmap.md#長期未驗證)裡 Windows 還沒驗的，主要是各專案同步後在 Windows 上的執行、三個工具的新對話有沒有載入新版全域 skill、新的推送前 hook 真的擋一次（Q144，實推要先批准）。
-- **Mac 要補的文件**（Windows 不能改）：[路線圖](docs/roadmap.md#長期未驗證)拿掉「在 Windows 重跑」（2027-01-02 重跑都過，只剩 `FaultTests` 2 個照設計跳過），Q115、Q117 補上 Codex、agy CLI 在 Windows 已各走通一次；`reliability.md` 補記 Windows 01.02.12 的接棒（`2b25445`，上一棒 `7252a87`，沒發現漏）。
-- **Mac 要修**：Codex 在 Windows 跑部署專案的 `takeover` 會讀到亂碼，因為範本共用規則 14 沒寫 `-X utf8`（見 `experiments/handoff-ab/V4-RESULTS.md` 最後一節）。建議讓 `.bootstrap/handoff.py` 自己固定輸出 UTF-8；要改條文先問使用者。改了部署內容，兩個平台都要重驗。
+- **Windows 驗過之後（在 Mac）**：照 Q159 的決定做。要發布：跳版、重生 `bootstrap.py`、跑全套停用證明、兩個平台重驗、併 `main`、同步 10 個專案，並更新兩台的全域 skill。
 - Antigravity CLI 在 Mac、Windows 都會走交接程式（`experiments/handoff-ab/V4-RESULTS.md` 2027-01-01、01-02）；中途提交先檢查靠 `takeover` 印的提醒，不是硬擋。App 未驗證。
-- 新交接（Q149、Q150，`AGENTS.md` 共用規則 14）已留用；出現「說交棒了其實沒有」或弄丟內容才退回舊做法（Q151）。量測在 `experiments/handoff-efficiency/baseline.md`，可靠性在同目錄 `reliability.md`：模型對照已用 23／24 次，不再開批次；真實使用到 2027-01-02 連續 24 輪沒出事。每次接棒仍看上一棒有沒有漏，記進該檔「第三層」；已記到 Mac 01.02.11 的接棒。驗證器對 `42c80e4`、`1fbd8cb` 的提醒已核對並決定留用（`docs/history.md` 2027-01-01），再印不用理。
+- 新交接（Q149、Q150，`AGENTS.md` 共用規則 14）已留用；出現「說交棒了其實沒有」或弄丟內容才退回舊做法（Q151）。量測在 `experiments/handoff-efficiency/baseline.md`，可靠性在同目錄 `reliability.md`：模型對照已用 23／24 次，不再開批次；真實使用到 2027-01-02 連續 26 輪沒出事。每次接棒仍看上一棒有沒有漏，記進該檔「第三層」；已記到 Mac 01.02.13 的接棒。驗證器對 `42c80e4`、`1fbd8cb` 的提醒已核對並決定留用（`docs/history.md` 2027-01-01），再印不用理。
 
 ## 地雷與注意事項
 
@@ -57,8 +57,9 @@
 ## 專案驗證與期望快照
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
-- 交棒提交的驗證（`handoff` 自動填，不手寫）：Windows 2027-01-02 12:52（+08），`--staged` 判定：通過——交接文件檢查，其他項目沒查（1 秒）
+- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2027-01-02 13:26（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；範本測試沿用本機 2027-01-02 11:20 +0800 的完整驗證（輸入與環境相同）（1 秒）
 - 已發布版 `v2027-01-01.1` 部署內容 `131686f09890`：macOS 完整驗證 85／85、停用證明 101 筆、handoff-ab 離線測試與 `oneturn.py selfcheck` 都通過（2027-01-01；範本或檢查程式再改就要重跑）；Windows 部署驗證 18 項（2027-01-01 22:12）與 `selfcheck`（2027-01-02）都通過。
+- 分支 `fix/handoff-utf8` 部署內容 `a0b19bd685c8`（2027-01-02）：macOS 完整驗證 85／85、`oneturn.py selfcheck` 與 handoff-ab 離線測試都通過；Windows 部署驗證、真實 Codex 在 Windows、全套停用證明未驗證。
 - 未驗證（長期的在[路線圖](docs/roadmap.md#長期未驗證)，碰到那件事、發布或自檢時才讀）：
   - 部署專案上：記帳與資料表專案交棒還會不會因太大被退回、真實交接棒的效率、中間真的改過程式的一輪、Windows 上的接棒交棒 hook；Codex、agy 照印的步驟交棒只在範本副本成功過，Mac、Windows 各 1 次。
   - 對話壓縮後交棒，hook 自動附原始紀錄給模型核對，還沒在真實交棒跑過（2026-12-27 那次由模型手動取出，核對沒漏）。
@@ -66,4 +67,4 @@
 
 ## 懸置事項（AI 勿自行處理）
 
-- 無。
+- Q159：交接程式固定輸出 UTF-8 的修正，什麼時候跳版發布。AI 建議 Windows 驗過就發。
