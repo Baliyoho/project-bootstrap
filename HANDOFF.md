@@ -23,6 +23,7 @@
 
 ## 未完成／下一步
 
+- **還沒發布的範本改動**：交棒時多查「交棒者」（`CHANGELOG.md`「未發布」）。使用者同意跟下一批一起發布，發布前跳版、兩個平台重驗。
 - **發布收尾**：請使用者在每個專案、每台機器審核 Codex 新增的接棒 hook（CLI 打 `/hooks`，或桌面 App 的 Hooks 設定），沒審核前只有這支不跑，接棒由模型自己跑程式。各專案的 `HANDOFF.md` 也寫了。
 
 - **要在 Windows 做的事**（都寫在這一條；從 Mac 遠端派，不請使用者去接棒，做法見[食譜](.claude/skills/verifier-change/SKILL.md#在-windows-上測)）：
@@ -55,13 +56,13 @@
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
 - 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2027-01-02 17:25（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；範本測試沿用本機 2027-01-02 16:59 +0800 的完整驗證（輸入與環境相同）（1 秒）
-- 已發布版 `v2027-01-02` 部署內容 `237fe88dc2b4`：macOS 完整驗證 85 項、停用證明 101 筆通過，Windows 部署驗證 18 項通過（`docs/deploy-verified.json`、`docs/releases.json`）；範本或檢查程式再改就要重跑。Codex、agy 由 hook 接棒在 Mac、Windows 各 1 次通過（較早的內容 `82db1149fc3a`）。
+- 已發布版 `v2027-01-02` 部署內容 `237fe88dc2b4`：macOS 完整驗證 85 項、停用證明 101 筆通過，Windows 部署驗證 18 項通過（`docs/deploy-verified.json`、`docs/releases.json`）；之後範本又改了（見「未完成」），下次發布前要重跑。Codex、agy 由 hook 接棒在 Mac、Windows 各 1 次通過（較早的內容 `82db1149fc3a`）。
 - 未驗證（長期的在[路線圖](docs/roadmap.md#長期未驗證)，碰到那件事、發布或自檢時才讀）：
-  - Codex、agy 由 hook 接棒：兩個桌面 App、由 hook 推到 GitHub、使用者自己審核信任後的 Codex、實際省多少時間。接棒後交棒在 Windows 各 1 次：Codex 通過，agy 沒更新內容；程式改成會停下後再測 1 次，它用 `--unchanged` 跳過，仍未達成（Q161）。
+  - Codex、agy 由 hook 接棒：兩個桌面 App、由 hook 推到 GitHub、使用者自己審核信任後的 Codex、實際省多少時間。接棒後交棒在 Windows 各 1 次：Codex 通過，agy 沒更新內容；程式改成會停下後再測 1 次，它用 `--unchanged` 跳過，仍未達成；同日再改成「交棒者」沒寫這一棒的工具就停（還沒發布），沒用真實模型重跑。
   - 部署專案上：記帳與資料表專案交棒還會不會因太大被退回、真實交接棒的效率、中間真的改過程式的一輪、Windows 上由真實模型走接棒交棒 hook；Codex、agy 照印的步驟交棒只在範本副本成功過，Mac、Windows 各 1 次。
   - 對話壓縮後交棒，hook 自動附原始紀錄給模型核對，還沒在真實交棒跑過（2026-12-27 那次由模型手動取出，核對沒漏）。
   - `2027-01-01.1` 的三項改動：手機上的名稱（等使用者看）；部署專案在 Windows 上（本 repo 在 Windows 由 hook 接棒、只寫回報、延後改名，到 2027-01-02 真實走過 7 次）；檢查沒過時 agy 會不會停下。
 
 ## 懸置事項（AI 勿自行處理）
 
-- Q161：Antigravity CLI 交棒被擋下後直接加 `--unchanged` 跳過核對，要不要改程式擋。
+- 無。

@@ -30,7 +30,8 @@ commit：中途提交。fetch 確認本機不落後、origin 上的「工作中�
   裡有沒指定的檔就停；git diff --cached --check 與 tools/check_system.py --staged 都過才 commit，再 push 到 origin
   同名分支（不 force），fetch 後印 origin 的「工作中」。任何一步失敗就停在那裡，不 reset、不 force、不 stash。
 handoff：交棒提交。其他欄位由呼叫者逐欄改好（共用規則 13），或用 --edit 給改法（檔名，- 是標準輸入；格式見 apply_edits），
-  有一條對不上就整批不套用；除了本程式改的行跟接棒時一模一樣就停，逐欄核對過、真的沒有要改的才加 --unchanged。本程式把「工作中」改回「無（已交棒）」、交接時間
+  有一條對不上就整批不套用；除了本程式改的行跟接棒時一模一樣就停，逐欄核對過、真的沒有要改的才加 --unchanged；
+  「交棒者」沒寫這一棒的工具名也停，--unchanged 跳不過。本程式把「工作中」改回「無（已交棒）」、交接時間
   改成當下，先跑 tools/check_system.py --staged（不過就不提交），再跑 tools/verify_state.py（結果寫進 HANDOFF.md，不擋），
   寫完結果再跑一次 --staged，過了才 commit 與 push。HANDOFF.md 太大、太多行、沒留空間給下一棒的開工標記就停，除了 --edit 的改法不改別的。
   push 失敗後重跑同一行：本機的交棒 commit 還沒推上、工作樹乾淨、origin 上仍是自己，就只重推，不另提交。
@@ -85,7 +86,7 @@ EDIT_FORM = '''@@ 換 <那一行的開頭，夠認出唯一一行就好>
 <換成的字串>
 EDIT'''
 EDIT_RULES = (
-    '逐欄核對、改成當下狀態：做完的待辦與過時的刪掉，不寫經過與 commit hash；驗證只寫實際跑過的，沒跑的列「未驗證」；'
+    '逐欄核對、改成當下狀態：「交棒者」寫這一棒的工具；做完的待辦與過時的刪掉，不寫經過與 commit hash；驗證只寫實際跑過的，沒跑的列「未驗證」；'
     '等使用者決定或要使用者給的事都要有，寫明在等使用者；repo 外成果寫位置與待辦。「工作中」、交接時間、「交棒提交的驗證」由程式改。')
 POWERSHELL = ('   PowerShell 沒有 <<\'EDIT\'：把改法（不含最後的 EDIT）存成專案外的 UTF-8 檔，改用 --edit <那個檔>。\n'
               if sys.platform == 'win32' else '')
@@ -513,6 +514,15 @@ def untouched(text, mine):
     return start is not None and by_hand(start) == by_hand(text)
 
 
+def stale_author(text, mine):
+    """「交棒者」那一行沒寫這一棒的工具名就回傳那一行；寫了、或沒有剛好一行（欄位由 check_system 管）回傳 None。
+
+    只比工具名的第一個字（Claude、Codex、Antigravity），CLI 或 App 怎麼寫都認。停下時模型直接加 --unchanged
+    就交棒（Antigravity CLI，2027-01-02），所以這一項 --unchanged 也跳不過。"""
+    rows = [line for line in text.splitlines() if line.startswith('- **交棒者**：')]
+    return rows[0] if len(rows) == 1 and mine[1].split()[0].lower() not in rows[0].lower() else None
+
+
 def handoff(args):
     if args.edit == '-' and args.F == ['-']:
         raise SystemExit('--edit - 跟 -F - 不能一起用：標準輸入只有一份；沒有改任何東西')
@@ -542,6 +552,15 @@ def handoff(args):
     stamps = [i for i, line in enumerate(lines) if line.startswith('- **交接時間**：')]
     if len(local) != 1 or len(stamps) != 1:
         print('[handoff] 沒交棒：本機 %s 的「工作中」或「交接時間」不是剛好一行；沒有改任何東西' % HANDOFF)
+        return STOP
+    author = stale_author(text, mine)
+    if author:
+        if args.edit is not None:       # 改法留著，重跑時只要再給這一條
+            path.write_text(text, encoding='utf-8', newline='\n')
+        print('[handoff] 沒交棒：%s的「交棒者」沒寫這一棒的工具「%s」，還是之前的內容：%s；%s。加 --unchanged 也跳不過'
+              % (HANDOFF + ' ', mine[1], author, '--edit 已套用到本機，重跑同一行，--edit 只給還沒改的' if args.edit is not None
+                 else '沒有改任何東西。讀一遍 HANDOFF.md 逐欄核對（目前進度、未完成／下一步、驗證、懸置事項），'
+                      '把「交棒者」跟過時的用 --edit 一起給，重跑同一行'))
         return STOP
     if not args.unchanged and untouched(text, mine):
         print('[handoff] 沒交棒：%s 除了程式自己改的行，跟接棒時一模一樣；沒有改任何東西。沒做事也要逐欄核對'

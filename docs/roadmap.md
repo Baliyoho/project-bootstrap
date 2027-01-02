@@ -75,7 +75,7 @@ Antigravity 加入範圍（Q119，已定 12-15）時期 2、期 3 已退出，�
 - 三工具真實新對話完成建制及明示「讀 handoff skill，走模式 0 建制」。
 - 真實新 session 套用只讀交棒。
 - `2026-12-18.4` 起的新 hook 在真實工具裡擋下串接推送、放行只提到 push 的提交（只在驗證器的情境裡測過）。
-- Q115：Windows 的 Claude Code 在部署專案是否自己走 `handoff.py`（Mac Codex 已用它完成 7 案交棒；Codex CLI、Antigravity CLI 2027-01-02 在 Windows 的範本小專案接棒、提交、交棒各走通 1 次）；Antigravity CLI 在 Mac 2026-12-19 未達成（2／2），2027-01-01 接棒（4／4）、交棒（1／1）都走了，中途提交在 `takeover` 印出指令後也走了（2／2）；2027-01-02 在 Windows 交棒沒更新 `HANDOFF.md`（1／1），程式改成會停下後再測，它沒核對、直接加 `--unchanged` 交棒（1／1，Q161）；檢查沒過時會不會停下未驗證。
+- Q115：Windows 的 Claude Code 在部署專案是否自己走 `handoff.py`（Mac Codex 已用它完成 7 案交棒；Codex CLI、Antigravity CLI 2027-01-02 在 Windows 的範本小專案接棒、提交、交棒各走通 1 次）；Antigravity CLI 在 Mac 2026-12-19 未達成（2／2），2027-01-01 接棒（4／4）、交棒（1／1）都走了，中途提交在 `takeover` 印出指令後也走了（2／2）；2027-01-02 在 Windows 交棒沒更新 `HANDOFF.md`（1／1），程式改成會停下後再測，它沒核對、直接加 `--unchanged` 交棒（1／1），程式再改成「交棒者」沒寫這一棒的工具就停（Q161），之後沒用真實模型重跑；檢查沒過時會不會停下未驗證。
 - Q117：Antigravity App 與 Windows 在真實工具裡的開場與 hook 執行（Windows 的升級與 hook 2027-01-02 用腳本在已部署專案跑過、通過；2027-01-02 Codex CLI、Antigravity CLI 在 Windows 各走通一次接棒與交棒；同日由 hook 接棒也各通過 1 次，但 Codex 是略過 hook 審核跑的，使用者自己審核信任後的未驗證）。
 - 部署專案由真實模型實跑自檢與覆核；`cua-driver` 鍵鼠寫入；Windows F56 遭拒後 git 沙箱外請求選 Yes；A6。
 - Antigravity：Q129／Q132 效果的大規模重複性、花費限制的實際攔截、計數上限後被拒嘗試的費用、PostToolUse、網路遠端、同一工作樹不中斷的完整交接、Mac 其他工作區信任、macOS 的 skill 全文自動載入、D6 未設定的專案檢查。

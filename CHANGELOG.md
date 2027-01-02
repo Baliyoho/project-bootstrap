@@ -3,6 +3,11 @@
 > 最後更新：2027-01-02
 > 新的在上面。每一條只寫範本改了什麼、已部署專案要做什麼。為什麼改：現行理由在 [docs/rationale.md](docs/rationale.md)，決定與被取代的理由在 [docs/history.md](docs/history.md)；2026-12-08 以前寫在本檔的理由與決定，整理在歷史紀錄的「整合時移出的內容」，原文用 `git show 1b3bb8a:CHANGELOG.md` 看。目前版本在 [src/kit/kit.md](src/kit/kit.md) 開頭的「版本」行；發布新一版時，把舊的版本行改寫成「前一版」移到本檔最上面。
 
+## 未發布
+
+- 交棒時「交棒者」那一行沒寫這一棒的工具名（Claude、Codex、Antigravity），`handoff` 會停下，加 `--unchanged` 也跳不過：Antigravity CLI 被「沒更新就停下」擋住後，直接加 `--unchanged` 交棒，過時的內容照樣留給下一棒。已經給的 `--edit` 會留著，重跑時只要補那一條。
+- 已部署專案：升級時自動更新，不用設定。
+
 ## 2027-01-02（`v2027-01-02`，2027-01-02 發布）
 
 - Codex 與 Antigravity 說「接棒」時，也由 hook 在模型開始前接好：換分支、快轉、驗證、推開工標記，模型只寫回報，交棒步驟一起給。交棒不變。hook 沒跑時，模型照舊自己跑 `takeover`。

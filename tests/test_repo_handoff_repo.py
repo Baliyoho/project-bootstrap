@@ -724,6 +724,24 @@ class RepoHandoffTests(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stdout)
         self.assertIn('- **工作中**：無（已交棒）', self.git(self.origin, 'show', 'main:HANDOFF.md'))
 
+    def test_handoff_stops_until_the_author_names_this_tool(self):
+        """被停下後直接加 --unchanged，過時的「交棒者」照樣留給下一棒（Q161，跟範本同一套）。"""
+        self.held_handoff('- **交棒者**：Codex／Windows（舊）\n- 甲：舊\n')
+        path = self.work / 'HANDOFF.md'
+        before, head = path.read_bytes(), self.git(self.origin, 'rev-parse', 'main')
+        for extra in ((), ('--unchanged',)):
+            done = self.run_tool('handoff', '--claim', ME, '-m', 'x', *extra)
+            self.assertEqual(done.returncode, repo_handoff.STOP, done.stdout)
+            self.assertIn('「交棒者」沒寫這一棒的工具', done.stdout)
+        self.assertEqual((path.read_bytes(), self.git(self.origin, 'rev-parse', 'main'), self.calls()), (before, head, []))
+        done = self.run_tool('handoff', '--claim', ME, '-m', 'x', '--edit', '-', stdin='@@ 換 - 甲\n- 甲：新\n')
+        self.assertEqual(done.returncode, repo_handoff.STOP, done.stdout)
+        self.assertIn('--edit 已套用到本機', done.stdout)
+        done = self.run_tool('handoff', '--claim', ME, '-m', 'x', '--edit', '-',
+                             stdin='@@ 換 - **交棒者**\n- **交棒者**：%s／Mac\n' % repo_handoff.identity(ME)[1])
+        self.assertEqual(done.returncode, 0, done.stdout)
+        self.assertIn('- 甲：新', self.git(self.origin, 'show', 'main:HANDOFF.md'))
+
     def test_handoff_accepts_updates_made_by_hand_or_committed_earlier(self):
         self.held_handoff()
         path = self.work / 'HANDOFF.md'

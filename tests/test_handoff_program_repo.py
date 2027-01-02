@@ -82,10 +82,10 @@ class HandoffProgramTests(unittest.TestCase):
             self.assertEqual(done.returncode, 0, done.stderr)
         return done.stdout.strip()
 
-    def run_tool(self, *args, cwd=None, **env):
+    def run_tool(self, *args, cwd=None, stdin='', **env):
         return subprocess.run([sys.executable, '-X', 'utf8', str(self.work / '.bootstrap/handoff.py'), *args],
-                              cwd=cwd or self.work, env=dict(self.env, **env), capture_output=True, text=True,
-                              encoding='utf-8')
+                              cwd=cwd or self.work, env=dict(self.env, **env), input=stdin, capture_output=True,
+                              text=True, encoding='utf-8')
 
     def calls(self):
         return self.log.read_text(encoding='utf-8').splitlines() if self.log.exists() else []
@@ -366,6 +366,33 @@ class HandoffProgramTests(unittest.TestCase):
         done = self.run_tool('handoff', '--claim', ME, '-m', 'handoff', '--unchanged')
         self.assertEqual(done.returncode, 0, done.stdout)
         self.assertEqual(self.origin_busy(), ['- **工作中**：無（已交棒）'])
+
+    def test_handoff_stops_until_the_author_names_this_tool(self):
+        """被停下後直接加 --unchanged，過時的「交棒者」照樣留給下一棒（2027-01-02 Antigravity CLI，Q161）。"""
+        path = self.work / 'HANDOFF.md'
+        old = '- **交棒者**：`bootstrap.py`（還沒有 commit）'
+        path.write_text(path.read_text(encoding='utf-8').replace('## Git 狀態', old + '\n\n## Git 狀態'), encoding='utf-8', newline='\n')
+        self.git(self.work, 'commit', '-qam', 'author')
+        self.git(self.work, 'push', '-q')
+        self.claim()
+        before, busy = path.read_bytes(), self.origin_busy()
+        for extra in ((), ('--unchanged',)):
+            done = self.run_tool('handoff', '--claim', ME, '-m', 'handoff', *extra)
+            self.assertEqual(done.returncode, 3, done.stdout)
+            self.assertIn('「交棒者」沒寫這一棒的工具「Claude Code」', done.stdout)
+        self.assertEqual((path.read_bytes(), self.origin_busy(), self.calls()), (before, busy, []))
+        # 改了別處、漏了交棒者：改法留著，再給那一條就過
+        done = self.run_tool('handoff', '--claim', ME, '-m', 'handoff', '--edit', '-', stdin='@@ 加 - **工作分支**\n- 進度：新\n')
+        self.assertEqual(done.returncode, 3, done.stdout)
+        self.assertIn('--edit 已套用到本機', done.stdout)
+        done = self.run_tool('handoff', '--claim', ME, '-m', 'handoff', '--edit', '-',
+                             stdin='@@ 換 - **交棒者**\n- **交棒者**：claude（Mac）\n')
+        self.assertEqual(done.returncode, 0, done.stdout)
+        self.assertEqual(self.origin_busy(), ['- **工作中**：無（已交棒）'])
+        self.assertIn('- 進度：新', self.git(self.work, 'show', 'origin/main:HANDOFF.md'))
+        # 同一個工具接著做、真的沒有要改的：--unchanged 照樣能用
+        self.claim()
+        self.assertEqual(self.run_tool('handoff', '--claim', ME, '-m', 'handoff', '--unchanged').returncode, 0)
 
     def test_handoff_accepts_updates_made_by_hand_or_committed_earlier(self):
         path = self.work / 'HANDOFF.md'

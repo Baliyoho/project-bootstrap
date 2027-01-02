@@ -33,7 +33,7 @@ handoff：交棒提交。fetch 確認本機不落後、origin 上的「工作中
   把本機 HANDOFF.md 的「工作中」改回「無（已交棒）」、交接時間改成當下，然後照 commit 做（一定是交棒提交，
   會跑 --staged 驗證）。其他欄位由呼叫者先改好，或用 --edit 給改法（檔名或 - 表示 stdin，寫法見 apply_edits），
   改法有一條對不上就整批不套用。HANDOFF.md 除了本程式改的行跟接棒時一模一樣就停、不改檔，逐欄核對過、
-  真的沒有要改的才加 --unchanged。origin 上不是自己就停、不改檔；HANDOFF.md 太大、
+  真的沒有要改的才加 --unchanged；「交棒者」沒寫這一棒的工具名也停，--unchanged 跳不過。origin 上不是自己就停、不改檔；HANDOFF.md 太大、
   沒留下寫開工標記的空間也停、不改檔。
   驗證通過後把判定寫進 HANDOFF.md 的「交棒提交的驗證」那一行（沒有就加在「驗證指令」下一行），重新 stage，
   再跑一次 --staged（輸入沒變，走快速驗證；過了只印一行），過了才 commit：提交的內容一定是驗證過的那份。
@@ -488,6 +488,15 @@ def untouched(text, mine):
     return start is not None and by_hand(start) == by_hand(text)
 
 
+def stale_author(text, mine):
+    """「交棒者」那一行沒寫這一棒的工具名就回傳那一行；寫了、或沒有剛好一行（欄位由 check_system 管）回傳 None。
+
+    只比工具名的第一個字（Claude、Codex、Antigravity），CLI 或 App 怎麼寫都認。停下時模型直接加 --unchanged
+    就交棒（Antigravity CLI，2027-01-02），所以這一項 --unchanged 也跳不過（Q161）。"""
+    rows = [line for line in text.splitlines() if line.startswith('- **交棒者**：')]
+    return rows[0] if len(rows) == 1 and mine[1].split()[0].lower() not in rows[0].lower() else None
+
+
 def handoff(args):
     if args.edit == '-' and args.F == ['-']:
         raise SystemExit('--edit - 跟 -F - 不能一起用：stdin 只有一份；沒有改任何東西')
@@ -528,6 +537,15 @@ def handoff(args):
     stamps = [i for i, line in enumerate(lines) if line.startswith('- **交接時間**：')]
     if len(local) != 1 or len(stamps) != 1:
         print('[handoff] 沒交棒：本機 HANDOFF.md 的「工作中」或「交接時間」不是剛好一行；沒有改任何東西')
+        return STOP
+    author = stale_author(text, mine)
+    if author:
+        if args.edit is not None:       # 改法留著，重跑時只要再給這一條
+            path.write_text(text, encoding='utf-8', newline='\n')
+        print('[handoff] 沒交棒：%s的「交棒者」沒寫這一棒的工具「%s」，還是之前的內容：%s；%s。加 --unchanged 也跳不過'
+              % ('HANDOFF.md ', mine[1], author, '--edit 已套用到本機，重跑同一行，--edit 只給還沒改的' if args.edit is not None
+                 else '沒有改任何東西。讀一遍 HANDOFF.md 逐欄核對（目前進度、未完成／下一步、驗證、懸置事項），'
+                      '把「交棒者」跟過時的用 --edit 一起給，重跑同一行'))
         return STOP
     if not args.unchanged and untouched(text, mine):
         print('[handoff] 沒交棒：HANDOFF.md 除了程式自己改的行，跟接棒時一模一樣；沒有改任何東西。沒做事也要逐欄核對'
@@ -596,7 +614,7 @@ HANDOFF_STEPS = '''[handoff-steps] 使用者要求交棒時照這三步，不必
 1. 今天學到的先寫進該放的維護文件，等使用者決定的事先在待決事項開 Q。接著一支 Bash 做完：
    git fetch -q origin && git show origin/{branch}:HANDOFF.md | grep -qF "{claim}" && {python} -X utf8 tools/repo_handoff.py handoff --claim "{claim}" -m "chore: 交棒，<一句話>" --edit - HANDOFF.md [其他檔] <<'EDIT'
    （一條改法一個 @@：「@@ 換 <行的開頭>」下面接新的整行、「@@ 刪 <行的開頭>」、「@@ 加 <行的開頭>」下面接插在它後面的行、「@@ 改 <只出現一次的字串>」下面接換成的字串；開頭夠認出唯一一行就好；最後一行 EDIT）
-   HANDOFF.md 逐欄核對、改成當下狀態：做完的待辦與過時的刪掉，不寫經過與 commit hash；驗證只寫實際跑過的，沒跑的列「未驗證」，下一棒碰不到的移到 docs/roadmap.md「長期未驗證」（檔名也要加它）；懸置只列 Q 編號與一句話；repo 外成果寫位置與待辦。「工作中」、交接時間、「交棒提交的驗證」由程式改。上限 80 行；寫到 {limit:,} 位元組以內，超過 {most:,} 會退回。
+   HANDOFF.md 逐欄核對、改成當下狀態：「交棒者」寫這一棒的工具；做完的待辦與過時的刪掉，不寫經過與 commit hash；驗證只寫實際跑過的，沒跑的列「未驗證」，下一棒碰不到的移到 docs/roadmap.md「長期未驗證」（檔名也要加它）；懸置只列 Q 編號與一句話；repo 外成果寫位置與待辦。「工作中」、交接時間、「交棒提交的驗證」由程式改。上限 80 行；寫到 {limit:,} 位元組以內，超過 {most:,} 會退回。
 2. 印出 push 成功後，改 session 名：↗、已交棒、次數加 1。
 3. 回報 5 行內：結果、驗證、分支與 commit、接手最容易搞砸的一件事、session：<標題>。'''
 NEXT_HANDOFF = '[next] push 成功：照共用規則 15 把 session 名改成 ↗、交棒次數加 1，跟交棒回報同一次送出'
