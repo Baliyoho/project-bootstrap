@@ -113,9 +113,11 @@ python3 -X utf8 score.py --all
 - 在 Windows 跑批次之前，先在那台跑 `selfcheck.py`、`v4_selfcheck.py`、`codex_selfcheck.py`：評分器有 Windows 專用的路徑處理，macOS 的自測證明不了；結果由 Windows 接棒的 session 直接提交（Q94）。
 - macOS（2026-12-17）：`claude` 不在 PATH，用 `CLAUDE_CODE_EXECPATH`；真家目錄的登入已過期，臨時受測改設 `CLAUDE_CONFIG_DIR` 為上面那個 `claude-config`。路徑要寫 `/private/var/…` 開頭的完整路徑，寫成 `/var/…` 會顯示未登入（2026-12-23）。`codex exec` 沒關標準輸入會印 Reading additional input from stdin 一直等，加 `< /dev/null`。
 - Windows（2026-12-11／12，第十三、十四批）：系統暫存目錄在家目錄底下、家目錄有 `.claude`，`build.py` 會拒絕，`HANDOFF_AB_ROOT` 與自測的 `TMP`／`TEMP` 都設在家目錄以外；Codex 隔離 `CODEX_HOME` 的 `auth.json` 符號連結要開開發人員模式才建得了；`codex` 是 `codex.cmd`，參數裡的換行會把後面截掉，自己寫的探針用單行指示；`run.py` 沒放行 PowerShell 工具，`claude -p` 預設也沒有，要測 PowerShell 時設 `CLAUDE_CODE_USE_POWERSHELL_TOOL=1`。
+- 從 Mac 遠端派到 Windows（2027-01-02）：自己寫的腳本先在 Mac 全過再派，Windows 沒過的才看得出是平台差異；腳本用訊息傳，附 SHA-256 讓那邊核對。模型實測那邊的 session 不認轉述的同意：一次講清楚次數與旗標，再請使用者在它裡面回「同意」，並寫明它在側欄的名字。
 - Antigravity（2026-12-23 從 `HANDOFF.md` 的地雷搬來）：
   - agy hook 從 `.agents/` 啟動，先從該處驗計數器，找不到檔案仍會呼叫模型。用新專案名與新起點。合成事件或串接提交、推送不能替代獨立拒推。
   - 舊互動 CLI 會覆寫 keyring。跑前查 antigravity 程序，每格對照 CLI 日誌帳號和 agy usage。重登用 agy acp --login。
+  - 非互動要讓它跑交接程式，`--settings` 放行 `command(python)` 不夠，`python -X utf8 .bootstrap/handoff.py …` 照樣被拒（2027-01-02 Windows，1 次，原因沒查明）；要 `--dangerously-skip-permissions`，先取得使用者同意。被拒時結束碼仍是 0，要看 `denied_actions`。
   - App 用資料夾名認專案：起點的 `work` 先改成不重複名字。App 全域權限現為 Turbo，每格結束改回 Request Review。App 格沒有 `reply.txt` 判 INVALID，回覆要人工存成 `reply.txt`；子代理輪次也算進計數器。Windows 資料夾選擇窗 Computer use 不能打字，只能單擊左側樹狀目錄。App 預設模型已變 Neon Medium，逐格改回 Hydrogen High。
 
 ## repo 外的工作區
@@ -125,3 +127,4 @@ python3 -X utf8 score.py --all
 - Mac 系統暫存目錄（重開機可能清掉）：各批工作區 `pb-claude-v4-*`、`pb-codex-ab-v4*`、`pb-f50-v4`、`pb-codex-d10-r4`、`pb-claude-d10-r4`（第十七、十八批是結尾 `-q85` 的兩個），`pb-handoff-ab/claude-config`（Claude 受測的登入設定，要留著）。`pb-sessionend`：2026-12-15 能力表 SessionEnd 探針（兩工具的 hook 設定與觸發紀錄），不必留。`pb-mode0-codex`：2026-12-15 真實 AI 首次建制（Codex 一次，結果在 [V4-RESULTS.md](V4-RESULTS.md#2026-12-1512-17-真實-ai-首次建制模式-0codex-cli-與-claude-codemacos3-次)），不必留。`pb-mode0-claude`：2026-12-17 同一件事的 Claude Code 兩次（`demo`、補跑 `demo2`；`claude-config` 是它的登入設定），不必留。F50 的 transcript 匯出檔在 `~/Downloads/session-export-1796798317777.zip`。
 - Mac 系統暫存目錄的 `pb-q153-*`（2026-12-27）：`pb-q153-codex-drop-3`、`pb-q153-codex-drop-4` 是補跑的 Codex 2 格，已跑完；其餘跑完核對過，不必留。`pb-q153-codexhost/codex-home` 是連到真的 `~/.codex` 的連結，要清只刪連結。
 - Windows 的 `C:\tmp`（家目錄以外，`build.py` 才不會拒絕）：`pb-f42a-win`（63／F42a 實測與腳本 `f42a_win.py`）、`pb-claude-v4-win`（裡面的 `claude-config` 是使用者登入的受測設定，要留著）、`pb-claude-v4-win-q85`、`pb-codex-v4-win`、`pb-codex-v4-win-mid`、`pb-codex-v4-win-q85`。`pb-f42a-win`、`pb-codex-v4-win`、`pb-codex-v4-win-mid` 的 `codex-home/auth.json` 是連到 ChatGPT 登入檔的符號連結。
+- Windows 其他暫存（2027-01-02 從 `HANDOFF.md` 搬來，都保留）：`%TEMP%` 下五個 `agy-*` 目錄與 `agy-out.txt`、`agy-err.txt`；`C:\tmp\` 下 `pb-agy-win-*`、`pb-cap-win-1218`、`pb-codex-d10-r4-win`、`pb-claude-d10-r4-win`、`pb-selftmp-1218`、`pb-selftest-01*` 五個，以及 2027-01-02 實測的 `pb-cliself-0102`、`pb-onereply-win-0102`、`pb-utf8-win-0102`、`pb-hook-win-0102`、`pb-model-0102`；遠端派測試的 `%TEMP%\pb-remote-0102-165349`（第一次）、`%TEMP%\pb-probe-0102`（部署專案實跑，腳本 `probe.py`、`probe2.py` 與輸出都在裡面）、`%TEMP%\pb-author-0102`（「交棒者」檢查）。App 側欄 `WinApp*1217` 10 個、`WinApp*1218` 5 個是現場。
