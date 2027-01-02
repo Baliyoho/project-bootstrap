@@ -53,7 +53,7 @@ Antigravity 加入範圍（Q119，已定 12-15）時期 2、期 3 已退出，�
 | I3 | [共用規則：行為權限與規則變更](design/implementation.md#i3-共用規則行為權限與規則變更) | 1、3 | 未達成 | I2、I12 | P4 | AI | 工具限制見 I12，用量守門的實測範圍見 I10。 |
 | I4 | [交接文件範本（每條分支一份）](design/implementation.md#i4-交接文件範本每條分支一份) | 1 | 未驗證 | I1 | P4 | AI | `sync_project.py` 已在 7 個已部署專案實測升級，但 `bootstrap.py update` 實際專案遷移未驗證，見 I7。 |
 | I5 | [開場 hook（SessionStart hook）](design/implementation.md#i5-開場-hooksessionstart-hook) | 1、2 | 未驗證 | I4 | P4 | AI | 缺少本機能力的提示屬 I14，未排期。Antigravity 兩平台 D1 探針、CLI 與 App Turbo 開場皆已通過。 |
-| I6 | [push 前 hook（pre-push hook）](design/implementation.md#i6-push-前-hookpre-push-hook) | 1、2 | 未驗證 | I4 | P4 | AI | 間接呼叫可能漏判，字串可能誤判。Codex 互動模式實推未驗證。Antigravity CLI（兩平台拒推與放行，Windows 離開 `auto` 放行）與 App Turbo（兩平台獨立拒推與放行）皆已通過。2026-12-23 加的「整批提交都沒有開工標記」（Q144）已隨 `v2026-12-23` 發布，Windows 與三工具內實推未驗證。 |
+| I6 | [push 前 hook（pre-push hook）](design/implementation.md#i6-push-前-hookpre-push-hook) | 1、2 | 未驗證 | I4 | P4 | AI | 間接呼叫可能漏判，字串可能誤判。Codex 互動模式實推未驗證。Antigravity CLI（兩平台拒推與放行，Windows 離開 `auto` 放行）與 App Turbo（兩平台獨立拒推與放行）皆已通過。2026-12-23 加的「整批提交都沒有開工標記」（Q144）已隨 `v2026-12-23` 發布；Windows 的 Codex CLI、Antigravity CLI 工具內實推 2027-01-02 各擋下 1 次，Windows 的 Claude Code 與 macOS 三工具未驗證。 |
 | I7 | [安裝與更新程式](design/implementation.md#i7-安裝與更新程式) | 1、3、5 | 未達成 | I1、I4 | P3 | AI | 版本例外尚未實作。5／F18b 在實際專案用 `bootstrap.py update` 升級未驗證，不能從 I9 的同步狀態推定。 |
 | I8 | [驗證程式](design/implementation.md#i8-驗證程式) | 1、4、5 | 未達成 | I7、I11 | P1 | AI | 各版部署內容的雙平台驗證查 [`docs/deploy-verified.json`](deploy-verified.json)。變異測試範圍見[需求狀態表](status.json) 10／F29。 |
 | I9 | [發布與專案清單](design/implementation.md#i9-發布與專案清單) | 4、5 | 通過 | I8 | P1 | AI，發布須授權 | 各版發布紀錄查 [`docs/releases.json`](releases.json)。各專案狀態查[專案清單](../tools/release.py)的 `projects`。 |
@@ -69,7 +69,7 @@ Antigravity 加入範圍（Q119，已定 12-15）時期 2、期 3 已退出，�
 
 - 新交接與 `v2026-12-24`：新交接每版只對照 3 條、推送被拒只試 1 次、Windows 與 Codex；桌面 App 接棒後真實 `/clear` 再接棒（只在測試裡跑過；CLI 仍會停下）；`tools/f46_parity.py` 修好後整套重跑、真實專案照骨架建 `docs/decisions.md`。
 - 自檢沒查的範圍見報告「未驗證範圍」；Q152 的自動換分支：Windows 上真實跑過兩種：從 `main` 換到工作分支（2026-12-25、12-31）、從已併入的分支換回 `main`（2026-12-28、12-31），各兩次；分支跟 `main` 同一個 commit、有未提交的檔等四種 2027-01-02 在 Windows 用腳本各跑過 1 次，真實接棒沒遇過。
-- Q144 的新條件：三個工具內實推（25／F10b 因此改判未驗證），實推要先取得使用者批准。
+- Q144 的新條件：Claude Code 在 Windows（2027-01-02 CLI 登入過期，沒跑到）與 macOS 三個工具的工具內實推（25／F10b 因此改判未驗證），實推要先取得使用者批准；Windows 的 Codex CLI、Antigravity CLI 2027-01-02 各擋下 1 次。
 - 新的全域位置 `~/.agents/skills/handoff/`：macOS 與 Windows 的 Codex CLI 已用 `codex debug prompt-input` 核對會列出；2027-01-02 Windows 的 Codex CLI、Antigravity CLI 新對話都讀到新版。Mac 的 Antigravity CLI、兩個桌面 App 未驗證。
 - 2026-12-28 補同步的 3 個專案，新版 hook 在真實工具裡的開場與推送前攔截（2027-01-02 在 Windows 用腳本照接線跑過，10 個專案都通過，見 `experiments/handoff-ab/V4-RESULTS.md`「Windows 已部署專案實際執行」）。
 - 三工具真實新對話完成建制及明示「讀 handoff skill，走模式 0 建制」。

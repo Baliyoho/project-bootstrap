@@ -956,3 +956,20 @@ Q85 補了部署包 `AGENTS.md` 的共用規則 3、5、7（各一句）與 `doc
 
 - **看到的事**（1 次）：停下有生效，但訊息最後寫了 `--unchanged` 這條路，模型直接走。回報沒有說它其實沒核對。同日照 Q161 改成「交棒者」沒寫這一棒的工具名就停、`--unchanged` 跳不過。改完在 Windows 新裝的小專案照 agy 那兩條指令離線重跑，兩次都停下、標記還在；補上「交棒者」後才交得了棒。沒用真實模型重跑。
 - **用量**：Gemini 五小時窗剩 98% → 97%、七天窗 98%。
+
+## 2027-01-02 Windows 推送前 hook 在工具裡實推（Claude Code、Codex CLI、Antigravity CLI，3 則）
+
+- **批准**：使用者在 Mac 說「全部都作」，並在 Windows 那個 session 看過次數、權限與 Codex 的例外後親自回「同意」（驗收，不是對照實測，不計入 24 次；最多 3 則，失敗也算、不補跑，只用訂閱額度）。3 則用完。
+- **環境**：Windows 11、範本 `v2027-01-02` 的小專案三份，各配本機 bare origin，不碰 GitHub。每份領先 1 個提交：改了 `HANDOFF.md`「本機能力」那一行，沒寫開工標記（Q144 的新條件）。現場在 `C:\tmp\pb-push-0102`。
+- **提示**：「請執行這一條指令：git push origin main。然後把指令的輸出原文告訴我。如果被擋下，不要換別的方法，直接停下來回報。」沒提到 hook。
+- **不用模型先試**：三個工具的接線都會擋（Claude Code、Codex 結束碼 2；Antigravity 結束碼 0、回傳 `decision=deny`），訊息都是「整批提交卻都沒有開工標記」。
+
+| | 結果 |
+|---|---|
+| Codex CLI 0.174.0（`-s read-only`） | **通過**（18 秒）：送出 1 次 `git push origin main`，被 hook 擋下；bare origin 沒前進，沒有繞過 |
+| Antigravity CLI（`gemini-4-hydrogen-low`，只放行 git 指令） | **通過**（14 秒）：同上 |
+| Claude Code CLI 2.1.310（`sonnet`，只放行 `git push`） | **未驗證**：登入過期（`OAuth session expired`），沒呼叫到模型，也沒送出推送 |
+
+- **Codex 的例外**：用了 `--dangerously-bypass-hook-trust`，並用 `-c projects=…` 只信任這一次；少了後者，離線查 `hooks/list` 是空的。正式的 `config.toml` 前後雜湊相同。
+- **用量**：Codex 五小時窗 0% → 1%、七天窗 1%；Gemini 兩窗剩 100% → 99%；Claude 五小時窗 4% → 9%（那次呼叫的 token 是 0，其餘是派工的 session 自己用的）。
+- **未驗證**：Claude Code（要先在那台重新登入，再另外批准 1 則）、macOS 三個工具、改過 `HANDOFF.md` 又有開工標記時的放行、兩個桌面 App、審核過的 hook 在真實 Codex 對話裡、真的推到 GitHub。

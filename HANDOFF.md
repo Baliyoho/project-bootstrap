@@ -24,11 +24,11 @@
 ## 未完成／下一步
 
 - **還沒發布的範本改動**：交棒時「交棒者」沒寫這一棒的工具就停（`CHANGELOG.md`「未發布」），已在 `main`，部署內容 `7ed1698ed623` 兩個平台都驗過，Mac 的停用證明 101 筆也通過（2027-01-02）。使用者同意跟下一批一起發布：先跳版、兩個平台重驗，再同步。發布前 agy 在部署專案交棒仍可能留下過時內容。
-- **Codex hook 審核**：Mac mini（10 個部署專案與本 repo）與 Windows（那裡有的 7 個部署專案）都已由使用者授權 AI 代審，重查都是 trusted；做法見[同步食譜](.claude/skills/sync-projects/SKILL.md#坑)。等使用者：第 11 個部署專案（兩台）、本 repo 在 Windows 的資料夾、MacBook Pro 還沒審，要在那裡用 Codex 時再授權；沒審的不會跑，接棒由模型自己跑程式。
+- **Codex hook 審核**：Mac mini（11 個部署專案與本 repo）與 Windows（那裡有的 8 個部署專案與本 repo）都已由使用者授權 AI 代審，重查都是 trusted；做法見[同步食譜](.claude/skills/sync-projects/SKILL.md#坑)。MacBook Pro 還沒審，使用者說不急（從 Mac mini 連不到，要在那台開 session 做）；沒審的不會跑，接棒由模型自己跑程式。
 
 - **要在 Windows 做的事**（都寫在這一條；從 Mac 遠端派，不請使用者去接棒，做法見[食譜](.claude/skills/verifier-change/SKILL.md#在-windows-上測)）：
-  - 使用者說要才做：[路線圖](docs/roadmap.md#長期未驗證)裡 Windows 還沒驗的，主要是新的推送前 hook 真的擋一次（Q144，實推要先批准）。
-- 新交接（Q149、Q150）已留用；出現「說交棒了其實沒有」或弄丟內容才退回舊做法（Q151）。模型對照已用 23／24 次，不再開批次。每次接棒看上一棒有沒有漏，記進 `experiments/handoff-efficiency/reliability.md`「第三層」；已記到 Mac 01.02.19（`c9917c0`）。驗證器對 `42c80e4`、`1fbd8cb` 的提醒已決定留用，再印不用理。
+  - 使用者說要才做：[路線圖](docs/roadmap.md#長期未驗證)裡 Windows 還沒驗的。新的推送前 hook（Q144）2027-01-02 在 Codex CLI、agy CLI 各擋下 1 次；Claude Code 那次 CLI 登入過期沒跑到，要補得先請使用者在那台重新登入、再批准 1 則。
+- 新交接（Q149、Q150）已留用；出現「說交棒了其實沒有」或弄丟內容才退回舊做法（Q151）。模型對照已用 23／24 次，不再開批次。每次接棒看上一棒有沒有漏，記進 `experiments/handoff-efficiency/reliability.md`「第三層」；已記到 Mac 01.02.20（`7a2ca0e`）。驗證器對 `42c80e4`、`1fbd8cb` 的提醒已決定留用，再印不用理。
 
 ## 地雷與注意事項
 
@@ -44,7 +44,7 @@
 
 ## repo 外成果
 
-- Windows 暫存都保留，清單在 `experiments/handoff-ab/README.md`「repo 外的工作區」，另有 `%TEMP%\pb-hookcheck-0102-192254`（hook 核對與審核的腳本、紀錄）。原本的 repo 資料夾還停在 `fix/handoff-utf8`、落後 origin；裡面 `dist/` 13 個舊檔由本機 `.git/info/exclude` 擋。
+- Windows 暫存都保留，清單在 `experiments/handoff-ab/README.md`「repo 外的工作區」，另有 `%TEMP%\pb-hookcheck-0102-192254`（hook 核對與審核的腳本、紀錄）。原本的 repo 資料夾 2027-01-02 已換到 `main` 並更新到 `7a2ca0e`（舊分支 `fix/handoff-utf8` 保留）；裡面 `dist/` 13 個舊檔由本機 `.git/info/exclude` 擋。
 - Codex 審核前的設定備份：Mac mini 與 Windows 各自的 `~/.codex/config.toml.before-hook-trust-20270102*`，要撤銷時用。
 - Windows `python3` 轉接：`~/bin/python3.exe` 是 `py.exe` 副本，`~/bin` 在使用者 PATH 最前面。撤銷：刪檔並從使用者 PATH 拿掉。
 - Windows Cua Driver 0.73.7：裝於 `%LOCALAPPDATA%\Programs\Cua\cua-driver\bin`（排程 running），Antigravity App 的 MCP 實測通過。
