@@ -10,7 +10,7 @@
 ## Git 狀態
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
-- **工作分支**：`feat/takeover-one-reply`（`2027-01-01.1`，macOS 與 Windows 都驗過，等 Mac 併 `main`）。
+- **工作分支**：無。
 - **工作中**：Mac ／ Claude Code ／ ㊣　01.01.22｜待指派｜工作中｜交棒0次（開工 2027-01-01 22:58 +08）
 - **骨架版本**：`2027-01-01.1`
 - 驗證器的 `--step` 只給停用證明用：沒有 FAIL 也判未驗證，不能代替完整驗證。
