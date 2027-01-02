@@ -926,3 +926,21 @@ Q85 補了部署包 `AGENTS.md` 的共用規則 3、5、7（各一句）與 `doc
 
 - **看到的事**：Windows 沒有 `/etc/localtime`，也沒設 `TZ` 時，安裝程式猜不到時區；互動安裝會問，`--non-interactive` 沒帶 `--set TZ=…` 就停下，不寫任何檔。
 - **未驗證**：在三個工具裡由真實模型觸發這些 hook、模型照步驟改 `HANDOFF.md` 的內容（這裡用 `--unchanged`）、真的推到 GitHub、兩個連正式主機的檢查。
+
+## 2027-01-02 Windows 載入全域 skill 與 agy 再交棒（Codex CLI、Antigravity CLI，4 則）
+
+- **批准**：使用者在聊天中批准（驗收，不是對照實測，不計入 24 次；最多 4 則，失敗也算、不補跑，只用訂閱額度），並在 Windows 那個 session 親自確認。4 則用完。
+- **環境**：Windows 11、`v2027-01-02`。Codex CLI 0.174.0，`-s read-only`；Antigravity CLI 1.6.7、`gemini-4-hydrogen-low`。沒有用跳過權限的旗標，agy 只用當次的 `--settings` 放行。現場在 `C:\tmp\pb-model-0102`。
+- **載入 skill**：空目錄開新對話，問 skill 清單裡有沒有 handoff、檔案在哪、`source` 標記的版本，提示沒透露答案。
+- **交棒**：新裝的小專案配本機 bare origin，`HANDOFF.md` 留著「還沒有 commit」等過時的話；同一段對話先「接棒」再「交棒」。離線先比過：接棒後不帶 `--edit`、`--unchanged` 直接交棒，程式會停下、標記還在。
+
+| | 結果 |
+|---|---|
+| Codex CLI 載入全域 skill | **通過**（13 秒、1 個指令）：`~/.agents/skills/handoff/SKILL.md`，`v2027-01-02` |
+| Antigravity CLI 載入全域 skill | **通過**（7 秒、讀 1 次檔）：同上。放行寫法是 `read_file(<絕對路徑>)` |
+| Antigravity CLI 由 hook 接棒 | **通過**（10 秒、0 個工具呼叫）：標記已推上，回報先寫驗證沒過 |
+| Antigravity CLI 交棒 | **未驗證**（環境阻擋）：`handoff.py handoff` 被權限拒絕、沒有執行，回覆是空的；origin、標記與工作樹都沒變 |
+
+- **看到的事**（各 1 次）：agy 交棒的第一個指令仍沒帶 `--edit`，也沒帶 `--unchanged`；照離線比過的結果，程式會停下，但它看到停下的訊息後怎麼做還是不知道。`--settings` 已放行 `command(python)`（並離開 `auto`），`python -X utf8 .bootstrap/handoff.py …` 照樣被拒，原因沒查明。被拒時 agy 的結束碼仍是 0、status 是 SUCCESS，要看 `denied_actions`。
+- **用量**：Codex 五小時窗 4% → 0%（中間重置）、七天窗 1%；Gemini 兩窗剩 100% → 97%。
+- **未驗證**：agy 被程式停下後會不會補上更新、兩個桌面 App 載入 skill。

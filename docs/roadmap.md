@@ -70,12 +70,12 @@ Antigravity 加入範圍（Q119，已定 12-15）時期 2、期 3 已退出，�
 - 新交接與 `v2026-12-24`：新交接每版只對照 3 條、推送被拒只試 1 次、Windows 與 Codex；桌面 App 接棒後真實 `/clear` 再接棒（只在測試裡跑過；CLI 仍會停下）；`tools/f46_parity.py` 修好後整套重跑、真實專案照骨架建 `docs/decisions.md`。
 - 自檢沒查的範圍見報告「未驗證範圍」；Q152 的自動換分支：Windows 上真實跑過兩種：從 `main` 換到工作分支（2026-12-25、12-31）、從已併入的分支換回 `main`（2026-12-28、12-31），各兩次；分支跟 `main` 同一個 commit、有未提交的檔等四種 2027-01-02 在 Windows 用腳本各跑過 1 次，真實接棒沒遇過。
 - Q144 的新條件：三個工具內實推（25／F10b 因此改判未驗證），實推要先取得使用者批准。
-- 新的全域位置 `~/.agents/skills/handoff/`：macOS 與 Windows 的 Codex CLI 已用 `codex debug prompt-input` 核對會列出；Codex App、Antigravity 未驗證。
-- 2026-12-28 補同步的 3 個專案，新版 hook 在真實工具裡的開場與推送前攔截（2027-01-02 在 Windows 用腳本照接線跑過，10 個專案都通過，見 `experiments/handoff-ab/V4-RESULTS.md` 最後一節）。
-- Windows 三工具新對話載入新版全域 skill；三工具真實新對話完成建制及明示「讀 handoff skill，走模式 0 建制」。
+- 新的全域位置 `~/.agents/skills/handoff/`：macOS 與 Windows 的 Codex CLI 已用 `codex debug prompt-input` 核對會列出；2027-01-02 Windows 的 Codex CLI、Antigravity CLI 新對話都讀到新版。Mac 的 Antigravity CLI、兩個桌面 App 未驗證。
+- 2026-12-28 補同步的 3 個專案，新版 hook 在真實工具裡的開場與推送前攔截（2027-01-02 在 Windows 用腳本照接線跑過，10 個專案都通過，見 `experiments/handoff-ab/V4-RESULTS.md`「Windows 已部署專案實際執行」）。
+- 三工具真實新對話完成建制及明示「讀 handoff skill，走模式 0 建制」。
 - 真實新 session 套用只讀交棒。
 - `2026-12-18.4` 起的新 hook 在真實工具裡擋下串接推送、放行只提到 push 的提交（只在驗證器的情境裡測過）。
-- Q115：Windows 的 Claude Code 在部署專案是否自己走 `handoff.py`（Mac Codex 已用它完成 7 案交棒；Codex CLI、Antigravity CLI 2027-01-02 在 Windows 的範本小專案接棒、提交、交棒各走通 1 次）；Antigravity CLI 在 Mac 2026-12-19 未達成（2／2），2027-01-01 接棒（4／4）、交棒（1／1）都走了，中途提交在 `takeover` 印出指令後也走了（2／2）；2027-01-02 在 Windows 交棒沒更新 `HANDOFF.md`（1／1），程式改成會停下後，它會不會補上更新未驗證；檢查沒過時會不會停下未驗證。
+- Q115：Windows 的 Claude Code 在部署專案是否自己走 `handoff.py`（Mac Codex 已用它完成 7 案交棒；Codex CLI、Antigravity CLI 2027-01-02 在 Windows 的範本小專案接棒、提交、交棒各走通 1 次）；Antigravity CLI 在 Mac 2026-12-19 未達成（2／2），2027-01-01 接棒（4／4）、交棒（1／1）都走了，中途提交在 `takeover` 印出指令後也走了（2／2）；2027-01-02 在 Windows 交棒沒更新 `HANDOFF.md`（1／1），程式改成會停下後，它會不會補上更新未驗證（同日再試 1 次，指令被 agy 的權限擋下、沒有執行）；檢查沒過時會不會停下未驗證。
 - Q117：Antigravity App 與 Windows 在真實工具裡的開場與 hook 執行（Windows 的升級與 hook 2027-01-02 用腳本在已部署專案跑過、通過；2027-01-02 Codex CLI、Antigravity CLI 在 Windows 各走通一次接棒與交棒；同日由 hook 接棒也各通過 1 次，但 Codex 是略過 hook 審核跑的，使用者自己審核信任後的未驗證）。
 - 部署專案由真實模型實跑自檢與覆核；`cua-driver` 鍵鼠寫入；Windows F56 遭拒後 git 沙箱外請求選 Yes；A6。
 - Antigravity：Q129／Q132 效果的大規模重複性、花費限制的實際攔截、計數上限後被拒嘗試的費用、PostToolUse、網路遠端、同一工作樹不中斷的完整交接、Mac 其他工作區信任、macOS 的 skill 全文自動載入、D6 未設定的專案檢查。
