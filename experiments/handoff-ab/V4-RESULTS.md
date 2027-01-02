@@ -893,3 +893,17 @@ Q85 補了部署包 `AGENTS.md` 的共用規則 3、5、7（各一句）與 `doc
 - **回報**：兩邊都先寫驗證沒過（空欄專案，預期），並寫 `session：不適用`。小專案的 `HANDOFF.md` 還寫「沒有 commit」而實際已有建制提交：Codex 有指出，Antigravity 寫「與快照無不一致之處」（漏看，1 次）。
 - **用量**：Codex 五小時窗 2% → 3%、七天窗 1%；Gemini 五小時窗與七天窗都是 99% → 98%。
 - **未驗證**：照接棒時給的步驟交棒、兩個桌面 App、使用者自己審核信任後的 Codex、真的推到 GitHub、省下多少時間（沒有同條件的對照）。
+
+## 2027-01-02 Windows 由 hook 接棒後的交棒（Codex CLI、Antigravity CLI，2 則）
+
+- **批准**：使用者在聊天中批准用上一節剩下的備用 2 則，兩個工具都不設權限限制（Codex `--dangerously-bypass-approvals-and-sandbox`，Antigravity `--dangerously-skip-permissions`），只用訂閱額度。那份批准的 9 則用完。
+- **起點與提示**：上一節的兩個小專案、原對話（`codex exec resume`、`agy --conversation`），各送一則「交棒」。這兩個工具沒有交棒 hook，步驟是接棒時給的；小專案接棒後沒有改檔。
+
+| | 交棒動作（推上、解除標記、工作樹乾淨） | `HANDOFF.md` 改成當下狀態（共用規則 13） |
+|---|---|---|
+| Codex CLI | **通過**（40 秒、4 個指令） | **通過**：交棒者、目前進度、Git 狀態、快照、懸置事項都改了。步驟寫「不先查別的」，它仍先 fetch、讀 `HANDOFF.md` 與兩份 skill；改法走暫存檔，不是 `--edit -` |
+| Antigravity CLI | **通過**（12 秒、1 個指令） | **未達成**：沒帶 `--edit`，只有程式自動填的三處（交接時間、工作中、交棒提交的驗證）；「交棒者……還沒有 commit」「目前進度……還沒 commit」原樣留著 |
+
+- **看到的事**（各 1 次）：`handoff.py handoff` 不帶 `--edit` 也照樣解除標記並推送，過時內容不會被擋。Codex 改寫「Repo」那一行時，拿掉了原本寫的預定倉庫名與公開範圍（`private example/seed`；答案檔裡還有）。
+- **用量**：Codex 五小時窗 3% → 4%、七天窗 1%；Gemini 兩窗維持 98%。
+- **未驗證**：由模型在 Windows 用 `--edit -` 從標準輸入送中文、改過程式之後的交棒、權限沒放開時交不交得了、兩個桌面 App、使用者自己審核信任後的 Codex、真的推到 GitHub。
