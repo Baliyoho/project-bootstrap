@@ -10,7 +10,7 @@
 ## Git 狀態
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
-- **工作分支**：`fix/handoff-utf8`（交接程式固定用 UTF-8 讀寫；已跳版 `2027-01-02`，等 Windows 驗過再併 `main`）
+- **工作分支**：`fix/handoff-utf8`（`2027-01-02`：交接程式固定用 UTF-8，加上 Codex、agy 由 hook 接棒；等 Q160、實測與 Windows 驗過再併 `main`）
 - **工作中**：Mac ／ Claude Code ／ ㊣　01.02.14｜待指派｜工作中｜交棒0次（開工 2027-01-02 14:32 +08）
 - **骨架版本**：`2027-01-02`
 - 驗證器的 `--step` 只給停用證明用：沒有 FAIL 也判未驗證，不能代替完整驗證。
@@ -23,11 +23,11 @@
 
 ## 未完成／下一步
 
-- **發布 `2027-01-02`**（使用者 2027-01-02 已說「開始發布」）：Windows 部署驗證 → 回 Mac 跑 `tools/deploy_records.py` 確認兩筆都齊 → 併 `main`、`tools/release.py tag` → 推標籤 → 更新兩台全域 skill → 照 sync-projects 同步 10 個專案。
+- **發布 `2027-01-02`**（使用者 2027-01-02 已說「開始發布」，之後要求把 Q160 併進來）：Q160 定案並改條文 → Codex、agy 在 Mac 實測 → Mac 全套停用證明、`tools/deploy_records.py verify` → Windows 部署驗證與實測 → 回 Mac 確認兩筆都齊 → 併 `main`、`tools/release.py tag` → 推標籤 → 更新兩台全域 skill → 照 sync-projects 同步 10 個專案。實測沒過就退回 `c67ec84` 的內容發布（只有亂碼修正，那份的 Mac 紀錄還有效）。
 - **上一版收尾**：部署專案各台第一次接到新版時可能多回一次話，不用修，未實跑；手機上的名稱在等使用者看。
 
 - **在 Windows 接棒先看這裡**（只能在 Windows 做的事都寫在這一條，回報時先講）：
-  - 必做：`2027-01-02` 的部署驗證。由 hook 接棒時只印指令，要自己跑 `python -X utf8 tools/deploy_records.py verify`；不論過不過都提交 `docs/deploy-verified.json` 並交棒，不在 Windows 修。
+  - 必做：等 Mac 登記完新內容，再做 `2027-01-02` 的部署驗證。由 hook 接棒時只印指令，要自己跑 `python -X utf8 tools/deploy_records.py verify`；不論過不過都提交 `docs/deploy-verified.json` 並交棒，不在 Windows 修。
   - 使用者同意用額度才做：修正後由 Codex、agy 在 Windows 實際交棒（接棒已通過，見 `experiments/handoff-ab/V4-RESULTS.md` 最後兩節），結果也寫那裡。
   - 使用者說要才做：[路線圖](docs/roadmap.md#長期未驗證)裡 Windows 還沒驗的，主要是各專案同步後在 Windows 上的執行、三個工具的新對話有沒有載入新版全域 skill、新的推送前 hook 真的擋一次（Q144，實推要先批准）。
 - **在 Mac 接著做**：
@@ -70,4 +70,4 @@
 
 ## 懸置事項（AI 勿自行處理）
 
-- Q160：Codex、agy 也用 hook 在模型開始前接棒，先做哪個、批不批准實測。排在 Mac 下一批，不併進這次修正。
+- Q160：Codex、agy 由 hook 接棒，程式已完成；等使用者決定條文、推送 hook 加不加 `matcher`、實測額度。

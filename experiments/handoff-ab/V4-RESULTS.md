@@ -855,3 +855,4 @@ Q85 補了部署包 `AGENTS.md` 的共用規則 3、5、7（各一句）與 `doc
 - **做的時候**：接棒程式可以共用，`handoff_turn.py` 寫死的 `TOOL = 'Claude Code'` 與輸出格式要改；[實施計畫](../../docs/design/implementation.md)暫緩的「Codex 的 push hook 加 `matcher`」本來就等下次改接線，一起做只需重新審核一次。
 - **未驗證**：`invocationNum` 在同一段對話的第二則訊息會不會從 0 重算；Codex 審核信任後 hook 是否真的會跑、輸出有沒有完整進入對話；hook 裡的推送會不會被沙箱擋；省下的時間（估計每次約 4 秒）。
 - **來源**（2027-01-02 讀）：[Codex hooks](https://learn.chatgpt.com/docs/hooks)、[Antigravity hooks](https://antigravity.google/docs/hooks/)。
+- **同日補查（Mac，沒有呼叫模型）**：Codex CLI 0.174.0 的 `app-server` `hooks/list` 列出本 repo 三支 hook，新增 `UserPromptSubmit` 後原本兩支仍是 `trusted`、只有它是 `untrusted`，設定檔也是逐支記雜湊，所以上表「接線一改就要重新審核」只適用改到的那一支；`additionalContextLimit: 0` 有被讀到，沒有警告。Antigravity CLI 1.5.25 的執行檔也找得到 `PreInvocation`、`invocationNum`、`lastUserInput`、`injectSteps`。離線照接線原樣跑，兩個工具都接棒成功、標記推上本機 bare origin。

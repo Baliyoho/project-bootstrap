@@ -99,6 +99,14 @@ HANDOFF_STEPS = '''[handoff-steps] 使用者要求交棒時照這三步，不必
 NEXT_HANDOFF = '[next] push 成功：照共用規則 15 把 session 名改成 ↗、交棒次數加 1，跟交棒回報同一次送出'
 
 
+def next_steps(claim):
+    """接棒後給模型的中途提交指令與交棒步驟；沒有交棒 hook 的工具靠它（handoff_turn.py 也用）。"""
+    return NEXT_COMMIT.format(python=interpreter(), claim=claim) + '\n' + HANDOFF_STEPS.format(
+        python=interpreter(), claim=claim, form=EDIT_FORM, rules=EDIT_RULES, powershell=POWERSHELL,
+        rows=HANDOFF_TARGET_LINES, limit=HANDOFF_TARGET_BYTES, most_rows=HANDOFF_MAX_LINES,
+        most=HANDOFF_MAX_BYTES - HANDOFF_RESERVE)
+
+
 def git(*args, check=False, stdin=None):
     done = subprocess.run(['git', '-c', 'core.quotePath=false', *args], cwd=ROOT, capture_output=True, text=True,
                           encoding='utf-8', errors='replace', input=stdin)
@@ -357,10 +365,7 @@ def takeover(args):
         return code
     print(NEXT_CLAIM)
     print('[next] ' + REPORT)
-    print(NEXT_COMMIT.format(python=interpreter(), claim=' ／ '.join(mine)))
-    print(HANDOFF_STEPS.format(python=interpreter(), claim=' ／ '.join(mine), form=EDIT_FORM, rules=EDIT_RULES,
-                               powershell=POWERSHELL, rows=HANDOFF_TARGET_LINES, limit=HANDOFF_TARGET_BYTES,
-                               most_rows=HANDOFF_MAX_LINES, most=HANDOFF_MAX_BYTES - HANDOFF_RESERVE))
+    print(next_steps(' ／ '.join(mine)))
     return code
 
 

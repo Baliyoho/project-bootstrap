@@ -226,13 +226,14 @@ def step_check_system(dest):
 
 
 def ag_wiring_valid(data):
-    def handler(script):
-        return {'type': 'command', 'command': 'git -c "alias.ag-hook=!exec /bin/bash" ag-hook .bootstrap/hooks/ag-wrap.sh ' + script, 'timeout': 30}
+    def handler(script, timeout=30):
+        return {'type': 'command', 'command': 'git -c "alias.ag-hook=!exec /bin/bash" ag-hook .bootstrap/hooks/ag-wrap.sh ' + script, 'timeout': timeout}
 
     return data == {'project-handoff': {
         'enabled': True,
         'SessionStart': [handler('git-freshness.sh')],
         'PreToolUse': [{'matcher': 'run_command', 'hooks': [handler('pre-push-handoff.sh')]}],
+        'PreInvocation': [handler('handoff-turn.sh', 180)],
     }}
 
 
@@ -244,7 +245,7 @@ def step_ag_wiring(dest):
         if not ag_wiring_valid(data):
             raise ValueError('事件、路徑、matcher 或啟用狀態不符')
         for old, new in [('run_command', 'write_file'), ('SessionStart', 'Stop'),
-                         ('ag-wrap.sh', 'missing.sh'), ('true', 'false'), ('/bin/bash', 'bash')]:
+                         ('ag-wrap.sh', 'missing.sh'), ('true', 'false'), ('/bin/bash', 'bash'), ('180', '30')]:
             if ag_wiring_valid(json.loads(raw.replace(old, new))):
                 raise ValueError('沒擋下反例 ' + old)
         for shim in (dest / '.agents').glob('*.cmd'):
@@ -254,7 +255,7 @@ def step_ag_wiring(dest):
     except (OSError, ValueError) as exc:
         record('FAIL', title, str(exc))
         return False
-    record('OK', title, '開場與 push 前接線、5 個反例；產品觸發另驗')
+    record('OK', title, '開場、push 前與接棒接線、6 個反例；產品觸發另驗')
     return True
 
 

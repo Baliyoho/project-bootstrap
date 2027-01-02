@@ -266,8 +266,10 @@ def known_hook_commands(script):
 
     Q117 把腳本從 .claude/hooks/ 搬到 .bootstrap/hooks/：兩個位置的形狀都認，舊接線才會被換成新的，
     而不是當成專案自己的 hook 留著、再補一組新的（同一支腳本掛兩次）。"""
-    if script == TURN_SCRIPT:       # 只接 Claude Code、只有一種形狀，後面多一個參數說是哪個事件
-        return {'bash "$(git rev-parse --show-cdup).bootstrap/hooks/%s" %s' % (script, word) for word in ('prompt', 'title')}
+    if script == TURN_SCRIPT:       # 後面的參數說是哪個事件；Codex 只接 prompt，多一個工具名，另有 Windows 的形狀
+        unix = 'bash "$(git rev-parse --show-cdup).bootstrap/hooks/%s" ' % script
+        return {unix + 'prompt', unix + 'title', unix + 'prompt codex',
+                'cmd /d /c "$((git rev-parse --show-cdup) -replace \'/\',\'\\\').bootstrap\\hooks\\codex-hook.cmd" ' + script + ' prompt codex'}
     found = set()
     for unix, win in (('.claude/hooks/', '.claude\\hooks\\'), ('.bootstrap/hooks/', '.bootstrap\\hooks\\')):
         found |= {

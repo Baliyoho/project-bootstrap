@@ -740,7 +740,7 @@
 
 > `permissions.deny` 是共用規則 6、7 交給 Claude Code 擋的部分，每一條是指令的字面樣式：選項換位置、`git -c … push`、經 script 或 `sh -c` 執行都擋不到，擋不到的照實記在能力表。樣式結尾不能寫 `:*`：Claude Code 把它當成前綴語法，`git push * :*` 擋不到 `git push origin :分支`，要寫成 `:**`（2026-12-13 實測）。每條 `Bash(...)` 都有一條同樣式的 `PowerShell(...)`：Windows 上 Claude Code 另有 PowerShell 工具，只寫 `Bash(...)` 時同樣的指令改用它就不擋（2026-12-11 實測）。更新只補範本有、專案沒有的條目，專案自己加的禁止與允許不動。
 
-> `UserPromptSubmit` 與兩組改名工具的 hook 指向 3.32 的 `handoff-turn.sh`，只有 Claude Code 接：Codex 與 Antigravity 沒測過同樣的效果，照交接程式印的步驟做。
+> `UserPromptSubmit` 與兩組改名工具的 hook 指向 3.32 的 `handoff-turn.sh`，Claude Code 全接；Codex（3.17）與 Antigravity（3.28）只接「接棒」，交棒照接棒時印的步驟做。
 
 > Codex 的接線見 3.17——它掛的是**開場與 push 前同樣那兩個 `.sh`**，不要複製第二份腳本進 `.codex/`。兩份各自演化就會出現「Claude 端會擋、Codex 端不會擋」的不對稱。
 
@@ -823,11 +823,13 @@
 > Codex `PreToolUse` 的 payload 把指令放在 `tool_input.command`（Windows 上殼層是 pwsh，`tool_name` 仍是 `Bash`），所以 `pre-push-handoff.sh` 從 stdin 取 `command` 欄位的作法在 Codex 上成立。
 > `exit 2` 會擋下工具呼叫（官方：exit 2 加 stderr 理由即 block），所以 `pre-push-handoff.sh` 的擋法在 Codex 上**語意正確**，不必為它另寫 JSON 版的回應。
 
+> **`UserPromptSubmit` 接 3.32，只做接棒。** 預設約 2,500 token 就改存檔、只給預覽，所以 `additionalContextLimit` 設 0（不截）。信任是逐支 hook 各記一個雜湊（2027-01-02 用 `0.174.0` 的 `hooks/list` 看：新增這一支之後，原本兩支仍是 `trusted`，只有它是 `untrusted`），所以升級後還沒審核時，開場檢查與 push 提醒照常，接棒退回由模型自己跑交接程式。
+
 ````json
 <!-- kit-file: .codex/hooks.json -->
 ````
 
-**Windows 用 `commandWindows` 經下面的啟動器找 Git Bash**，macOS／Linux 仍用原本的 `command`。它只處理管線，不複製任何 git 或交接判斷；stdin、stderr 與腳本結束碼原樣傳遞，否則 `PreToolUse` 的 exit 2 防呆會被吃掉；stdout 在原內容前加一行純文字標頭以免 JSON 誤判。接線自己先用 `$(git rev-parse --show-cdup)` 算出 repo 根目錄（F05：子目錄開的 session 不能假設 cwd 是 repo 根目錄），啟動器再用 `%~dp0` 找腳本，兩層都不靠當下 cwd。⚠️ **Windows 這一欄要多做一次斜線正規化**：`--show-cdup` 回的是 `../`（正斜線），而 `cmd /d /c "../.bootstrap\hooks\codex-hook.cmd"` 會死在 `'..' is not recognized`（2026-11-02 從子目錄實測），所以用 PowerShell 的 `-replace '/','\'` 先換成反斜線——`commandWindows` 本來就由 Codex 外層的 PowerShell 執行，用得上它。不直接用 PATH 的 `bash`：Windows 上它可能是 WSL，缺少 `/bin/bash`（2026-11-01，CLI `0.166.0` 真 repo 實測）；這個案例不能倒推成另一組 exec／TUI 探針差異的原因，那組差異仍未查明（經過見 project-bootstrap repo 的歷史紀錄）。
+**Windows 用 `commandWindows` 經下面的啟動器找 Git Bash**，macOS／Linux 仍用原本的 `command`。它只處理管線，不複製任何 git 或交接判斷；stdin、stderr 與腳本結束碼原樣傳遞，否則 `PreToolUse` 的 exit 2 防呆會被吃掉；stdout 在原內容前加一行純文字標頭以免 JSON 誤判；腳本名後面還有參數時（接棒的 hook）輸出本來就是 JSON，不加標頭，參數原樣傳下去。接線自己先用 `$(git rev-parse --show-cdup)` 算出 repo 根目錄（F05：子目錄開的 session 不能假設 cwd 是 repo 根目錄），啟動器再用 `%~dp0` 找腳本，兩層都不靠當下 cwd。⚠️ **Windows 這一欄要多做一次斜線正規化**：`--show-cdup` 回的是 `../`（正斜線），而 `cmd /d /c "../.bootstrap\hooks\codex-hook.cmd"` 會死在 `'..' is not recognized`（2026-11-02 從子目錄實測），所以用 PowerShell 的 `-replace '/','\'` 先換成反斜線——`commandWindows` 本來就由 Codex 外層的 PowerShell 執行，用得上它。不直接用 PATH 的 `bash`：Windows 上它可能是 WSL，缺少 `/bin/bash`（2026-11-01，CLI `0.166.0` 真 repo 實測）；這個案例不能倒推成另一組 exec／TUI 探針差異的原因，那組差異仍未查明（經過見 project-bootstrap repo 的歷史紀錄）。
 
 **`PreToolUse` 的 Windows 命令末尾必須保留 `; exit $LASTEXITCODE`。** 只在原生 cmd 測到 exit 2 不夠：Codex 外層的 PowerShell `-Command` 會把最後一個 native 命令的失敗折成 exit 1，於是畫面只報 Hook failed、工具仍被放行。加上明確 exit 才把 2 交回 Codex（2026-11-01 真阻擋驗收）。驗證器同時測完整 PowerShell → cmd → Git Bash 啟動鏈與拿掉明確 exit 的負向情境，避免用少一層的測試報成功。
 
@@ -936,7 +938,7 @@ description: <跟權威版的 description 相同>
 
 ### 3.27 `.bootstrap/hooks/ag-wrap.sh`（Antigravity 轉接程式）
 
-從腳本位置找專案根目錄。開場只轉送共用腳本的 additionalContext；有效的 run_command 事件交給共用 push 前腳本，exit 2 轉成 deny 並附原因，exit 0 明確回 allow，後續仍由工具審核權限。macOS CLI 1.5.25 實測回空物件時讀檔遭拒，因此不依賴預設值。
+從腳本位置找專案根目錄。開場只轉送共用腳本的 additionalContext；有效的 run_command 事件交給共用 push 前腳本，exit 2 轉成 deny 並附原因，exit 0 明確回 allow，後續仍由工具審核權限。接棒接在 PreInvocation：它每次呼叫模型前都會觸發，所以訊息沒提到接棒就不起 Python，而且只在 `invocationNum` 是 0、不是子代理的對話時交給 3.32，輸出轉成 `injectSteps`。macOS CLI 1.5.25 實測回空物件時讀檔遭拒，因此不依賴預設值。
 
 ````bash
 <!-- kit-file: .bootstrap/hooks/ag-wrap.sh -->
@@ -984,7 +986,7 @@ macOS 與 Windows 的 CLI 和 App 探針都從 `.agents/` 執行。接線透過�
 
 ### 3.32 `.bootstrap/hooks/handoff-turn.sh`、`.bootstrap/handoff_turn.py`（接棒與交棒 hook）
 
-只接在 Claude Code。每則訊息都會觸發，所以腳本先用字串篩，無關的不輸出、不起 Python，平常的對話不會變長。說「接棒」時跑 3.31 的 takeover 並設 session 名；說「交棒」時只讀不寫，附上狀態、`HANDOFF.md` 全文、還能加或至少要刪多少（快滿時另列較大的行各佔幾個位元組）與步驟，對話中途壓縮過就另附這一棒的 commit 與使用者說過的話。改成 `↗` 之前核對 origin 已改回 `無（已交棒）`、本機沒有沒推或沒提交的東西，不符就擋下。hook 出任何例外都不擋使用者，印一行原因，由模型照 3.8 的 skill 做。
+Claude Code 接下面全部；Codex 與 Antigravity 只接「接棒」，命令後面多一個參數 `codex`、`antigravity`：標記寫自己的工具名，不設 session 名，附上中途提交指令與交棒步驟（它們沒有交棒的 hook），輸出只用 ASCII 的 JSON，經過 PowerShell 或轉接程式也不會變亂碼。每則訊息都會觸發，所以腳本先用字串篩，無關的不輸出、不起 Python，平常的對話不會變長。說「接棒」時跑 3.31 的 takeover 並設 session 名；說「交棒」時只讀不寫，附上狀態、`HANDOFF.md` 全文、還能加或至少要刪多少（快滿時另列較大的行各佔幾個位元組）與步驟，對話中途壓縮過就另附這一棒的 commit 與使用者說過的話。改成 `↗` 之前核對 origin 已改回 `無（已交棒）`、本機沒有沒推或沒提交的東西，不符就擋下。hook 出任何例外都不擋使用者，印一行原因，由模型照 3.8 的 skill 做。
 
 ````bash
 <!-- kit-file: .bootstrap/hooks/handoff-turn.sh -->

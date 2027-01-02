@@ -358,8 +358,7 @@ def takeover(args):
     if args.hook:
         return code
     print(NEXT_TAKEOVER)
-    print(HANDOFF_STEPS.format(branch=branch, claim=name, python=deploy_records.interpreter(),
-                               limit=HANDOFF_TARGET_BYTES, most=HANDOFF_MAX_BYTES - HANDOFF_RESERVE))
+    print(next_steps(name))
     return code
 
 
@@ -576,6 +575,12 @@ HANDOFF_STEPS = '''[handoff-steps] 使用者要求交棒時照這三步，不必
 2. 印出 push 成功後，改 session 名：↗、已交棒、次數加 1。
 3. 回報 5 行內：結果、驗證、分支與 commit、接手最容易搞砸的一件事、session：<標題>。'''
 NEXT_HANDOFF = '[next] push 成功：照共用規則 15 把 session 名改成 ↗、交棒次數加 1，跟交棒回報同一次送出'
+
+
+def next_steps(claim):
+    """接棒後給模型的交棒步驟；沒有交棒 hook 的工具靠它（handoff_turn.py 也用）。"""
+    return HANDOFF_STEPS.format(branch=out('rev-parse', '--abbrev-ref', 'HEAD'), claim=claim, python=deploy_records.interpreter(),
+                                limit=HANDOFF_TARGET_BYTES, most=HANDOFF_MAX_BYTES - HANDOFF_RESERVE)
 
 
 def is_handoff_commit(rev, mine):
