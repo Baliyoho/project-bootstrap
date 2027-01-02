@@ -11,7 +11,7 @@
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：`fix/handoff-utf8`（`2027-01-02`：固定用 UTF-8、Codex 與 agy 由 hook 接棒、沒更新 `HANDOFF.md` 不讓交棒、升級認得舊接線；兩個平台都驗過，等 Mac 併 `main`）
-- **工作中**：無（已交棒）
+- **工作中**：Mac ／ Claude Code ／ ㊣　01.02.16｜待指派｜工作中｜交棒0次（開工 2027-01-02 16:38 +08）
 - **骨架版本**：`2027-01-02`
 - 本機能力：Mac mini：Python 3.15.2、uv、.venv、Codex CLI 0.174.0、agy CLI 1.5.25；Claude Code CLI 2.1.358 只在 App 內（`CLAUDE_CODE_EXECPATH`），handoff-ab 的 `claude-config` 登入到 2027-01-08。MacBook Pro：Python 3.13.7、Codex CLI 0.177.4 上次未登入。Windows 11：python 3.13.15，`python3` 由轉接檔提供（見 repo 外成果），Codex CLI 0.174.0，agy CLI 1.6.7。
 
