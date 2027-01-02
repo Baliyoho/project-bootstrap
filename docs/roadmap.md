@@ -84,4 +84,4 @@ Antigravity 加入範圍（Q119，已定 12-15）時期 2、期 3 已退出，�
 - Codex：Windows 可執行的 `workspace-write`（elevated 要 UAC 安裝；unelevated 推本機 bare repo 被 `sh.exe` 擋）下擋不擋 `git push origin main --force`；互動模式實推；已部署專案同步後的推送前攔截。
 - 能力表：SessionEnd 互動關閉與閒置逾時；Claude Code、Codex 限制花費的實際攔截。`v4-drift` 在 agy 1.6.0 下的重複性。
 - D10-R4 每格一次、Windows 沒測無 `[facts]` 變體；共用規則 4 縮減後的條文沒再跑對照（已列為期 4 退出限制）。
-- Codex 認得 self-check 指標檔；兩個專案改過的食譜沒實際用過；handoff-ab 單次結果的可靠性、`oneturn.py selfcheck` 與接棒交棒測試修好後在 Windows 重跑；MacBook Pro 與 Codex 真實接棒交棒的效率。
+- Codex 認得 self-check 指標檔；兩個專案改過的食譜沒實際用過；handoff-ab 單次結果的可靠性、`oneturn.py selfcheck` 與接棒交棒測試在 Windows 重跑（2027-01-02 已在 Mac 修好 3 項）；MacBook Pro 與 Codex 真實接棒交棒的效率。

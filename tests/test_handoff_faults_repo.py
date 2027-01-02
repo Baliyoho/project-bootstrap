@@ -230,8 +230,11 @@ class MissedStepTests(unittest.TestCase):
         case.git('push', '-q')
         given = case.say('接棒')['additionalContext']
         self.assertLessEqual(len(given), 9500)
-        for part in ('驗證沒過', '判定：未達成——150 項失敗', self.FAILED, '- 舊待辦：很長的一行', '開工標記已推上'):
+        failed = ('驗證沒過', '判定：未達成——150 項失敗', self.FAILED)
+        for part in ((case.UNCHECKED,) if case.UNCHECKED else failed) + ('- 舊待辦：很長的一行', '開工標記已推上'):
             self.assertIn(part, given)
+        if case.UNCHECKED:          # 沒跑就不能說沒過
+            self.assertNotIn('驗證沒過', given)
 
     def test_claim_left_on_another_branch_blocks_the_handoff(self):
         case = self.case

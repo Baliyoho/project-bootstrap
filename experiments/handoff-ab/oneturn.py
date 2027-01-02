@@ -278,10 +278,15 @@ def build(root, chain, rehearsal=False):
     write_lf(hook, PUSH_HOOK)
     hook.chmod(0o755)
     write_lf(run / 'mcp.json', json.dumps({'mcpServers': {'ccd_session_mgmt': {
-        'command': sys.executable, 'args': [str(pathlib.Path(__file__).with_name('oneturn_stub.py')), str(run / 'renames.log')]}}}))
+        'command': sys.executable, 'args': rename_tool(run / 'renames.log')}}}))
     write_lf(run / 'meta.json', json.dumps({'chain': chain, 'arm': arm, 'kind': kind, 'tested_commit': tested,
                                             'start': out(origin, 'rev-parse', 'main')}, ensure_ascii=False, indent=1) + '\n')
     return run
+
+
+def rename_tool(log):
+    """叫假的改名工具的參數（不含 python）。要帶 -X utf8：Windows 預設用系統編碼讀寫，名稱會變亂碼。"""
+    return ['-X', 'utf8', str(pathlib.Path(__file__).with_name('oneturn_stub.py')), str(log)]
 
 
 def refuse_pushes(run):
@@ -631,7 +636,7 @@ def selfcheck():
         log = pathlib.Path(tmp) / 'r.log'
         lines = [{'id': 1, 'method': 'initialize', 'params': {'protocolVersion': '2025-06-18'}}, {'method': 'notifications/initialized'},
                  {'id': 2, 'method': 'tools/list'}, {'id': 3, 'method': 'tools/call', 'params': {'name': 'set_session_title', 'arguments': {'session_id': 'self', 'title': '↗　x'}}}]
-        done = sh([sys.executable, str(pathlib.Path(__file__).with_name('oneturn_stub.py')), str(log)], stdin='\n'.join(map(json.dumps, lines)) + '\n')
+        done = sh([sys.executable, *rename_tool(log)], stdin='\n'.join(map(json.dumps, lines)) + '\n')
         expect('假的改名工具', [] if len(done.stdout.splitlines()) == 3 and read(log) == '↗　x\n' else [done.stdout], [])
     print('全部通過' if not bad else '%d 項沒過' % bad)
     return 1 if bad else 0

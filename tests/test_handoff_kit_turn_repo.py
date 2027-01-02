@@ -51,6 +51,7 @@ class KitTurnTests(Shared):
     turn, FILES = load(), FILES
     HOOK, PROGRAM = '.bootstrap/hooks/handoff-turn.sh', '.bootstrap/handoff.py'
     CHECKS = ('tools/verify_state.py', 'tools/check_system.py')
+    UNCHECKED = None
 
     def run_tool(self, *args, **more):
         return subprocess.run([sys.executable, '-X', 'utf8', self.PROGRAM, *args], cwd=self.work, env=self.env,

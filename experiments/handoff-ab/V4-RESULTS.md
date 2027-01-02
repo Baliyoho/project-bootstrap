@@ -782,3 +782,4 @@ Q85 補了部署包 `AGENTS.md` 的共用規則 3、5、7（各一句）與 `doc
 - **「假的改名工具」有兩個原因**，都在測試程式：`oneturn.py` 第 634 行叫 `oneturn_stub.py` 時沒帶 `-X utf8`，Windows 用系統編碼讀寫，名稱變亂碼；`oneturn_stub.py` 寫紀錄檔沒指定 `newline`，Windows 寫成 CRLF，跟期望的 `\n` 不同。設 `PYTHONUTF8=1` 重跑，亂碼沒了，仍因 CRLF 沒過。第 281 行給真實對照用的設定也沒帶 `-X utf8`，會遇到同樣的問題（看程式得知，沒有實跑）。
 - **單元測試沒過的兩個是同一個原因**：`test_failed_check_is_still_visible_when_its_output_is_long` 與 `test_takeover_claims_names_the_session_and_gives_everything` 都要求接棒輸出裡有驗證器的判定，而本 repo 在 Windows 接棒不跑驗證器，這個前提不成立。範本版的同名測試在 Windows 都通過。
 - **未驗證**：上面兩處怎麼改、改了會不會過；`FaultTests` 在 Windows；真實工具裡兩個 session 同時接棒、網路遠端。
+- **同日在 Mac 修好**（只改測試程式，部署內容不變）：叫假的改名工具的兩處都帶 `-X utf8`，紀錄檔固定寫 `\n`；那兩個單元測試在 Windows 改成要求印「不跑本 repo 的驗證」，Mac 與範本版的要求不變。Mac 上 `oneturn.py selfcheck` 全部通過、三支測試 89 個通過；另在暫存複本把交接程式設成當作在 Windows，舊的期望 2 個沒過、新的都過。真的在 Windows 跑仍未驗證。

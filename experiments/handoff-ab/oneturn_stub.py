@@ -24,7 +24,7 @@ def main():
             result = {'tools': [TOOL]}
         elif method == 'tools/call':
             title = (given.get('arguments') or {}).get('title', '')
-            with open(sys.argv[1], 'a', encoding='utf-8') as fh:
+            with open(sys.argv[1], 'a', encoding='utf-8', newline='\n') as fh:
                 fh.write(title + '\n')
             result = {'content': [{'type': 'text', 'text': 'Renamed this session to "%s".' % title}]}
         else:

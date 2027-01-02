@@ -51,6 +51,8 @@ class HandoffTurnTests(unittest.TestCase):
     HOOK, PROGRAM = '.claude/hooks/repo-handoff-turn.sh', 'tools/repo_handoff.py'
     FILES = {name: ROOT / name for name in (PROGRAM, 'tools/deploy_records.py', 'tools/handoff_turn.py', HOOK)}
     CHECKS = ('tools/verify_bootstrap.py',)
+    # 接棒時不跑檢查就印這句；本 repo 在 Windows 不跑（專用規則 7），範本在哪裡都跑。
+    UNCHECKED = '[verify] Windows 上不跑本 repo 的驗證' if os.name == 'nt' else None
     BASH = find_bash() or 'bash'        # Windows 的 PATH 上第一個 bash 可能是 WSL
 
     def setUp(self):
@@ -131,7 +133,7 @@ class HandoffTurnTests(unittest.TestCase):
         self.assertRegex(given['sessionTitle'], r'^㊣　\d\d\.\d\d\.\d\d｜待指派｜工作中｜交棒0次$')
         self.assertTrue(self.who().endswith(' ／ Claude Code ／ ' + given['sessionTitle']), self.busy())
         self.assertIn('開工', self.busy())
-        for part in ('- 舊待辦：很長的一行', '判定：假的', '不呼叫工具', 'session：' + given['sessionTitle']):
+        for part in ('- 舊待辦：很長的一行', self.UNCHECKED or '判定：假的', '不呼叫工具', 'session：' + given['sessionTitle']):
             self.assertIn(part, given['additionalContext'])
         # 前兩段由 hook 自己給，不重複放；CLI 沒有改名工具，不叫模型去找
         for part in ('[handoff-steps]', '[next]', self.turn.RENAME):
