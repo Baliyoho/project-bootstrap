@@ -56,7 +56,7 @@
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
 - 交棒提交的驗證（`handoff` 自動填，不手寫）：Windows 2027-01-02 15:53（+08），`--staged` 判定：通過——交接文件檢查，其他項目沒查（1 秒）
 - 已發布版 `v2027-01-01.1` 部署內容 `131686f09890`：兩個平台的驗證與停用證明都通過（`docs/deploy-verified.json`、`docs/releases.json`）；範本或檢查程式再改就要重跑。
-- 分支 `fix/handoff-utf8`（`2027-01-02`），部署內容 `237fe88dc2b4`：macOS 完整驗證、停用證明與 Windows 部署驗證都未驗證。改接線名單前的 `789293207e04` 兩個平台都通過。Codex、agy 由 hook 接棒在 Mac、Windows 各 1 次通過（`82db1149fc3a`）。
+- 分支 `fix/handoff-utf8`（`2027-01-02`），部署內容 `237fe88dc2b4`：macOS 完整驗證 85 項、停用證明 101 筆通過；Windows 部署驗證未驗證。改接線名單前的 `789293207e04` 兩個平台都通過。Codex、agy 由 hook 接棒在 Mac、Windows 各 1 次通過（`82db1149fc3a`）。
 - 未驗證（長期的在[路線圖](docs/roadmap.md#長期未驗證)，碰到那件事、發布或自檢時才讀）：
   - Codex、agy 由 hook 接棒：兩個桌面 App、由 hook 推到 GitHub、使用者自己審核信任後的 Codex、實際省多少時間。接棒後交棒在 Windows 各 1 次：Codex 通過，agy 沒更新內容；修好後未用真實模型重跑。
   - 部署專案上：記帳與資料表專案交棒還會不會因太大被退回、真實交接棒的效率、中間真的改過程式的一輪、Windows 上的接棒交棒 hook；Codex、agy 照印的步驟交棒只在範本副本成功過，Mac、Windows 各 1 次。
