@@ -764,3 +764,21 @@ Q85 補了部署包 `AGENTS.md` 的共用規則 3、5、7（各一句）與 `doc
 - **`bash`**：`oneturn.py` 與 `tests/test_handoff_turn_repo.py` 都改用各自 `common.py` 的 `find_bash`，不必再靠包裝腳本。
 - **在 Mac 驗到的**：`oneturn.py selfcheck` 全部通過；三支接棒交棒測試 89 個通過；在暫存區把起點改成 Windows 的機器名與限制來模擬，舊版停在上面記的同一個斷言，新版全部通過。
 - **未驗證**：真的 Windows 上重跑 `oneturn.py selfcheck` 與 `FolderLockTests`、`RaceTests`（唯讀檔與 WSL 的 `bash` 在 Mac 模擬不出來）。
+
+## 2027-01-02 Windows 重跑離線自測（不呼叫模型）
+
+- **批准**：使用者在聊天中同意重跑；只跑不用模型額度、不用實推的，Windows 上只記不修（專用規則 7）。
+- **環境**：Windows 11、Python 3.13.15，起點 `c0a6c77`（部署內容 `131686f09890`）；`TMP`、`TEMP` 設在家目錄以外。原始紀錄在 `C:\tmp\pb-selftest-0102`、`-0102u`、`-0102s` 的 `logs`。測試程式沒改，`bash` 也沒用包裝腳本。
+
+| 項目 | 結果 | 說明 |
+|---|---|---|
+| `oneturn.py selfcheck` | 未達成 | 39 項通過、1 項沒過（「假的改名工具」），見下。上次卡住的唯讀檔與 Windows 前提兩處都過了 |
+| `test_handoff_faults_repo` 11 個 | 未達成 | 8 個通過、1 個沒過、2 個跳過（`FaultTests` 本來就不在 Windows 跑，算未驗證）；`FolderLockTests`、`RaceTests` 共 3 個原樣跑通過 |
+| `test_handoff_kit_turn_repo` 46 個 | 通過 | 範本的接棒交棒 hook；另有 1 個空的佔位測試 |
+| `test_handoff_turn_repo` 29 個 | 未達成 | 28 個通過、1 個沒過 |
+
+後兩支是一個測試一個行程、同時跑 7 個（82 秒），不是整支一次跑。
+
+- **「假的改名工具」有兩個原因**，都在測試程式：`oneturn.py` 第 634 行叫 `oneturn_stub.py` 時沒帶 `-X utf8`，Windows 用系統編碼讀寫，名稱變亂碼；`oneturn_stub.py` 寫紀錄檔沒指定 `newline`，Windows 寫成 CRLF，跟期望的 `\n` 不同。設 `PYTHONUTF8=1` 重跑，亂碼沒了，仍因 CRLF 沒過。第 281 行給真實對照用的設定也沒帶 `-X utf8`，會遇到同樣的問題（看程式得知，沒有實跑）。
+- **單元測試沒過的兩個是同一個原因**：`test_failed_check_is_still_visible_when_its_output_is_long` 與 `test_takeover_claims_names_the_session_and_gives_everything` 都要求接棒輸出裡有驗證器的判定，而本 repo 在 Windows 接棒不跑驗證器，這個前提不成立。範本版的同名測試在 Windows 都通過。
+- **未驗證**：上面兩處怎麼改、改了會不會過；`FaultTests` 在 Windows；真實工具裡兩個 session 同時接棒、網路遠端。

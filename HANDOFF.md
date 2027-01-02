@@ -18,18 +18,18 @@
 
 ## 目前進度
 
-- `v2027-01-01.1` 已發布（2027-01-02，標籤指 `9472ac9` 並已推送，內容見 `CHANGELOG.md`，驗證紀錄在 `docs/releases.json`）：Mac 全域 skill 已更新，10 個部署專案都已同步並登記確認。只差 Windows 全域 skill。
+- `v2027-01-01.1` 已發布（2027-01-02，標籤指 `9472ac9` 並已推送，內容見 `CHANGELOG.md`，驗證紀錄在 `docs/releases.json`）：Mac 與 Windows 的全域 skill 都已更新，10 個部署專案都已同步並登記確認。
 - 2026-12-22 Mac Codex Desktop 0.179.0 空目錄單說「建制」未達成（1 次）：沒讀技能就詢問範圍。
 
 ## 未完成／下一步
 
-- **發布收尾**：只剩 Windows 全域 skill，見下一條。部署專案各台第一次接到新版時可能多回一次話，不用修，未實跑；手機上的名稱在等使用者看。
+- **發布收尾**：該做的都做完了。部署專案各台第一次接到新版時可能多回一次話，不用修，未實跑；手機上的名稱在等使用者看。
 - 「備刪清單」（`docs/history.md` 2027-01-01）：快滿時由 hook 交的棒已滿 5 次，都沒被退回，照約定不必做；Mac 確認後刪這條。
 
 - **在 Windows 接棒先看這裡**（只能在 Windows 做的事都寫在這一條，回報時先講）：
-  - 必做：把這台的全域 handoff skill 更新到 `2027-01-01.1`（`~/.claude`、`~/.agents` 兩處；先備份到 `~/handoff-backups/`，再把 `src/kit/files/.bootstrap/handoff/` 六個範本去掉 `.tmpl` 覆蓋，逐檔比對）。部署驗證不用跑；部署內容（`bootstrap.py`）再改過，才要重跑 `python -X utf8 tools/deploy_records.py verify`，不論過不過都提交 `docs/deploy-verified.json` 並交棒，不在 Windows 修。
-  - 使用者說要才做：原樣重跑 `oneturn.py selfcheck`（`TMP`、`TEMP` 要設在家目錄以外）、`tests.test_handoff_faults_repo`、`tests.test_handoff_kit_turn_repo`，都不用模型；[路線圖](docs/roadmap.md#長期未驗證)裡 Windows 還沒驗的，主要是各專案同步後在 Windows 上的執行、三個工具的新對話有沒有載入新版全域 skill、新的推送前 hook 真的擋一次（Q144，實推要先批准）。
-- Windows 離線自測（`experiments/handoff-ab/V4-RESULTS.md` 最後一節）：`oneturn.py selfcheck` 與測試直接叫 `bash` 的問題已在 Mac 修好，只改測試程式、不動部署內容，不擋發布；Windows 重跑未驗證。
+  - 必做：目前沒有（全域 skill 2027-01-02 已更新）。部署驗證不用跑；部署內容（`bootstrap.py`）再改過，才要重跑 `python -X utf8 tools/deploy_records.py verify`，不論過不過都提交 `docs/deploy-verified.json` 並交棒，不在 Windows 修。
+  - 使用者說要才做：Mac 修好下一條的測試後再重跑 `oneturn.py selfcheck`（`TMP`、`TEMP` 要設在家目錄以外）、`tests.test_handoff_faults_repo`、`tests.test_handoff_turn_repo`，都不用模型；[路線圖](docs/roadmap.md#長期未驗證)裡 Windows 還沒驗的，主要是各專案同步後在 Windows 上的執行、三個工具的新對話有沒有載入新版全域 skill、新的推送前 hook 真的擋一次（Q144，實推要先批准）。
+- **Mac 要修的測試**（2027-01-02 在 Windows 重跑發現，都在測試程式，部署內容不用動；原因與行號見 `experiments/handoff-ab/V4-RESULTS.md` 最後一節）：`oneturn.py` 的「假的改名工具」沒帶 `-X utf8`、紀錄檔寫成 CRLF；`tests/test_handoff_faults_repo.py` 與 `tests/test_handoff_turn_repo.py` 各 1 個測試要求接棒印驗證判定，Windows 不跑驗證器所以不成立。其餘都過，含範本 hook 的 46 個。修完順便改[路線圖](docs/roadmap.md#長期未驗證)裡「在 Windows 重跑」那一項。
 - Antigravity CLI 在 Mac 已會走交接程式（`experiments/handoff-ab/V4-RESULTS.md` 2027-01-01）；中途提交先檢查靠 `takeover` 印的提醒，不是硬擋。App 與 Windows 未驗證。
 - 新交接（Q149、Q150，`AGENTS.md` 共用規則 14）已留用；出現「說交棒了其實沒有」或弄丟內容才退回舊做法（Q151）。量測在 `experiments/handoff-efficiency/baseline.md`，可靠性在同目錄 `reliability.md`：模型對照已用 23／24 次，不再開批次；真實使用到 2027-01-01 連續 19 輪沒出事（AI 判的，使用者可改判）。每次接棒仍看上一棒有沒有漏，記進該檔「第三層」；已記到 Mac 01.01.21 的接棒，Windows 01.01.22（兩棒同名）與 Mac 01.01.22 的接棒待 Mac 補記（都沒發現漏）。驗證器對 `42c80e4`、`1fbd8cb` 的提醒已核對並決定留用（`docs/history.md` 2027-01-01），再印不用理。
 
@@ -47,10 +47,10 @@
 
 ## repo 外成果
 
-- Windows 暫存都保留（12-18 現場與空目錄）：`%TEMP%` 下五個 `agy-*` 目錄與 `agy-out.txt`、`agy-err.txt`；`C:\tmp\` 下 `pb-agy-win-*`、`pb-cap-win-1218`、`pb-codex-d10-r4-win`、`pb-claude-d10-r4-win`、`pb-selftmp-1218`、`pb-selftest-0101`（01-01 自測紀錄）；repo 內 `dist/` 13 個舊檔，`.gitignore` 已不排除，改由本機 `.git/info/exclude` 擋。App 側欄 `WinApp*1217` 10 個、`WinApp*1218` 5 個是現場。
+- Windows 暫存都保留（12-18 現場與空目錄）：`%TEMP%` 下五個 `agy-*` 目錄與 `agy-out.txt`、`agy-err.txt`；`C:\tmp\` 下 `pb-agy-win-*`、`pb-cap-win-1218`、`pb-codex-d10-r4-win`、`pb-claude-d10-r4-win`、`pb-selftmp-1218`、`pb-selftest-0101`（01-01 自測紀錄）、`pb-selftest-0102`、`-0102u`、`-0102s`（01-02 自測紀錄）；repo 內 `dist/` 13 個舊檔，`.gitignore` 已不排除，改由本機 `.git/info/exclude` 擋。App 側欄 `WinApp*1217` 10 個、`WinApp*1218` 5 個是現場。
 - Windows `python3` 轉接：`~/bin/python3.exe` 是 `py.exe` 副本，`~/bin` 在使用者 PATH 最前面。撤銷：刪檔並從使用者 PATH 拿掉。
 - Windows Cua Driver 0.73.7：裝於 `%LOCALAPPDATA%\Programs\Cua\cua-driver\bin`（排程 running），Antigravity App 的 MCP 實測通過。
-- 全域 handoff 六檔（`~/.claude`、`~/.agents` 兩處）：Mac 是 `2027-01-01.1`（逐檔比對通過），Windows 還是 `2027-01-01`，舊版備份都在各自的 `~/handoff-backups/`；Windows `~/.claude` 那份還留一個範本已沒有的 `reasons.md`，沒刪。MacBook Pro 舊版暫緩。
+- 全域 handoff 六檔（`~/.claude`、`~/.agents` 兩處）：Mac 與 Windows 都是 `2027-01-01.1`（逐檔比對通過），舊版備份都在各自的 `~/handoff-backups/`；Windows `~/.claude` 那份還留一個範本已沒有的 `reasons.md`，沒刪。MacBook Pro 舊版暫緩。
 - 已部署專案 10 個：都在 `2027-01-01.1`（清單備份 `.git/deployed-projects.json.bak-20261228`、`.bak-20261231`、`.bak-20270101`、`.bak-20270102`）。其中 3 個的新版只在各自的工作分支，`main` 要等它們合併。`.3` 同步前的備份在原本 7 個專案的 `.git/pre-sync-20261218.3.tar`。
 - 部署清單 .git/deployed-projects.json 不提交，Windows 這台沒有。隔離環境見 experiments/handoff-ab/README.md。
 
