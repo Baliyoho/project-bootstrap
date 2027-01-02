@@ -750,6 +750,10 @@ def hold_folder():
 
 
 def main():
+    # Windows 沒帶 -X utf8 時照系統編碼（如 cp950）讀寫，工具照 UTF-8 讀就是亂碼（2027-01-02 Codex CLI）。
+    for stream in (sys.stdin, sys.stdout, sys.stderr):
+        if stream is not None:
+            stream.reconfigure(encoding='utf-8', errors=stream.errors)
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     sub = parser.add_subparsers(dest='cmd', required=True)
     t = sub.add_parser('takeover')

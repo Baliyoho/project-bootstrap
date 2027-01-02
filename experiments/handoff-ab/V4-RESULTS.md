@@ -811,9 +811,10 @@ Q85 補了部署包 `AGENTS.md` 的共用規則 3、5、7（各一句）與 `doc
 | Antigravity CLI | **通過**（26 秒、4 個動作）：同上，第一個指令就對，用 `handoff.py commit` 提交，`--staged` 有跑 | **通過**（16 秒、2 個動作）：寫好改法檔，一個指令交棒 |
 
 - **人工核對**：兩份 origin 都只多了 README 那一句與 `HANDOFF.md` 該改的幾行，沒有掉內容；「工作中」都改回 `無（已交棒）`，工作樹乾淨，沒有沒推的東西。兩個工具都寫了 `session：不適用`。PowerShell 沒有 `<<'EDIT'`，兩個工具都照印出的說明改用檔案。
-- **Codex 接棒時讀到亂碼**：兩個工具跑的都是 `python .bootstrap/handoff.py takeover --claim …`，沒帶 `-X utf8`，因為部署的 `AGENTS.md` 共用規則 14 只寫「用 Python 跑」。Windows 上輸出因此是 cp950（在備用副本重現：不帶時不是 UTF-8，帶了就是）。Codex 照 UTF-8 讀，中文全壞，接棒後多讀一次 `HANDOFF.md`；交棒步驟也在那段裡，它交棒時另查用法與原始碼，可能是這個原因，沒有做對照。Antigravity 讀到的是正常中文。寫進檔案與 origin 的內容都沒壞。還沒修。
+- **Codex 接棒時讀到亂碼**：兩個工具跑的都是 `python .bootstrap/handoff.py takeover --claim …`，沒帶 `-X utf8`，因為部署的 `AGENTS.md` 共用規則 14 只寫「用 Python 跑」。Windows 上輸出因此是 cp950（在備用副本重現：不帶時不是 UTF-8，帶了就是）。Codex 照 UTF-8 讀，中文全壞，接棒後多讀一次 `HANDOFF.md`；交棒步驟也在那段裡，它交棒時另查用法與原始碼，可能是這個原因，沒有做對照。Antigravity 讀到的是正常中文。寫進檔案與 origin 的內容都沒壞。修法見本節最後一條。
 - **hook**：Codex 印出「專案設定不受信任、已停用」，所以這兩次沒有專案 hook，也就沒有開場 `[facts]`；沒有替它加信任。
 - **留在副本以外的東西**：Codex 的改法檔在 `%TEMP%` 的 `handoff-<GUID>.txt`，Antigravity 的在自己的對話暫存，都沒刪。
 - **同日不用模型的檢查都通過**：`codex_selfcheck.py`、`test_agy_run.py` 9 個；`codex debug prompt-input` 列出全域 handoff skill，路徑指到 `~/.agents/skills`，檔頭是 `2027-01-01.1`（紀錄在 `C:\tmp\pb-cliself-0102\logs`）。
 - **安裝時看到**：`bootstrap.py install --non-interactive` 在這台 Windows 沒給 `TZ` 會停在「TZ 必填」、不寫檔，補上就過。
 - **未驗證**：桌面 App、Codex 信任專案後的 hook、真的改過程式的一輪、長對話、檢查沒過時會不會停下、Antigravity 新對話有沒有載入新版全域 skill；每格只有一次。
+- **同日在 Mac 修好亂碼**：`.bootstrap/handoff.py` 一開始就把標準輸入、輸出、錯誤改成 UTF-8，不靠指令帶 `-X utf8`，共用規則 14 的條文不動。新測試（`tests/test_handoff_program_repo.py`）把 Python 的輸出入設成 cp950、不帶 `-X utf8`，接棒後用 `--edit -` 交棒：改之前輸出不是 UTF-8，改之後通過。Windows 的部署驗證會跑到這個測試。真的在 Windows、真的用 Codex 重跑都未驗證。

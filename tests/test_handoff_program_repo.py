@@ -106,6 +106,22 @@ class HandoffProgramTests(unittest.TestCase):
         self.assertEqual(self.calls(), ['verify_state.py ', 'check_system.py --quiet'])
         self.assertEqual(self.origin_busy(), ['- **工作中**：無（已交棒）'])
 
+    def test_output_and_edit_input_are_utf8_without_the_utf8_flag(self):
+        """Codex 在 Windows 沒帶 -X utf8 就跑，接棒印出的中文成了 cp950 亂碼（2027-01-02）：不帶也要照 UTF-8 讀寫。"""
+        env = dict(self.env, PYTHONUTF8='0', PYTHONIOENCODING='cp950')
+
+        def run(*args, given=''):
+            done = subprocess.run([sys.executable, str(self.work / '.bootstrap/handoff.py'), *args], cwd=self.work,
+                                  env=env, capture_output=True, input=given.encode('utf-8'))
+            said = done.stdout.decode('utf-8')      # 不是 UTF-8 就在這裡失敗
+            self.assertEqual(done.returncode, 0, said + done.stderr.decode('utf-8', 'replace'))
+            return said
+
+        self.assertIn('**工作中**：無（已交棒）', run('takeover', '--claim', ME))
+        run('handoff', '--claim', ME, '-m', 'chore: 交棒', '--edit', '-',
+            given='@@ 加 - **工作分支**\n- 备註：寫得進 cp950 沒有的字\n')
+        self.assertIn('- 备註：寫得進 cp950 沒有的字', self.git(self.work, 'show', 'origin/main:HANDOFF.md'))
+
     def test_takeover_dirty_or_wrong_branch_skips_checks_and_claim(self):
         (self.work / 'note.txt').write_text('x', encoding='utf-8')
         done = self.run_tool('takeover', '--claim', ME)
