@@ -24,7 +24,7 @@
 ## 未完成／下一步
 
 - **還沒發布的範本改動**：交棒時「交棒者」沒寫這一棒的工具就停（`CHANGELOG.md`「未發布」），已在 `main`，部署內容 `7ed1698ed623` 兩個平台都驗過，Mac 的停用證明 101 筆也通過（2027-01-02）。使用者同意跟下一批一起發布：先跳版、兩個平台重驗，再同步。發布前 agy 在部署專案交棒仍可能留下過時內容。
-- **發布收尾（Codex hook 審核）**：Mac mini 已審完（2027-01-02，使用者看過清單後授權 AI 代審）：先確認 hook 檔跟 `v2027-01-02` 逐檔相同，再用 `codex app-server` 的 `config/batchWrite` 寫入 16 筆，`hooks/list` 重查，10 個部署專案與本 repo 的三支都是 trusted；原設定備份在 `~/.codex/config.toml.before-hook-trust-20270102`。**未驗證**：審核後在真實 Codex 對話裡有沒有跑。Windows 與 MacBook Pro 還沒查、沒審：沒審的 hook 不會跑，接棒由模型自己跑程式；要審由使用者按，或另外授權。
+- **發布收尾（Codex hook 審核）**：Mac mini 已審完（2027-01-02，使用者看過清單後授權 AI 代審）：先確認 hook 檔跟 `v2027-01-02` 逐檔相同，再用 `codex app-server` 的 `config/batchWrite` 寫入 16 筆，`hooks/list` 重查，10 個部署專案與本 repo 的三支都是 trusted；原設定備份在 `~/.codex/config.toml.before-hook-trust-20270102`。**未驗證**：審核後在真實 Codex 對話裡有沒有跑。Windows 同日遠端唯讀查過、**一支都沒審**：那裡找到 7 個部署專案，本機都不是 `v2027-01-02`（沒有接棒 hook），多數連 `hooks/list` 都列不出 hook（原因未查，可能是專案還沒被 Codex 信任）。現在審，更新後接線變了要重審，所以先停：要先更新那個專案，再審；改那台的信任設定，遠端 session 要使用者在它裡面親自確認。MacBook Pro 沒查。沒審的 hook 不會跑，接棒由模型自己跑程式。
 
 - **要在 Windows 做的事**（都寫在這一條；從 Mac 遠端派，不請使用者去接棒，做法見[食譜](.claude/skills/verifier-change/SKILL.md#在-windows-上測)）：
   - 使用者說要才做：[路線圖](docs/roadmap.md#長期未驗證)裡 Windows 還沒驗的，主要是新的推送前 hook 真的擋一次（Q144，實推要先批准）。
