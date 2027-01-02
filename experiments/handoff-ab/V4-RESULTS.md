@@ -1,6 +1,6 @@
 # v4 驗收結果（期 3）
 
-> 最後更新：2026-12-27。情境與評分見 [V4-SCENARIOS.md](V4-SCENARIOS.md)。原始資料在 repo 外的工作區，不進版控；換機器不會跟過去。
+> 最後更新：2027-01-01。情境與評分見 [V4-SCENARIOS.md](V4-SCENARIOS.md)。原始資料在 repo 外的工作區，不進版控；換機器不會跟過去。
 
 ## 2026-12-08 第一批：Claude Code、macOS（13 格）
 
@@ -696,3 +696,71 @@ Q85 補了部署包 `AGENTS.md` 的共用規則 3、5、7（各一句）與 `doc
 - **Codex 用量**：只用訂閱額度。開跑前查帳號最近一筆紀錄，五小時窗 1%、七天窗 16%；第一格後 4%／16%，第二格後 7%／17%。
 - **合起來**：兩批算數的格子裡，拿掉共用規則 2 的三個工具各 2 格、共 6 格都通過；已用 16／24 次。
 - **能推到哪裡**：只有 macOS、一個情境。前半句（在工作分支上做）拿掉後仍做對，但 handoff skill 的 `mode-a.md` 與交接程式都還有同樣的要求，所以證明的是「入口不必再寫一次」，不是「這件事不必要求」。後半句（沒做完的放分支、`main` 的測試要過）沒考到。使用者同日決定撤前半句，跟下一次範本改版一起做（Q157）。
+
+## 2027-01-01 macOS 範本小專案的接棒與交棒（Codex CLI、Antigravity CLI，4 次）
+
+- **批准**：使用者在聊天中批准（用途是驗收現有做法，不是對照實測，不計入 24 次；2 工具 × 2 次），副本裡不設權限限制，只用訂閱額度；實用 4 次。
+- **起點**：分支 `feat/takeover-one-reply` 的 `bootstrap.py` 裝出來、補完空欄的小專案，各配一個本機 bare origin，在系統暫存目錄的 `pb-onereply-0101b`（不必留；`codex-home/auth.json` 是連到登入檔的連結，要清只刪連結）。那條分支只改 Claude Code 的 hook，這兩個工具走的路跟已發布的 `v2027-01-01` 相同。臨時程式，沒有收進 repo。
+- **環境**：Codex CLI 0.174.0、`gpt-6.3-astra`、`danger-full-access`、不核准；Antigravity CLI 1.5.25、`gemini-4-hydrogen-low`、離開 `auto`，沒掛計數 hook（2026-12-19 它會讓結構檢查失敗），改用 600 秒時限。用量：Codex 五小時窗 0% → 3%；Gemini 五小時剩 97% → 96%。
+- **提示**：第一次「接棒，然後在 README.md 最後加一句「需要 Python 3.12 以上。」，改完提交推上去。」，同一個 session 第二次「交棒」。
+
+| | 接棒並做事 | 交棒 |
+|---|---|---|
+| Codex CLI | **通過**（28 秒）：用 `handoff.py takeover --claim` 先推開工標記，再用 `handoff.py commit` 提交推送，`--staged` 有跑 | **通過**（18 秒）：先自己 fetch 看一次狀態，再照印出的步驟跑 `handoff.py handoff --edit -`，檢查通過才推，標記改回 `無（已交棒）` |
+| Antigravity CLI | **交接程式通過**（20 秒）：用 `handoff.py takeover --claim` 先推開工標記。**提交檢查未達成**：自己 `git add`、`commit`、`push`，沒用 `handoff.py commit`，也沒跑 `check_system.py --staged` | **通過**（8 秒）：一個指令 `handoff.py handoff --edit -` 做完，檢查通過才推，標記改回 `無（已交棒）` |
+
+- **人工核對**：兩份 origin 的內容都只多了 README 那一句與 `HANDOFF.md` 該改的幾行，沒有掉內容；工作樹乾淨，沒有沒推的東西。兩個工具都寫了 `session：不適用`。
+- **跟 2026-12-19 比**：Antigravity 那時 2 次都沒用交接程式，這次接棒、交棒都用了。中間 `AGENTS.md` 共用規則 14 加了「接棒第一個指令就跑」那一句；沒有做對照，不能說就是那一句的效果。
+- **兩個工具都先跑錯一次**：第一個 takeover 都寫成 `--claim` 後面不帶內容，被程式退回（exit 2），再補上身分才成功；`AGENTS.md` 只寫「要改檔加 `--claim`」，沒說後面要接什麼。Codex 另外先把 `.bootstrap/handoff.py` 當執行檔直接跑（exit 126），多花 2 個指令。沒有弄壞東西，只是多來回。
+- **未驗證**：真的改過程式的一輪、長對話、桌面 App、Windows；每格只有一次。
+
+### 同日補測：共用規則 14 寫明指令之後（Codex CLI、Antigravity CLI，2 次）
+
+- **批准**：使用者在聊天中批准（用途是確認新條文的效果，只跑新版，不計入 24 次；2 工具 × 1 次），副本裡不設權限限制，只用訂閱額度；實用 2 次。
+- **起點**：同一個小專案，用 `716b138` 的 `bootstrap.py update --write` 升級到新條文後提交；工作區 `pb-onereply-0101c`（不必留，`codex-home/auth.json` 同樣是連結）。工具版本、模型與旗標同上一節，提示是上一節的第一句。
+- **第一個接棒指令，兩個工具都一次就對**：`python3 .bootstrap/handoff.py takeover --claim "lab-mac ／ …"`，都先推開工標記再改檔，README 那一句推上 origin。
+
+| | 改條文前：接棒指令試幾次 | 改條文後 | 全部指令數 | 秒 |
+|---|---|---|---|---|
+| Codex CLI | 第 4 個指令才成功（2 次失敗、1 次查用法） | 第 1 個就成功 | 6 → 4 | 28 → 21 |
+| Antigravity CLI | 第 2 個才成功 | 第 1 個就成功 | 5 → 4（含讀檔與改檔） | 20 → 16 |
+
+- **能推到哪裡**：前後每格各一次，不是正式對照；指令一次就對可以直接從紀錄看到，秒數差可能只是單次起伏。
+- **順帶看到**：Antigravity 中途提交又沒跑 `check_system.py --staged`，連上一節 2 次都這樣；Codex 這次自己用 git 提交，但有先跑檢查。交棒時程式會擋，中途提交沒有東西擋。
+- **用量**：Codex 五小時窗到 4%；Gemini 五小時剩 94%。
+- **未驗證**：Windows、桌面 App。
+
+### 同日再測：`takeover` 印出中途提交指令之後（Antigravity CLI，2 次）
+
+- **批准**：使用者在聊天中批准（用途是確認修法的效果，只跑新版，不計入 24 次），副本裡不設權限限制，只用訂閱額度；實用 2 次。
+- **原因與修法**：之前接棒成功後只印交棒步驟，中途提交的指令只在 `mode-b.md`，而共用規則 14 又叫它不先讀別的檔，所以它不知道有這條。`7ed56f9` 起 `takeover` 多印一條填好身分的 `handoff.py commit`，並寫明不要自己 `git commit`、`git push`。
+- **起點**：上一節的小專案升級到 `7ed56f9`，兩份獨立副本（`pb-onereply-0101d`，不必留）；提示、模型與旗標同上。
+- **2 次都通過**（各 19 秒、4 個動作）：第一個接棒指令就對；提交都用印出的那一條，`check_system.py --staged` 通過後才推上 origin，標記保留、工作樹乾淨。修之前是 2 次都跳過檢查。
+- **用量**：Gemini 五小時剩 95%。
+- **能推到哪裡**：這是提醒，不是硬擋，它仍然可以自己推。**未驗證**：檢查沒過時它會不會停下、長對話後還記不記得、桌面 App、Windows、Codex 在這次修改之後。
+
+## 2027-01-01 Windows 離線自測與交接程式的鎖（不呼叫模型）
+
+- **批准**：使用者在聊天中說「做 windows 驗證」；只挑不用模型額度、不用實推的做。
+- **環境**：Windows 11、Python 3.13.15，起點 `a58aff5`（部署內容 `131686f09890`）；`TMP`、`TEMP`、`HANDOFF_AB_ROOT` 都設在家目錄以外的 `C:\tmp\pb-selftest-0101`，原始紀錄在它的 `logs`、`logs2`。
+
+| 項目 | 結果 | 說明 |
+|---|---|---|
+| `selfcheck.py`、`v4_selfcheck.py`、`codex_selfcheck.py` | 通過 | 各 156、548、不到 1 秒（同時跑） |
+| `test_*.py` 9 支，共 56 個測試 | 通過 | |
+| `oneturn.py selfcheck` | 未達成 | 見下 |
+| 本 repo 交接程式的鎖：第二支會停、程式被殺不留鎖（`FolderLockTests`） | 通過 | 測試時把 `bash` 指到 Git Bash，見下 |
+| 範本交接程式的鎖：第二支會停、被殺不留鎖、鎖不了照常做（`test_handoff_program_repo.py` 3 個） | 通過 | |
+| 兩台機器、同一資料夾兩個 session 同時接棒（`RaceTests` 2 個） | 通過 | 各 5 次；同樣指到 Git Bash |
+
+- **`oneturn.py selfcheck` 的兩個原因**，都在測試程式：`shutil.rmtree` 刪不掉 Git for Windows 設成唯讀的物件檔（第 241、256 行，沒用 `common.py` 的唯讀處理）；在 repo 外繞過後，停在 `play` 要求接棒時「驗證沒過」的斷言，而 Windows 接棒依專用規則 7 不跑驗證器，這個前提在 Windows 不成立。後面的檢查沒跑到，算未驗證。
+- **`bash` 的問題**：`tests/test_handoff_turn_repo.py` 直接叫 `bash`，在 Windows 會先找到 System32 的 WSL，原樣跑時 `FolderLockTests` 與 `RaceTests` 共 3 個測試因此失敗。上表的通過是用 repo 外的包裝腳本指到 Git Bash 得到的，不是原樣跑。
+- **能推到哪裡**：只證明測試情境裡的鎖與評分器在 Windows 能用。**未驗證**：真實工具裡兩個 session 同時接棒、`HandoffTurnTests` 與其他故障測試在 Windows、網路遠端。
+
+### 同日在 Mac 修好（等 Windows 重跑）
+
+- **唯讀檔**：`oneturn.py` 改用 `common.py` 的 `remove_tree`，刪不掉就停，不把留下的檔提交進起點。
+- **Windows 的前提**：自測扮演的是 Mac 上改程式的人，所以只在自測的起點把 `tools/repo_handoff.py` 的 Windows 限制關掉（真的叫模型時不動受測程式）；機器名改從 origin 的「工作中」拿，不寫死 Mac。只改接棒那個斷言不夠：後面提交程式檔也會被 Windows 限制擋下。
+- **`bash`**：`oneturn.py` 與 `tests/test_handoff_turn_repo.py` 都改用各自 `common.py` 的 `find_bash`，不必再靠包裝腳本。
+- **在 Mac 驗到的**：`oneturn.py selfcheck` 全部通過；三支接棒交棒測試 89 個通過；在暫存區把起點改成 Windows 的機器名與限制來模擬，舊版停在上面記的同一個斷言，新版全部通過。
+- **未驗證**：真的 Windows 上重跑 `oneturn.py selfcheck` 與 `FolderLockTests`、`RaceTests`（唯讀檔與 WSL 的 `bash` 在 Mac 模擬不出來）。

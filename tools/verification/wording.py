@@ -582,7 +582,7 @@ SHARED_MUST = (
     '## 共用制度', '### 協作目標', '### 環境事實', '### 共用規則',
     '本機的檔案可能是舊的', '唯一的訊號是 origin 上 `HANDOFF.md` 的「工作中」那一行',
     '`[facts]`', '開場 `[facts]` 有不正常的值、程式停下，或有沒做完的工作要收，才讀', '.bootstrap/handoff/',
-    '接棒第一個指令就跑 `.bootstrap/handoff.py takeover`', '即授權 `.bootstrap/hooks/handoff-turn.sh` 推標記、改名、結束該輪',
+    '接棒第一個指令用 Python 跑 `.bootstrap/handoff.py takeover`', '`--claim "機器 ／ 工具 ／ session 名"`', '即授權 `.bootstrap/hooks/handoff-turn.sh` 推標記、改名、結束該輪',
     'session 命名：工具能改名才做',
     '要先推成你自己', '推不上去就不算', '只讀、只回答問題的 session 不寫',
     '把分支名寫進 `HANDOFF.md` 的「工作分支」', '`main` 上的測試要一直是過的',

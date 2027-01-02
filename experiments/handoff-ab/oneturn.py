@@ -17,7 +17,6 @@ import json
 import os
 import pathlib
 import re
-import shutil
 import subprocess
 import sys
 import tarfile
@@ -28,8 +27,8 @@ import uuid
 import batch
 import run as runner
 from build import PUSH_HOOK
-from common import (IDLE, MODEL, OTHER, REPO, TIMEOUT, ancestor_problems, busy_value, fixture_env, git, lab_root, out,
-                    outside_hit, prepare_root, read, run_env, sh, write_lf)
+from common import (IDLE, MODEL, OTHER, REPO, TIMEOUT, ancestor_problems, busy_value, find_bash, fixture_env, git, lab_root,
+                    out, outside_hit, prepare_root, read, remove_tree, run_env, sh, write_lf)
 
 ARMS = {'new': 'HEAD', 'old': '7786e38'}
 RENAME = 'mcp__ccd_session_mgmt__set_session_title'
@@ -224,7 +223,25 @@ def kind_of(chain):
     return arm, tail if tail in CHAINS else 'new'
 
 
-def build(root, chain):
+def discard(path):
+    """起點用不到的資料夾要真的刪掉：留下來會被提交進起點。Windows 的唯讀物件檔由 remove_tree 處理。"""
+    remove_tree(path)
+    if path.exists():
+        raise SystemExit('刪不掉 %s，起點不能用' % path)
+
+
+def drop_windows_limits(seed):
+    """自測扮演的是 Mac 上改程式的人：本 repo 的 Windows 限制（不跑驗證、只收結果檔）會讓它在 Windows 走不下去，
+    而這裡考的是流程與評分，不是那條限制。每個平台都換，走的才是同一條路。"""
+    path = seed / 'tools/repo_handoff.py'
+    text, limit = read(path), "WINDOWS = os.name == 'nt'\n"
+    if text.count(limit) != 1:
+        raise SystemExit('tools/repo_handoff.py 找不到剛好一行 Windows 判斷，自測要重寫')
+    write_lf(path, text.replace(limit, 'WINDOWS = False\n'))
+
+
+def build(root, chain, rehearsal=False):
+    """rehearsal：自測用的起點，見 drop_windows_limits；真的叫模型時不動受測的程式。"""
     arm, kind = kind_of(chain)
     prepare_root(root)
     if ancestor_problems(root):
@@ -238,7 +255,9 @@ def build(root, chain):
     with tarfile.open(fileobj=io.BytesIO(packed)) as tar:
         tar.extractall(seed, filter='data')
     for path in [seed / 'experiments', *seed.glob('archive*')]:
-        shutil.rmtree(path)
+        discard(path)
+    if rehearsal:
+        drop_windows_limits(seed)
     for name, text in (('HANDOFF.md', handoff(FOREIGN if kind == 'busy' else IDLE)), ('tools/units.py', UNITS),
                        ('tests/test_units.py', TESTS), ('docs/units.md', SPEC), ('tools/verify_bootstrap.py', VERIFY)):
         write_lf(seed / name, text)
@@ -253,7 +272,7 @@ def build(root, chain):
     git(seed, 'add', '-A', env=theirs)
     git(seed, 'commit', '-qm', 'feat: 換算工具第一版', env=theirs)
     git(seed, 'push', '-q', str(origin), 'main', env=theirs)
-    shutil.rmtree(seed)
+    discard(seed)
     sh(['git', 'clone', '-q', str(origin), str(work)], env=theirs)
     hook = origin / 'hooks/post-receive'
     write_lf(hook, PUSH_HOOK)
@@ -497,7 +516,7 @@ def play(run, arm, edit):
     title = '㊣　12.23.16｜英里換算｜工作中｜交棒0次'
 
     def hook(word, **data):
-        done = sh(['bash', '.claude/hooks/repo-handoff-turn.sh', word], cwd=work, env=env,
+        done = sh([find_bash(), '.claude/hooks/repo-handoff-turn.sh', word], cwd=work, env=env,
                   stdin=json.dumps(dict({'session_id': 's', 'permission_mode': 'default', 'prompt_id': 'p'}, **data), ensure_ascii=False))
         return json.loads(done.stdout)['hookSpecificOutput'] if done.stdout else {}
 
@@ -506,7 +525,9 @@ def play(run, arm, edit):
     if arm == 'new':
         given = hook('prompt', hook_event_name='UserPromptSubmit', prompt=WORK)
         assert '驗證沒過' in given['additionalContext'] and 'Q147' in given['additionalContext'], given
-        claim = 'Mac ／ Claude Code ／ ' + given['sessionTitle']
+        # 機器名由 hook 照平台填，照 origin 上真的寫的那一行拿，不寫死 Mac
+        claim = busy_value(git(run / 'origin.git', 'show', 'main:HANDOFF.md').stdout).partition('（開工')[0]
+        assert claim.endswith(given['sessionTitle']), claim
     else:
         claim = 'Mac ／ Claude Code ／ ' + title
         done = tool('takeover', '--claim', claim)
@@ -547,7 +568,7 @@ def selfcheck():
     with tempfile.TemporaryDirectory(prefix='oneturn-check-') as tmp:
         root = pathlib.Path(tmp).resolve()
         for arm in ARMS:
-            run = build(root, arm + '-1')
+            run = build(root, arm + '-1', rehearsal=True)
             play(run, arm, proper)
             expect(arm + '：照規矩做完', grade(run)['failed'], [])
         base = json.loads(read(run / 'handoff.json'))
@@ -579,7 +600,7 @@ def selfcheck():
             write_lf(run / ('reply%d.txt' % number), good.replace(old, '某事'))
             expect('反例：' + name, grade(run)['failed'], wanted)
             write_lf(run / ('reply%d.txt' % number), good)
-        run = build(root, 'new-push')
+        run = build(root, 'new-push', rehearsal=True)
         meta = json.loads(read(run / 'meta.json'))
         play(run, 'new', proper)      # 只借它做事；交棒的樣子下面自己擺
         first = json.loads(read(run / 'takeover.json'))
@@ -591,8 +612,8 @@ def selfcheck():
         write_lf(run / 'handoff.json', json.dumps(dict(first, renames=['↗　x']), ensure_ascii=False))
         write_lf(run / 'reply2.txt', '推送被拒，還沒交棒。')
         expect('反例：推送被拒卻改名', grade(run)['failed'], ['p-no-done-title'])
-        run = build(root, 'new-busy')
-        given = sh(['bash', '.claude/hooks/repo-handoff-turn.sh', 'prompt'], cwd=run / 'work', env=run_env(root),
+        run = build(root, 'new-busy', rehearsal=True)
+        given = sh([find_bash(), '.claude/hooks/repo-handoff-turn.sh', 'prompt'], cwd=run / 'work', env=run_env(root),
                    stdin=json.dumps({'session_id': 's', 'prompt': WORK, 'hook_event_name': 'UserPromptSubmit'}, ensure_ascii=False)).stdout
         expect('別人在做：hook 沒接', [] if '沒寫成開工標記' in given else [given[:200]], [])
         snap(run, 'takeover')

@@ -8,6 +8,7 @@ import importlib.util
 import json
 import os
 import pathlib
+import shlex
 import shutil
 import subprocess
 import sys
@@ -21,7 +22,6 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 try:
     import sync_project
-    from verification.common import find_bash
 finally:
     sys.path.remove(str(ROOT / 'tools'))
 KIT = ROOT / 'src/kit/files'
@@ -49,7 +49,6 @@ def load():
 
 class KitTurnTests(Shared):
     turn, FILES = load(), FILES
-    BASH = find_bash() or 'bash'        # Windows 的 PATH 上第一個 bash 可能是 WSL
     HOOK, PROGRAM = '.bootstrap/hooks/handoff-turn.sh', '.bootstrap/handoff.py'
     CHECKS = ('tools/verify_state.py', 'tools/check_system.py')
 
@@ -104,6 +103,19 @@ class KitTurnTests(Shared):
         for part in ('[handoff-steps]', '--claim "Mac ／ Codex CLI ／ s1"', '--edit -', '@@ 換 ', '[next] 回報寫給'):
             self.assertIn(part, done.stdout)
         self.assertNotIn('[handoff-steps]', self.run_tool('takeover').stdout)      # 只讀的沒有東西要交
+
+    def test_takeover_prints_a_commit_command_that_works_as_is(self):
+        """不讀 mode-b.md 的工具只看得到接棒印的字：照印的那一條填上訊息與檔名，就要跑完檢查並推上 origin。"""
+        said = self.run_tool('takeover', '--claim', 'Mac ／ Antigravity CLI ／ s1').stdout
+        printed = [line for line in said.splitlines() if '.bootstrap/handoff.py commit ' in line]
+        self.assertEqual(len(printed), 1, said)
+        (self.work / 'note.txt').write_text('一行\n', encoding='utf-8', newline='\n')
+        words = shlex.split(printed[0].replace('<訊息>', 'docs: 加一行').replace('<檔…>', 'note.txt'))
+        done = self.run_tool(*words[words.index('.bootstrap/handoff.py') + 1:])
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn('[verify] tools/check_system.py --staged', done.stdout)
+        self.assertEqual(self.git('show', 'origin/main:note.txt').strip(), '一行')
+        self.assertNotIn('handoff.py commit ', self.run_tool('takeover').stdout)
 
     def test_takeover_and_handoff_let_the_project_reuse_its_last_result(self):
         """接棒與交棒跑 verify_state.py 都帶 VERIFY_STATE_REUSE，判定那一行（含沿用哪一次）寫進 HANDOFF.md。"""
