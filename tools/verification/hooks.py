@@ -517,30 +517,32 @@ def step_version_check(work):
 REPO_START_HOOK = '.claude/hooks/repo-git-check.sh'
 REPO_PRE_PUSH_HOOK = '.claude/hooks/repo-pre-push.sh'
 REPO_AG_WRAP = '.claude/hooks/repo-ag-wrap.sh'
-# 接棒與交棒的 hook（AGENTS.md 例外 5）只接在 Claude Code：事件 → (matcher, 給腳本的參數)。
+# 接棒與交棒的 hook（AGENTS.md 例外 5）：事件 → (matcher, 給腳本的參數)。Codex 與 Antigravity 只接接棒。
 REPO_TURN_HOOK = '.claude/hooks/repo-handoff-turn.sh'
 REPO_TURN_WIRING = {
     'UserPromptSubmit': (None, 'prompt'),
     'PreToolUse': ('mcp__ccd_session_mgmt__set_session_title', 'title'),
     'PostToolUse': ('mcp__ccd_session_mgmt__set_session_title', 'title'),
 }
+CODEX_TURN = {'UserPromptSubmit': (None, 'prompt codex')}
+TURN_SECONDS = 180          # 接棒要 fetch、驗證、推送；給工具預設的 30 秒會被中途砍掉
 REPO_CODEX_RULES = '.codex/rules/handoff.rules'
 REPO_WIRING = ('.claude/settings.json', '.codex/hooks.json', '.agents/hooks.json')
 
 
-def split_turn_hooks(rel, hooks):
-    """把接棒交棒的 hook 從 Claude Code 的接線拿出來單獨核對；→ (問題清單, 剩下的接線)。
+def split_turn_hooks(rel, hooks, wanted):
+    """把接棒交棒的 hook 從接線拿出來，照 wanted 單獨核對；→ (問題清單, 剩下的接線)。
 
     少接一個不會報錯，只會靜靜退回多回話的流程；matcher 或參數錯會讓「推上後才改名」的守門失效。"""
     problems, rest = [], {}
     for event, groups in hooks.items():
         mine = [g for g in groups or [] if REPO_TURN_HOOK in json.dumps(g.get('hooks') or [])]
         others = [g for g in groups or [] if g not in mine]
-        if others or event not in REPO_TURN_WIRING:
+        if others or event not in wanted:
             rest[event] = others
-        if mine and event not in REPO_TURN_WIRING:
+        if mine and event not in wanted:
             problems.append('%s 的 %s 不該接 %s' % (rel, event, REPO_TURN_HOOK))
-    for event, (matcher, word) in REPO_TURN_WIRING.items():
+    for event, (matcher, word) in wanted.items():
         mine = [g for g in hooks.get(event) or [] if REPO_TURN_HOOK in json.dumps(g.get('hooks') or [])]
         if len(mine) != 1 or mine[0].get('matcher') != matcher or len(mine[0]['hooks']) != 1 \
                 or not (mine[0]['hooks'][0].get('command') or '').endswith('%s" %s' % (REPO_TURN_HOOK, word)):
@@ -553,8 +555,8 @@ def repo_wiring_problems(root):
 
     這三份指向本 repo 自己的 `repo-*.sh`，跟範本的接線只是長得像，沒有 `source:` 標記、
     落後偵測看不到，這一項是唯一的守門人。SessionStart 只能指向 `repo-git-check.sh`、
-    PreToolUse 只能指向 `repo-pre-push.sh`，其他事件一律拒絕，只有 Claude Code 另接接棒交棒的
-    `repo-handoff-turn.sh`（split_turn_hooks）；被 sync_project.py 改成指向
+    PreToolUse 只能指向 `repo-pre-push.sh`，接棒交棒的 `repo-handoff-turn.sh` 另外核對
+    （split_turn_hooks；Antigravity 是 PreInvocation），其他事件一律拒絕；被 sync_project.py 改成指向
     不存在的 `git-freshness.sh`／`pre-push-handoff.sh`／`ag-wrap.sh` 時，開場檢查會靜默失效。
     """
     problems, present = [], []
@@ -580,10 +582,16 @@ def repo_wiring_problems(root):
             if not isinstance(group, dict) or group.get('enabled') is not True:
                 problems.append('%s 缺 enabled=true 的 project-handoff 群組' % rel)
                 continue
-            extra_events = sorted(set(group) - {'enabled', 'SessionStart', 'PreToolUse'})
+            extra_events = sorted(set(group) - {'enabled', 'SessionStart', 'PreToolUse', 'PreInvocation'})
             if extra_events:
-                problems.append('%s 接了 %s，但這個 repo 只允許 SessionStart＋PreToolUse'
+                problems.append('%s 接了 %s，但這個 repo 只允許 SessionStart＋PreToolUse＋PreInvocation'
                                 % (rel, '、'.join(extra_events)))
+            turns = group.get('PreInvocation')
+            if not isinstance(turns, list) or len(turns) != 1 or not isinstance(turns[0], dict) \
+                    or not (turns[0].get('command') or '').endswith('%s repo-handoff-turn.sh' % REPO_AG_WRAP) \
+                    or turns[0].get('timeout') != TURN_SECONDS:
+                problems.append('%s 的 PreInvocation 沒有剛好一支經 %s 接 repo-handoff-turn.sh（timeout %d）'
+                                % (rel, REPO_AG_WRAP, TURN_SECONDS))
             starts = group.get('SessionStart')
             if not isinstance(starts, list) or not starts:
                 problems.append('%s 沒接 SessionStart' % rel)
@@ -606,9 +614,8 @@ def repo_wiring_problems(root):
                         problems.append('%s 的 PreToolUse 沒有都經 %s 指向 repo-pre-push.sh' % (rel, REPO_AG_WRAP))
             continue
         hooks = data.get('hooks', {})
-        if rel == '.claude/settings.json':
-            wrong, hooks = split_turn_hooks(rel, hooks)
-            problems += wrong
+        wrong, hooks = split_turn_hooks(rel, hooks, REPO_TURN_WIRING if rel == '.claude/settings.json' else CODEX_TURN)
+        problems += wrong
         for event, groups in hooks.items():
             commands = [h.get('command', '') + ' ' + h.get('commandWindows', '')
                         for g in (groups or []) for h in (g.get('hooks') or [])]
@@ -679,8 +686,11 @@ def step_repo_pre_push(dest, tmp):
         '沒接接棒的 UserPromptSubmit': {'.claude/settings.json': lambda d: d['hooks'].pop('UserPromptSubmit')},
         '改名守門的 matcher 錯': {'.claude/settings.json': lambda d: d['hooks']['PreToolUse'][-1].update(matcher='Bash')},
         '接棒的 hook 接到別的事件': {'.claude/settings.json': lambda d: d['hooks'].update(Stop=d['hooks']['UserPromptSubmit'])},
-        'Codex 也接接棒的 hook': {'.codex/hooks.json': lambda d: d['hooks'].update(
-            UserPromptSubmit=handler('bash "%s" prompt' % REPO_TURN_HOOK))},
+        'Codex 沒接接棒的 hook': {'.codex/hooks.json': lambda d: d['hooks'].pop('UserPromptSubmit')},
+        'Codex 接棒的 hook 少了工具名': {'.codex/hooks.json': lambda d: d['hooks'].update(
+            UserPromptSubmit=[{'hooks': [{'type': 'command', 'command': 'bash "%s" prompt' % REPO_TURN_HOOK}]}])},
+        'Antigravity 沒接接棒的 hook': {'.agents/hooks.json': lambda d: d['project-handoff'].pop('PreInvocation')},
+        'Antigravity 接棒的 hook 只給 30 秒': {'.agents/hooks.json': lambda d: d['project-handoff']['PreInvocation'][0].update(timeout=30)},
         'SessionStart 指向 push 前 hook': {'.claude/settings.json': lambda d: d['hooks'].update(SessionStart=handler(push_cmd))},
     }
     for name, edit in breakers.items():
@@ -763,6 +773,15 @@ def codex_wiring_problems(cfg, scripts, folder='.bootstrap'):
     return problems
 
 
+def codex_turn_problems(cfg, script, folder='.bootstrap'):
+    """Codex 接棒的 hook：兩個平台的命令、時間與不截斷都要對；寫錯時只會靜靜退回由模型自己接棒。"""
+    want = {'type': 'command', 'command': wiring_command(script, folder) + ' prompt codex',
+            'commandWindows': wiring_command_windows(script, folder) + ' prompt codex',
+            'timeout': TURN_SECONDS, 'additionalContextLimit': 0}
+    return [] if cfg.get('hooks', {}).get('UserPromptSubmit') == [{'hooks': [want]}] else [
+        'Codex 的 UserPromptSubmit 沒有剛好一支照約定接 %s' % script]
+
+
 def launcher_problems(result):
     """啟動器跑完 probe.sh 的結果哪裡不對；空的才是 stdin、輸出、stderr 與 exit 2 都保留。"""
     problems = []
@@ -821,7 +840,14 @@ def step_codex_windows(dest, tmp):
     stale['hooks']['PreToolUse'][0]['hooks'][0]['commandWindows'] = 'bash .bootstrap/hooks/pre-push-handoff.sh'
     if not codex_wiring_problems(stale, scripts):
         bad.append('Windows 改回 PATH bash 的負向測試沒擋住')
+    bad += codex_turn_problems(cfg, 'handoff-turn.sh')
+    for key, wrong in (('commandWindows', None), ('timeout', 30), ('additionalContextLimit', 2500)):
+        stale = json.loads(json.dumps(cfg))
+        stale['hooks']['UserPromptSubmit'][0]['hooks'][0][key] = wrong
+        if not codex_turn_problems(stale, 'handoff-turn.sh'):
+            bad.append('接棒 hook 改壞 %s 的負向測試沒擋住' % key)
     own = json.loads((ROOT / '.codex/hooks.json').read_text(encoding='utf-8'))
+    bad += codex_turn_problems(own, 'repo-handoff-turn.sh', '.claude')
     bad += codex_wiring_problems(own, {'SessionStart': 'repo-git-check.sh'}, '.claude')
     launcher = dest / '.bootstrap/hooks/codex-hook.cmd'
     raw = launcher.read_bytes()
@@ -834,7 +860,7 @@ def step_codex_windows(dest, tmp):
         record('FAIL', 'Codex Windows 接線', '；'.join(bad))
         return False
     record('OK', 'Codex Windows 接線',
-           '兩個事件與本 repo 均用 commandWindows；Unix 命令保留；三個負向測試通過，啟動器 ASCII／LF 且副本一致')
+           '三個事件與本 repo 均用 commandWindows；Unix 命令保留；六個負向測試通過，啟動器 ASCII／LF 且副本一致')
 
     import sync_project as sp
     project = tmp / 'codex-upgrade'
@@ -921,7 +947,7 @@ def step_codex_windows(dest, tmp):
            'PowerShell → cmd → Git Bash 保留 exit 2；拿掉明確 exit 的負向測試重現 exit 1')
     # 原始回歸：只有方括號標記時，CLI 0.166.0 把它當 JSON。證明標頭真的不能被刪掉。
     # 另外兩個反例：吞掉 exit 2（push 前防呆會消失）、吞掉 stderr（模型看不到原因）。
-    for what, old, new in (('stdout', b'echo Git status check:\n', b''),
+    for what, old, new in (('stdout', b'if "%~2"=="" echo Git status check:\n', b''),
                            ('結束碼', b'exit /b %ERRORLEVEL%', b'exit /b 0'),
                            ('stderr', b'"%BASH%" "%~dp0%~1"', b'"%BASH%" "%~dp0%~1" 2>nul')):
         if raw.count(old) != 1:

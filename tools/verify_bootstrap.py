@@ -38,7 +38,7 @@
 | 本 repo push 前 hook | `repo-pre-push.sh` 跟範本 3.11 逐位元組相同；三份接線的 PreToolUse 都指向它；接線守門 15 個負向測試（沒接、指向別支、matcher 錯、接回 PostToolUse、SessionStart 指錯、接棒交棒的 hook 少接或接錯地方、腳本不存在）（v3 F10） | 改了 3.11 卻沒重貼，或接線被改掉，本 repo 推 `main` 時沒寫開工標記也不會被擋 |
 | 本 repo Codex 規則檔 | `.codex/rules/handoff.rules` 跟範本 3.25 逐位元組相同；2 個負向測試（少一條、檔不存在） | 改了 3.25 卻沒重貼，Codex 在本 repo 擋的跟部署專案不一樣；本 repo 不是同步目標，沒人會發現 |
 | Antigravity 接線 | 檢查開場與 push 的事件格式、轉接路徑與 matcher | 錯誤的設定會靜默放行 |
-| 本 repo 三份接線 | `.claude/settings.json`、`.codex/hooks.json` 與 `.agents/hooks.json` 都是合法 JSON、`SessionStart` 都指向 `repo-git-check.sh`、`PreToolUse` 都指向 `repo-pre-push.sh`，Claude Code 另接接棒交棒的 `repo-handoff-turn.sh`（三個事件、matcher 與參數都要對），其他事件一律拒絕，而且沒被改成指向 `git-freshness.sh`／`pre-push-handoff.sh`／`ag-wrap.sh` | 開場檢查靜默不執行——看起來有防護、實際上沒有。這三個檔是 JSON、塞不進 `source:` 標記，落後偵測看不到它們，這一項是唯一的守門人 |
+| 本 repo 三份接線 | `.claude/settings.json`、`.codex/hooks.json` 與 `.agents/hooks.json` 都是合法 JSON、`SessionStart` 都指向 `repo-git-check.sh`、`PreToolUse` 都指向 `repo-pre-push.sh`，接棒交棒的 `repo-handoff-turn.sh` 照各工具的約定接（Claude Code 三個事件，Codex、Antigravity 各一個；matcher、參數與時間都要對），其他事件一律拒絕，而且沒被改成指向 `git-freshness.sh`／`pre-push-handoff.sh`／`ag-wrap.sh` | 開場檢查靜默不執行——看起來有防護、實際上沒有。這三個檔是 JSON、塞不進 `source:` 標記，落後偵測看不到它們，這一項是唯一的守門人 |
 | sync 拒絕本 repo | `sync_project.py <本 repo 路徑>` 要印出拒絕，**而且預演輸出裡零 `UPDATE`** | 一次手打路徑就把兩份接線改成指向這裡不存在的腳本。只檢查「有印拒絕」的話，一個印了話卻照樣改檔的版本會通過，比沒有這項更糟 |
 | 改名寫進回報模板 | A5／B9 各有必填 `session：` 與無改名工具時的回報選項，附負向測試 | 改名漏做卻在 repo 內沒有任何跡象 |
 | 續聊狀態與計數 | `AGENTS.md` 共用制度有「`↗` 時收到新訊息先改回 `㊣`」（v3 第 5 節、Q54）；skill 參考檔寫那一條沒講到的情況：只讀續聊不寫 Git、改檔重跑 A、重試不重複計數、舊標題沒次數；附 14 個負向測試 | 已交棒後續聊沒恢復工作中，或計數被重算 |

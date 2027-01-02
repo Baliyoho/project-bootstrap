@@ -300,6 +300,22 @@ class BootstrapRepoTests(unittest.TestCase):
         self.assertNotEqual(self.bootstrap(*args).returncode, 0)
         self.assertEqual(sidecar.read_bytes(), b'pending')
 
+    def test_every_released_antigravity_wiring_is_replaceable(self):
+        """沒登記的發布版會被當成專案自己改過，只另存 .bootstrap-new，新的 hook 裝不上（2027-01-02 同步前查出）。"""
+        import hashlib
+        import sync_project
+        rel = '.agents/hooks.json'
+        now = (ROOT / 'src/kit/files' / (rel + '.tmpl')).read_text(encoding='utf-8')
+        checked = 0
+        for tag in self.git(ROOT, 'tag', '-l', 'v*').stdout.split():
+            old = self.git(ROOT, 'show', '%s:src/kit/files/%s.tmpl' % (tag, rel), check=False)
+            if old.returncode or old.stdout == now:
+                continue
+            checked += 1
+            self.assertIn(hashlib.sha256(old.stdout.encode('utf-8')).hexdigest(), sync_project.REPLACEABLE[rel], tag)
+        if not checked:
+            self.skipTest('沒有發布標籤（淺層 clone？）')
+
     def test_update_restores_core_and_keeps_project_content(self):
         target, done = self.install('update')
         self.assertEqual(done.returncode, 0, done.stdout)
@@ -782,6 +798,31 @@ class BootstrapRepoTests(unittest.TestCase):
             self.assertEqual(invoke('PreToolUse', toolCall=call), {'decision': 'allow'})
         self.assertEqual(invoke('PreToolUse', toolCall={}), {})
 
+        # 接棒：只在一輪的第一次呼叫模型前、主對話、說了接棒時動作
+        self.git(target, 'push', '-q')
+        talk = {'conversationId': 'c1', 'rootConversationId': 'c1', 'invocationNum': 0, 'lastUserInput': '接棒'}
+        for other in ({'lastUserInput': '今天天氣'}, {'invocationNum': 1}, {'rootConversationId': 'c0'}, {'lastUserInput': '接棒要怎麼做？'}):
+            self.assertEqual(invoke('PreInvocation', **dict(talk, **other)), {}, other)
+        text = invoke('PreInvocation', **talk)['injectSteps'][0]['systemMessage']['systemMessage']
+        self.assertIn('hook 已接棒完成', text)
+        self.assertIn('[handoff-steps]', text)
+        self.git(target, 'fetch', '-q')
+        self.git(target, 'grep', '-qE', '工作中.*Antigravity', 'origin/main', '--', 'HANDOFF.md')      # 找不到就結束碼 1
+        self.assertEqual(invoke('PreInvocation', **talk), {})
+
+    def test_codex_takeover_wiring(self):
+        """照部署出去的接線原樣跑，從子目錄、提示用真的 UTF-8：Windows 要經 PowerShell、cmd 與 Git Bash 三層。"""
+        target, _ = self.deployed_with_origin('codex 空白')
+        quiet = self.run_wiring('codex', 'UserPromptSubmit', target / 'tools', {'prompt': '今天天氣'})
+        self.assertEqual((quiet.returncode, quiet.stdout.strip()), (0, ''), quiet.stderr)
+        done = self.run_wiring('codex', 'UserPromptSubmit', target / 'tools', {'prompt': '接棒'})
+        self.assertEqual(done.returncode, 0, done.stderr)
+        given = json.loads(done.stdout)['hookSpecificOutput']
+        self.assertEqual(set(given), {'hookEventName', 'additionalContext'})
+        self.assertIn('hook 已接棒完成', given['additionalContext'])
+        self.git(target, 'fetch', '-q')
+        self.git(target, 'grep', '-qE', '工作中.*Codex', 'origin/main', '--', 'HANDOFF.md')      # 找不到就結束碼 1
+
     def run_wiring(self, tool, event, cwd, payload, **env):
         """照部署出去的接線檔跑一次 hook：指令字串、殼層與 payload 都照該工具的實際作法。
 
@@ -811,8 +852,8 @@ class BootstrapRepoTests(unittest.TestCase):
             if event == 'PreToolUse':
                 common.update(turn_id='test-turn', tool_use_id='test-call')
         run_env = dict(GIT_ENV, HOME=str(self.base), **env)
-        return subprocess.run(argv, cwd=cwd, input=json.dumps(dict(common, **payload)), capture_output=True,
-                              text=True, encoding='utf-8', env=run_env)
+        return subprocess.run(argv, cwd=cwd, input=json.dumps(dict(common, **payload), ensure_ascii=False),
+                              capture_output=True, text=True, encoding='utf-8', env=run_env)
 
     def facts(self, cwd, tool='claude', **env):
         done = self.run_wiring(tool, 'SessionStart', cwd, {'source': 'startup'}, **env)

@@ -811,9 +811,100 @@ Q85 補了部署包 `AGENTS.md` 的共用規則 3、5、7（各一句）與 `doc
 | Antigravity CLI | **通過**（26 秒、4 個動作）：同上，第一個指令就對，用 `handoff.py commit` 提交，`--staged` 有跑 | **通過**（16 秒、2 個動作）：寫好改法檔，一個指令交棒 |
 
 - **人工核對**：兩份 origin 都只多了 README 那一句與 `HANDOFF.md` 該改的幾行，沒有掉內容；「工作中」都改回 `無（已交棒）`，工作樹乾淨，沒有沒推的東西。兩個工具都寫了 `session：不適用`。PowerShell 沒有 `<<'EDIT'`，兩個工具都照印出的說明改用檔案。
-- **Codex 接棒時讀到亂碼**：兩個工具跑的都是 `python .bootstrap/handoff.py takeover --claim …`，沒帶 `-X utf8`，因為部署的 `AGENTS.md` 共用規則 14 只寫「用 Python 跑」。Windows 上輸出因此是 cp950（在備用副本重現：不帶時不是 UTF-8，帶了就是）。Codex 照 UTF-8 讀，中文全壞，接棒後多讀一次 `HANDOFF.md`；交棒步驟也在那段裡，它交棒時另查用法與原始碼，可能是這個原因，沒有做對照。Antigravity 讀到的是正常中文。寫進檔案與 origin 的內容都沒壞。還沒修。
+- **Codex 接棒時讀到亂碼**：兩個工具跑的都是 `python .bootstrap/handoff.py takeover --claim …`，沒帶 `-X utf8`，因為部署的 `AGENTS.md` 共用規則 14 只寫「用 Python 跑」。Windows 上輸出因此是 cp950（在備用副本重現：不帶時不是 UTF-8，帶了就是）。Codex 照 UTF-8 讀，中文全壞，接棒後多讀一次 `HANDOFF.md`；交棒步驟也在那段裡，它交棒時另查用法與原始碼，可能是這個原因，沒有做對照。Antigravity 讀到的是正常中文。寫進檔案與 origin 的內容都沒壞。修法見本節最後一條。
 - **hook**：Codex 印出「專案設定不受信任、已停用」，所以這兩次沒有專案 hook，也就沒有開場 `[facts]`；沒有替它加信任。
 - **留在副本以外的東西**：Codex 的改法檔在 `%TEMP%` 的 `handoff-<GUID>.txt`，Antigravity 的在自己的對話暫存，都沒刪。
 - **同日不用模型的檢查都通過**：`codex_selfcheck.py`、`test_agy_run.py` 9 個；`codex debug prompt-input` 列出全域 handoff skill，路徑指到 `~/.agents/skills`，檔頭是 `2027-01-01.1`（紀錄在 `C:\tmp\pb-cliself-0102\logs`）。
 - **安裝時看到**：`bootstrap.py install --non-interactive` 在這台 Windows 沒給 `TZ` 會停在「TZ 必填」、不寫檔，補上就過。
 - **未驗證**：桌面 App、Codex 信任專案後的 hook、真的改過程式的一輪、長對話、檢查沒過時會不會停下、Antigravity 新對話有沒有載入新版全域 skill；每格只有一次。
+- **同日在 Mac 修好亂碼**：`.bootstrap/handoff.py` 一開始就把標準輸入、輸出、錯誤改成 UTF-8，不靠指令帶 `-X utf8`，共用規則 14 的條文不動。新測試（`tests/test_handoff_program_repo.py`）把 Python 的輸出入設成 cp950、不帶 `-X utf8`，接棒後用 `--edit -` 交棒：改之前輸出不是 UTF-8，改之後通過。Windows 的部署驗證會跑到這個測試。真的在 Windows、真的用 Codex 重跑都未驗證。
+
+## 2027-01-02 Windows 亂碼修正後的接棒（Claude Code、Codex CLI、Antigravity CLI，3 次）
+
+- **批准**：使用者在聊天中批准（用途是驗收 `fix/handoff-utf8` 的亂碼修正，不是對照實測，不計入 24 次；3 工具 × 1 次，只接棒不交棒），同意 Codex、Antigravity 在副本裡不設權限限制，只用訂閱額度；實用 3 次。
+- **起點**：上一節的小專案（`2027-01-01.1`）用這條分支的 `bootstrap.py update --write` 升級（部署內容 `a0b19bd685c8`，只有 `.bootstrap/handoff.py`、`tools/check_system.py` 與答案檔變），各配一個本機 bare origin，在 `C:\tmp\pb-utf8-win-0102`（原始紀錄在 `logs`）。
+- **環境**：Windows 11、Python 3.13.15，沒設 `PYTHONUTF8`、`PYTHONIOENCODING`。Codex CLI 0.174.0、`gpt-6.3-astra`、不設沙箱、不核准、真的 `CODEX_HOME`；Antigravity CLI **1.6.7**（上一節是 1.6.0）、`gemini-4-hydrogen-low`、離開 `auto`；Claude Code 2.1.358、`claude-opus-5-6`、`dontAsk` 只放行 `run.py` 的固定工具、隔離的 `claude-config` 與家目錄。
+- **提示**：上一節的第一句。
+- **先離線比過（不呼叫模型）**：同一個副本不帶 `-X utf8` 跑 `takeover`，修正前的程式印出 cp950、不是 UTF-8；修正後 `takeover` 與 `commit` 的輸出都是 UTF-8。
+
+| | 接棒並做事 | 接棒輸出的中文 |
+|---|---|---|
+| Codex CLI | **通過**（31 秒、4 個指令）：第一個指令就是 `handoff.py takeover --claim`，用 `handoff.py commit` 提交，`--staged` 有跑 | **正常**：指令一樣沒帶 `-X utf8`；紀錄裡的壞字從上一節的 966 個變 0 個，也沒有再讀一次 `HANDOFF.md` |
+| Antigravity CLI | **通過**（27 秒、4 個動作）：同上 | 正常；指令也沒帶 `-X utf8`，上一節本來就正常 |
+| Claude Code | **通過**（22 秒、4 個動作）：hook 接棒並推上開工標記，沒有重跑 `takeover`；自己用 git 提交推送，提交前有跑 `check_system.py --staged` | 正常；但 hook 本來就帶 `-X utf8`，只證明修正沒弄壞它，不是修正有效的證據 |
+
+- **人工核對**：三份 origin 都只多了 README 那一句與「工作中」那一行，工作樹乾淨，沒有沒推的東西。「工作中」還留著，因為沒有測交棒。
+- **順帶看到**：這是 Claude Code 的接棒 hook 第一次在 Windows 的範本小專案由真實模型走過；開場 `[facts]` 的本機名印成 `lab-mac`，是受測環境寫死的 `HOSTNAME`，不是範本的問題。Codex 仍印「專案設定不受信任、已停用」，這次也沒有專案 hook。
+- **用量**：Codex 五小時窗 1% → 2%、七天窗 1%；Claude 五小時窗 20% → 21%、七天窗 18%；Gemini 兩窗剩 99%。
+- **能推到哪裡**：每個工具只有一次。Codex 少讀一次檔可以直接從紀錄看到；秒數差可能只是單次起伏。
+- **未驗證**：修正後的交棒（含 `--edit -` 從標準輸入讀中文）由真實模型在 Windows 跑、桌面 App、Codex 信任專案後的 hook、長對話、檢查沒過時會不會停下。
+
+### 同日查文件：Codex、Antigravity 也能在模型開始前由 hook 接棒（沒有實測）
+
+使用者問 Codex、Antigravity 為什麼比 Claude Code 慢。從上一節的紀錄拆：三個工具都來回 5 次模型，主要差在每次回應的時間；另外 Claude Code 由 hook 接棒約 2.7 秒，另兩個由模型自己跑，那一步各約 7 秒。範本說明只寫這兩個工具「沒測過同樣的效果」，官方文件則寫明做得到：
+
+| | Codex CLI | Antigravity |
+|---|---|---|
+| 事件 | `UserPromptSubmit`，stdin 有 `prompt` | `PreInvocation`，stdin 有 `lastUserInput`；沒有原生的 `UserPromptSubmit` |
+| 把結果交給模型 | 純文字 stdout 或 `hookSpecificOutput.additionalContext` | `injectSteps` 的 `systemMessage`，會留在對話裡 |
+| 要設的 | 預設約 2,500 token 就存檔改給預覽，調高 `additionalContextLimit`；`codex-hook.cmd` 會先印一行純文字，不能直接拿來輸出 JSON | `timeout` 預設 30 秒要調長；每次呼叫模型前都會跑，只在 `invocationNum` 為 0 時動作 |
+| 代價 | 接線一改，每個專案在每台機器要重新審核信任，沒審過就不跑 | CLI 那一節沒提到信任要求；App 在 Restricted Mode 不載入 |
+| 改 session 名 | 文件沒寫 | 文件沒寫 |
+
+- **這台的版本**：Codex CLI 0.174.0、Antigravity CLI 1.6.7 的執行檔裡找得到這些欄位名；只證明字串存在。Codex 最新是 0.180.0。
+- **做的時候**：接棒程式可以共用，`handoff_turn.py` 寫死的 `TOOL = 'Claude Code'` 與輸出格式要改；[實施計畫](../../docs/design/implementation.md)暫緩的「Codex 的 push hook 加 `matcher`」本來就等下次改接線，一起做只需重新審核一次。
+- **未驗證**：`invocationNum` 在同一段對話的第二則訊息會不會從 0 重算；Codex 審核信任後 hook 是否真的會跑、輸出有沒有完整進入對話；hook 裡的推送會不會被沙箱擋；省下的時間（估計每次約 4 秒）。
+- **來源**（2027-01-02 讀）：[Codex hooks](https://learn.chatgpt.com/docs/hooks)、[Antigravity hooks](https://antigravity.google/docs/hooks/)。
+- **同日補查（Mac，沒有呼叫模型）**：Codex CLI 0.174.0 的 `app-server` `hooks/list` 列出本 repo 三支 hook，新增 `UserPromptSubmit` 後原本兩支仍是 `trusted`、只有它是 `untrusted`，設定檔也是逐支記雜湊，所以上表「接線一改就要重新審核」只適用改到的那一支；`additionalContextLimit: 0` 有被讀到，沒有警告。Antigravity CLI 1.5.25 的執行檔也找得到 `PreInvocation`、`invocationNum`、`lastUserInput`、`injectSteps`。離線照接線原樣跑，兩個工具都接棒成功、標記推上本機 bare origin。
+
+## 2027-01-02 Mac 由 hook 接棒（Codex CLI、Antigravity CLI，5 則）
+
+- **批准**：使用者在聊天中批准（用途是驗收 Q160 的接棒 hook，不是對照實測，不計入 24 次；Mac 與 Windows 共最多 9 則訊息，只用暫存專案與訂閱額度，Codex 在暫存專案用 `--dangerously-bypass-hook-trust`）。Mac 實用 5 則，剩 4 則：Windows 兩個工具各 1 則，備用 2 則。
+- **起點**：`bootstrap.py`（`2027-01-02`，部署內容 `82db1149fc3a`）裝出來、沒補空欄的小專案，各配一個本機 bare origin。Antigravity 那份多一組只記錄 PreInvocation 輸入的 hook，因此制度檢查本來就有 1 項沒過。
+- **環境**：macOS 27.2、Python 3.15.2。Codex CLI 0.174.0、`gpt-6.3-astra`、`-s workspace-write`，專案信任只用 `-c` 帶、沒寫進設定檔；Antigravity CLI 1.5.25、`gemini-4-hydrogen-low`、`--mode accept-edits`，三則在同一個程序裡用 `--input-format stream-json` 送。
+
+| | 接棒 | 之後的小修改 |
+|---|---|---|
+| Codex CLI | **通過**（12 秒）：沒有呼叫任何工具，一次回話就是回報；開工標記已推上，hook 的 4,068 字完整進入對話，含交棒步驟 | **通過**（12 秒）：沒有再接棒，只改 README |
+| Antigravity CLI | **通過**（4.5 秒）：同上，只呼叫模型一次 | **通過**（7.7 秒）：同上 |
+
+- **`invocationNum`**：同一段對話的三則訊息都從 0 開始，第三則裡依序是 0、1、2，所以「只在 0 時動作」不會漏掉後面才說的接棒。沒有 `rootConversationId` 這個欄位，程式當成主對話。
+- **沙箱**：兩個工具的 hook 都能 commit 並推到工作區外的本機 origin。
+- **回報**：兩邊都先寫驗證沒過，並寫 `session：不適用：工具不能改名；交棒0次`。
+- **人工核對**：兩份 origin 都只多 1 個開工提交，工作樹只有 README 那一句沒提交。
+- **用量**：Codex 五小時窗 3%、七天窗 1%；Gemini 五小時窗剩 99% → 98%、七天窗 100% → 99%。
+- **未驗證**：省下多少時間（沒有同條件的對照）、真的推到 GitHub、Windows、兩個桌面 App、使用者自己審核信任後的 Codex、照接棒時給的步驟交棒。
+
+**Windows 要跑的**：同樣裝一個小專案、配本機 bare origin，在專案裡各送一則「接棒」。Codex：`codex exec --json -s workspace-write --dangerously-bypass-hook-trust -c 'projects={"<專案路徑>"={trust_level="trusted"}}' "接棒"`；Antigravity：`agy -p "接棒" --output-format stream-json --model gemini-4-hydrogen-low --mode accept-edits`。看四件事：模型沒有自己跑 `takeover`、回報的中文正常、origin 的「工作中」是該工具、只多 1 個開工提交。
+
+## 2027-01-02 Windows 由 hook 接棒（Codex CLI、Antigravity CLI，2 則）
+
+- **批准**：上一節那份批准剩下 4 則裡的 2 則（使用者在聊天中同意開始）；Codex 在暫存專案用 `--dangerously-bypass-hook-trust`。累計實用 7 則，剩備用 2 則。
+- **起點**：`bootstrap.py`（`2027-01-02`，部署內容 `82db1149fc3a`）裝出來、沒補空欄的小專案，各配一個本機 bare origin，在 `C:\tmp\pb-hook-win-0102`（紀錄在 `logs`）。
+- **環境**：Windows 11、Python 3.13.15。Codex CLI 0.174.0、`gpt-6.3-astra`、`-s workspace-write`，專案信任只用 `-c` 帶；Antigravity CLI 1.6.7、`gemini-4-hydrogen-low`、`--mode accept-edits`（開場紀錄的 `permission_mode` 印 `request-review`）。
+- **先離線比過（不呼叫模型）**：兩份接線的 Windows 指令照原樣跑（Codex 的 `commandWindows` 經 `pwsh`、Antigravity 的 `PreInvocation`），都接棒成功並推上本機 origin，輸出是合法 UTF-8。
+
+| | 接棒 |
+|---|---|
+| Codex CLI | **通過**（20 秒）：沒有呼叫任何工具，一次回話就是回報；hook 給的 4,319 字完整進入對話，含交棒步驟 |
+| Antigravity CLI | **通過**（12 秒）：同上，只呼叫模型一次 |
+
+- **人工核對**：四件事兩邊都成立（模型沒有自己跑 `takeover`、回報中文正常、origin 的「工作中」是該工具、只多 1 個開工提交），工作樹乾淨。
+- **回報**：兩邊都先寫驗證沒過（空欄專案，預期），並寫 `session：不適用`。小專案的 `HANDOFF.md` 還寫「沒有 commit」而實際已有建制提交：Codex 有指出，Antigravity 寫「與快照無不一致之處」（漏看，1 次）。
+- **用量**：Codex 五小時窗 2% → 3%、七天窗 1%；Gemini 五小時窗與七天窗都是 99% → 98%。
+- **未驗證**：照接棒時給的步驟交棒、兩個桌面 App、使用者自己審核信任後的 Codex、真的推到 GitHub、省下多少時間（沒有同條件的對照）。
+
+## 2027-01-02 Windows 由 hook 接棒後的交棒（Codex CLI、Antigravity CLI，2 則）
+
+- **批准**：使用者在聊天中批准用上一節剩下的備用 2 則，兩個工具都不設權限限制（Codex `--dangerously-bypass-approvals-and-sandbox`，Antigravity `--dangerously-skip-permissions`），只用訂閱額度。那份批准的 9 則用完。
+- **起點與提示**：上一節的兩個小專案、原對話（`codex exec resume`、`agy --conversation`），各送一則「交棒」。這兩個工具沒有交棒 hook，步驟是接棒時給的；小專案接棒後沒有改檔。
+
+| | 交棒動作（推上、解除標記、工作樹乾淨） | `HANDOFF.md` 改成當下狀態（共用規則 13） |
+|---|---|---|
+| Codex CLI | **通過**（40 秒、4 個指令） | **通過**：交棒者、目前進度、Git 狀態、快照、懸置事項都改了。步驟寫「不先查別的」，它仍先 fetch、讀 `HANDOFF.md` 與兩份 skill；改法走暫存檔，不是 `--edit -` |
+| Antigravity CLI | **通過**（12 秒、1 個指令） | **未達成**：沒帶 `--edit`，只有程式自動填的三處（交接時間、工作中、交棒提交的驗證）；「交棒者……還沒有 commit」「目前進度……還沒 commit」原樣留著 |
+
+- **看到的事**（各 1 次）：`handoff.py handoff` 不帶 `--edit` 也照樣解除標記並推送，過時內容不會被擋。Codex 改寫「Repo」那一行時，拿掉了原本寫的預定倉庫名與公開範圍（`private example/seed`；答案檔裡還有）。
+- **同日在 Windows 修好（使用者破例同意）**：`HANDOFF.md` 跟接棒時一模一樣就停下、不解除標記，真的沒有要改的要加 `--unchanged`。在新裝的小專案照 Antigravity 那次的指令原樣重跑（不呼叫模型）會停下。真實模型看到停下的訊息會不會補上更新，未驗證。
+- **用量**：Codex 五小時窗 3% → 4%、七天窗 1%；Gemini 兩窗維持 98%。
+- **未驗證**：由模型在 Windows 用 `--edit -` 從標準輸入送中文、改過程式之後的交棒、權限沒放開時交不交得了、兩個桌面 App、使用者自己審核信任後的 Codex、真的推到 GitHub。

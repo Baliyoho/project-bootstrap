@@ -234,6 +234,7 @@
  ],
  "replace": {
   ".agents/hooks.json": [
+   "364e277aced45986cd5646ca58a36642e093857cf25982031e236d6b7bac2b66",
    "7f2df6ad00ca8b079574d8ef108087342bfbbc3c2b8111dc61a8bf4d641502f5",
    "92d0ddee7891e2fd3bf960cd64af4807aa627bd38adbc08c1451080cc317982e"
   ]

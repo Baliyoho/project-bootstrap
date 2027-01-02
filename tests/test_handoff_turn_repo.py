@@ -86,12 +86,13 @@ class HandoffTurnTests(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stderr)
         return done.stdout.strip()
 
-    def hook(self, word, host=None, **data):
+    def hook(self, word, host=None, tool=None, **data):
         data = dict({'session_id': 's1', 'prompt_id': 'p1', 'permission_mode': 'default'}, **data)
-        done = subprocess.run([self.BASH, self.HOOK, word], cwd=self.work,
+        done = subprocess.run([self.BASH, self.HOOK, word, *([tool] if tool else [])], cwd=self.work,
                               env=dict(self.env, **({self.turn.HOST: host} if host else {})),
                               input=json.dumps(data, ensure_ascii=False), capture_output=True, text=True, encoding='utf-8')
         self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertTrue(not tool or done.stdout.isascii(), '其他工具的輸出只能用 ASCII')
         return json.loads(done.stdout) if done.stdout else None
 
     def say(self, prompt, **data):
@@ -124,7 +125,8 @@ class HandoffTurnTests(unittest.TestCase):
         self.assertEqual(self.git('rev-parse', 'main', cwd=self.origin), before)
 
     def test_ways_of_asking_for_a_handoff(self):
-        for prompt, alone in (('交棒', True), ('交棒吧', True), ('那就交棒吧', True), ('可以交棒了', True), ('好，交棒', False)):
+        for prompt, alone in (('交棒', True), ('交棒吧', True), ('那就交棒吧', True), ('可以交棒了', True), ('好，交棒', False),
+                              ('可以，寫進去，然後交棒', False)):
             with self.subTest(prompt=prompt):
                 self.assertEqual(self.turn.classify(prompt), ('handoff', alone))
 
@@ -321,6 +323,41 @@ class HandoffTurnTests(unittest.TestCase):
         self.say('先交棒，再跟我說剩什麼', prompt_id='p2', session_title=title)
         self.assertEqual(self.finish('@@ 刪 - 舊待辦\n').returncode, 0)
         self.assertIsNone(self.rename('PostToolUse', '↗　x', prompt_id='p2'))
+
+    def test_other_tools_take_over_once_and_get_the_handoff_steps(self):
+        """Codex、Antigravity：只接接棒，標記寫自己的工具名；沒有交棒的 hook，所以步驟現在就給。"""
+        for word, name in (('codex', 'Codex'), ('antigravity', 'Antigravity')):
+            with self.subTest(tool=word):
+                # host：從 Claude Code 的殼層啟動時會繼承它的編號，不能因此當成同一個 session
+                given = self.say('接棒', tool=word, host='app-1', session_id=word)
+                self.assertEqual(set(given), {'hookEventName', 'additionalContext'})     # Codex 不認得的欄位會讓整段作廢
+                text, claim = given['additionalContext'], self.who()
+                self.assertIn(' ／ %s ／ ㊣　' % name, claim)
+                self.assertTrue(claim.endswith('｜待指派｜工作中｜交棒0次'), claim)
+                for part in ('hook 已接棒完成', '[handoff-steps]', '--claim "%s"' % claim, '400 字以內', '交棒0次', '別的待辦'):
+                    self.assertIn(part, text)
+                self.assertNotIn(self.turn.RENAME, text)
+                self.assertLessEqual(len(text), self.turn.OTHER_LIMIT)
+                # 同一輪每次呼叫模型前都會再問一次：標記已經是自己的，不再輸出、不再推
+                before = self.git('rev-parse', 'main', cwd=self.origin)
+                self.assertIsNone(self.say('接棒', tool=word, session_id=word))
+                self.assertIsNone(self.say('交棒', tool=word, session_id=word))
+                self.assertIsNone(self.say('今天天氣', tool=word, session_id=word))
+                self.assertEqual(self.git('rev-parse', 'main', cwd=self.origin), before)
+                done = self.finish('@@ 加 - 別的待辦\n- 第一次做完\n')
+                self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+                # 同一段對話再接棒：時間與主題沿用，次數加 1
+                self.say('接棒', tool=word, session_id=word)
+                self.assertEqual(self.who(), claim.replace('交棒0次', '交棒1次'))
+                self.assertEqual(self.finish('@@ 加 - 別的待辦\n- 第二次做完\n').returncode, 0)
+
+    def test_other_tools_leave_someone_elses_claim_alone(self):
+        self.say('接棒')
+        before = self.git('rev-parse', 'main', cwd=self.origin)
+        text = self.say('接棒', tool='codex', session_id='other')['additionalContext']
+        self.assertIn('沒寫成開工標記', text)
+        self.assertNotIn('已接棒完成', text)
+        self.assertEqual(self.git('rev-parse', 'main', cwd=self.origin), before)
 
     def test_resumed_session_keeps_its_name_and_count(self):
         self.assertEqual(self.say('接棒', session_title='↗　12.01.09｜舊主題｜已交棒｜交棒2次')['sessionTitle'],
