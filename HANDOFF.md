@@ -1,7 +1,7 @@
 # HANDOFF — 工作交接狀態
 
-- **交接時間**：2027-01-02 10:55（+08）
-- **交棒者**：Claude Code／Windows（全域 skill 已更新、離線自測已重跑；待 Mac 修 3 項測試）
+- **交接時間**：2027-01-02 12:17（+08）
+- **交棒者**：Claude Code／Mac（3 項離線測試已修好、接棒可靠性已補記；沒有待辦急事）
 
 ## 任務目標
 
@@ -11,7 +11,7 @@
 
 - Repo：public `Baliyoho/project-bootstrap`，預設分支 `main`。
 - **工作分支**：無。
-- **工作中**：Mac ／ Claude Code ／ ㊣　01.02.11｜待指派｜工作中｜交棒0次（開工 2027-01-02 11:16 +08）
+- **工作中**：無（已交棒）
 - **骨架版本**：`2027-01-01.1`
 - 驗證器的 `--step` 只給停用證明用：沒有 FAIL 也判未驗證，不能代替完整驗證。
 - 本機能力：Mac mini：Python 3.15.2、uv、.venv、Codex CLI 0.174.0、agy CLI 1.5.25；Claude Code CLI 2.1.358 只在 App 內（`CLAUDE_CODE_EXECPATH`），handoff-ab 的 `claude-config` 登入到 2027-01-08。MacBook Pro：Python 3.13.7、Codex CLI 0.177.4 上次未登入。Windows 11：python 3.13.15，`python3` 由轉接檔提供（見 repo 外成果），Codex CLI 0.174.0，agy CLI 1.6.0。
@@ -27,7 +27,7 @@
 
 - **在 Windows 接棒先看這裡**（只能在 Windows 做的事都寫在這一條，回報時先講）：
   - 必做：目前沒有。部署內容（`bootstrap.py`）再改過，才要重跑 `python -X utf8 tools/deploy_records.py verify`，不論過不過都提交 `docs/deploy-verified.json` 並交棒，不在 Windows 修。
-  - 使用者說要才做：3 項測試 2027-01-02 已在 Mac 修好（見 `experiments/handoff-ab/V4-RESULTS.md` 最後一節），可重跑 `oneturn.py selfcheck`（`TMP`、`TEMP` 要設在家目錄以外）、`tests.test_handoff_faults_repo`、`tests.test_handoff_turn_repo`，都不用模型；[路線圖](docs/roadmap.md#長期未驗證)裡 Windows 還沒驗的，主要是各專案同步後在 Windows 上的執行、三個工具的新對話有沒有載入新版全域 skill、新的推送前 hook 真的擋一次（Q144，實推要先批准）。
+  - 使用者說要才做：3 項測試 2027-01-02 已在 Mac 修好（見 `experiments/handoff-ab/V4-RESULTS.md` 最後一節），在 Windows 會不會過未驗證；重跑 `oneturn.py selfcheck`（`TMP`、`TEMP` 要設在家目錄以外）、`tests.test_handoff_faults_repo`、`tests.test_handoff_turn_repo`，都不用模型；[路線圖](docs/roadmap.md#長期未驗證)裡 Windows 還沒驗的，主要是各專案同步後在 Windows 上的執行、三個工具的新對話有沒有載入新版全域 skill、新的推送前 hook 真的擋一次（Q144，實推要先批准）。
 - Antigravity CLI 在 Mac 已會走交接程式（`experiments/handoff-ab/V4-RESULTS.md` 2027-01-01）；中途提交先檢查靠 `takeover` 印的提醒，不是硬擋。App 與 Windows 未驗證。
 - 新交接（Q149、Q150，`AGENTS.md` 共用規則 14）已留用；出現「說交棒了其實沒有」或弄丟內容才退回舊做法（Q151）。量測在 `experiments/handoff-efficiency/baseline.md`，可靠性在同目錄 `reliability.md`：模型對照已用 23／24 次，不再開批次；真實使用到 2027-01-02 連續 24 輪沒出事（AI 判的，使用者可改判）。每次接棒仍看上一棒有沒有漏，記進該檔「第三層」；已記到 Mac 01.02.11 的接棒。驗證器對 `42c80e4`、`1fbd8cb` 的提醒已核對並決定留用（`docs/history.md` 2027-01-01），再印不用理。
 
@@ -55,10 +55,10 @@
 ## 專案驗證與期望快照
 
 - **驗證指令**：`python3 -X utf8 tools/repo_handoff.py takeover --claim "<機器> ／ <工具> ／ <session 名>"`（寫法見 `AGENTS.md` 專用規則 7，只讀的 session 不加 `--claim`）
-- 交棒提交的驗證（`handoff` 自動填，不手寫）：Windows 2027-01-02 10:55（+08），`--staged` 判定：通過——交接文件檢查，其他項目沒查（1 秒）
-- 已發布版 `v2027-01-01.1` 部署內容 `131686f09890`：macOS 完整驗證 85／85（打標籤時對合併後的 `main` 又跑一次）、停用證明 101 筆、handoff-ab 離線測試與 `oneturn.py selfcheck` 都通過（2027-01-01；範本或檢查程式再改就要重跑）；Windows 部署驗證 18 項全部通過（2027-01-01 22:12）。
+- 交棒提交的驗證（`handoff` 自動填，不手寫）：macOS 2027-01-02 12:17（+08），`--staged` 判定：通過——快速驗證 58 項全部通過；範本測試沿用本機 2027-01-02 11:20 +0800 的完整驗證（輸入與環境相同）（2 秒）
+- 已發布版 `v2027-01-01.1` 部署內容 `131686f09890`：macOS 完整驗證 85／85（打標籤時對合併後的 `main` 又跑一次）、停用證明 101 筆、handoff-ab 離線測試與 `oneturn.py selfcheck` 都通過（2027-01-01；2027-01-02 改測試程式後，完整驗證 85／85 與 `selfcheck` 又通過；範本或檢查程式再改就要重跑）；Windows 部署驗證 18 項全部通過（2027-01-01 22:12）。
 - 未驗證（長期的在[路線圖](docs/roadmap.md#長期未驗證)，碰到那件事、發布或自檢時才讀）：
-  - 部署專案上：真實交接棒的效率、中間真的改過程式的一輪、Windows 上的接棒交棒 hook；Codex、agy 照印的步驟交棒只在範本副本各成功 1 次。
+  - 部署專案上：記帳與資料表專案交棒還會不會因太大被退回、真實交接棒的效率、中間真的改過程式的一輪、Windows 上的接棒交棒 hook；Codex、agy 照印的步驟交棒只在範本副本各成功 1 次。
   - 對話壓縮後交棒，hook 自動附原始紀錄給模型核對，還沒在真實交棒跑過（2026-12-27 那次由模型手動取出，核對沒漏）。
   - `2027-01-01.1` 的三項改動：手機上的名稱；部署專案在 Windows 上（本 repo 在 Windows 由 hook 接棒、只寫回報、延後改名，到 2027-01-02 真實走過 3 次）；檢查沒過時 agy 會不會停下。
 
